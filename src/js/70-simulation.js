@@ -17,7 +17,7 @@ function collideSolids() {
         if (rel > t.ct) continue;
         if (rel + 1.3 > t.cb && t.cr > rad) rad = t.cr;
       }
-      const ex = P.x - t.x, ez = P.z - t.z, rr = rad + 1.3, d2 = ex * ex + ez * ez;
+      const ex = P.x - t.x, ez = P.z - t.z, rr = rad + (onFoot ? 0.5 : 1.3), d2 = ex * ex + ez * ez;
       if (d2 >= rr * rr) continue;
       const d = Math.sqrt(d2) || 0.001, nx = ex / d, nz = ez / d;
       P.x += nx * (rr - d); P.z += nz * (rr - d);
@@ -48,14 +48,45 @@ function obstacleClearance(fx, fz, shh) {
   return need;
 }
 
+const REV_MAX = 17;                                  // vitesse maximale en marche arrière (m/s)
+let reversing = false, engThr = 0;
 function step(dt) {
   time += dt;
+  if (onFoot) stepFoot(dt); else stepCar(dt);
 
+  // annonce du biome
+  biomeTimer -= dt;
+  if (biomeTimer <= 0) {
+    biomeTimer = 0.5;
+    biomeAt(P.x, P.z);
+    const b = dominantBiome();
+    if (b !== curBiome) { curBiome = b; applyTheme(b); }
+  }
+
+  CITY.step(dt);     // dernier appel qui touche à la position (collisions de la ville, passants, voitures)
+
+  if (osc) osc.frequency.setTargetAtTime(onFoot ? 40 : 48 + Math.hypot(P.vx, P.vz) * 2.4 + engThr * 14, actx.currentTime, 0.08);
+}
+// tout ce qui vit autour du joueur, qu'il soit en voiture ou à pied
+function worldTick(dt) {
+  updateTraffic(dt);
+  updateStructAnims(dt);
+  updateAnimals(dt);
+  updateEnts(dt);
+  updateBlasts(dt);
+  updateFx(dt);
+  updateCops(dt);
+  updateCannon(dt);
+  updateSurvival(dt);
+}
+function stepCar(dt) {
+  const dead = gameOver;                                   // voiture détruite : plus aucune commande, elle finit de glisser
   const L = keys.ArrowLeft, Rr = keys.ArrowRight;
-  let thr = (kk.z || cruise || dashing) ? 1 : 0;
-  if (kk.s && !flying && !dashing) thr = -1; // freinage : jamais de marche arrière
-  const st = (L ? 1 : 0) - (Rr ? 1 : 0);
-  const hb = !!keys.Space && !flying && !dashing, wantNit = !!keys.Tab;
+  let thr = dead ? 0 : ((kk.z || cruise || dashing) ? 1 : 0);
+  if (!dead && kk.s && !flying && !dashing) thr = -1;      // S : freine, puis recule une fois à l'arrêt (pas en vol : S descend alors)
+  engThr = thr;
+  const st = dead ? 0 : (L ? 1 : 0) - (Rr ? 1 : 0);
+  const hb = !dead && !!keys.Space && !flying && !dashing, wantNit = !dead && !!keys.Tab;
   steerVis += (st - steerVis) * Math.min(1, dt * 7);
 
   let fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
@@ -73,23 +104,25 @@ function step(dt) {
   vf = P.vx * fx + P.vz * fz;
   let vl = P.vx * rx + P.vz * rz;
 
+  if (levOn) { P.nit = 100; P.nitLock = false; }
   if (P.nitLock && P.nit >= 25) P.nitLock = false;
   const nit = wantNit && !P.nitLock && P.nit > 0 && !inWater && thr >= 0;
   if (nit && thr === 0) thr = 1;
   if (nit) { P.nit = Math.max(0, P.nit - 26 * dt); if (P.nit <= 0) P.nitLock = true; }
   else P.nit = Math.min(100, P.nit + (wantNit ? 5 : 14) * dt);
   nitOn = nit;
-  let maxV = (onRoad ? 72 : 46) * (nit ? 1.5 : 1);
+  let maxV = (onRoad ? 72 : 46) * (nit ? 1.5 : 1) * (levOn ? 1.2 : 1) * (engineOn ? 1.12 : 1);
   if (flying) maxV = nit ? 260 : 120;
   if (dashing) maxV = 190;
   if (inWater) maxV = 14;
-  const accel = flying ? (nit ? 90 : 50) : dashing ? 160 : nit ? 85 : 38;
+  const accel = flying ? (nit ? 90 : 50) : dashing ? 160 : (nit ? 85 : 38) * (engineOn ? 1.25 : 1);
 
   braking = thr < 0 && vf > 0.5;
+  reversing = thr < 0 && vf < -0.5;
   if (thr > 0) vf += accel * Math.max(0, 1 - vf / maxV) * dt;
   else if (thr < 0) {
     if (vf > 0.5) vf -= 50 * dt;
-    else vf = Math.max(0, vf);
+    else vf = Math.max(-REV_MAX, vf - 24 * Math.max(0.15, 1 + vf / REV_MAX) * dt);   // marche arrière : ~60 km/h au plus
   }
   vf -= vf * (inWater ? 1.2 : (airb ? 0.03 : (onRoad ? 0.04 : 0.35))) * dt;
   if (thr === 0) { const roll = (airb ? 0.3 : (onRoad ? 1.2 : 4)) * dt; vf = Math.abs(vf) < roll ? 0 : vf - Math.sign(vf) * roll; }
@@ -112,7 +145,7 @@ function step(dt) {
     const hq = collideSolids();
     if (hq && (!hit || hq.sev > hit.sev)) hit = hq;
   }
-  if (hit && hit.sev > 2.5) carCrash(hit);
+  if (hit && hit.sev > 2.5) { carCrash(hit); crashHurt(hit.sev); }
 
   // altitude : turbo (G) = rase le sol et saute les montagnes, vol libre (F), sinon gravité
   const shh = surfaceAt(P.x, P.z);
@@ -131,15 +164,10 @@ function step(dt) {
     if (P.alt <= 0) { P.alt = 0; P.vy = 0; }
   }
 
-  updateTraffic(dt);
   updateDamage(dt);
   updateRepair(dt);
-  updateStructAnims(dt);
-  if (P.alt < 2.5) collideTraffic();
-  updateAnimals(dt);
-  updateEnts(dt);
-  updateBlasts(dt);
-  updateFx(dt);
+  worldTick(dt);
+  if (P.alt < 2.5 && !dead) collideTraffic();
 
   traveled += Math.hypot(P.x - ox, P.z - oz);
 
@@ -158,17 +186,4 @@ function step(dt) {
   }
 
   wheelAng -= vf * dt / 0.36;
-
-  // annonce du biome
-  biomeTimer -= dt;
-  if (biomeTimer <= 0) {
-    biomeTimer = 0.5;
-    biomeAt(P.x, P.z);
-    const b = dominantBiome();
-    if (b !== curBiome) { curBiome = b; applyTheme(b); }
-  }
-
-  CITY.step(dt);     // dernier appel qui touche à la position (collisions de la ville, passants, voitures)
-
-  if (osc) osc.frequency.setTargetAtTime(48 + Math.hypot(P.vx, P.vz) * 2.4 + thr * 14, actx.currentTime, 0.08);
 }

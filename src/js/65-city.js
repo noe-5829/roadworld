@@ -7,7 +7,7 @@ const C_SLOT = 3600, C_HU = 360, C_HV = 372, C_AVE = 3;
 const C_US = [-260, -180, -100, 0, 100, 180, 260];                      // axes des rues nord-sud (3 = l'autoroute)
 const C_VS = [-360, -280, -200, -120, -40, 40, 120, 200, 280, 360];     // axes des rues est-ouest
 const cityCache = new Map(), cityLive = new Map(), cityPeds = [], cityCars = [];
-let inCity = 0, cityTimer = 0, cityPop = 0, pedsKilled = 0, pedCombo = 0, pedComboT = 0, cityDenyT = 0, themeCity = false;
+let inCity = 0, cityTimer = 0, cityPop = 0, pedsKilled = save.p | 0, pedCombo = 0, pedComboT = 0, cityDenyT = 0, themeCity = false;
 const hrAt = (z, k) => Math.sin(z * 0.004 + k) * 6 + Math.sin(z * 0.0013 + k * 2) * 12 + 8;   // profil en long de l'autoroute
 const xRoad = (z, k) => k * ROAD_SP + wig(z, k);
 const cW = (c, u, v) => [c.x + u * c.cs + v * c.sn, c.z - u * c.sn + v * c.cs];                 // local -> monde
@@ -267,13 +267,13 @@ function cityDispose(c) {
 }
 function cityDist(c, x, z) { const [u, v] = cL(c, x, z); return Math.hypot(Math.max(Math.abs(u) - C_HU, 0), Math.max(Math.abs(v) - C_HV, 0)); }
 
-// ---------- collisions : la voiture rebondit sur les immeubles, lampadaires et arbres du parc ----------
-function cityCollide(c) {
-  const [u0, v0] = cL(c, P.x, P.z);
-  if (Math.abs(u0) > C_HU + 20 || Math.abs(v0) > C_HV + 20 || P.alt > 8) return;
+// repousse l'objet o (x, z) hors des immeubles et lampadaires de la ville c ; rend la normale en repère monde, ou null
+function cityPushOut(c, o, pr) {
+  const [u0, v0] = cL(c, o.x, o.z);
+  if (Math.abs(u0) > C_HU + 20 || Math.abs(v0) > C_HV + 20) return null;
   let u = u0, v = v0, nx = 0, nz = 0, hit = false;
-  const push = (px, pz, r) => {                       // cercle (la voiture) contre un point ou une boîte déjà ramenée à son point le plus proche
-    const dx = u - px, dz = v - pz, d2 = dx * dx + dz * dz, rr = r + 1.55;
+  const push = (px, pz, r) => {                       // cercle (le véhicule) contre un point ou une boîte déjà ramenée à son point le plus proche
+    const dx = u - px, dz = v - pz, d2 = dx * dx + dz * dz, rr = r + pr;
     if (d2 >= rr * rr) return;
     let ux, uz, d = Math.sqrt(d2);
     if (d > 1e-4) { ux = dx / d; uz = dz / d; } else { ux = 1; uz = 0; d = 0; }
@@ -283,45 +283,41 @@ function cityCollide(c) {
     if (u < b.u0 - 4 || u > b.u1 + 4 || v < b.v0 - 4 || v > b.v1 + 4) continue;
     if (u > b.u0 && u < b.u1 && v > b.v0 && v < b.v1) {   // au centre de la boîte : sortie par le côté le plus proche
       const e = [u - b.u0, b.u1 - u, v - b.v0, b.v1 - v], m = Math.min(...e);
-      if (m === e[0]) { u = b.u0 - 1.55; nx = -1; nz = 0; } else if (m === e[1]) { u = b.u1 + 1.55; nx = 1; nz = 0; } else if (m === e[2]) { v = b.v0 - 1.55; nx = 0; nz = -1; } else { v = b.v1 + 1.55; nx = 0; nz = 1; }
+      if (m === e[0]) { u = b.u0 - pr; nx = -1; nz = 0; } else if (m === e[1]) { u = b.u1 + pr; nx = 1; nz = 0; } else if (m === e[2]) { v = b.v0 - pr; nx = 0; nz = -1; } else { v = b.v1 + pr; nx = 0; nz = 1; }
       hit = true; continue;
     }
     push(clamp(u, b.u0, b.u1), clamp(v, b.v0, b.v1), 0);
   }
   for (const q of c.circ) if (Math.abs(u - q.u) < 4 && Math.abs(v - q.v) < 4) push(q.u, q.v, q.r);
-  if (!hit) return;
-  const wx = nx * c.cs + nz * c.sn, wz = -nx * c.sn + nz * c.cs;      // normale en repère monde
-  P.x += (u - u0) * c.cs + (v - v0) * c.sn; P.z += -(u - u0) * c.sn + (v - v0) * c.cs;
-  const vn_ = P.vx * wx + P.vz * wz;
+  if (!hit) return null;
+  o.x += (u - u0) * c.cs + (v - v0) * c.sn; o.z += -(u - u0) * c.sn + (v - v0) * c.cs;
+  return { x: nx * c.cs + nz * c.sn, z: -nx * c.sn + nz * c.cs };
+}
+// ---------- collisions : la voiture rebondit sur les immeubles, lampadaires et arbres du parc ----------
+function cityCollide(c) {
+  if (P.alt > 8) return;
+  const n = cityPushOut(c, P, onFoot ? 0.5 : 1.55);   // rayon du joueur : voiture ou piéton
+  if (!n) return;
+  const wx = n.x, wz = n.z, vn_ = P.vx * wx + P.vz * wz;
   if (vn_ < 0) {
     P.vx -= 1.3 * vn_ * wx; P.vz -= 1.3 * vn_ * wz;
-    if (vn_ < -12) { puff(P.x, P.y + 0.8, P.z); puff(P.x - wx, P.y + 1.2, P.z - wz); }
-    if (vn_ < -2.5) carCrash({ sev: -vn_, nx: wx, nz: wz, t: null });   // la tôle se froisse (visuel seulement) : étincelles et bruit comme contre un arbre
+    if (vn_ < -12 && !onFoot) { puff(P.x, P.y + 0.8, P.z); puff(P.x - wx, P.y + 1.2, P.z - wz); }
+    if (vn_ < -2.5 && !onFoot) { carCrash({ sev: -vn_, nx: wx, nz: wz, t: null }); crashHurt(-vn_); }   // la tôle se froisse : étincelles et bruit comme contre un arbre ; un très gros choc fait aussi mal
   }
+}
+// n'importe quel véhicule ou piéton (police) : repoussé hors de la ville la plus proche
+function cityPush(o, r) {
+  for (const c of cityLive.values()) if (c.group && cityDist(c, o.x, o.z) < 40) { const n = cityPushOut(c, o, r); if (n) return n; }
+  return null;
 }
 
 // ---------- passants ----------
-const pedMat = new THREE.MeshLambertMaterial({ vertexColors: true }), pedGeo = new Map();
-const SHIRT = [0xc0392b, 0x2980b9, 0xf1c40f, 0x27ae60, 0xecf0f1, 0x8e44ad, 0xe67e22, 0x16a085];
-const PANTS = [0x1f2a44, 0x3b3b3b, 0x5b4a3a, 0x2c3e50, 0x6b6f76], SKIN = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac], HAIR = [0x2b1d0e, 0x6b4423, 0xd4a64a, 0x111111, 0xb8472a];
-function pedParts(sh, pa, sk, ha) {
-  const key = [sh, pa, sk, ha].join();
-  let e = pedGeo.get(key); if (e) return e;
-  const parts = [], add = (g, hex, x, y, z) => parts.push(xform(paint(plain(g), hex), x, y, z));
-  add(new THREE.BoxGeometry(0.5, 0.7, 0.28), sh, 0, 1.36, 0);
-  add(new THREE.BoxGeometry(0.34, 0.34, 0.34), sk, 0, 1.9, 0);
-  add(new THREE.BoxGeometry(0.38, 0.12, 0.38), ha, 0, 2.1, 0.02);
-  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.12, 0.62, 0.14), sh, s * 0.33, 1.34, 0);
-  const leg = paint(plain(new THREE.BoxGeometry(0.2, 0.98, 0.22)), pa); leg.translate(0, -0.49, 0);
-  e = { body: mergeGeos(parts), leg }; pedGeo.set(key, e); return e;
-}
+// le dessin (visage, coiffure, bras et jambes articulés) vient de 43-people.js
 function makePed(tier) {
-  const r = Math.random, e = pedParts(SHIRT[r() * 8 | 0], PANTS[r() * 5 | 0], SKIN[r() * 5 | 0], HAIR[r() * 5 | 0]);
-  const g = new THREE.Group(), body = new THREE.Mesh(e.body, pedMat), legs = []; body.castShadow = true; g.add(body);
-  for (const s of [-1, 1]) { const pv = new THREE.Group(); pv.position.set(s * 0.13, 1.0, 0); pv.add(new THREE.Mesh(e.leg, pedMat)); g.add(pv); legs.push({ pv, ph: s > 0 ? 0 : Math.PI }); }
+  const per = buildPerson(pedLook(Math.random));
   let aura = null;
-  if (tier) { aura = new THREE.Mesh(auraGeo, auraMats[tier]); aura.scale.set(0.6, 1.15, 0.6); aura.position.y = 1.05; g.add(aura); }
-  return { g, body, legs, aura };
+  if (tier) { aura = new THREE.Mesh(auraGeo, auraMats[tier]); aura.scale.set(0.6, 1.15, 0.6); aura.position.y = 1.05; per.g.add(aura); }
+  return { g: per.g, body: per.body, legs: per.legs, arms: per.arms, per, aura };
 }
 const nodePos = (c, n) => cW(c, C_US[n[0]] + n[2] * (n[0] === C_AVE ? 29.5 : 9.5), C_VS[n[1]] + n[3] * 9.5);
 // les passants marchent de coin de trottoir en coin de trottoir : [rue nord-sud, rue est-ouest, côté u, côté v]
@@ -345,7 +341,7 @@ function spawnPed(c) {
   const roll = Math.random(), tier = roll < 0.015 ? 2 : (roll < 0.085 ? 1 : 0), m = makePed(tier);
   const sc = 0.92 + Math.random() * 0.2; m.g.scale.setScalar(sc);
   scene.add(m.g);
-  const p = { kind: 'ped', c, g: m.g, body: m.body, legs: m.legs, aura: m.aura, tier, name: 'ped', n, x, z, y: surfaceAt(x, z) + 0.14, yaw: 0, sp0: 1.1 + Math.random() * 0.6, ph: Math.random() * 6, legsOn: true, flee: false, sc, dead: false, age: 0, prev: null };
+  const p = { kind: 'ped', c, g: m.g, body: m.body, legs: m.legs, arms: m.arms, per: m.per, aura: m.aura, tier, name: 'ped', n, x, z, y: surfaceAt(x, z) + 0.14, yaw: 0, sp0: 1.1 + Math.random() * 0.6, ph: Math.random() * 6, legsOn: true, flee: false, sc, dead: false, age: 0, prev: null };
   p.tx = x; p.tz = z; pedNext(p);
   cityPeds.push(p);
   return true;
@@ -354,12 +350,15 @@ function killPed(p) {
   p.dead = true; p.age = 0; p.bleed = 5; p.bt = 0;
   p.kvx = P.vx * 0.8 + (Math.random() - 0.5) * 4; p.kvz = P.vz * 0.8 + (Math.random() - 0.5) * 4;
   p.kvy = 5 + Math.random() * 7 + Math.min(Math.hypot(P.vx, P.vz), 60) * 0.15; p.spin = (Math.random() - 0.5) * 12;
+  setPersonLOD(p.per, false); p.per.root.rotation.x = 0; p.per.root.position.y = 0;
   for (const l of p.legs) l.pv.rotation.x = (Math.random() - 0.5) * 1.6;
+  for (const l of p.arms) { l.pv.rotation.x = (Math.random() - 0.5) * 2.6; l.pv.rotation.z = (Math.random() - 0.5) * 1.4; }
   bleed(p.x, p.y + 0.9, p.z, 0.9, P.vx, P.vz);
   if (p.aura) p.aura.visible = false;
   pedCombo = pedComboT > 0 ? Math.min(pedCombo + 1, 5) : 1; pedComboT = 4;     // enchaîner les passants multiplie le gain (×5 max)
   pedsKilled++; const el = $('pkills'); if (el) el.textContent = pedsKilled;
   addMoney(12 * TIER_MUL[p.tier] * pedCombo, 'Passant' + TIER_TXT[p.tier] + (pedCombo > 1 ? ' · combo ×' + pedCombo : ''));
+  heatAdd(18, 'passant');
 }
 function pedStep(p, dt, pd, pspd) {
   const sx = P.x - P.px, sz = P.z - P.pz, l2 = sx * sx + sz * sz;
@@ -373,10 +372,9 @@ function pedStep(p, dt, pd, pspd) {
     p.yaw += clamp(normAngle(Math.atan2(-ex, -ez) - p.yaw), -7 * dt, 7 * dt);
   }
   p.y = surfaceAt(p.x, p.z) + 0.14;
-  p.ph += spd * dt * 2.4;
-  const near = pd < 90, a = Math.sin(p.ph) * Math.min(0.8, 0.25 + spd * 0.12);
-  if (near !== p.legsOn) { p.legsOn = near; for (const l of p.legs) l.pv.visible = near; }
-  if (near) for (const l of p.legs) l.pv.rotation.x = Math.sin(p.ph + l.ph) * Math.min(0.8, 0.25 + spd * 0.12);
+  const near = pd < 90;
+  setPersonLOD(p.per, !near);
+  if (near) animatePerson(p.per, dt, spd, 0, 0);
 }
 
 // ---------- voitures de la ville : circulent à droite, certaines sont garées ----------
@@ -399,8 +397,8 @@ function spawnCityCar(c, park) {
     if (list.some((q, i) => !(ax && i === C_AVE) && Math.abs(s - q) < 16)) return false;
   }
   for (const q of cityCars) if (Math.hypot(q.x - x, q.z - z) < 12) return false;
-  const r = Math.random(), type = r < 0.55 ? 'hatch' : (r < 0.7 ? 'pickup' : (r < 0.9 ? 'van' : 'truck'));
-  const m = makeTrafficCar(type, TRAFFIC_COLORS[Math.random() * TRAFFIC_COLORS.length | 0]);
+  const type = pickCarType(true);
+  const m = makeTrafficCar(type, carColor(type));
   Object.assign(o, { type, g: m.g, body: m.body, spins: m.spins, circles: m.circles, x, z, y: surfaceAt(x, z) + 0.08, yaw: 0, pitch: 0, base: 8 + Math.random() * 6, wOn: true });
   o.yaw = carYaw(o); cityCars.push(o);
   return true;
@@ -456,6 +454,7 @@ function destroyCityCar(o, i, power, lite) {
   }
   carsDestroyed++; $('kills').textContent = carsDestroyed;
   addMoney(CAR_REW[o.type] || 30, CAR_NAME[o.type] || 'Voiture');
+  heatAdd(9, 'voiture');
 }
 function cityCarHits() {
   for (let i = cityCars.length - 1; i >= 0; i--) {
@@ -472,7 +471,6 @@ function cityCarHits() {
     if (!hit) continue;
     const pw = clamp(impact / 22, 0.8, 1.8);
     destroyCityCar(o, i, pw, false);
-    carCrash({ sev: clamp(4 + impact * 0.2, 4, 15), nx: hnx, nz: hnz, t: null });   // une bosse de plus (visuel seulement), comme le trafic de la route
     const kick = 12 + 8 * pw, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);   // le souffle propulse la voiture
     P.vx += fx * kick; P.vz += fz * kick; nitK = Math.min(1, nitK + 0.7);
   }
@@ -532,7 +530,7 @@ function cityStep(dt) {
     const p = cityPeds[i], pd = Math.hypot(P.x - p.x, P.z - p.z);
     if (pd > 260 || !p.c.group) { scene.remove(p.g); cityPeds.splice(i, 1); continue; }
     if (p.dead) { updateCorpse(p, dt); if (p.age > 30) { scene.remove(p.g); cityPeds.splice(i, 1); continue; } }
-    else pedStep(p, dt, pd, Math.hypot(P.vx, P.vz));
+    else pedStep(p, dt, pd, onFoot ? 0 : Math.hypot(P.vx, P.vz));
     p.g.position.set(p.x - ox, p.y, p.z - oz); p.g.rotation.y = p.yaw; p.g.visible = pd < 260;
   }
   for (let i = cityCars.length - 1; i >= 0; i--) {
@@ -541,10 +539,20 @@ function cityStep(dt) {
     carStep(o, dt, pd);
     o.g.position.set(o.x - ox, o.y, o.z - oz); o.g.rotation.set(o.pitch, o.yaw, 0);
   }
-  if (P.alt < 2.5) cityCarHits();
+  if (P.alt < 2.5 && !onFoot) cityCarHits();
+}
+function cityBlocked(x, z, r) {
+  for (const c of cityLive.values()) {
+    if (!c.group) continue;
+    const [u, v] = cL(c, x, z);
+    if (Math.abs(u) > C_HU + 20 || Math.abs(v) > C_HV + 20) continue;
+    for (const b of c.boxes) { const dx = u - clamp(u, b.u0, b.u1), dz = v - clamp(v, b.v0, b.v1); if (dx * dx + dz * dz < r * r) return true; }
+    for (const q of c.circ) { const dx = u - q.u, dz = v - q.v, rr = q.r + r; if (dx * dx + dz * dz < rr * rr) return true; }
+  }
+  return false;
 }
 function cityFlush() { for (const c of cityLive.values()) while (c.job) { if (c.job.next().done) c.job = null; } }   // finit toutes les constructions en cours (tests)
-return { flush: cityFlush, inside: () => inCity > 0.5, mask: cityMask, tint: cityTint, filter: cityFilter, locksMode: cityLocksMode, step: cityStep, blast: cityBlast,   // crochets du moteur
+return { pedKills: () => pedsKilled, blocked: cityBlocked, push: cityPush, flush: cityFlush, inside: () => inCity > 0.5, mask: cityMask, tint: cityTint, filter: cityFilter, locksMode: cityLocksMode, step: cityStep, blast: cityBlast,   // crochets du moteur
   site: citySite, build: cityBuild, live: cityLive, peds: cityPeds, cars: cityCars, spawnPed, spawnCar: spawnCityCar, killPed, collide: cityCollide, nodePos, cW, cL, teleport: cityTeleport };   // aussi utilisés par les tests
 })();
 if (typeof window !== 'undefined') window.__city = CITY;

@@ -77,7 +77,7 @@ function screenRect() {
 function warmup() {
   const tmp = [];
   const keep = o => { o.position.set(0, -500, 0); scene.add(o); tmp.push(o); return o; };
-  for (const t of ['hatch', 'pickup', 'van', 'truck']) keep(makeTrafficCar(t, 0xc0392b).g);
+  for (const t of ['hatch', 'taxi', 'sport', 'pickup', 'van', 'ambulance', 'bus', 'truck']) keep(makeTrafficCar(t, 0xc0392b).g);
   const an = makeAnimal('deer'); keep(an.g);
   const au = new THREE.Mesh(auraGeo, auraMats[1]); an.g.add(au);
   keep(makeBrainrot().g); keep(makeGabriel().g); keep(makeBoss().g);

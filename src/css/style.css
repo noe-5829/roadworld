@@ -17,6 +17,7 @@
   --money:#80dc86;
   --animal:#ff5e52;
   --car:#ff9c2e;
+  --cop:#7db4ff;
   --bad:#ff6b5d;
   --num:"RI Num",Impact,"Arial Narrow",sans-serif;
   --txt:"RI Txt","Helvetica Neue",Arial,sans-serif;
@@ -49,7 +50,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px
 .tally .c{display:flex;align-items:center;gap:10px;min-width:0}
 .tally svg{flex:none;width:28px;height:28px;fill:currentColor;opacity:.95}
 .tally b{font:400 var(--cnt)/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:.005em}
-.an{color:var(--animal)} .ca{color:var(--car)} .pe{color:var(--paint)}
+.an{color:var(--animal)} .ca{color:var(--car)} .pe{color:var(--paint)} .po{color:var(--cop)}
 #panel .dash{margin:22px 0 16px}
 #shop{list-style:none;margin:12px 0 0;padding:0}
 #shop li{display:grid;grid-template-columns:32px 68px 1fr;align-items:center;column-gap:8px;height:38px;font:500 17px/1 var(--txt);transition:opacity .25s}
@@ -58,6 +59,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px
 #shop .ok .p{color:var(--money)}
 #shop .no .p{color:var(--bad)}
 #shop .n{color:var(--paint);white-space:nowrap}
+#shop .own .p{color:var(--amber)}
 #shop .no{opacity:.46}
 #shop .no .n{color:rgba(239,234,219,.7)}
 #shop li.hit{animation:buy .55s ease-out}
@@ -67,7 +69,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px
 
 #panel .keys{margin-top:20px;display:flex;flex-direction:column;gap:7px}
 #panel .keys h3{margin-bottom:4px}
-#panel .keys .r{display:grid;grid-template-columns:112px 1fr;align-items:center;font:400 14.5px/1.1 var(--txt);color:rgba(239,234,219,.86)}
+#panel .keys .r{display:grid;grid-template-columns:84px 1fr;align-items:center;font:400 14.5px/1.1 var(--txt);color:rgba(239,234,219,.86);white-space:nowrap}
 #panel .keys .r span{display:flex;gap:4px}
 #panel .keys kbd{min-width:24px;height:24px;padding:0 6px;font-size:12.5px}
 
@@ -84,12 +86,43 @@ body.playing #live{display:block}
 .spd b{font:400 84px/.95 var(--num);font-variant-numeric:tabular-nums;letter-spacing:.005em;color:var(--paint)}
 .spd small{font:500 17px/1 var(--txt);color:rgba(239,234,219,.6)}
 .nit{display:flex;align-items:center;gap:12px;margin-top:12px}
-.nit .l{font:500 14px/1 var(--txt);color:rgba(239,234,219,.6);width:44px;flex:none}
+.nit .l,.hp .l{font:500 14px/1 var(--txt);color:rgba(239,234,219,.6);width:52px;flex:none}
 .nit .b{flex:1;display:flex;gap:3px;height:12px}
 .nit i{flex:1;border-radius:2px;background:rgba(239,234,219,.14);transition:background-color .12s}
 .nit i.on{background:var(--amber)}
 .nit.use i.on{background:#fff7e0}
 .nit.lock i.on{background:var(--bad)}
+.hp{display:flex;align-items:center;gap:12px;margin-top:9px}
+.hp .b{flex:1;display:flex;gap:3px;height:12px}
+.hp i{flex:1;border-radius:2px;background:rgba(239,234,219,.14);transition:background-color .15s}
+.hp i.on{background:var(--paint)}
+.hp.mid i.on{background:var(--amber)}
+.hp.low i.on{background:var(--bad)}
+.hp.low{animation:hpwarn .7s steps(1) infinite}
+@keyframes hpwarn{50%{opacity:.55}}
+
+/* niveau de recherche : étoiles qui alternent rouge et bleu, comme les gyrophares */
+#wanted{position:absolute;top:104px;right:24px;display:flex;gap:6px;padding:9px 14px;border-radius:10px;background:rgba(22,23,21,.74);opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s}
+#wanted.on{opacity:1;transform:none}
+#wanted svg{width:24px;height:24px;fill:rgba(239,234,219,.16)}
+#wanted svg.lit{fill:#ff6b5d;animation:siren .6s steps(1) infinite}
+#wanted svg.lit:nth-child(even){animation-delay:-.3s}
+@keyframes siren{0%{fill:#ff6b5d}50%{fill:#6ea8ff}}
+
+/* mort : la plaque de signalisation du jeu, au centre */
+#hurt{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(190,24,16,.62) 100%)}
+#over{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;padding:10vh 0 0 var(--pw);background:linear-gradient(rgba(9,10,9,.74),rgba(9,10,9,.4) 36%,rgba(9,10,9,0) 64%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s,visibility 0s .6s}
+#over.on{opacity:1;visibility:visible;transition:opacity .6s .5s,visibility 0s .5s}
+#over .plate{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 46px 20px;border-radius:14px;background:var(--ac);color:var(--ink)}
+#over .plate::before{content:"";position:absolute;inset:5px;border:3px solid var(--ink);border-radius:10px;opacity:.85;pointer-events:none}
+#over .plate b{font:400 64px/1 var(--num)}
+#over .plate span{font:600 19px/1 var(--txt);opacity:.8}
+#over .fee{font:500 18px/1 var(--txt);color:rgba(239,234,219,.82)}
+#over .fee b{font-weight:700;color:var(--bad)}
+#over .go{display:flex;align-items:center;gap:10px;font:500 17px/1 var(--txt);color:var(--paint)}
+#newgame{position:relative;margin-top:6px;border:0;background:none;color:rgba(239,234,219,.5);font:500 15px/1 var(--txt);cursor:pointer;padding:6px 10px;border-radius:6px}
+#newgame:hover{color:var(--bad);background:rgba(239,234,219,.06)}
+
 
 /* billet de banque (gain d'argent) */
 #pops{position:fixed;z-index:6;left:calc(50% + var(--pw) / 2);top:24%;width:0;height:0;pointer-events:none;transition:opacity .2s,left .32s cubic-bezier(.3,.7,.2,1)}
@@ -143,8 +176,7 @@ body.playing #live{display:block}
   .spd b{font-size:60px} #drive{padding-top:10px;padding-bottom:12px}
   #cmds .r{font-size:14.5px} #cmds .grp{gap:7px} #cmds .grp+.grp{margin-top:15px}
 }
-@media (max-height:705px){ #panel .keys{display:none} }   /* trop peu de place : les touches restent listées sur l'écran d'accueil */
-@media (max-height:775px){
+@media (max-height:830px){
   :root{--cnt:38px}
   .tally{margin-top:10px}
   #shop{margin-top:8px} #shop li{height:27px;font-size:15.5px} #shop kbd{height:22px}

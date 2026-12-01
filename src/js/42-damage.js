@@ -68,12 +68,29 @@ function inRepairZone() {
   }
   return false;
 }
+let stFrac = 0, stPaid = 0, stBroke = false;                       // réparation payante sous l'auvent : points de vie en cours, dollars versés, plus d'argent
 function updateRepair(dt) {
+  if (onFoot) { repairT = 0; repairNote = false; stFrac = stPaid = 0; stBroke = false; return; }
   const slow = Math.hypot(P.vx, P.vz) < 9 && !flying && !dashing && P.alt < 1;
-  if (!slow || !inRepairZone()) { repairT = 0; repairNote = false; return; }
+  if (!slow || !inRepairZone()) { repairT = 0; repairNote = false; stFrac = stPaid = 0; stBroke = false; return; }
   repairT += dt;
   if (P.nit < 100) P.nit = Math.min(100, P.nit + 40 * dt);
   if (repairT < 0.8) return;
+  // tôle : les points de vie reviennent à 12 PV/s, facturés REPAIR_STATION $ chacun (deux fois moins cher que la boutique, mais il faut aller à la station)
+  if (!gameOver && carHp < maxCarHp()) {
+    stFrac += dt * 12;
+    const pts = Math.floor(stFrac);
+    if (pts > 0) {
+      stFrac -= pts;
+      const can = Math.min(pts, Math.ceil(maxCarHp() - carHp), Math.floor(money / REPAIR_STATION));
+      if (can <= 0) { if (!stBroke) { stBroke = true; showHint('Station-service · il te manque ' + fmtMoney(REPAIR_STATION - money) + ' $ pour continuer la réparation', 3400); } }
+      else {
+        carHp = Math.min(maxCarHp(), carHp + can); money -= can * REPAIR_STATION; stPaid += can * REPAIR_STATION; setMoney(); shopDirty = true; saveSoon();
+        if (Math.random() < 0.5) wrench();
+        if (carHp >= maxCarHp()) { showHint('Station-service · voiture réparée · −' + fmtMoney(stPaid) + ' $', 3400); stPaid = 0; }
+      }
+    }
+  }
   if (dents.length) {
     const k = Math.exp(-dt * 2.4);
     let mx = 0; for (const e of dents) { e.depth *= k; if (e.depth > mx) mx = e.depth; }
@@ -93,7 +110,7 @@ function updateDamage(dt) {
   smokeT -= dt;
   if (smokeT > 0) return;
   smokeT = Math.max(0.07, 0.22 - (dmgSum - 0.5) * 0.12);
-  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
-  const p = pt(smoke, P.x + fx * 1.3, P.y + 1.0, P.z + fz * 1.3, P.vx * 0.5, 1.6 + Math.random(), P.vz * 0.5, 0.28, 1.4, 0.26, 0.26, 0.27);
+  const B = onFoot ? PK : P, sp = onFoot ? 0 : 0.5, fx = -Math.sin(B.yaw), fz = -Math.cos(B.yaw);
+  const p = pt(smoke, B.x + fx * 1.3, B.y + 1.0, B.z + fz * 1.3, P.vx * sp, 1.6 + Math.random(), P.vz * sp, 0.28, 1.4, 0.26, 0.26, 0.27);
   p.gr = 2.6; p.k = 1;
 }

@@ -65,13 +65,28 @@ function startGame() {
   applyTheme(curBiome >= 0 ? curBiome : 2);
   vo.cur = 0; vo.tgt = panelPx(); vo.dirty = true;
   hudOn = true; requestAnimationFrame(() => $('hud').classList.remove('off'));
+  fitKeys();
   startAudio();
 }
 
+setMoney(); refreshShop();
+// « Nouvelle partie » : n'apparaît que s'il y a une progression à effacer ; deux clics à trois secondes d'écart pour confirmer
+{
+  const ng = $('newgame'); let ngT = -9e9;
+  if (hasProgress()) ng.hidden = false;
+  ng.onclick = () => {
+    const now = performance.now();
+    if (now - ngT < 3000) { wiping = true; try { localStorage.removeItem(SAVE_KEY); } catch (e) {} location.reload(); return; }
+    ngT = now; ng.textContent = 'Tout effacer ? Clique encore';
+    setTimeout(() => { if (performance.now() - ngT >= 2990) ng.textContent = 'Nouvelle partie'; }, 3000);
+  };
+}
+$('akills').textContent = animalsKilled; $('kills').textContent = carsDestroyed; $('pkills').textContent = CITY.pedKills(); $('ckills').textContent = copsKilled;
+if (levOn) paintCar();
 P.x = 0; P.z = 0; P.yaw = 0; camYaw = 0;
 P.y = Math.max(surfaceAt(0, 0), WATER);
 applyCamMode();
-window.__rd = { rebuild: () => { refreshChunks(true); while (pending.length) processChunks(40); }, S: { TPL, getTpl, genSites, chunkBlockers, bakeChunkStructures, structMat, winMat, signMat, signTex, K, SITES, windmillBlades, roadX, roadWd, updateWindows, surfaceAt, heightAt }, dents, carCrash, resetDamage, dentA, dentB, gab: () => [!!gabTex, gabFaces.length, gabAspect], GEO, leafTint, mulberry32, THEMES, pools: { fire, glow, smoke, blood, splat }, buildChunk, biome: (x, z) => { biomeAt(x, z); return Array.from(BW); }, car, setWings: k => { wingK = k; updateWings(0, k > 0.5); }, setTime: v => { time = v; }, P, traffic, animals, chunks, ents, renderer, scene, camera, getState: () => ({ cruise, started, curBiome, traveled, hudOn, flying, dashing, money, camMode }), frame, step, setMenuView, setMode, buyShop, addMoney, SHOP, keys, kk, setMoneyTo: v => { money = v; setMoney(); }, settings: () => ({ cruise, flying, dashing, hudOn, camMode, nitOn, money }) };
+window.__rd = { People: { buildPerson, animatePerson, setPersonLOD, pedLook, LOOK_PLAYER, LOOK_COP, LOOK_SWAT, personMat }, V17: { spawnCop, setHeat: n => { heat = n; lastCrime = time; }, copsKilled: () => copsKilled, hurtCop, kk, keys, cruise: () => cruise, hp: () => carHp, maxHp: maxCarHp, footHp: () => footHp, heat: () => heat, stars: heatStars, over: () => gameOver, onFoot: () => onFoot, PK, cops, officers, hurt: hurtPlayer, kill: killPlayer, respawn, toggleCar, callCar, repairCost, armor: () => armorOn, engine: () => engineOn, cannon: () => cannonOn, lev: () => levOn, save, heatAdd, deathT: () => deathT, cn: CN, missiles, buyCannon, buyLeviathan, mk: makeTrafficCar }, rebuild: () => { refreshChunks(true); while (pending.length) processChunks(40); }, S: { TPL, getTpl, genSites, chunkBlockers, bakeChunkStructures, structMat, winMat, signMat, signTex, K, SITES, windmillBlades, roadX, roadWd, updateWindows, surfaceAt, heightAt }, dents, carCrash, resetDamage, dentA, dentB, gab: () => [!!gabTex, gabFaces.length, gabAspect], GEO, leafTint, mulberry32, THEMES, pools: { fire, glow, smoke, blood, splat }, buildChunk, biome: (x, z) => { biomeAt(x, z); return Array.from(BW); }, car, setWings: k => { wingK = k; updateWings(0, k > 0.5); }, setTime: v => { time = v; }, P, traffic, animals, chunks, ents, renderer, scene, camera, getState: () => ({ cruise, started, curBiome, traveled, hudOn, flying, dashing, money, camMode }), frame, step, setMenuView, setMode, buyShop, addMoney, SHOP, keys, kk, setMoneyTo: v => { money = v; setMoney(); }, settings: () => ({ cruise, flying, dashing, hudOn, camMode, nitOn, money }) };
 
 setTimeout(() => {
   refreshChunks(true);

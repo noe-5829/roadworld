@@ -17,6 +17,7 @@ const mTrim = new THREE.MeshLambertMaterial({ color: 0x3b3f48, emissive: 0x0c0d1
 const mAccent = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
 const mirrorGlass = useEnv(new THREE.MeshStandardMaterial({ color: 0xa9bfd4, roughness: 0.08, metalness: 0.9 }), 1);
 const bodyMat = useEnv(new THREE.MeshPhysicalMaterial({ color: 0xb91c1c, roughness: 0.19, metalness: 0.52, clearcoat: 1, clearcoatRoughness: 0.075 }), 1.15);
+const paintMats = [bodyMat];                                   // peinture : rouge, or (Léviathan) ou noircie (épave)
 function ibox(w, h, d, m, x, y, z, rx, ry, rz) {
   const o = addBox(interior, w, h, d, m, x, y, z);
   if (rx) o.rotation.x = rx; if (ry) o.rotation.y = ry; if (rz) o.rotation.z = rz;
@@ -54,7 +55,7 @@ ibox(0.32, 0.09, 0.03, mDark, 0, 1.28, -0.08);
 ibox(0.28, 0.065, 0.01, mirrorGlass, 0, 1.28, -0.063);
 ibox(0.02, 0.1, 0.02, mBlack, 0, 1.34, -0.06, 0.5);
 
-// petits sapins magiques accroches au retroviseur
+// un seul sapin magique, au milieu de la vue intérieure : accroché par une pince au bord haut du pare-brise, pile dans l'axe du conducteur
 const sapinPivots = [], wisps = [];
 {
   const pts = [[0,0],[0.035,-0.06],[0.02,-0.06],[0.055,-0.115],[0.03,-0.115],[0.07,-0.18],[0.012,-0.18],[0.012,-0.205],[-0.012,-0.205],[-0.012,-0.18],[-0.07,-0.18],[-0.03,-0.115],[-0.055,-0.115],[-0.02,-0.06],[-0.035,-0.06]];
@@ -65,22 +66,21 @@ const sapinPivots = [], wisps = [];
   wgr.addColorStop(0, 'rgba(255,255,255,0.9)'); wgr.addColorStop(1, 'rgba(255,255,255,0)');
   wg.fillStyle = wgr; wg.fillRect(0, 0, 64, 64);
   const wispTex = new THREE.CanvasTexture(wc);
-  const cols = [0x22c55e, 0xf97316, 0x38bdf8];
-  cols.forEach((c, i) => {
-    const pv = new THREE.Group();
-    pv.position.set(-0.12 + i * 0.12, 1.24, -0.05);
-    const mat = new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide });
-    const tree = new THREE.Mesh(treeGeo, mat); tree.position.y = -0.05; tree.scale.setScalar(0.85);
-    pv.add(tree);
-    const band = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.012), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
-    band.position.set(0, -0.15, 0.002); pv.add(band);
-    const str = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.06, 0.004), mBlack); str.position.y = -0.025; pv.add(str);
-    interior.add(pv); sapinPivots.push(pv);
-    for (let k = 0; k < 3; k++) {
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: wispTex, color: c, transparent: true, opacity: 0, depthWrite: false }));
-      interior.add(sp); wisps.push({ sp, pv, o: k / 3 + i * 0.11 });
-    }
-  });
+  const c = new THREE.Color(0x1faa4f); c.r = Math.pow(c.r, 2.2); c.g = Math.pow(c.g, 2.2); c.b = Math.pow(c.b, 2.2);   // vert « Magic Tree » en sRGB -> linéaire (sinon il est délavé)
+  ibox(0.05, 0.03, 0.06, mDark, -0.4, 1.355, 0.02);                     // la pince sur le bord du pare-brise
+  const pv = new THREE.Group();
+  pv.position.set(-0.4, 1.335, -0.03);
+  const mat = new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide });
+  const tree = new THREE.Mesh(treeGeo, mat); tree.position.y = -0.03; tree.scale.setScalar(0.42);
+  pv.add(tree);
+  const band = new THREE.Mesh(new THREE.PlaneGeometry(0.042, 0.01), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+  band.position.set(0, -0.03 - 0.115 * 0.42, 0.002); band.scale.setScalar(0.6); pv.add(band);
+  const str = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.03, 0.003), mBlack); str.position.y = -0.015; pv.add(str);
+  interior.add(pv); sapinPivots.push(pv);
+  for (let k = 0; k < 3; k++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: wispTex, color: c, transparent: true, opacity: 0, depthWrite: false }));
+    interior.add(sp); wisps.push({ sp, pv, o: k / 3 });
+  }
 }
 
 const wheelPivot = new THREE.Group();
@@ -119,6 +119,7 @@ const blackMat = new THREE.MeshStandardMaterial({ color: 0x090b0e, roughness: 0.
 const chromeMat = useEnv(new THREE.MeshStandardMaterial({ color: 0xe0e5eb, roughness: 0.19, metalness: 0.92 }), 1.3);
 const headMat = new THREE.MeshBasicMaterial({ color: 0xfff6d5 });
 const tailMat = new THREE.MeshBasicMaterial({ color: 0x7a0b0b });
+const revMat = new THREE.MeshBasicMaterial({ color: 0x35302c });            // feux de recul : s'allument en blanc quand on recule
 const tailMatTraffic = new THREE.MeshBasicMaterial({ color: 0x9a1212 });
 // normales lissées : on moyenne les facettes voisines tant que l'angle reste doux (les arêtes vives restent vives)
 function smoothGeo(g, deg) {
@@ -166,6 +167,7 @@ for (const sx of [-1, 1]) {
   addBox(ext, 0.4, 0.14, 0.06, headMat, sx * 0.62, 0.7, -2.16);
   addBox(ext, 0.45, 0.12, 0.06, tailMat, sx * 0.62, 0.72, 2.16);
   addBox(ext, 0.06, 0.25, 0.1, blackMat, sx * 0.6, 1.04, 2.0);
+  addBox(ext, 0.22, 0.07, 0.05, revMat, sx * 0.56, 0.43, 2.28);
 }
 addBox(ext, 1.75, 0.06, 0.42, bodyMat, 0, 1.18, 2.0);
 
@@ -240,6 +242,7 @@ const wingsRig = [];
     const m = new THREE.Mesh(g, mat); m.castShadow = true; return m;
   };
   const wingMat = bodyMat.clone(); wingMat.side = THREE.DoubleSide;
+  paintMats.push(wingMat);
   const tipMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide });
   for (const sx of [-1, 1]) {
     const pivot = new THREE.Group(); pivot.position.set(sx * 0.5, 0.74, 1.15); pivot.userData.keep = true;

@@ -127,7 +127,7 @@ function hurtEnt(E, i, dmg) {
   return false;
 }
 function updateEnts(dt) {
-  const pspd = Math.hypot(P.vx, P.vz);
+  const pspd = onFoot ? 0 : Math.hypot(P.vx, P.vz);
   for (let i = ents.length - 1; i >= 0; i--) {
     const E = ents[i];
     const dx = P.x - E.x, dz = P.z - E.z, d = Math.hypot(dx, dz) || 0.001;
@@ -165,6 +165,7 @@ function updateEnts(dt) {
 
 function blastAt(x, z, r) {
   CITY.blast(x, z, r);
+  copsBlast(x, z, r);
   for (let i = traffic.length - 1; i >= 0; i--) { const T = traffic[i]; if (Math.hypot(T.x - x, T.z - z) < r) destroyTraffic(T, i, 1, true); }
   for (const a of animals) if (!a.dead && Math.hypot(a.x - x, a.z - z) < r) killAnimal(a, 30);
   for (let i = ents.length - 1; i >= 0; i--) { const E = ents[i]; if (Math.hypot(E.x - x, E.z - z) < r + E.r * 0.6) hurtEnt(E, i, 1); }

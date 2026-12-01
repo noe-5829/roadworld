@@ -117,7 +117,7 @@ function spawnAnimalHerd() {
 function updateAnimals(dt) {
   animalTimer -= dt;
   if (animalTimer <= 0) { animalTimer = 0.42; if (animals.length < MAXA) spawnAnimalHerd(); }
-  const pspd = Math.hypot(P.vx, P.vz);
+  const pspd = onFoot ? 0 : Math.hypot(P.vx, P.vz);     // à pied : ni écrasées ni effrayées
   for (let i = animals.length - 1; i >= 0; i--) {
     const a = animals[i];
     const dx = a.x - P.x, dz = a.z - P.z, pd = Math.hypot(dx, dz);
@@ -156,7 +156,7 @@ function updateAnimals(dt) {
 }
 
 // ================= mort des animaux =================
-let animalsKilled = 0;
+let animalsKilled = save.a | 0;
 function killAnimal(a, spd) {
   const S = SPECIES[a.name], m = Math.sqrt(S.len * S.wid);
   a.dead = true; a.age = 0; a.state = 'dead'; a.sp = 0; a.bleed = 7; a.bt = 0;
@@ -167,6 +167,7 @@ function killAnimal(a, spd) {
   animalsKilled++; $('akills').textContent = animalsKilled;
   if (a.aura) a.aura.visible = false;
   rewardAnimal(a);
+  heatAdd(3 + 2 * (a.tier | 0), 'bête');
 }
 function updateCorpse(a, dt) {
   a.age += dt;
