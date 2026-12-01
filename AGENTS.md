@@ -1,0 +1,36 @@
+# Road World — lis ceci en premier (toute IA, tout humain)
+
+Road World est un projet de jeux de conduite 3D **jouables dans un navigateur PC** (GitHub Pages, sans installation), open source et gratuit. Public : Noé (propriétaire), ses amis, puis tout le monde. Cible technique : MacBook Air M1 **et** PC portables à carte graphique intégrée, 60 images/s, batterie raisonnable.
+
+Dépôt : `noe-5829/roadworld` · Site : https://noe-5829.github.io/roadworld/
+
+## Les trois jeux
+| Dossier | Jeu | En une phrase |
+|---|---|---|
+| `games/libre/` | **Libre** | Monde ouvert réaliste et beau (esprit GTA / Minecraft). Pas de police, pas d'agents. On se balade, on saute, on cherche des easter eggs. |
+| `games/goofy/` | **Goofy** | La « Route Infinie » actuelle (v17, voir `docs/LEGACY-V17.md`) : n'importe quoi permis, boss, explosions, Gabriel Vatal, police rigolote, canon. Elle garde son âme. |
+| `games/arcade/` | **Arcade** | Inspiré à l'extrême de *Smashy Road: Wanted 2* (niveaux de recherche, missions, véhicules à débloquer, billets, easter eggs, sauts). Identité visuelle : voir `docs/DESIGN.md`. |
+
+Un menu principal (`index.html` à la racine, dossier `menu/`) permet de choisir. Chaque jeu est **une page à part** (`games/<id>/index.html`) : aucun état partagé entre jeux, rechargement propre.
+
+## Le socle commun (`common/`)
+`core` (boucle, entrées, sauvegarde, réglages, chargement, performances) · `ui` (menus, HUD, polices, couleurs) · `sky` (ciel, soleil, jour/nuit) · `render` (chargement par zones, optimisation invisible) · `vehicles` `people` `fx` (voitures, dégâts, personnages, effets). Ce sont les **mêmes** modules pour les trois jeux.
+
+## Règles d'or
+1. **Tu travailles uniquement dans les dossiers qui t'appartiennent** (`OWNERS.md`). Jamais dans ceux des autres. Besoin d'une modification ailleurs → un fichier dans `docs/requests/` (voir `docs/COLLAB.md`).
+2. **Le contrat fait loi** (`docs/CONTRACT.md`) : noms, signatures, événements. On n'importe un autre dossier que par son `index.js`. Tu veux changer le contrat → demande, ne change pas.
+3. **Ce qui se voit suit `docs/DESIGN.md`** : jetons de couleurs `common/ui/tokens.css`, polices, formes. Pas d'effet « verre dépoli », pas de dégradé néon, pas de lettres espacées en capitales.
+4. **Performance invisible** (`docs/PERFORMANCE.md`) : c'est une exigence de première classe, pas une finition.
+5. **Pas de campagne de tests** (consigne de Noé). Tu relis ton code, tu t'assures que la page se charge sans erreur dans la console, c'est tout. Noé teste en ligne.
+6. **Ressources : seulement libres** (CC0 de préférence). Rien du jeu Smashy Road (ni modèles, ni sons, ni textures, ni logo, ni noms, ni code). Chaque ressource ajoutée est inscrite dans `assets/licenses/SOURCES-ET-LICENCES.md`.
+7. **Code propre et durable** : modules ES, un fichier = une responsabilité, ~600 lignes maximum, commentaires en français, identifiants en anglais, pas de globales (sauf `THREE`).
+8. **Langue** : l'interface du jeu et la documentation sont en français.
+
+## Comment lancer
+Les modules JS exigent un serveur : `python3 tools/serve.py` (ou double-clic sur `LANCER.command` sur Mac, `lancer.bat` sur PC), puis http://localhost:8000/. En ligne, GitHub Pages sert directement le dépôt (aucune étape de fabrication).
+
+## Où trouver quoi
+`docs/ARCHITECTURE.md` (arborescence et décisions) · `docs/CONTRACT.md` (API) · `docs/DESIGN.md` (direction artistique) · `docs/PERFORMANCE.md` · `docs/COLLAB.md` (travail à plusieurs) · `docs/ASSETS.md` · `docs/LEGACY-V17.md` (l'ancien jeu et ce qu'on en reprend) · `docs/BACKLOG.md` (tout ce que Noé a demandé) · `OWNERS.md` · et le fichier `AGENT.md` de **ton** dossier : c'est ta mission.
+
+## Le chef
+Le « chef de projet » (Claude, session principale) coordonne, fusionne et arbitre. Les agents exécutent leur mission, livrent leur dossier, et signalent les blocages dans `docs/requests/`.

@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 *.zip
 .DS_Store
+node_modules/
+# captures de référence d'un jeu commercial : étude seulement, jamais publiées
+docs/reference/

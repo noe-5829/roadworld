@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliothèque d'assets — jeu arcade low-poly</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#11151b;--panel:#1b222c;--panel2:#222c38;--text:#eef3f8;
+  --muted:#aab7c5;--line:#354252;--accent:#ffd34e;--green:#8ee0ad;
+  --blue:#83c9ff;--pink:#ff9eae;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#141b24 0%,var(--bg) 360px);
+ color:var(--text);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:48px 22px 30px;max-width:1100px;margin:auto}
+.eyebrow{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.04;margin:.55rem 0 1rem}
+header p{max-width:760px;color:var(--muted);font-size:1.08rem}
+main{max-width:1100px;margin:auto;padding:0 22px 60px}
+.notice{background:#292719;border:1px solid #695b28;border-radius:14px;padding:16px 18px;margin:12px 0 28px;color:#f8e9ae}
+h2{font-size:1.55rem;margin:38px 0 14px}
+h3{margin:0 0 7px;font-size:1.12rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card p{color:var(--muted);margin:0;font-size:.94rem}
+.meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:3px}
+.tag{font-size:.75rem;border-radius:999px;padding:3px 9px;background:#263a30;color:var(--green);font-weight:700}
+.tag.blue{background:#203447;color:var(--blue)}
+.tag.yellow{background:#40371d;color:#ffe08a}
+a{color:#8dccff;text-decoration:none;font-weight:700}
+a:hover{text-decoration:underline}
+.links{display:flex;gap:13px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.small{font-size:.84rem;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1117;border:1px solid var(--line);padding:16px;border-radius:12px;color:#d9e5f2}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}
+td,th{padding:12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--accent)}
+footer{color:var(--muted);border-top:1px solid var(--line);padding-top:20px;margin-top:40px;font-size:.88rem}
+@media(max-width:600px){header{padding-top:32px}td,th{padding:9px;font-size:.9rem}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Kit de production · HTML / CSS / JavaScript / Three.js</div>
+ <h1>Bibliothèque d'assets<br>arcade low-poly</h1>
+ <p>Une sélection cohérente de ressources gratuites pour construire un jeu de conduite arcade avec poursuites, circulation, ville stylisée, récompenses et interface dynamique. L'inspiration porte sur les sensations et les mécaniques de Smashy Road 2, pas sur la copie de ses fichiers ou de son identité exacte.</p>
+</header>
+<main>
+ <div class="notice"><strong>À retenir :</strong> les ressources marquées CC0 sont réutilisables très librement, y compris dans un jeu commercial. Télécharge les packs depuis les pages officielles et conserve leurs fichiers de licence. Pour toute ressource non-CC0, vérifie la licence du fichier précis avant intégration. « Gratuit » ne signifie pas automatiquement « libre ».</div>
+
+ <h2>1. Le socle 3D — à télécharger en premier</h2>
+ <div class="grid">
+  <article class="card">
+   <h3>Kenney — Car Kit</h3>
+   <p>Pack de véhicules low-poly pour les voitures du joueur, le trafic et les véhicules secondaires. C'est le meilleur point de départ pour garder une direction artistique homogène.</p>
+   <div class="meta"><span class="tag">CC0</span><span class="tag blue">3D</span><span class="tag blue">Véhicules</span></div>
+   <div class="links"><a href="https://kenney.nl/assets/car-kit" target="_blank" rel="noopener">Télécharger le pack ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Kenney — City Kit (Roads)</h3>
+   <p>Routes modulaires, barrières, panneaux, feux et éléments routiers. Très utile pour construire une carte lisible et réutilisable.</p>
+   <div class="meta"><span class="tag">CC0</span><span class="tag blue">glTF / OBJ / FBX</span></div>
+   <div class="links"><a href="https://kenney.nl/assets/city-kit-roads" target="_blank" rel="noopener">Télécharger le pack ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Kenney — City Kit (Suburban)</h3>
+   <p>Maisons et éléments de quartier résidentiel. À combiner avec les routes Kenney pour créer une ville cohérente.</p>
+   <div class="meta"><span class="tag">CC0</span><span class="tag blue">Décors urbains</span></div>
+   <div class="links"><a href="https://kenney.nl/assets/city-kit-suburban" target="_blank" rel="noopener">Télécharger le pack ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Kenney — Nature Kit</h3>
+   <p>Arbres, rochers et végétation low-poly pour les parcs, abords de route et zones périphériques.</p>
+   <div class="meta"><span class="tag">CC0</span><span class="tag blue">Environnement</span></div>
+   <div class="links"><a href="https://kenney.nl/assets/nature-kit" target="_blank" rel="noopener">Télécharger le pack ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Quaternius — Cars Pack</h3>
+   <p>Alternative complémentaire pour varier les silhouettes de voitures. Pack de 8 véhicules, notamment en FBX, OBJ et Blend. Convertir en GLB si nécessaire.</p>
+   <div class="meta"><span class="tag">CC0 indiqué sur la page</span><span class="tag blue">Véhicules</span></div>
+   <div class="links"><a href="https://quaternius.com/packs/cars.html" target="_blank" rel="noopener">Page du pack ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Quaternius — LowPoly Modular Street</h3>
+   <p>Autre kit de rue modulaire. À utiliser comme complément, pas à mélanger partout : garde un seul style de routes dans une même zone.</p>
+   <div class="meta"><span class="tag">CC0 indiqué sur la page</span><span class="tag blue">Routes / ville</span></div>
+   <div class="links"><a href="https://quaternius.itch.io/lowpoly-modular-street" target="_blank" rel="noopener">Télécharger le pack ↗</a></div>
+  </article>
+ </div>
+
+ <h2>2. Interface, billets et récompenses</h2>
+ <div class="grid">
+  <article class="card">
+   <h3>Kenney — UI Pack</h3>
+   <p>Plus de 400 éléments d'interface : panneaux, boutons, curseurs et composants. Utilise-le comme base, puis personnalise les couleurs et les formes en CSS/SVG.</p>
+   <div class="meta"><span class="tag">CC0</span><span class="tag blue">PNG / SVG</span></div>
+   <div class="links"><a href="https://kenney.nl/assets/ui-pack" target="_blank" rel="noopener">Télécharger le pack ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Billets — à créer en SVG</h3>
+   <p>Je recommande un billet original dessiné en SVG/CSS plutôt qu'un asset trouvé au hasard. Cela permet de contrôler le style, la taille et les animations : apparition, rotation, envol et compteur.</p>
+   <div class="meta"><span class="tag yellow">À créer dans le projet</span><span class="tag blue">SVG / CSS</span></div>
+   <p class="small">Piste d'animation : petit rebond, rotation sur l'axe Y, déplacement vers le compteur HUD, puis incrémentation du solde.</p>
+  </article>
+ </div>
+
+ <h2>3. Polices — identité arcade</h2>
+ <div class="grid">
+  <article class="card">
+   <h3>Lilita One</h3>
+   <p>Police d'affichage ronde et épaisse. Mon choix principal pour les titres, montants de billets et grands chiffres.</p>
+   <div class="meta"><span class="tag">SIL Open Font License</span></div>
+   <div class="links"><a href="https://fonts.google.com/specimen/Lilita+One" target="_blank" rel="noopener">Voir / télécharger ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Fredoka</h3>
+   <p>Plus douce et très lisible. À utiliser pour les textes d'interface, descriptions, boutons et petits libellés.</p>
+   <div class="meta"><span class="tag">SIL Open Font License</span></div>
+   <div class="links"><a href="https://fonts.google.com/specimen/Fredoka" target="_blank" rel="noopener">Voir / télécharger ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Bungee</h3>
+   <p>Plus massive et géométrique. À réserver aux titres très courts, niveaux d'alerte ou écrans de récompense.</p>
+   <div class="meta"><span class="tag">SIL Open Font License</span></div>
+   <div class="links"><a href="https://fonts.google.com/specimen/Bungee" target="_blank" rel="noopener">Voir / télécharger ↗</a></div>
+  </article>
+ </div>
+ <p class="small">Conseil : ne mélange pas les trois partout. Lilita One pour les titres/chiffres, Fredoka pour le texte courant. Bungee reste une variante ponctuelle.</p>
+
+ <h2>4. Sons et effets audio</h2>
+ <div class="grid">
+  <article class="card">
+   <h3>Kenney — Interface Sounds</h3>
+   <p>Clics, validations et sons de boutons pour les menus et récompenses.</p>
+   <div class="meta"><span class="tag">CC0</span><span class="tag blue">Audio</span></div>
+   <div class="links"><a href="https://kenney.nl/assets/interface-sounds" target="_blank" rel="noopener">Télécharger ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Kenney — Impact Sounds</h3>
+   <p>Impacts et sons courts pour collisions de jeu, contacts et effets visuels. Choisir les sons adaptés à une ambiance arcade non réaliste.</p>
+   <div class="meta"><span class="tag">CC0</span><span class="tag blue">Audio</span></div>
+   <div class="links"><a href="https://kenney.nl/assets/impact-sounds" target="_blank" rel="noopener">Télécharger ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Kenney — Digital Audio</h3>
+   <p>Effets électroniques et sons synthétiques pour notifications, bonus et retours de jeu.</p>
+   <div class="meta"><span class="tag">CC0</span><span class="tag blue">Audio</span></div>
+   <div class="links"><a href="https://kenney.nl/assets/digital-audio" target="_blank" rel="noopener">Télécharger ↗</a></div>
+  </article>
+ </div>
+
+ <h2>5. Textures et éclairage</h2>
+ <div class="grid">
+  <article class="card">
+   <h3>Poly Haven</h3>
+   <p>Textures PBR, HDRI et modèles 3D sous CC0. À utiliser avec parcimonie : pour un rendu proche d'un jeu low-poly arcade, privilégie les matériaux simples et les couleurs unies plutôt que des textures photoréalistes.</p>
+   <div class="meta"><span class="tag">CC0</span><span class="tag blue">Textures / HDRI / 3D</span></div>
+   <div class="links"><a href="https://polyhaven.com/" target="_blank" rel="noopener">Explorer ↗</a><a href="https://polyhaven.com/license" target="_blank" rel="noopener">Licence ↗</a></div>
+  </article>
+ </div>
+
+ <h2>6. Outils et documentation Three.js</h2>
+ <div class="grid">
+  <article class="card">
+   <h3>Three.js — GLTFLoader</h3>
+   <p>Charge les modèles glTF/GLB dans Three.js. Le format GLB est le choix pratique pour regrouper modèle, matériaux et textures dans un seul fichier.</p>
+   <div class="links"><a href="https://threejs.org/docs/pages/GLTFLoader.html" target="_blank" rel="noopener">Documentation ↗</a></div>
+  </article>
+  <article class="card">
+   <h3>Exemples officiels Three.js</h3>
+   <p>Exemples de chargement GLTF, animations, particules, effets et optimisation. Ce sont des références techniques, pas des packs d'assets à copier.</p>
+   <div class="links"><a href="https://threejs.org/examples/" target="_blank" rel="noopener">Explorer les exemples ↗</a></div>
+  </article>
+ </div>
+
+ <h2>7. Palette de départ suggérée</h2>
+ <p class="small">Palette originale de départ pour un jeu arcade coloré — ce ne sont pas les couleurs extraites de Smashy Road 2.</p>
+ <table>
+  <thead><tr><th>Rôle</th><th>Couleur</th><th>Code</th></tr></thead>
+  <tbody>
+   <tr><td>Fond interface sombre</td><td><span style="display:inline-block;width:32px;height:18px;background:#171d26;border-radius:4px"></span></td><td>#171D26</td></tr>
+   <tr><td>Jaune récompense</td><td><span style="display:inline-block;width:32px;height:18px;background:#ffd34e;border-radius:4px"></span></td><td>#FFD34E</td></tr>
+   <tr><td>Vert monnaie / succès</td><td><span style="display:inline-block;width:32px;height:18px;background:#65d69a;border-radius:4px"></span></td><td>#65D69A</td></tr>
+   <tr><td>Bleu accent</td><td><span style="display:inline-block;width:32px;height:18px;background:#57b8f5;border-radius:4px"></span></td><td>#57B8F5</td></tr>
+   <tr><td>Rouge alerte</td><td><span style="display:inline-block;width:32px;height:18px;background:#f05b58;border-radius:4px"></span></td><td>#F05B58</td></tr>
+   <tr><td>Blanc cassé</td><td><span style="display:inline-block;width:32px;height:18px;background:#f4f2e9;border-radius:4px"></span></td><td>#F4F2E9</td></tr>
+  </tbody>
+ </table>
+
+ <h2>8. Organisation conseillée dans ton projet</h2>
+ <pre>assets/
+├── models/
+│   ├── vehicles/
+│   ├── roads/
+│   ├── buildings/
+│   └── nature/
+├── textures/
+├── fonts/
+├── ui/
+│   ├── icons/
+│   └── panels/
+├── audio/
+│   ├── ui/
+│   ├── impacts/
+│   └── arcade/
+└── licenses/
+    └── SOURCES-ET-LICENCES.md</pre>
+
+ <h2>9. Ordre d'intégration recommandé</h2>
+ <table>
+  <thead><tr><th>Priorité</th><th>À faire</th><th>Pourquoi</th></tr></thead>
+  <tbody>
+   <tr><td>1</td><td>Kenney Car Kit + City Kit Roads + Suburban</td><td>Construire la boucle de conduite et la ville avec un style homogène.</td></tr>
+   <tr><td>2</td><td>Lilita One + Fredoka + UI Pack</td><td>Donner une identité cohérente aux menus et au HUD.</td></tr>
+   <tr><td>3</td><td>Billets SVG + animation CSS/Three.js</td><td>Créer une récompense satisfaisante et identifiable.</td></tr>
+   <tr><td>4</td><td>Interface Sounds + Impact Sounds</td><td>Renforcer les retours du jeu sans surcharger l'audio.</td></tr>
+   <tr><td>5</td><td>Nature Kit + Poly Haven si nécessaire</td><td>Enrichir les décors sans alourdir le style visuel.</td></tr>
+  </tbody>
+ </table>
+
+ <footer>
+  <strong>Règles de licence et de production</strong><br>
+  Les pages de chaque pack font foi : vérifie la licence au moment du téléchargement et conserve le fichier LICENSE / License.txt fourni dans l'archive. Les ressources CC-BY exigent généralement une attribution. Les polices OFL peuvent être intégrées au projet, mais leur licence doit accompagner leur redistribution. Ne récupère pas les fichiers du jeu Smashy Road 2 : crée tes propres billets, icônes, animations et éléments d'interface inspirés de ses mécaniques.<br><br>
+  Cette sélection privilégie Kenney et les packs Quaternius dont les pages indiquent CC0. Les liens externes peuvent évoluer ; vérifie les conditions affichées sur la page officielle avant publication.
+ </footer>
+</main>
+</body>
+</html>

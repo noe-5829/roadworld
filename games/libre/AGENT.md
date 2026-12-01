@@ -1,0 +1,32 @@
+# Mission 5 — LIBRE (monde ouvert réaliste et beau)
+
+**Tu es l'agent 5 sur 7.** Tu possèdes : `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/BACKLOG.md` (section Libre), `docs/DESIGN.md` §4, `docs/CONTRACT.md`, `docs/LEGACY-V17.md`, `docs/PERFORMANCE.md`.
+
+## But
+Un jeu de **liberté totale** : monde ouvert, réaliste et beau (esprit GTA / Minecraft), où l'on se balade, on profite, on saute, on cherche des **petits easter eggs**. **Aucune police, aucun agent, pas de violence.** Noé : « tu te balades et c'est beau et tu profites ». Beauté et fluidité avant tout.
+
+## Livrables
+1. `games/libre/index.html` (copie de `games/_template/`), `game.js` (`defineGame`, `id: 'libre'`), `manifest.js`, organisation en systèmes (`world/`, `vegetation/`, `cities/`, `wildlife/`, `eggs/`, `camera/`…) chacun avec un `index.js`.
+2. **Monde infini** : relief, biomes riches façon Minecraft (plaine, forêt, **bouleaux**, taïga, désert, savane, jungle, montagnes enneigées, plages, lacs/rivières) — **jamais d'arbres roses ou violets** ; routes (grandes routes avec lignes, chemins) ; généré par cellules via `createStreamer` (mission 3), construction étalée (`ctx.perf.schedule`), densités selon `ctx.perf.tier.density`. Porte et améliore `00-core.js`, `22-chunks.js`, `20-terrain-shader.js` (v17).
+3. **Décor** : végétation instanciée (Kenney Nature Kit → GLB), rochers, eau animée simple, **villages et sites** (porte `23-structures.js`/`24-sites.js`), **villes** (porte `65-city.js` + `BIOME-VILLE.txt`, avec Kenney City Kit Roads/Suburban) — *les amis de Noé ont aimé les villes*. Tout ce qui est construit est solide. Faune **inoffensive** (animaux qui vivent, jamais de sang).
+4. **Ciel et lumière** : utilise `createSky(ctx, { style: 'realistic', … })` (mission 3) avec un jour/nuit lent ; ambiance de **photo** : brume, lumière rasante, ombres propres.
+5. **Conduite** : `createVehicle` (preset `'realistic'`, style `'lowpoly'`) avec choix de véhicule ; **marche arrière (S)** ; caméras intérieur / arrière / avant **sans aucune pause** au changement (préchauffage) ; **sauts** : rampes, tremplins, tremplins de vitesse ; dégâts **purement cosmétiques**, la voiture se répare toute seule (pas d'argent, pas de mort).
+6. **À pied** (F) : marcher, courir, **sauter**, remonter en voiture ; un seul personnage (`createPerson`).
+7. **Easter eggs** (système `eggs/`) : ≥ **25** cachés (lieux insolites, secrets sur les toits, cascades, grottes, monuments cachés, véhicules rares, clins d'œil à Route Infinie…), indice discret, journal des découvertes dans le menu pause (via `ui.modal`), **récompenses** cosmétiques (couleurs, véhicules) — pas d'argent. Sauvegarde : découvertes, position, réglages de journée.
+8. **HUD `libre`** minimal + **mode photo** (touche dédiée : masque tout, caméra libre).
+9. **Idée en attente** : **train** (voie ferrée + navette). *Les détails de design sont à re-discuter avec Noé : écris une demande au chef avant de t'y mettre.*
+10. `AGENT.md` à jour (architecture du jeu, comment ajouter un biome/un easter egg), conso attendue, `LIVRAISON.md`.
+
+## Dépend de
+`core`, `ui`, `sky`, `render`, `vehicles`, `people`, `fx` — **stubs v0** présents ; code contre le contrat, et garde ton jeu fonctionnel avec les stubs *et* avec les versions finales.
+
+## Entrées fournies (`inputs/`)
+`kenney_nature-kit.zip`, `kenney_city-kit-roads.zip`, `kenney_city-kit-suburban_20.zip` (CC0 — convertis/choisis des GLB, n'embarque pas les milliers de fichiers inutiles : **choisis un sous-ensemble** soigné, ≈ 150 modèles max), `legacy-v17/` : `00-core.js`, `20-terrain-shader.js`, `22-chunks.js`, `23-structures.js`, `24-sites.js`, `65-city.js`, `BIOME-VILLE.txt`, `52-animals.js`, `21-models.js`, `31-tools.js`.
+
+## Pièges
+- Performance d'abord : instanciation, fusion, distance, LOD (`docs/PERFORMANCE.md`). Budget : ≤ 350 appels de rendu.
+- Pas de police, pas d'arme, pas de sang. Pas de boutique.
+- N'importe jamais un fichier interne d'un autre dossier. Aucune écriture hors de `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/`.
+
+## Fini quand
+`games/libre/index.html` démarre, on conduit/marche/saute dans un monde infini beau et fluide, jour/nuit, easter eggs découvrables, sauvegarde, pause ; ressources listées dans `SOURCES-ET-LICENCES.md`.

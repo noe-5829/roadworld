@@ -1,0 +1,7 @@
+/* STUB v0 — la mission 2 remplace ce fichier (voir docs/DESIGN.md). */
+html, body { margin: 0; height: 100%; background: var(--rw-night); color: var(--rw-paper); font-family: var(--rw-font-text); overflow: hidden; }
+#app, #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.rw-overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(18, 18, 14, .72); z-index: 50; }
+.rw-card { background: var(--rw-night); border: 4px solid var(--rw-ink); box-shadow: 6px 6px 0 var(--rw-ink); padding: 24px 32px; display: flex; flex-direction: column; gap: 12px; min-width: 260px; }
+.rw-card h1 { margin: 0; font: 400 28px var(--rw-font-pixel); color: var(--rw-yellow); }
+.rw-card button { font: 400 18px var(--rw-font-pixel); padding: 12px; background: var(--rw-red); color: #fff; border: 3px solid var(--rw-ink); cursor: pointer; }

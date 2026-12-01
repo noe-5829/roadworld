@@ -1,0 +1,36 @@
+/* Jetons de design de Road World : SEULE source des couleurs et des tailles (docs/DESIGN.md).
+   Valeurs relevées sur les captures de référence (aplats) et sur la palette de bibliotheque_assets_arcade_threejs.html. */
+:root {
+  /* encre et fonds */
+  --rw-ink: #12120e;          /* contours noirs, ombres pleines */
+  --rw-night: #171d26;        /* fond d'interface sombre */
+  --rw-night-2: #222c38;      /* panneau sur fond sombre */
+  --rw-paper: #f4f2e9;        /* blanc cassé : chiffres, textes */
+  /* couleurs vives */
+  --rw-yellow: #fad24c;       /* fond de titre, récompense, bouton principal */
+  --rw-red: #e26858;          /* gros bouton d'action */
+  --rw-red-deep: #ac1f1d;     /* rouge carrosserie, danger */
+  --rw-alert: #f05b58;
+  --rw-green: #61b15b;        /* chronomètre, succès */
+  --rw-green-deep: #4ca44b;
+  --rw-money: #65d69a;        /* argent */
+  --rw-teal: #4ca983;         /* eau, parcs */
+  --rw-blue: #57b8f5;
+  --rw-sky: #47d6fd;          /* ciel de l'icône */
+  --rw-lamp-blue: #4a6cf0;    /* gyrophare bleu (à affiner sur les captures) */
+  --rw-lamp-red: #e24b4b;     /* gyrophare rouge */
+  /* aplats des écrans de garage (rareté) */
+  --rw-rarity-common: #9aa5a0;
+  --rw-rarity-rare: #57b8f5;
+  --rw-rarity-epic: #7657c6;
+  --rw-rarity-legendary: #cbb166;
+  /* sols (Arcade) */
+  --rw-desert: #c29c68;
+  --rw-asphalt: #7e6c5e;
+  /* typographie : la police pixel est à placer dans assets/fonts/ (mission 2) */
+  --rw-font-pixel: 'RW Pixel', 'Silkscreen', monospace;
+  --rw-font-text: 'RW Text', 'Fredoka', system-ui, sans-serif;
+  /* gabarits */
+  --rw-outline: 4px;          /* épaisseur du contour noir */
+  --rw-shadow: 4px 4px 0 var(--rw-ink);   /* ombre pleine, jamais de flou */
+}

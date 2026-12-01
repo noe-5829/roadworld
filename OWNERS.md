@@ -1,0 +1,17 @@
+# Qui possède quoi
+
+Un dossier = un propriétaire. On n'écrit que chez soi. Le chef (Claude) fusionne et possède la racine, `docs/` (sauf mention) et `OWNERS.md`.
+
+| Mission | Propriétaire de | Peut lire | Dépend de (API) |
+|---|---|---|---|
+| **1 · Socle** | `common/core/`, `vendor/`, `tools/`, `assets/audio/` | tout | — |
+| **2 · Menus et identité** | `common/ui/`, `menu/` (page du sélecteur et icônes ; le chef la copie à la racine), `assets/fonts/`, `assets/ui/` | tout | core |
+| **3 · Ciel, lumière, optimisation** | `common/sky/`, `common/render/`, `docs/PERFORMANCE.md` | tout | core |
+| **4 · Véhicules, dégâts, personnages** | `common/vehicles/`, `common/people/`, `common/fx/`, `assets/models/vehicles/` | tout | core, render |
+| **5 · Libre** | `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/` | tout | core, ui, sky, render, vehicles, people, fx |
+| **6 · Goofy** | `games/goofy/`, `legacy/` | tout | core, ui, sky, render, vehicles, people, fx |
+| **7 · Arcade** | `games/arcade/` | tout | core, ui, sky, render, vehicles, people, fx |
+
+Dossiers partagés en écriture contrôlée : `assets/licenses/SOURCES-ET-LICENCES.md` (ajoute une ligne par ressource, ne réécris pas les autres), `docs/requests/` (une demande = un fichier à ton nom).
+
+Ajout d'un dossier ou d'un agent : le chef met à jour ce fichier.
