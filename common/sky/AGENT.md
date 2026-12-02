@@ -25,7 +25,7 @@ Deux choses : (1) un **ciel et un soleil vraiment magnifiques** (Noé : « il y 
 `core` (`ctx.perf`, `ctx.events`, `ctx.loader.warm`) — utilise le stub v0 en attendant.
 
 ## Entrées fournies (`inputs/`)
-`legacy-v17/` : `11-sky.js` (ciel et cycle), `10-rendering.js`, `22-chunks.js` (chunks, végétation instanciée), `20-terrain-shader.js`, `51-particles.js` ; `references/` (ambiance de ciel : captures d'un jeu de référence — étude seulement).
+`legacy-v17/` : `11-sky.js` (ciel et cycle), `10-rendering.js`, `22-chunks.js` (chunks, végétation instanciée), `20-terrain-shader.js`, `51-particles.js` ; `repo/docs/reference/smashy/` (ambiance de ciel : captures d'un jeu de référence — étude seulement).
 
 ## Pièges
 - Pas de `new` dans les boucles chaudes ; pas de lumières dynamiques multiples ; pas de grand additif plein écran qui se dilate (utilise des sprites à dégradé radial) ; sprites `fog:false`.

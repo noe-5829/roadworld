@@ -9,11 +9,11 @@
 ## Inventaire fourni par Noé (zip « jeux aset »)
 | Pack | Auteur | Licence | Contenu | Pour |
 |---|---|---|---|---|
-| Car Kit 3.1 | Kenney | CC0 | 268 fichiers : voitures low-poly (glTF/OBJ/FBX) | mission 4 |
-| Realistic Car Pack (Nov 2018) | Quaternius | CC0 | berline, sportive, SUV, taxi, **police** (FBX/OBJ/Blend) | mission 4 |
-| City Kit Roads | Kenney | CC0 | routes modulaires, panneaux, feux | mission 5 |
-| City Kit Suburban 2.0 | Kenney | CC0 | maisons, quartier résidentiel | mission 5 |
-| Nature Kit | Kenney | CC0 | arbres, rochers, végétation (3626 fichiers) | mission 5 |
+| Car Kit 3.1 | Kenney | CC0 | **50 modèles** de véhicules low-poly en **GLB**, OBJ et FBX (+ roues, accessoires) | mission 4 |
+| Realistic Car Pack (Nov 2018) | Quaternius | CC0 (fichier de licence inclus) | **7 modèles** (berline, sportive, SUV, taxi, **police**…) en FBX/OBJ/Blend — **pas de GLB, à convertir** | mission 4 |
+| City Kit Roads | Kenney | CC0 | **95 modèles** GLB : routes modulaires, panneaux, feux | mission 5 |
+| City Kit Suburban 2.0 | Kenney | CC0 | **40 modèles** GLB : maisons, quartier résidentiel | mission 5 |
+| Nature Kit | Kenney | CC0 | **329 modèles** GLB : arbres, rochers, végétation (choisir un sous-ensemble) | mission 5 |
 | UI Pack | Kenney | CC0 | 400+ éléments d'interface PNG/SVG | mission 2 (base, à restyler) |
 
 ## Bibliothèque d'idées (`docs/ASSETS/bibliotheque_assets_arcade_threejs.html`)

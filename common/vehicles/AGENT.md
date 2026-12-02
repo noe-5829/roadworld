@@ -23,10 +23,10 @@ Les voitures, les gens et les effets sont **le cœur du plaisir** dans les trois
 `core`, `render` (`createObjectPool`, `createInstanceBatch`) — stubs v0 en attendant. Tu fournis aux missions 5, 6, 7.
 
 ## Entrées fournies (`inputs/`)
-`kenney_car-kit.zip` et `Realistic Car Pack…zip` (CC0), `legacy-v17/` : `21-models.js`, `40-player-car.js`, `42-damage.js`, `43-people.js`, `50-traffic.js`, `51-particles.js`, `70-simulation.js`, `31-tools.js` (helpers géométrie), `68-cannon.js` (réf. missiles/halos) ; `references/` (silhouettes/couleurs : **étude seulement**).
+`kenney_car-kit.zip` et `Realistic Car Pack…zip` (CC0), `legacy-v17/` : `21-models.js`, `40-player-car.js`, `42-damage.js`, `43-people.js`, `50-traffic.js`, `51-particles.js`, `70-simulation.js`, `31-tools.js` (helpers géométrie), `68-cannon.js` (réf. missiles/halos) ; `repo/docs/reference/smashy/` (silhouettes/couleurs : **étude seulement**).
 
 ## Pièges
-- Convertir les OBJ/FBX en GLB peut être long : privilégie les **glTF/GLB déjà dans les packs Kenney**.
+- Les packs **Kenney** fournissent déjà des **GLB** (Car Kit : 50 modèles dans `Models/GLB format/`). Le pack **Quaternius** n'a que 7 modèles en FBX/OBJ/Blend (**pas de GLB**) : convertis-les (Blender en ligne de commande si disponible) ou n'utilise que Kenney et note-le dans `LIVRAISON.md`.
 - Les véhicules `voxel` sont **procéduraux** (boîtes assemblées, couleurs de sommets) : zéro texture.
 - Mémoire/GPU : partage géométries et matériaux, un seul matériau par couleur.
 

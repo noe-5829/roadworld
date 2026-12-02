@@ -19,6 +19,7 @@ Conventions : mètres, secondes, radians, Y haut, avant = −Z. Noms d'événeme
 | `origin` | Origine flottante | `update(x, z)` ; `toScene(x, z) → {x,z}` ; événement `world:rebase` (ajouté par la mission 1) |
 | `time` | `{now, dt, scale}` | temps de simulation (pas fixe 1/60) |
 | `paused` `pause()` `resume()` `quitToMenu()` | — | pause = fige `update`, ouvre le menu pause |
+| `audio` | Audio minimal | `play(id)`, `beep(freq, dur)`, volumes liés aux réglages (ajouté par la mission 1) |
 | `log(...)` | — | journal préfixé |
 
 ## 2. Définition d'un jeu (`games/<id>/game.js`)
@@ -90,6 +91,12 @@ Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json', url:'…' } }
 | `vehicle:crash` `vehicle:destroyed` | voir §8 | véhicules |
 | `person:dead` | `{person,cause}` | personnages |
 Les événements **propres à un jeu** sont préfixés par l'id du jeu : `arcade:wanted`, `goofy:boss`, `libre:easteregg`.
+
+## 10 bis. Ajouts déjà décidés (v1.1, rétro-compatibles — présents dans le contrat dès leur livraison)
+- Mission 1 : `ctx.audio`, `ctx.origin`, `color(hex)` (règle de couleurs), `input.describe()`, `input.lockPointer()`, `settings.fpsCap` (30/60/illimité), incrustation F3.
+- Mission 2 : `ui.card.show({...})`, `ui.garage.show({...})`, thèmes `data-theme`.
+- Mission 3 : `createRelevance(ctx)`, `createInstanceBatch`, `mergeStatic`, `createLod`, `createSpatialGrid` (dans `common/render`).
+Tant qu'un ajout n'est pas livré, ne l'appelle pas sans vérifier qu'il existe (`if (ctx.audio) …`).
 
 ## 11. Ajouter à ce contrat
 Écris une demande `docs/requests/<de>-<vers>-<sujet>.md` (qui, quoi, pourquoi, proposition d'API). Le chef tranche, met à jour ce fichier, `API_VERSION` et `docs/CONTRACT-CHANGELOG.md`.

@@ -21,7 +21,7 @@ Donner à Road World une identité visuelle forte, **au plus près de la directi
 `core` (`ctx.input.describe()`, `ctx.settings`, `ctx.save`, `ctx.perf`) — utilise le stub v0 en attendant.
 
 ## Entrées fournies (`inputs/`)
-`kenney_ui-pack.zip` (CC0, base à **restyler** : ne livre pas tel quel), `references/` (captures — **étude seulement**, ne les copie jamais dans `assets/`), `bibliotheque_assets_arcade_threejs.html` (palette, polices), `legacy-v17/` (`style.css`, `index.html`, `80-display.js`, `81-menu.js`, `63-gabriel.js`, `icon/`, `tools/make_icon.py`).
+`kenney_ui-pack.zip` (CC0, base à **restyler** : ne livre pas tel quel), `repo/docs/reference/smashy/` (captures — **étude seulement**, ne les copie jamais dans `assets/`), `bibliotheque_assets_arcade_threejs.html` (palette, polices), `legacy-v17/` (`style.css`, `index.html`, `80-display.js`, `81-menu.js`, `63-gabriel.js`, `icon/`, `tools/make_icon.py`).
 
 ## Pièges
 - Tu **ne touches pas** à la boucle ni au rendu 3D ; tu fournis du DOM/CSS. Pas de `localStorage` direct.

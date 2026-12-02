@@ -28,7 +28,7 @@ Un jeu d'arcade de destruction et de poursuites, **dans l'esprit de *Smashy Road
 `core`, `ui` (HUD `arcade`, `ui.card`, `ui.banknote`), `sky` (style `'flat'`), `render`, `vehicles` (style `'voxel'`), `people`, `fx` — **stubs v0** présents ; code contre le contrat et garde ton jeu fonctionnel avec les stubs *et* les versions finales. Demande ce qui te manque (`docs/requests/`).
 
 ## Entrées fournies (`inputs/`)
-`references/` (captures, **étude seulement**, ne jamais copier dans le dépôt), `legacy-v17/` : `66-police.js`, `67-foot.js`, `64-survival.js`, `68-cannon.js`, `65-city.js`, `61-entities.js`, `62-shop.js`, `60-economy.js` (références de mécaniques).
+`repo/docs/reference/smashy/` (captures, **étude seulement**, ne jamais copier dans le dépôt), `legacy-v17/` : `66-police.js`, `67-foot.js`, `64-survival.js`, `68-cannon.js`, `65-city.js`, `61-entities.js`, `62-shop.js`, `60-economy.js` (références de mécaniques).
 
 ## Pièges
 - Performance : le monde en blocs se prête à l'**instanciation** et à la fusion : budget ≤ 350 appels de rendu ; entités hors vue dormantes (`createRelevance`).
