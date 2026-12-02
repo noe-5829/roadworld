@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Road World</title>
 <meta name="description" content="Road World : trois jeux de conduite 3D à jouer dans le navigateur. Libre, Goofy, Arcade.">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fad24c">
 <!-- Version RACINE générée par menu/make_racine.py : ne pas modifier à la main. -->
 <link rel="icon" href="menu/icon/favicon.svg" type="image/svg+xml">
@@ -22,6 +23,7 @@
       <p class="m-tag">Trois jeux de conduite, dans ton navigateur.</p>
       <p class="m-note">Touches <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> ou <kbd>Gauche</kbd> <kbd>Droite</kbd>, puis <kbd>Entrée</kbd></p>
     </div>
+    <button class="rw-btn rw-btn--secondary rw-btn--small" id="offline-btn" type="button">Télécharger pour jouer hors connexion</button>
     <button class="rw-btn rw-btn--secondary rw-btn--small" id="open-settings" type="button">Réglages</button>
   </header>
 
@@ -48,5 +50,6 @@
 
 </main>
 <script type="module" src="menu/menu.js"></script>
+<script src="offline.js" defer></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ Noé est français, joue sur **PC / MacBook Air M1** (Zen Browser ou Helium), cl
 - **Voiture qui se déforme de façon réaliste** ; **plus de fumée qui arrive au milieu de l'écran** → flammes sur le capot.
 - Fonctionner sur PC ordinaire ; open source ; jouable dans le navigateur.
 - Marche arrière avec S (pas en vol).
+- **Jouable hors connexion, toujours** (condition principale de Noé) : bouton « Télécharger pour jouer hors connexion » dans le menu (service worker `sw.js` + `precache.json`, fabriqué par `python3 chef/build_root.py`). Règle pour tous : un jeu ne charge que des fichiers du dépôt, jamais de CDN, de police ou d image distante.
 
 ## Libre
 Monde ouvert réaliste et beau, un peu GTA/Minecraft : se balader, profiter, **petits easter eggs**, **sauts**, biomes riches (jamais d'arbres roses/violets), villages, bâtiments, **train** (voie ferrée + navette : idée à reprendre avec Noé, aucun code existant), cycle jour/nuit (journée courte, nuit lente). **Sans agents ni police.** Les villes ont plu à ses amis.
