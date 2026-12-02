@@ -1,6 +1,6 @@
 # Qui possède quoi
 
-Un dossier = un propriétaire. On n'écrit que chez soi. Le chef (Claude) fusionne et possède la racine, `docs/` (sauf mention) et `OWNERS.md`.
+Un dossier = un propriétaire. On n'écrit que chez soi. Le chef (Claude) fusionne et possède la racine, `docs/` (sauf mention), `chef/` (ses outils) et `OWNERS.md`.
 
 | Mission | Propriétaire de | Peut lire | Dépend de (API) |
 |---|---|---|---|
