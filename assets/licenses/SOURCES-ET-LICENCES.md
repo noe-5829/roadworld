@@ -11,3 +11,6 @@ Une ligne par ressource ajoutée (ne réécris pas les lignes des autres). Garde
 | Kenney City Kit (Suburban) 2.0 | Kenney | CC0 1.0 | https://kenney.nl/assets/city-kit-suburban | Libre (mission 5) |
 | Kenney Nature Kit | Kenney | CC0 1.0 | https://kenney.nl/assets/nature-kit | Libre (mission 5) |
 | Kenney UI Pack | Kenney | CC0 1.0 | https://kenney.nl/assets/ui-pack | interface (mission 2) |
+| Silkscreen Regular (converti TTF → WOFF2, glyphes inchangés) | The Silkscreen Project Authors | SIL OFL 1.1 (`assets/fonts/Silkscreen-OFL.txt`) | https://github.com/googlefonts/silkscreen | police pixel de l'interface : titres, chiffres, boutons (mission 2) |
+| Pixelify Sans Medium (converti TTF → WOFF2, glyphes inchangés) | The Pixelify Sans Project Authors | SIL OFL 1.1 (`assets/fonts/PixelifySans-OFL.txt`) | https://github.com/eifetx/Pixelify-Sans | texte de l'interface (mission 2) |
+| Icône, logo, vignettes du menu, pictogrammes, billet | Road World (mission 2) | dessins originaux du projet, faits par code (`menu/icon/make_art.py`, `common/ui/icons.js`) | — | menu, interface |

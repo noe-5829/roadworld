@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Vitrine de l'interface</title>
+<link rel="icon" href="icon/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/Silkscreen-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common/ui/base.css">
+<style>
+  body { background: var(--rw-asphalt); }
+  #bench { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 99; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 96vw; pointer-events: auto; }
+  #bench button { font: 400 12px 'RW Pixel', monospace; padding: 6px 8px; background: var(--rw-paper); color: var(--rw-ink); border: 2px solid var(--rw-ink); cursor: pointer; }
+  #bench button:hover { background: var(--rw-yellow); }
+  #fake { position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 calc(var(--u) * 6), rgba(255,255,255,.06) calc(var(--u) * 6) calc(var(--u) * 6.4)); }
+</style>
+</head>
+<body data-theme="arcade">
+<div id="fake"></div>
+<div id="bench"></div>
+<script type="module" src="vitrine.js"></script>
+</body>
+</html>

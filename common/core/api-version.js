@@ -1,2 +1,3 @@
-// Version du contrat (docs/CONTRACT.md). Changement cassant = version majeure + entrée dans docs/CONTRACT-CHANGELOG.md.
-export const API_VERSION = '1.0.0';
+// Version du contrat (docs/CONTRACT.md). Ajout rétro-compatible = mineure ; changement cassant = majeure + entrée dans docs/CONTRACT-CHANGELOG.md.
+// 1.1.0 : ajouts du noyau v1 (couleurs, origine flottante, audio, plafond d'images, manette, sauvegarde de secours…) — voir docs/requests/1-chef-contrat-core-v1.md
+export const API_VERSION = '1.1.0';

@@ -2,6 +2,8 @@
 export { boot } from './boot.js';
 export { createEventBus } from './events.js';
 export { API_VERSION } from './api-version.js';
+// Couleurs : règle unique de Road World (voir color.js et docs/requests/1-chef-couleurs.md).
+export { color, setColor, colorArray, toScreenHex } from './color.js';
 
 /**
  * Déclare un jeu (voir docs/CONTRACT.md §2). À exporter par défaut depuis games/<id>/game.js.

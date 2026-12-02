@@ -1,33 +1,99 @@
-# Mission 1 — SOCLE (noyau, dépôt, ressources, outils)
+# Mission 1 — SOCLE (noyau, dépôt, ressources, outils) — état : v1 livrée
 
-**Tu es l'agent 1 sur 7.** Tu possèdes : `common/core/`, `vendor/`, `tools/`, `assets/audio/`. Tu n'écris nulle part ailleurs. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/ARCHITECTURE.md`, `docs/CONTRACT.md`, `docs/PERFORMANCE.md`, `docs/COLLAB.md`.
+Propriétaire : mission 1 (`common/core/`, `vendor/`, `tools/`, `assets/audio/`). API publique = `index.js` (`boot`, `defineGame`, `createEventBus`, `API_VERSION`, `color`, `setColor`, `colorArray`, `toScreenHex`) ; tout le reste est interne. Le contrat v1.0.0 **n'a rien perdu** : tout est rétro-compatible, les ajouts sont détaillés dans `docs/requests/1-chef-*.md` (API 1.1.0).
+But : un noyau solide, durable et économe sur lequel s'appuient les 6 autres missions. **Ne mets rien de spécifique à un jeu dans le noyau.**
 
-## But
-Transformer le noyau v0 (déjà fonctionnel, ~350 lignes) en un noyau **solide, durable et économe** sur lequel s'appuient les 6 autres missions. Ta qualité conditionne celle de tout le monde : **ne casse jamais l'API v0** (noms et signatures du contrat) ; tu peux seulement l'enrichir.
+## État
+- **Fait** : démarrage robuste, couleurs, boucle à pas fixe avec plafond d'images, origine flottante, entrées, sauvegarde, réglages, chargeur, performances, F3, audio procédural, outils, documentation.
+- **Reste** (demandes ouvertes au chef) : **`vendor/three/GLTFLoader.js`** (réseau coupé pendant la mission : aucun `.glb` ne se charge tant qu'il manque), report des ajouts dans `docs/CONTRACT.md` et la ligne « Couleurs » d'`ARCHITECTURE.md`, lanceurs.
+- **Non essayé** (sans carte graphique, navigateur ni manette réels) : voir `LIVRAISON.md`.
 
-## Livrables
-1. **Démarrage robuste** (`boot.js`) : message clair si WebGL est indisponible ; perte/restauration de contexte WebGL gérée ; erreurs affichées lisiblement (déjà un bandeau v0) ; paramètres d'URL `?debug`, `?quality=low|medium|high`, `?fps=1` ; pause automatique quand la fenêtre perd le focus **et** rendu suspendu quand l'onglet est caché.
-2. **Gestion des couleurs décidée une fois pour toutes** : choisis (et documente dans `docs/ARCHITECTURE.md` via une demande au chef) l'encodage de sortie (sRGB) et la règle pour les couleurs hexadécimales de Three r128, avec une fonction utilitaire `color(hex)` exportée par le noyau. Les autres missions s'y conformeront.
-3. **Boucle à pas fixe** peaufinée : `update` à 1/60, rattrapage borné, `render(alpha)` d'interpolation, **plafond d'images** réglable (`settings.fpsCap` : 30 / 60 / illimité ; défaut 60 — gros gain de batterie sur écrans 120 Hz).
-4. **Origine flottante** `ctx.origin` : `update(x, z)` (recentrage tous les 1000 m), `toScene(x,z)`, `toWorld(x,z)`, événement `world:rebase {dx,dz}` ; reprend la logique v17 (`ox/oz`). Documente comment un jeu décale ses objets.
-5. **Entrées** : rebinding persistant (`settings.keybinds`), prise en charge AZERTY/QWERTY, verrouillage du pointeur (`input.lockPointer()`), manette optionnelle (lecture seule, actions standard). Écran des touches : fournis `input.describe()` (liste lisible des actions et touches) pour la mission 2.
-6. **Sauvegarde** : migrations, garde-fou de quota, `export()`/`import()`, **sauvegarde de secours** (une copie précédente) ; réglages communs avec valeurs par défaut sûres.
-7. **Chargeur** (`loader`) : ajoute `vendor/three/GLTFLoader.js` **pour r128** (télécharge `examples/js/loaders/GLTFLoader.js` de three@0.128.0 depuis jsdelivr/unpkg ; si le réseau est coupé, écris une demande au chef) ; types `gltf`, `texture`, `json`, `audio` ; progression ; messages d'erreur utiles ; **`warm()`** réel (compile + envoie au GPU) ; cache et libération (`dispose`) ; centralise les textures partagées.
-8. **Performances** (`perf`) : les paliers `low/medium/high` (ajuste les valeurs), résolution adaptative (baisse vite, remonte lentement), `schedule()` à budget, incrustation **F3** (FPS, ms, appels, triangles, mémoire GPU estimée) ; détection simple du GPU intégré pour choisir le palier initial.
-9. **Audio minimal** `ctx.audio` (priorité basse) : contexte Web Audio créé au premier geste, `master/music/sfx` liés aux réglages, `play(id)`, `beep(freq, dur)`, quelques sons **procéduraux** inspirés de `legacy` `41-audio.js` (moteur, impact, clic, pièce) ; **aucune** dépendance à des fichiers pour que ça marche. Pause audio quand l'onglet est caché.
-10. **Outils** (`tools/`) : `serve.py` finalisé (déjà là) ; `check-imports.mjs` (vérifie : imports entre dossiers uniquement via `index.js`, pas de `localStorage` hors du noyau, fichiers > 600 lignes signalés, `THREE` seule globale) ; `check-licenses.mjs` (chaque fichier de `assets/` est couvert par `SOURCES-ET-LICENCES.md`) ; `README` des outils. Exécutables avec Node, sans dépendance.
-11. **Documentation** : `common/core/AGENT.md` (ce fichier, mis à jour : état, API ajoutée, pièges), et une **demande au chef** (`docs/requests/1-chef-*.md`) pour chaque ajout à intégrer au contrat.
+## Fichiers
+| Fichier | Rôle |
+|---|---|
+| `boot.js` | Vérifie WebGL, crée renderer + services (`ctx`), paramètres d'URL, pause au focus perdu, perte/retour du contexte GPU, charge le jeu |
+| `loop.js` | Pas fixe 1/60, rattrapage borné (5), interpolation, plafond d'images, onglet caché = rien, pause = 20 i/s |
+| `color.js` | Règle des couleurs (sRGB) et `color(hex)` |
+| `origin.js` | Origine flottante (`ctx.origin`) |
+| `input.js` | Actions, réassignation, AZERTY/QWERTY, manette, pointeur verrouillé, `describe()` |
+| `settings.js` / `save.js` | Réglages validés / sauvegarde versionnée avec secours, quota, export/import |
+| `loader.js` | Manifestes, 4 types, progression, `warm()` réel, cache, libération, textures partagées |
+| `perf.js` / `gpu.js` | Paliers, résolution adaptative, `schedule`, stats / détection du GPU |
+| `audio.js` | Web Audio procédural, bus master/music/sfx |
+| `debug.js` | Bandeau d'erreurs, écran fatal, bandeau d'état, incrustation F3 |
+| `events.js` / `api-version.js` | Bus d'événements / version du contrat (1.1.0) |
 
-## Dépend de
-Rien. Tout le monde dépend de toi : livre d'abord (ordre 1→11 ci-dessus = ordre de priorité) un noyau v1 **compatible v0** puis améliore.
+## Lancement et paramètres d'URL
+`boot(() => import('./game.js'), { gameId, title, menuUrl })` renvoie `ctx`, ou **`null`** si WebGL manque ou si le jeu ne peut pas démarrer (ressource introuvable, `game.js` mal formé) : un écran en français explique alors pourquoi. Ne suppose pas qu'il renvoie toujours le contexte.
+`?debug` (infos GPU/origine, erreurs avec pile, **pas de pause au changement de fenêtre**, incrustation toujours visible) · `?quality=low|medium|high` (cette session seulement) · `?fps=1` (incrustation sans F3). **F3** bascule l'incrustation (mémorisée dans `settings.showFps`).
 
-## Entrées fournies (`inputs/`)
-`legacy-v17/` : `30-state.js`, `31-tools.js`, `41-audio.js`, `60-economy.js` (sauvegarde), `90-boot.js`, `10-rendering.js`, `70-simulation.js` (boucle) — **références à lire, pas à copier** ; `vendor/` déjà présent.
+## Couleurs (règle unique)
+Sortie sRGB. Toute teinte écrite « comme à l'écran » passe par `color(hex)` :
+```js
+import { color } from '../../common/core/index.js';     // ou ctx.color
+const mat = new THREE.MeshLambertMaterial({ color: color(0xac1f1d) });
+ctx.scene.background = color('#47d6fd');
+```
+`setColor(cible, hex)` sans allocation · `colorArray([hex…])` pour les couleurs de sommets · `toScreenHex(c)` pour revenir à un hex d'écran (DOM). Textures de couleur : sRGB (le chargeur s'en occupe) ; textures de données : `{ type:'texture', data:true }`. glTF : déjà correct. Avec une sortie sRGB le calcul de lumière est linéaire : règle les intensités de lumière à l'œil.
+
+## Boucle et plafond d'images
+`update(1/60)` 0 à 5 fois par image, puis `render(alpha)` (alpha ∈ [0,1[ pour interpoler), puis dessin. `settings.fpsCap` : 30 / 60 (défaut) / 0 = illimité, pris en compte tout de suite. `ctx.time.scale` accélère/ralentit la simulation. Un jeu n'appelle jamais `requestAnimationFrame`. La pause (`pause` du jeu, perte de focus, onglet caché, Échap en souris verrouillée) vide aussi la sauvegarde.
+
+## Origine flottante
+`monde = scène + décalage`. À chaque pas, le jeu appelle `ctx.origin.update(x, z)` avec la position **de scène** du joueur. Dès que |x| ou |z| ≥ 1000 m, le noyau émet `world:rebase {dx, dz}` : **tout ce qui est en coordonnées de scène doit être décalé de −(dx, dz)**. Le noyau ne déplace rien lui-même.
+```js
+ctx.events.on('world:rebase', (p) => {
+  ctx.origin.shift([...monde.objetsDeScene], p);        // position.x -= dx ; position.z -= dz
+  voiture.state.x -= p.dx; voiture.state.z -= p.dz;     // et les nombres gardés à part (états, points de passage…)
+});
+const pw = ctx.origin.toWorld(sceneX, sceneZ);          // → {x,z} absolus (sauvegarde, carte, génération du terrain)
+const ps = ctx.origin.toScene(worldX, worldZ);          // → {x,z} pour placer un objet
+```
+Les deux fonctions acceptent un 3ᵉ argument `out` (aucune allocation dans une boucle chaude). Génère toujours le terrain/la ville avec des coordonnées **monde** et place avec `toScene`. `ctx.origin.reset()` au début d'une partie. (Le code v17 de `ox/oz` n'était pas dans `inputs/` : la sémantique vient du contrat et de `LEGACY-V17.md`.)
+
+## Entrées
+```js
+bindings: { accelerate: ['z', 'w', 'ArrowUp'], left: ['q', 'a', 'ArrowLeft'], slot1: ['1'], … }   // AZERTY ET QWERTY : donne les deux
+input.down('accelerate') · input.pressed('jump') · input.axis('left', 'right') · input.analog('accelerate')
+input.lockPointer()          // depuis un clic ; Échap relâche et met en pause
+```
+Les chiffres marchent sur la rangée du haut des deux claviers (sur AZERTY la touche donne `&` sans Maj ; elle est lue par sa position). Réassignation (mission 2) : `input.listen((touche) => input.rebind(action, [touche]))` ; c'est **mémorisé tout seul** dans `settings.keybinds[jeu]` et relu au démarrage. `input.resetBindings(action?)` rétablit les touches d'origine. `input.describe()` → `[{ action, label: 'Accélérer', keys: ['Z','W','↑'], pad: 'Gâchette D' }]` pour l'écran des commandes. Les touches sont ignorées pendant une saisie dans un `<input>` et avec Ctrl/Alt/Cmd. Manette « standard » (lecture seule) : seules les actions que le jeu a déclarées sont pilotées (gâchettes = `accelerate`/`brake`, stick gauche = `left`/`right`/`up`/`down`, A `jump`, B `handbrake`, X `interact`, Y `camera`, LB `nitro`, RB `fire`, Retour `map`, Menu `pause`).
+`pressed('pause')` est géré par le noyau (une pression = une bascule) : ne le traite pas dans `update`.
+
+## Sauvegarde et réglages
+`ctx.save` (une clé `roadworld.<jeu>`) : `get/set/update/has/flush/clear`, écriture différée de 2 s + `pagehide` + onglet caché. **Copie de secours** automatique (`.bak`) ; si la principale est illisible on repart de la copie (`save.status().recovered`). Migrations `{ 2: ancien => nouveau }` ; une sauvegarde plus récente que le jeu n'est ni modifiée ni rétrogradée. `export()` → texte JSON ; `import(texte)` lève une `Error` **en français** si le fichier ne convient pas (l'état précédent passe en secours : `restoreBackup()` l'annule). Écriture refusée (quota) : le secours est sacrifié une fois, sinon `status().error` est renseigné et la partie continue.
+Réglages (`roadworld.settings.v1`) toujours validés : une valeur invalide retombe sur son défaut. `fpsCap` : 30 / 60 / 0.
+
+## Chargeur
+```js
+ctx.loader.register({ 'vehicles/sedan': { type: 'gltf', url: './sedan.glb' },
+                      'ui/logo': { type: 'texture', url: './logo.png' },
+                      'vehicles/stats': { type: 'json', url: './stats.json' },
+                      'audio/theme': { type: 'audio', url: './theme.ogg' } }, import.meta.url);
+await ctx.loader.load(['vehicles/sedan'], (p, id) => …);       // 4 à la fois ; tout est tenté puis UNE Error liste les échecs
+const car = ctx.loader.gltf('vehicles/sedan');                 // copie (géométries/matériaux PARTAGÉS)
+await ctx.loader.warmMany([car, autre], ctx.camera, (p) => …); // un objet par image, via perf.schedule
+```
+`warm(objet, caméra?)` : l'objet est dessiné une fois, **seul**, dans un carré de 2×2 pixels de l'écran, avec les lumières et le brouillard de la vraie scène : ce sont les **mêmes shaders que le vrai rendu**, ombres comprises, et textures et géométries sont envoyées au GPU. Tout est remis en l'état (visibilité, culling, parent et rang). Les enfants masqués (niveaux de détail, flammes, dégâts) sont préchauffés aussi. Coût : une mise à jour des matrices de la scène + un dessin minuscule → **au chargement ou en tâche de fond**, y compris pour l'objet de l'autre caméra ; jamais 50 fois dans une même image. Si la scène a `shadowMap.autoUpdate = false`, appelle-le au chargement (une image d'ombres incomplète est possible sinon). `dispose(id)` seulement quand plus aucune copie n'est affichée. `shared(clé, factory)` : un seul exemplaire d'une texture/matériau commun. `radialGradient()` : halo pour flammes et phares.
+**À savoir** : `GLTFLoader` se charge tout seul depuis `vendor/three/GLTFLoader.js` — **ce fichier manque encore** : voir `docs/requests/1-chef-gltfloader.md`. Tant qu'il manque, un chargement `gltf` échoue avec un message clair. Pour un modèle skinné/animé, clone avec `THREE.SkeletonUtils.clone(loader.get(id).scene)` (fichier à ajouter aussi).
+
+## Performances
+`ctx.perf.tier` (à lire par tout jeu pour dimensionner densité, particules, distance de vue, ombres) change quand la qualité change (`perf:quality`) : relis-le, ne le copie pas. Palier de départ selon le GPU (`ctx.gpu`) ; en `auto`, la résolution baisse vite et remonte lentement (en apprenant son plafond), puis, au pire, le noyau descend d'un palier (il ne monte jamais seul). `perf.schedule(fn, priorité)` : ≤ 3 ms par image au total (1,5 ms si l'image est déjà lente) ; `fn` renvoie `true` pour être rappelée ; la fonction renvoyée annule. **F3** : FPS, ms, appels, triangles, géométries, textures, mémoire GPU estimée.
+
+## Audio
+`ctx.audio.play('click' | 'coin' | 'impact', { intensity })`, `beep(freq, dur)`, `engine() → { set(vitesse01, gaz01), stop() }`, `music(id)`. Le contexte n'est créé qu'au premier geste du joueur : avant, `play` renvoie `false` sans erreur, et `engine()` / `music()` démarrent tout seuls ensuite. Suspendu quand l'onglet est caché ; moteurs coupés en pause ; 24 voix au maximum.
 
 ## Pièges
-- Ne mets **rien** de spécifique à un jeu dans le noyau.
-- Aucun accès DOM/`localStorage` en dehors des modules prévus ; aucun appel réseau à l'exécution.
-- Le noyau est lu par les 6 autres : API stable, noms clairs, commentaires en français.
+- `ctx.camera` peut changer (`ctx.setCamera`) : relis-le, ne le garde pas en variable.
+- `renderer.info` est remis à zéro à chaque `render()` : lis `perf.stats` (rempli après le dessin).
+- En pause, le décor est redessiné à 20 i/s : une animation purement visuelle (eau, nuages) qui doit rester fluide en pause n'est pas prévue.
+- Le noyau écoute `blur` : avec les outils de développement ouverts, la fenêtre perd le focus → pause ; utilise `?debug`.
+- `renderer.shadowMap.enabled` est vrai (PCF) : c'est le ciel (mission 3) qui décide quelle lumière projette des ombres.
+- Pas de `localStorage`, `window.x = …` ou import interne hors du noyau : `node tools/check-imports.mjs` le vérifie.
 
-## Fini quand
-La page `games/_template/index.html` se charge sans erreur, pause/reprise, F3, sauvegarde, plafond d'images et chargement GLB fonctionnent ; `AGENT.md` à jour ; `LIVRAISON.md` écrit.
+## Consommation attendue (noyau seul)
+0 appel de rendu et 0 triangle ajoutés ; aucune allocation par image dans la boucle, les entrées et `perf.frame` (F3 : 4 mises à jour par seconde, uniquement si affichée) ; DOM de diagnostic créé à la demande. Plafond 60 sur écran 120 Hz : ≈ moitié moins de rendu. Pause : 20 i/s. Onglet caché : 0. `warm` : une image de travail par objet, jamais en jeu.
+
+## Idées
+- Rendu en pause « sur demande » (une seule image) si la batterie en pause compte.
+- Mode « économie » (plafond 30 en batterie faible via `navigator.getBattery`) : non fait (API absente de Safari/Firefox).

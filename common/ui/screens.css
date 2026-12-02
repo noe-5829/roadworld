@@ -1,0 +1,41 @@
+/* Écrans : chargement, pause, réglages, commandes, toasts, modales, fin de partie. */
+.rw-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 50; }
+.rw-screen[hidden] { display: none; }
+.rw-dim { background: var(--rw-backdrop); }
+.rw-actions { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4); justify-content: center; margin-top: calc(var(--u) * .6); }
+.rw-modal, .rw-over { width: min(calc(var(--u) * 52), 92vw); max-height: 90vh; overflow: auto; }
+.rw-over .rw-title { font-size: calc(var(--u) * 4.4); text-align: center; }
+.rw-over-rows .rw-row { font-size: calc(var(--u) * 2); }
+
+/* chargement : fond jaune uni, comme l'écran-titre */
+.rw-loading { background: var(--rw-menu-bg); z-index: 90; }
+.rw-load-box { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); width: min(calc(var(--u) * 48), 86vw); }
+.rw-load-title { margin: 0; font: 400 calc(var(--u) * 5) / 1 var(--rw-font-pixel); color: var(--rw-white); text-shadow: -3px 0 var(--rw-ink), 3px 0 var(--rw-ink), 0 -3px var(--rw-ink), 0 3px var(--rw-ink), -3px -3px var(--rw-ink), 3px -3px var(--rw-ink), -3px 3px var(--rw-ink), 3px 6px 0 var(--rw-ink); text-align: center; }
+.rw-load-bar { position: relative; width: 100%; height: calc(var(--u) * 3.2); background: var(--rw-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); overflow: hidden; }
+.rw-load-bar i { position: absolute; inset: 0; background: var(--rw-white); transform-origin: left center; transform: scaleX(0); transition: transform .12s steps(2); }
+.rw-load-bar::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 3px), var(--rw-ink) calc(5% - 3px) 5%); }
+.rw-load-pct { font: 400 calc(var(--u) * 2.2) / 1 var(--rw-font-pixel); color: var(--rw-ink); }
+.rw-load-pct .rw-num { color: var(--rw-white); }
+
+/* pause et sous-écrans */
+.rw-pause { width: min(calc(var(--u) * 40), 92vw); align-items: stretch; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 2.6); }
+.rw-pause .rw-title { text-align: center; font-size: calc(var(--u) * 4); }
+.rw-panel-wide { width: min(calc(var(--u) * 84), 94vw); max-height: 92vh; }
+.rw-scroll { overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); padding-right: calc(var(--u) * .8); min-height: 0; scrollbar-width: thin; scrollbar-color: var(--rw-accent) var(--rw-ink); }
+.rw-cols { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: calc(var(--u) * 2.4); align-items: start; }
+.rw-col { display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); min-width: 0; }
+@media (max-width: 860px) { .rw-cols { grid-template-columns: minmax(0, 1fr); } }
+.rw-section { margin: 0; font: 400 calc(var(--u) * 1.5) / 1 var(--rw-font-pixel); color: var(--rw-accent); }
+.rw-foot { display: flex; gap: calc(var(--u) * 1.2); justify-content: space-between; flex-wrap: wrap; }
+.rw-keys { display: flex; align-items: center; gap: .3em; flex-wrap: wrap; }
+.rw-keys button { background: none; border: 0; padding: 0; cursor: pointer; }
+.rw-keys button:focus-visible kbd { outline: 3px dashed var(--rw-white); outline-offset: 2px; }
+.rw-note { font: 400 calc(var(--u) * 1.3) / 1.3 var(--rw-font-text); opacity: .75; margin: 0; }
+
+/* toasts */
+.rw-toasts { position: fixed; top: calc(var(--u) * 8); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .8); z-index: 60; pointer-events: none; }
+.rw-toast { padding: calc(var(--u) * .9) calc(var(--u) * 2); font: 400 calc(var(--u) * 1.8) / 1.2 var(--rw-font-pixel); color: var(--rw-ink); background: var(--rw-paper); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); animation: rw-toast-in .26s steps(4) both; }
+.rw-toast--good { background: var(--rw-green); } .rw-toast--bad { background: var(--rw-red-deep); color: var(--rw-white); }
+.rw-toast.is-out { animation: rw-toast-out .26s steps(4) both; }
+@keyframes rw-toast-in { from { transform: translateY(calc(var(--u) * -3)); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rw-toast-out { to { transform: translateY(calc(var(--u) * -3)); opacity: 0; } }
