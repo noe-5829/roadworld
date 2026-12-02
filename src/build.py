@@ -83,6 +83,6 @@ html = f'''<!doctype html>
 </body>
 </html>
 '''
-out = ROOT.parent / 'index.html'
+out = ROOT.parent / 'legacy' / 'route-infinie-v17.html'
 out.write_text(html, encoding='utf-8')
 print(f'{out.relative_to(ROOT.parent)} : {len(html) / 1024:.0f} Ko ({len(files)} fichiers de code)')
