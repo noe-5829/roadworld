@@ -1,7 +1,7 @@
 # Lanceurs LANCER.command et lancer.bat (racine, propriété du chef)
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : ouverte
+État : faite (le chef, 2 décembre)
 
 ## Contexte
 `ARCHITECTURE.md` place les lanceurs sous « serveur local, outils (mission 1) », mais `OWNERS.md` donne la racine au chef : je ne les ai pas touchés. J'ai amélioré `tools/serve.py` (port suivant si le port est pris, plusieurs requêtes à la fois, types MIME explicites, arrêt propre, `--no-browser`). Deux faiblesses restent dans les lanceurs : sur PC, `python` seul ouvre parfois le Microsoft Store ; sur Mac comme sur PC, si Python manque la fenêtre se ferme sans rien dire.

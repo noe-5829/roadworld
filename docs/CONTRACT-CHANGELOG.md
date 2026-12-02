@@ -2,3 +2,6 @@
 
 ## 1.0.0 — 2 décembre 2026
 Version initiale : `ctx`, `defineGame`, entrées par actions, sauvegarde/réglages, UI, ciel, rendu, véhicules/personnages/effets, ressources, événements.
+
+## 1.1.0 — noyau v1
+Ajouts rétro-compatibles : couleurs (`color`, sortie sRGB), origine flottante complète, entrées (réassignation mémorisée, manette, souris verrouillée, `describe`), sauvegarde de secours, réglage `fpsCap`, chargeur (type audio, `warm` réel, erreurs lisibles, libération), performances (paliers, résolution adaptative, `schedule` annulable, F3), audio procédural, événements `core:contextlost` / `core:contextrestored`, `boot()` peut renvoyer `null`. Détails : demandes `1-chef-*.md`.

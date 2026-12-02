@@ -1,7 +1,7 @@
 # API_VERSION 1.1.0 et entrée du journal du contrat
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : ouverte
+État : faite (le chef, 2 décembre)
 
 ## Contexte
 `COLLAB.md` : un ajout rétro-compatible = version mineure, décidée par le chef et notée dans `docs/CONTRACT-CHANGELOG.md`. Rien n'est renommé ni supprimé dans le noyau v1.
