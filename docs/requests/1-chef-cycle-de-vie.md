@@ -1,7 +1,7 @@
 # Cycle de vie de la page : pause, onglet caché, perte du GPU, paramètres d'URL, boot() qui peut renvoyer null
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : ouverte
+État : faite (le chef, 4 décembre)
 
 ## Contexte
 Le contrat §2 et §10 décrivent l'ordre `assets` → `init` → `start` et les événements `game:*`, `core:resize`. Les comportements ci-dessous sont nouveaux ou précisés ; les jeux et l'interface doivent les connaître.
@@ -15,4 +15,4 @@ Le contrat §2 et §10 décrivent l'ordre `assets` → `init` → `start` et les
 - **Paramètres d'URL** : `?debug` (infos GPU/origine, erreurs avec pile, pas de pause au changement de fenêtre), `?quality=low|medium|high` (cette session seulement), `?fps=1`. Touche F3 = incrustation.
 - **`boot()` renvoie `null`** (au lieu de `ctx`) si WebGL est indisponible ou si le jeu ne peut pas démarrer (ressource manquante, `game.js` mal formé) : un écran d'explication en français est alors affiché. `ctx` gagne `audio`, `origin`, `color`, `gpu {renderer, vendor, integrated, software, tier}`, `debug`, `apiVersion`.
 
-RÉPONSE :
+RÉPONSE : Validé et reporté dans CONTRACT.md (précisions 1.1.0).

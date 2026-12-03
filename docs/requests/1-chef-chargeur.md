@@ -1,7 +1,7 @@
 # Chargeur : type audio, erreurs lisibles, warm() réel, libération, textures partagées
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort (hors GLTFLoader : voir `1-chef-gltfloader.md`)
-État : ouverte
+État : faite (le chef, 4 décembre)
 
 ## Contexte
 Contrat §9 : manifeste `gltf | texture | json`, `loader.gltf(id)`, `loader.warm(object3D, camera)`. `PERFORMANCE.md` impose le préchauffage derrière l'écran de chargement, **y compris pour les objets de l'autre caméra** (pause de ~3 s en v17).
@@ -18,4 +18,4 @@ Contrat §9 : manifeste `gltf | texture | json`, `loader.gltf(id)`, `loader.warm
 - Partage : `shared(clé, factory)` (un seul exemplaire d'une texture/matériau commun), `radialGradient(taille)` (halo pour flammes et phares : sprite à dégradé radial, jamais de sphère additive).
 - `GLTFLoader` est chargé à la demande depuis `vendor/three/GLTFLoader.js` (fichier à déposer : voir l'autre demande).
 
-RÉPONSE :
+RÉPONSE : Fait : intégré au noyau v1 ; GLTFLoader déposé dans vendor/three/.

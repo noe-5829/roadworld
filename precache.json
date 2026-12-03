@@ -1,7 +1,8 @@
 {
- "version": "39bf2eb9b267",
+ "version": "dcb030d5bd4b",
  "files": [
   "./",
+  "LICENSE",
   "assets/fonts/PixelifySans-Medium.woff2",
   "assets/fonts/Silkscreen-Regular.woff2",
   "common/core/api-version.js",

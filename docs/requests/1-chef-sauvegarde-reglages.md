@@ -1,7 +1,7 @@
 # Sauvegarde (secours, migrations, quota, import validé) et réglages validés (fpsCap)
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : ouverte
+État : faite (le chef, 4 décembre)
 
 ## Contexte
 Contrat §4 : clé `roadworld.<jeu>`, migrations, écriture différée 2 s ; réglages `roadworld.settings.v1`. La mission 2 attend un réglage « plafond d'images » et des boutons export/import.
@@ -12,4 +12,4 @@ Contrat §4 : clé `roadworld.<jeu>`, migrations, écriture différée 2 s ; ré
 - **Sauvegarde** : copie de secours automatique (`roadworld.<jeu>.bak`, la version valide précédente) ; si la principale est illisible, repart de la copie (`save.status().recovered`). Migrations `{ 2: ancien => nouveau }` ; une sauvegarde **plus récente que le jeu** n'est ni modifiée ni rétrogradée (`status().newerThanGame`). Écriture refusée (quota) : la copie de secours est sacrifiée une fois, sinon `status().error`. `has(k)`, `status()` `{recovered, newerThanGame, error, bytes}`, `restoreBackup()`.
 - `export()` ajoute `app` et `exportedAt` (les anciens exports restent importables). `import(texte)` valide le fichier et lève une `Error` **en français** (« Cette sauvegarde est celle du jeu « autre », pas de « template ». », « Ce fichier n'est pas une sauvegarde Road World valide. »…) ; l'état précédent passe en secours (`restoreBackup()` l'annule).
 
-RÉPONSE :
+RÉPONSE : Validé : une sauvegarde par jeu, export/import de fichier ; reporté dans CONTRACT.md.

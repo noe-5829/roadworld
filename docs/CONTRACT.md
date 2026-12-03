@@ -100,3 +100,13 @@ Tant qu'un ajout n'est pas livré, ne l'appelle pas sans vérifier qu'il existe 
 
 ## 11. Ajouter à ce contrat
 Écris une demande `docs/requests/<de>-<vers>-<sujet>.md` (qui, quoi, pourquoi, proposition d'API). Le chef tranche, met à jour ce fichier, `API_VERSION` et `docs/CONTRACT-CHANGELOG.md`.
+
+
+## Précisions de la version 1.1.0 (3 décembre 2026)
+- **Origine flottante** : `monde = scène + décalage` ; `ctx.origin.x/.z` = le décalage, `origin.step` = 1000 m. `origin.update(x, z)` (position de scène) renvoie `true` s'il y a recentrage et émet `world:rebase {dx, dz}` = le vecteur à **soustraire** à toutes les positions de scène (objets Three et nombres gardés à part). Le noyau ne déplace rien lui-même. `toScene(x, z, out?)`, `toWorld(x, z, out?)`, `shift(objets, payload)`, `reset()`. Les jeux génèrent le terrain en coordonnées **monde** et placent avec `toScene`.
+- **Couleurs** : voir `ARCHITECTURE.md` ; `color(hex)`, `setColor(cible, hex)`, `colorArray([...])`, `toScreenHex(couleur)`.
+- **Cycle de vie** : pause automatique quand la fenêtre perd le focus ou que l'onglet est caché ; en pause le décor n'est redessiné que s'il change (`ctx.requestRender()`) puis une fois par seconde ; `settings.fpsCap` (30 / 60 / illimité) ; perte du contexte WebGL : événements `core:contextlost` et `core:contextrestored` ; paramètres d'URL `?debug`, `?quality=low|medium|high`, `?fps=1` ; touche F3 = incrustation ; `boot()` renvoie `null` si le jeu ne peut pas démarrer (un écran d'explication s'affiche). `ctx` gagne `audio`, `origin`, `color`, `gpu`, `debug`, `apiVersion`.
+- **Entrées** : réassignation des touches mémorisée, manette, souris verrouillée, `ctx.input.describe()`.
+- **Sauvegarde** : copie de secours, migrations, import validé ; une sauvegarde **par jeu** (export et import de fichier dans les réglages).
+- **Son** : désactivé (décision de Noé) ; `ctx.audio` garde son API mais ne fait rien.
+- **Texte long** : Pixelify Sans (Fredoka écartée, décision du chef) ; titres : Silkscreen.
