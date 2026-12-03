@@ -42,3 +42,8 @@ Passerelles entre les jeux (univers partagé « Roadverse » : mêmes villes/gar
 - Design aligné sur le menu (interface `common/ui`, thème `goofy`), pas un autre jeu.
 - Système d'étoiles de police : à décider avec Noé (pas sûr de le garder).
 - **Page de triche** (`games/goofy/cheats.html`), ouverte par un bouton discret dans les réglages : 1 million, vitesse au choix, etc. **Goofy seulement.** Libre et Arcade n'ont aucune triche intégrée.
+
+## Esprit de Goofy (Noé, 3 décembre 2026)
+Goofy est un jeu **pour le fun, sans réfléchir** : simple, on peut tricher, on fait n'importe quoi (comme le mode créatif de Minecraft où l'on brûle les villages, ou GTA avec des codes de triche : voler des voitures, tout exploser, balles explosives). Innover un peu, pas trop ; design cohérent avec le reste de Road World.
+## Icône
+La grande icône est belle, mais illisible en petit : prévoir une version simplifiée (une grosse voiture, sans lettres ni personnage) pour 16 à 64 px et le favicon.
