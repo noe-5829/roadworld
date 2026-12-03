@@ -25,3 +25,20 @@ Des amis de Noé aideront avec leur propre IA : **zéro conflit** entre versions
 
 ## Plus tard (idées déjà évoquées)
 Passerelles entre les jeux (univers partagé « Roadverse » : mêmes villes/garages), multijoueur et classements (nécessitent un service externe, hors GitHub Pages).
+
+
+## Retours de Noé après le premier test (3 décembre 2026)
+**Pour les trois jeux**
+- **Aucun son** pour l'instant, dans aucun jeu, et plus de réglages de son. Le son reste la priorité la plus basse.
+- Flammes de capot : mieux que la fumée, mais pas encore bonnes (mission 4).
+- Déformation de la carrosserie : moche, à refaire ou à retirer tant qu'elle n'est pas belle (mission 4).
+- Plus de variété dans les véhicules croisés (pas la même voiture que le joueur).
+- Ciel, météo et mode vol : très bien, à garder tels quels.
+- Vignette d'Arcade du menu : la voiture rouge est dans la voiture de police, à corriger (mission 2).
+
+**Goofy**
+- Vue intérieure à retravailler : voir le paysage, retirer l'écran inutile, un seul compteur d'argent.
+- Sapin (désodorisant) : un seul, accroché au rétroviseur intérieur, qui bouge dans les virages ; rien d'autre autour.
+- Design aligné sur le menu (interface `common/ui`, thème `goofy`), pas un autre jeu.
+- Système d'étoiles de police : à décider avec Noé (pas sûr de le garder).
+- **Page de triche** (`games/goofy/cheats.html`), ouverte par un bouton discret dans les réglages : 1 million, vitesse au choix, etc. **Goofy seulement.** Libre et Arcade n'ont aucune triche intégrée.
