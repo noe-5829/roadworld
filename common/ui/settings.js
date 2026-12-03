@@ -44,8 +44,6 @@ const confirmModal = (ctx, o) => (ctx.ui && ctx.ui.modal ? ctx.ui.modal(o) : o.a
 
 export function buildSettings(ctx, onBack, openControls) {
   const S = ctx.settings, tell = (t, k) => ctx.ui && ctx.ui.toast && ctx.ui.toast(t, { kind: k });
-  const vol = () => ({ master: 0.8, music: 0.5, sfx: 0.8, ...(S.get('volume') || {}) });
-  const setVol = (k, v) => S.set('volume', { ...vol(), [k]: v });
   const pct = (v) => Math.round(v * 100) + ' %';
 
   // deux colonnes : image à gauche ; son, touches et sauvegarde à droite (une seule colonne sur petit écran)
@@ -56,11 +54,7 @@ export function buildSettings(ctx, onBack, openControls) {
     row('Résolution', ...slider(0.5, 1, 0.05, S.get('resolutionScale') || 1, (v) => S.set('resolutionScale', v), pct)),
     row('Compteur d\'images/s', toggle(S.get('showFps'), (v) => S.set('showFps', v), 'Afficher les images par seconde')),
     row('Mouvement réduit', toggle(S.get('reducedMotion'), (v) => { S.set('reducedMotion', v); applyMotion(S); }, 'Mouvement réduit')));
-  const colB = h('div', { class: 'rw-col' },
-    h('h2', { class: 'rw-section', text: 'Son' }),
-    row('Général', ...slider(0, 1, 0.05, vol().master, (v) => setVol('master', v), pct)),
-    row('Musique', ...slider(0, 1, 0.05, vol().music, (v) => setVol('music', v), pct)),
-    row('Bruitages', ...slider(0, 1, 0.05, vol().sfx, (v) => setVol('sfx', v), pct)));
+  const colB = h('div', { class: 'rw-col' });
 
   if (ctx.save) {
     const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });

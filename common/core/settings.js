@@ -11,7 +11,6 @@ const DEFAULTS = {
   quality: 'auto',                       // 'auto' | 'low' | 'medium' | 'high'
   resolutionScale: 1,                    // 0.5 à 1 (le noyau le baisse tout seul en mode auto)
   fpsCap: 60,                            // 30 | 60 | 0 (illimité) — 60 économise beaucoup de batterie sur écran 120 Hz
-  volume: { master: 0.8, music: 0.5, sfx: 0.8 },
   showFps: false,                        // incrustation F3
   reducedMotion: systemReducedMotion(),  // par défaut : la préférence du système
   language: 'fr',
@@ -40,10 +39,6 @@ function sanitize(k, v) {
     case 'quality': return QUALITIES.includes(v) ? v : DEFAULTS.quality;
     case 'resolutionScale': return typeof v === 'number' && isFinite(v) ? Math.min(1, Math.max(0.5, v)) : 1;
     case 'fpsCap': return FPS_CAPS.includes(v) ? v : DEFAULTS.fpsCap;
-    case 'volume': {
-      const o = v && typeof v === 'object' ? v : {};
-      return { master: clamp01(o.master, DEFAULTS.volume.master), music: clamp01(o.music, DEFAULTS.volume.music), sfx: clamp01(o.sfx, DEFAULTS.volume.sfx) };
-    }
     case 'showFps': case 'reducedMotion': return !!v;
     case 'language': return typeof v === 'string' && v ? v : DEFAULTS.language;
     case 'keybinds': return cleanKeybinds(v);

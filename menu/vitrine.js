@@ -1,12 +1,12 @@
 // Vitrine : montre chaque brique de l'interface avec un faux contexte (aucun jeu, aucune 3D). Sert de banc d'essai visuel.
 import { createUI, PALETTE } from '../common/ui/index.js';
 
-const store = { quality: 'auto', resolutionScale: 1, volume: { master: 0.8, music: 0.5, sfx: 0.8 }, showFps: false, reducedMotion: false, keybinds: {}, fpsCap: 60 };
+const store = { quality: 'auto', resolutionScale: 1, showFps: false, reducedMotion: false, keybinds: {}, fpsCap: 60 };
 const bindings = { accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'], nitro: [' '], interact: ['f'], camera: ['c'], pause: ['Escape', 'p'] };
 let live = { ...bindings };
 const ctx = {
   paused: false, game: { id: 'vitrine', bindings },
-  settings: { get: (k) => store[k], set(k, v) { store[k] = v; }, all: () => store, reset() { Object.assign(store, { quality: 'auto', volume: { master: 0.8, music: 0.5, sfx: 0.8 }, keybinds: {} }); } },
+  settings: { get: (k) => store[k], set(k, v) { store[k] = v; }, all: () => store, reset() { Object.assign(store, { quality: 'auto', keybinds: {} }); } },
   input: { bindings: () => live, bind(m) { live = { ...m }; }, rebind(a, k) { live[a] = k; } },
   save: { export: () => '{"demo":true}', import() {}, clear() {}, flush() {} },
   perf: { setQuality() {} },

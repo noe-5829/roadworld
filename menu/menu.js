@@ -26,7 +26,7 @@ async function openSettings() {
       if (core.createSettings && core.createEventBus) settings = core.createSettings(core.createEventBus());
     } catch (e) { /* noyau absent : réglages en mémoire */ }
     if (!settings) {   // repli : en mémoire (non sauvegardé) tant que le noyau n'exporte pas createSettings : voir docs/requests/02-core-export-createsettings.md
-      const s = { quality: 'auto', resolutionScale: 1, volume: { master: 0.8, music: 0.5, sfx: 0.8 }, showFps: false, reducedMotion: false };
+      const s = { quality: 'auto', resolutionScale: 1, showFps: false, reducedMotion: false };
       settings = { get: (k) => s[k], set(k, v) { s[k] = v; }, all: () => s, reset() {} };
     }
     ui = createUI({ settings, paused: false, resume() {}, quitToMenu() {} });
