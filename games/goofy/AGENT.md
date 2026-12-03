@@ -1,34 +1,40 @@
-# Mission 6 — GOOFY (migration de Route Infinie)
+# Goofy (mission 6) : état du portage
 
-**Tu es l'agent 6 sur 7.** Tu possèdes : `games/goofy/` et `legacy/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/LEGACY-V17.md` (**ta bible**), `docs/BACKLOG.md` (section Goofy), `docs/CONTRACT.md`, `docs/ARCHITECTURE.md`.
+Propriétaire : `games/goofy/` et `legacy/`. Mission d'origine : `/MISSION.md`.
 
-## But
-**Faire passer Route Infinie v17 (un seul fichier, 30 scripts en une portée) à une architecture propre en modules**, en gardant **exactement son âme** : on peut faire n'importe quoi (images sur Gabriel Vatal, boss, explosions partout, météores, Chaos total, canon, Léviathan, police rigolote). Noé : « un truc goofy… qui reste dans l'âme, l'essence du jeu de base, Route Infinie ». Aucune régression de gameplay.
+## Où en est-on
+**Phase A, étape 1 faite** : Route Infinie v17 tourne depuis `games/goofy/index.html` (serveur local ou GitHub Pages), sans CDN ni fabrication. Les 30 scripts de la v17 sont rangés **par système** (dossiers ci-dessous) et chargés par `main.js` dans l'ordre de `manifest.js`.
+**Pas encore fait** : conversion en vrais modules ES (imports/exports, état explicite à la place des globales), passage sur `ctx` du noyau, Phase B (modules communs). Voir « Dette connue ».
 
-## Méthode (« étrangler » l'ancien code)
-**Phase A — portage mécanique** (à faire en premier, tout seul, sans attendre les autres) : découpe `src/js/*.js` en modules ES de `games/goofy/` (un dossier par système : `world/`, `player/`, `economy/` + `shop/`, `police/`, `foot/`, `cannon/`, `bosses/`, `gabriel/`, `ui/`…), remplace les globales par des imports/exports explicites, remplace la boucle/entrées/sauvegarde/performances par `ctx` du noyau (stub v0 → version finale). Le jeu doit tourner à l'identique.
-**Phase B — remplacement progressif** par les modules communs quand ils sont livrés : ciel → `common/sky`, chargement par zones → `common/render`, véhicules/dégâts/personnages/effets → `common/vehicles|people|fx`, HUD/menus → `common/ui` (thème `goofy`). Chaque remplacement est fait derrière une petite couche d'adaptation, **sans changer le comportement**.
+## Plan des dossiers (état de chaque système)
+| Dossier | Contenu (fichiers v17) | État |
+|---|---|---|
+| `world/` | 00 noyau-monde, 20 shader, 21 modèles, 22 chunks, 23 structures, 24 sites, 65 ville | porté (même portée) |
+| `render/` | 10 rendu, 11 ciel | porté ; à remplacer par `common/sky` + `common/render` |
+| `player/` | 30 état, 40 voiture, 42 dégâts, 64 survie, 70 simulation | porté ; dégâts à remplacer par `common/vehicles` |
+| `tools/` `audio/` `people/` `traffic/` `animals/` | 31, 41, 43, 50, 52 | porté |
+| `fx/` | 51 particules | porté ; à remplacer par `common/fx` |
+| `economy/` | 60 argent+sauvegarde, 62 boutique, **69 easter eggs (nouveau)** | porté |
+| `bosses/` `gabriel/` `police/` `foot/` `cannon/` | 61, 63, 66, 67, 68 | porté |
+| `ui/` | 80 affichage/caméra, 81 accueil, `style.css` | porté ; à remplacer par `common/ui` (thème `goofy`) |
+| `boot/` | 90 démarrage et boucle | porté ; à remplacer par `defineGame` |
 
-## Livrables
-1. `games/goofy/index.html`, `game.js` (`defineGame`, `id: 'goofy'`), `manifest.js`, systèmes en modules, `AGENT.md`. Sauvegarde : migre la sauvegarde v17 (`route-infinie-v17` → `roadworld.goofy`, `saveMigrations`) pour **ne pas perdre la progression de Noé**.
-2. **Toutes les mécaniques de `docs/LEGACY-V17.md`** : argent, boutique 1–9 (Réparer, Gabriel Vatal, météores, Boss, Chaos total, Blindage, Moteur renforcé, Canon, Léviathan), vie/mort/réparation, à pied (F/C), police (étoiles, 3 types, agents), compteurs, panneau d'aide masquable, G pour l'image de Gabriel, biomes (+ ville), jour/nuit, touches (Z A E D Q S Espace Tab ← → V G, A+Z+E ou H).
-3. **Corrections demandées** : **supprimer la fumée qui arrive au milieu de l'écran** → flammes sur le capot (via `common/vehicles`/`fx` dès que dispo) ; **déformation réaliste** de la voiture (via mission 4) ; **plus aucune pause** au changement de vue (via mission 3) ; vue intérieure : **un seul sapin, centré**.
-4. **Easter eggs qui rapportent de l'argent** (idée en attente de Noé) : ≥ 15 cachés, indices discrets, récompenses en $ (et un compteur « trouvés »).
-5. `legacy/` : déplace-y (copie) `src/` et `route-infinie-v17.html` (le fichier v17 actuel de la racine, fourni dans `inputs/`) **sans les modifier**, avec un `README` qui explique à quoi ça sert (archive de référence).
-6. `AGENT.md` à jour : plan du portage, état de chaque système (porté / remplacé par le commun), dette connue ; `LIVRAISON.md`.
-7. **Idées futures** : train (voie ferrée + navette) — pas maintenant.
+## Corrections demandées
+- **Fumée vers l'écran** : supprimée. Capot abîmé ou voiture à moins de 40 % de vie, et éclats de gros choc : **flammes sur le capot** (`hoodFlame` dans `player/42-damage.js`), à la vitesse de la voiture et à durée très courte, donc rien ne passe devant la caméra. La colonne de fumée de l'**épave** reste (la vue intérieure est coupée dans une épave).
+- **Un seul sapin, centré** : la v17 n'en a déjà qu'un (`player/40-player-car.js`, x = −0,4 = axe du conducteur). Rien changé ; à vérifier à l'œil par Noé.
+- **Pause au changement de vue** : la v17 préchauffe déjà les matériaux (`ui/81-menu.js`, `warmup`). Non retouché, non mesuré.
+- **Déformation réaliste** : non faite (dépend de la mission 4, `common/vehicles`).
 
-## Dépend de
-`core`, `ui`, `sky`, `render`, `vehicles`, `people`, `fx` — **stubs v0** pour démarrer, versions finales ensuite. Ne bloque pas : la Phase A ne dépend de personne.
+## Easter eggs (`economy/69-easter-eggs.js`)
+18 gemmes dorées, 9 vers l'avant et 9 vers l'arrière de la route 0, à 18–64 m du bord, de 500 m à ~11 km. Récompense de 200 $ (premier) à 2 750 $ (dernier), doublée avec le Léviathan. Aucun indice à l'écran : on les voit de loin (220 m) en tournant. Compteur « trouvés » (étoile dorée) dans le panneau gauche. Sauvegardés dans `save.eggs`.
 
-## Entrées fournies (`inputs/`)
-`legacy-v17/` : **tout `src/`** (JS, CSS, index.html, `build.py`, icônes, polices, `lib/three.min.js`), `route-infinie-v17.html` (build final), `README-v17.md`.
+## Sauvegarde
+Clé `route-infinie-v17` **conservée** (localStorage direct) : la progression de Noé est reprise telle quelle, sans migration. Le champ `eggs` s'y ajoute.
 
-## Pièges
-- Variables globales de la v17 (`P`, `R`, `keys`, `money`, `onFoot`, `gameOver`…) : fais-en un **état explicite** passé aux systèmes ; ne dépends d'aucune globale.
-- Origine flottante (`ox/oz`) : respecte-la (ou passe à `ctx.origin`).
-- Reprends les **pièges connus** de `docs/LEGACY-V17.md` (couleurs linéaires, glow `k=1`, etc.).
-- Aucune écriture hors de `games/goofy/` et `legacy/`.
-
-## Fini quand
-`games/goofy/index.html` démarre, **toutes** les mécaniques listées marchent comme en v17, la sauvegarde de Noé est reprise, les corrections (fumée, déformation, pause de vue, sapin) sont faites ; `legacy/` rangé.
+## Dette connue
+1. Une seule portée partagée (`new Function` dans `main.js`) : pas encore de modules ES ni d'état explicite.
+2. Accès direct à `localStorage` (contre la règle du contrat) : à passer sur `ctx.save` + `saveMigrations` (`route-infinie-v17` → `roadworld.goofy`).
+3. Boucle, entrées, pause et résolution propres à la v17 : pas de `ctx`.
+4. Fichiers > 600 lignes (`23-structures`, `65-city`…) : à découper.
+5. Image de Gabriel : plus d'image intégrée au build ; touche G ou glisser-déposer seulement.
+6. Non testé : rendu visuel des flammes, gameplay complet (seulement : page chargée sans erreur, partie lancée, œuf ramassé).

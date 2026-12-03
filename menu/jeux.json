@@ -1,6 +1,12 @@
 {
   "_lisez-moi": "Adresses des trois jeux, relatives à la RACINE du dépôt. Quand Goofy est migré : remplacer l'adresse de goofy par games/goofy/ et supprimer sa « note ».",
-  "libre":  { "url": "games/libre/" },
-  "goofy":  { "url": "legacy/route-infinie-v17.html", "note": "version d'origine" },
-  "arcade": { "url": "games/arcade/" }
+  "libre": {
+    "url": "games/libre/"
+  },
+  "goofy": {
+    "url": "games/goofy/"
+  },
+  "arcade": {
+    "url": "games/arcade/"
+  }
 }

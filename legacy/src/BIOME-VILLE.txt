@@ -1,0 +1,93 @@
+BIOME VILLE pour ROUTE INFINIE — notice d'intégration
+=====================================================
+(à lire en entier par l'IA qui intègre : c'est court)
+
+1. CE QUE C'EST
+---------------
+Un seul fichier nouveau : js/65-city.js. Il ajoute des VILLES sur l'autoroute infinie :
+ - une ville tous les ~3,6 km (environ 6 créneaux sur 10), grille de 8 x 9 blocs, tours vitrées au centre,
+   immeubles, commerces à néons, parcs, lampadaires, passages piétons, lignes jaunes. L'autoroute devient l'avenue centrale.
+ - relief aplati (= profil de l'autoroute), plus d'arbres/rochers sauvages dedans, sol béton/asphalte.
+ - nuit : fenêtres allumées (suivent la variable `daylight` du jeu). Même DA : couleurs de sommets, Lambert, pas de texture photo.
+ - PASSANTS (jusqu'à 34) : marchent de trottoir en trottoir, traversent aux passages piétons, FUIENT la voiture rapide,
+   s'écrasent : +12 $ (x3 rare, x10 légendaire, comme les animaux) avec COMBO jusqu'à x5 si on enchaîne (4 s).
+   Compteur "passants" ajouté tout seul dans le panneau (.tally, id #pkills).
+ - VOITURES DE VILLE (jusqu'à 22) : roulent à droite, tournent aux carrefours, s'arrêtent derrière un obstacle, certaines
+   sont garées. Elles explosent comme le trafic (mêmes récompenses CAR_REW / CAR_NAME, compteur #kills).
+ - EN VILLE : seule la conduite normale marche (vol et turbo refusés ; si on arrive en volant, retour au sol forcé).
+ - Collisions : immeubles, lampadaires, arbres des parcs (rebond). Les trottoirs se roulent dessus (on peut les écraser).
+ - HUD : l'étiquette de biome affiche "Ville" quand on est dedans.
+Tout le fichier est enveloppé dans `const CITY = (() => {...})();` : AUCUN nom ne peut entrer en collision avec le reste du jeu.
+Le reste du jeu parle à la ville uniquement par 7 appels CITY.xxx (ci-dessous).
+
+2. INSTALLATION (7 modifications d'une ligne + 1 fichier)
+---------------------------------------------------------
+Copier js/65-city.js dans le dossier js/ puis :
+
+ A. index.html : après la ligne  <script src="js/62-shop.js"></script>  ajouter
+        <script src="js/65-city.js"></script>
+    (build.py lit la liste des scripts dans index.html : rien d'autre à faire. Le fichier doit être chargé APRES 62-shop.js
+     et AVANT 70-simulation.js ; garder ce numéro 65.)
+
+ B. js/00-core.js, fonction heightAt, dernière ligne avant le return :
+        const w = ss(ROAD_HALF + 3, ROAD_HALF + 100, d);
+    devient
+        const w = ss(ROAD_HALF + 3, ROAD_HALF + 100, d) * (1 - CITY.mask(x, z));
+
+ C. js/22-chunks.js, fin de terrainColor, juste après  out[o] = r; out[o + 1] = g; out[o + 2] = b;  ajouter
+        CITY.tint(out, o, wx, wz);
+
+ D. js/22-chunks.js, buildChunk, juste AVANT la ligne  const meshes = [];  ajouter
+        CITY.filter(lists, solids, x0, z0);
+
+ E. js/52-animals.js, spawnAnimalHerd, juste après  if (Math.abs(roadOffset(x, z)) < 11) return;  ajouter
+        if (CITY.mask(x, z) > 0.05) return;
+
+ F. js/70-simulation.js, fonction step, juste AVANT  if (osc) osc.frequency...  (fin de step : P ne doit plus bouger après) ajouter
+        CITY.step(dt);
+
+ G. js/30-state.js, début de setMode(m), première ligne ajouter
+        if (m !== 0 && CITY.locksMode()) return;
+
+ H. (facultatif, recommandé) js/61-entities.js, début de blastAt(x, z, r) : les explosions/météores tuent aussi la ville
+        CITY.blast(x, z, r);
+
+Puis : python3 build.py. Si une ligne d'ancrage a changé chez vous, cherchez l'équivalent : l'idée de chaque crochet est
+dite plus haut (hauteur du sol / couleur du sol / retrait de la végétation / pas d'animaux / mise à jour / blocage des modes).
+
+3. VERIFIER QUE CA MARCHE (2 minutes)
+-------------------------------------
+ - Ouvrir le jeu avec  ?city  à la fin de l'URL (ou dist/Route Infinie.html?city) : on démarre 560 m avant la 1re ville,
+   sur l'autoroute, en route vers elle. Sans ?city il faut rouler ~2-4 km vers le nord (z négatif).
+ - ?nocity désactive toutes les villes : pratique pour comparer ou isoler un bug.
+ - Console : window.__city donne accès à CITY (site, build, live, peds, cars, killPed, spawnPed, spawnCar, teleport...).
+ - Checklist : skyline au loin dans le brouillard / sol plat / arbres absents en ville / "Ville" dans le HUD /
+   touches E et D refusées avec message / passants qui fuient et s'écrasent (+12 $) / voitures qui explosent / nuit = fenêtres allumées.
+
+4. COMMENT CA MARCHE (pour modifier sans casser)
+------------------------------------------------
+ - Placement : citySite(k, s) = pour la route k et le créneau s (3600 m), cherche la portion d'autoroute la plus droite
+   (déviation < 24 m sur 740 m). Résultat mis en cache. Déterministe : mêmes villes à chaque partie.
+ - REPERE LOCAL (u, v) tourné de l'angle de la route : cW(c,u,v) local->monde, cL(c,x,z) monde->local.
+   Tout est construit dans ce repère puis le groupe Three est tourné (rotation.y = c.a). Axes de rues : C_US (nord-sud,
+   3 = l'autoroute) et C_VS (est-ouest). Blocs de 64 m, rues de 16 m, 4 lots de 28 m par bloc.
+ - Construite quand le joueur est à < 1000 m, détruite à > 1700 m (cityManage, toutes les 0,5 s). ~21 000 triangles, 6 meshes.
+ - ORIGINE FLOTTANTE : les positions scène = monde - (ox, oz) avec ox = round(P.x/1000)*1000. CITY.step() le recalcule
+   lui-même ; il doit donc rester le DERNIER appel de step() qui touche à la position.
+ - Les sols de la ville utilisent le shader du terrain (terrainMat cloné) : l'asphalte/les lignes de l'autoroute se dessinent
+   tout seuls dessus. polygonOffset pour éviter le scintillement.
+ - Passants : graphe de coins de trottoir [rue N-S, rue E-O, côté u, côté v]. Voitures : rails (axe, rue, sens), voie de droite.
+ - Réutilise sans les modifier : makeTrafficCar, updateCorpse, bleed, createExplosion, puff, addMoney, TIER_MUL, TIER_TXT,
+   CAR_REW, CAR_NAME, auraGeo/auraMats, makeInstances(GEO.oak), leafTint, xform/paint/plain/mergeGeos, surfaceAt, showHint.
+   Si l'un d'eux change de nom ou de signature, adapter 65-city.js (rechercher le nom).
+
+5. REGLAGES RAPIDES (constantes en tête de 65-city.js et dans cityStep)
+------------------------------------------------------------------------
+ C_SLOT 3600 = distance entre villes ; seuil "best < 24" = exigence de route droite (plus haut = plus de villes) ;
+ h2(...) < 0.85 = probabilité d'une ville par créneau ; 34 passants / 22 voitures max ; 12 $ de base par passant ;
+ C_US / C_VS = taille de la grille ; hauteurs des tours dans cityBuild (lot) ; palettes C_WALL, C_GLASS, C_NEON.
+
+6. PISTES (non faites)
+----------------------
+ Feux tricolores, police/étoiles de recherche, hélicoptère, enseignes à texte, passants qui hurlent (audio), boutique
+ d'objets propre à la ville, vraie 11e entrée dans le menu des biomes, collision caméra avec les immeubles.

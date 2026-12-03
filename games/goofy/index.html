@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Goofy</title>
+<link rel="icon" type="image/png" href="../../menu/icon/icon-192.png">
+<link rel="stylesheet" href="ui/style.css">
+<script>addEventListener('error', function (e) { var b = document.getElementById('play'), h = document.getElementById('playhint'); if (b) { b.textContent = 'Erreur'; b.disabled = true; } if (h) h.textContent = String(e.message || e.error || ''); });</script>
+</head>
+<body>
+<div id="hud" class="off">
+  <aside id="panel" class="panel">
+    <div class="sign"><span id="biome">Plaines</span><span id="mode">Conduite</span></div>
+    <div class="tally">
+      <div class="c an"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="6.5" cy="14" rx="3.2" ry="4.2" transform="rotate(-18 6.5 14)"/><ellipse cx="12.6" cy="7.6" rx="3.3" ry="4.5" transform="rotate(-6 12.6 7.6)"/><ellipse cx="19.8" cy="7.6" rx="3.3" ry="4.5" transform="rotate(6 19.8 7.6)"/><ellipse cx="25.8" cy="14" rx="3.2" ry="4.2" transform="rotate(18 25.8 14)"/><path d="M16 14.2c-4.6 0-9 4.6-9 8.7 0 2.9 2.1 4.3 4.5 4.3 1.6 0 2.8-.7 4.5-.7s2.9.7 4.5.7c2.4 0 4.5-1.4 4.5-4.3 0-4.1-4.4-8.7-9-8.7z"/></svg><b id="akills">0</b></div>
+      <div class="c ca"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 20.5c0-2.2 1-3.4 2.6-3.9l2.3-5.6C8.6 9.4 9.9 8.5 11.5 8.5h9c1.5 0 2.8.8 3.5 2.2l2.7 5.8c1.5.5 2.3 1.6 2.3 3.6V23c0 .8-.6 1.4-1.4 1.4h-1.6a3.7 3.7 0 0 1-7.2 0h-4.6a3.7 3.7 0 0 1-7.2 0H4.4C3.6 24.4 3 23.800 3 23zm7.600-8.200-1.700 4.200h14.200l-2-4.200zM8.700 22.900a1.900 1.900 0 1 0 3.800 0 1.900 1.900 0 0 0-3.800 0zm11.100 0a1.900 1.900 0 1 0 3.800 0 1.900 1.900 0 0 0-3.800 0z" fill-rule="evenodd"/></svg><b id="kills">0</b></div>
+      <div class="c pe"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="6" r="3.7"/><rect x="10.4" y="11.2" width="11.2" height="9.4" rx="2.4"/><rect x="7.4" y="11.6" width="2.3" height="8.4" rx="1.15"/><rect x="22.3" y="11.6" width="2.3" height="8.4" rx="1.15"/><rect x="11.3" y="18.4" width="4.2" height="10.6" rx="2.1"/><rect x="16.5" y="18.4" width="4.2" height="10.6" rx="2.1"/></svg><b id="pkills">0</b></div>
+      <div class="c po"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M16 2.6 26.6 6.800V15c0 6.400-4.400 11-10.600 13.600C9.800 26 5.400 21.400 5.400 15V6.800zM16 9.200l1.900 4.100 4.400.5-3.300 3 .9 4.400-3.900-2.300-3.900 2.300.9-4.400-3.300-3 4.400-.5z"/></svg><b id="ckills">0</b></div>
+    <div class="c eg"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.6 8.4L28 13l-6.4 5.600L23.400 27 16 22.600 8.600 27l1.800-8.400L4 13l8.400-1.600z"/></svg><b id="eggs">0/18</b></div>
+    </div>
+    <div class="dash"></div>
+    <section><h3>Boutique</h3><ul id="shop"></ul></section>
+    <section class="keys"><h3>Touches</h3>
+      <div class="r"><span><kbd>Z</kbd><kbd>A</kbd></span>Avancer · croisière</div>
+      <div class="r"><span><kbd>←</kbd><kbd>→</kbd></span>Tourner</div>
+      <div class="r"><span><kbd>Tab</kbd></span>Nitro</div>
+      <div class="r"><span><kbd>S</kbd></span>Frein · recul · descente</div>
+      <div class="r"><span><kbd>Espace</kbd></span>Drift · monter</div>
+      <div class="r"><span><kbd>F</kbd><kbd>C</kbd></span>Descendre · rappeler</div>
+      <div class="r"><span><kbd>Q</kbd><kbd>E</kbd><kbd>D</kbd></span>Normal · vol · turbo</div>
+      <div class="r"><span><kbd>V</kbd></span>Changer de vue</div>
+      <div class="r"><span><kbd>A</kbd><kbd>Z</kbd><kbd>E</kbd></span>Masquer ce panneau</div>
+    </section>
+  </aside>
+</div>
+<div id="live">
+  <div id="cashbox"><b id="money">100</b><span>$</span></div>
+  <div id="wanted" aria-label="Recherché"></div>
+  <div id="drive">
+    <div class="spd"><b id="spd">0</b><small>km/h</small></div>
+    <div class="nit" id="nit"><span class="l">Nitro</span><div class="b"></div></div>
+    <div class="hp" id="hp"><span class="l" id="hpl">Voiture</span><div class="b"></div></div>
+  </div>
+</div>
+<div id="pops"></div>
+<div id="msg"></div>
+<div id="hint"></div>
+<div id="hurt"></div>
+<div id="over"><div class="plate"><b id="ovt">Voiture détruite</b><span id="ovs"></span></div><div class="fee"><span id="ovfl">Remorquage</span> <b id="ovf">0</b> $</div><div class="go"><kbd>Entrée</kbd>Repartir</div></div>
+
+<div id="start">
+  <aside id="cmds" class="panel">
+    <div class="sign"><span>Commandes</span></div>
+    <div class="grp"><h3>Conduite</h3>
+      <div class="r"><span><kbd>Z</kbd></span>Avancer</div>
+      <div class="r"><span><kbd>A</kbd></span>Avancer sans arrêt</div>
+      <div class="r"><span><kbd>←</kbd><kbd>→</kbd></span>Tourner</div>
+      <div class="r"><span><kbd>Tab</kbd></span>Accélérer (nitro)</div>
+      <div class="r"><span><kbd>S</kbd></span>Freiner · reculer · descendre</div>
+      <div class="r"><span><kbd>Espace</kbd></span>Drifter · monter</div>
+    </div>
+    <div class="grp"><h3>Modes</h3>
+      <div class="r"><span><kbd>Q</kbd></span>Conduite normale</div>
+      <div class="r"><span><kbd>E</kbd></span>Vol</div>
+      <div class="r"><span><kbd>D</kbd></span>Turbo</div>
+    </div>
+    <div class="grp"><h3>Jeu</h3>
+      <div class="r"><span><kbd>1</kbd>–<kbd>9</kbd></span>Boutique</div>
+      <div class="r"><span><kbd>F</kbd></span>Descendre · monter</div>
+      <div class="r"><span><kbd>C</kbd></span>Rappeler la voiture</div>
+      <div class="r"><span><kbd>V</kbd></span>Changer de vue</div>
+      <div class="r"><span><kbd>A</kbd><kbd>Z</kbd><kbd>E</kbd></span>Masquer / afficher</div>
+      <div class="r act" id="gabrow" title="Choisir l'image affichée sur la tête de Gabriel Vatal (Maj+G pour la retirer)"><span><kbd>G</kbd></span><b>Image de Gabriel<i>✓</i></b></div>
+    </div>
+  </aside>
+  <input type="file" id="gabfile" accept="image/*" hidden>
+  <main id="mid"><div class="cl"></div><button id="play" disabled>Chargement…</button><div id="playhint"><kbd>Entrée</kbd></div><button id="newgame" hidden>Nouvelle partie</button></main>
+  <section id="scrcol"><div id="screen"></div><nav id="tabs"></nav></section>
+</div>
+<script src="../../vendor/three/three.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
