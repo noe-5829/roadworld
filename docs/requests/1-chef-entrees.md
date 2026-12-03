@@ -13,6 +13,7 @@ Ajouts rétro-compatibles à reporter dans `CONTRACT.md` §3 :
 - AZERTY/QWERTY : lettres par caractère (donner `['z','w']`) ; **les chiffres répondent sur la rangée du haut des deux claviers** (AZERTY sans Maj : la touche donne `&`, lue par sa position → `'1'`). Touches ignorées pendant une saisie dans un champ de texte et avec Ctrl/Alt/Cmd.
 - `lockPointer(el?)` / `unlockPointer()` / `pointerLocked` ; Échap qui libère la souris met le jeu en pause.
 - Manette « standard » (lecture seule, une seule, **seules les actions déclarées par le jeu** sont pilotées) : gâchettes = `accelerate` / `brake`, stick gauche = `left` / `right` / `up` / `down`, A `jump`, B `handbrake`, X `interact`, Y `camera`, LB `nitro`, RB `fire`, Retour `map`, Menu `pause`, croix directionnelle. `axis()` devient analogique ; `analog(action)` 0..1 ; `gamepadConnected`.
+- **`pause` existe toujours** : si le jeu ne la déclare pas dans `bindings`, le noyau ajoute `pause: ['Escape', 'p']` (le jeu peut la redéfinir).
 - `consume(action)` efface le front montant d'une action (le noyau s'en sert pour `pause` : une pression = une seule bascule). `down/pressed/axis/analog` n'allouent rien.
 
 RÉPONSE :

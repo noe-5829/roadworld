@@ -5,3 +5,5 @@ Version initiale : `ctx`, `defineGame`, entrées par actions, sauvegarde/réglag
 
 ## 1.1.0 — noyau v1
 Ajouts rétro-compatibles : couleurs (`color`, sortie sRGB), origine flottante complète, entrées (réassignation mémorisée, manette, souris verrouillée, `describe`), sauvegarde de secours, réglage `fpsCap`, chargeur (type audio, `warm` réel, erreurs lisibles, libération), performances (paliers, résolution adaptative, `schedule` annulable, F3), audio procédural, événements `core:contextlost` / `core:contextrestored`, `boot()` peut renvoyer `null`. Détails : demandes `1-chef-*.md`.
+
+Ajouts rétro-compatibles de la mission 3 (rangés dans la même version 1.1.0) : `createSky` (options et retours étendus, météo `sky.weather` à 8 états, événements `sky:phase` `sky:weather` `sky:lightning` `sky:thunder`, `attachSkyDebug`) ; rendu (`createStreamer` étendu, `createRelevance.isRelevantXZ/weight`, `warmCameraModes` asynchrone, nouveaux outils `createInstanceBatch` `mergeStatic` `createLod` `createSpatialGrid` `disposeObject`). Référence détaillée : `common/sky/AGENT.md` et `common/render/AGENT.md`.

@@ -1,36 +1,68 @@
-# Mission 3 — CIEL, LUMIÈRE ET OPTIMISATION INVISIBLE
+# Mission 3 — Ciel et météo (`common/sky/`) · mode d'emploi et mesures
 
-**Tu es l'agent 3 sur 7.** Tu possèdes : `common/sky/`, `common/render/`, `docs/PERFORMANCE.md`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/PERFORMANCE.md` (**ta bible**), `docs/CONTRACT.md` §6–7, `docs/DESIGN.md` §4–5.
+Mission d'origine : `MISSION.md` du zip ; contrat : `docs/CONTRACT.md` §6. Ce fichier documente ce qui existe.
 
-## But
-Deux choses : (1) un **ciel et un soleil vraiment magnifiques** (Noé : « il y a vraiment un truc à faire avec le soleil, le ciel… j'aimerais que ce soit magnifique »), jour comme nuit ; (2) l'**optimisation qui ne se voit pas** : ne montrer/charger que ce qui est vu, sans pause, pour consommer moins de batterie et de GPU sans rien perdre au gameplay.
+## Utilisation
+```js
+import { createSky } from '../../common/sky/index.js';
+sky = createSky(ctx, { style: 'realistic' /* ou 'flat' (Arcade) */, startHour: 9, weather: 'partly' });
+// à chaque pas de jeu :
+sky.update(dt);
+sky.follow(player.position);   // position (scène) du joueur : la lumière, les ombres et la pluie le suivent
+```
+Sans `follow()`, le ciel suit tout seul la caméra, ou le point qu'elle regarde au sol quand elle regarde vers le bas (vue de dessus/isométrique) : `autoFollow:false` pour l'empêcher.
+**Les matériaux du décor doivent réagir à la lumière** (`MeshLambertMaterial` ou plus) ; `castShadow` / `receiveShadow` sont à régler par le jeu sur ses objets.
 
-## Livrables — Ciel (`common/sky/`)
-1. `createSky(ctx, opts)` **complet**, API du contrat §6 (n'en change aucun nom). Deux styles :
-   - `'realistic'` (Libre, Goofy) : dôme de ciel à dégradé physiquement plausible (zénith → horizon, halo autour du soleil), **disque solaire + halo** (sprite à dégradé radial), **lune + étoiles** la nuit, **nuages** (couche en billboards ou dôme à bruit, très peu coûteux, qui dérivent), **aube/crépuscule** riches (orangés, roses discrets, jamais de violet criard), brouillard dont la couleur suit l'heure, lumière hémisphérique + directionnelle cohérentes.
-   - `'flat'` (Arcade) : ciel à aplats, soleil bas, **longues ombres plates**, nuages en cubes simples ou absents.
-2. **Cycle jour/nuit** : `dayLengthSec`, `startHour`, courbe réglable (`plan` : liste de points `{hour, …}`) pour reproduire la règle de Noé — *journée courte, nuit qui tombe lentement* (voir `legacy-v17/11-sky.js`, `DAY_PLAN` 1000 s) ; `daylight` (0..1) ; événement `sky:phase`.
-3. **Ombres** : une seule lumière qui ombre, carte 1024–2048 selon `ctx.perf.tier`, **caméra d'ombre qui suit** le joueur par pas (pas de scintillement), distance limitée ; option « ombres 1 image sur 2 ».
-4. `follow(position)` : le ciel et la lumière suivent la caméra (le ciel n'est jamais « rattrapé »), compatible origine flottante.
-5. Mesures : coût en appels de rendu et en triangles écrit dans ton `AGENT.md` (cible : ciel complet ≤ 6 appels).
+## Options de `createSky`
+`style` · `dayLengthSec` (1000) · `startHour` (10) · `plan` · `weather` (`'partly'`) · `weatherAuto` (`true` ou `{minSec,maxSec,snow}`) · `weatherSeed` · `precipitation` (`false` : ni pluie ni neige ni éclair) ·
+`stars` · `clouds` · `cloudCover` (0–1, force la couverture de départ) · `shadows` · `shadowsHalfRate` · `fog` / `fogRange` (le module crée le brouillard s'il n'y en a pas ; `fogRange:false` pour garder near/far du jeu) ·
+`sunAzimuth` (radians : tourne la trajectoire du soleil ; Z− = devant) · `moonPhase` (0 nouvelle, 1 pleine, 0,8) · `sunIntensity` · `hemiIntensity` · `nightLevel` · `cloudQuality` (0–3) · `autoFollow` · `toneMapped` (`false` = couleurs du ciel exactes même si le rendu a un tone mapping).
 
-## Livrables — Rendu et optimisation (`common/render/`)
-6. **`createStreamer`** (API contrat §7) : grille de cellules autour de la caméra ; rayon de chargement **plus grand devant que derrière** (poids selon la direction de la caméra) ; construction des cellules via `ctx.perf.schedule` (≤ 3 ms/image) ; cellules hors vue mises en **veille** (retirées de la scène, pas détruites) puis libérées au-delà de `unloadRadius` ; hystérésis (pas de clignotement) ; lit `ctx.perf.tier.viewDistance`.
-7. **Direction de caméra** : `createRelevance(ctx)` → `isRelevant(position, radius)` (devant la caméra + marge latérale + petit rayon derrière, selon la caméra active) pour que les jeux n'actualisent/simulent que les entités utiles (monstres, trafic, piétons, arbres).
-8. **Préchauffage** : `warmCameraModes(ctx, cameras, objects)` — précompile les matériaux et envoie textures/géométries au GPU pour **toutes** les caméras (intérieur, arrière, avant, isométrique) **derrière l'écran de chargement**, afin qu'un changement de vue ne produise **aucune pause** (la v17 avait ~3 s de blocage).
-9. **Outils d'économie** : `createInstanceBatch(geometry, material, max)` (instances avec couleurs par instance, mise à jour par lots), `mergeStatic(meshes)` (fusion de géométries statiques par zone), `createLod(levels)` (distance), `createObjectPool` (déjà au contrat ; finalise), `createSpatialGrid(cell)` (recherche d'entités proches sans balayer toute la liste).
-10. **`docs/PERFORMANCE.md`** : tu en es propriétaire. Affine les budgets avec tes mesures, ajoute une section « recettes » avec du code court pour chaque technique.
+## Retour (ajouts rétro-compatibles au contrat)
+Contrat : `group sun hemi sunDir daylight hour setTime update follow dispose`. Ajouts : `weather` (voir plus bas), `moonDir`, `lightDir`, `phase`, `brightness`, `dayLengthSec`, `cloudCover`, `shadowsHalfRate`,
+`setTimeScale(k)`, `setDayLength(s)`, `setPlan(plan)`, `setCloudCover(c)`, `setShadowsHalfRate(bool)`. Événement `sky:phase {phase}` (`dawn|day|dusk|night`).
 
-## Dépend de
-`core` (`ctx.perf`, `ctx.events`, `ctx.loader.warm`) — utilise le stub v0 en attendant.
+## Météo (`sky.weather`)
+États : `clear` dégagé · `partly` éclaircies · `cloudy` nuageux · `overcast` couvert · `fog` brouillard · `rain` pluie · `storm` orage · `snow` neige.
+```js
+sky.weather.set('storm', { duration: 20 });  // passe à l'orage en 20 s (0 = tout de suite) ; nom inconnu → erreur claire
+sky.weather.auto(true);                      // enchaînement automatique plausible : { minSec:150, maxSec:360, snow:false, seed }
+sky.weather.strike(distance?, intensité?);   // éclair à la demande (test, scénario)
+```
+**À lire par les jeux** (nombres 0..1, mis à jour en douceur) : `weather.rain` · `weather.snow` · `weather.wind` · `weather.fog` (échelle de visibilité, 1 = normal) · `weather.wetness` (sol mouillé : monte sous la pluie, sèche ensuite) · `weather.snowCover` · `weather.state` / `weather.target` · `weather.params` (tous les réglages) · `sky.brightness` (lumière réelle jour × météo : allumer les phares quand elle baisse).
+**Événements** : `sky:weather {state, from, duration, done}` (début puis fin d'un changement) · `sky:lightning {distance, intensity, azimuth}` (au moment de l'éclair) · `sky:thunder {distance, intensity, azimuth}` (**en retard** de distance/343 s : à brancher sur le son ; azimut = atan2(x, z) comme la direction de la caméra).
+**Ce que fait chaque état** : couverture et forme des nuages (jusqu'à une couche continue), grisaille et noirceur du ciel et des nuages, soleil et lune voilés, ombres qui s'effacent (le soleil direct baisse, la lumière diffuse monte), brouillard (distance de vue rétrécie, même couleur sur le ciel et le décor lointain), vent (les nuages vont plus vite, la pluie s'incline), pluie ou neige en particules, éclairs (flash du ciel et de la lumière, tracé en zigzag). Étoiles et lune disparaissent sous les nuages. De nuit sous les nuages, le ciel reste un bleu-gris sombre (jamais noir total) et la pluie reste visible.
+**Recettes pour les jeux** : route mouillée `roadMat.color.copy(dryColor).multiplyScalar(1 - 0.35 * sky.weather.wetness)` · phares `if (sky.brightness < 0.35) headlights.on()` · son de pluie `rainGain = sky.weather.rain` · tonnerre `ctx.events.on('sky:thunder', e => play('thunder', e))` · feuillage qui bouge `sway = sky.weather.wind`.
 
-## Entrées fournies (`inputs/`)
-`legacy-v17/` : `11-sky.js` (ciel et cycle), `10-rendering.js`, `22-chunks.js` (chunks, végétation instanciée), `20-terrain-shader.js`, `51-particles.js` ; `repo/docs/reference/smashy/` (ambiance de ciel : captures d'un jeu de référence — étude seulement).
+## Cycle jour/nuit — règle de Noé
+`plan` = liste `{ hour, at }` : `hour` = heure du jeu, `at` = moment du cycle (0..1, ou `sec` en secondes). Courbe monotone sans à-coup (PCHIP périodique).
+Défaut (`DEFAULT_PLAN`, 1000 s) : aube 70 s · plein jour 300 s · **crépuscule 230 s** · nuit 400 s (journée courte, nuit qui tombe lentement).
+Régler d'un coup d'œil : `sky.setTimeScale(30)` ou `sky.setTime(18)` ; ou le panneau `attachSkyDebug`.
 
-## Pièges
-- Pas de `new` dans les boucles chaudes ; pas de lumières dynamiques multiples ; pas de grand additif plein écran qui se dilate (utilise des sprites à dégradé radial) ; sprites `fog:false`.
-- Couleurs : respecte la règle de couleurs du noyau (Three r128 traite les hex bruts comme linéaires).
-- Le ciel ne doit **jamais** couper à la distance de vue.
+## Comment c'est fait (pour ne pas casser)
+- **Dôme = un triangle plein écran** à profondeur maximale, dessiné en dernier parmi les opaques : jamais coupé par la distance de vue, jamais rattrapé, insensible à l'origine flottante, et seuls les pixels non couverts par le décor sont calculés. Soleil (disque, couronne, halo), lune (phase), lueur d'horizon, bande rose poudré opposée, nuages, brouillard et flash d'éclair : tous dans ce seul shader (pas de grand additif plein écran).
+- Nuages par palier : low = 2 octaves · medium = relief éclairé · high = + cirrus. Changent tout seuls à `perf:quality`.
+- Style `flat` : trois aplats, soleil franc et bas (≤ 21°) donc **longues ombres plates et franches** (référence Arcade), nuages = cubes en un seul `InstancedMesh` (leur nombre suit la couverture), `PCFShadowMap`.
+- Pluie = un objet de traits, neige = un objet de points, calculés dans le shader (aucune boucle JS) ; l'intensité règle la densité sans reconstruire. Nombre de gouttes/flocons et taille de la boîte selon le palier (low 2 500 · medium 5 500/4 500 · high 9 000/7 000 ; style plat ×1,6). Brouillard décalé de la distance caméra→joueur (vue de dessus).
+- **Une seule lumière qui ombre** : soleil le jour, lune la nuit (même `DirectionalLight`, direction/couleur changent quand son intensité est ~0 → aucune recompilation de matériau). Caméra d'ombre calée sur la grille de texels dans le repère de la lumière → pas de scintillement.
+- **Couleurs** : le dôme compose en espace d'affichage puis décode si `renderer.outputEncoding` est sRGB ; fond, brouillard, lumières, nuages-cubes et particules sont convertis à part. **Ciel identique en sortie linéaire (état actuel du noyau) et en sRGB** (vérifié). Avec un tone mapping ACES le ciel est plus pâle ; `toneMapped:false` garde ses couleurs au prix d'un léger raccord avec le brouillard. Les intensités de lumière sont réglées pour une sortie sans tone mapping.
+- Mises à jour de l'état 20 fois/s (pas à chaque image) ; aucune allocation dans `update`.
 
-## Fini quand
-Le jeu modèle (`games/_template`) affiche un ciel complet avec cycle jour/nuit réglable en un seul coup d'œil, `createStreamer` charge/décharge une grille de démonstration sans à-coup, `warmCameraModes` est documenté et utilisable ; `AGENT.md`, `PERFORMANCE.md` et `LIVRAISON.md` à jour.
+## Coût (MESURÉ avec `renderer.info`, ciel seul dans la scène, navigateur sans GPU : appels et triangles ne dépendent pas du GPU)
+| | Appels de rendu | Triangles | Points / traits |
+|---|---|---|---|
+| `realistic`, temps clair ou nuageux | **2** (dôme + étoiles) | **1** | 600 / 1000 / 1400 points (low/medium/high) |
+| `realistic`, couvert ou brouillard | **1** (les étoiles ne sont plus dessinées) | **1** | — |
+| `realistic`, pluie / neige | **2** | 1 | 5 500 traits / 4 500 points (medium) |
+| `realistic`, orage **avec éclair** (pire cas) | **3** | 1 | 5 584 traits |
+| `realistic`, pluie→neige à mi-parcours | **3** | 1 | 5 500 traits + 4 500 points |
+| `flat`, selon la météo | **2 à 4** (dôme, nuages-cubes, étoiles, pluie/neige, éclair) | 37–289 (nuages) | 8 800 traits / 7 000 points (×1,6) |
+| Passe d'ombre | + 1 par objet qui ombre (le jeu fusionne/instancie) | selon le jeu | — |
+Cible « ≤ 6 appels » tenue dans tous les cas mesurés. Non mesuré : le temps GPU sur MacBook Air M1 ou GPU intégré (F3) — à confirmer par Noé.
+Contrôles faits dans un navigateur sans GPU : démo et jeu modèle sans erreur console ; huit états météo de jour, pluie et neige de nuit, orage au crépuscule, éclair figé à l'instant du flash (tracé visible, tonnerre reçu avec le bon retard et le bon azimut), style plat en vue de dessus avec pluie, sorties linéaire / sRGB / sRGB+ACES, changement de palier en cours de partie. Sous Node : machine à états de la météo (transition, mi-parcours, sol mouillé/sec, mode auto sur 4 h de jeu, même graine = même météo).
+
+## Régler d'un coup d'œil
+`attachSkyDebug(ctx, sky, { extra })` (`debug.js`) : panneau heure / vitesse du temps / boutons de météo / éclair / météo automatique / ombres. Outil de développement : à n'activer que sous `?debug`. Démo : `demo/index.html` (`?weather=storm&hour=18&az=-90`…).
+
+## Fichiers
+`index.js` (orchestrateur) · `plan.js` (horloge) · `palette.js` (couleurs) · `dome.js` (shader) · `stars.js` · `flatclouds.js` · `shadows.js` · `weather.js` (états et transitions) · `precip.js` (pluie, neige, éclairs) · `debug.js` · `demo/`.

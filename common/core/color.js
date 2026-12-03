@@ -32,8 +32,12 @@ export function colorArray(hexes, out) {
   return arr;
 }
 
-/** Inverse : hex d'écran (nombre) d'une couleur Three linéaire. Utile pour le DOM ou l'interface. */
+/** Inverse : hex d'écran (nombre) d'une couleur Three linéaire. Utile pour le DOM ou l'interface.
+ *  Formule sRGB exacte (le convertisseur de Three r128 utilise un exposant arrondi qui se trompe d'un niveau sur 4 % des valeurs). */
 export function toScreenHex(threeColor) {
-  const THREE = window.THREE;
-  return new THREE.Color().copy(threeColor).convertLinearToSRGB().getHex();
+  const enc = (v) => {
+    v = v < 0 ? 0 : v > 1 ? 1 : v;
+    return Math.round((v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055) * 255);
+  };
+  return (enc(threeColor.r) << 16) | (enc(threeColor.g) << 8) | enc(threeColor.b);
 }

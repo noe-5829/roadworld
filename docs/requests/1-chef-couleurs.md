@@ -15,12 +15,14 @@ Décision déjà appliquée dans le noyau v1, **à valider** :
    new THREE.MeshLambertMaterial({ color: color(0x61b15b) });
    scene.background = color('#47d6fd');
    ```
-   `color(hex)` = `new THREE.Color(hex).convertSRGBToLinear()`. Variantes : `setColor(cible, hex)` (sans allocation), `colorArray([hex…])` (couleurs de sommets), `toScreenHex(couleurThree)` (retour vers le DOM).
+   `color(hex)` = `new THREE.Color(hex).convertSRGBToLinear()`. Variantes : `setColor(cible, hex)` (sans allocation), `colorArray([hex…])` (couleurs de sommets), `toScreenHex(couleurThree)` (retour vers le DOM : aller-retour exact vérifié sur les 256 niveaux de chaque canal).
 3. **Textures de couleur** en sRGB (le chargeur le fait) ; **textures de données** (normales, rugosité…) : `{ type:'texture', data:true }`. Couleurs de sommets : `colorArray()`. glTF : déjà correct. DOM/CSS : inchangé.
 
 Texte proposé pour la ligne « Couleurs » d'`ARCHITECTURE.md` :
 > **Couleurs** : sortie sRGB (`outputEncoding = sRGBEncoding`, fixée par le noyau). Toute couleur hexadécimale d'écran passe par `color(hex)` (exporté par `common/core`, aussi `ctx.color`) ; ne jamais écrire `new THREE.Color(0x…)` pour une teinte voulue. Textures de couleur en sRGB, textures de données `data:true`.
 
-Conséquences : les stubs des autres missions (`createSky`, `createVehicle`, jeu modèle) utilisent encore des hex bruts, donc ils paraissent plus clairs tant qu'ils ne sont pas convertis (sans danger). Avec une sortie sRGB le calcul de lumière est linéaire : les intensités de lumière (mission 3) se règlent à l'œil sur ce rendu.
+Tone mapping : **aucun par défaut** (aplats exacts, pour Arcade). La v17 utilisait ACES, exposition 1,12 : Libre et Goofy peuvent le choisir dans `init` (`ctx.renderer.toneMapping`), sans toucher à l'encodage de sortie.
+
+Conséquences : le jeu modèle (`games/_template`) et les stubs des autres missions (`createSky`, `createVehicle`, jeu modèle) utilisent encore des hex bruts : ils paraissent **nettement plus clairs, délavés**, tant qu'ils ne sont pas convertis avec `color()` (sans danger, c'est attendu). Avec une sortie sRGB le calcul de lumière est linéaire : les intensités de lumière (mission 3) se règlent à l'œil sur ce rendu.
 
 RÉPONSE :

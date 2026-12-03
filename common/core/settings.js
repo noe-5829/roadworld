@@ -4,13 +4,16 @@ const KEY = 'roadworld.settings.v1';
 const QUALITIES = ['auto', 'low', 'medium', 'high'];
 const FPS_CAPS = [0, 30, 60];                // 0 = illimité
 
+/** Le système demande-t-il moins d'animations ? (valeur par défaut « sûre » du réglage reducedMotion) */
+const systemReducedMotion = () => { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
+
 const DEFAULTS = {
   quality: 'auto',                       // 'auto' | 'low' | 'medium' | 'high'
   resolutionScale: 1,                    // 0.5 à 1 (le noyau le baisse tout seul en mode auto)
   fpsCap: 60,                            // 30 | 60 | 0 (illimité) — 60 économise beaucoup de batterie sur écran 120 Hz
   volume: { master: 0.8, music: 0.5, sfx: 0.8 },
   showFps: false,                        // incrustation F3
-  reducedMotion: false,
+  reducedMotion: systemReducedMotion(),  // par défaut : la préférence du système
   language: 'fr',
   keybinds: {},                          // { <jeu>: { <action>: ['z','ArrowUp'] } }
 };

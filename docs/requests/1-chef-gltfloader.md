@@ -1,7 +1,7 @@
 # GLTFLoader et SkeletonUtils (three r128) à déposer dans vendor/three/
 De : mission 1 (Socle)   Vers : chef
 Urgence : bloquant (aucun modèle .glb ne se charge sans ce fichier : missions 4 à 7)
-État : faite (GLTFLoader.js déposé dans vendor/three/ par le chef, le 2 décembre)
+État : faite (le chef, 2 décembre)
 
 ## Contexte
 La mission demande `vendor/three/GLTFLoader.js` pour Three **r128**. Le réseau est coupé dans ma session : j'ai vérifié (`curl` vers jsdelivr et unpkg : « Could not resolve host »), et il n'existe aucune copie locale du fichier sur la machine ni dans `inputs/`. Je n'ai pas voulu en réécrire une de mémoire (environ 4 000 lignes : une erreur silencieuse ruinerait tous les modèles).

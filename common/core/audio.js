@@ -46,14 +46,24 @@ export function createAudio(settings, events, deps = {}) {
   }
   const running = () => !!ac && ac.state === 'running';
 
+  /** Le navigateur reconnaît-il un vrai geste du joueur ? Échap, les touches de modification seules et un doigt qui touche
+   *  seulement l'écran n'en sont pas (créer le son à ce moment-là provoque un avertissement dans la console). */
+  const activated = () => !navigator.userActivation || navigator.userActivation.isActive;
+  const MODIFIERS = new Set(['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'AltGraph']);
+
   function unlock() {
+    if (!activated()) return;
     wanted = true;
     if (!create()) return;
     if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
   }
-  // Premier geste (puis chaque geste tant que ça ne tourne pas : Safari peut re-suspendre).
+  // Premier vrai geste (puis chaque geste tant que ça ne tourne pas : Safari peut re-suspendre).
   const GESTURES = ['pointerdown', 'keydown', 'touchend'];
-  const gesture = () => { unlock(); if (running()) for (const t of GESTURES) removeEventListener(t, gesture, true); };
+  const gesture = (e) => {
+    if (e.type === 'keydown' && MODIFIERS.has(e.key)) return;
+    unlock();
+    if (running()) for (const t of GESTURES) removeEventListener(t, gesture, true);
+  };
   for (const t of GESTURES) addEventListener(t, gesture, true);
 
   document.addEventListener('visibilitychange', () => {

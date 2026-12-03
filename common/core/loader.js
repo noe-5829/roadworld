@@ -53,10 +53,12 @@ export function createLoader(renderer, deps = {}) {
     switch (e.type) {
       case 'texture':
         p = new Promise((res, rej) => texLoader.load(e.url, (t) => {
-          if (!e.data) t.encoding = THREE.sRGBEncoding;
-          t.anisotropy = maxAniso;
-          t.userData.rwId = id;
-          res(t);
+          try {                                     // une exception ici resterait muette et le chargement ne finirait jamais : on la transforme en échec
+            if (!e.data) t.encoding = THREE.sRGBEncoding;
+            t.anisotropy = maxAniso;
+            t.name = id;                            // visible dans les outils de développement
+            res(t);
+          } catch (err) { rej(err); }
         }, undefined, () => rej(new Error('texture introuvable ou illisible'))));
         break;
       case 'json': p = fetchOk(e.url, 'fichier JSON').then((r) => r.json()); break;

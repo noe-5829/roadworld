@@ -36,22 +36,26 @@ export function showFatal(title, detail) {
   const d = document.createElement('div');
   d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:' + INK + ';color:' + PAPER + ';z-index:100;font:16px/1.5 system-ui,sans-serif;padding:24px;text-align:center';
   const card = document.createElement('div'); card.style.cssText = 'max-width:520px';
-  const h = document.createElement('h1'); h.textContent = title; h.style.cssText = 'margin:0 0 12px;font:700 26px system-ui,sans-serif;color:' + YELLOW;
-  const p = document.createElement('p'); p.textContent = detail; p.style.cssText = 'margin:0 0 16px;white-space:pre-wrap';
+  const h = document.createElement('h1'); h.textContent = title; h.style.cssText = 'margin:0 0 12px;font:700 26px system-ui,sans-serif;color:' + YELLOW + ';text-wrap:balance';
+  // espaces insécables à l'intérieur des guillemets français : « un mot » ne se coupe plus sur deux lignes
+  const p = document.createElement('p'); p.textContent = detail.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»'); p.style.cssText = 'margin:0 0 16px;white-space:pre-wrap;text-wrap:pretty';
   const a = document.createElement('a'); a.textContent = 'Recharger la page'; a.href = location.href; a.style.cssText = 'color:' + INK + ';background:' + YELLOW + ';padding:10px 16px;text-decoration:none;font-weight:700;border:3px solid ' + PAPER + ';display:inline-block';
   card.append(h, p, a); d.appendChild(card); document.body.appendChild(d);
   return d;
 }
 
-/** Bandeau d'état (perte de contexte GPU, etc.). Retourne { show(texte), hide() }. */
+/** Bandeau d'état (perte de contexte GPU, etc.). Retourne { show(texte), hide() }.
+ *  Pendant qu'il est visible il publie sa hauteur dans --rw-strip-h : l'incrustation F3 se place en dessous au lieu d'être masquée. */
 export function createStatusStrip() {
   let el = null;
+  const root = document.documentElement.style;
   return {
     show(text) {
       if (!el) { el = document.createElement('div'); el.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:8px 12px;background:' + YELLOW + ';color:' + INK + ';font:700 14px system-ui,sans-serif;text-align:center;z-index:98'; document.body.appendChild(el); }
       el.textContent = text; el.style.display = 'block';
+      root.setProperty('--rw-strip-h', el.offsetHeight + 'px');
     },
-    hide() { if (el) el.style.display = 'none'; },
+    hide() { if (el) el.style.display = 'none'; root.setProperty('--rw-strip-h', '0px'); },
   };
 }
 
@@ -88,7 +92,7 @@ export function createOverlay(ctx, { force = false, debug = false } = {}) {
   function ensure() {
     if (el) return el;
     el = document.createElement('pre');
-    el.style.cssText = 'position:fixed;top:6px;left:6px;margin:0;padding:6px 8px;background:' + INK + ';color:' + PAPER + ';font:12px/1.35 monospace;z-index:97;pointer-events:none;white-space:pre';
+    el.style.cssText = 'position:fixed;top:calc(6px + var(--rw-strip-h, 0px));left:6px;margin:0;padding:6px 8px;background:' + INK + ';color:' + PAPER + ';font:12px/1.35 monospace;z-index:97;pointer-events:none;white-space:pre';
     document.body.appendChild(el); return el;
   }
   addEventListener('keydown', (e) => {

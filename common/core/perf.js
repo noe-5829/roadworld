@@ -111,19 +111,22 @@ export function createPerf(renderer, settings, events, opts = {}) {
       queue.push(t); queue.sort((a, b) => b.priority - a.priority);
       return () => { t.dead = true; };
     },
-    /** Appelé par le noyau chaque image : exécute des tâches pendant au plus budgetMs (réduit si l'image est déjà lente). */
+    /** Appelé par le noyau chaque image : exécute des tâches pendant au plus budgetMs (réduit si l'image est déjà lente). Renvoie le nombre de tâches exécutées. */
     runScheduled(budgetMs = 3) {
-      if (!queue.length) return;
+      if (!queue.length) return 0;
+      let ran = 0;
       if (ema > targetMs * 1.3) budgetMs = Math.min(budgetMs, 1.5);
       const end = performance.now() + budgetMs;
       let guard = queue.length + 8;                  // une tâche qui se replanifie ne bloque pas l'image
       while (queue.length && guard-- > 0 && performance.now() < end) {
         const t = queue.shift();
         if (t.dead) continue;
+        ran++;
         let again = false;
         try { again = t.fn() === true; } catch (e) { console.error('[roadworld] tâche planifiée en échec :', e); }
         if (again && !t.dead) { queue.push(t); queue.sort((a, b) => b.priority - a.priority); }
       }
+      return ran;
     },
   };
 

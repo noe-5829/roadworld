@@ -73,7 +73,8 @@ export async function boot(loadGame, opts = {}) {
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 2000);
   loader = createLoader(renderer, { getScene: () => ctx.scene, getCamera: () => ctx.camera, schedule: perf.schedule, decodeAudio: audio.decode });
 
-  let started = false, ctxLost = false, loop = null;
+  let started = false, ctxLost = false, loop = null, resizePending = false;
+  const invalidate = () => { if (loop) loop.invalidate(); };
   const input = createInput(window, {
     lockElement: canvas,
     onRebind(action, keys) {
@@ -95,12 +96,14 @@ export async function boot(loadGame, opts = {}) {
     paused: false,
     time: { now: 0, dt: STEP, scale: 1 },
     log: (...a) => console.log('[roadworld]', ...a),
-    setCamera(c) { ctx.camera = c; fitCamera(); },
+    setCamera(c) { ctx.camera = c; fitCamera(); invalidate(); },
+    /** À appeler si tu modifies la scène PENDANT la pause (en pause le décor n'est redessiné que si nécessaire). Sans effet en jeu. */
+    requestRender() { invalidate(); },
     pause() {
       if (ctx.paused || !ctx.ui) return;
       ctx.paused = true; input.releaseAll(); input.unlockPointer();
       if (ctx.save) ctx.save.flush();
-      ctx.ui.pause.open(); events.emit('game:pause');
+      invalidate(); ctx.ui.pause.open(); events.emit('game:pause');
     },
     resume() {
       if (!ctx.paused) return;
@@ -123,14 +126,17 @@ export async function boot(loadGame, opts = {}) {
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false);
     fitCamera();
+    invalidate();
     events.emit('core:resize', { width: innerWidth, height: innerHeight });
   }
-  let resizeRaf = 0;                                            // plusieurs « resize » dans la même image = un seul traitement
-  addEventListener('resize', () => { if (!resizeRaf) resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; resize(); }); });
+  // Pendant le jeu, le redimensionnement est appliqué par la boucle juste AVANT le dessin (sinon le canvas, vidé par le
+  // redimensionnement, clignoterait) ; avant le démarrage, tout de suite.
+  addEventListener('resize', () => { if (loop) resizePending = true; else resize(); });
 
   const refreshCap = () => { const c = settings.get('fpsCap'); perf.setTargetMs(c > 0 ? 1000 / c : 1000 / 60); if (loop) loop.resetTiming(); };
   refreshCap();
-  events.on('settings:change', ({ key }) => { if (key === 'fpsCap' || key === '*') refreshCap(); });
+  events.on('settings:change', ({ key }) => { if (key === 'fpsCap' || key === '*') refreshCap(); invalidate(); });
+  events.on('perf:quality', invalidate);
 
   canvas.addEventListener('webglcontextlost', () => {
     ctxLost = true;
@@ -140,7 +146,7 @@ export async function boot(loadGame, opts = {}) {
   canvas.addEventListener('webglcontextrestored', () => {
     ctxLost = false; status.hide();
     renderer.setPixelRatio(renderer.getPixelRatio());       // reconstruit le tampon de dessin
-    if (loop) loop.resetTiming();
+    if (loop) loop.resetTiming();                           // (resetTiming demande aussi un redessin)
     events.emit('core:contextrestored');
   });
 
@@ -159,13 +165,15 @@ export async function boot(loadGame, opts = {}) {
     if (!game || typeof game.init !== 'function' || typeof game.update !== 'function') throw new Error('game.js doit faire « export default defineGame({ id, title, init, update, … }) ».');
     ctx.game = game;
     ctx.save = createSave(game.id || opts.gameId || 'game', game.saveSchema || 1, game.saveMigrations || {}, { onError: (m) => ctx.log('sauvegarde :', m) });
-    if (game.bindings) input.bind(game.bindings);
+    input.bind({ pause: ['Escape', 'p'], ...(game.bindings || {}) });          // « pause » existe toujours (le jeu peut la redéfinir)
     const mine = (settings.get('keybinds') || {})[game.id];
     if (mine) for (const [a, k] of Object.entries(mine)) if (a in input.bindings() && Array.isArray(k)) input.rebind(a, k, true);
+    if (game.register) await game.register(ctx);        // le jeu y enregistre les manifestes de ressources : avant le chargement des `assets`
     if (game.assets && game.assets.length) await loader.load(game.assets, (p) => ctx.ui.loading.progress(p));
     await game.init(ctx);
     ctx.ui.loading.hide();
-    loop = createLoop({ ctx, game, perf, input, overlay, isSuspended: () => ctxLost, onError: (e) => banner.show(banner.text(e)) });
+    loop = createLoop({ ctx, game, perf, input, overlay, isSuspended: () => ctxLost, onError: (e) => banner.show(banner.text(e)),
+      onFrameStart: () => { if (resizePending) { resizePending = false; resize(); } } });
     started = true;
     if (game.start) game.start();
     events.emit('game:start', { id: game.id });
