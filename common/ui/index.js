@@ -30,7 +30,11 @@ export function createUI(ctx) {
     // ---- ajouts rétro-compatibles ----
     card: createCard(),
     garage: createGarage(),
-    settings: { open(onClose) { ui.pause.openSettings(onClose); } },
+    settings: {
+      open(onClose) { ui.pause.openSettings(onClose); },
+      /** Entrée discrète de l'écran des réglages (un petit carré presque invisible, en bas à droite). Réservée à Goofy (page de triche). */
+      addHiddenEntry(entry) { (ctx.hiddenSettingsEntries = ctx.hiddenSettingsEntries || []).push(entry); },
+    },
     controls: { open() { ui.pause.openControls(); } },
   };
   // la fenêtre modale et le garage ont besoin de ctx.ui (toast, modal) : on le branche si le noyau ne l'a pas encore fait

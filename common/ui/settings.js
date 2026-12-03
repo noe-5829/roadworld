@@ -80,7 +80,8 @@ export function buildSettings(ctx, onBack, openControls) {
 
   return h('div', { class: 'rw-settings', style: { display: 'contents' } },
     h('h1', { class: 'rw-title', text: 'Réglages' }), list,
-    h('div', { class: 'rw-foot' }, h('button', { class: 'rw-btn rw-btn--secondary', attrs: { type: 'button' }, html: icon('back'), on: { click: onBack } }, 'Retour')));
+    h('div', { class: 'rw-foot' }, h('button', { class: 'rw-btn rw-btn--secondary', attrs: { type: 'button' }, html: icon('back'), on: { click: onBack } }, 'Retour'),
+      ...(ctx.hiddenSettingsEntries || []).map((e) => h('button', { class: 'rw-hidden-entry', attrs: { type: 'button', 'aria-label': e.label || 'Entrée discrète' }, on: { click: () => e.onOpen && e.onOpen() } }))));
 }
 
 /** Normalise ctx.input.describe() (tableau ou objet) ; sinon retombe sur ctx.input.bindings(). */

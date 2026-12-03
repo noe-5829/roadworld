@@ -105,13 +105,15 @@ def svg(w, h, body, bg=None):
 
 # ---------------------------------------------------------------- icône 1024 × 1024
 def icon():
-    sc = Scene(60, 0, 0)
-    sc.shadow([(0, 0, 0), (7, 0, 0), (7, 4, 0), (0, 4, 0)], (120, 50))
-    sc.shadow([(8.0, 3.7, 0), (9.2, 3.7, 0), (9.2, 4.9, 0), (8.0, 4.9, 0)], (70, 40))
-    car(sc, 0, 0, 0, '#f2693a', accent='#fff3b0', roof='#f2693a')
-    person(sc, 8.0, 3.7, 0)
-    letters = pixel_text('RW', 70, 64, 42, '#fad24c', outline=10)
-    return svg(1024, 1024, letters + sc.placed((10, 300, 1014, 1010), 22), bg='#47d6fd')
+    """Un seul gros « R » pixel jaune, contour noir épais, sur fond turquoise : lisible de 16 px à 1024 px."""
+    cell, ox, oy, o = 124, 202, 104, 24
+    R7 = ['XXXX.', 'X...X', 'X...X', 'XXXX.', 'X.XX.', 'X..XX', 'X...X']      # R pixel de 7 lignes : le trou du haut reste bien ouvert
+    cells = [(c, r) for r, row in enumerate(R7) for c, v in enumerate(row) if v == 'X']
+    rect = lambda x, y, w, h, f: '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s"/>' % (x, y, w, h, f)
+    sh = ''.join(rect(ox + c * cell - o + 40, oy + r * cell - o + 40, cell + 2 * o, cell + 2 * o, 'rgba(18,18,14,.22)') for c, r in cells)
+    back = ''.join(rect(ox + c * cell - o, oy + r * cell - o, cell + 2 * o, cell + 2 * o, INK) for c, r in cells)
+    front = ''.join(rect(ox + c * cell, oy + r * cell, cell + 1, cell + 1, '#fad24c') for c, r in cells)
+    return svg(1024, 1024, sh + back + front, bg='#47d6fd')
 
 # ---------------------------------------------------------------- vignettes du menu (fond transparent, 640 × 420)
 def tile_libre():
@@ -135,10 +137,10 @@ def tile_goofy():
 
 def tile_arcade():
     sc = Scene(44, 0, 0)
-    sc.box(-1, 2.5, 0, 15, 6, .25, '#7e6c5e', top='#948070')
-    for i in range(5): sc.box(.2 + i * 2.8, 5.4, .26, 1.4, .35, .03, '#f4f2e9')
-    car(sc, 0, 6.2, .26, '#e24b4b', accent='#fff3b0', roof='#e24b4b')
-    car(sc, 6.8, 3.4, .26, '#12120e', accent='#f4f2e9', roof='#f4f2e9', lamp=True)
+    sc.box(-1, -1.5, 0, 16, 11, .25, '#7e6c5e', top='#948070')
+    for i in range(5): sc.box(.2 + i * 2.8, 4.0, .26, 1.4, .35, .03, '#f4f2e9')
+    car(sc, 7.5, -.5, .26, '#12120e', accent='#f4f2e9', roof='#f4f2e9', lamp=True)    # la police, loin derrière à droite
+    car(sc, 0, 5.2, .26, '#e24b4b', accent='#fff3b0', roof='#e24b4b')                 # la voiture rouge, devant à gauche
     return svg(640, 420, sc.placed((10, 10, 630, 410), 7))
 
 # ---------------------------------------------------------------- logo « Road World » en pixels (640 × 300)

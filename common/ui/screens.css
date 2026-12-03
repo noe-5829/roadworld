@@ -39,3 +39,7 @@
 .rw-toast.is-out { animation: rw-toast-out .26s steps(4) both; }
 @keyframes rw-toast-in { from { transform: translateY(calc(var(--u) * -3)); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes rw-toast-out { to { transform: translateY(calc(var(--u) * -3)); opacity: 0; } }
+
+/* entrée discrète des réglages (Goofy : page de triche) : un petit carré à peine visible */
+.rw-hidden-entry { width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); align-self: flex-end; margin-left: auto; padding: 0; border: 0; background: currentColor; opacity: .08; cursor: pointer; }
+.rw-hidden-entry:hover, .rw-hidden-entry:focus-visible { opacity: .5; }
