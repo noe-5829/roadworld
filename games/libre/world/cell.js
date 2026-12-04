@@ -20,7 +20,7 @@ export function createCellBuilder(ctx, deps) {
   return function* build(cx, cz) {
     const x0 = cx * CELL, z0 = cz * CELL;
     const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T, excl: [] };
+    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T, excl: [], M: deps.models };
     // 1) hauteurs (grille avec marge, pour des normales sans couture entre cellules)
     const H = new Float32Array(M * M);
     for (let j = 0; j < M; j++) {
@@ -69,7 +69,7 @@ export function createCellBuilder(ctx, deps) {
     if (deps.eggs) deps.eggs.draw(env, h);
     yield;
     // 6) végétation
-    scatter(env, h, ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1);
+    scatter(env, h, (ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1) * (deps.thin ? deps.thin() : 1));
     // 7) objets Three
     const group = new THREE.Group();
     const mesh = new THREE.Mesh(b.build(THREE), mat.world);

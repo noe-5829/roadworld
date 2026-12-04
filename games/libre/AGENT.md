@@ -5,7 +5,7 @@
 ## Règles propres à Libre (demandes de Noé)
 - **Aucun son** : Libre n'appelle jamais `ctx.audio`.
 - **Aucune triche** : pas de téléportation, pas de changement d'heure, pas de touche de debug ; les récompenses ne viennent que des easter eggs.
-- **Hors connexion** : aucun CDN, aucune ressource à télécharger (`manifest.js` est vide) ; tout est construit en code.
+- **Hors connexion** : aucun CDN ; seuls des fichiers locaux sont chargés (`assets/models/roads|buildings|nature` via `models/`). Si un GLB manque, les modèles de secours en code (`cities/code.js`, `vegetation/templates.js`) prennent le relais.
 - Pas de police, pas d'arme, pas de sang ; dégâts de voiture cosmétiques (elle se répare toute seule).
 
 ## Lancer
@@ -17,6 +17,8 @@ Touches (voiture et à pied) : **Z Q S D + flèches** · Z/↑ avancer, S/↓ fr
 |---|---|
 | `game.js` | `defineGame` : relie tout, commandes, modes voiture / à pied / photo, sauvegarde |
 | `world/noise.js` `shape.js` | bruit déterministe ; relief naturel, rivières, climat, biomes (fonctions pures de x, z) |
+| `models/` | `catalog.js` (liste, échelles), `index.js` (chargement unique + conversion en gabarits), `nature.js` (arbres/rochers GLB) |
+| `traffic/` | trafic du module véhicules sur les grandes routes, allégé selon les images/s |
 | `world/roads.js` | quadrillage infini de routes (grandes routes paires, chemins impairs), villes et villages aux carrefours, tremplins et plaques de vitesse |
 | `world/terrain.js` | relief final (routes et villes aplatis), pente, couleur du sol |
 | `world/builder.js` | `MeshBuilder` (triangles à couleurs de sommets) et primitives (boîte, cylindre, boule, toit, rampe) |
@@ -24,13 +26,11 @@ Touches (voiture et à pied) : **Z Q S D + flèches** · Z/↑ avancer, S/↓ fr
 | `world/colliders.js` | obstacles solides par cellule (cercles, boîtes, rampes) ; `push()`, `surface()` |
 | `world/index.js` `water.js` | `createWorld` (streamer, `groundAt`, `push`, préconstruction) ; plan d'eau unique qui suit la caméra |
 | `vegetation/templates.js` | arbres (chêne, bouleau, pin, pin enneigé, acacia, jungle, palmier), cactus, buissons, rochers — **aucun feuillage rose ou violet** |
-| `cities/` | villes (rues, tours, immeubles, banlieue, parcs, lampadaires) et villages (maisons, puits, église) ; fenêtres allumées la nuit |
+| `cities/` | `index.js` : villes et villages en modèles GLB (rues Kenney, maisons, parcs, lampadaires) ; `code.js` : version en code, modèle de secours |
 | `wildlife/` | faune inoffensive (cerf, lapin, zèbre, girafe, chameau, oiseaux) |
 | `eggs/` | `list.js` (28 easter eggs), `props.js` (monuments), `index.js` (placement, découverte, journal) |
-| `drive/` | `car.js` (sol, sauts, collisions, eau, plaques de vitesse), `walk.js` (à pied) |
-| `camera/rig.js` | caméras arrière / intérieur / avant, orbite à pied, caméra libre (photo) |
-| `camera/cockpit.js` | vue à la première personne : pavillon, montants fins, tableau de bord bas, capot à la couleur de la voiture, volant qui tourne, rétroviseur (vraie vue arrière, 1 image sur 3 ; simple vitre au palier `low`). Champ ≈ 100° |
-| `drive/lights.js` | feux arrière rouges (vifs au freinage, allumés la nuit) et feux de recul blancs, posés d'après la boîte du modèle ; ignorés si le véhicule fournit déjà `userData.taillights` |
+| `drive/` | `car.js` (véhicule du module 4 + plaques de vitesse, turbo, réparation), `vworld.js` (monde vu par les véhicules), `walk.js` (à pied) |
+| `camera/rig.js` | caméras arrière / intérieur (yeux du module véhicules) / avant, orbite à pied, caméra libre (photo) |
 | `hud/index.js` | HUD `libre`, mini-carte, garage, journal |
 
 ## Comment ajouter…

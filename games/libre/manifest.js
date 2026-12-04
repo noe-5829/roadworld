@@ -1,3 +1,3 @@
-// Libre n'a aucune ressource à charger : le relief, la végétation, les villes et les monuments sont construits en code
-// (couleurs de sommets, aucune texture, aucun fichier audio). Donc : hors connexion, aucun téléchargement.
+// Libre charge ses modèles GLB (routes, maisons, nature : assets/models/) par models/index.js via ctx.loader (fichiers locaux, hors connexion).
+// Le relief, les monuments et les modèles de secours (ville et arbres) restent construits en code.
 export const manifest = {};

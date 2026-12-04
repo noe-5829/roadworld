@@ -49,7 +49,8 @@ export function createWildlife(ctx) {
   const list = [];
   let timer = 0, t = 0;
   const rnd = Math.random;                                          // la faune est du décor vivant : pas besoin qu'elle soit déterministe
-  const cap = () => { const n = (ctx.perf && ctx.perf.tier && ctx.perf.tier.maxPeople) || 10; return { ground: Math.max(3, Math.floor(n * 0.7)), birds: Math.max(2, Math.floor(n * 0.25)) }; };
+  let thin = 1;
+  const cap = () => { const n = ((ctx.perf && ctx.perf.tier && ctx.perf.tier.maxPeople) || 10) * thin; return { ground: Math.max(3, Math.floor(n * 0.7)), birds: Math.max(2, Math.floor(n * 0.25)) }; };
 
   function spawn(px, pz, bird) {
     const a = rnd() * 6.2832, d = 70 + rnd() * 160, x = px + Math.cos(a) * d, z = pz + Math.sin(a) * d, h = heightAt(x, z);
@@ -96,6 +97,7 @@ export function createWildlife(ctx) {
         a.mesh.rotation.set(0, a.yaw, 0); a.mesh.scale.setScalar(a.sc);
       }
     },
+    setThin(k) { thin = k; },
     count: () => list.length,
     dispose() { ctx.scene.remove(group); mat.dispose(); for (const k in geos) geos[k].dispose(); },
   };

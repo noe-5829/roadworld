@@ -1,25 +1,17 @@
-# Livraison — mission 5, Libre
+# Livraison — Libre (mission 5), version modèles GLB + module véhicules
 
 ## Fait
-- `games/libre/index.html`, `game.js`, `manifest.js` (vide : aucune ressource, hors connexion) et les systèmes `world/ vegetation/ cities/ wildlife/ eggs/ drive/ camera/ hud/`.
-- **Monde infini** par cellules de 128 m : relief, rivières, lacs ; 9 biomes (plaine, forêt, bois de bouleaux, taïga, désert, savane, jungle, montagnes enneigées, plage) ; routes (grandes routes à lignes, chemins de terre) qui s'effacent en montagne et sur les grands lacs ; villes (rues, tours au centre, banlieue, parcs, fenêtres allumées la nuit) et villages ; ruines, cabanes, campements, tours de guet.
-- **Tout ce qui est construit est solide** (arbres, rochers, bâtiments, monuments) ; les toits et rampes se montent.
-- **Conduite** : suivi du relief, **sauts** (tremplins sur les grandes routes avec plaques de vitesse, crêtes de collines), marche arrière avec S, frein à main, turbo, la voiture flotte lentement sur l'eau ; dégâts cosmétiques, réparation automatique. Caméras arrière / intérieur / avant sans pause (préchauffage au chargement).
-- **Vue intérieure refaite** : pavillon visible, montants de pare-brise fins, tableau de bord bas, capot, volant, rétroviseur réel, champ ≈ 100°. **Touches Z Q S D + flèches** (voiture et à pied). **Feux arrière** (freinage, recul, nuit) sur le véhicule.
-- **À pied** (F) : marcher, courir, sauter, nager, remonter dans la voiture.
-- **28 easter eggs** (monuments variés, rooftops avec rampe, îlot, cascade, pyramide, arche sur la route, clin d'œil Route Infinie…), indice discret, journal (J), **récompenses cosmétiques** (13 couleurs, 8 véhicules) via le garage (G). Sauvegarde : découvertes, position, heure, véhicule, couleur.
-- Ciel réaliste, jour/nuit (journée courte, nuit lente), météo qui change, phares la nuit ; HUD `libre`, mini-carte, **mode photo** (P).
-- Faune inoffensive.
-
-## Règles de Noé respectées
-Aucun son (aucun appel à `ctx.audio`) · aucune triche (pas de téléportation, pas de réglage d'heure, pas de touche de debug) · hors connexion (aucun CDN, aucun fichier à télécharger) · pas de police, pas d'arme, pas de sang · aucun arbre rose ou violet.
+- **Ville et villages avec les modèles** `assets/models/roads` (tuiles de route, carrefours, lampadaires, panneaux), `buildings` (21 maisons, clôtures, jardinières, arbres de jardin) et `nature` (arbres, buissons, rochers, cactus). Grille de rues de 60 m (une tuile = 10 m), îlots : centre = grosses maisons agrandies, couronne = maisons, banlieue = maisons avec jardins, parcs. Villages : maisons tournées vers la place, « mairie », pierre, lampadaires. Les anciens blocs en code (`cities/code.js`, `vegetation/templates.js`) ne servent plus que de **modèle de secours** si un GLB manque.
+- **Chargement une seule fois** (`models/index.js` : `ctx.loader`, cache) ; chaque GLB est converti en gabarit (couleur de la palette Kenney cuite dans les sommets) puis **recopié dans la géométrie de la cellule** : routes + maisons + arbres + relief = toujours le même appel de rendu par cellule.
+- **Allègement automatique** (`game.js`) : toutes les 3 s, si moins de 30 images/s, le jeu réduit le nombre d'objets (arbres des nouvelles cellules, faune, trafic) jusqu'à 25 %, sans toucher à la qualité ; il remonte quand ça va mieux (> 52 i/s).
+- **Voitures du module 4** : `createVehicle` (lowpoly, physique réaliste, détail haut, halos) pour le joueur : sauts sur les rampes, collisions avec le monde (`v.world` : sol, obstacles avec normale, surface : route / herbe / sable / neige / eau), dégâts nets, **feux arrière visibles**, phares la nuit ; vue intérieure du module (pavillon, montants fins, tableau de bord bas, rétroviseur, **sapin**), préchauffée à la création. Mon ancienne physique, mon habitacle et mes feux sont supprimés.
+- **Trafic** (`traffic/index.js`) : voitures du module (`createTrafficPicker`, `detail: 'low'`, jamais le modèle ni la couleur du joueur) qui roulent à droite sur les grandes routes, gardent leurs distances, s'allument la nuit ; choc avec le joueur via `ram` ; au plus `tier.maxCars` (10 max) × allègement ; retirées au-delà de la distance de vue.
+- À pied : `createPerson`. Touches Z Q S D + flèches. Aucun son. Aucune triche. Hors connexion.
 
 ## Pas fait / à savoir
-- **Rien n'a été testé dans un navigateur** (consigne : « aucun test »). Relu à la main et vérifié seulement pour la syntaxe ; les premiers essais de Noé diront ce qu'il faut régler (vitesse de construction des cellules, réglages de sauts, densité des arbres).
-- **Pas de ressources Kenney** (les paquets manquaient dans `inputs/`) : modèles construits en code, donc rien à ajouter à `SOURCES-ET-LICENCES.md`.
-- **Train** : non commencé, comme le brief le demande. La demande au chef, avec les questions pour Noé et une proposition, est dans `docs/requests/5-chef-train.md`.
-- Pas de ponts : une route qui croise une rivière passe en digue.
-- Pas de textes sur les panneaux (pas de texture) : le clin d'œil Route Infinie est un « 8 couché » en perles.
-- Pas de LOD d'arbres : la densité se règle par palier (`tier.density`).
-- Véhicules et personnage : l'ébauche v0 est une boîte ; les modèles viendront de la mission 4 (`eggs/list.js` contient les identifiants de modèle attendus).
-- Le « tableau de bord » intérieur n'existe pas : en vue intérieure on voit l'habitacle du modèle final.
+- **Rien n'a été testé dans un navigateur** (consigne). Syntaxe vérifiée (`node --check`) et `tools/check-imports.mjs` : aucune erreur dans `games/libre` (les 2 erreurs signalées sont dans `games/goofy`).
+- Les routes en dehors des villes restent les rubans en code (elles suivent le relief) ; les tuiles Kenney ne servent que dans les villes. Les rues de ville sont plates (le sol est aplati autour).
+- Orientation des tuiles / maisons déduite des fichiers (routes le long de X, façades vers +Z) ; échelles : tuile 10 m, arbres Kenney nature ×5. Si l'aspect est faux, tout se règle dans `models/catalog.js`.
+- Pas de gratte-ciel dans les packs : le centre-ville utilise des maisons agrandies (×2,4 à 3,2).
+- Le trafic ne tient pas compte des carrefours de ville ni des tremplins ; il ne roule que sur les grandes routes.
+- Train : non commencé (`docs/requests/5-chef-train.md`).
