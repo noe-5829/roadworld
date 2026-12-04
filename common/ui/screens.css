@@ -22,7 +22,7 @@
 .rw-pause .rw-title { text-align: center; font-size: calc(var(--u) * 4); }
 .rw-panel-wide { width: min(calc(var(--u) * 84), 94vw); max-height: 92vh; }
 .rw-scroll { overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); padding-right: calc(var(--u) * .8); min-height: 0; scrollbar-width: thin; scrollbar-color: var(--rw-accent) var(--rw-ink); }
-.rw-cols { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: calc(var(--u) * 2.4); align-items: start; }
+.rw-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2.4); align-items: start; }
 .rw-col { display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); min-width: 0; }
 @media (max-width: 860px) { .rw-cols { grid-template-columns: minmax(0, 1fr); } }
 .rw-section { margin: 0; font: 400 calc(var(--u) * 1.5) / 1 var(--rw-font-pixel); color: var(--rw-accent); }

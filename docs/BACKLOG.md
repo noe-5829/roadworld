@@ -47,3 +47,14 @@ Passerelles entre les jeux (univers partagé « Roadverse » : mêmes villes/gar
 Goofy est un jeu **pour le fun, sans réfléchir** : simple, on peut tricher, on fait n'importe quoi (comme le mode créatif de Minecraft où l'on brûle les villages, ou GTA avec des codes de triche : voler des voitures, tout exploser, balles explosives). Innover un peu, pas trop ; design cohérent avec le reste de Road World.
 ## Icône
 La grande icône est belle, mais illisible en petit : prévoir une version simplifiée (une grosse voiture, sans lettres ni personnage) pour 16 à 64 px et le favicon.
+
+## Retours de Noé et de ses amis après la mise en ligne de `next` (4 décembre 2026)
+**Fait par le chef** : menu (phrase « Trois jeux de conduite… » supprimée, bouton hors connexion déplacé sous les tuiles : l'en-tête ne se casse plus), écran des réglages sur une colonne (plus de débordement), compteur d'argent du HUD plus petit.
+**Pour tous les jeux**
+- **Touches classiques** : se déplacer / conduire avec **Z Q S D** (et les flèches), comme dans tous les jeux ; à pied aussi. Voir `AGENTS.md`.
+- **Feux arrière** sur les véhicules (mission 4 et jeux qui ont leurs propres modèles : Arcade, Libre).
+**Libre**
+- Vue à la première personne mal faite : **pas de plafond** (pavillon), on ne voit pas bien ; à refaire avec la mission 4.
+**Goofy**
+- Touche **G** : **retirer le screamer** ; garder les effets de couleurs (disco, etc.).
+**À éclaircir avec Noé** : « énormes … aux PNJ, deux fois leur taille » (remarque d'un ami, à préciser) ; « il y a des marins ».
