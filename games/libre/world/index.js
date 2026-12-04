@@ -6,13 +6,14 @@ import { makeTemplates } from '../vegetation/templates.js';
 import { heightAt, biomeOf } from './terrain.js';
 import { SEA, BIOME_FR } from './shape.js';
 import { createWater } from './water.js';
+import { applyNature } from '../models/nature.js';
 
 export { heightAt, biomeOf, normalAt } from './terrain.js';
 export { CELL, SEA, BIOME_FR };
 
 /**
  * @param {object} ctx
- * @param {{eggs?:object}} deps  eggs : { draw(env, h) } dessine les monuments d'une cellule
+ * @param {{eggs?:object, models?:object}} deps  eggs : { draw(env, h) } dessine les monuments d'une cellule ; models : gabarits GLB (models/index.js)
  */
 export function createWorld(ctx, deps = {}) {
   const THREE = ctx.THREE;
@@ -20,7 +21,10 @@ export function createWorld(ctx, deps = {}) {
   const windows = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const colliders = createColliders(CELL);
   const prebuilt = new Map();                                     // cellules construites d'avance (écran de chargement)
-  const build = createCellBuilder(ctx, { templates: makeTemplates(), materials: { world, windows }, colliders, eggs: deps.eggs });
+  const templates = makeTemplates();
+  if (deps.models && deps.models.ready) applyNature(templates, deps.models);
+  const state = { thin: 1 };                                      // 1 = tout ; plus bas = moins d'objets (végétation) quand le jeu rame
+  const build = createCellBuilder(ctx, { models: deps.models, thin: () => state.thin, templates, materials: { world, windows }, colliders, eggs: deps.eggs });
   const streamer = createStreamer(ctx, {
     cell: CELL,
     build(cx, cz) { const k = cx + ',' + cz, p = prebuilt.get(k); if (p) { prebuilt.delete(k); return p; } return build(cx, cz); },
@@ -31,7 +35,7 @@ export function createWorld(ctx, deps = {}) {
   ctx.scene.add(water.mesh);
 
   const api = {
-    colliders, streamer, water, materials: { world, windows },
+    colliders, streamer, water, state, materials: { world, windows },
     heightAt, biomeOf,
     /** Sol sous (x, z) pour un corps à l'altitude y : relief, toits, rampes. */
     groundAt(x, z, y = 1e9) { const g = heightAt(x, z), s = colliders.surface(x, z, y, g); return s > g ? s : g; },

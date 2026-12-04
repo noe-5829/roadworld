@@ -11,13 +11,15 @@ import { createEggs, COLORS, VEHICLES } from './eggs/index.js';
 import { createCar } from './drive/car.js';
 import { createWalker } from './drive/walk.js';
 import { createCameraRig } from './camera/rig.js';
-import { createCockpit } from './camera/cockpit.js';
+import { createModels } from './models/index.js';
+import { createTraffic } from './traffic/index.js';
 import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
 const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage';
-let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp, cockpit;
+let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp, models, traffic;
+let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
 let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0;
 const cur = { vehicle: 'berline', color: 'cerise' };
 const fwd = { x: 0, z: -1 };
@@ -34,7 +36,7 @@ function findSpawn() {
 function respawnCar(x, z, yaw, speed) {
   const v = VEHICLES[cur.vehicle] || VEHICLES.berline, c = COLORS[cur.color] || COLORS.cerise;
   car.spawn({ model: v.model, color: c.hex }, x, z, yaw, speed);
-  if (cockpit) cockpit.setColor(c.hex);
+  if (traffic) traffic.setPlayer(v.model, c.hex);
   ctx.save.set('vehicle', cur.vehicle); ctx.save.set('color', cur.color);
 }
 
@@ -56,13 +58,16 @@ export default defineGame({
 
     sky = createSky(ctx, { style: 'realistic', startHour: ctx.save.get('hour', 9), weather: 'partly', weatherAuto: true, stars: true, clouds: true, shadows: true });
     eggs = createEggs(ctx);
-    world = createWorld(ctx, { eggs });
+    // modèles GLB (routes, maisons, nature) : chargés UNE fois, convertis en gabarits ; en cas d'échec on garde la ville en code
+    models = createModels(ctx);
+    await models.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p));
+    if (models.errors.length) console.warn('[libre] modèles :', models.errors.join(' | '));
+    world = createWorld(ctx, { eggs, models });
     fx = createFx(ctx);
     car = createCar(ctx, world, fx);
     walker = createWalker(ctx, world);
     rig = createCameraRig(ctx, world);
-    cockpit = createCockpit(ctx);
-    cockpit.setColor((COLORS[cur.color] || COLORS.cerise).hex);
+    traffic = createTraffic(ctx, world);
     wild = createWildlife(ctx);
     const un = eggs.unlocked();
     if (!un.vehicles.includes(cur.vehicle)) cur.vehicle = 'berline';
@@ -87,7 +92,7 @@ export default defineGame({
     const dummies = [new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), world.materials.world), new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), world.materials.windows)];
     for (const d of dummies) d.position.set(sp.x, 0, sp.z);
     walker.show(true); walker.group.position.set(sp.x, 0, sp.z);
-    await warmCameraModes(ctx, [ctx.camera], [car.vehicle.group, walker.group, cockpit.group, world.water.mesh, ...dummies, ...wild.group.children]);
+    await warmCameraModes(ctx, [ctx.camera], [car.vehicle.group, walker.group, world.water.mesh, ...dummies, ...wild.group.children]);
     walker.show(false);
 
     ctx.canvas.addEventListener('click', () => { if (!ctx.paused && !document.querySelector('.rw-modal')) ctx.input.lockPointer(); });
@@ -139,8 +144,10 @@ export default defineGame({
         else if (i.down('brake')) { if (sp > 1.5) brake = 1; else throttle = -1; }
       }
       car.update(dt, { throttle, steer: dead ? 0 : i.axis('left', 'right'), brake, handbrake: !dead && i.down('handbrake'), nitro: !dead && i.down('nitro') }, true);
-      rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed }, mdx, mdy);
+      car.setView(rig.s.mode === 'interior' ? 'interior' : 'exterior');
+      rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed }, mdx, mdy, (p, q) => car.eyePose(p, q));
     } else {
+      car.setView('exterior');
       car.update(dt, { throttle: 0, steer: 0, brake: 1, handbrake: true, nitro: false }, false);
       const w = walker.s, move = dead ? 0 : (i.down('accelerate') ? 1 : 0) - (i.down('brake') ? 0.6 : 0);
       const yaw = rig.foot(dt, { x: w.x, y: w.y, z: w.z }, dead ? 0 : -i.axis('left', 'right') * 2.2 * dt, mdx, mdy);
@@ -153,7 +160,13 @@ export default defineGame({
     world.update(cam.position, fwd, dt, ctx.time.now, sky.daylight);
     sky.update(dt); sky.follow(cam.position);
     car.night = 1 - sky.daylight;
-    cockpit.update(mode === 'car' && !photoOn && rig.s.mode === 'interior', rig.s.cockRot, mode === 'car' ? i.axis('left', 'right') : 0, sky.daylight);
+    traffic.update(dt, car.vehicle, car.night);
+    thinT -= dt;                                              // toutes les 3 s : on regarde les images par seconde
+    if (thinT <= 0) {
+      thinT = 3; const fps = ctx.perf.stats && ctx.perf.stats.fps;
+      if (fps && fps < 30) thin = Math.max(0.25, thin - 0.15); else if (fps > 52 && thin < 1) thin = Math.min(1, thin + 0.05);
+      world.state.thin = thin; traffic.setThin(thin); wild.setThin && wild.setThin(thin);
+    }
     const px = mode === 'car' || photoOn ? vs.x : walker.s.x, pz = mode === 'car' || photoOn ? vs.z : walker.s.z;
     wild.update(dt, px, pz, mode === 'car' ? Math.abs(sp) : walker.s.speed);
     fx.update(dt);
@@ -176,10 +189,5 @@ export default defineGame({
     hud.update(dt, { x: px, z: pz, yaw: mode === 'car' ? vs.yaw : rig.s.footYaw, speedKmh: mode === 'car' ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? 'Photo : ZQSD bouger, E/X monter/descendre, Maj vite, P quitter' : helpT > 0 ? HELP : near ? 'F : monter dans la voiture' : '' });
     saveT += dt;
     if (saveT > 4) { saveT = 0; ctx.save.set('pos', { x: vs.x, z: vs.z, yaw: vs.yaw }); ctx.save.set('hour', sky.hour); }
-  },
-
-  /** Juste avant le rendu principal : image du rétroviseur (vue intérieure seulement). */
-  render() {
-    if (cockpit && mode === 'car' && !photoOn && rig.s.mode === 'interior') cockpit.renderMirror(true, car.vehicle.state, car.vehicle.group);
   },
 });

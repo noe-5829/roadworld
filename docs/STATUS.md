@@ -15,7 +15,7 @@ Les packs Kenney (Car Kit, Roads, Suburban, Nature) et Quaternius (voitures, con
 | 2 | Menus et identité | Livrée et fusionnée. Le chef a fait ses tâches restantes (volumes retirés, vignette d'Arcade, nouvelle icône, entrée discrète des réglages). |
 | 3 | Ciel, météo, rendu | Livrée et fusionnée. Noé : « ciel très réussi ». |
 | 4 | Véhicules, dégâts, personnages, effets | Livrée et fusionnée (28 véhicules, dégâts nets, flammes, feux arrière, vue intérieure avec plafond, personnages, foule). **Pas encore branchée dans les jeux** : à faire par les agents 5, 6, 7. Le chef a corrigé un bug de shader des flammes. |
-| 5 | Libre | **En cours** (un agent). |
+| 5 | Libre | **Version GLB fusionnée (4 déc. soir)** : villes et villages en modèles Kenney, voitures et trafic du module 4, vue intérieure, allègement automatique. Testé par le chef dans un navigateur sans erreur ; reste : routes hors ville encore en code, pas de train, centre-ville sans gratte-ciel. |
 | 6 | Goofy | Premier jet fusionné (v17 portée). **Un deuxième agent travaille sur la version sérieuse** (modules, interface, triche, vue intérieure). |
 | 7 | Arcade | **En cours** (un agent). |
 
