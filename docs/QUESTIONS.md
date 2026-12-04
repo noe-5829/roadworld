@@ -17,3 +17,13 @@ Le chef les range ici ; Noé répond quand il peut, le chef met à jour. Les que
 ## Résolues
 - Sauvegarde par jeu, sans compte : oui. Licence : MIT. Son : désactivé partout. Caméra d'Arcade : isométrique voxel (défaut).
 - Polices : Silkscreen (titres) et Pixelify Sans (texte long), validées.
+
+
+## Direction des jeux (4 déc., soir) — pour la discussion du 5 déc.
+1. Libre, Goofy, Arcade : **même monde** (même carte, mêmes villes) avec trois règles du jeu, ou **trois mondes** qui partagent seulement les voitures et l'ambiance ?
+2. Goofy = « Libre + argent, boutique, boss, délire » : le joueur retrouve-t-il exactement la balade de Libre, avec des choses en plus ? Ou Goofy garde son propre monde infini (v17) ?
+3. Et Arcade : même monde en mode poursuite/missions, ou un monde à part (ville voxel) ?
+4. Qu'est-ce qui doit être **partagé entre les jeux** : voitures débloquées, argent, couleurs, secrets trouvés ? Ou rien (chaque jeu repart de zéro) ?
+5. Si on partage : accepte-t-on **une seule sauvegarde commune** (une exception à « une sauvegarde par jeu ») ?
+6. Ordre souhaité : finir chaque jeu séparément, puis les relier, ou **d'abord le socle commun** (monde partagé) puis les trois jeux dessus ?
+7. Quel jeu est le **plus important** (celui qui doit être bien fini en premier) ?
