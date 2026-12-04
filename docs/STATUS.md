@@ -3,7 +3,7 @@
 Tenu à jour par le chef. Dernière mise à jour : après la livraison 3, le premier jet de Goofy et les retours de Noé du 3 décembre.
 
 ## En ligne
-`main` = **Route Infinie v17** (inchangée, c'est ce que voient les amis). Tout le reste est sur la branche **`next`** (menu à la racine, nouveau noyau, ciel, interface). `next` sera fusionnée dans `main` quand Goofy sera migré (voir `QUESTIONS.md`).
+Depuis le 4 décembre, `main` = le **menu Road World** avec les trois jeux (Libre, Goofy, Arcade) ; la v17 est dans `legacy/route-infinie-v17.html` et dans l'historique. Le bouton « jouer hors connexion » a été vérifié avec un navigateur sans réseau (tout se charge) ; en local on peut le tester avec `?sw` dans l'adresse.
 
 ## Missions
 | # | Mission | État |
