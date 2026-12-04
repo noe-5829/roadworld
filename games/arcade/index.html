@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Arcade</title>
+<link rel="icon" href="../../menu/icon/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Silkscreen-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../common/ui/base.css">
+<link rel="stylesheet" href="./screens/arcade.css">
+</head>
+<body data-theme="arcade">
+<div id="app"></div>
+<script src="../../vendor/three/three.min.js"></script>
+<script type="module">
+  import { boot } from '../../common/core/index.js';
+  boot(() => import('./game.js'), { gameId: 'arcade', title: 'Arcade', menuUrl: '../../index.html' });
+</script>
+</body>
+</html>

@@ -1,27 +1,43 @@
-// STUB v0 — remplacé par la mission 2. L'API (noms et signatures) ne change pas : voir docs/CONTRACT.md §5.
+// Interface de Road World (mission 2) : API du contrat §5 + ajouts rétro-compatibles (card, garage, settings, controls, photo, panel).
+// Tout est du DOM/CSS : on ne touche ni à la boucle ni au rendu 3D. Voir AGENT.md.
+import { createHud } from './hud.js';
+import { createOverlays } from './overlays.js';
+import { createPause } from './pause.js';
+import { createBanknotes } from './money.js';
+import { createCard } from './card.js';
+import { createGarage } from './garage.js';
+import { applyMotion } from './settings.js';
+import { root } from './dom.js';
+
+export { icon, iconNames } from './icons.js';
+export { PALETTE } from './garage.js';
+
 export function createUI(ctx) {
-  let pauseEl = null, loadEl = null;
-  const el = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html || ''; document.body.appendChild(d); return d; };
-  return {
-    hud: { mount(layout) {}, set(key, value) {}, unmount() {} },
-    pause: {
-      open() {
-        if (!pauseEl) {
-          pauseEl = el('rw-overlay', '<div class="rw-card"><h1>Pause</h1><button data-a="resume">Reprendre</button><button data-a="menu">Menu principal</button></div>');
-          pauseEl.addEventListener('click', (e) => { const a = e.target.dataset && e.target.dataset.a; if (a === 'resume') ctx.resume(); if (a === 'menu') ctx.quitToMenu(); });
-        }
-        pauseEl.style.display = 'flex';
-      },
-      close() { if (pauseEl) pauseEl.style.display = 'none'; },
+  root();
+  if (ctx.settings) {
+    applyMotion(ctx.settings);
+    ctx.events && ctx.events.on && ctx.events.on('settings:change', (e) => { if (!e || e.key === 'reducedMotion' || e.key === '*') applyMotion(ctx.settings); });
+  }
+  const overlays = createOverlays(ctx);
+  const ui = {
+    hud: createHud(ctx),
+    pause: createPause(ctx, overlays),
+    loading: overlays.loading,
+    toast: overlays.toast,
+    modal: overlays.modal,
+    gameOver: overlays.gameOver,
+    banknote: createBanknotes(ctx),
+    // ---- ajouts rétro-compatibles ----
+    card: createCard(),
+    garage: createGarage(),
+    settings: {
+      open(onClose) { ui.pause.openSettings(onClose); },
+      /** Entrée discrète de l'écran des réglages (un petit carré presque invisible, en bas à droite). Réservée à Goofy (page de triche). */
+      addHiddenEntry(entry) { (ctx.hiddenSettingsEntries = ctx.hiddenSettingsEntries || []).push(entry); },
     },
-    loading: {
-      show(title) { if (!loadEl) loadEl = el('rw-overlay', '<div class="rw-card"><h1></h1><p class="rw-progress">0 %</p></div>'); loadEl.querySelector('h1').textContent = title || ''; loadEl.style.display = 'flex'; },
-      progress(p) { if (loadEl) loadEl.querySelector('.rw-progress').textContent = Math.round(p * 100) + ' %'; },
-      hide() { if (loadEl) loadEl.style.display = 'none'; },
-    },
-    toast(text, opts) {},
-    banknote(from, amount) {},
-    modal(opts) {},
-    gameOver(opts) {},
+    controls: { open() { ui.pause.openControls(); } },
   };
+  // la fenêtre modale et le garage ont besoin de ctx.ui (toast, modal) : on le branche si le noyau ne l'a pas encore fait
+  if (!ctx.ui) ctx.ui = ui;
+  return ui;
 }

@@ -1,0 +1,74 @@
+// Le joueur : au volant (conduite arcade, nitro, tir du véhicule armé) ou à pied (course, saut, vol de véhicules).
+import { createVehicle, removeVehicle } from '../cars/vehicle.js';
+import { createPed, removePed, movePed, syncPed } from '../people/ped.js';
+import { specFor } from '../data/specs.js';
+
+export function createPlayer(S) {
+  const P = {
+    vehicle: null, person: null, hp: 30, maxHp: 30, fireCd: 0, repair: 1, lastVeh: null, nitroLock: 0,
+    pos() { const e = P.vehicle || P.person; return e ? { x: e.x, z: e.z, y: e.y } : S.camFocus; },
+    target() { const e = P.vehicle || P.person; if (!e) return { x: S.camFocus.x, z: S.camFocus.z, vx: 0, vz: 0, r: 1 }; return { x: e.x, z: e.z, vx: e.vx, vz: e.vz, r: e.r || 0.4 }; },
+    /** Crée la voiture de départ choisie dans le garage. */
+    spawn(x, z, yaw) {
+      const sel = S.save.selVeh, spec = S.vehSpec(sel), lvl = (S.save.owned[sel] || {}).lvl || 0, paint = (S.save.owned[sel] || {}).paint ?? spec.paint;
+      P.cleanup();
+      const v = createVehicle(S, { kind: 'player', team: 'player', model: spec.model, paint, spec, x, z, yaw, hp: Math.round(spec.hp * (1 + lvl * 0.12) * (S.perk.hpMul || 1)), lvlK: 1 + lvl * 0.08 });
+      v.isPlayer = true; v.nitro = 1; P.vehicle = v; P.person = null; P.hp = P.maxHp = Math.round(30 * (S.perk.hpMul || 1));
+      v.vx = -Math.sin(yaw) * 6; v.vz = -Math.cos(yaw) * 6;
+      return v;
+    },
+    cleanup() { if (P.vehicle) removeVehicle(S, P.vehicle); if (P.person) removePed(S, P.person); P.vehicle = P.person = null; },
+    nearestEnterable(x, z, r) { let best = null, bd = r; for (const v of S.vehicles) { if (v.fly || v.state === 'wreck') continue; const d = Math.hypot(v.x - x, v.z - z) - v.m.w * 0.5; if (d < bd) { bd = d; best = v; } } return best; },
+    exit() {
+      const v = P.vehicle; if (!v || Math.abs(v.speed) > 14 || v.air) return false;
+      const rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw), off = v.m.w * 0.5 + 1.0;
+      const ped = createPed(S, { x: v.x + rx * off, z: v.z + rz * off, look: S.look(), kind: 'player', team: 'player', speed: 5.2 * (S.perk.footSpeed || 1) });
+      ped.y = v.y; ped.ai = null; ped.hp = P.hp; P.person = ped; v.isPlayer = false; v.ctrl.throttle = 0; v.ctrl.steer = 0; v.ctrl.hand = true; P.lastVeh = v; P.vehicle = null;
+      S.events.emit('arcade:exit', {}); return true;
+    },
+    enter(v) {
+      if (!v || v.state === 'wreck') return false;
+      const stolen = v.team !== 'player';
+      if (stolen) { S.events.emit('arcade:steal', { vehicle: v, from: v.team }); S.wanted.add(v.team === 'law' ? 14 : 4, 'vol'); }
+      v.team = 'player'; v.isPlayer = true; v.ai = null; v.kind = 'player'; v.sirenOn = false; v.hitCd = 0;
+      if (stolen) { const sp = v.spec; v.maxHp = v.hp = Math.max(v.hp, Math.round(sp.hp * 0.7)); v.reward = 0; }
+      if (P.person) { P.hp = P.person.hp; removePed(S, P.person); P.person = null; }
+      P.vehicle = v; S.events.emit('arcade:enter', { vehicle: v, stolen }); return true;
+    },
+    interact() {
+      if (P.vehicle) return P.exit();
+      if (P.person) { const v = P.nearestEnterable(P.person.x, P.person.z, 3.6); return v ? P.enter(v) : false; }
+      return false;
+    },
+    fire() {
+      const v = P.vehicle; if (!v || v.spec.armed !== 'shell' || P.fireCd > 0 || v.state === 'wreck') return false;
+      P.fireCd = 1.2; const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
+      S.police.proj.fire({ x: v.x + fx * 3, y: 2.1, z: v.z + fz * 3, vx: fx * 38 + v.vx, vz: fz * 38 + v.vz, vy: 3, dmg: 70, kind: 'shell', owner: v, team: 'player', life: 2.2 });
+      v.vx -= fx * 3; v.vz -= fz * 3; S.shake(0.3); S.fx.sparks(v.x + fx * 3, 2, v.z + fz * 3, 10); S.events.emit('arcade:fire', {}); return true;
+    },
+    useRepair() {
+      const v = P.vehicle; if (!v || v.state === 'wreck' || S.items.repair <= 0 || v.hp >= v.maxHp) return false;
+      S.items.repair--; v.hp = Math.min(v.maxHp, v.hp + v.maxHp * 0.5 * (S.perk.repairMul || 1)); v.fireT = 0; v.mesh.material = S.mats.solid; S.fx.debris(v.x, v.y + 1, v.z, [0x65d69a, 0xf4f2e9], 8, 0.4); S.events.emit('arcade:repair', {}); return true;
+    },
+    update(dt) {
+      const i = S.ctx.input;
+      P.fireCd -= dt;
+      const v = P.vehicle, p = P.person;
+      if (v && v.state !== 'wreck') {
+        const c = v.ctrl;
+        c.throttle = i.down('accelerate') ? 1 : i.down('brake') ? -1 : 0;
+        c.steer = i.axis('left', 'right'); c.hand = i.down('hand'); c.nitro = i.down('nitro');
+        if (i.down('fire')) P.fire();
+      } else if (p && p.state === 'walk') {
+        // à pied : les touches sont relatives à l'écran (la caméra est tournée de 45°)
+        const up = i.axis('brake', 'accelerate'), rt = i.axis('left', 'right'), c = S.cam.cos, sn = S.cam.sin;
+        const dx = -up * sn + rt * c, dz = -up * c - rt * sn;
+        movePed(S, p, dx, dz, i.down('nitro') ? 1.5 : 1, dt);
+        if (i.pressed('hand') && !p.air) { p.air = true; p.vy = 8.5 * (S.perk.jump || 1); }
+        if (p.air) { p.vy -= 28 * dt; p.y += p.vy * dt; const g = S.world.groundAt(p.x, p.z, p.y); if (p.y <= g) { p.y = g; p.air = false; p.vy = 0; } }
+        P.hp = p.hp;
+      }
+    },
+  };
+  return P;
+}

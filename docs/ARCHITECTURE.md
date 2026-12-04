@@ -34,7 +34,7 @@ roadworld/
 - **Unités** : mètres, secondes, radians. Y vers le haut. Une voiture avance vers **−Z** (yaw 0). Repère main droite.
 - **Grands mondes** : origine flottante (la scène est recentrée tous les 1000 m) — fournie par le noyau (`ctx.origin`, mission 1) ; événement `world:rebase`.
 - **Rendu** : un seul `WebGLRenderer`, créé par le noyau. Les modules ajoutent des objets à `ctx.scene`, jamais un second renderer.
-- **Couleurs** : en Three r128, une couleur hexadécimale brute est traitée comme linéaire puis éclaircie à l'affichage ; pour des couleurs d'interface/aplats exacts, utiliser `renderer.outputEncoding = THREE.sRGBEncoding` de façon cohérente (voir `docs/DESIGN.md`) ou choisir des teintes plus sombres. Le noyau fixe le choix ; ne le changez pas dans un jeu.
+- **Couleurs** : sortie sRGB (`outputEncoding = sRGBEncoding`, fixée par le noyau). Toute couleur hexadécimale d'écran passe par `color(hex)` (exporté par `common/core`, aussi `ctx.color`) ; ne jamais écrire `new THREE.Color(0x…)` pour une teinte voulue. Textures de couleur en sRGB, textures de données `data:true`. Aucun tone mapping par défaut (aplats exacts) ; Libre et Goofy peuvent en choisir un dans `init`.
 
 ## Transition depuis la v17 (en ligne aujourd'hui)
 1. Aujourd'hui, `index.html` à la racine = le jeu v17 en un seul fichier (fabriqué par `src/build.py`). Le site en ligne le sert.

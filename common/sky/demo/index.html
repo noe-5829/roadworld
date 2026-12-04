@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Démo ciel et chargement par zones</title>
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../../ui/base.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="../../../vendor/three/three.min.js"></script>
+<script type="module">
+  // ?weather=rain|storm|snow|fog… · ?auto=1 · ?style=flat (Arcade) · ?az=-90 (soleil couchant en face) · ?hour=18 · ?half=1 (ombres une image sur deux) · ?quality=low|medium|high · ?nowarm=1
+  import { boot } from '../../core/index.js';
+  boot(() => import('./game.js'), { gameId: 'sky-demo', title: 'Démo ciel' });
+</script>
+</body>
+</html>

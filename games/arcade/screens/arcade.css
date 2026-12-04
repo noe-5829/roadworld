@@ -1,0 +1,17 @@
+/* Écrans propres à Arcade (titre, fin de partie) — mêmes jetons que le reste de l'interface. */
+.ar-title { position: fixed; inset: 0; z-index: 40; background: var(--rw-yellow); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.1); }
+.ar-title canvas.ar-cars { width: 80%; height: 26%; image-rendering: pixelated; }
+.ar-logo { font-family: var(--rw-font-pixel); color: var(--rw-paper); font-size: calc(var(--u) * 7); line-height: 1; text-shadow: calc(var(--u) * .45) 0 0 var(--rw-ink), calc(var(--u) * -.45) 0 0 var(--rw-ink), 0 calc(var(--u) * .45) 0 var(--rw-ink), 0 calc(var(--u) * -.45) 0 var(--rw-ink), calc(var(--u) * .9) calc(var(--u) * .9) 0 var(--rw-ink); text-align: center; }
+.ar-logo small { display: block; font-size: .42em; color: var(--rw-red); margin-top: calc(var(--u) * .6); }
+.ar-menu { display: flex; flex-direction: column; gap: calc(var(--u) * .8); align-items: stretch; min-width: calc(var(--u) * 24); }
+.ar-row { display: flex; gap: calc(var(--u) * 1.2); }
+.ar-row .rw-btn { flex: 1; }
+.ar-stats { font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 1.5); color: var(--rw-ink); display: flex; gap: calc(var(--u) * 3); }
+.ar-board { display: flex; flex-direction: column; gap: calc(var(--u) * .8); max-height: 60vh; overflow-y: auto; overflow-x: hidden; width: min(62vw, calc(var(--u) * 48)); min-width: 0; box-sizing: border-box; padding-right: calc(var(--u) * .4); }
+.ar-mission { box-sizing: border-box; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * .3) calc(var(--u) * 1); background: var(--rw-night); border: calc(var(--u) * .3) solid var(--rw-ink); padding: calc(var(--u) * .8) calc(var(--u) * 1); color: var(--rw-paper); font-family: var(--rw-font-text); font-size: calc(var(--u) * 1.5); }
+.ar-mission b { font-family: var(--rw-font-pixel); font-weight: normal; }
+.ar-mission .rw-bar { grid-column: 1 / -1; }
+.ar-mission.is-done { background: #2d5a3a; }
+.ar-mission .rw-num { font-size: calc(var(--u) * 1.5); }
+.ar-note { font-family: var(--rw-font-text); font-size: calc(var(--u) * 1.3); color: var(--rw-paper); opacity: .85; }
+.ar-beacon-label { position: fixed; z-index: 15; pointer-events: none; font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 1.4); color: var(--rw-paper); background: var(--rw-ink); padding: calc(var(--u) * .2) calc(var(--u) * .6); transform: translate(-50%, -50%); }

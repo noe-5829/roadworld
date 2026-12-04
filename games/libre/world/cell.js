@@ -1,0 +1,185 @@
+// Construction d'une cellule du monde (128 m) : relief, routes, tremplins, villes, monuments, végétation → UNE géométrie.
+import { heightAt, groundColor } from './terrain.js';
+import { biomeAt, SEA } from './shape.js';
+import { MeshBuilder, wedge, lin, shade } from './builder.js';
+import { nearestRoad, roadX, roadZ, roadAllowed, roadFeatures, roadTangent, S, HWY_HALF, LANE_HALF, isHwy, halfWidth, settlementNear, settlementWeight } from './roads.js';
+import { hash2, noise2, fbm, ss } from './noise.js';
+import { buildSettlements } from '../cities/index.js';
+import { makeSites } from './sites.js';
+
+export const CELL = 128, N = 24, STEP = CELL / N;
+const M = N + 3;                                                   // grille de hauteurs avec une marge d'un cran
+const ASPHALT = lin(0x3c3f44), DIRT = lin(0xa58f68), WHITE = lin(0xeeeeea), YEL = lin(0xe9c445), RAMPY = lin(0xe9b52e), RAMPD = lin(0x2a2a2c), RAMPS = lin(0x77777a), PADO = lin(0xe3811c), PADL = lin(0xffd45e);
+const ROAD_Y = 0.15;
+
+/** Fabrique la fonction build(cx, cz) du streamer (générateur : rend la main entre les tranches de travail). */
+export function createCellBuilder(ctx, deps) {
+  const THREE = ctx.THREE;
+  const T = deps.templates;
+  const mat = deps.materials;
+  return function* build(cx, cz) {
+    const x0 = cx * CELL, z0 = cz * CELL;
+    const b = new MeshBuilder(8192), win = new MeshBuilder(256);
+    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T, excl: [] };
+    // 1) hauteurs (grille avec marge, pour des normales sans couture entre cellules)
+    const H = new Float32Array(M * M);
+    for (let j = 0; j < M; j++) {
+      for (let i = 0; i < M; i++) H[j * M + i] = heightAt(x0 + (i - 1) * STEP, z0 + (j - 1) * STEP);
+      if ((j & 3) === 3) yield;
+    }
+    const h = (i, j) => H[(j + 1) * M + (i + 1)];
+    // 2) relief lisse, coloré : normale et couleur calculées UNE fois par sommet (25 × 25), puis partagées par les triangles
+    const V = N + 1, VN = new Float32Array(V * V * 3), VC = new Array(V * V), cc = [0, 0, 0];
+    for (let j = 0; j < V; j++) {
+      for (let i = 0; i < V; i++) {
+        const gx = (h(i - 1, j) - h(i + 1, j)) / (2 * STEP), gz = (h(i, j - 1) - h(i, j + 1)) / (2 * STEP), l = Math.hypot(gx, 1, gz), k = j * V + i;
+        VN[k * 3] = gx / l; VN[k * 3 + 1] = 1 / l; VN[k * 3 + 2] = gz / l;
+        groundColor(x0 + i * STEP, z0 + j * STEP, h(i, j), 1 / l, cc);
+        VC[k] = [cc[0], cc[1], cc[2]];
+      }
+      if ((j & 1) === 1) yield;
+    }
+    const tv = (i, j) => (j * V + i) * 3;
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const ax = i * STEP, az = j * STEP, bx = ax + STEP, dz = az + STEP;
+        const A = h(i, j), B = h(i + 1, j), C = h(i + 1, j + 1), D = h(i, j + 1);
+        const ia = tv(i, j), ib = tv(i + 1, j), ic = tv(i + 1, j + 1), id = tv(i, j + 1);
+        const ca = VC[j * V + i], cb = VC[j * V + i + 1], c_ = VC[(j + 1) * V + i + 1], cd = VC[(j + 1) * V + i];
+        const n = VN;
+        if (((i + j) & 1) === 0) {
+          b.tris(ax, A, az, ax, D, dz, bx, C, dz, n[ia], n[ia + 1], n[ia + 2], n[id], n[id + 1], n[id + 2], n[ic], n[ic + 1], n[ic + 2], ca, cd, c_);
+          b.tris(ax, A, az, bx, C, dz, bx, B, az, n[ia], n[ia + 1], n[ia + 2], n[ic], n[ic + 1], n[ic + 2], n[ib], n[ib + 1], n[ib + 2], ca, c_, cb);
+        } else {
+          b.tris(ax, A, az, ax, D, dz, bx, B, az, n[ia], n[ia + 1], n[ia + 2], n[id], n[id + 1], n[id + 2], n[ib], n[ib + 1], n[ib + 2], ca, cd, cb);
+          b.tris(bx, B, az, ax, D, dz, bx, C, dz, n[ib], n[ib + 1], n[ib + 2], n[id], n[id + 1], n[id + 2], n[ic], n[ic + 1], n[ic + 2], cb, cd, c_);
+        }
+      }
+    }
+    yield;
+    // 3) routes
+    roads(b, x0, z0);
+    yield;
+    // 4) tremplins et plaques de vitesse
+    features(env, cx, cz);
+    // 5) villes, villages, sites, monuments
+    buildSettlements(env);
+    yield;
+    makeSites(env, h);
+    if (deps.eggs) deps.eggs.draw(env, h);
+    yield;
+    // 6) végétation
+    scatter(env, h, ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1);
+    // 7) objets Three
+    const group = new THREE.Group();
+    const mesh = new THREE.Mesh(b.build(THREE), mat.world);
+    mesh.castShadow = true; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+    group.add(mesh);
+    if (win.n) { const w = new THREE.Mesh(win.build(THREE), mat.windows); w.matrixAutoUpdate = false; group.add(w); }
+    group.userData.tris = b.n / 3 + win.n / 3;
+    group.userData.colliders = { circles: env.circles, boxes: env.boxes, wedges: env.wedges };
+    deps.colliders.set(cx, cz, group.userData.colliders);
+    return group;
+  };
+}
+
+// ----- routes -------------------------------------------------------------------------------------------------------
+function roads(b, x0, z0) {
+  const Q = [0, 0, 0], tt = { x: 0, z: 0 };
+  const run = (vertical, idx) => {
+    const hw = halfWidth(idx), hwy = isHwy(idx), base = vertical ? z0 : x0, seg = CELL / 16;
+    const road = hwy ? ASPHALT : DIRT;
+    const pt = (t, k) => {                                          // point du bord k (m, latéral) à l'abscisse t ; coordonnées locales à la cellule
+      const wx = vertical ? roadX(idx, t) : t, wz = vertical ? t : roadZ(idx, t);
+      roadTangent(vertical, idx, t, tt);
+      return [wx + tt.z * k - x0, 0, wz - tt.x * k - z0];
+    };
+    const yAt = (t) => heightAt(vertical ? roadX(idx, t) : t, vertical ? t : roadZ(idx, t)) + ROAD_Y;
+    for (let n = 0; n < 16; n++) {
+      const t0 = base + n * seg, t1 = t0 + seg;
+      const cx0 = vertical ? roadX(idx, t0) : t0, cz0 = vertical ? t0 : roadZ(idx, t0);
+      const cx1 = vertical ? roadX(idx, t1) : t1, cz1 = vertical ? t1 : roadZ(idx, t1);
+      if (roadAllowed(cx0, cz0) < 0.95 || roadAllowed(cx1, cz1) < 0.95) continue;
+      const y0 = yAt(t0), y1 = yAt(t1);
+      const strip = (k0, k1, ya, yb, c) => {
+        const a = pt(t0, k0), d = pt(t0, k1), e = pt(t1, k1), f = pt(t1, k0);
+        a[1] = ya; d[1] = ya; e[1] = yb; f[1] = yb;
+        const under = [a[0], ya - 5, a[2]];                          // le dessus regarde à l'opposé d'un point situé sous la route
+        b.triOut(a, d, e, c, under); b.triOut(a, e, f, c, under);
+      };
+      strip(-hw, hw, y0, y1, road);
+      if (hwy) {
+        strip(-hw + 0.35, -hw + 0.6, y0 + 0.03, y1 + 0.03, WHITE); strip(hw - 0.6, hw - 0.35, y0 + 0.03, y1 + 0.03, WHITE);
+        const m = ((t0 % S) + S) % S;
+        if (n % 2 === 0 && m > 20 && m < S - 20) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL);
+      }
+    }
+  };
+  for (let i = Math.floor((x0 - 60) / S); i <= Math.ceil((x0 + CELL + 60) / S); i++) run(true, i);
+  for (let j = Math.floor((z0 - 60) / S); j <= Math.ceil((z0 + CELL + 60) / S); j++) run(false, j);
+}
+
+// ----- tremplins (montée, vide, descente) et plaques de vitesse -----------------------------------------------------
+function features(env, cx, cz) {
+  const f = roadFeatures(cx, cz, CELL), { b, x0, z0 } = env;
+  for (const r of f.ramps) {
+    const fx = -Math.sin(r.yaw), fz = -Math.cos(r.yaw), y0 = heightAt(r.x, r.z) + ROAD_Y;
+    const up = { u0: -(r.gap / 2 + r.len), h0: 0, h1: r.rise }, down = { u0: r.gap / 2, h0: r.rise, h1: 0 };
+    for (const w of [up, down]) {
+      wedge(b, r.x - x0, r.z - z0, fx, fz, w.u0, r.len, r.wid, y0, w.h0, w.h1);
+      env.wedges.push(r.x + fx * w.u0, r.z + fz * w.u0, fx, fz, r.len, r.wid, w.h0, w.h1);
+    }
+  }
+  for (const p of f.pads) {
+    const fx = -Math.sin(p.yaw) * p.dir, fz = -Math.cos(p.yaw) * p.dir, rx = -fz, rz = fx, y = heightAt(p.x, p.z) + ROAD_Y + 0.04;
+    const P = (u, v) => [p.x - x0 + fx * u + rx * v, y, p.z - z0 + fz * u + rz * v];
+    b.quadOut(P(-4, -3), P(4, -3), P(4, 3), P(-4, 3), PADO, [p.x - x0, y - 5, p.z - z0]);
+    for (const u of [-2.6, -0.2, 2.2]) b.triOut(P(u - 1.1, -2.2), P(u - 1.1, 2.2), P(u + 1.0, 0), PADL, [p.x - x0, y - 5, p.z - z0]);
+  }
+}
+// ----- végétation ----------------------------------------------------------------------------------------------------
+const GRID = 8;
+function scatter(env, h, density) {
+  const { b, x0, z0, T } = env;
+  const n = CELL / GRID, ex = env.excl;
+  for (let gz = 0; gz < n; gz++) for (let gx = 0; gx < n; gx++) {
+    const k = hash2(Math.floor(x0 / GRID) + gx, Math.floor(z0 / GRID) + gz, 901);
+    const px = x0 + (gx + hash2(gx, gz, 11 + (x0 | 0)) ) * GRID, pz = z0 + (gz + hash2(gz, gx, 12 + (z0 | 0))) * GRID;
+    let skip = false;
+    for (let e = 0; e < ex.length; e += 3) { const dx = px - ex[e], dz = pz - ex[e + 1]; if (dx * dx + dz * dz < ex[e + 2] * ex[e + 2]) { skip = true; break; } }
+    if (skip) continue;
+    const lx = px - x0, lz = pz - z0, fi = lx / STEP, fj = lz / STEP, i = Math.min(N - 1, Math.floor(fi)), j = Math.min(N - 1, Math.floor(fj));
+    const u = fi - i, v = fj - j;
+    const y = h(i, j) * (1 - u) * (1 - v) + h(i + 1, j) * u * (1 - v) + h(i, j + 1) * (1 - u) * v + h(i + 1, j + 1) * u * v;
+    if (y < SEA + 0.25) continue;
+    const slope = Math.abs(h(i + 1, j) - h(i, j)) + Math.abs(h(i, j + 1) - h(i, j));
+    if (slope > STEP * 0.95) continue;
+    const r = nearestRoad(px, pz);
+    if (r.d < r.half + 4.5 && roadAllowed(px, pz) > 0.2) continue;
+    const s = settlementNear(px, pz);
+    if (s && settlementWeight(px, pz, s) > 0.02) continue;
+    const biome = biomeAt(px, pz, y);
+    const clump = 0.35 + 1.5 * fbm(px * 0.02, pz * 0.02, 33, 2);
+    const pick = species(biome, k, clump * density, y);
+    if (!pick) continue;
+    const tpl = T[pick][Math.floor(hash2(gx, gz, 5) * 3) % 3];
+    const sc = 0.8 + hash2(gz, gx, 6) * 0.55, t = 0.9 + hash2(gx, gz, 7) * 0.2;
+    b.add(tpl, lx, y - 0.05, lz, hash2(gx, gz, 8) * 6.28, sc, sc, [t, t, t]);
+    if (tpl.r > 0.2) env.circles.push(px, pz, tpl.r * sc, y + tpl.h * sc);
+  }
+}
+/** Espèce selon le biome : k ∈ [0,1) tirage, d = densité locale. Renvoie le nom du modèle ou null. */
+function species(biome, k, d, y) {
+  switch (biome) {
+    case 'forest': return k < 0.62 * d ? (k < 0.12 * d ? 'pine' : k < 0.3 * d ? 'birch' : 'oak') : k < 0.62 * d + 0.12 ? 'bush' : k > 0.985 ? 'rock' : null;
+    case 'birch': return k < 0.55 * d ? (k < 0.14 * d ? 'oak' : 'birch') : k < 0.55 * d + 0.1 ? 'bush' : k > 0.99 ? 'rock' : null;
+    case 'taiga': return k < 0.6 * d ? 'pine' : k > 0.985 ? 'rock' : null;
+    case 'snow': return y < 88 && k < 0.2 * d ? 'snowpine' : k > 0.95 ? 'rock' : null;
+    case 'plains': return k < 0.05 * d ? 'oak' : k < 0.05 * d + 0.1 ? 'bush' : k > 0.985 ? 'rock' : null;
+    case 'savanna': return k < 0.05 * d ? 'acacia' : k < 0.05 * d + 0.07 ? 'drybush' : k > 0.985 ? 'rock' : null;
+    case 'desert': return k < 0.04 * d ? 'cactus' : k < 0.04 * d + 0.06 ? 'drybush' : k > 0.96 ? 'rock' : null;
+    case 'jungle': return k < 0.85 * d ? 'jungle' : k < 0.85 * d + 0.2 ? 'bush' : null;
+    case 'beach': return k < 0.04 * d ? 'palm' : null;
+    default: return null;
+  }
+}

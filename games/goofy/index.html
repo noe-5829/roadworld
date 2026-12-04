@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Goofy</title>
+<link rel="icon" type="image/png" href="../../menu/icon/icon-192.png">
+<link rel="preload" href="../../assets/fonts/Silkscreen-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../common/ui/base.css">
+<link rel="stylesheet" href="ui/style.css">
+<script>addEventListener('error', function (e) { var b = document.getElementById('play'), h = document.getElementById('playhint'); if (b) { b.textContent = 'Erreur'; b.disabled = true; } if (h) h.textContent = String(e.message || e.error || ''); });</script>
+</head>
+<body data-theme="goofy">
+<div id="app"></div>
+<aside id="gshop" hidden><h3>Boutique</h3><ul id="shop"></ul></aside>
+<div id="hurt"></div>
+<div id="start">
+  <aside id="cmds">
+    <div class="sign">Commandes</div>
+    <div class="grp"><h3>Conduite</h3>
+      <div class="r"><span><kbd>Z</kbd></span>Avancer</div>
+      <div class="r"><span><kbd>A</kbd></span>Avancer sans arrêt</div>
+      <div class="r"><span><kbd>←</kbd><kbd>→</kbd></span>Tourner</div>
+      <div class="r"><span><kbd>Tab</kbd></span>Nitro</div>
+      <div class="r"><span><kbd>S</kbd></span>Frein · recul</div>
+      <div class="r"><span><kbd>Espace</kbd></span>Drift · monter</div>
+    </div>
+    <div class="grp"><h3>Modes</h3>
+      <div class="r"><span><kbd>Q</kbd></span>Conduite normale</div>
+      <div class="r"><span><kbd>E</kbd></span>Vol</div>
+      <div class="r"><span><kbd>D</kbd></span>Turbo</div>
+    </div>
+    <div class="grp"><h3>Jeu</h3>
+      <div class="r"><span><kbd>1</kbd>–<kbd>9</kbd></span>Boutique</div>
+      <div class="r"><span><kbd>F</kbd></span>Descendre · monter</div>
+      <div class="r"><span><kbd>C</kbd></span>Rappeler la voiture</div>
+      <div class="r"><span><kbd>V</kbd></span>Changer de vue</div>
+      <div class="r"><span><kbd>G</kbd></span>Un truc goofy !</div>
+      <div class="r act" id="gabrow" title="Choisir l'image affichée sur la tête de Gabriel Vatal (Maj+G pour la retirer)"><span><kbd>Clic</kbd></span><b>Image de Gabriel<i>✓</i></b></div>
+    </div>
+  </aside>
+  <input type="file" id="gabfile" accept="image/*" hidden>
+  <main id="mid"><div class="logo">Goofy</div><div class="tag">On fait n’importe quoi. Léviathan inclus.</div><button id="play" class="rw-btn" disabled>Chargement…</button><div id="playhint"><kbd>Entrée</kbd></div><button id="newgame" class="rw-btn rw-btn--small rw-btn--danger" hidden>Nouvelle partie</button></main>
+  <section id="scrcol"><div id="screen"></div><nav id="tabs"></nav></section>
+  <a id="cheatsq" href="cheats.html" aria-label="Triche"></a>
+</div>
+<script src="../../vendor/three/three.min.js"></script>
+<script type="module">
+  import { boot } from '../../common/core/index.js';
+  boot(() => import('./game.js'), { gameId: 'goofy', title: 'Goofy' });
+</script>
+</body>
+</html>

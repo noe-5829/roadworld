@@ -9,6 +9,7 @@ Noé est français, joue sur **PC / MacBook Air M1** (Zen Browser ou Helium), cl
 - **Voiture qui se déforme de façon réaliste** ; **plus de fumée qui arrive au milieu de l'écran** → flammes sur le capot.
 - Fonctionner sur PC ordinaire ; open source ; jouable dans le navigateur.
 - Marche arrière avec S (pas en vol).
+- **Jouable hors connexion, toujours** (condition principale de Noé) : bouton « Télécharger pour jouer hors connexion » dans le menu (service worker `sw.js` + `precache.json`, fabriqué par `python3 chef/build_root.py`). Règle pour tous : un jeu ne charge que des fichiers du dépôt, jamais de CDN, de police ou d image distante.
 
 ## Libre
 Monde ouvert réaliste et beau, un peu GTA/Minecraft : se balader, profiter, **petits easter eggs**, **sauts**, biomes riches (jamais d'arbres roses/violets), villages, bâtiments, **train** (voie ferrée + navette : idée à reprendre avec Noé, aucun code existant), cycle jour/nuit (journée courte, nuit lente). **Sans agents ni police.** Les villes ont plu à ses amis.
@@ -24,3 +25,25 @@ Des amis de Noé aideront avec leur propre IA : **zéro conflit** entre versions
 
 ## Plus tard (idées déjà évoquées)
 Passerelles entre les jeux (univers partagé « Roadverse » : mêmes villes/garages), multijoueur et classements (nécessitent un service externe, hors GitHub Pages).
+
+
+## Retours de Noé après le premier test (3 décembre 2026)
+**Pour les trois jeux**
+- **Aucun son** pour l'instant, dans aucun jeu, et plus de réglages de son. Le son reste la priorité la plus basse.
+- Flammes de capot : mieux que la fumée, mais pas encore bonnes (mission 4).
+- Déformation de la carrosserie : moche, à refaire ou à retirer tant qu'elle n'est pas belle (mission 4).
+- Plus de variété dans les véhicules croisés (pas la même voiture que le joueur).
+- Ciel, météo et mode vol : très bien, à garder tels quels.
+- Vignette d'Arcade du menu : la voiture rouge est dans la voiture de police, à corriger (mission 2).
+
+**Goofy**
+- Vue intérieure à retravailler : voir le paysage, retirer l'écran inutile, un seul compteur d'argent.
+- Sapin (désodorisant) : un seul, accroché au rétroviseur intérieur, qui bouge dans les virages ; rien d'autre autour.
+- Design aligné sur le menu (interface `common/ui`, thème `goofy`), pas un autre jeu.
+- Système d'étoiles de police : à décider avec Noé (pas sûr de le garder).
+- **Page de triche** (`games/goofy/cheats.html`), ouverte par un bouton discret dans les réglages : 1 million, vitesse au choix, etc. **Goofy seulement.** Libre et Arcade n'ont aucune triche intégrée.
+
+## Esprit de Goofy (Noé, 3 décembre 2026)
+Goofy est un jeu **pour le fun, sans réfléchir** : simple, on peut tricher, on fait n'importe quoi (comme le mode créatif de Minecraft où l'on brûle les villages, ou GTA avec des codes de triche : voler des voitures, tout exploser, balles explosives). Innover un peu, pas trop ; design cohérent avec le reste de Road World.
+## Icône
+La grande icône est belle, mais illisible en petit : prévoir une version simplifiée (une grosse voiture, sans lettres ni personnage) pour 16 à 64 px et le favicon.

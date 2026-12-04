@@ -34,3 +34,6 @@ Les modules JS exigent un serveur : `python3 tools/serve.py` (ou double-clic sur
 
 ## Le chef
 Le « chef de projet » (Claude, session principale) coordonne, fusionne et arbitre. Les agents exécutent leur mission, livrent leur dossier, et signalent les blocages dans `docs/requests/`.
+
+## Hors connexion (condition principale de Noé)
+Road World doit rester jouable sans réseau. Un jeu ne charge **que des fichiers du dépôt** : jamais de CDN, de police, d'image ou de son distant. Ne touche pas à `sw.js`, `offline.js`, `precache.json` : le chef les fabrique (`chef/build_root.py`).

@@ -1,0 +1,33 @@
+// Niveau de recherche (6 étoiles) : la « chaleur » monte avec les dégâts causés, retombe quand on se fait oublier.
+export const LEVELS = [0, 14, 40, 80, 135, 210, 310];       // seuils de chaleur
+export function createWanted(S) {
+  const w = {
+    heat: 0, level: 0, max: 0, sinceCrime: 99, seen: false,
+    add(n, why) {
+      if (S.mode !== 'play' || n <= 0) return;
+      w.heat = Math.min(LEVELS[6] + 40, w.heat + n); w.sinceCrime = 0;
+      S.events.emit('arcade:crime', { amount: n, why });
+      w.refresh();
+    },
+    refresh() {
+      let l = 0; while (l < 6 && w.heat >= LEVELS[l + 1]) l++;
+      if (l !== w.level) {
+        const up = l > w.level; w.level = l; w.max = Math.max(w.max, l);
+        S.events.emit('arcade:wanted', { level: l, up });
+        if (up && l > 0) S.ctx.ui.toast ? S.ctx.ui.toast(['', 'Recherché !', 'La police s\'énerve !', 'Barrages et fourgons !', 'Les hélicoptères arrivent !', 'Blindés en approche !', "L'ARMÉE EST LÀ !"][l], { kind: l > 3 ? 'bad' : 'info' }) : 0;
+      }
+    },
+    update(dt) {
+      w.sinceCrime += dt;
+      if (w.heat <= 0) return;
+      const perk = S.perk.heatDecay || 1;
+      if (w.sinceCrime > 6) {
+        const near = S.police.nearestDist() < 38;
+        w.heat = Math.max(0, w.heat - dt * (near ? 1.2 : 7 + w.level * 1.5) * perk);
+        w.refresh();
+      }
+    },
+    clear() { w.heat = 0; w.level = 0; w.sinceCrime = 99; S.events.emit('arcade:wanted', { level: 0, up: false }); },
+  };
+  return w;
+}

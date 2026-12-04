@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goofy · Triches</title>
+<link rel="icon" type="image/png" href="../../menu/icon/icon-192.png">
+<link rel="stylesheet" href="../../common/ui/base.css">
+<style>
+  html, body { margin: 0; min-height: 100%; background: var(--rw-menu-bg, #fad24c); }
+  main { max-width: calc(var(--u) * 58); margin: 0 auto; padding: calc(var(--u) * 2); display: grid; gap: calc(var(--u) * 1.6); }
+  h1 { margin: 0; font: 400 calc(var(--u) * 4)/1 var(--rw-font-pixel); text-transform: uppercase; color: var(--rw-paper); text-shadow: var(--rw-text-outline); }
+  .lead { margin: 0; font: 400 calc(var(--u) * 1.2)/1.3 var(--rw-font-text); color: var(--rw-ink); }
+  .card { background: var(--rw-surface); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); padding: calc(var(--u) * 1.4); display: grid; gap: calc(var(--u) * .9); color: var(--rw-paper); }
+  .card h2 { margin: 0; font: 400 calc(var(--u) * 1.5)/1 var(--rw-font-pixel); text-transform: uppercase; color: var(--rw-accent); }
+  .card p { margin: 0; font: 400 calc(var(--u) * 1.1)/1.3 var(--rw-font-text); }
+  .row { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .6); align-items: center; }
+  .val { font: 400 calc(var(--u) * 2.4)/1 var(--rw-font-pixel); color: var(--rw-money); text-shadow: var(--rw-text-outline); min-width: calc(var(--u) * 14); }
+  input[type=range] { width: 100%; accent-color: var(--rw-accent); height: calc(var(--u) * 2); }
+  label.chk { display: flex; gap: calc(var(--u) * .8); align-items: center; font: 400 calc(var(--u) * 1.2)/1.2 var(--rw-font-text); cursor: pointer; }
+  label.chk input { width: calc(var(--u) * 2); height: calc(var(--u) * 2); accent-color: var(--rw-accent); }
+  .stuff { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 16), 1fr)); gap: calc(var(--u) * .6); }
+  .stuff .rw-btn.on { outline: var(--rw-outline) solid var(--rw-select); }
+  .note { font: 400 calc(var(--u) * 1) / 1.3 var(--rw-font-text); color: var(--rw-ink); }
+</style>
+</head>
+<body data-theme="goofy">
+<main>
+  <h1>Triches</h1>
+  <p class="lead">Pour Goofy seulement. Rien ici ne touche aux autres jeux. Les réglages s’appliquent quand tu cliques sur « Jouer ».</p>
+
+  <section class="card">
+    <h2>Argent</h2>
+    <div class="row"><div class="val" id="moneyv">0 $</div><button class="rw-btn rw-btn--small" data-m="10000">10 k</button><button class="rw-btn rw-btn--small" data-m="100000">100 k</button><button class="rw-btn rw-btn--small" data-m="1000000">1 M</button></div>
+    <input id="money" type="range" min="0" max="1000000" step="1000" value="0" aria-label="Argent">
+    <label class="chk"><input id="moneyOn" type="checkbox"> Donner cet argent au prochain départ (jusqu’à 1 000 000 $)</label>
+  </section>
+
+  <section class="card">
+    <h2>Vitesse maximale</h2>
+    <div class="row"><div class="val" id="vmaxv">normale</div><button class="rw-btn rw-btn--small" data-v="0">Normale</button><button class="rw-btn rw-btn--small" data-v="400">400</button><button class="rw-btn rw-btn--small" data-v="900">900</button><button class="rw-btn rw-btn--small" data-v="1500">1500</button></div>
+    <input id="vmax" type="range" min="0" max="1500" step="10" value="0" aria-label="Vitesse maximale">
+    <p>En km/h. À fond, tu traverses la carte avant d’avoir compris.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pouvoirs</h2>
+    <label class="chk"><input id="god" type="checkbox"> Indestructible</label>
+    <label class="chk"><input id="nitro" type="checkbox"> Nitro infini</label>
+    <label class="chk"><input id="nopolice" type="checkbox"> Plus de police (zéro étoile, zéro poursuite)</label>
+  </section>
+
+  <section class="card">
+    <h2>Trucs goofy au départ</h2>
+    <p>Choisis ce qui apparaît dès que tu démarres. En jeu, la touche G en lance un au hasard.</p>
+    <div class="stuff" id="stuff"></div>
+  </section>
+
+  <div class="row"><a class="rw-btn" id="go" href="index.html">Enregistrer et jouer</a><button class="rw-btn rw-btn--danger" id="reset">Tout remettre à zéro</button></div>
+  <p class="note" id="msg"></p>
+</main>
+<script type="module">
+  // Cette page ne parle qu'à la sauvegarde de Goofy, par le noyau (clé « cheats »).
+  import { createSave } from '../../common/core/save.js';
+  const save = createSave('goofy', 1);
+  const STUFF = [['screamer', 'Screamer'], ['duck', 'Canard géant'], ['cones', 'Soirée des cônes'], ['cat', 'Gros chat'], ['stonks', 'Stonks (+10 000 $)'], ['disco', 'Mode disco'], ['error', 'Fausse erreur'], ['all', 'Tout en même temps']];
+  const $ = id => document.getElementById(id);
+  const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const cur = save.get('cheats', null) || {};
+  const chosen = new Set(Array.isArray(cur.stuff) ? cur.stuff : []);
+  $('money').value = Number.isFinite(cur.money) ? cur.money : 0; $('moneyOn').checked = Number.isFinite(cur.money);
+  $('vmax').value = cur.vmax || 0; $('god').checked = !!cur.god; $('nitro').checked = !!cur.nitro; $('nopolice').checked = !!cur.nopolice;
+  const paint = () => { $('moneyv').textContent = fmt($('money').value) + ' $'; $('vmaxv').textContent = +$('vmax').value ? $('vmax').value + ' km/h' : 'normale'; };
+  const write = () => {
+    paint();
+    save.set('cheats', { money: $('moneyOn').checked ? +$('money').value : null, vmax: +$('vmax').value, god: $('god').checked, nitro: $('nitro').checked, nopolice: $('nopolice').checked, stuff: [...chosen] });
+    save.flush(); $('msg').textContent = 'Enregistré.';
+  };
+  for (const [id, label] of STUFF) {
+    const b = document.createElement('button'); b.className = 'rw-btn rw-btn--small' + (chosen.has(id) ? ' on' : ''); b.textContent = label;
+    b.onclick = () => { chosen.has(id) ? chosen.delete(id) : chosen.add(id); b.classList.toggle('on', chosen.has(id)); write(); };
+    $('stuff').appendChild(b);
+  }
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { $('money').value = b.dataset.m; $('moneyOn').checked = true; write(); });
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { $('vmax').value = b.dataset.v; write(); });
+  for (const id of ['money', 'vmax', 'god', 'nitro', 'nopolice', 'moneyOn']) $(id).addEventListener('input', () => { if (id === 'money') $('moneyOn').checked = true; write(); });
+  $('reset').onclick = () => { save.set('cheats', {}); save.flush(); location.reload(); };
+  paint();
+</script>
+</body>
+</html>

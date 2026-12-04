@@ -1,0 +1,35 @@
+// Ordre de chargement = ordre de la v17. Chaque module s'exécute une fois ; ils partagent GS (engine/shared.js).
+// Ce fichier n'est importé qu'APRÈS que game.js a posé le contexte du noyau (host.ctx) : voir game.js.
+import '../world/00-core.js';
+import '../render/10-rendering.js';
+import '../render/11-sky.js';
+import '../world/20-terrain-shader.js';
+import '../world/21-models.js';
+import '../world/22-chunks.js';
+import '../world/23-structures.js';
+import '../world/24-sites.js';
+import '../player/30-state.js';
+import '../save/cheats.js';
+import '../tools/31-tools.js';
+import '../player/40-player-car.js';
+import '../audio/41-audio.js';
+import '../player/42-damage.js';
+import '../people/43-people.js';
+import '../traffic/50-traffic.js';
+import '../fx/51-particles.js';
+import '../animals/52-animals.js';
+import '../economy/60-economy.js';
+import '../bosses/61-entities.js';
+import '../economy/62-shop.js';
+import '../gabriel/63-gabriel.js';
+import '../player/64-survival.js';
+import '../world/65-city.js';
+import '../police/66-police.js';
+import '../foot/67-foot.js';
+import '../cannon/68-cannon.js';
+import '../economy/69-easter-eggs.js';
+import '../fx/goofy-stuff.js';
+import '../player/70-simulation.js';
+import '../ui/80-display.js';
+import '../ui/81-menu.js';
+export * from '../boot/90-boot.js';

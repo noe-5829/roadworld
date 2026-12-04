@@ -1,4 +1,110 @@
-# Mission 2 — MENUS ET IDENTITÉ (interface, polices, couleurs, icône)
+# Mission 2 — Interface, polices, couleurs, icône (`common/ui/`, `menu/`, `assets/fonts/`, `assets/ui/`)
+
+**État : livré (v1).** Détail du fait / pas fait : `LIVRAISON.md` (dans le zip de livraison). La mission d'origine est reprise en bas de ce fichier.
+
+## Utiliser l'interface dans un jeu (30 secondes)
+Dans `games/<id>/index.html` (une seule feuille à lier : `base.css` charge les autres) :
+```html
+<body data-theme="arcade">                     <!-- arcade | libre | goofy : choisit les couleurs de l'interface -->
+<link rel="preload" href="../../assets/fonts/Silkscreen-Regular.woff2" as="font" type="font/woff2" crossorigin>   <!-- évite le clignotement de police -->
+<link rel="stylesheet" href="../../common/ui/base.css">
+```
+Dans le jeu (`ctx.ui` existe déjà, créé par le noyau) :
+```js
+ctx.ui.hud.mount('arcade');                       // 'arcade' | 'libre' | 'goofy' | 'minimal'
+ctx.ui.hud.set('score', 3969);                    // n'écrit dans le DOM que si la valeur change : on peut l'appeler à chaque pas
+ctx.ui.hud.set('wanted', 4);
+ctx.ui.hud.set('action', { icon: 'siren', onPress: () => … });
+ctx.ui.banknote({ x: e.clientX, y: e.clientY }, 250);   // billets ; pense aussi à ctx.ui.hud.set('cash', nouveauTotal)
+```
+Si la page ne pose pas `data-theme`, `hud.mount` et `pause.open` le déduisent de `ctx.game.id` quand c'est `arcade`, `libre` ou `goofy`. L'écran de chargement s'affiche avant que le jeu soit connu : mets `data-theme` dans le HTML pour qu'il ait les couleurs du jeu.
+
+## API (contrat §5 + ajouts rétro-compatibles)
+### `ui.hud`
+`mount(layout)` · `set(clé, valeur)` · `unmount()` · ajouts : `photo(on?)` (masque tout le HUD ; sans argument = bascule) · `panel(on?)` (panneau d'aide de Goofy ; la touche **H** le bascule aussi) · `layout` (lecture).
+Les valeurs données avant `mount` sont gardées et appliquées au montage.
+
+| clé | valeur | effet |
+|---|---|---|
+| `score` | nombre | gros chiffres blancs à contour noir (arcade) |
+| `cash` | nombre | compteur d'argent vert qui **défile chiffre par chiffre** (cible des billets) |
+| `timer` | secondes (nombre) ou texte ; `null` le masque | chrono vert « 231 s » |
+| `wanted` | 0–6 | lampes de recherche bleu/rouge allumées (rien d'affiché à 0) |
+| `health` | 0–1 | barre (discrète à 1, rouge sous 0,3) ; `null` la masque |
+| `speed` | km/h | « 87 km/h » ; `null` le masque |
+| `ammo` | nombre ou `{mag,total}` | « 12 / 96 » |
+| `slots` | `[{icon|label, count, cooldown 0–1}]` | cases carrées d'objets sous la mini-carte |
+| `minimap` | `canvas` · `fn(ctx2d, 96, 96)` (appelée ≈ 8 fois/s) · `null` | cadre noir épais |
+| `action` | `{icon, onPress, label}` ou `null` | gros bouton carré rouge (clic/touche tactile) |
+| *ajouts* `nitro` 0–1 · `hint` texte · `biome {name, mode, tint}` · `counters {animals, cars, people, police}` · `help [{keys:['Z'], label}]` | Goofy (panneau gauche : biome, compteurs, aide) ; `hint` partout (bandeau noir bas-centre) |
+
+Mises en page : **arcade** = tout (mini-carte, score + argent, 2 cases, lampes, chrono, bouton rouge, santé/vitesse/munitions en bas à gauche) · **libre** = discret (argent, chrono, santé si < 1, vitesse, mini-carte réduite ; lampes ignorées) · **goofy** = panneau gauche masquable (H) + argent en haut à droite + lampes + barres bas-centre (score masqué) · **minimal** = argent, chrono, vitesse.
+
+### Écrans
+- `ui.pause.open()/close()` (appelés par le noyau : `ctx.pause()` / `ctx.resume()`) : Reprendre · Réglages · Commandes · Quitter (avec confirmation).
+- Ajouts : `ui.settings.open(onClose?)`, `ui.controls.open()`.
+- **Réglages** : qualité (`ctx.perf.setQuality` + `settings.quality`), **plafond d'images** (`settings.fpsCap` : 30 / 60 / 0 = libre — **le noyau doit l'appliquer**, voir la demande), résolution (`resolutionScale`), compteur d'images (`showFps`), mouvement réduit (`reducedMotion`, classe `rw-reduced` sur `<html>`), volumes (`volume.master/music/sfx`), export / import / effacement de la partie (`ctx.save`), réinitialisation (`ctx.settings.reset()`).
+- **Commandes** : lit `ctx.input.describe()` (tableau `[{action, label?, keys}]` ou objet `{action: keys}`) et, à défaut, `ctx.input.bindings()`. « Changer » capte la prochaine touche, appelle `ctx.input.rebind(action, [touche])` et l'écrit dans `settings.keybinds[jeu][action]` (relu par le noyau au démarrage). Signale si la touche sert déjà ailleurs.
+- `ui.loading.show(titre)` · `progress(0–1)` (barre en 20 paliers) · `hide()`.
+- `ui.toast(texte, { kind:'info'|'good'|'bad', duration })` — 4 au plus à l'écran.
+- `ui.modal({ title, body (texte ou nœud), actions:[{label, kind:'primary'|'secondary'|'danger'|'good', onPress}], dismissable })` → `{ close }`.
+- `ui.gameOver({ title, rows:[{label,value}], actions })` (non fermable avec Échap).
+
+### Argent
+`ui.banknote(fromPx:{x,y}, montant)` : 1 à 6 billets (selon le montant) rebondissent, tournent sur l'axe Y puis s'envolent vers `[data-hud-cash]` (le compteur du HUD ; en haut au centre à défaut) ; « +montant » monte au point de départ ; le compteur « rebondit » à l'arrivée. Billet dessiné en SVG (original). Mouvement réduit → aucune animation de billet (le compteur se met à jour d'un coup). Au plus 40 billets simultanés.
+
+### `ui.card.show({...})` — fiches (colonnes pleine hauteur)
+```js
+ui.card.show({ items: [{ name: '4X4', rarity: 'epic', stats: { engine: .5, armor: .8, health: .7 }, canvas }], index: 0,
+  onSelect: (item, i) => …, onBack: () => … });          // clic, ←/→ (ou Q/D), Entrée ; Échap = onBack
+```
+`rarity` : `common | rare | epic | legendary` (aplats de `tokens.css`). `stats` de 0 à 1 (ou 0–100). `canvas` : le canvas du jeu (modèle 3D qui tourne) — l'interface ne fait que l'afficher. Renvoie `{ select(i), update(items), close() }`.
+
+### `ui.garage.show({...})` — garage complet (capture 07)
+```js
+ui.garage.show({
+  items: [{ id, name, rarity, stats:{engine,armor,health}, color:'#2e6b4f', thumb:<canvas|img|dataURL>, locked:false, price, upgrade:{ level:2, max:5, price:1200 } }],
+  index: 0, stage: monCanvas,              // canvas central (le jeu y dessine le véhicule élu qui tourne)
+  cash: 800, counts: undefined,            // counts = { common, rare, epic, legendary } pour forcer les compteurs ; sinon calculés (items non verrouillés)
+  palette: undefined,                      // tableau de 104 couleurs (13 × 8) ; par défaut PALETTE
+  onSelect(item, i), onPaint(item, hex, indice), onUpgrade(item), onPlay(item), onBack(),
+});
+```
+Le fond prend la couleur de rareté de l'élu ; le carrousel vertical montre l'élu au centre et deux voisins de chaque côté (`thumb` ou un pictogramme coloré à défaut) ; molette, ↑/↓ (ou Z/S), Entrée = jouer, Échap = retour. `onUpgrade` sert aussi à **débloquer** un véhicule verrouillé (`locked:true`, prix = `price`). Après un achat/une peinture, rappelle `garage.update(items, { cash })`. Renvoie `{ select(i), update(items, extra), close(), current }`.
+
+### Fabrique
+`createUI(ctx)` (dans `index.js`) · exports utiles : `icon(nom)` (chaîne SVG), `iconNames`, `PALETTE`.
+
+## Composants CSS (`components.css`, tout en `--u`)
+`.rw-btn` (+ `--secondary`, `--dark`, `--danger`, `--good`, `--small`, `--block`, `--square` = carré d'action rouge, `--gray` = carré gris à contour blanc du garage) · `.rw-card` (+ `--paper`, `--accent`), `.rw-title`, `.rw-sub` · `.rw-bar` (`--v` 0–1, `--c` couleur, `.is-low`, `--ticks`) · `.rw-tag` (+ `--common|rare|epic|legendary|good|bad`) · `kbd` · `input.rw-switch` · `input.rw-range` · `.rw-list`/`.rw-row` · `.rw-tabs`/`.rw-tab` · `.rw-num` (chiffres blancs à contour noir) · `.rw-pop` (apparition par paliers).
+**Règles** : angles droits, contour noir 3–4 px, ombre pleine décalée, jamais de flou ni de dégradé ; animations en `steps()` sur `transform`/`opacity` seulement.
+
+## Échelle et jetons
+`--u` = 1 % de la largeur d'un écran 16/9 (12,8 px à 1280×720, 25,6 px à 2560×1440, borné 7–30 px). **Toute taille d'interface s'écrit `calc(var(--u) * N)`.** Couleurs relevées sur les captures : jaune de titre `#fad24c`, rouge du bouton `#bc4a4b`, vert du chrono `#62c55b`, lampes `#3b57c0` / `#e24b4b`, aplats de rareté `#cbb166` (légendaire) et `#7657c6` (épique), fond de garage `#7a5ac7`, panneau `#352f48`, gris des boutons `#666666`. Thèmes `[data-theme="arcade|libre|goofy"]` : `--rw-accent`, `--rw-accent-deep`, `--rw-surface`, `--rw-surface-2`, `--rw-menu-bg` (rien d'autre).
+
+## Polices
+**Silkscreen** (`--rw-font-pixel`, police « RW Pixel ») : titres, chiffres, boutons, noms — la plus proche des captures ; elle n'a que des capitales (les minuscules s'affichent en capitales, c'est le dessin de la police). **Pixelify Sans Medium** (`--rw-font-text`, « RW Text ») : textes longs. Les deux sont en OFL, WOFF2, dans `assets/fonts/` avec leur licence. *Fredoka* n'a pas pu être téléchargée (pas de réseau) : demande `docs/requests/2-chef-police-fredoka.md`.
+
+## Pictogrammes
+`icons.js` : 21 icônes en pixels dessinées pour le projet (`heart engine shield play back car cart bolt flame jump exit siren note gear key star fire camera check cross pin`), rendues en SVG `currentColor`. `icon('heart')` → chaîne SVG (à poser avec `innerHTML` : jamais avec du texte venant du joueur).
+
+## Consommation attendue (à vérifier à vue avec F3)
+- Aucun appel de rendu 3D, aucune boucle `requestAnimationFrame`. Mesuré : 54 éléments DOM pour le HUD arcade complet, 82 pour Goofy, 30 pour Libre, 23 pour minimal.
+- Animations permanentes : seulement les lampes de recherche (≤ 6 petits carrés, `transform`, `steps`) quand `wanted > 0`. Le reste ne s'anime que sur action.
+- Seul minuteur : la mini-carte en fonction (`setInterval` 125 ms, arrêté si l'onglet est caché ou le jeu en pause).
+- Poids : JS ≈ 55 Ko, CSS ≈ 36 Ko, polices ≈ 25 Ko (WOFF2) — non minifiés.
+
+## Pièges
+- **Touches** : le noyau bloque Tab, Espace et les flèches (`preventDefault`) pour le jeu. `#rw-ui` arrête la propagation de ces touches avant `window` pour que les menus restent utilisables au clavier ; Échap/P passent toujours (la pause se referme).
+- `#rw-ui` (z-index 20) contient tout ; écrans 50, garage/fiches 55, toasts 60, chargement 90 ; HUD, billets et toasts ne captent jamais la souris.
+- Ne pas écrire de `localStorage` ici : tout passe par `ctx.settings` / `ctx.save`.
+- `ui.hud.set('minimap', fn)` : passe toujours **la même fonction** (une nouvelle à chaque appel relancerait le minuteur).
+- Les captures de référence ne sont jamais copiées ; les couleurs ont été échantillonnées, les dessins sont originaux.
+
+## Reste à faire / idées
+Manette et tactile (le bouton d'action accepte déjà le toucher) · son des boutons (priorité la plus basse) · langues autres que le français · Fredoka si Noé la préfère à Pixelify Sans.
+
+## Mission d'origine (texte inchangé)
 
 **Tu es l'agent 2 sur 7.** Tu possèdes : `common/ui/`, `menu/` (dont `menu/icon/`), `assets/fonts/`, `assets/ui/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/DESIGN.md` (**ta bible**), `docs/CONTRACT.md` §5, `docs/COLLAB.md`.
 
@@ -21,7 +127,7 @@ Donner à Road World une identité visuelle forte, **au plus près de la directi
 `core` (`ctx.input.describe()`, `ctx.settings`, `ctx.save`, `ctx.perf`) — utilise le stub v0 en attendant.
 
 ## Entrées fournies (`inputs/`)
-`kenney_ui-pack.zip` (CC0, base à **restyler** : ne livre pas tel quel), `repo/docs/reference/smashy/` (captures — **étude seulement**, ne les copie jamais dans `assets/`), `bibliotheque_assets_arcade_threejs.html` (palette, polices), `legacy-v17/` (`style.css`, `index.html`, `80-display.js`, `81-menu.js`, `63-gabriel.js`, `icon/`, `tools/make_icon.py`).
+`kenney_ui-pack.zip` (CC0, base à **restyler** : ne livre pas tel quel), `references/` (captures — **étude seulement**, ne les copie jamais dans `assets/`), `bibliotheque_assets_arcade_threejs.html` (palette, polices), `legacy-v17/` (`style.css`, `index.html`, `80-display.js`, `81-menu.js`, `63-gabriel.js`, `icon/`, `tools/make_icon.py`).
 
 ## Pièges
 - Tu **ne touches pas** à la boucle ni au rendu 3D ; tu fournis du DOM/CSS. Pas de `localStorage` direct.

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Libre</title>
+<link rel="preload" href="../../assets/fonts/Silkscreen-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../common/ui/base.css">
+</head>
+<body data-theme="libre">
+<div id="app"></div>
+<script src="../../vendor/three/three.min.js"></script>
+<script type="module">
+  import { boot } from '../../common/core/index.js';
+  boot(() => import('./game.js'), { gameId: 'libre', title: 'Libre' });
+</script>
+</body>
+</html>

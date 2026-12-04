@@ -1,7 +1,27 @@
-/* STUB v0 — la mission 2 remplace ce fichier (voir docs/DESIGN.md). */
-html, body { margin: 0; height: 100%; background: var(--rw-night); color: var(--rw-paper); font-family: var(--rw-font-text); overflow: hidden; }
+/* Mise en route : plein écran, canvas, échelle. À inclure APRÈS fonts.css, tokens.css (voir AGENT.md).
+   Règle d'échelle : toute taille d'interface s'écrit en calc(var(--u) * N) (voir tokens.css). */
+@import url('./fonts.css');
+@import url('./tokens.css');
+@import url('./components.css');
+@import url('./hud.css');
+@import url('./screens.css');
+@import url('./garage.css');
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--rw-night); color: var(--rw-paper); overflow: hidden;
+  font: 400 calc(var(--u) * 1.5) / 1.35 var(--rw-font-text); -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none; user-select: none; overscroll-behavior: none; touch-action: none; }
 #app, #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-.rw-overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(18, 18, 14, .72); z-index: 50; }
-.rw-card { background: var(--rw-night); border: 4px solid var(--rw-ink); box-shadow: 6px 6px 0 var(--rw-ink); padding: 24px 32px; display: flex; flex-direction: column; gap: 12px; min-width: 260px; }
-.rw-card h1 { margin: 0; font: 400 28px var(--rw-font-pixel); color: var(--rw-yellow); }
-.rw-card button { font: 400 18px var(--rw-font-pixel); padding: 12px; background: var(--rw-red); color: #fff; border: 3px solid var(--rw-ink); cursor: pointer; }
+#game { outline: none; }
+canvas.rw-pixel, .rw-pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+/* couche d'interface : au-dessus du canvas, ne bloque pas la souris sauf ses enfants actifs */
+#rw-ui { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+#rw-ui > * { pointer-events: auto; }
+#rw-ui > .rw-hud, #rw-ui > .rw-bills, #rw-ui > .rw-toasts { pointer-events: none; }
+/* mouvement réduit : plus d'animation décorative */
+html.rw-reduced *, html.rw-reduced *::before, html.rw-reduced *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+}
