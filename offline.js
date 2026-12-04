@@ -1,10 +1,10 @@
 /* Bouton « jouer hors connexion » du menu. Propriétaire : le chef. Script classique, sans import.
-   Ne s'active qu'en https (GitHub Pages) : en local (lancer.bat / LANCER.command) le jeu est déjà sur le disque. */
+   Ne s'active qu'en https (GitHub Pages), ou en local avec `?sw` dans l'adresse (pour tester) : en local (lancer.bat / LANCER.command) le jeu est déjà sur le disque. */
 (function () {
   var btn = document.getElementById('offline-btn');
   if (!btn) return;
   var label = function (t, title) { btn.textContent = t; if (title) btn.title = title; };
-  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') {
+  if (!('serviceWorker' in navigator) || (location.protocol !== 'https:' && !(location.hostname === 'localhost' && /[?&]sw\b/.test(location.search)))) {
     btn.hidden = true; return;
   }
   var mine = null, latest = null, working = false;
