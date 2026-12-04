@@ -37,3 +37,6 @@ Le « chef de projet » (Claude, session principale) coordonne, fusionne et arbi
 
 ## Hors connexion (condition principale de Noé)
 Road World doit rester jouable sans réseau. Un jeu ne charge **que des fichiers du dépôt** : jamais de CDN, de police, d'image ou de son distant. Ne touche pas à `sw.js`, `offline.js`, `precache.json` : le chef les fabrique (`chef/build_root.py`).
+
+## Touches classiques (décision de Noé, 4 décembre)
+Se déplacer et conduire avec **Z Q S D** (clavier français) **et** les flèches, dans tous les jeux, à pied comme en voiture. Pas de commandes exotiques pour les actions de base. Le noyau mémorise les réassignations ; déclare tes actions dans `bindings`.

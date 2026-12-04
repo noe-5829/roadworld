@@ -35,3 +35,6 @@ html, body { height: auto; min-height: 100%; }
   .m-intro { flex-basis: 100%; }
   .m-tiles { grid-template-columns: minmax(0, 520px); }
 }
+
+/* bouton « jouer hors connexion » : sous les tuiles, discret */
+.m-offline { margin: calc(var(--u) * 1.6) 0 0; text-align: center; }

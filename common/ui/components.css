@@ -84,7 +84,7 @@ kbd.is-listening { background: var(--rw-yellow); animation: rw-blink .6s steps(1
 .rw-row { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 1.6); min-height: calc(var(--u) * 3.6); padding: calc(var(--u) * .6) calc(var(--u) * 1.2);
   background: var(--rw-surface-2); border: 3px solid var(--rw-ink); font: 400 calc(var(--u) * 1.7) / 1.2 var(--rw-font-text); }
 .rw-row > label, .rw-row > span:first-child { flex: 0 1 38%; min-width: 0; }
-.rw-row > .rw-tabs { flex-wrap: nowrap; justify-content: flex-end; }
+.rw-row > .rw-tabs { flex-wrap: wrap; justify-content: flex-end; }
 .rw-row .rw-tab { padding: 0 calc(var(--u) * .8); font-size: calc(var(--u) * 1.25); }
 .rw-row > span:first-child { flex-shrink: 0; }
 .rw-tabs--gap { margin-top: calc(var(--u) * .6); }
