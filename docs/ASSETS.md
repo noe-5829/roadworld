@@ -6,6 +6,9 @@
 - **Aucune ressource du jeu Smashy Road** ni d'aucun jeu commercial. Les captures de référence ne sont jamais dans `assets/`.
 - Formats : modèles **GLB** (convertir FBX/OBJ), textures PNG/JPG ≤ 1024², polices WOFF2, sons OGG/MP3 courts.
 
+## État : les modèles sont dans le dépôt (`assets/models/`, voir son README.md)
+GLB prêts à l’emploi pour les 4 packs de modèles ; le Realistic Car Pack est converti en GLB. Le UI Pack n’est pas copié (l’interface est dessinée par code).
+
 ## Inventaire fourni par Noé (zip « jeux aset »)
 | Pack | Auteur | Licence | Contenu | Pour |
 |---|---|---|---|---|
