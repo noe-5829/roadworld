@@ -5,7 +5,7 @@ export const MODES = ['back', 'interior', 'front'];
 export function createCameraRig(ctx, world) {
   const THREE = ctx.THREE, cam = ctx.camera;
   cam.near = 0.4; cam.far = 1800; cam.rotation.order = 'YXZ'; cam.updateProjectionMatrix();
-  const s = { mode: 'back', yawOff: 0, pitchOff: 0, idle: 0, camYaw: 0, footYaw: 0, footElev: 0.3, fov: 62 };
+  const s = { mode: 'back', yawOff: 0, pitchOff: 0, idle: 0, camYaw: 0, footYaw: 0, footElev: 0.3, fov: 62, cockRot: { x: 0, y: 0, z: 0 } };
   const photo = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, on: false };
   const look = new THREE.Vector3(), want = new THREE.Vector3();
   let first = true;
@@ -44,11 +44,12 @@ export function createCameraRig(ctx, world) {
         if (first) cam.position.copy(want); else cam.position.lerp(want, k);
         clampGround(1.0);
         look.set(t.x, t.y + 1.2, t.z); cam.lookAt(look); setFov(64 + Math.min(14, sp * 0.2));
-      } else {                                                               // intérieur : à la place du conducteur
+      } else {                                                               // intérieur : à la place du conducteur, champ de vision large
         const c = Math.cos(t.yaw), sn = Math.sin(t.yaw);
-        cam.position.set(t.x + (-0.4) * c + (-0.1) * sn, t.y + 1.22, t.z + (0.4) * sn + (-0.1) * c);
+        cam.position.set(t.x + (-0.32) * c + (-0.1) * sn, t.y + 1.22, t.z + (0.32) * sn + (-0.1) * c);
         cam.rotation.set(t.pitch * 0.8 + s.pitchOff, t.yaw + s.yawOff, t.roll * 0.5);
-        setFov(76 + Math.min(10, sp * 0.15));
+        s.cockRot.x = t.pitch * 0.2 - s.pitchOff; s.cockRot.y = -s.yawOff; s.cockRot.z = t.roll * 0.5;      // l'habitacle reste fixe quand on tourne la tête
+        setFov(68 + Math.min(8, sp * 0.1));                                  // ≈ 100° à l'horizontale en 16:9
       }
       first = false;
     },

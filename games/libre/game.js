@@ -11,12 +11,13 @@ import { createEggs, COLORS, VEHICLES } from './eggs/index.js';
 import { createCar } from './drive/car.js';
 import { createWalker } from './drive/walk.js';
 import { createCameraRig } from './camera/rig.js';
+import { createCockpit } from './camera/cockpit.js';
 import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
-const HELP = 'Z/S avancer, reculer · Q/D tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage';
-let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp;
+const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage';
+let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp, cockpit;
 let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0;
 const cur = { vehicle: 'berline', color: 'cerise' };
 const fwd = { x: 0, z: -1 };
@@ -33,6 +34,7 @@ function findSpawn() {
 function respawnCar(x, z, yaw, speed) {
   const v = VEHICLES[cur.vehicle] || VEHICLES.berline, c = COLORS[cur.color] || COLORS.cerise;
   car.spawn({ model: v.model, color: c.hex }, x, z, yaw, speed);
+  if (cockpit) cockpit.setColor(c.hex);
   ctx.save.set('vehicle', cur.vehicle); ctx.save.set('color', cur.color);
 }
 
@@ -41,7 +43,7 @@ export default defineGame({
   title: 'Libre',
   saveSchema: 1,
   bindings: {
-    accelerate: ['z', 'w', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'a', 'ArrowLeft'], right: ['d', 'ArrowRight'],
+    accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],      // Z Q S D + flèches, voiture et à pied
     handbrake: [' '], jump: [' '], nitro: ['Shift'], camera: ['c'], interact: ['f'],
     photo: ['p'], journal: ['j'], garage: ['g'], up: ['e'], down: ['x'], pause: ['Escape'],
   },
@@ -59,6 +61,8 @@ export default defineGame({
     car = createCar(ctx, world, fx);
     walker = createWalker(ctx, world);
     rig = createCameraRig(ctx, world);
+    cockpit = createCockpit(ctx);
+    cockpit.setColor((COLORS[cur.color] || COLORS.cerise).hex);
     wild = createWildlife(ctx);
     const un = eggs.unlocked();
     if (!un.vehicles.includes(cur.vehicle)) cur.vehicle = 'berline';
@@ -83,7 +87,7 @@ export default defineGame({
     const dummies = [new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), world.materials.world), new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), world.materials.windows)];
     for (const d of dummies) d.position.set(sp.x, 0, sp.z);
     walker.show(true); walker.group.position.set(sp.x, 0, sp.z);
-    await warmCameraModes(ctx, [ctx.camera], [car.vehicle.group, walker.group, world.water.mesh, ...dummies, ...wild.group.children]);
+    await warmCameraModes(ctx, [ctx.camera], [car.vehicle.group, walker.group, cockpit.group, world.water.mesh, ...dummies, ...wild.group.children]);
     walker.show(false);
 
     ctx.canvas.addEventListener('click', () => { if (!ctx.paused && !document.querySelector('.rw-modal')) ctx.input.lockPointer(); });
@@ -148,6 +152,8 @@ export default defineGame({
     rig.forward(fwd);
     world.update(cam.position, fwd, dt, ctx.time.now, sky.daylight);
     sky.update(dt); sky.follow(cam.position);
+    car.night = 1 - sky.daylight;
+    cockpit.update(mode === 'car' && !photoOn && rig.s.mode === 'interior', rig.s.cockRot, mode === 'car' ? i.axis('left', 'right') : 0, sky.daylight);
     const px = mode === 'car' || photoOn ? vs.x : walker.s.x, pz = mode === 'car' || photoOn ? vs.z : walker.s.z;
     wild.update(dt, px, pz, mode === 'car' ? Math.abs(sp) : walker.s.speed);
     fx.update(dt);
@@ -170,5 +176,10 @@ export default defineGame({
     hud.update(dt, { x: px, z: pz, yaw: mode === 'car' ? vs.yaw : rig.s.footYaw, speedKmh: mode === 'car' ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? 'Photo : ZQSD bouger, E/X monter/descendre, Maj vite, P quitter' : helpT > 0 ? HELP : near ? 'F : monter dans la voiture' : '' });
     saveT += dt;
     if (saveT > 4) { saveT = 0; ctx.save.set('pos', { x: vs.x, z: vs.z, yaw: vs.yaw }); ctx.save.set('hour', sky.hour); }
+  },
+
+  /** Juste avant le rendu principal : image du rétroviseur (vue intérieure seulement). */
+  render() {
+    if (cockpit && mode === 'car' && !photoOn && rig.s.mode === 'interior') cockpit.renderMirror(true, car.vehicle.state, car.vehicle.group);
   },
 });
