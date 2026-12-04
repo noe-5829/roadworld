@@ -94,8 +94,8 @@ function city(env, s) {
   // lampadaires et panneaux aux carrefours
   for (let kx = -K; kx <= K; kx++) for (let kz = -K; kz <= K; kz++) {
     const px = s.x + kx * P + 6, pz = s.z + kz * P + 6;
-    if (put(env, kx & 1 ? 'lamp' : 'lampDouble', px, y + Y0, pz, Math.PI / 2 * ((kx + kz) & 3), 10)) env.circles.push(px, pz, 0.3, y + 6);
-    if (kx && kz && ((kx + kz) & 1)) put(env, 'stopSign', px - 12, y + Y0, pz - 12, 0, 10);
+    if (put(env, kx & 1 ? 'lamp' : 'lampDouble', px, y + Y0, pz, Math.PI / 2 * ((kx + kz) & 3), 1)) env.circles.push(px, pz, 0.3, y + 6);
+    if (kx && kz && ((kx + kz) & 1)) put(env, 'stopSign', px - 12, y + Y0, pz - 12, 0, 1);
   }
   env.excl.push(s.x, s.z, s.r0 + 30);
 }
@@ -114,6 +114,6 @@ function village(env, s) {
   }
   if (put(env, 'stoneL', s.x + 17, y, s.z + 17, 0.6, 0.5)) env.circles.push(s.x + 17, s.z + 17, 1.6, y + 1.5);       // pierre du village
   if (inCell(env, s.x - 24, s.z + 26)) { put(env, 'house_u', s.x - 24, y, s.z + 26, Math.PI, 1.5); solid(env, 'house_u', s.x - 24, s.z + 26, Math.PI, 1.5, y); }   // la « mairie »
-  for (const [dx, dz] of [[-12, -12], [12, 12], [-12, 12], [12, -12]]) put(env, 'lamp', s.x + dx, y + Y0, s.z + dz, 0, 10);
+  for (const [dx, dz] of [[-12, -12], [12, 12], [-12, 12], [12, -12]]) put(env, 'lamp', s.x + dx, y + Y0, s.z + dz, 0, 1);
   env.excl.push(s.x, s.z, s.r0 + 10);
 }
