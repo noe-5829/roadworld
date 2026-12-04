@@ -3,6 +3,7 @@
 // Les dégâts sont purement cosmétiques : la voiture se répare toute seule. Aucun son dans Libre (demande de Noé).
 import { createVehicle } from '../../../common/vehicles/index.js';
 import { roadFeatures } from '../world/roads.js';
+import { attachTaillights } from './lights.js';
 import { CELL, SEA } from '../world/index.js';
 
 const G = 14;                                  // gravité ressentie (m/s²) : un peu forte pour des sauts nets
@@ -10,7 +11,7 @@ const _v = { x: 0, z: 0 };
 
 export function createCar(ctx, world, fx) {
   const THREE = ctx.THREE;
-  let veh = null;
+  let veh = null, lights = null;
   const st = { vy: 0, vyPrev: 0, air: false, airTime: 0, pitch: 0, roll: 0, boost: 0, floating: false, impact: 0, onPad: false };
   const lastHit = { t: -9 };
 
@@ -26,7 +27,7 @@ export function createCar(ctx, world, fx) {
   }
 
   const api = {
-    st,
+    st, night: 0,
     get vehicle() { return veh; },
     /** Crée (ou remplace) la voiture à la position donnée. spec : { model, color }. */
     spawn(spec, x, z, yaw, keepSpeed = 0) {
@@ -36,6 +37,7 @@ export function createCar(ctx, world, fx) {
       const s = veh.state; s.x = x; s.z = z; s.yaw = yaw; s.speed = keepSpeed; s.y = world.groundAt(x, z);
       veh.group.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
       veh.group.rotation.order = 'YXZ';
+      lights = attachTaillights(ctx, veh.group);
       veh.group.position.set(s.x, s.y, s.z); veh.group.rotation.set(0, yaw, 0);
       ctx.scene.add(veh.group);
       st.vy = 0; st.vyPrev = 0; st.air = false; st.pitch = 0; st.roll = 0; st.boost = 0;
@@ -52,6 +54,9 @@ export function createCar(ctx, world, fx) {
         veh.step(dt, { throttle: 0, steer: 0, brake: 0.6, handbrake: true, nitro: false });
         s.speed *= 0.97;
       }
+      const braking = active && (c.brake > 0.1 || c.handbrake || (c.throttle < 0 && s.speed > 1));
+      const reversing = active && (s.speed < -0.5 || (c.throttle < 0 && s.speed < 0.5));
+      lights.update(braking, reversing, api.night);
       // plaque de vitesse
       st.onPad = !st.air && padAt(s.x, s.z);
       if (st.onPad) st.boost = 0.7;

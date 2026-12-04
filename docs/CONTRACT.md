@@ -111,3 +111,10 @@ Tant qu'un ajout n'est pas livré, ne l'appelle pas sans vérifier qu'il existe 
 - **Son** : désactivé (décision de Noé) ; `ctx.audio` garde son API mais ne fait rien.
 - **Texte long** : Pixelify Sans (Fredoka écartée, décision du chef) ; titres : Silkscreen.
 - **Reprise d'une ancienne sauvegarde** : `defineGame({ legacySave: [{ key: 'route-infinie-v17', into: 'progress' }, { key: 'gabriel-img', into: 'gabriel', raw: true }] })`. Au premier lancement, si la sauvegarde du jeu est vide, le noyau copie ces clés (JSON, ou texte brut avec `raw: true`) dans `ctx.save`, sans jamais effacer l'ancienne clé.
+
+## Ajouts de la mission 4 au §8 (4 décembre 2026)
+Détail complet : `common/vehicles/AGENT.md`, `common/people/AGENT.md`, `common/fx/AGENT.md`.
+- **Véhicules** : `createVehicle(ctx, { model, style: 'lowpoly'|'voxel', color, physics: 'arcade'|'realistic'|'goofy', hp, detail, halos, world })` ; `controls { throttle (−1 = recule), steer, brake, handbrake, nitro, jump, fly, dash, lift, aim }` ; `vehicle.world = { groundAt(x,z), blocked(x,z,r,alt) }` ; `damage`, flammes sur le capot, explosion, épave, vue intérieure avec sapin, feux arrière toujours allumés ; 28 modèles (`listVehicles()`).
+- **Événements** : `vehicle:crash`, `vehicle:destroyed`, `person:dead`.
+- **Personnages** : `createPerson` (civil, cop, swat, player), `createCrowd(ctx, { max, style })`, `person.play('idle'|'walk'|'run'|'jump'|'fall'|'shoot'|'dead')`.
+- **Effets** : `createFx(ctx)` (même instance par `ctx`) : `explosion`, `sparks`, `debris`, `flame`, `smoke`, `tireMark`, `scorch`, `setInteriorView`.

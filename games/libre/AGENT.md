@@ -10,7 +10,7 @@
 
 ## Lancer
 `python3 tools/serve.py` puis http://localhost:8000/games/libre/index.html (ou via le menu).
-Touches (AZERTY d'abord) : Z/S avancer-reculer (S freine puis recule) · Q/D tourner · Espace frein à main (saut à pied) · Maj turbo (course à pied) · C caméra (arrière / intérieur / avant) · F descendre / monter · P mode photo · J journal des découvertes · G garage · Échap pause. Clic sur l'image = regarder à la souris.
+Touches (voiture et à pied) : **Z Q S D + flèches** · Z/↑ avancer, S/↓ freiner puis reculer · Q/D (←/→) tourner · Espace frein à main (saut à pied) · Maj turbo (course à pied) · C caméra (arrière / intérieur / avant) · F descendre / monter · P mode photo · J journal des découvertes · G garage · Échap pause. Clic sur l'image = regarder à la souris.
 
 ## Architecture (un dossier = un système, un `index.js` chacun quand c'est utile)
 | Dossier | Rôle |
@@ -29,6 +29,8 @@ Touches (AZERTY d'abord) : Z/S avancer-reculer (S freine puis recule) · Q/D tou
 | `eggs/` | `list.js` (28 easter eggs), `props.js` (monuments), `index.js` (placement, découverte, journal) |
 | `drive/` | `car.js` (sol, sauts, collisions, eau, plaques de vitesse), `walk.js` (à pied) |
 | `camera/rig.js` | caméras arrière / intérieur / avant, orbite à pied, caméra libre (photo) |
+| `camera/cockpit.js` | vue à la première personne : pavillon, montants fins, tableau de bord bas, capot à la couleur de la voiture, volant qui tourne, rétroviseur (vraie vue arrière, 1 image sur 3 ; simple vitre au palier `low`). Champ ≈ 100° |
+| `drive/lights.js` | feux arrière rouges (vifs au freinage, allumés la nuit) et feux de recul blancs, posés d'après la boîte du modèle ; ignorés si le véhicule fournit déjà `userData.taillights` |
 | `hud/index.js` | HUD `libre`, mini-carte, garage, journal |
 
 ## Comment ajouter…
@@ -37,7 +39,7 @@ Touches (AZERTY d'abord) : Z/S avancer-reculer (S freine puis recule) · Q/D tou
 **Une espèce d'arbre** : un modèle dans `vegetation/templates.js` (3 variantes) puis une entrée dans `species()`.
 
 ## Consommation attendue (à vérifier à vue avec F3)
-Un appel de rendu par cellule visible (≈ 40 à 70 selon le palier), +1 par cellule de ville (fenêtres), +1 ciel, +1 étoiles, +1 eau, +1 par animal (≤ 20) : **≈ 120 à 200 appels**, sous le budget de 350. Triangles : relief 1 150 par cellule ; végétation jusqu'à ≈ 9 000 par cellule de forêt au palier `high` (réduit par `tier.density`) ; une cellule de ville dense ≈ 20 000. Mémoire par sommet : 21 octets (positions flottantes, normales en octets, couleurs 16 bits). Les cellules se construisent en tranches ≤ 1 ms via `ctx.perf.schedule` ; le monde autour du départ est préconstruit derrière l'écran de chargement.
+Un appel de rendu par cellule visible (≈ 40 à 70 selon le palier), +1 par cellule de ville (fenêtres), +1 ciel, +1 étoiles, +1 eau, +1 par animal (≤ 20), +1 pour le rétroviseur en vue intérieure (une passe de rendu sur trois, sans refaire les ombres) : **≈ 120 à 200 appels**, sous le budget de 350. Triangles : relief 1 150 par cellule ; végétation jusqu'à ≈ 9 000 par cellule de forêt au palier `high` (réduit par `tier.density`) ; une cellule de ville dense ≈ 20 000. Mémoire par sommet : 21 octets (positions flottantes, normales en octets, couleurs 16 bits). Les cellules se construisent en tranches ≤ 1 ms via `ctx.perf.schedule` ; le monde autour du départ est préconstruit derrière l'écran de chargement.
 
 ## Contrat avec les autres modules
 Utilise `createSky`, `createStreamer`, `warmCameraModes`, `createVehicle` (preset `realistic`, style `lowpoly`), `createPerson`, `createFx`, `ctx.ui.hud/modal/toast`. Le jeu gère lui-même le sol, les sauts et les collisions (il écrit `state.x/y/z/yaw/speed` et la rotation du groupe après `vehicle.step`), donc il marche avec les ébauches v0 comme avec les versions finales. Les identifiants de modèle de `eggs/list.js` (`sedan sport suv pickup van taxi truck bus`) sont à aligner avec le catalogue de la mission 4 ; en attendant, un identifiant inconnu donne le modèle par défaut.

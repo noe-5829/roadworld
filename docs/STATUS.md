@@ -11,7 +11,7 @@ Tenu à jour par le chef. Dernière mise à jour : après la livraison 3, le pre
 | 1 | Socle (noyau) | Livrée et fusionnée (version révisée du 3 décembre). Son désactivé par le chef. |
 | 2 | Menus et identité | Livrée et fusionnée. Le chef a fait ses tâches restantes (volumes retirés, vignette d'Arcade, nouvelle icône, entrée discrète des réglages). |
 | 3 | Ciel, météo, rendu | Livrée et fusionnée. Noé : « ciel très réussi ». |
-| 4 | Véhicules, dégâts, personnages, effets | **En cours** (un agent). Attendu : flammes, déformation jolie, variété, vue intérieure. |
+| 4 | Véhicules, dégâts, personnages, effets | Livrée et fusionnée (28 véhicules, dégâts nets, flammes, feux arrière, vue intérieure avec plafond, personnages, foule). **Pas encore branchée dans les jeux** : à faire par les agents 5, 6, 7. Le chef a corrigé un bug de shader des flammes. |
 | 5 | Libre | **En cours** (un agent). |
 | 6 | Goofy | Premier jet fusionné (v17 portée). **Un deuxième agent travaille sur la version sérieuse** (modules, interface, triche, vue intérieure). |
 | 7 | Arcade | **En cours** (un agent). |

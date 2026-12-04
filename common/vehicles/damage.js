@@ -1,0 +1,215 @@
+// Dégâts : points de vie, déformation, éléments qui se détachent, vitres, roues, flammes, explosion et épave.
+// Cosmétique d'abord : la déformation n'altère PAS la conduite ; seuls les points de vie (et une roue perdue) la dégradent un peu.
+// RÈGLE ABSOLUE : jamais de fumée vers la caméra. Capot abîmé = flammes sur le capot (fx.flame) ; voir common/fx.
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const GLASS_COL = { ok: 0x0f1b28, cracked: 0x7d8e9b, burnt: 0x070707 };
+const DETACH = ['hood', 'door_l', 'door_r', 'bumper_f', 'bumper_r', 'mirror_l', 'mirror_r'];
+
+export function installDamage(R) {
+  const { THREE, ctx, v, tpl, fx } = R;
+  const tmpP = new THREE.Vector3(), tmpN = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpC = new THREE.Vector3(), tmpB = new THREE.Vector3();
+  const sizeK = clamp(Math.sqrt(tpl.dims.length / 4.2), 0.7, 1.5), W = tpl.dims.width;
+  const center = new THREE.Vector3(0, tpl.dims.height * 0.45, (tpl.dims.zFront + tpl.dims.zBack) / 2);
+
+  /** Position locale du centre d'un élément détachable (moyenne de ses sommets au repos). */
+  const partCenters = {};
+  for (const tag of DETACH) {
+    for (const [li, name] of R.layerNames.entries()) {
+      for (const r of tpl.layers[name].regions.get(tag) || []) {
+        const it = R.deformer.items[li]; let x = 0, y = 0, z = 0;
+        for (let i = r.start; i < r.start + r.count; i++) { x += it.rest[i * 3]; y += it.rest[i * 3 + 1]; z += it.rest[i * 3 + 2]; }
+        const pc = partCenters[tag] || (partCenters[tag] = new THREE.Vector3()); pc.set(x / r.count, y / r.count, z / r.count);
+      }
+    }
+  }
+
+  function setGlass(state) {
+    R.glassState = state;
+    const L = tpl.layers.fixed, it = R.deformer.items[1], c = new THREE.Color().set(GLASS_COL[state]).convertSRGBToLinear();
+    for (const r of L.regions.get('glass') || []) { const col = R.meshes.fixed.geometry.attributes.color; for (let i = r.start; i < r.start + r.count; i++) col.setXYZ(i, c.r, c.g, c.b); col.needsUpdate = true; }
+  }
+
+  /** Extrait un élément de la carrosserie (plages de sommets) et le lance en l'air sous forme d'objet libre. */
+  function detach(tag, push, power) {
+    const parts = [];
+    for (const [li, name] of R.layerNames.entries()) {
+      const meshes = R.meshes[name], it = R.deformer.items[li];
+      for (const r of tpl.layers[name].regions.get(tag) || []) {
+        if (it.dead[r.start]) continue;
+        parts.push({ li, name, r, it });
+      }
+    }
+    if (!parts.length) return false;
+    const g = new THREE.Group(); let cx = 0, cy = 0, cz = 0, n = 0;
+    for (const { r, it } of parts) for (let i = r.start; i < r.start + r.count; i++) { cx += it.pos[i * 3]; cy += it.pos[i * 3 + 1]; cz += it.pos[i * 3 + 2]; n++; }
+    cx /= n; cy /= n; cz /= n;
+    const geos = [];
+    for (const { name, r, it } of parts) {
+      const geo = new THREE.BufferGeometry(), P = new Float32Array(r.count * 3), N = new Float32Array(r.count * 3);
+      for (let i = 0; i < r.count; i++) { P[i * 3] = it.pos[(r.start + i) * 3] - cx; P[i * 3 + 1] = it.pos[(r.start + i) * 3 + 1] - cy; P[i * 3 + 2] = it.pos[(r.start + i) * 3 + 2] - cz; }
+      N.set(it.nor.subarray(r.start * 3, (r.start + r.count) * 3));
+      geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+      if (name !== 'paint') geo.setAttribute('color', new THREE.BufferAttribute(R.meshes[name].geometry.attributes.color.array.slice(r.start * 3, (r.start + r.count) * 3), 3));
+      geo.computeBoundingSphere(); geos.push(geo);
+      const m = new THREE.Mesh(geo, R.meshes[name].material); m.castShadow = name === 'paint'; g.add(m);
+    }
+    for (const { li, r } of parts) R.deformer.kill(li, r.start, r.count, cx, cy, cz);
+    v.group.updateMatrixWorld(true);
+    g.position.copy(v.group.localToWorld(tmpC.set(cx, cy, cz))); g.quaternion.copy(v.group.getWorldQuaternion(tmpQ));
+    ctx.scene.add(g);
+    // direction d'éjection : du centre du véhicule vers l'élément, plus la vitesse du véhicule
+    tmpB.set(cx, cy, cz).sub(center).normalize().applyQuaternion(g.quaternion);
+    const s = v.state, k = (push || 4) * (0.7 + Math.random() * 0.6);
+    R.bits.push({ obj: g, geos, vel: new THREE.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
+    trimBits(); v.parts[tag] = false;
+    return true;
+  }
+  function trimBits() { while (R.bits.length > 12) freeBit(R.bits.shift()); }
+  function freeBit(b) { ctx.scene.remove(b.obj); if (b.geos) for (const g of b.geos) g.dispose(); }
+
+  function loseWheel(i, push) {
+    const w = R.wheels[i]; if (!w || w.lost) return false;
+    w.lost = true; w.pivot.visible = false; v.wheelsLost++; v.pull = (v.pull || 0) + (w.x < 0 ? 0.28 : -0.28) * (w.front ? 1 : 0.5);
+    const g = new THREE.Group(), m = new THREE.Mesh(w.mesh.geometry, w.mesh.material); g.add(m);
+    v.group.updateMatrixWorld(true);
+    g.position.copy(v.group.localToWorld(tmpC.set(w.x, w.r, w.z))); g.quaternion.copy(v.group.getWorldQuaternion(tmpQ)); ctx.scene.add(g);
+    const s = v.state, side = w.x < 0 ? -1 : 1; tmpB.set(side, 0, 0).applyQuaternion(g.quaternion);
+    R.bits.push({ obj: g, geos: null, vel: new THREE.Vector3(s.vx * 0.9 + tmpB.x * (push || 3), 4 + Math.random() * 4, s.vz * 0.9 + tmpB.z * (push || 3)), spin: new THREE.Vector3(side * 14, (Math.random() - 0.5) * 4, 0), age: 0, still: false });
+    trimBits(); return true;
+  }
+
+  function startFire(size) {
+    if (R.flame) { R.flame.setSize(size); return; }
+    R.flame = fx.flame(R.hoodAnchor, null, size, { extent: R.hoodExtent });
+  }
+  function setBurn(level) {
+    if (R.burn === level) return; R.burn = level;
+    R.meshes.paint.material = R.mats.paint(v.color, level);
+  }
+  function lampsOff() { R.lampsForced = true; }
+
+  v.damage = function damage(info) {
+    if (!info) return;
+    const impulse = info.impulse || 0;
+    if (impulse < 1.2 && !info.force) return;
+    // point et direction dans le repère du véhicule
+    v.group.updateMatrixWorld(true);
+    if (info.local) tmpP.copy(info.point); else v.group.worldToLocal(tmpP.set(info.point.x, info.point.y, info.point.z));
+    const q = v.group.getWorldQuaternion(tmpQ).invert();
+    const nrm = info.normal || { x: 0, y: 0, z: 0 };
+    tmpN.set(nrm.x, nrm.y, nrm.z); if (!info.local) tmpN.applyQuaternion(q);
+    if (tmpN.lengthSq() < 1e-6) tmpN.copy(center).sub(tmpP);
+    tmpN.y *= 0.5; tmpN.normalize();
+    if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();            // toujours vers l'intérieur : jamais de bosse qui sort
+    const depth = clamp((0.03 + impulse * 0.007) * sizeK, 0.04, R.maxDepth), radius = clamp((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+    if (impulse < 4.5 && !info.force) { /* petit choc : étincelles seulement, jamais de creux timide */ } else
+    if (!v.destroyed || info.force) R.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
+    v.dent = R.deformer.total;
+    const wp = v.group.localToWorld(tmpC.copy(tmpP));
+    const crash = { vehicle: v, impulse, point: wp.clone() };
+    if (impulse >= 2.5 && R.crashCd <= 0) {
+      R.crashCd = 0.12;
+      fx.sparks(wp, { x: info.normal ? info.normal.x : 0, y: 0, z: info.normal ? info.normal.z : 0 }, Math.min(26, 4 + Math.floor(impulse * 0.8)));
+      if (impulse > 10) fx.debris(wp, [v.color, 0x15171a, 0x9aa5a0], Math.min(14, Math.floor(impulse * 0.5)), { style: v.style === 'voxel' ? 'cubes' : 'shards', speed: 4 + impulse * 0.2, size: 0.8 });
+      ctx.events.emit('vehicle:crash', crash);
+    }
+    // éléments qui se détachent : proches du choc et choc violent
+    if (impulse > 8) for (const tag of DETACH) {
+      const pc = partCenters[tag]; if (!pc || v.parts[tag] === false) continue;
+      if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
+    }
+    if (impulse > 9 && R.glassState === 'ok' && Math.random() < 0.7) setGlass('cracked');
+    if (impulse > 22) for (let i = 0; i < R.wheels.length; i++) { const w = R.wheels[i]; if (Math.hypot(w.x - tmpP.x, w.z - tmpP.z) < 1.4 && Math.random() < 0.45) { loseWheel(i, 2 + impulse * 0.1); break; } }
+    // points de vie
+    if (info.hp !== false && !v.invulnerable && !v.destroyed) {
+      const loss = Math.max(0, impulse - 3.5) * 1.7 * v.damageScale * (1.3 - 0.14 * v.stats.protection);
+      if (loss > 0) { v.hp = Math.max(0, v.hp - loss); refreshHealth(); if (v.hp <= 0) v.explode(info.power); }
+    }
+  };
+
+  /** Seuils de santé : flammes sur le capot, puis explosion. */
+  function refreshHealth() {
+    const ratio = v.hp / v.maxHp;
+    v.perfK = (ratio >= 0.35 ? 1 : 0.72 + ratio / 0.35 * 0.28) * Math.pow(0.88, v.wheelsLost);
+    if (v.destroyed) return;
+    if (ratio < 0.4) startFire(0.7 + (0.4 - ratio) * 2.6);
+    else if (R.flame) { R.flame.stop(); R.flame = null; }
+  }
+  R.refreshHealth = refreshHealth;
+
+  v.explode = function explode(power = 1) {
+    if (v.destroyed) return;
+    v.destroyed = true; v.hp = 0; v.perfK = 0.4;
+    v.group.updateMatrixWorld(true);
+    const wp = v.group.localToWorld(tmpC.copy(center)).clone();
+    fx.explosion(wp, clamp(power * (0.8 + tpl.dims.length / 9), 0.8, 2.2), { style: v.style === 'voxel' ? 'cubes' : 'normal' });
+    fx.debris(wp, [v.color, 0x15171a, 0x9aa5a0, 0xfad24c], 18, { style: v.style === 'voxel' ? 'cubes' : 'shards', speed: 9, size: 1.1 });
+    for (const tag of ['hood', 'door_l', 'door_r', 'mirror_l', 'mirror_r']) if (Math.random() < 0.85) detach(tag, 6, 1.4);
+    if (Math.random() < 0.6) detach('bumper_f', 5); if (Math.random() < 0.5) detach('bumper_r', 5);
+    const n = 1 + (Math.random() < 0.5 ? 1 : 0); for (let k = 0; k < n; k++) loseWheel((Math.random() * R.wheels.length) | 0, 5);
+    R.deformer.push(0, tpl.dims.height * 0.7, tpl.dims.zFront + 0.6, 0, -0.3, 1, 1.1, R.maxDepth * 0.8);
+    setGlass('burnt'); setBurn(2); lampsOff();
+    startFire(1.5); R.wreckT = 0;
+    v.state.vy = Math.max(v.state.vy, 4.5); v.state.onGround = false; v.state.vx *= 0.6; v.state.vz *= 0.6; v.state.flying = false;
+    ctx.events.emit('vehicle:destroyed', { vehicle: v });
+  };
+
+  v.repair = function repair(amount = v.maxHp) {
+    const before = v.hp;
+    v.hp = Math.min(v.maxHp, v.hp + amount);
+    if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
+    else if (v.hp > before) { R.deformer.relax(clamp((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9); v.dent = R.deformer.total; refreshHealth(); }
+  };
+  function fullReset() {
+    for (const it of R.deformer.items) { it.dead.fill(0); }
+    R.deformer.relax(1);
+    for (const b of R.bits) freeBit(b); R.bits.length = 0;
+    for (const w of R.wheels) { w.lost = false; w.pivot.visible = true; }
+    v.wheelsLost = 0; v.pull = 0; v.destroyed = false; v.perfK = 1; v.dent = 0; R.lampsForced = false; R.exploded = false;
+    for (const tag of DETACH) v.parts[tag] = true;
+    setGlass('ok'); setBurn(0);
+    if (R.flame) { R.flame.stop(); R.flame = null; }
+    v.hp = v.maxHp;
+  }
+  v.reset = function reset(p) {
+    fullReset();
+    const s = v.state;
+    Object.assign(s, { vx: 0, vz: 0, vy: 0, speed: 0, yawVel: 0, pitch: 0, roll: 0, onGround: true, flying: false, nitro: 100, nitroLock: false });
+    if (p) { if (p.x !== undefined) s.x = p.x; if (p.z !== undefined) s.z = p.z; if (p.y !== undefined) s.y = p.y; if (p.yaw !== undefined) s.yaw = p.yaw; }
+  };
+
+  /** Appelé à chaque pas : objets détachés, brûlure, extinction progressive de l'épave. */
+  R.updateDamage = function (dt) {
+    R.crashCd -= dt;
+    const G = v.world && v.world.groundAt ? v.world.groundAt : fx.ground;
+    for (let i = R.bits.length - 1; i >= 0; i--) {
+      const b = R.bits[i]; b.age += dt;
+      if (b.age > 14) { freeBit(b); R.bits.splice(i, 1); continue; }
+      if (b.still) continue;
+      b.vel.y -= 24 * dt; b.obj.position.addScaledVector(b.vel, dt);
+      b.obj.rotation.x += b.spin.x * dt; b.obj.rotation.y += b.spin.y * dt; b.obj.rotation.z += b.spin.z * dt;
+      const g = G(b.obj.position.x, b.obj.position.z) + 0.12;
+      if (b.obj.position.y < g) {
+        b.obj.position.y = g;
+        if (b.vel.y < -2.5) { b.vel.y *= -0.3; b.vel.x *= 0.6; b.vel.z *= 0.6; b.spin.multiplyScalar(0.55); }
+        else { b.vel.set(0, 0, 0); b.spin.set(0, 0, 0); b.still = true; }
+      }
+    }
+    if (R.flame) {
+      if (v.destroyed) {                                               // l'épave brûle, puis s'éteint
+        R.wreckT += dt; if (R.wreckT > 16) { R.flame.stop(); R.flame = null; } else R.flame.setSize(1.5 * (1 - R.wreckT / 18));
+      } else if (v.hp / v.maxHp < 0.4) {                               // brûlure progressive de la peinture
+        R.burnT += dt; setBurn(R.burnT > 25 ? 2 : R.burnT > 8 ? 1 : R.burn);
+      }
+    }
+  };
+  v.dispose = function dispose() {
+    if (R.disposed) return; R.disposed = true;
+    if (R.flame) R.flame.stop();
+    for (const b of R.bits) freeBit(b); R.bits.length = 0;
+    v.group.parent && v.group.parent.remove(v.group);
+    for (const name of R.layerNames) R.meshes[name].geometry.dispose();
+    for (const p of R.pieceGeos) p.dispose();
+  };
+  R.setGlass = setGlass; R.setBurn = setBurn;
+}
