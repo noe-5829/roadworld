@@ -14,7 +14,7 @@
 
 /* ---- briques communes ---- */
 .h-score { font-size: calc(var(--u) * 4.4); letter-spacing: 0; }
-.h-cash { display: flex; align-items: center; gap: .3em; font-size: calc(var(--u) * 2.6); color: var(--rw-money); }
+.h-cash { display: flex; align-items: center; gap: .3em; font-size: calc(var(--u) * 1.9); color: var(--rw-money); }
 .h-cash .rw-od { color: var(--rw-money); }
 .h-cash::before { content: '$'; font-size: .9em; color: var(--rw-money); text-shadow: var(--rw-text-outline); }
 .h-timer { font-size: calc(var(--u) * 4.6); color: var(--rw-green); text-shadow: var(--rw-text-outline); }
