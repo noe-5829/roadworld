@@ -1,5 +1,5 @@
 {
- "version": "f48e1d469db0",
+ "version": "1975074ca464",
  "files": [
   "./",
   "LICENSE",
@@ -46,6 +46,7 @@
   "assets/models/buildings/planter.glb",
   "assets/models/buildings/tree-large.glb",
   "assets/models/buildings/tree-small.glb",
+  "assets/models/galerie.html",
   "assets/models/nature/cactus_short.glb",
   "assets/models/nature/cactus_tall.glb",
   "assets/models/nature/fence_bend.glb",

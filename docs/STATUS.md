@@ -5,6 +5,9 @@ Tenu à jour par le chef. Dernière mise à jour : après la livraison 3, le pre
 ## En ligne
 Depuis le 4 décembre, `main` = le **menu Road World** avec les trois jeux (Libre, Goofy, Arcade) ; la v17 est dans `legacy/route-infinie-v17.html` et dans l'historique. Le bouton « jouer hors connexion » a été vérifié avec un navigateur sans réseau (tout se charge) ; en local on peut le tester avec `?sw` dans l'adresse.
 
+## Modèles 3D
+Les packs Kenney (Car Kit, Roads, Suburban, Nature) et Quaternius (voitures, converties en GLB) sont dans `assets/models/`. **Galerie pour les parcourir : `assets/models/galerie.html`** (en local via LANCER). Les jeux ne les utilisent pas encore : les agents 4, 5, 6, 7 doivent remplacer leurs blocs en code.
+
 ## Missions
 | # | Mission | État |
 |---|---|---|
