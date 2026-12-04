@@ -1,52 +1,49 @@
+// Porté de legacy/src/js/60-economy.js (v17). Voir games/goofy/AGENT.md.
+import { GS, host } from '../engine/shared.js';
+import { GOOFY } from '../config.js';
+import { $, save, showHint } from '../player/30-state.js';
 // ================= argent : gains, billets, récompenses =================
-let money = Number.isFinite(save.money) ? Math.max(0, Math.floor(save.money)) : 100;
+GS.money = Number.isFinite(save.money) ? Math.max(0, Math.floor(save.money)) : 100;
 const CAR_REW = { hatch: 30, taxi: 40, sport: 70, pickup: 45, van: 60, ambulance: 90, bus: 130, truck: 100 };
+GS.CAR_REW = CAR_REW;
 // plus l'animal est rare, plus il rapporte (×3 s'il est « rare », ×10 s'il est « légendaire »)
 const RARITY = { rabbit: 5, sheep: 10, cow: 10, deer: 15, horse: 20, boar: 20, fox: 25, wolf: 30, zebra: 40, camel: 45, bison: 55, bear: 80, panther: 100 };
 const NAME_FR = { rabbit: 'Lapin', sheep: 'Mouton', cow: 'Vache', deer: 'Cerf', horse: 'Cheval', boar: 'Sanglier', fox: 'Renard', wolf: 'Loup', zebra: 'Zèbre', camel: 'Chameau', bison: 'Bison', bear: 'Ours polaire', panther: 'Panthère' };
-const TIER_TXT = ['', ' · rare ×3', ' · légendaire ×10'];
-const TIER_MUL = [1, 3, 10];
+export const TIER_TXT = ['', ' · rare ×3', ' · légendaire ×10'];
+export const TIER_MUL = [1, 3, 10];
 
-let saveDirty = false, wiping = false;
-function saveSoon() { saveDirty = true; }
+let saveDirty = false;
+GS.wiping = false;
+// Les gains et les compteurs sont copiés dans ctx.save à chaque changement ; le noyau écrit sur le disque 2 s plus tard,
+// à la pause, quand l'onglet se cache et à la fermeture de la page (plus de minuterie ni d'écouteur ici).
+function saveSoon() { saveDirty = true; saveNow(); }
+GS.saveSoon = saveSoon;
 function saveNow() {
-  if (!saveDirty || wiping) return;
+  if (!saveDirty || GS.wiping) return;
   saveDirty = false;
-  try {
-    Object.assign(save, { money, armor: armorOn, engine: engineOn, cannon: cannonOn, lev: levOn, a: animalsKilled, c: carsDestroyed, p: CITY.pedKills(), o: copsKilled });
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-  } catch (e) {}
+  Object.assign(save, { money: GS.money, armor: GS.armorOn, engine: GS.engineOn, cannon: GS.cannonOn, lev: GOOFY.ALWAYS_LEVIATHAN ? !!save.lev : GS.levOn, a: GS.animalsKilled, c: GS.carsDestroyed, p: GS.CITY.pedKills(), o: GS.copsKilled });
+  host.ctx.save.set('progress', { ...save });
 }
-setInterval(saveNow, 3000);
-addEventListener('pagehide', () => { saveDirty = true; saveNow(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { saveDirty = true; saveNow(); } });
-const hasProgress = () => save.money > 100 || save.armor || save.engine || save.cannon || save.lev || save.a > 0 || save.c > 0 || save.p > 0 || save.o > 0;
+export const hasProgress = () => save.money > 100 || save.armor || save.engine || save.cannon || save.lev || save.a > 0 || save.c > 0 || save.p > 0 || save.o > 0;
 
-const moneyEl = $('money');
-let shownMoney = -1;
 const fmtMoney = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+GS.fmtMoney = fmtMoney;
 function setMoney() {
-  if (money !== shownMoney) { shownMoney = money; moneyEl.textContent = fmtMoney(money); }
-  refreshShop();
+  host.ctx.ui.hud.set('cash', GS.money);
+  GS.refreshShop();
 }
+GS.setMoney = setMoney;
 
-// Billet de banque au milieu de l'écran : trois emplacements, un nouveau gain prend le premier libre (jamais de superposition).
-const popFree = [0, 0, 0];
+// Gain : le compteur d'argent du HUD défile et un billet animé (ui.banknote) s'envole vers lui.
 function addMoney(n, label) {
-  if (levOn) n *= 2;                                         // Léviathan : gains doublés
-  money += n; setMoney(); saveSoon();
-  const now = performance.now();
-  let slot = popFree.findIndex(t => t <= now);
-  if (slot < 0) slot = popFree.indexOf(Math.min(...popFree));
-  popFree[slot] = now + 700;
-  const d = document.createElement('div');
-  d.className = 'note';
-  d.style.top = (slot * 62) + 'px';
-  d.innerHTML = '<span class="m">$</span><b>+' + fmtMoney(n) + '</b>' + (label ? '<i>' + label + '</i>' : '');
-  $('pops').appendChild(d);
-  setTimeout(() => d.remove(), 1700);
+  if (GS.levOn) n *= 2;                                         // Léviathan : gains doublés
+  GS.money += n; setMoney(); saveSoon();
+  host.ctx.ui.banknote({ x: innerWidth * 0.5, y: innerHeight * 0.42 }, n);
+  if (label) showHint(label + ' · +' + fmtMoney(n) + ' $', 1200);
 }
+GS.addMoney = addMoney;
 function rewardAnimal(a) {
   const t = a.tier || 0;
   addMoney((RARITY[a.name] || 20) * TIER_MUL[t], (NAME_FR[a.name] || '') + TIER_TXT[t]);
 }
+GS.rewardAnimal = rewardAnimal;

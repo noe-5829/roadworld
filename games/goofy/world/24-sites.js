@@ -1,3 +1,8 @@
+// Porté de legacy/src/js/24-sites.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { B_BADLANDS, B_BIRCH, B_DESERT, B_FOREST, B_JUNGLE, B_PLAINS, B_SAVANNA, B_SWAMP, B_TAIGA, B_TUNDRA, CH, ROAD_HALF, ROAD_SP, biomeAt, dominantBiome, h2, mulberry32, roadOffset, surfaceAt, vn, wig } from './00-core.js';
+import { chunks } from './22-chunks.js';
+import { DARK, K, MILL_HUB, barnT, billboardT, buildingT, cabinT, churchT, houseT, pBox, pCirc, pCone, pCyl, pFoot, pRoof, pSeg, pSign, pSph, pWin, part, pick, sbBegin, sbEnd, signMat, stationT, structMat, tpl, wallWin, winMat, windmillBlades, windmillT } from './23-structures.js';
 // ================= structures : décors propres à chaque biome, placement dans le monde, mise en chunk =================
 
 // ---------- igloo ----------
@@ -13,7 +18,7 @@ function iglooT(seed) {
     pCyl(1.0, 1.0, 2.8, 10, A, 0, 0.85 - 1.4, R + 0.3, 0, Math.PI / 2, 0);                  // tunnel d'entrée
     pBox(1.3, 1.05, 0.06, DARK, 0, 0.0, R + 1.72);
     pCirc(0, 0, R + 0.2, R); pCirc(0, R + 0.6, 1.3, 1.9);
-    SB.fx = 6.4; SB.fz = 8.2; SB.slope = 1.6;
+    GS.SB.fx = 6.4; GS.SB.fz = 8.2; GS.SB.slope = 1.6;
   });
 }
 
@@ -30,7 +35,7 @@ function snowmanT(seed) {
     pCyl(0.52, 0.52, 0.17, 12, RED, 0, 2.5, 0); pBox(0.17, 0.55, 0.06, RED, 0.3, 2.0, 0.46);
     pBox(0.06, 1.05, 0.06, BR, 1.0, 1.7, 0, 0, -1.0); pBox(0.06, 1.05, 0.06, BR, -1.0, 1.7, 0, 0, 1.0);
     pCirc(0, 0, 1.0, 3.7);
-    SB.fx = 2.4; SB.fz = 2.4; SB.slope = 1.5;
+    GS.SB.fx = 2.4; GS.SB.fz = 2.4; GS.SB.slope = 1.5;
   });
 }
 
@@ -51,7 +56,7 @@ function adobeT(seed) {
     for (const dz of [-1.5, -0.7]) pBox(0.08, 3.5, 0.08, wood, w / 2 + 0.1, 0.0, dz);                                 // échelle contre le mur latéral
     for (let i = 0; i < 7; i++) pBox(0.07, 0.06, 0.8, wood, w / 2 + 0.1, 0.45 + i * 0.45, -1.1);
     const rr = d / 2 + 0.1; pCirc(-w / 3, 0, rr, h + 0.3); pCirc(0, 0, rr, h + 0.3); pCirc(w / 3, 0, rr, h + 0.3);
-    SB.fx = w + 0.8; SB.fz = d + 1.8;
+    GS.SB.fx = w + 0.8; GS.SB.fz = d + 1.8;
   });
 }
 
@@ -75,7 +80,7 @@ function westernT(seed, cell) {
     pCyl(0.4, 0.4, 0.9, 8, K(0x6d4a2a), w / 2 + 0.2, 0.3, d / 2 + 2.4);                    // tonneau
     for (const s of [-1, 1]) wallWin(w, d, s > 0 ? 1 : 3, 0, 1.4, 1.0, 1.2, r, lit * 0.4, null, dk);
     const rr = d / 2 + 1.2; for (const x of [-w / 3, 0, w / 3]) pCirc(x, 1.2, rr, wh + ff + 0.3);
-    SB.fx = w + 1; SB.fz = d + 5;
+    GS.SB.fx = w + 1; GS.SB.fz = d + 5;
   });
 }
 
@@ -93,7 +98,7 @@ function waterTowerT(seed) {
     pBox(0.1, 9.0, 0.1, iron, 2.15, 0.0, 0.0); pBox(0.1, 9.0, 0.1, iron, 2.5, 0.0, 0.0); for (let i = 0; i < 12; i++) pBox(0.38, 0.06, 0.06, iron, 2.33, 0.5 + i * 0.72, 0);   // échelle
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) pCirc(sx * 1.6, sz * 1.6, 0.5, 9.0);
     pCirc(0, 0, 0.01, 14.2, 8.7, 2.5, true);
-    SB.fx = 5.4; SB.fz = 5.4; SB.slope = 2.4;
+    GS.SB.fx = 5.4; GS.SB.fz = 5.4; GS.SB.slope = 2.4;
   });
 }
 
@@ -122,8 +127,8 @@ function pyramidT(seed, mossy) {
     pBox(5.2, 3.2, 4.6, cols[0], 0, topY, -1.6); pBox(1.6, 2.3, 0.1, dark, 0, topY, 0.73); pBox(6.0, 0.4, 5.4, lip, 0, topY + 3.2, -1.6);   // sanctuaire
     pBox(1.8, 0.5, 1.4, cols[1], 0, topY, 2.8);                                          // piédestal du coffre
     pCirc(0, -1.6, 3.2, topY + 3.6);
-    SB.pk = [{ x: 0, y: topY + 0.5, z: 2.8, kind: 'chest' }];
-    SB.fx = w0 + 4; SB.fz = w0 + 4; SB.slope = 3.4;
+    GS.SB.pk = [{ x: 0, y: topY + 0.5, z: 2.8, kind: 'chest' }];
+    GS.SB.fx = w0 + 4; GS.SB.fz = w0 + 4; GS.SB.slope = 3.4;
   });
 }
 
@@ -145,7 +150,7 @@ function witchT(seed) {
     for (const [mx, mz] of [[-1.7, 2.1], [-1.4, 2.3], [-2.0, 2.4]]) { pCyl(0.05, 0.05, 0.3, 5, K(0xe8e3d0), mx, 2.8, mz); pSph(0.17, K(0xb3262b), mx, 3.12, mz, 1, 0.6, 1, 7); }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) pCirc(sx * 2.0, sz * 1.8, 0.5, 3.0);
     pCirc(0, 0, 2.5, 7.0, 2.4, 2.8, true);
-    SB.fx = 5.8; SB.fz = 6.2; SB.slope = 3.4;
+    GS.SB.fx = 5.8; GS.SB.fz = 6.2; GS.SB.slope = 3.4;
   });
 }
 
@@ -159,12 +164,12 @@ function hutT(seed) {
     pBox(0.95, 1.7, 0.15, K(0x2c211a), 0, 0.0, 2.17);
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + 0.2; if (Math.abs(a - Math.PI / 2) < 0.5) continue; pBox(0.1, 0.9, 0.1, K(0x6b4b34), Math.cos(a) * 5.0, 0, Math.sin(a) * 5.0); }
     pCirc(0, 0, 2.5, 5.0);
-    SB.fx = 6.2; SB.fz = 6.2; SB.slope = 1.8;
+    GS.SB.fx = 6.2; GS.SB.fz = 6.2; GS.SB.slope = 1.8;
   });
 }
 
 // ---------- registre des modèles : genre + graine -> modèle ----------
-function getTpl(kind, s) {
+export function getTpl(kind, s) {
   switch (kind) {
     case 'house': return houseT(s % 6);
     case 'adobe': return adobeT(s % 4);
@@ -191,12 +196,12 @@ function getTpl(kind, s) {
 // =====================================================================================================
 //                                       PLACEMENT
 // =====================================================================================================
-const SITES = new Map();
-const roadX = (z, k) => k * ROAD_SP + wig(z, k);
-const roadWd = (z, k) => Math.cos(z * 0.003 + k * 1.7) * 0.3 + Math.cos(z * 0.0011 + k * 3.1) * 0.275;     // dérivée de wig : cap de la route
+export const SITES = new Map();
+export const roadX = (z, k) => k * ROAD_SP + wig(z, k);
+export const roadWd = (z, k) => Math.cos(z * 0.003 + k * 1.7) * 0.3 + Math.cos(z * 0.0011 + k * 3.1) * 0.275;     // dérivée de wig : cap de la route
 
 // la ville (65-city.js) occupe un rectangle de 720 x 744 m + 90 m de raccord : ni maison, ni poteau, ni balise dedans
-const inCityZone = (x, z) => CITY.mask(x, z) > 0.02;
+const inCityZone = (x, z) => GS.CITY.mask(x, z) > 0.02;
 function trySite(out, kind, seed, x, z, ry) {
   const T = getTpl(kind, seed), rr = T.rad;
   if (inCityZone(x, z) || inCityZone(x + rr + 6, z) || inCityZone(x - rr - 6, z) || inCityZone(x, z + rr + 6) || inCityZone(x, z - rr - 6)) return false;
@@ -213,7 +218,7 @@ function trySite(out, kind, seed, x, z, ry) {
   return true;
 }
 
-function genSites(cx, cz) {
+export function genSites(cx, cz) {
   const key = cx + ',' + cz, hit = SITES.get(key);
   if (hit) return hit;
   const out = [], x0 = cx * CH, z0 = cz * CH, xc = x0 + CH / 2, zc = z0 + CH / 2;
@@ -293,6 +298,7 @@ function chunkBlockers(cx, cz) {
   for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) for (const s of genSites(cx + dx, cz + dz)) list.push(s);
   return list;
 }
+GS.chunkBlockers = chunkBlockers;
 
 // =====================================================================================================
 //                                       MISE EN CHUNK
@@ -396,7 +402,7 @@ function roadProps(acc, solids, cx, cz, x0, z0) {
 
 const structCache = { mill: null };
 // pales des moulins (le seul élément animé des structures) : un tour en 15 à 25 s
-function updateStructAnims(dt) {
+export function updateStructAnims(dt) {
   for (const c of chunks.values()) if (c.anims) for (const a of c.anims) a.m.rotation.z += dt * a.spin;
 }
 function bakeChunkStructures(cx, cz, x0, z0) {
@@ -433,3 +439,4 @@ function bakeChunkStructures(cx, cz, x0, z0) {
   for (const a of anims) meshes.push(a.m);
   return { meshes, solids, svc, pk, anims, ext: Math.max(0, ext) };
 }
+GS.bakeChunkStructures = bakeChunkStructures;

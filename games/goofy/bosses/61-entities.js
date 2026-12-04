@@ -1,5 +1,15 @@
+// Porté de legacy/src/js/61-entities.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { animals, killAnimal, makeAnimal, sph } from '../animals/52-animals.js';
+import { bleed, puff } from '../fx/51-particles.js';
+import { scene } from '../render/10-rendering.js';
+import { lamC, mbox, mergeByMaterial } from '../tools/31-tools.js';
+import { destroyTraffic, traffic } from '../traffic/50-traffic.js';
+import { WATER, clamp, normAngle, surfaceAt } from '../world/00-core.js';
 // ================= boss, Gabriel Vatal, brainrots, météores =================
-const ents = [], meteors = [], blastQ = [];
+export const ents = [];
+export const meteors = [];
+const blastQ = [];
 function labelSprite(text, color) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
   const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c);
@@ -18,7 +28,7 @@ function msphere(parent, sx, sy, sz, mat, x, y, z, seg) {
   const m = new THREE.Mesh(sph(seg || 12), mat);
   m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m;
 }
-function makeBoss() {
+export function makeBoss() {
   const g = new THREE.Group(), legs = [], arms = [];
   const red = lamC(0x7f1d1d), dred = lamC(0x450a0a), bone = lamC(0xe5e7eb), blk = lamC(0x050505);
   const glow = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
@@ -47,7 +57,7 @@ function makeBoss() {
   const label = labelSprite('BOSS', '#f87171'); label.position.set(0, 9.6, 0); g.add(label);
   return { g, legs, arms, label };
 }
-function makeGabriel() {
+export function makeGabriel() {
   const g = new THREE.Group(), legs = [], arms = [];
   const skin = lamC(0xf1c27d), shirt = lamC(0x22d3ee), jean = lamC(0x1e3a8a), hair = lamC(0x3b2a1a), white = lamC(0xffffff), blk = lamC(0x050505);
   for (const sx of [-1, 1]) {
@@ -64,8 +74,8 @@ function makeGabriel() {
   mbox(headG, 0.62, 0.14, 0.05, blk, 0, 2.3, -0.36);
   mbox(headG, 0.36, 0.08, 0.05, white, 0, 2.1, -0.36);
   mergeByMaterial(headG);
-  const face = new THREE.Sprite(new THREE.SpriteMaterial({ map: gabTex, transparent: true, alphaTest: 0.04 }));
-  face.userData.keep = true; gabFaces.push(face); g.add(face); face.userData.head = headG; fitGabFace(face, headG);
+  const face = new THREE.Sprite(new THREE.SpriteMaterial({ map: GS.gabTex, transparent: true, alphaTest: 0.04 }));
+  face.userData.keep = true; GS.gabFaces.push(face); g.add(face); face.userData.head = headG; GS.fitGabFace(face, headG);
   mergeByMaterial(g);
   g.scale.setScalar(1.6);
   const label = labelSprite('GABRIEL VATAL', '#22d3ee'); label.position.set(0, 3.6, 0); g.add(label);
@@ -73,7 +83,7 @@ function makeGabriel() {
 }
 const BR_A = ['Glorbo', 'Tostino', 'Banano', 'Squalo', 'Pizzino', 'Fritto', 'Cocorino', 'Zorbo'];
 const BR_B = ['Sneakerino', 'Cappuccio', 'Bombardo', 'Spaghetto', 'Tralala', 'Lavatrice', 'Dentino', 'Patatone'];
-function makeBrainrot() {
+export function makeBrainrot() {
   const g = new THREE.Group(), legs = [];
   const col = new THREE.Color().setHSL(Math.random(), 0.75, 0.55);
   const body = new THREE.MeshLambertMaterial({ color: col });
@@ -101,36 +111,36 @@ function makeBrainrot() {
 }
 
 function spawnPos(dmin, dmax, spread) {
-  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+  const fx = -Math.sin(GS.P.yaw), fz = -Math.cos(GS.P.yaw), rx = Math.cos(GS.P.yaw), rz = -Math.sin(GS.P.yaw);
   const d = dmin + Math.random() * (dmax - dmin), s = (Math.random() - 0.5) * spread;
-  return { x: P.x + fx * d + rx * s, z: P.z + fz * d + rz * s };
+  return { x: GS.P.x + fx * d + rx * s, z: GS.P.z + fz * d + rz * s };
 }
 function pushEnt(kind, m, dmin, dmax, spread, props) {
   const p = spawnPos(dmin, dmax, spread);
   const E = Object.assign({ kind, g: m.g, legs: m.legs, arms: m.arms, label: m.label, x: p.x, z: p.z, y: Math.max(surfaceAt(p.x, p.z), WATER), yaw: 0, tyaw: 0, t: 0, hitCd: 0, ph: Math.random() * 6, hop: 0 }, props);
   scene.add(m.g); ents.push(E); return E;
 }
-function spawnBoss() { const m = makeBoss(); pushEnt('boss', m, 90, 130, 60, { hp: 14, maxhp: 14, r: 4.2, spd: 9, reward: 800, name: 'Boss' }); m.label.userData.set('BOSS 14/14'); }
-function spawnGabriel() { pushEnt('gab', makeGabriel(), 70, 110, 50, { hp: 3, maxhp: 3, r: 1.9, spd: 16, reward: 400, name: 'Gabriel Vatal' }); }
+export function spawnBoss() { const m = makeBoss(); pushEnt('boss', m, 90, 130, 60, { hp: 14, maxhp: 14, r: 4.2, spd: 9, reward: 800, name: 'Boss' }); m.label.userData.set('BOSS 14/14'); }
+export function spawnGabriel() { pushEnt('gab', makeGabriel(), 70, 110, 50, { hp: 3, maxhp: 3, r: 1.9, spd: 16, reward: 400, name: 'Gabriel Vatal' }); }
 function spawnBrainrot() { pushEnt('brain', makeBrainrot(), 50, 130, 120, { hp: 1, maxhp: 1, r: 1.6, spd: 10, reward: 25 + Math.floor(Math.random() * 26), name: 'Brainrot' }); }
 
 function killEnt(E, i) {
-  createExplosion(E.x, E.y + 1.5, E.z, E.kind === 'boss' ? 1.8 : 1.1, E.kind !== 'boss');
+  GS.createExplosion(E.x, E.y + 1.5, E.z, E.kind === 'boss' ? 1.8 : 1.1, E.kind !== 'boss');
   bleed(E.x, E.y + 1.5, E.z, E.kind === 'boss' ? 2.5 : 0.8, 0, 0);
   scene.remove(E.g); ents.splice(i, 1);
-  addMoney(E.reward, E.name);
+  GS.addMoney(E.reward, E.name);
 }
-function hurtEnt(E, i, dmg) {
+export function hurtEnt(E, i, dmg) {
   E.hp -= dmg;
   if (E.kind === 'boss') E.label.userData.set('BOSS ' + Math.max(0, E.hp) + '/' + E.maxhp);
   if (E.hp <= 0) { killEnt(E, i); return true; }
   return false;
 }
-function updateEnts(dt) {
-  const pspd = onFoot ? 0 : Math.hypot(P.vx, P.vz);
+export function updateEnts(dt) {
+  const pspd = GS.onFoot ? 0 : Math.hypot(GS.P.vx, GS.P.vz);
   for (let i = ents.length - 1; i >= 0; i--) {
     const E = ents[i];
-    const dx = P.x - E.x, dz = P.z - E.z, d = Math.hypot(dx, dz) || 0.001;
+    const dx = GS.P.x - E.x, dz = GS.P.z - E.z, d = Math.hypot(dx, dz) || 0.001;
     if (d > 800) { scene.remove(E.g); ents.splice(i, 1); continue; }
     E.t -= dt; E.hitCd -= dt; E.ph += dt;
     let spd;
@@ -148,31 +158,31 @@ function updateEnts(dt) {
     if (E.kind === 'boss') for (const a of E.arms) a.rotation.x = -sw * 0.5 * a.userData.s;
     E.hop = E.kind === 'boss' ? 0 : Math.abs(Math.sin(E.ph * 6)) * 0.8;
     const rr = E.r + 1.8;
-    if (P.alt < 5 && d < rr) {
+    if (GS.P.alt < 5 && d < rr) {
       const ux = dx / d, uz = dz / d;
-      P.x += ux * (rr - d) * 0.5; P.z += uz * (rr - d) * 0.5;
+      GS.P.x += ux * (rr - d) * 0.5; GS.P.z += uz * (rr - d) * 0.5;
       E.x -= ux * (rr - d) * 0.5; E.z -= uz * (rr - d) * 0.5;
       if (pspd > 7 && E.hitCd <= 0) {
         E.hitCd = 0.45;
-        createExplosion(E.x + ux * E.r, E.y + 1.5, E.z + uz * E.r, 0.8, true);
+        GS.createExplosion(E.x + ux * E.r, E.y + 1.5, E.z + uz * E.r, 0.8, true);
         const k = E.kind === 'boss' ? 16 : 7;
-        P.vx = P.vx * 0.3 + ux * k; P.vz = P.vz * 0.3 + uz * k;
+        GS.P.vx = GS.P.vx * 0.3 + ux * k; GS.P.vz = GS.P.vz * 0.3 + uz * k;
         hurtEnt(E, i, Math.max(1, Math.round(pspd / 22)));
-      } else if (pspd <= 7) { P.vx += ux * 30 * dt; P.vz += uz * 30 * dt; }
+      } else if (pspd <= 7) { GS.P.vx += ux * 30 * dt; GS.P.vz += uz * 30 * dt; }
     }
   }
 }
 
 function blastAt(x, z, r) {
-  CITY.blast(x, z, r);
-  copsBlast(x, z, r);
+  GS.CITY.blast(x, z, r);
+  GS.copsBlast(x, z, r);
   for (let i = traffic.length - 1; i >= 0; i--) { const T = traffic[i]; if (Math.hypot(T.x - x, T.z - z) < r) destroyTraffic(T, i, 1, true); }
   for (const a of animals) if (!a.dead && Math.hypot(a.x - x, a.z - z) < r) killAnimal(a, 30);
   for (let i = ents.length - 1; i >= 0; i--) { const E = ents[i]; if (Math.hypot(E.x - x, E.z - z) < r + E.r * 0.6) hurtEnt(E, i, 1); }
 }
-const meteorMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
-const meteorGeo = new THREE.SphereGeometry(1.4, 10, 8);
-function updateBlasts(dt) {
+export const meteorMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+export const meteorGeo = new THREE.SphereGeometry(1.4, 10, 8);
+export function updateBlasts(dt) {
   for (let i = blastQ.length - 1; i >= 0; i--) {
     const b = blastQ[i]; b.t -= dt;
     if (b.t > 0) continue;
@@ -181,7 +191,7 @@ function updateBlasts(dt) {
       const m = new THREE.Mesh(meteorGeo, meteorMat); scene.add(m);
       meteors.push({ m, x: b.x - 40, z: b.z - 30, y: surfaceAt(b.x, b.z) + 170, vx: 40, vz: 30, vy: -120, tx: b.x, tz: b.z });
     } else {
-      createExplosion(b.x, surfaceAt(b.x, b.z), b.z, 1.3, true);
+      GS.createExplosion(b.x, surfaceAt(b.x, b.z), b.z, 1.3, true);
       blastAt(b.x, b.z, 14);
     }
   }
@@ -191,7 +201,7 @@ function updateBlasts(dt) {
     puff(q.x, q.y, q.z);
     const sh = surfaceAt(q.x, q.z);
     if (q.y <= sh + 1) {
-      createExplosion(q.x, sh, q.z, 1.5, true);
+      GS.createExplosion(q.x, sh, q.z, 1.5, true);
       blastAt(q.x, q.z, 22);
       scene.remove(q.m); meteors.splice(i, 1);
     }
@@ -200,11 +210,11 @@ function updateBlasts(dt) {
 function spawnBlasts() {
   for (let i = 0; i < 22; i++) {
     let x, z, n = 0;
-    do { x = P.x + (Math.random() - 0.5) * 200; z = P.z + (Math.random() - 0.5) * 200; n++; } while (Math.hypot(x - P.x, z - P.z) < 16 && n < 8);
+    do { x = GS.P.x + (Math.random() - 0.5) * 200; z = GS.P.z + (Math.random() - 0.5) * 200; n++; } while (Math.hypot(x - GS.P.x, z - GS.P.z) < 16 && n < 8);
     blastQ.push({ t: i * 0.09, x, z });
   }
 }
-function spawnMeteors() {
+export function spawnMeteors() {
   for (let i = 0; i < 14; i++) {
     const p = spawnPos(10, 140, 160);
     blastQ.push({ t: i * 0.18, kind: 'meteor', x: p.x, z: p.z });
@@ -212,11 +222,11 @@ function spawnMeteors() {
 }
 function spawnCowRain() {
   for (let i = 0; i < 14; i++) {
-    const x = P.x + (Math.random() - 0.5) * 200, z = P.z + (Math.random() - 0.5) * 200;
+    const x = GS.P.x + (Math.random() - 0.5) * 200, z = GS.P.z + (Math.random() - 0.5) * 200;
     const m = makeAnimal('cow'); scene.add(m.g);
     animals.push({ tier: 0, aura: null, rain: true, g: m.g, body: m.body, legsOn: true, n: 0, name: 'cow', legs: m.legs, x, z, y: surfaceAt(x, z) + 90 + Math.random() * 70, yaw: Math.random() * 6.283, tyaw: 0, sp: 0, state: 'dead', t: 0, phase: 0, sc: 1, dead: true, age: 0, bleed: 3, bt: 0, kvx: 0, kvz: 0, kvy: 0, spin: (Math.random() - 0.5) * 6 });
   }
 }
-function spawnChaos() {
+export function spawnChaos() {
   spawnBoss(); spawnGabriel(); for (let i = 0; i < 8; i++) spawnBrainrot(); spawnBlasts(); spawnMeteors();
 }

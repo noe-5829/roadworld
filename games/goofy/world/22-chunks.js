@@ -1,9 +1,18 @@
+// Porté de legacy/src/js/22-chunks.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { camera, scene } from '../render/10-rendering.js';
+import { BW, B_BADLANDS, B_BIRCH, B_DESERT, B_FOREST, B_JUNGLE, B_PLAINS, B_SAVANNA, B_SWAMP, B_TAIGA, B_TUNDRA, CH, SEG, SP, biomeAt, clamp, dominantBiome, h2, heightAt, mixv, mulberry32, roadOffset, ss, vn } from './00-core.js';
+import { terrainMat } from './20-terrain-shader.js';
+import { FLOWER_COLORS, GEO, leafTint, makeInstances } from './21-models.js';
 // ================= chunks =================
-const chunks = new Map();
-let pending = [], lastCx = null, lastCz = null;
+export const chunks = new Map();
+GS.pending = [];
+let lastCx = null;
+let lastCz = null;
 
 const lerp3 = (out, a, b, t) => { out[0] = a[0] + (b[0] - a[0]) * t; out[1] = a[1] + (b[1] - a[1]) * t; out[2] = a[2] + (b[2] - a[2]) * t; };
-const _c = [0, 0, 0], _p = [0, 0, 0];
+const _c = [0, 0, 0];
+const _p = [0, 0, 0];
 
 function terrainColor(out, o, h, slope, wx, wz) {
   biomeAt(wx, wz);
@@ -52,7 +61,7 @@ function terrainColor(out, o, h, slope, wx, wz) {
   const snow = ss(snowStart, snowStart + 14, h) * (1 - ss(0.9, 1.4, slope) * 0.6);
   r = mixv(r, 0.93, snow); g = mixv(g, 0.95, snow); b = mixv(b, 0.98, snow);
   out[o] = r; out[o + 1] = g; out[o + 2] = b;
-  CITY.tint(out, o, wx, wz);
+  GS.CITY.tint(out, o, wx, wz);
 }
 
 // forme de collision de chaque arbre à l'échelle 1 : [bas du houppier, sommet, rayon du houppier]
@@ -65,7 +74,7 @@ const GRASSD = [0.05, 0.2, 0.85, 0.55, 0.7, 0.7, 0.02, 0.04, 0.7, 0.85];
 const BUSHD = [0.02, 0.25, 0.1, 0.35, 0.5, 0.1, 0.04, 0.02, 0.35, 0.3];
 const FLOWD = [0, 0, 0.5, 0.2, 0.15, 0.1, 0, 0, 0.05, 0.6];
 const ROCKD = [0.1, 0.06, 0.04, 0.05, 0.04, 0.08, 0.12, 0.2, 0.05, 0.03];
-function rouletteBiome(u) {
+export function rouletteBiome(u) {
   let acc = 0;
   for (let i = 0; i < 10; i++) { acc += BW[i]; if (u < acc) return i; }
   return dominantBiome();
@@ -85,7 +94,7 @@ function vegKind(b, r) {
   }
 }
 
-function buildChunk(cx, cz) {
+export function buildChunk(cx, cz) {
   const x0 = cx * CH, z0 = cz * CH;
   const M = SEG + 3;
   const hs = new Float32Array(M * M);
@@ -145,7 +154,7 @@ function buildChunk(cx, cz) {
   // ----- végétation selon le biome -----
   const rng = mulberry32(h2(cx, cz) + 12345);
   // maisons, fermes, etc. des chunks voisins compris : ni arbre ni rocher dessus (outer), ni herbe sur l'emprise (inner)
-  const BL = chunkBlockers(cx, cz);
+  const BL = GS.chunkBlockers(cx, cz);
   const blocked = (x, z, outer) => { for (let i = 0; i < BL.length; i++) { const s = BL[i], dx = x - s.x, dz = z - s.z, r = outer ? s.ro : s.ri; if (dx * dx + dz * dz < r * r) return true; } return false; };
   const lists = { pine: [], snowpine: [], oak: [], birch: [], cactus: [], palm: [], jungle: [], acacia: [], rock: [], flower: [], willow: [], grass: [], bush: [] };
   const solids = [];
@@ -227,7 +236,7 @@ function buildChunk(cx, cz) {
     if (s > 1.4) solids.push({ x, z, r: 0.9 * s, h, cb: 0, ct: Math.max(0.6, 1.5 * sy - 0.25) * s, cr: 1.05 * s });
   }
 
-  CITY.filter(lists, solids, x0, z0);
+  GS.CITY.filter(lists, solids, x0, z0);
   const meshes = [];
   for (const kind of Object.keys(lists)) {
     const m = makeInstances(GEO[kind], lists[kind]);
@@ -235,7 +244,7 @@ function buildChunk(cx, cz) {
   }
 
   // structures (une seule fois par chunk : 1 maillage de murs, 1 de fenêtres, 1 d'enseignes) + obstacles + zones de service
-  const SS = bakeChunkStructures(cx, cz, x0, z0);
+  const SS = GS.bakeChunkStructures(cx, cz, x0, z0);
   for (const m of SS.meshes) { group.add(m); meshes.push(m); }
   for (const t of SS.solids) solids.push(t);
 
@@ -250,33 +259,35 @@ function disposeChunk(c) {
   c.meshes.forEach(m => { if (m.dispose) m.dispose(); else if (m.userData.own) m.geometry.dispose(); });
 }
 
-function refreshChunks(force) {
-  const cx = Math.floor(P.x / CH), cz = Math.floor(P.z / CH);
+export function refreshChunks(force) {
+  const cx = Math.floor(GS.P.x / CH), cz = Math.floor(GS.P.z / CH);
   if (!force && cx === lastCx && cz === lastCz) return;
   lastCx = cx; lastCz = cz;
   for (const [key, c] of chunks) {
-    if (Math.max(Math.abs(c.cx - cx), Math.abs(c.cz - cz)) > R + 1) { disposeChunk(c); chunks.delete(key); }
+    if (Math.max(Math.abs(c.cx - cx), Math.abs(c.cz - cz)) > GS.R + 1) { disposeChunk(c); chunks.delete(key); }
   }
-  pending = [];
-  for (let dz = -R; dz <= R; dz++)
-    for (let dx = -R; dx <= R; dx++)
-      if (!chunks.has((cx + dx) + ',' + (cz + dz))) pending.push({ cx: cx + dx, cz: cz + dz, d: dx * dx + dz * dz });
-  pending.sort((a, b) => b.d - a.d);
+  GS.pending = [];
+  for (let dz = -GS.R; dz <= GS.R; dz++)
+    for (let dx = -GS.R; dx <= GS.R; dx++)
+      if (!chunks.has((cx + dx) + ',' + (cz + dz))) GS.pending.push({ cx: cx + dx, cz: cz + dz, d: dx * dx + dz * dz });
+  GS.pending.sort((a, b) => b.d - a.d);
 }
-function processChunks(n) {
-  while (n-- > 0 && pending.length) {
-    const p = pending.pop();
+export function processChunks(n) {
+  while (n-- > 0 && GS.pending.length) {
+    const p = GS.pending.pop();
     const k = p.cx + ',' + p.cz;
     if (chunks.has(k)) continue;
-    if (Math.max(Math.abs(p.cx - lastCx), Math.abs(p.cz - lastCz)) > R) continue;
+    if (Math.max(Math.abs(p.cx - lastCx), Math.abs(p.cz - lastCz)) > GS.R) continue;
     chunks.set(k, buildChunk(p.cx, p.cz));
   }
 }
 
 // On ne dessine que ce qui est devant la caméra ; les détails (herbe, fleurs, buissons, rochers) disparaissent avec la distance.
-const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sph = new THREE.Sphere();
+const _fr = new THREE.Frustum();
+const _pm = new THREE.Matrix4();
+const _sph = new THREE.Sphere();
 const SHADOW_R = 112;
-function cullChunks(ox, oz) {
+export function cullChunks(ox, oz) {
   camera.updateMatrixWorld(true);
   camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
   _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -285,11 +296,11 @@ function cullChunks(ox, oz) {
     const dx = Math.abs(c.cx - lastCx), dz = Math.abs(c.cz - lastCz), dd = Math.max(dx, dz);
     const gx = c.cx * CH - ox, gz = c.cz * CH - oz;
     _sph.center.set(gx + CH / 2, c.cy, gz + CH / 2); _sph.radius = c.rad;
-    const vis = worldOn && (dd <= 1 || _fr.intersectsSphere(_sph));
+    const vis = GS.worldOn && (dd <= 1 || _fr.intersectsSphere(_sph));
     c.group.visible = vis;
     if (!vis) continue;
     // chunks qui recoupent la zone d'ombre autour de la voiture
-    const near = Math.abs(gx + CH / 2 - (P.x - ox)) < CH / 2 + SHADOW_R && Math.abs(gz + CH / 2 - (P.z - oz)) < CH / 2 + SHADOW_R;
+    const near = Math.abs(gx + CH / 2 - (GS.P.x - ox)) < CH / 2 + SHADOW_R && Math.abs(gz + CH / 2 - (GS.P.z - oz)) < CH / 2 + SHADOW_R;
     for (const m of c.meshes) {
       const k = m.userData.kind;
       m.castShadow = near && k !== 'grass' && k !== 'flower' && k !== 'win' && k !== 'sign';
@@ -299,7 +310,7 @@ function cullChunks(ox, oz) {
 }
 
 // eau
-const water = new THREE.Mesh(
+export const water = new THREE.Mesh(
   new THREE.PlaneGeometry(3000, 3000),
   new THREE.MeshPhongMaterial({ color: 0x2f7fae, transparent: true, opacity: 0.8, shininess: 100, specular: 0x9bb8d0 })
 );

@@ -1,9 +1,13 @@
+// Porté de legacy/src/js/43-people.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { xform } from '../tools/31-tools.js';
 // ================= personnages : joueur à pied, policiers, passants =================
 // Un personnage = un corps fusionné (tête avec visage, buste, bassin, coiffure, accessoires) + quatre membres articulés (jambes, bras).
 // Couleurs par sommet, un seul matériau : cinq maillages par personnage, géométries partagées entre personnages de même tenue.
-const personMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+export const personMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const personCache = new Map();
-const HIP_Y = 0.9, SHOULDER_Y = 1.47;
+const HIP_Y = 0.9;
+const SHOULDER_Y = 1.47;
 // couleurs vraies : le moteur traite les couleurs de sommet comme linéaires, on convertit donc depuis le sRVB (comme K() pour les bâtiments)
 function paintLin(g, hex) {
   const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3), r = Math.pow(c.r, 2.2), gr = Math.pow(c.g, 2.2), b = Math.pow(c.b, 2.2);
@@ -17,7 +21,7 @@ function personGeos(o) {
   const key = JSON.stringify(o);
   let e = personCache.get(key); if (e) return e;
   const parts = [];
-  const B = (w, h, d, hex, x, y, z) => parts.push(xform(paintLin(plain(new THREE.BoxGeometry(w, h, d)), hex), x, y, z));
+  const B = (w, h, d, hex, x, y, z) => parts.push(xform(paintLin(GS.plain(new THREE.BoxGeometry(w, h, d)), hex), x, y, z));
   const skin = o.skin, dark = lighten(skin, 0.78);
   // bassin, ceinture, buste
   B(0.37, 0.2, 0.225, o.pants, 0, HIP_Y + 0.02, 0);
@@ -57,9 +61,9 @@ function personGeos(o) {
   // sac à dos
   if (o.bag) { B(0.3, 0.38, 0.14, o.bag, 0, HIP_Y + 0.52, 0.2); B(0.26, 0.12, 0.04, lighten(o.bag, 1.3), 0, HIP_Y + 0.4, 0.28); }
   if (o.weapon) B(0.06, 0.14, 0.05, 0x151515, 0.225, HIP_Y + 0.02, 0);     // étui à la ceinture
-  const body = mergeGeos(parts);
+  const body = GS.mergeGeos(parts);
 
-  const limb = (list) => mergeGeos(list.map(([w, h, d, hex, x, y, z]) => xform(paintLin(plain(new THREE.BoxGeometry(w, h, d)), hex), x, y, z)));
+  const limb = (list) => GS.mergeGeos(list.map(([w, h, d, hex, x, y, z]) => xform(paintLin(GS.plain(new THREE.BoxGeometry(w, h, d)), hex), x, y, z)));
   const sh = o.shoes || 0xf0f0f0;
   const leg = limb([[0.165, 0.82, 0.195, o.pants, 0, -0.41, 0], [0.175, 0.095, 0.3, sh, 0, -0.865, -0.05], [0.178, 0.03, 0.305, lighten(sh, 0.55), 0, -0.9, -0.05]]);
   const long = o.sleeves === 'long';
@@ -68,13 +72,13 @@ function personGeos(o) {
   const wp = o.weapon === 'rifle' ? limb([[0.06, 0.1, 0.55, 0x121316, 0, 0.02, -0.2], [0.04, 0.04, 0.3, 0x0a0a0b, 0, 0.03, -0.62], [0.05, 0.16, 0.05, 0x121316, 0, -0.08, -0.15], [0.06, 0.12, 0.16, 0x121316, 0, -0.01, 0.15]])
           : o.weapon === 'pistol' ? limb([[0.045, 0.07, 0.2, 0x141517, 0, 0.02, -0.1], [0.04, 0.1, 0.045, 0x141517, 0, -0.04, -0.02]]) : null;
   // version lointaine : tout dans un seul maillage (au-delà d'une centaine de mètres on ne voit plus les membres bouger)
-  const far = mergeGeos([body, xform(leg.clone(), -0.1, HIP_Y, 0), xform(leg.clone(), 0.1, HIP_Y, 0), xform(arm.clone(), -0.285, SHOULDER_Y, 0), xform(arm.clone(), 0.285, SHOULDER_Y, 0)]);
+  const far = GS.mergeGeos([body, xform(leg.clone(), -0.1, HIP_Y, 0), xform(leg.clone(), 0.1, HIP_Y, 0), xform(arm.clone(), -0.285, SHOULDER_Y, 0), xform(arm.clone(), 0.285, SHOULDER_Y, 0)]);
   e = { body, far, leg, arm, wp };
   personCache.set(key, e); return e;
 }
 
 // retourne { g, root, body, legs[2], arms[2], wp } : g = position/orientation ; root = balancement et inclinaison
-function buildPerson(o) {
+export function buildPerson(o) {
   const e = personGeos(o);
   const g = new THREE.Group(), root = new THREE.Group(); g.add(root);
   const body = new THREE.Mesh(e.body, personMat); body.castShadow = true; root.add(body);
@@ -85,7 +89,7 @@ function buildPerson(o) {
   if (e.wp) { wp = new THREE.Group(); wp.position.set(0, -0.63, 0); wp.add(new THREE.Mesh(e.wp, personMat)); wp.visible = false; arms[1].pv.add(wp); }
   return { g, root, body, legs, arms, wp, e, far: false, ph: 0, aim: 0, fall: 0 };
 }
-function setPersonLOD(p, far) {                     // loin : un seul maillage immobile ; près : membres articulés
+export function setPersonLOD(p, far) {                     // loin : un seul maillage immobile ; près : membres articulés
   if (p.far === far) return; p.far = far;
   p.body.geometry = far ? p.e.far : p.e.body;
   for (const l of p.legs) l.pv.visible = !far;
@@ -98,7 +102,7 @@ function poseWalk(per, ph, amp) {
 }
 
 // marche, course, visée, chute : spd = vitesse en m/s, aim = 0..1 (bras tendus vers l'avant), fall = 0..1 (s'effondre vers l'avant)
-function animatePerson(p, dt, spd, aim, fall) {
+export function animatePerson(p, dt, spd, aim, fall) {
   const moving = spd > 0.15;
   if (moving) p.ph += dt * (4 + spd * 1.8);                              // cadence réglée sur la longueur de foulée : les pieds ne glissent pas
   const amp = moving ? Math.min(0.9, 0.25 + spd * 0.09) : 0, s = Math.sin(p.ph) * amp;
@@ -118,13 +122,15 @@ function animatePerson(p, dt, spd, aim, fall) {
 
 // tenues : passants (au hasard), joueur à pied, policiers
 const PED_SHIRT = [0xc0392b, 0x2980b9, 0xf1c40f, 0x27ae60, 0xecf0f1, 0x8e44ad, 0xe67e22, 0x16a085];
-const PED_PANTS = [0x1f2a44, 0x3b3b3b, 0x5b4a3a, 0x2c3e50, 0x6b6f76], PED_SKIN = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac], PED_HAIR = [0x2b1d0e, 0x6b4423, 0xd4a64a, 0x111111, 0xb8472a];
-function pedLook(r) {
+const PED_PANTS = [0x1f2a44, 0x3b3b3b, 0x5b4a3a, 0x2c3e50, 0x6b6f76];
+const PED_SKIN = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac];
+const PED_HAIR = [0x2b1d0e, 0x6b4423, 0xd4a64a, 0x111111, 0xb8472a];
+export function pedLook(r) {
   const o = { skin: PED_SKIN[r() * 5 | 0], hair: PED_HAIR[r() * 5 | 0], hairStyle: r() < 0.18 ? 'long' : r() < 0.1 ? 'bald' : 'short', top: PED_SHIRT[r() * 8 | 0], sleeves: r() < 0.45 ? 'long' : 'short', pants: PED_PANTS[r() * 5 | 0], shoes: r() < 0.5 ? 0xf0f0f0 : 0x2b2b2b };
   if (r() < 0.22) { o.hat = 'cap'; o.hatColor = PED_SHIRT[r() * 8 | 0]; }
   if (r() < 0.2) o.bag = [0x333a44, 0x6b3b2a, 0x2c5d4a][r() * 3 | 0];
   return o;
 }
-const LOOK_PLAYER = { skin: 0xe0ac69, hair: 0x2b1d0e, hairStyle: 'short', top: 0xb91c1c, sleeves: 'long', pants: 0x2b3a55, shoes: 0xf0f0f0, hat: 'cap', hatColor: 0x16181b, collar: 0x16181b };
-const LOOK_COP = { skin: 0xe8b88a, hair: 0x2b1d0e, hairStyle: 'short', top: 0x1d2b4a, sleeves: 'long', pants: 0x152033, shoes: 0x0e0f12, hat: 'kepi', hatColor: 0x16213a, vest: 0x0f1218, patch: 0xdfe3e8, belt: 0x0d0d0d, collar: 0x16213a, weapon: 'pistol' };
-const LOOK_SWAT = { skin: 0xd9a574, hair: 0x2b1d0e, hairStyle: 'none', top: 0x15171a, sleeves: 'long', pants: 0x15171a, shoes: 0x0a0a0b, hat: 'helmet', hatColor: 0x23262b, vest: 0x2a2d33, patch: 0xdfe3e8, belt: 0x0d0d0d, weapon: 'rifle' };
+export const LOOK_PLAYER = { skin: 0xe0ac69, hair: 0x2b1d0e, hairStyle: 'short', top: 0xb91c1c, sleeves: 'long', pants: 0x2b3a55, shoes: 0xf0f0f0, hat: 'cap', hatColor: 0x16181b, collar: 0x16181b };
+export const LOOK_COP = { skin: 0xe8b88a, hair: 0x2b1d0e, hairStyle: 'short', top: 0x1d2b4a, sleeves: 'long', pants: 0x152033, shoes: 0x0e0f12, hat: 'kepi', hatColor: 0x16213a, vest: 0x0f1218, patch: 0xdfe3e8, belt: 0x0d0d0d, collar: 0x16213a, weapon: 'pistol' };
+export const LOOK_SWAT = { skin: 0xd9a574, hair: 0x2b1d0e, hairStyle: 'none', top: 0x15171a, sleeves: 'long', pants: 0x15171a, shoes: 0x0a0a0b, hat: 'helmet', hatColor: 0x23262b, vest: 0x2a2d33, patch: 0xdfe3e8, belt: 0x0d0d0d, weapon: 'rifle' };

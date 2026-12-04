@@ -1,5 +1,9 @@
+// Porté de legacy/src/js/11-sky.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { envDay, hemi, scene, setEnv, sun } from './10-rendering.js';
+import { DAY, DAY_PLAN, SKY_START, clamp, ss } from '../world/00-core.js';
 // ---------- ciel (nuages dessinés dans le shader du dôme : aucun objet supplémentaire) ----------
-const skyGroup = new THREE.Group();
+export const skyGroup = new THREE.Group();
 scene.add(skyGroup);
 
 const skyMat = new THREE.ShaderMaterial({
@@ -76,15 +80,23 @@ sunHalo.scale.set(190, 190, 1);
 skyGroup.add(sunHalo);
 
 const sunDir = new THREE.Vector3();
-const lightDir = new THREE.Vector3();
+export const lightDir = new THREE.Vector3();
 const COL = (r, g, b) => new THREE.Color(r, g, b);
-const topDay = COL(0.2, 0.45, 0.92), horDay = COL(0.72, 0.85, 1.0);
-const topDusk = COL(0.13, 0.27, 0.52), horDusk = COL(1.0, 0.58, 0.32);
-const topNight = COL(0.01, 0.015, 0.05), horNight = COL(0.03, 0.05, 0.12);
-const sunWhite = COL(1, 1, 1), sunOrange = COL(1, 0.62, 0.35);
-const cloudNight = COL(0.1, 0.11, 0.18), cloudDay = COL(1, 1, 1), cloudDusk = COL(1, 0.66, 0.5);
-const tmpTop = new THREE.Color(), tmpHor = new THREE.Color(), tmpCloud = new THREE.Color();
-let daylight = 1;
+const topDay = COL(0.2, 0.45, 0.92);
+const horDay = COL(0.72, 0.85, 1.0);
+const topDusk = COL(0.13, 0.27, 0.52);
+const horDusk = COL(1.0, 0.58, 0.32);
+const topNight = COL(0.01, 0.015, 0.05);
+const horNight = COL(0.03, 0.05, 0.12);
+const sunWhite = COL(1, 1, 1);
+const sunOrange = COL(1, 0.62, 0.35);
+const cloudNight = COL(0.1, 0.11, 0.18);
+const cloudDay = COL(1, 1, 1);
+const cloudDusk = COL(1, 0.66, 0.5);
+const tmpTop = new THREE.Color();
+const tmpHor = new THREE.Color();
+const tmpCloud = new THREE.Color();
+GS.daylight = 1;
 
 // Angle du soleil au fil du cycle. Quatre moments clés (début d'aube, plein jour, début de crépuscule, nuit noire) sont reliés
 // par une courbe douce (PCHIP) : le soleil ralentit en fin de journée, la nuit tombe en plusieurs minutes, sans à-coup de vitesse.
@@ -112,15 +124,15 @@ function sunAngle(tc) {
   return (2 * s3 - 3 * s2 + 1) * K.Y[i] + (s3 - 2 * s2 + s) * K.h[i] * K.m[i] + (-2 * s3 + 3 * s2) * K.Y[i + 1] + (s3 - s2) * K.h[i] * K.m[i + 1];
 }
 
-function updateSky(t) {
+export function updateSky(t) {
   const a = sunAngle(t + SKY_START);
   const k = -0.08 + Math.sin(a);
   sunDir.set(Math.cos(a) * 0.8, k, 0.55).normalize();
-  daylight = ss(-0.15, 0.25, k);
+  GS.daylight = ss(-0.15, 0.25, k);
   const dusk = clamp(1 - Math.abs(k) / 0.35, 0, 1);
 
-  tmpTop.copy(topNight).lerp(topDay, daylight).lerp(topDusk, dusk * 0.6);
-  tmpHor.copy(horNight).lerp(horDay, daylight).lerp(horDusk, dusk * 0.85);
+  tmpTop.copy(topNight).lerp(topDay, GS.daylight).lerp(topDusk, dusk * 0.6);
+  tmpHor.copy(horNight).lerp(horDay, GS.daylight).lerp(horDusk, dusk * 0.85);
   const u = skyMat.uniforms;
   u.top.value.copy(tmpTop);
   u.hor.value.copy(tmpHor);
@@ -128,26 +140,26 @@ function updateSky(t) {
   u.sunCol.value.copy(sunWhite).lerp(sunOrange, dusk);
   u.sunAmt.value = ss(-0.1, 0.1, k);
   u.time.value = t;
-  tmpCloud.copy(cloudNight).lerp(cloudDay, daylight).lerp(cloudDusk, dusk * 0.55);
+  tmpCloud.copy(cloudNight).lerp(cloudDay, GS.daylight).lerp(cloudDusk, dusk * 0.55);
   u.cloudCol.value.copy(tmpCloud);
   scene.background.copy(tmpHor);
   scene.fog.color.copy(tmpHor);
 
   hemi.color.copy(tmpTop).lerp(sunWhite, 0.35);
-  hemi.intensity = 0.2 + 0.5 * daylight;
+  hemi.intensity = 0.2 + 0.5 * GS.daylight;
   lightDir.copy(sunDir); lightDir.y = Math.max(lightDir.y, 0.25); lightDir.normalize();
-  sun.intensity = 1.2 * daylight;
+  sun.intensity = 1.2 * GS.daylight;
   sun.color.copy(sunWhite).lerp(sunOrange, dusk);
-  head.intensity = (1 - daylight) * 3.2;
+  GS.head.intensity = (1 - GS.daylight) * 3.2;
 
   moonMesh.position.copy(sunDir).multiplyScalar(-700);
   sunHalo.position.copy(sunDir).multiplyScalar(690);
-  sunHalo.material.opacity = 0.18 + daylight * 0.34;
+  sunHalo.material.opacity = 0.18 + GS.daylight * 0.34;
   moonMesh.visible = k < 0.15;
-  starMat.opacity = clamp(1 - daylight * 1.3, 0, 1);
-  updateWindows(daylight);                 // les fenêtres des maisons s'allument à la tombée de la nuit
-  const ei = 0.12 + 0.88 * daylight;       // les reflets suivent la lumière du jour
-  if (Math.abs(ei - envScale) > 0.02) { envScale = ei; setEnv(envDay, envScale); }
+  starMat.opacity = clamp(1 - GS.daylight * 1.3, 0, 1);
+  GS.updateWindows(GS.daylight);                 // les fenêtres des maisons s'allument à la tombée de la nuit
+  const ei = 0.12 + 0.88 * GS.daylight;       // les reflets suivent la lumière du jour
+  if (Math.abs(ei - GS.envScale) > 0.02) { GS.envScale = ei; setEnv(envDay, GS.envScale); }
 }
-let envScale = 1;
+GS.envScale = 1;
 

@@ -1,4 +1,50 @@
-# Mission 7 — ARCADE (inspiré à l'extrême de Smashy Road: Wanted 2)
+# Arcade (mission 7) — état : livré (v1)
+
+Jeu de destruction et de poursuites en blocs, vue isométrique, police à 6 niveaux, inspiré de *Smashy Road: Wanted 2* pour la DA, le HUD et le gameplay.
+**Aucun son. Aucune triche intégrée** (aucun code secret, aucune touche de debug, rien d'exposé sur `window`). **Hors connexion** : aucune ressource externe, tout est construit en code (blocs et couleurs plates).
+Détail du fait / pas fait : `LIVRAISON.md`. La mission d'origine est reprise en bas de ce fichier.
+
+## Jouer
+Commandes (réassignables dans Réglages → Commandes) : **Z/S** accélérer/freiner-reculer · **Q/D** tourner · **Espace** frein à main (dérapage ; à pied : saut) · **Maj** ou **1** nitro (à pied : courir) · **E** sortir / monter (vole n'importe quel véhicule proche) · **F** ou **Entrée** tirer (véhicule armé : Char Pachyderme) · **2** kit de réparation · **M** tableau des missions · **Échap/P** pause. Le gros bouton rouge fait la même chose que E (ou F au volant d'un véhicule armé).
+
+## Architecture (`games/arcade/`)
+| Dossier | Rôle |
+|---|---|
+| `game.js` | `defineGame` : cycle titre → chargement → partie → fin ; caméra isométrique (azimut 45°, inclinaison 1,12 rad) ; HUD ; mini-carte |
+| `hub.js` | état partagé `S` + règles transversales : dégâts, explosions en chaîne (`S.blast`), décor brisé (`S.smashProp`), piétons (`S.killPed`), chaleur |
+| `world/` | `layout.js` biomes + routes (pur, déterministe), `gen.js` cellule → blocs, `city.js` `rural.js` `port.js` quartiers, `props.js` décor destructible, `index.js` streamer + collisions + rampes |
+| `cars/` | `drive.js` conduite arcade, `collide.js` collisions (décor, véhicules, piétons), `vehicle.js` entité, dégâts, épave, explosion |
+| `traffic/` | voitures civiles (voies, croisements), passants, animaux |
+| `police/` | patrouilles → intercepteurs → fourgons → hélicos → blindés → armée ; barrages + herses ; agents à pied ; projectiles |
+| `wanted/` | chaleur → niveau 0-6 (seuils dans `LEVELS`), décroissance |
+| `onfoot/` | joueur au volant / à pied, monter, descendre, voler, tirer, réparer |
+| `people/` `gfx/` | personnages en blocs, modèles de véhicules, particules en cubes (`gfx/fx.js`), constructeur de blocs (`gfx/voxel.js`) |
+| `missions/` | 29 types × 3 paliers (`defs.js`), moteur + sauvegarde (`index.js`) |
+| `eggs/` | 24 cachettes + 14 exploits (`defs.js`), détection (`index.js`), objets ramassables et défis à balise (`pickups.js`) |
+| `economy/` `data/` | argent + sauvegarde ; catalogues véhicules / personnages / caractéristiques |
+| `garage/` `screens/` | garage (`ui.garage`), fiches personnages (`ui.card`), scène 3D à part ; titre, missions, easter eggs, fin de partie |
+
+Sauvegarde (`ctx.save`, clé `p`) : argent, record, véhicules possédés (+ niveau, peinture), personnages, easter eggs, missions, statistiques.
+
+## Ajouter…
+- **un véhicule** : un modèle `M.mon_modele = (vb, P) => …` dans `gfx/models.js` (repère : avant = −Z, `P` = peinture) + une ligne dans `data/vehicles.js` (`price: null, egg: 'id'` = secret). Il apparaît dans le garage et, si son `model` est dans `CIVIL_MODELS` (`data/specs.js`), dans le trafic.
+- **un personnage** : une entrée dans `data/characters.js` (look, perk : `cashMul`, `hpMul`, `footSpeed`, `jump`, `heatDecay`, `repairMul`).
+- **une mission** : `T(...)` dans `missions/defs.js` — `on: { 'arcade:…': (e) => valeur }` (événements : `destroyed prop jump drift wanted chain steal ped egg beacon delivery mission`) ou `tick(S)` (appelé chaque seconde).
+- **un easter egg** : une cachette dans `PLACES` (`P(id, nom, T, récompense, {w,d,col,gap}, deco, {unlockVeh|unlockChar})`) ou un exploit dans `EVENTS` + sa détection dans `eggs/index.js`. Les cachettes sont placées par `spotFor` (spirale fixe autour du départ).
+- **un biome / un quartier** : `biomeOf` dans `world/layout.js` + un constructeur dans `world/`.
+- **un niveau de police** : `PLAN` dans `police/index.js` (effectifs par niveau) et `LEVELS` dans `wanted/index.js`.
+
+## Conso attendue
+≈ 85–130 appels de rendu et 8–25 k triangles en ville (plafond 350) ; une cellule = 1 maillage fusionné + 1 `InstancedMesh` par type de décor ; véhicule = 1 maillage fusionné ; particules = 1 `InstancedMesh` (≤ 900 × `tier.particles`). Trafic, passants, police plafonnés par `ctx.perf.tier` (`maxCars`, `maxPeople`, `particles`, `density`). Pas de rebase d'origine : le monde est en coordonnées absolues (précision ≈ 1 mm jusqu'à 10 km).
+
+## Pièges connus
+- `vehicles` / `people` / `fx` (communs) étaient des stubs : Arcade a ses **propres** modèles, personnages et particules en blocs (originaux) pour rester jouable et identique avec ou sans les versions finales. Si les versions finales arrivent, on peut les brancher sans toucher au reste (voir `LIVRAISON.md`).
+- Les routes sont sur une grille de 64 m (lignes `x = i·64`, `z = j·64`) ; `hasV/hasH` décident quels tronçons existent ; une ligne sur 8 est une autoroute (pont au-dessus de la mer).
+- Les toits sont « atterrissables » : un véhicule dont la hauteur dépasse (toit − 0,9 m) roule dessus (voir `world.groundAt`).
+
+---
+
+## Mission d'origine — ARCADE (inspiré à l'extrême de Smashy Road: Wanted 2)
 
 **Tu es l'agent 7 sur 7.** Tu possèdes : `games/arcade/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/DESIGN.md` (**ta bible : à appliquer « noir sur blanc »**), `docs/BACKLOG.md` (section Arcade), `docs/CONTRACT.md`, `docs/PERFORMANCE.md`, `docs/reference/smashy/` (captures : étude seulement).
 

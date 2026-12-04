@@ -50,6 +50,18 @@ export function createSave(gameId, schema = 1, migrations = {}, opts = {}) {
       if (migrated) status.recovered = true;
     }
     if (migrated) data = migrated;
+    // Reprise d'une ancienne clé (ex. v17 de Goofy), une seule fois : seulement si la sauvegarde du jeu est vide. Les anciennes clés ne sont jamais effacées.
+    if (!migrated && Array.isArray(opts.legacy)) {
+      let any = false;
+      for (const l of opts.legacy) {
+        try {
+          const v = ls.getItem(l.key);
+          if (v == null || !l.into) continue;
+          data[l.into] = l.raw ? v : JSON.parse(v); any = true;
+        } catch (e) { /* ancienne clé illisible : on l'ignore */ }
+      }
+      if (any) { dirty = true; timer = setTimeout(() => { timer = 0; if (dirty) flush(); }, 0); }
+    }
   }
 
   const flush = () => {

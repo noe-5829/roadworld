@@ -1,3 +1,49 @@
+# Libre — monde ouvert réaliste et beau (mission 5)
+
+**État : livré (v1), non testé en navigateur (consigne de Noé : pas de campagne de tests).** Détail du fait / pas fait : `LIVRAISON.md`. La mission d'origine est reprise en bas de ce fichier.
+
+## Règles propres à Libre (demandes de Noé)
+- **Aucun son** : Libre n'appelle jamais `ctx.audio`.
+- **Aucune triche** : pas de téléportation, pas de changement d'heure, pas de touche de debug ; les récompenses ne viennent que des easter eggs.
+- **Hors connexion** : aucun CDN, aucune ressource à télécharger (`manifest.js` est vide) ; tout est construit en code.
+- Pas de police, pas d'arme, pas de sang ; dégâts de voiture cosmétiques (elle se répare toute seule).
+
+## Lancer
+`python3 tools/serve.py` puis http://localhost:8000/games/libre/index.html (ou via le menu).
+Touches (AZERTY d'abord) : Z/S avancer-reculer (S freine puis recule) · Q/D tourner · Espace frein à main (saut à pied) · Maj turbo (course à pied) · C caméra (arrière / intérieur / avant) · F descendre / monter · P mode photo · J journal des découvertes · G garage · Échap pause. Clic sur l'image = regarder à la souris.
+
+## Architecture (un dossier = un système, un `index.js` chacun quand c'est utile)
+| Dossier | Rôle |
+|---|---|
+| `game.js` | `defineGame` : relie tout, commandes, modes voiture / à pied / photo, sauvegarde |
+| `world/noise.js` `shape.js` | bruit déterministe ; relief naturel, rivières, climat, biomes (fonctions pures de x, z) |
+| `world/roads.js` | quadrillage infini de routes (grandes routes paires, chemins impairs), villes et villages aux carrefours, tremplins et plaques de vitesse |
+| `world/terrain.js` | relief final (routes et villes aplatis), pente, couleur du sol |
+| `world/builder.js` | `MeshBuilder` (triangles à couleurs de sommets) et primitives (boîte, cylindre, boule, toit, rampe) |
+| `world/cell.js` | construit UNE cellule de 128 m : relief + routes + tremplins + villes + monuments + végétation → **1 géométrie, 1 appel de rendu** (+1 pour les fenêtres d'une ville) |
+| `world/colliders.js` | obstacles solides par cellule (cercles, boîtes, rampes) ; `push()`, `surface()` |
+| `world/index.js` `water.js` | `createWorld` (streamer, `groundAt`, `push`, préconstruction) ; plan d'eau unique qui suit la caméra |
+| `vegetation/templates.js` | arbres (chêne, bouleau, pin, pin enneigé, acacia, jungle, palmier), cactus, buissons, rochers — **aucun feuillage rose ou violet** |
+| `cities/` | villes (rues, tours, immeubles, banlieue, parcs, lampadaires) et villages (maisons, puits, église) ; fenêtres allumées la nuit |
+| `wildlife/` | faune inoffensive (cerf, lapin, zèbre, girafe, chameau, oiseaux) |
+| `eggs/` | `list.js` (28 easter eggs), `props.js` (monuments), `index.js` (placement, découverte, journal) |
+| `drive/` | `car.js` (sol, sauts, collisions, eau, plaques de vitesse), `walk.js` (à pied) |
+| `camera/rig.js` | caméras arrière / intérieur / avant, orbite à pied, caméra libre (photo) |
+| `hud/index.js` | HUD `libre`, mini-carte, garage, journal |
+
+## Comment ajouter…
+**Un easter egg** : une ligne dans `eggs/list.js` (`id`, `kind`, `site`, `r`, `name`, `hint`, `reward`) et une fonction du même nom que `kind` dans `eggs/props.js` (dessine le monument avec `p.b`, déclare les obstacles avec `p.circle` / `p.rect`, et `p.ramp` pour une rampe). `site` ∈ `flat plains forest desert savanna jungle snow beach hill lake road`. Le placement est une recherche en spirale déterministe : même monde pour tout le monde.
+**Un biome** : `world/shape.js` (`biomeAt`, nom français dans `BIOME_FR`), couleur du sol dans `world/terrain.js` (`groundColor`), espèces dans `species()` de `world/cell.js`, couleur de mini-carte dans `hud/index.js` (`MAP`).
+**Une espèce d'arbre** : un modèle dans `vegetation/templates.js` (3 variantes) puis une entrée dans `species()`.
+
+## Consommation attendue (à vérifier à vue avec F3)
+Un appel de rendu par cellule visible (≈ 40 à 70 selon le palier), +1 par cellule de ville (fenêtres), +1 ciel, +1 étoiles, +1 eau, +1 par animal (≤ 20) : **≈ 120 à 200 appels**, sous le budget de 350. Triangles : relief 1 150 par cellule ; végétation jusqu'à ≈ 9 000 par cellule de forêt au palier `high` (réduit par `tier.density`) ; une cellule de ville dense ≈ 20 000. Mémoire par sommet : 21 octets (positions flottantes, normales en octets, couleurs 16 bits). Les cellules se construisent en tranches ≤ 1 ms via `ctx.perf.schedule` ; le monde autour du départ est préconstruit derrière l'écran de chargement.
+
+## Contrat avec les autres modules
+Utilise `createSky`, `createStreamer`, `warmCameraModes`, `createVehicle` (preset `realistic`, style `lowpoly`), `createPerson`, `createFx`, `ctx.ui.hud/modal/toast`. Le jeu gère lui-même le sol, les sauts et les collisions (il écrit `state.x/y/z/yaw/speed` et la rotation du groupe après `vehicle.step`), donc il marche avec les ébauches v0 comme avec les versions finales. Les identifiants de modèle de `eggs/list.js` (`sedan sport suv pickup van taxi truck bus`) sont à aligner avec le catalogue de la mission 4 ; en attendant, un identifiant inconnu donne le modèle par défaut.
+
+---
+
 # Mission 5 — LIBRE (monde ouvert réaliste et beau)
 
 **Tu es l'agent 5 sur 7.** Tu possèdes : `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/BACKLOG.md` (section Libre), `docs/DESIGN.md` §4, `docs/CONTRACT.md`, `docs/LEGACY-V17.md`, `docs/PERFORMANCE.md`.

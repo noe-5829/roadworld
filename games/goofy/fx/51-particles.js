@@ -1,3 +1,8 @@
+// Porté de legacy/src/js/51-particles.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { scene } from '../render/10-rendering.js';
+import { wrecks } from '../traffic/50-traffic.js';
+import { ss, surfaceAt } from '../world/00-core.js';
 // ================= particules : explosions, sang, fumée =================
 // Tout est instancié et préparé à l'avance : une explosion ne crée plus ni objet, ni matériau, ni lumière (plus de saccade).
 function Pool(geo, mat, N, tinted) {
@@ -17,6 +22,7 @@ function pt(pool, x, y, z, vx, vy, vz, s, life, r, g, b) {
   p.r = p.br = r; p.g = p.bg = g; p.b = p.bb = b; p.k = 0; p.gr = 0;
   return p;
 }
+GS.pt = pt;
 function flush(pool, ox, oz) {
   const arr = pool.m.instanceMatrix.array, ca = pool.tinted ? pool.m.instanceColor.array : null;
   let n = 0;
@@ -36,20 +42,22 @@ function flush(pool, ox, oz) {
 
 const chipG = new THREE.SphereGeometry(1, 5, 4);
 const fire = Pool(chipG, new THREE.MeshBasicMaterial(), 420, true);
-const glow = Pool(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), 96, true);
-const smoke = Pool(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.4, depthWrite: false }), 260, true);
-const blood = Pool(chipG, new THREE.MeshLambertMaterial({ color: 0x7a0606 }), 450, false);
+GS.fire = fire;
+export const glow = Pool(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), 96, true);
+export const smoke = Pool(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.4, depthWrite: false }), 260, true);
+export const blood = Pool(chipG, new THREE.MeshLambertMaterial({ color: 0x7a0606 }), 450, false);
 const splatG = new THREE.CircleGeometry(1, 12); splatG.rotateX(-Math.PI / 2);
-const splat = Pool(splatG, new THREE.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 140, true);
+export const splat = Pool(splatG, new THREE.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 140, true);
 const FIRE_COLS = [[1, 0.82, 0.4], [1, 0.48, 0.14], [0.9, 0.28, 0.1], [0.22, 0.22, 0.22], [0.72, 0.72, 0.72]];
-const BLOOD_COL = [0.36, 0.02, 0.02], SCORCH_COL = [0.06, 0.05, 0.045];
+const BLOOD_COL = [0.36, 0.02, 0.02];
+const SCORCH_COL = [0.06, 0.05, 0.045];
 
-function addSplat(x, z, s, c) {
+export function addSplat(x, z, s, c) {
   const p = splat.a[splat.ptr]; splat.ptr = (splat.ptr + 1) % splat.N;
   const col = c || BLOOD_COL;
   p.on = true; p.x = x; p.z = z; p.y = surfaceAt(x, z) + 0.12; p.sc = s; p.r = col[0]; p.g = col[1]; p.b = col[2];
 }
-function puff(x, y, z) { const p = pt(smoke, x, y, z, 0, 1.5, 0, 0.5, 1.1, 0.82, 0.82, 0.82); p.gr = 4.4; p.k = 1; }
+export function puff(x, y, z) { const p = pt(smoke, x, y, z, 0, 1.5, 0, 0.5, 1.1, 0.82, 0.82, 0.82); p.gr = 4.4; p.k = 1; }
 
 function createExplosion(x, y, z, power = 1, lite = false) {
   const rnd = Math.random, pw = Math.max(0.8, power), life = 1.55 / pw;
@@ -66,7 +74,8 @@ function createExplosion(x, y, z, power = 1, lite = false) {
   for (let i = 0; i < ns; i++) { const k = 0.18 + rnd() * 0.12; const p = pt(smoke, x + (rnd() - 0.5) * 1.4, y + rnd() * 0.6, z + (rnd() - 0.5) * 1.4, (rnd() - 0.5) * 4, 1 + rnd() * 4, (rnd() - 0.5) * 4, 0.45 + rnd() * 0.55, life * (0.9 + rnd() * 0.5), k, k * 0.97, k * 0.94); p.gr = 0.9; }
   addSplat(x, z, 2.2 * Math.min(pw, 1.8), SCORCH_COL);
 }
-function bleed(x, y, z, power, vx, vz) {
+GS.createExplosion = createExplosion;
+export function bleed(x, y, z, power, vx, vz) {
   const n = Math.floor(110 * power), gy = surfaceAt(x, z);
   for (let k = 0; k < n; k++) {
     const a = Math.random() * 6.283, sp = 2 + Math.random() * 11 * power;
@@ -89,7 +98,7 @@ function updateWrecks(dt) {
     }
   }
 }
-function updateFx(dt) {
+export function updateFx(dt) {
   updateWrecks(dt);
   for (const p of fire.a) {
     if (!p.on) continue;
@@ -120,6 +129,6 @@ function updateFx(dt) {
     if (p.y <= p.gy) { p.on = false; if (Math.random() < 0.3) addSplat(p.x, p.z, 0.25 + Math.random() * 0.6); }
   }
 }
-function flushParticles(ox, oz) { flush(fire, ox, oz); flush(glow, ox, oz); flush(smoke, ox, oz); flush(blood, ox, oz); flush(splat, ox, oz); }
-function clearParticles() { for (const pl of [fire, glow, smoke, blood, splat]) for (const p of pl.a) p.on = false; }
+export function flushParticles(ox, oz) { flush(fire, ox, oz); flush(glow, ox, oz); flush(smoke, ox, oz); flush(blood, ox, oz); flush(splat, ox, oz); }
+export function clearParticles() { for (const pl of [fire, glow, smoke, blood, splat]) for (const p of pl.a) p.on = false; }
 

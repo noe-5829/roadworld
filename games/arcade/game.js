@@ -1,0 +1,220 @@
+// Road World · Arcade — chaos en blocs, vue isométrique, police qui monte en puissance.
+// Inspiration : Smashy Road: Wanted 2 (références d'ambiance uniquement : tout le code, les modèles et les noms sont originaux).
+// Aucun son, aucune triche intégrée, tout fonctionne hors connexion.
+import { defineGame } from '../../common/core/index.js';
+import { createSky } from '../../common/sky/index.js';
+import { createWorld } from './world/index.js';
+import { biomeOf, CELL, roadAt, isWater } from './world/layout.js';
+import { createFx } from './gfx/fx.js';
+import { createHub } from './hub.js';
+import { stepDrive } from './cars/drive.js';
+import { collideStatic, collideVehicles, collidePeds } from './cars/collide.js';
+import { syncVisual, removeVehicle } from './cars/vehicle.js';
+import { syncPed, removePed } from './people/ped.js';
+import { createTraffic } from './traffic/index.js';
+import { createPolice } from './police/index.js';
+import { createWanted } from './wanted/index.js';
+import { createPlayer } from './onfoot/player.js';
+import { createMissions } from './missions/index.js';
+import { createEggs } from './eggs/index.js';
+import { createPickups } from './eggs/pickups.js';
+import { createEconomy, DEFAULT_SAVE } from './economy/index.js';
+import { createStage } from './garage/stage.js';
+import { createGarage } from './garage/index.js';
+import { createScreens } from './screens/index.js';
+
+let ctx, S, sky, world, stage, garage, screens, T = 0, lastAct = '', lastSlots = '', hudT = 0, deadT = 0, titleA = 0, secT = 0;
+const START = { x: 67, z: 96, yaw: 0 };
+
+export default defineGame({
+  id: 'arcade', title: 'Arcade', saveSchema: 1,
+  bindings: {
+    accelerate: ['z', 'w', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'a', 'ArrowLeft'], right: ['d', 'ArrowRight'],
+    hand: [' '], nitro: ['Shift', '1'], fire: ['f', 'Enter'], interact: ['e'], slot2: ['2'], missions: ['m'], pause: ['Escape', 'p'],
+  },
+  init(c) {
+    ctx = c;
+    S = createHub(ctx);
+    S.save = Object.assign(DEFAULT_SAVE(), ctx.save.get('p', {}) || {});
+    S.save.stats = Object.assign({ runs: 0, destroyed: 0, time: 0 }, S.save.stats);
+    S.applyPerk();
+    sky = createSky(ctx, { style: 'flat', startHour: 11, weather: 'clear', dayLengthSec: 1500 });
+    ctx.camera.fov = 32; ctx.camera.updateProjectionMatrix();
+    S.fx = createFx(ctx);
+    S.econ = createEconomy(S);
+    S.wanted = createWanted(S);
+    S.player = createPlayer(S);
+    S.police = createPolice(S);
+    S.traffic = createTraffic(S);
+    S.missions = createMissions(S);
+    S.eggs = createEggs(S);
+    S.pick = createPickups(S);
+    S.world = world = createWorld(ctx, {
+      eggAt: (cx, cz) => S.eggs.eggAt(cx, cz),
+      onCell: (cx, cz, d) => { S.eggs.onCell(cx, cz, d); S.traffic.onCell(cx, cz, d); },
+      onCellFree: (cx, cz, d) => S.eggs.onCellFree(cx, cz, d),
+      loadRadius: 40 + 100 * Math.min(1.2, ctx.perf.tier.viewDistance / 400 + 0.4),
+    });
+    stage = createStage(ctx);
+    garage = createGarage(S, stage);
+    screens = createScreens(S, stage);
+    S.onPlayerDeath = (why) => { if (S.mode !== 'play') return; S.mode = 'dying'; deadT = 2.0; S.deathWhy = why; S.shake(0.9); };
+    S.camFocus.x = START.x; S.camFocus.z = START.z;
+    ctx.ui.hud.set('cash', S.save.cash);
+    showTitle();
+  },
+
+  update(dt) {
+    T += dt;
+    if (S.mode === 'title') { titleA += dt * 0.08; S.camFocus.x = START.x + Math.cos(titleA) * 30; S.camFocus.z = START.z + Math.sin(titleA) * 30; world.update(S.camFocus.x, S.camFocus.z); camera(dt); sky.update(dt); sky.follow(ctx.camera.position); return; }
+    if (S.mode === 'loading') { world.update(S.camFocus.x, S.camFocus.z); const st = world.streamer.stats; ctx.ui.loading.progress(Math.min(1, st.built / 14)); camera(dt); if (world.loaded(START.x, START.z) && st.pending <= 2 && st.built >= 6) beginPlay(); sky.update(dt); sky.follow(ctx.camera.position); return; }
+    if (S.mode === 'menu') { camera(dt); sky.follow(ctx.camera.position); return; }
+    const playing = S.mode === 'play';
+    if (playing) S.run.time += dt;
+    // ---- entrées ----
+    const i = ctx.input;
+    if (playing) {
+      if (i.pressed('interact')) S.player.interact();
+      if (i.pressed('slot2')) S.player.useRepair();
+      if (i.pressed('missions')) { S.mode = 'menu'; screens.showMissions(() => { if (S.mode === 'menu') S.mode = 'play'; }); }
+      S.player.update(dt);
+    }
+    // ---- IA ----
+    if (playing) { S.traffic.update(dt); S.police.update(dt, T); S.wanted.update(dt); }
+    else S.police.proj.update(dt);
+    // ---- physique ----
+    const list = S.vehicles.slice();
+    for (const v of list) {
+      if (v.dead) continue;
+      v.hitCd -= dt; if (v.hitCd < 0) v.hitCd = 0;
+      if (v.fly) { S.grid.update(v, v.x, v.z); syncVisual(S, v, dt, T); continue; }
+      if (v.state === 'wreck') { const k = Math.exp(-1.6 * dt); v.vx *= k; v.vz *= k; v.yawRate *= k; v.ctrl.throttle = 0; v.ctrl.steer = 0; }
+      if (!v.isPlayer && v.state !== 'wreck' && !v.ai && v.team === 'player') { v.vx *= Math.exp(-3 * dt); v.vz *= Math.exp(-3 * dt); }
+      stepDrive(S, v, dt);
+      v.water = isWater(v.x, v.z); if (v.water && v.state !== 'wreck') S.hurt(v, 22 * dt, null);
+      collideStatic(S, v, dt);
+      S.grid.update(v, v.x, v.z);
+    }
+    for (const v of list) if (!v.dead && !v.fly) collideVehicles(S, v);
+    for (const v of list) if (!v.dead && !v.fly && (Math.abs(v.vx) + Math.abs(v.vz) > 3) && !(v.team === 'law' && S.peds.length === 0)) collidePeds(S, v);
+    for (const v of list) if (!v.dead) syncVisual(S, v, dt, T);
+    for (const p of S.peds.slice()) { if (p.hitCd > 0) p.hitCd -= dt; if (p.state !== 'fly') syncPed(p); }
+    if (S.player.person && S.player.person.hitCd === undefined) S.player.person.hitCd = 0;
+    // ---- systèmes ----
+    S.fx.update(dt); S.econ.update(dt);
+    if (playing) {
+      S.pick.update(dt, T); S.eggs.update(dt, T); S.eggs.tick(dt); S.missions.tick(dt);
+      secT += dt; if (secT >= 1) { secT = 0; const f = S.camFocus; S.run.biomes.add(biomeOf(Math.floor(f.x / CELL), Math.floor(f.z / CELL)).id); S.run.maxWanted = Math.max(S.run.maxWanted, S.wanted.level); }
+      // fin de séquence « chaînes » trop vieilles
+      if (S.chains.size > 40) for (const [k, c] of S.chains) if (S.run.time - c.t > 6) S.chains.delete(k);
+    }
+    if (S.mode === 'dying') { deadT -= dt; if (deadT <= 0) endRun(); }
+    // ---- monde, caméra, HUD ----
+    const fo = S.player.vehicle || S.player.person;
+    if (fo) { S.camFocus.x = fo.x; S.camFocus.z = fo.z; S.camFocus.y = fo.y; }
+    const sp = S.player.vehicle ? S.player.vehicle : null;
+    world.update(S.camFocus.x, S.camFocus.z, sp ? -Math.sin(sp.yaw) : 0, sp ? -Math.cos(sp.yaw) : -1);
+    camera(dt);
+    sky.update(dt); sky.follow(ctx.camera.position);
+    hud(dt);
+  },
+});
+
+// ---------------------------------------------------------------- flux
+function showTitle() {
+  S.mode = 'title'; ctx.ui.hud.unmount(); sky.setTime && 0;
+  S.camFocus.x = START.x; S.camFocus.z = START.z;
+  screens.showTitle({
+    play: () => { screens.hideTitle(); startRun(); },
+    garage: () => { screens.hideTitle(); garage.openVehicles({ onPlay: () => { startRun(); }, onBack: showTitle }); },
+    chars: () => { screens.hideTitle(); garage.openCharacters({ onBack: showTitle }); },
+    missions: () => { screens.showMissions(() => {}); },
+    eggs: () => { screens.showEggs(() => {}); },
+    settings: () => ctx.ui.settings.open(),
+    quit: () => { window.location.href = '../../menu/index.html'; },
+  });
+}
+
+function clearAll() {
+  S.player.cleanup(); S.traffic.clear(); S.police.clear(); S.pick.clear(); S.fx.clear();
+  for (const v of S.vehicles.slice()) removeVehicle(S, v);
+  for (const p of S.peds.slice()) removePed(S, p);
+  S.chains.clear(); S.wanted.clear(); S.eggs.reset();
+}
+
+function startRun() {
+  clearAll(); S.mode = 'loading'; S.run = S.newRun(); S.items.repair = Math.max(1, Math.min(3, S.save.repairKits || 1));
+  S.camFocus.x = START.x; S.camFocus.z = START.z; S.missions.resetRun(); secT = 0; lastAct = lastSlots = '';
+  ctx.ui.loading.show('Chargement du monde…');
+}
+
+function beginPlay() {
+  ctx.ui.loading.hide();
+  S.applyPerk();
+  S.player.spawn(START.x, START.z, START.yaw);
+  S.mode = 'play'; S.save.stats.runs++;
+  ctx.ui.hud.mount('arcade'); ctx.ui.hud.set('cash', S.save.cash); ctx.ui.hud.set('score', 0); ctx.ui.hud.set('wanted', 0);
+  ctx.ui.hud.set('minimap', minimap);
+  ctx.ui.hud.set('hint', 'Z/S accélérer · Q/D tourner · Espace dérapage · Maj nitro · E sortir/monter');
+  setTimeout(() => ctx.ui.hud.set('hint', ''), 7000);
+}
+
+function endRun() {
+  S.mode = 'over';
+  const r = S.run, record = r.score > S.save.best; if (record) S.save.best = r.score; S.save.stats.time += r.time;
+  S.save.repairKits = Math.max(1, S.items.repair);
+  ctx.save.set('p', S.save); ctx.save.flush && ctx.save.flush();
+  S.player.cleanup(); ctx.ui.hud.unmount();
+  screens.gameOver({ title: S.deathWhy || 'Fin de partie', score: r.score, cash: r.cash, destroyed: r.destroyed, time: r.time, maxWanted: r.maxWanted, record }, {
+    again: () => startRun(),
+    garage: () => garage.openVehicles({ onPlay: () => startRun(), onBack: showTitle }),
+    title: showTitle,
+  });
+}
+
+// ---------------------------------------------------------------- caméra isométrique
+function camera(dt) {
+  const c = S.cam, f = S.camFocus, v = S.player.vehicle, e = v || S.player.person;
+  let tx = f.x, tz = f.z, dist = 58;
+  if (e && S.mode !== 'title') { const lead = Math.min(10, Math.hypot(e.vx, e.vz) * 0.28); const sp = Math.hypot(e.vx, e.vz) || 1; tx += e.vx / sp * lead; tz += e.vz / sp * lead; dist = (v ? 58 + Math.min(16, Math.abs(v.speed) * 0.35) : 44); }
+  if (S.mode === 'title') dist = 80;
+  const k = Math.min(1, 5 * dt);
+  c.x += (tx - c.x) * k; c.z += (tz - c.z) * k; c.d += (dist - c.d) * Math.min(1, 2 * dt);
+  c.shake = Math.max(0, c.shake - dt * 2.2);
+  const sx = (Math.random() - 0.5) * c.shake * 1.6, sz = (Math.random() - 0.5) * c.shake * 1.6, ty = (e && !S.player.vehicle ? 0 : (v ? v.y * 0.6 : 0));
+  const cam = ctx.camera, cosT = Math.cos(c.tilt), sinT = Math.sin(c.tilt);
+  cam.position.set(c.x + c.sin * cosT * c.d + sx, ty + sinT * c.d, c.z + c.cos * cosT * c.d + sz);
+  cam.lookAt(c.x + sx, ty, c.z + sz);
+}
+
+// ---------------------------------------------------------------- HUD
+function minimap(g, w, h) {
+  const p = S.player.pos(), c = S.cam.cos, sn = S.cam.sin, s = 2.2, step = 4;
+  g.fillStyle = '#2f3a34'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
+    const mx = (x + step / 2 - w / 2) * s, my = (y + step / 2 - h / 2) * s;
+    const X = p.x + c * mx + sn * my, Z = p.z - sn * mx + c * my, r = roadAt(X, Z);
+    g.fillStyle = r ? (r.half > 8 ? '#e9c46a' : '#c9ced4') : isWater(X, Z) ? '#2a6f97' : biomeColor(X, Z);
+    g.fillRect(x, y, step, step);
+  }
+  const dot = (x, z, col, sz = 3) => {
+    const dx = x - p.x, dz = z - p.z, px = (c * dx - sn * dz) / s + w / 2, py = (sn * dx + c * dz) / s + h / 2;
+    if (px < 2 || py < 2 || px > w - 2 || py > h - 2) return; g.fillStyle = col; g.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+  };
+  for (const v of S.vehicles) if (v.team === 'law' && v.state !== 'wreck') dot(v.x, v.z, ((T * 4) | 0) % 2 ? '#e24b4b' : '#4a6cf0', 4);
+  const b = S.pick.beacon(); if (b) dot(b.x, b.z, '#fad24c', 6);
+  g.fillStyle = '#fff'; g.fillRect(w / 2 - 2.5, h / 2 - 2.5, 5, 5);
+}
+const biomeColor = (x, z) => ({ city: '#8f8a7a', suburb: '#5f8f4f', country: '#4f8a3f', desert: '#a98852', snow: '#dfe8ee', port: '#7f8a8c', sea: '#2a6f97' }[biomeOf(Math.floor(x / CELL), Math.floor(z / CELL)).id] || '#444');
+
+function hud(dt) {
+  const h = ctx.ui.hud, v = S.player.vehicle, p = S.player.person;
+  h.set('score', S.run.score); h.set('wanted', S.wanted.level);
+  if (v) { h.set('health', Math.max(0, v.hp / v.maxHp)); h.set('speed', Math.round(Math.abs(v.speed) * 3.6)); }
+  else if (p) { h.set('health', Math.max(0, p.hp / S.player.maxHp)); h.set('speed', null); }
+  const slots = JSON.stringify([v ? Math.round((1 - v.nitro) * 20) : 20, S.items.repair]);
+  if (slots !== lastSlots) { lastSlots = slots; h.set('slots', [{ icon: 'bolt', cooldown: v ? 1 - v.nitro : 1 }, { icon: 'heart', count: S.items.repair, cooldown: S.items.repair ? 0 : 1 }]); }
+  let act = '';
+  if (v && v.spec.armed) act = 'fire'; else if (v) act = 'exit'; else if (p && S.player.nearestEnterable(p.x, p.z, 3.6)) act = 'car';
+  if (act !== lastAct) { lastAct = act; h.set('action', act ? { icon: act, onPress: () => (act === 'fire' ? S.player.fire() : S.player.interact()) } : null); }
+}

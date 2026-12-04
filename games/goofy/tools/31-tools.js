@@ -1,12 +1,17 @@
+// Porté de legacy/src/js/31-tools.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { useEnv } from '../render/10-rendering.js';
+import { _o } from '../world/21-models.js';
 // ================= outils de modélisation (formes partagées) =================
-const geoCache = new Map(), matCache = new Map();
-function bgeo(w, h, d) {
+const geoCache = new Map();
+const matCache = new Map();
+export function bgeo(w, h, d) {
   const k = w + ',' + h + ',' + d;
   let g = geoCache.get(k);
   if (!g) { g = new THREE.BoxGeometry(w, h, d); geoCache.set(k, g); }
   return g;
 }
-function lamC(hex) {
+export function lamC(hex) {
   let m = matCache.get('l' + hex);
   if (!m) { m = new THREE.MeshLambertMaterial({ color: hex }); matCache.set('l' + hex, m); }
   return m;
@@ -16,7 +21,7 @@ function stdC(hex) {
   if (!m) { m = useEnv(new THREE.MeshStandardMaterial({ color: hex, roughness: 0.27, metalness: 0.38 }), 0.9); matCache.set('s' + hex, m); }
   return m;
 }
-function mbox(parent, w, h, d, mat, x, y, z) {
+export function mbox(parent, w, h, d, mat, x, y, z) {
   const o = new THREE.Mesh(bgeo(w, h, d), mat);
   o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o;
 }
@@ -27,12 +32,13 @@ function plain(g) {                       // copie non indexée : position + nor
   n.deleteAttribute('uv'); if (n.attributes.uv2) n.deleteAttribute('uv2');
   return n;
 }
-function paint(g, hex) {                  // couleur par sommet
+GS.plain = plain;
+export function paint(g, hex) {                  // couleur par sommet
   const n = g.attributes.position.count, a = new Float32Array(n * 3), c = new THREE.Color(hex);
   for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
 }
-function xform(g, x, y, z, rx, ry, rz, sx, sy, sz) {
+export function xform(g, x, y, z, rx, ry, rz, sx, sy, sz) {
   _o.position.set(x || 0, y || 0, z || 0); _o.rotation.set(rx || 0, ry || 0, rz || 0);
   _o.scale.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
   _o.updateMatrix(); g.applyMatrix4(_o.matrix); return g;
@@ -52,9 +58,10 @@ function mergeGeos(list) {
   if (col) out.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return out;
 }
+GS.mergeGeos = mergeGeos;
 // une pièce animée (userData.keep, ou userData.s = sens de balancement d'une jambe / d'un bras) n'est jamais fusionnée
-function isKept(o, root) { for (let p = o; p && p !== root; p = p.parent) if (p.userData && (p.userData.keep || p.userData.s !== undefined)) return true; return false; }
-function mergeByMaterial(root, refine, only) {   // fusionne les maillages immobiles qui partagent un matériau (refine = longueur max d'arête : maillage assez fin pour se déformer ; only = ensemble de matériaux concernés)
+export function isKept(o, root) { for (let p = o; p && p !== root; p = p.parent) if (p.userData && (p.userData.keep || p.userData.s !== undefined)) return true; return false; }
+export function mergeByMaterial(root, refine, only) {   // fusionne les maillages immobiles qui partagent un matériau (refine = longueur max d'arête : maillage assez fin pour se déformer ; only = ensemble de matériaux concernés)
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), m4 = new THREE.Matrix4();
   const groups = new Map(), dead = [];
@@ -143,8 +150,9 @@ function refineGeo(g, maxLen) {
 // Jusqu'à 8 bosses. Chacune : un centre (repère de la voiture), un rayon, une direction d'enfoncement, une profondeur.
 // Le même champ de déformation s'applique à toute la carrosserie (peinture, vitres, pare-chocs, phares) : les pièces restent collées.
 // Effet purement visuel : la simulation ne lit jamais ces valeurs (vitesse et réactions de la voiture ne changent pas).
-const DENT_N = 8;
-const dentA = [], dentB = [];
+export const DENT_N = 8;
+export const dentA = [];
+export const dentB = [];
 for (let i = 0; i < DENT_N; i++) { dentA.push(new THREE.Vector4(0, 0, 0, 1)); dentB.push(new THREE.Vector4(0, 0, 0, 0)); }
 const DENT_GLSL = `
 uniform vec4 uDentA[8];
@@ -172,7 +180,7 @@ vec3 dentField(vec3 p, inout vec3 n, out float dmg) {
   return disp;
 }`;
 // o.tint / o.tintAmt : couleur de la tôle mise à nu ; o.rough : la peinture devient mate, rayée
-function makeDentable(mat, o) {
+export function makeDentable(mat, o) {
   o = o || {};
   const lit = !mat.isMeshBasicMaterial;
   mat.onBeforeCompile = sh => {
@@ -221,7 +229,7 @@ vec3 dentBump(vec3 sp, vec3 sn, vec2 dh) {
   mat.needsUpdate = true;
   return mat;
 }
-function profileGeo(pts, width, bevel) {  // silhouette de profil extrudée sur la largeur
+export function profileGeo(pts, width, bevel) {  // silhouette de profil extrudée sur la largeur
   const sh = new THREE.Shape(); pts.forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1]));
   const dep = width - 2 * bevel;
   const g = new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 1 });

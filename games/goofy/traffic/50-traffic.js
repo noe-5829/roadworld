@@ -1,17 +1,23 @@
+// Porté de legacy/src/js/50-traffic.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { $, save } from '../player/30-state.js';
+import { scene, useEnv } from '../render/10-rendering.js';
+import { paint, profileGeo, xform } from '../tools/31-tools.js';
+import { ROAD_SP, clamp, roadOffset, surfaceAt, wig } from '../world/00-core.js';
 // ================= circulation =================
-const traffic = [];
+export const traffic = [];
 const MAXT = 12;
 let trafficTimer = 1;
 const TRAFFIC_COLORS = [0xc0392b, 0x2980b9, 0xf1c40f, 0x27ae60, 0xecf0f1, 0x2c3e50, 0x8e44ad, 0xe67e22, 0x95a5a6];
-const CAR_NAME = { hatch: 'Citadine', taxi: 'Taxi', sport: 'Voiture de sport', pickup: 'Pick-up', van: 'Camionnette', ambulance: 'Ambulance', bus: 'Bus', truck: 'Camion' };
+export const CAR_NAME = { hatch: 'Citadine', taxi: 'Taxi', sport: 'Voiture de sport', pickup: 'Pick-up', van: 'Camionnette', ambulance: 'Ambulance', bus: 'Bus', truck: 'Camion' };
 // les véhicules qu'on croise : citadines et taxis surtout, quelques sportives, des utilitaires, parfois une ambulance, un bus, un camion
-function pickCarType(city) {
+export function pickCarType(city) {
   const r = Math.random();
   if (city) return r < 0.4 ? 'hatch' : r < 0.58 ? 'taxi' : r < 0.68 ? 'sport' : r < 0.8 ? 'pickup' : r < 0.9 ? 'van' : r < 0.94 ? 'ambulance' : 'truck';
   return r < 0.38 ? 'hatch' : r < 0.5 ? 'taxi' : r < 0.6 ? 'sport' : r < 0.72 ? 'pickup' : r < 0.84 ? 'van' : r < 0.88 ? 'ambulance' : r < 0.94 ? 'bus' : 'truck';
 }
 const BUS_COLORS = [0x2f6fb5, 0xc0392b, 0x2e8b57, 0xe08a1e];
-function carColor(type) {
+export function carColor(type) {
   if (type === 'taxi') return 0xf5a400;
   if (type === 'ambulance') return 0xf4f6f7;
   if (type === 'bus') return BUS_COLORS[Math.random() * BUS_COLORS.length | 0];
@@ -20,14 +26,18 @@ function carColor(type) {
 
 const trafficMat = useEnv(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, metalness: 0.3 }), 0.65);
 const lightsMat = new THREE.MeshBasicMaterial({ vertexColors: true });
-const GLASS = 0x0f1b28, TRIM = 0x15171a, HEADC = 0xfff1c9, TAILC = 0xc41c1c;
-const trafficCache = new Map(), wheelCache = new Map();
+const GLASS = 0x0f1b28;
+const TRIM = 0x15171a;
+const HEADC = 0xfff1c9;
+const TAILC = 0xc41c1c;
+const trafficCache = new Map();
+const wheelCache = new Map();
 
-function buildTraffic(type, hex) {
+export function buildTraffic(type, hex) {
   const key = type + hex;
   let e = trafficCache.get(key); if (e) return e;
   const body = [], lamp = [];
-  const P_ = (g, c, x, y, z) => { const q = paint(plain(g), c); if (x !== undefined) xform(q, x, y, z); return q; };
+  const P_ = (g, c, x, y, z) => { const q = paint(GS.plain(g), c); if (x !== undefined) xform(q, x, y, z); return q; };
   const bx = (w, h, d, c, x, y, z, list) => (list || body).push(P_(new THREE.BoxGeometry(w, h, d), c, x, y, z));
   const lights = (hz, tz, y, sx, w) => { for (const s of [-1, 1]) { bx(w || 0.36, 0.12, 0.05, HEADC, s * sx, y, hz, lamp); bx(w || 0.36, 0.12, 0.05, TAILC, s * sx, y, tz, lamp); } };
   let circles;
@@ -90,7 +100,7 @@ function buildTraffic(type, hex) {
     lights(-5.14, 4.53, 0.9, 0.8, 0.4);
     circles = [{ z: -3.8, r: 2.4 }, { z: 0, r: 2.4 }, { z: 3.2, r: 2.4 }];
   }
-  e = { body: mergeGeos(body), lamp: mergeGeos(lamp), circles };
+  e = { body: GS.mergeGeos(body), lamp: GS.mergeGeos(lamp), circles };
   trafficCache.set(key, e);
   return e;
 }
@@ -99,13 +109,13 @@ function wheelGeo(rad) {
   let g = wheelCache.get(k); if (g) return g;
   const parts = [];
   const tire = new THREE.CylinderGeometry(rad, rad, 0.32, 14); tire.rotateZ(Math.PI / 2);
-  parts.push(paint(plain(tire), 0x0d0d0f));
+  parts.push(paint(GS.plain(tire), 0x0d0d0f));
   const rim = new THREE.CylinderGeometry(rad * 0.62, rad * 0.62, 0.34, 10); rim.rotateZ(Math.PI / 2);
-  parts.push(paint(plain(rim), 0x7d838b));
-  for (let i = 0; i < 3; i++) parts.push(xform(paint(plain(new THREE.BoxGeometry(0.36, rad * 1.3, 0.07)), 0xc4c9cf), 0, 0, 0, i * Math.PI / 3));
-  g = mergeGeos(parts); wheelCache.set(k, g); return g;
+  parts.push(paint(GS.plain(rim), 0x7d838b));
+  for (let i = 0; i < 3; i++) parts.push(xform(paint(GS.plain(new THREE.BoxGeometry(0.36, rad * 1.3, 0.07)), 0xc4c9cf), 0, 0, 0, i * Math.PI / 3));
+  g = GS.mergeGeos(parts); wheelCache.set(k, g); return g;
 }
-function makeTrafficCar(type, hex) {
+export function makeTrafficCar(type, hex) {
   const e = buildTraffic(type, hex);
   const g = new THREE.Group();
   g.rotation.order = 'YXZ';
@@ -126,13 +136,13 @@ function makeTrafficCar(type, hex) {
   return { g, spins, circles: e.circles, body: bm };
 }
 
-function laneX(k, z, zdir) { return k * ROAD_SP + wig(z, k) + 3.3 * (zdir < 0 ? 1 : -1); }
+export function laneX(k, z, zdir) { return k * ROAD_SP + wig(z, k) + 3.3 * (zdir < 0 ? 1 : -1); }
 
 function trySpawnTraffic() {
-  if (Math.abs(roadOffset(P.x, P.z)) > 500) return;
-  const k = Math.round(P.x / ROAD_SP);
+  if (Math.abs(roadOffset(GS.P.x, GS.P.z)) > 500) return;
+  const k = Math.round(GS.P.x / ROAD_SP);
   const zdir = Math.random() < 0.5 ? -1 : 1;
-  const z = P.z + (Math.random() < 0.5 ? 1 : -1) * (420 + Math.random() * 180);
+  const z = GS.P.z + (Math.random() < 0.5 ? 1 : -1) * (420 + Math.random() * 180);
   for (const o of traffic) if (o.k === k && o.zdir === zdir && Math.abs(o.z - z) < 60) return;
   const type = pickCarType(false);
   const m = makeTrafficCar(type, carColor(type));
@@ -140,12 +150,12 @@ function trySpawnTraffic() {
   traffic.push({ type, g: m.g, body: m.body, spins: m.spins, circles: m.circles, k, z, zdir, v, vt: v, x: laneX(k, z, zdir), y: 0, yaw: 0, fx: 0, fz: zdir, pitch: 0, base: v, wOn: true });
 }
 
-function updateTraffic(dt) {
+export function updateTraffic(dt) {
   trafficTimer -= dt;
   if (trafficTimer <= 0) { trafficTimer = 0.7; if (traffic.length < MAXT) trySpawnTraffic(); }
   for (let i = traffic.length - 1; i >= 0; i--) {
     const T = traffic[i];
-    if (Math.hypot(T.x - P.x, T.z - P.z) > 800) { scene.remove(T.g); traffic.splice(i, 1); continue; }
+    if (Math.hypot(T.x - GS.P.x, T.z - GS.P.z) > 800) { scene.remove(T.g); traffic.splice(i, 1); continue; }
     // vitesse souhaitée : ralentir derrière un véhicule ou devant le joueur
     let vt = T.base;
     for (const o of traffic) {
@@ -153,8 +163,8 @@ function updateTraffic(dt) {
       const gap = (o.z - T.z) * T.zdir - 6;
       if (gap > 0 && gap < 40) vt = Math.min(vt, o.v, Math.max(0, gap * 1.2));
     }
-    const gp = (P.z - T.z) * T.zdir - 6;
-    if (gp > 0 && gp < 40 && Math.abs(P.x - T.x) < 2.8) vt = Math.min(vt, Math.max(0, gp * 1.2));
+    const gp = (GS.P.z - T.z) * T.zdir - 6;
+    if (gp > 0 && gp < 40 && Math.abs(GS.P.x - T.x) < 2.8) vt = Math.min(vt, Math.max(0, gp * 1.2));
     T.v += clamp(vt - T.v, -25 * dt, 6 * dt);
 
     const dxdz = (wig(T.z + 1, T.k) - wig(T.z - 1, T.k)) / 2;
@@ -166,7 +176,7 @@ function updateTraffic(dt) {
     const hf = surfaceAt(T.x + T.fx * 1.8, T.z + T.fz * 1.8), hb = surfaceAt(T.x - T.fx * 1.8, T.z - T.fz * 1.8);
     T.y = (hf + hb) / 2;
     T.pitch = Math.atan2(hf - hb, 3.6);
-    const dd = Math.hypot(T.x - P.x, T.z - P.z), nearC = dd < 150;
+    const dd = Math.hypot(T.x - GS.P.x, T.z - GS.P.z), nearC = dd < 150;
     if (nearC) for (const s of T.spins) s.rotation.x -= T.v * dt / 0.4;
     if (nearC !== T.wOn) { T.wOn = nearC; for (const s of T.spins) s.visible = nearC; }
     T.body.castShadow = dd < 125;
@@ -176,37 +186,36 @@ function updateTraffic(dt) {
 
 
 // ---- collisions et destruction ----
-let carsDestroyed = save.c | 0;
-const wrecks = [];
-function destroyTraffic(T, i, power, lite) {
-  createExplosion(T.x, T.y, T.z, power, lite);
+GS.carsDestroyed = save.c | 0;
+export const wrecks = [];
+export function destroyTraffic(T, i, power, lite) {
+  GS.createExplosion(T.x, T.y, T.z, power, lite);
   traffic.splice(i, 1);
   if (lite) scene.remove(T.g);
   else {   // l'épave est projetée en avant en tournoyant, puis retombe et explose une seconde fois
-    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), sp = 16 + 9 * power + Math.hypot(P.vx, P.vz) * 0.45;
+    const fx = -Math.sin(GS.P.yaw), fz = -Math.cos(GS.P.yaw), sp = 16 + 9 * power + Math.hypot(GS.P.vx, GS.P.vz) * 0.45;
     wrecks.push({ g: T.g, x: T.x, y: T.y, z: T.z, vx: fx * sp + (Math.random() - 0.5) * 6, vz: fz * sp + (Math.random() - 0.5) * 6, vy: 11 + Math.random() * 6,
       sx: (Math.random() - 0.5) * 7, sy: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 8, rx: T.pitch || 0, ry: T.yaw, rz: 0, age: 0, pf: 0 });
   }
-  carsDestroyed++;
-  $('kills').textContent = carsDestroyed;
-  addMoney(CAR_REW[T.type] || 30, CAR_NAME[T.type] || 'Voiture');
-  heatAdd(9, 'voiture');
+  GS.carsDestroyed++;
+  GS.addMoney(GS.CAR_REW[T.type] || 30, CAR_NAME[T.type] || 'Voiture');
+  GS.heatAdd(9, 'voiture');
 }
-function collideTraffic() {
+export function collideTraffic() {
   for (let i = traffic.length - 1; i >= 0; i--) {
     const T = traffic[i];
     const tbx = Math.sin(T.yaw), tbz = Math.cos(T.yaw);
     let hit = false, impact = 0, hnx = 0, hnz = 0;
     for (const c of T.circles) {
       const cx = T.x + tbx * c.z, cz = T.z + tbz * c.z;
-      const ex = P.x - cx, ez = P.z - cz, rr = c.r + 1.7;
+      const ex = GS.P.x - cx, ez = GS.P.z - cz, rr = c.r + 1.7;
       const d2 = ex * ex + ez * ez;
       if (d2 < rr * rr) {
         const d = Math.sqrt(d2) || 0.001, nx = ex / d, nz = ez / d;
-        const rel = (P.vx - T.fx * T.v) * nx + (P.vz - T.fz * T.v) * nz;
+        const rel = (GS.P.vx - T.fx * T.v) * nx + (GS.P.vz - T.fz * T.v) * nz;
         impact = Math.max(impact, Math.abs(rel));
         // Le joueur conserve l'avantage : la voiture percutée est éjectée et détruite.
-        P.x += nx * (rr - d) * 0.45; P.z += nz * (rr - d) * 0.45;
+        GS.P.x += nx * (rr - d) * 0.45; GS.P.z += nz * (rr - d) * 0.45;
         hit = true; hnx = nx; hnz = nz;
         break;
       }
@@ -216,8 +225,8 @@ function collideTraffic() {
       destroyTraffic(T, i, pw, false);
       // casser des voitures n'abîme pas la tienne : ni bosse, ni point de vie perdu
       // le souffle de l'explosion propulse la voiture vers l'avant
-      const kick = 12 + 8 * pw, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
-      P.vx += fx * kick; P.vz += fz * kick; nitK = Math.min(1, nitK + 0.7);
+      const kick = 12 + 8 * pw, fx = -Math.sin(GS.P.yaw), fz = -Math.cos(GS.P.yaw);
+      GS.P.vx += fx * kick; GS.P.vz += fz * kick; GS.nitK = Math.min(1, GS.nitK + 0.7);
     }
   }
 }

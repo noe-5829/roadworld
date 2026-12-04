@@ -1,7 +1,7 @@
 # Règle des couleurs (sortie sRGB et color(hex)) à écrire dans docs/ARCHITECTURE.md
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort (à trancher avant que les missions 2 à 7 écrivent leurs couleurs)
-État : faite (le chef, 4 décembre)
+État : ouverte
 
 ## Contexte
 Three r128 traite une couleur hexadécimale brute comme **linéaire** : avec une sortie sRGB, `new THREE.Color(0x61b15b)` s'affiche trop claire ; sans sortie sRGB, éclairage et textures sont faux (piège noté dans `LEGACY-V17.md`). `ARCHITECTURE.md` dit « le noyau fixe le choix ». Il faut une règle unique, sinon chaque jeu règle ses teintes « à la louche ».
@@ -25,4 +25,4 @@ Tone mapping : **aucun par défaut** (aplats exacts, pour Arcade). La v17 utilis
 
 Conséquences : le jeu modèle (`games/_template`) et les stubs des autres missions (`createSky`, `createVehicle`, jeu modèle) utilisent encore des hex bruts : ils paraissent **nettement plus clairs, délavés**, tant qu'ils ne sont pas convertis avec `color()` (sans danger, c'est attendu). Avec une sortie sRGB le calcul de lumière est linéaire : les intensités de lumière (mission 3) se règlent à l'œil sur ce rendu.
 
-RÉPONSE : Validé : règle écrite dans ARCHITECTURE.md (sRGB, color(hex), pas de tone mapping par défaut).
+RÉPONSE :

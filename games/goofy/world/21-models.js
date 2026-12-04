@@ -1,5 +1,7 @@
+// Porté de legacy/src/js/21-models.js (v17). Voir games/goofy/AGENT.md.
+import { B_BADLANDS, B_DESERT, B_JUNGLE, B_SAVANNA, B_SWAMP, B_TAIGA, B_TUNDRA, clamp, h2 } from './00-core.js';
 // ================= modèles (arbres, rochers, fleurs) =================
-const _o = new THREE.Object3D();
+export const _o = new THREE.Object3D();
 function M4(x, y, z, rx, ry, rz, sx, sy, sz) {
   _o.position.set(x, y, z); _o.rotation.set(rx || 0, ry || 0, rz || 0);
   _o.scale.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
@@ -42,9 +44,11 @@ function buildMerged(parts, minY, H) {
   geo.computeVertexNormals();
   return geo;
 }
-const BROWN = [0.3, 0.2, 0.12], LEAF = [0.14, 0.4, 0.18], LEAF2 = [0.22, 0.5, 0.2];
+const BROWN = [0.3, 0.2, 0.12];
+const LEAF = [0.14, 0.4, 0.18];
+const LEAF2 = [0.22, 0.5, 0.2];
 
-const GEO = {};
+export const GEO = {};
 GEO.pine = buildMerged([
   { geo: new THREE.CylinderGeometry(0.28, 0.42, 3, 6), m: TR(0, 1.5, 0), c: BROWN },
   { geo: new THREE.ConeGeometry(3.0, 4.2, 8), m: TR(0, 3.5, 0), c: LEAF },
@@ -144,7 +148,7 @@ const leafMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const dummy = new THREE.Object3D();
 const tintC = new THREE.Color();
 
-function leafTint(b, rng, kind) {
+export function leafTint(b, rng, kind) {
   const s = 0.85 + rng() * 0.35;
   if (kind === 'pine') return [s * (0.95 + rng() * 0.1), s, s * (0.95 + rng() * 0.15)];
   if (kind === 'snowpine') { const q = 0.95 + rng() * 0.1; return [q, q, q]; }
@@ -174,9 +178,9 @@ function leafTint(b, rng, kind) {
   if (v < 0.3) return [0.75, 0.95, 0.9];
   return [s, s * (1 + rng() * 0.1), s * 0.95];
 }
-const FLOWER_COLORS = [[1.5, 0.2, 0.2], [1.6, 1.4, 0.2], [1.3, 1.3, 1.3], [1.6, 0.8, 0.2]];
+export const FLOWER_COLORS = [[1.5, 0.2, 0.2], [1.6, 1.4, 0.2], [1.3, 1.3, 1.3], [1.6, 0.8, 0.2]];
 
-function makeInstances(geo, list) {
+export function makeInstances(geo, list) {
   if (!list.length) return null;
   const mesh = new THREE.InstancedMesh(geo, leafMat, list.length);
   mesh.frustumCulled = false;

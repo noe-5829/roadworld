@@ -1,7 +1,8 @@
+// Porté de legacy/src/js/20-terrain-shader.js (v17). Voir games/goofy/AGENT.md.
 // ================= matériau du terrain =================
 // La route, le grain du sol et les détails sont dessinés dans le shader (bruit procédural qui se répète tous les 1024 m)
-const uOrigin = { value: new THREE.Vector2() };
-const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0.02 });
+export const uOrigin = { value: new THREE.Vector2() };
+export const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0.02 });
 terrainMat.onBeforeCompile = (shader) => {
   shader.uniforms.uOrigin = uOrigin;
   shader.vertexShader = shader.vertexShader

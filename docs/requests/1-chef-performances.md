@@ -1,7 +1,7 @@
 # Performances : paliers, résolution adaptative, schedule annulable, incrustation F3
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : faite (le chef, 4 décembre)
+État : ouverte
 
 ## Contexte
 Contrat §7 : `quality`, `tier`, `budget`, `stats`, `setQuality`, `schedule`, `perf:quality`. `PERFORMANCE.md` : 60 i/s à 1080p sur MacBook Air M1 et GPU intégrés, F3 fourni par le noyau, tout jeu lit `ctx.perf.tier`.
@@ -14,4 +14,4 @@ Contrat §7 : `quality`, `tier`, `budget`, `stats`, `setQuality`, `schedule`, `p
 - `schedule(fn, priorité)` : `fn` peut renvoyer `true` pour être rappelée (travail en plusieurs tranches) ; retourne une fonction d'**annulation**. Budget 3 ms/image au total (1,5 ms si l'image est déjà lente).
 - **F3** : FPS, ms, appels, triangles, géométries, textures, mémoire GPU estimée, qualité, résolution, ratio, mémoire JS ; en `?debug` + GPU et origine. `?fps=1` l'affiche sans la mémoriser. Plafond d'images : voir `1-chef-cycle-de-vie.md`.
 
-RÉPONSE : Validé : fpsCap, paliers, F3 (CONTRACT.md et PERFORMANCE.md).
+RÉPONSE :

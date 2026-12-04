@@ -1,5 +1,13 @@
+// Porté de legacy/src/js/52-animals.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { addSplat, bleed } from '../fx/51-particles.js';
+import { $, save } from '../player/30-state.js';
+import { scene } from '../render/10-rendering.js';
+import { bgeo, paint, xform } from '../tools/31-tools.js';
+import { biomeAt, clamp, normAngle, roadOffset, surfaceAt } from '../world/00-core.js';
+import { rouletteBiome } from '../world/22-chunks.js';
 // ================= animaux =================
-const animals = [];
+export const animals = [];
 const MAXA = 44;
 let animalTimer = 0.25;
 const SPECIES = {
@@ -26,12 +34,13 @@ const HERD = { deer: 3, cow: 4, sheep: 4, camel: 2, zebra: 3, bear: 1, panther: 
 
 // Chaque espèce est fusionnée en UN maillage (corps) + 4 pattes : 5 appels de dessin au lieu d'une trentaine.
 const animalMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-const sphGeos = new Map(), animalGeos = new Map();
-function sph(seg) { let g = sphGeos.get(seg); if (!g) { g = new THREE.SphereGeometry(1, seg, Math.max(4, Math.round(seg * 0.65))); sphGeos.set(seg, g); } return g; }
+const sphGeos = new Map();
+const animalGeos = new Map();
+export function sph(seg) { let g = sphGeos.get(seg); if (!g) { g = new THREE.SphereGeometry(1, seg, Math.max(4, Math.round(seg * 0.65))); sphGeos.set(seg, g); } return g; }
 function buildAnimal(name) {
   let e = animalGeos.get(name); if (e) return e;
   const o = SPECIES[name], parts = [];
-  const add = (geo, hex, x, y, z, rx, ry, rz, sx, sy, sz) => { const g = paint(plain(geo), hex); xform(g, x, y, z, rx, ry, rz, sx, sy, sz); parts.push(g); };
+  const add = (geo, hex, x, y, z, rx, ry, rz, sx, sy, sz) => { const g = paint(GS.plain(geo), hex); xform(g, x, y, z, rx, ry, rz, sx, sy, sz); parts.push(g); };
   const S = (sx, sy, sz, hex, x, y, z, seg, rx, ry, rz) => add(sph(seg || 10), hex, x, y, z, rx, ry, rz, sx, sy, sz);
   const B = (w, h, d, hex, x, y, z) => add(bgeo(w, h, d), hex, x, y, z);
   const body = o.col, dark = o.dark || o.col, hc = o.headCol || o.col;
@@ -56,14 +65,14 @@ function buildAnimal(name) {
   if (o.hump) S(0.48, 0.42, 0.52, body, 0, topY + 0.12, -0.12, 9);
   if (o.spots) { B(o.wid + 0.02, 0.35, 0.55, dark, 0, by + 0.1, 0.25); B(o.wid + 0.02, 0.3, 0.4, dark, 0, by - 0.05, -0.55); }
   if (o.stripes) for (let i = -3; i <= 2; i++) B(o.wid + 0.02, o.hgt + 0.02, 0.08, dark, 0, by, i * 0.3);
-  const leg = paint(plain(new THREE.BoxGeometry(o.lw, o.legH, o.lw)), dark); leg.translate(0, -o.legH / 2, 0);
+  const leg = paint(GS.plain(new THREE.BoxGeometry(o.lw, o.legH, o.lw)), dark); leg.translate(0, -o.legH / 2, 0);
   const legPos = [];
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) legPos.push([sx * o.wid * 0.38, o.legH, sz * o.len * 0.36, (sx * sz > 0) ? 0 : Math.PI]);
-  e = { geo: mergeGeos(parts), leg, legPos };
+  e = { geo: GS.mergeGeos(parts), leg, legPos };
   animalGeos.set(name, e);
   return e;
 }
-function makeAnimal(name) {
+export function makeAnimal(name) {
   const e = buildAnimal(name);
   const g = new THREE.Group();
   const body = new THREE.Mesh(e.geo, animalMat); body.castShadow = true; g.add(body);
@@ -76,15 +85,15 @@ function makeAnimal(name) {
   return { g, legs, body };
 }
 
-const auraGeo = new THREE.SphereGeometry(1, 14, 10);
-const auraMats = [null,
+export const auraGeo = new THREE.SphereGeometry(1, 14, 10);
+export const auraMats = [null,
   new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }),
   new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending })];
 function spawnAnimalHerd() {
   const ang = Math.random() * Math.PI * 2, dist = 55 + Math.random() * 420;
-  const x = P.x + Math.cos(ang) * dist, z = P.z + Math.sin(ang) * dist;
+  const x = GS.P.x + Math.cos(ang) * dist, z = GS.P.z + Math.sin(ang) * dist;
   if (Math.abs(roadOffset(x, z)) < 11) return;
-  if (CITY.mask(x, z) > 0.05) return;
+  if (GS.CITY.mask(x, z) > 0.05) return;
   const h = surfaceAt(x, z);
   if (h < -8 || h > 60) return;
   if (Math.abs(surfaceAt(x + 3, z) - h) / 3 > 0.5) return;
@@ -114,20 +123,20 @@ function spawnAnimalHerd() {
   }
 }
 
-function updateAnimals(dt) {
+export function updateAnimals(dt) {
   animalTimer -= dt;
   if (animalTimer <= 0) { animalTimer = 0.42; if (animals.length < MAXA) spawnAnimalHerd(); }
-  const pspd = onFoot ? 0 : Math.hypot(P.vx, P.vz);     // à pied : ni écrasées ni effrayées
+  const pspd = GS.onFoot ? 0 : Math.hypot(GS.P.vx, GS.P.vz);     // à pied : ni écrasées ni effrayées
   for (let i = animals.length - 1; i >= 0; i--) {
     const a = animals[i];
-    const dx = a.x - P.x, dz = a.z - P.z, pd = Math.hypot(dx, dz);
+    const dx = a.x - GS.P.x, dz = a.z - GS.P.z, pd = Math.hypot(dx, dz);
     if (pd > 620) { scene.remove(a.g); animals.splice(i, 1); continue; }
     if (a.dead) { updateCorpse(a, dt); if (a.age > 45) { scene.remove(a.g); animals.splice(i, 1); } continue; }
     if (pd > 180 && (++a.n & 3)) continue;           // les bêtes lointaines se mettent à jour moins souvent
     {
-      const sx = P.x - P.px, sz = P.z - P.pz, l2 = sx * sx + sz * sz;
-      const tt = l2 > 1e-6 ? clamp(((a.x - P.px) * sx + (a.z - P.pz) * sz) / l2, 0, 1) : 0;
-      if (P.alt < 3 && pspd > 5 && Math.hypot(P.px + sx * tt - a.x, P.pz + sz * tt - a.z) < 2.4 * Math.max(0.8, a.sc)) { killAnimal(a, pspd); continue; }
+      const sx = GS.P.x - GS.P.px, sz = GS.P.z - GS.P.pz, l2 = sx * sx + sz * sz;
+      const tt = l2 > 1e-6 ? clamp(((a.x - GS.P.px) * sx + (a.z - GS.P.pz) * sz) / l2, 0, 1) : 0;
+      if (GS.P.alt < 3 && pspd > 5 && Math.hypot(GS.P.px + sx * tt - a.x, GS.P.pz + sz * tt - a.z) < 2.4 * Math.max(0.8, a.sc)) { killAnimal(a, pspd); continue; }
     }
     if (pd < 35 && pspd > 4) {
       if (a.state !== 'flee') { a.state = 'flee'; a.t = 6; }
@@ -156,20 +165,20 @@ function updateAnimals(dt) {
 }
 
 // ================= mort des animaux =================
-let animalsKilled = save.a | 0;
-function killAnimal(a, spd) {
+GS.animalsKilled = save.a | 0;
+export function killAnimal(a, spd) {
   const S = SPECIES[a.name], m = Math.sqrt(S.len * S.wid);
   a.dead = true; a.age = 0; a.state = 'dead'; a.sp = 0; a.bleed = 7; a.bt = 0;
-  a.kvx = P.vx * 0.8 + (Math.random() - 0.5) * 4; a.kvz = P.vz * 0.8 + (Math.random() - 0.5) * 4;
+  a.kvx = GS.P.vx * 0.8 + (Math.random() - 0.5) * 4; a.kvz = GS.P.vz * 0.8 + (Math.random() - 0.5) * 4;
   a.kvy = 6 + Math.random() * 8 + Math.min(spd, 60) * 0.15; a.spin = (Math.random() - 0.5) * 12;
   for (const l of a.legs) l.pv.rotation.x = (Math.random() - 0.5) * 1.6;
-  bleed(a.x, a.y + 0.8, a.z, 1.4 * m + 0.6, P.vx, P.vz);
-  animalsKilled++; $('akills').textContent = animalsKilled;
+  bleed(a.x, a.y + 0.8, a.z, 1.4 * m + 0.6, GS.P.vx, GS.P.vz);
+  GS.animalsKilled++;
   if (a.aura) a.aura.visible = false;
-  rewardAnimal(a);
-  heatAdd(3 + 2 * (a.tier | 0), 'bête');
+  GS.rewardAnimal(a);
+  GS.heatAdd(3 + 2 * (a.tier | 0), 'bête');
 }
-function updateCorpse(a, dt) {
+export function updateCorpse(a, dt) {
   a.age += dt;
   const sh = surfaceAt(a.x, a.z);
   if (a.kvy > 0 || a.y > sh + 0.05) {

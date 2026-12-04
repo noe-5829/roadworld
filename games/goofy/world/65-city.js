@@ -1,3 +1,17 @@
+// Porté de legacy/src/js/65-city.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { animals, auraGeo, auraMats, updateCorpse } from '../animals/52-animals.js';
+import { TIER_MUL, TIER_TXT } from '../economy/60-economy.js';
+import { bleed, puff } from '../fx/51-particles.js';
+import { animatePerson, buildPerson, pedLook, setPersonLOD } from '../people/43-people.js';
+import { $, save, setMode, showHint } from '../player/30-state.js';
+import { carCrash } from '../player/42-damage.js';
+import { crashHurt } from '../player/64-survival.js';
+import { QS, scene } from '../render/10-rendering.js';
+import { CAR_NAME, carColor, makeTrafficCar, pickCarType, traffic, wrecks } from '../traffic/50-traffic.js';
+import { B_PLAINS, CH, ROAD_SP, clamp, h2, mixv, mulberry32, normAngle, roadOffset, ss, surfaceAt, vn, wig } from './00-core.js';
+import { terrainMat } from './20-terrain-shader.js';
+import { GEO, leafTint, makeInstances } from './21-models.js';
 // ================= biome Ville (fichier autonome : lire BIOME-VILLE.txt) =================
 // Une ville = une grille de blocs fabriquée dans un repère local (u, v) tourné pour suivre l'autoroute.
 // L'autoroute devient l'avenue centrale. Dans une ville : relief aplati, plus d'arbres sauvages, ni de vol ni de turbo.
@@ -295,14 +309,14 @@ function cityPushOut(c, o, pr) {
 }
 // ---------- collisions : la voiture rebondit sur les immeubles, lampadaires et arbres du parc ----------
 function cityCollide(c) {
-  if (P.alt > 8) return;
-  const n = cityPushOut(c, P, onFoot ? 0.5 : 1.55);   // rayon du joueur : voiture ou piéton
+  if (GS.P.alt > 8) return;
+  const n = cityPushOut(c, GS.P, GS.onFoot ? 0.5 : 1.55);   // rayon du joueur : voiture ou piéton
   if (!n) return;
-  const wx = n.x, wz = n.z, vn_ = P.vx * wx + P.vz * wz;
+  const wx = n.x, wz = n.z, vn_ = GS.P.vx * wx + GS.P.vz * wz;
   if (vn_ < 0) {
-    P.vx -= 1.3 * vn_ * wx; P.vz -= 1.3 * vn_ * wz;
-    if (vn_ < -12 && !onFoot) { puff(P.x, P.y + 0.8, P.z); puff(P.x - wx, P.y + 1.2, P.z - wz); }
-    if (vn_ < -2.5 && !onFoot) { carCrash({ sev: -vn_, nx: wx, nz: wz, t: null }); crashHurt(-vn_); }   // la tôle se froisse : étincelles et bruit comme contre un arbre ; un très gros choc fait aussi mal
+    GS.P.vx -= 1.3 * vn_ * wx; GS.P.vz -= 1.3 * vn_ * wz;
+    if (vn_ < -12 && !GS.onFoot) { puff(GS.P.x, GS.P.y + 0.8, GS.P.z); puff(GS.P.x - wx, GS.P.y + 1.2, GS.P.z - wz); }
+    if (vn_ < -2.5 && !GS.onFoot) { carCrash({ sev: -vn_, nx: wx, nz: wz, t: null }); crashHurt(-vn_); }   // la tôle se froisse : étincelles et bruit comme contre un arbre ; un très gros choc fait aussi mal
   }
 }
 // n'importe quel véhicule ou piéton (police) : repoussé hors de la ville la plus proche
@@ -330,13 +344,13 @@ function pedNext(p) {
   let ok = opts.filter(o => !p.prev || o.join() !== p.prev);
   if (!ok.length) ok = opts;
   let pick = ok[Math.random() * ok.length | 0];
-  if (p.flee) { let bd = -1; for (const o of ok) { const [x, z] = nodePos(p.c, o), d = Math.hypot(x - P.x, z - P.z); if (d > bd) { bd = d; pick = o; } } }
+  if (p.flee) { let bd = -1; for (const o of ok) { const [x, z] = nodePos(p.c, o), d = Math.hypot(x - GS.P.x, z - GS.P.z); if (d > bd) { bd = d; pick = o; } } }
   p.prev = p.n.join(); p.n = pick;
   [p.tx, p.tz] = nodePos(p.c, pick);
 }
 function spawnPed(c) {
   const n = [Math.random() * 7 | 0, Math.random() * 10 | 0, Math.random() < 0.5 ? -1 : 1, Math.random() < 0.5 ? -1 : 1];
-  const [x, z] = nodePos(c, n), d = Math.hypot(x - P.x, z - P.z);
+  const [x, z] = nodePos(c, n), d = Math.hypot(x - GS.P.x, z - GS.P.z);
   if (d < 40 || d > 170) return false;
   const roll = Math.random(), tier = roll < 0.015 ? 2 : (roll < 0.085 ? 1 : 0), m = makePed(tier);
   const sc = 0.92 + Math.random() * 0.2; m.g.scale.setScalar(sc);
@@ -348,22 +362,22 @@ function spawnPed(c) {
 }
 function killPed(p) {
   p.dead = true; p.age = 0; p.bleed = 5; p.bt = 0;
-  p.kvx = P.vx * 0.8 + (Math.random() - 0.5) * 4; p.kvz = P.vz * 0.8 + (Math.random() - 0.5) * 4;
-  p.kvy = 5 + Math.random() * 7 + Math.min(Math.hypot(P.vx, P.vz), 60) * 0.15; p.spin = (Math.random() - 0.5) * 12;
+  p.kvx = GS.P.vx * 0.8 + (Math.random() - 0.5) * 4; p.kvz = GS.P.vz * 0.8 + (Math.random() - 0.5) * 4;
+  p.kvy = 5 + Math.random() * 7 + Math.min(Math.hypot(GS.P.vx, GS.P.vz), 60) * 0.15; p.spin = (Math.random() - 0.5) * 12;
   setPersonLOD(p.per, false); p.per.root.rotation.x = 0; p.per.root.position.y = 0;
   for (const l of p.legs) l.pv.rotation.x = (Math.random() - 0.5) * 1.6;
   for (const l of p.arms) { l.pv.rotation.x = (Math.random() - 0.5) * 2.6; l.pv.rotation.z = (Math.random() - 0.5) * 1.4; }
-  bleed(p.x, p.y + 0.9, p.z, 0.9, P.vx, P.vz);
+  bleed(p.x, p.y + 0.9, p.z, 0.9, GS.P.vx, GS.P.vz);
   if (p.aura) p.aura.visible = false;
   pedCombo = pedComboT > 0 ? Math.min(pedCombo + 1, 5) : 1; pedComboT = 4;     // enchaîner les passants multiplie le gain (×5 max)
-  pedsKilled++; const el = $('pkills'); if (el) el.textContent = pedsKilled;
-  addMoney(12 * TIER_MUL[p.tier] * pedCombo, 'Passant' + TIER_TXT[p.tier] + (pedCombo > 1 ? ' · combo ×' + pedCombo : ''));
-  heatAdd(18, 'passant');
+  pedsKilled++;
+  GS.addMoney(12 * TIER_MUL[p.tier] * pedCombo, 'Passant' + TIER_TXT[p.tier] + (pedCombo > 1 ? ' · combo ×' + pedCombo : ''));
+  GS.heatAdd(18, 'passant');
 }
 function pedStep(p, dt, pd, pspd) {
-  const sx = P.x - P.px, sz = P.z - P.pz, l2 = sx * sx + sz * sz;
-  const tt = l2 > 1e-6 ? clamp(((p.x - P.px) * sx + (p.z - P.pz) * sz) / l2, 0, 1) : 0;
-  if (P.alt < 3 && pspd > 4 && Math.hypot(P.px + sx * tt - p.x, P.pz + sz * tt - p.z) < 1.7) { killPed(p); return; }
+  const sx = GS.P.x - GS.P.px, sz = GS.P.z - GS.P.pz, l2 = sx * sx + sz * sz;
+  const tt = l2 > 1e-6 ? clamp(((p.x - GS.P.px) * sx + (p.z - GS.P.pz) * sz) / l2, 0, 1) : 0;
+  if (GS.P.alt < 3 && pspd > 4 && Math.hypot(GS.P.px + sx * tt - p.x, GS.P.pz + sz * tt - p.z) < 1.7) { killPed(p); return; }
   p.flee = pd < 26 && pspd > 8;
   const spd = p.flee ? 5.5 : p.sp0, ex = p.tx - p.x, ez = p.tz - p.z, d = Math.hypot(ex, ez);
   if (d < 0.5) pedNext(p);
@@ -390,7 +404,7 @@ function spawnCityCar(c, park) {
   else { st = Math.random() * 10 | 0; s = (Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 260); }
   const o = { c, ax, st, dir, s, l: 0, park, v: 0, lastX: -1 };
   carSetup(o);
-  const [x, z] = cW(c, ax ? s : o.l, ax ? o.l : s), d = Math.hypot(x - P.x, z - P.z);
+  const [x, z] = cW(c, ax ? s : o.l, ax ? o.l : s), d = Math.hypot(x - GS.P.x, z - GS.P.z);
   if (d < 50 || d > 230) return false;
   if (park) {                                                 // garées : jamais dans un carrefour
     const list = ax ? C_US : C_VS;
@@ -416,7 +430,7 @@ function carStep(o, dt, pd) {
     const chk = (x, z, v) => { const dx = x - o.x, dz = z - o.z, ah = dx * wfx + dz * wfz, sd = Math.abs(-dx * wfz + dz * wfx); if (ah > 0 && ah < 30 && sd < 2.7) vt = Math.min(vt, v, Math.max(0, (ah - 7) * 1.2)); };
     for (const q of cityCars) if (q !== o && (!q.park || Math.abs(q.l - carLane(q)) < 2.4)) chk(q.x, q.z, q.v);
     for (const q of traffic) chk(q.x, q.z, q.v);
-    chk(P.x, P.z, 0);
+    chk(GS.P.x, GS.P.z, 0);
     o.v += clamp(vt - o.v, -25 * dt, 6 * dt);
     const s0 = o.s; o.s += o.dir * o.v * dt;
     o.l += (tl - o.l) * Math.min(1, 4 * dt);
@@ -444,35 +458,35 @@ function carStep(o, dt, pd) {
   o.body.castShadow = pd < 125; o.g.visible = pd < 640;
 }
 function destroyCityCar(o, i, power, lite) {
-  createExplosion(o.x, o.y, o.z, power, lite);
+  GS.createExplosion(o.x, o.y, o.z, power, lite);
   cityCars.splice(i, 1);
   if (lite) scene.remove(o.g);
   else {   // comme le trafic de la route : l'épave est projetée en avant en tournoyant, puis retombe et explose une seconde fois
-    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), sp = 16 + 9 * power + Math.hypot(P.vx, P.vz) * 0.45;
+    const fx = -Math.sin(GS.P.yaw), fz = -Math.cos(GS.P.yaw), sp = 16 + 9 * power + Math.hypot(GS.P.vx, GS.P.vz) * 0.45;
     wrecks.push({ g: o.g, x: o.x, y: o.y, z: o.z, vx: fx * sp + (Math.random() - 0.5) * 6, vz: fz * sp + (Math.random() - 0.5) * 6, vy: 11 + Math.random() * 6,
       sx: (Math.random() - 0.5) * 7, sy: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 8, rx: o.pitch || 0, ry: o.yaw, rz: 0, age: 0, pf: 0 });
   }
-  carsDestroyed++; $('kills').textContent = carsDestroyed;
-  addMoney(CAR_REW[o.type] || 30, CAR_NAME[o.type] || 'Voiture');
-  heatAdd(9, 'voiture');
+  GS.carsDestroyed++;
+  GS.addMoney(GS.CAR_REW[o.type] || 30, CAR_NAME[o.type] || 'Voiture');
+  GS.heatAdd(9, 'voiture');
 }
 function cityCarHits() {
   for (let i = cityCars.length - 1; i >= 0; i--) {
     const o = cityCars[i], tbx = Math.sin(o.yaw), tbz = Math.cos(o.yaw);
     let hit = false, impact = 0, hnx = 0, hnz = 0;
     for (const q of o.circles) {
-      const cx = o.x + tbx * q.z, cz = o.z + tbz * q.z, ex = P.x - cx, ez = P.z - cz, rr = q.r + 1.7, d2 = ex * ex + ez * ez;
+      const cx = o.x + tbx * q.z, cz = o.z + tbz * q.z, ex = GS.P.x - cx, ez = GS.P.z - cz, rr = q.r + 1.7, d2 = ex * ex + ez * ez;
       if (d2 < rr * rr) {
         const d = Math.sqrt(d2) || 0.001, nx = ex / d, nz = ez / d;
-        impact = Math.abs((P.vx - tbx * -o.v) * nx + (P.vz - tbz * -o.v) * nz);
-        P.x += nx * (rr - d) * 0.45; P.z += nz * (rr - d) * 0.45; hit = true; hnx = nx; hnz = nz; break;
+        impact = Math.abs((GS.P.vx - tbx * -o.v) * nx + (GS.P.vz - tbz * -o.v) * nz);
+        GS.P.x += nx * (rr - d) * 0.45; GS.P.z += nz * (rr - d) * 0.45; hit = true; hnx = nx; hnz = nz; break;
       }
     }
     if (!hit) continue;
     const pw = clamp(impact / 22, 0.8, 1.8);
     destroyCityCar(o, i, pw, false);
-    const kick = 12 + 8 * pw, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);   // le souffle propulse la voiture
-    P.vx += fx * kick; P.vz += fz * kick; nitK = Math.min(1, nitK + 0.7);
+    const kick = 12 + 8 * pw, fx = -Math.sin(GS.P.yaw), fz = -Math.cos(GS.P.yaw);   // le souffle propulse la voiture
+    GS.P.vx += fx * kick; GS.P.vz += fz * kick; GS.nitK = Math.min(1, GS.nitK + 0.7);
   }
 }
 function cityBlast(x, z, r) {                  // appelé par blastAt (météores, explosions) : tue passants et voitures de la ville
@@ -482,31 +496,31 @@ function cityBlast(x, z, r) {                  // appelé par blastAt (météore
 
 // ---------- gestion : villes proches, population, mode, interface ----------
 function cityManage() {
-  const k = Math.round(P.x / ROAD_SP), s = Math.floor(P.z / C_SLOT);
+  const k = Math.round(GS.P.x / ROAD_SP), s = Math.floor(GS.P.z / C_SLOT);
   for (let d = -1; d <= 1; d++) {
     const c = citySite(k, s + d);
-    if (c && !cityLive.has(c.key) && Math.hypot(P.x - c.x, P.z - c.z) < 1000) { c.job = cityBuildGen(c); cityLive.set(c.key, c); }
+    if (c && !cityLive.has(c.key) && Math.hypot(GS.P.x - c.x, GS.P.z - c.z) < 1000) { c.job = cityBuildGen(c); cityLive.set(c.key, c); }
   }
-  for (const [key, c] of cityLive) if (Math.hypot(P.x - c.x, P.z - c.z) > 1700) { cityDispose(c); cityLive.delete(key); }
+  for (const [key, c] of cityLive) if (Math.hypot(GS.P.x - c.x, GS.P.z - c.z) > 1700) { cityDispose(c); cityLive.delete(key); }
   for (let i = animals.length - 1; i >= 0; i--) if (cityMask(animals[i].x, animals[i].z) > 0.3) { scene.remove(animals[i].g); animals.splice(i, 1); }
   const inside = inCity > 0.5;                 // étiquette et teinte du panneau : « Ville » tant qu'on y est
-  if (inside !== themeCity) { themeCity = inside; applyTheme(curBiome >= 0 ? curBiome : 2); }
+  if (inside !== themeCity) { themeCity = inside; GS.applyTheme(GS.curBiome >= 0 ? GS.curBiome : 2); }
 }
 let teleDone = false;
 function cityTeleport() {                      // ?city : démarre 560 m avant la première ville, sur l'autoroute, en route vers elle
   for (let s = -1; s >= -10; s--) {
     const c = citySite(0, s);
-    if (c) { const z = c.z + 560 * c.cs; P.x = xRoad(z, 0); P.z = z; P.px = P.x; P.pz = P.z; P.yaw = c.a; P.vx = P.vz = 0; return; }
+    if (c) { const z = c.z + 560 * c.cs; GS.P.x = xRoad(z, 0); GS.P.z = z; GS.P.px = GS.P.x; GS.P.pz = GS.P.z; GS.P.yaw = c.a; GS.P.vx = GS.P.vz = 0; return; }
   }
 }
 function cityStep(dt) {
   if (!teleDone) { teleDone = true; if (QS.has('city')) cityTeleport(); }
-  inCity = cityMask(P.x, P.z);
+  inCity = cityMask(GS.P.x, GS.P.z);
   cityTimer -= dt; cityDenyT -= dt; pedComboT -= dt;
   if (cityTimer <= 0) { cityTimer = 0.5; cityManage(); }
-  if (inCity > 0.5 && (flying || dashing)) setMode(0);
-  const ox = Math.round(P.x / 1000) * 1000, oz = Math.round(P.z / 1000) * 1000;
-  const nl = clamp(1.1 - daylight * 2.2, 0, 1.1);
+  if (inCity > 0.5 && (GS.flying || GS.dashing)) setMode(0);
+  const ox = Math.round(GS.P.x / 1000) * 1000, oz = Math.round(GS.P.z / 1000) * 1000;
+  const nl = clamp(1.1 - GS.daylight * 2.2, 0, 1.1);
   cityWallMat.emissiveIntensity = nl;           // fenêtres allumées la nuit
   cityPoolMat.opacity = nl * 0.55;              // et lampadaires qui éclairent le sol
   let near = null, nd = 1e9;
@@ -514,7 +528,7 @@ function cityStep(dt) {
     if (c.job && c.job.next().done) c.job = null;      // une tranche de construction par image
     if (!c.group) continue;
     c.group.position.set(c.x - ox, 0, c.z - oz);
-    const d = cityDist(c, P.x, P.z);
+    const d = cityDist(c, GS.P.x, GS.P.z);
     if (d < nd) { nd = d; near = c; }
   }
   if (!near) return;
@@ -527,19 +541,19 @@ function cityStep(dt) {
     for (let i = 0, ok = 0; i < 10 && ok < 2 && cityCars.length < 22; i++) if (spawnCityCar(near, Math.random() < 0.4)) ok++;
   }
   for (let i = cityPeds.length - 1; i >= 0; i--) {
-    const p = cityPeds[i], pd = Math.hypot(P.x - p.x, P.z - p.z);
+    const p = cityPeds[i], pd = Math.hypot(GS.P.x - p.x, GS.P.z - p.z);
     if (pd > 260 || !p.c.group) { scene.remove(p.g); cityPeds.splice(i, 1); continue; }
     if (p.dead) { updateCorpse(p, dt); if (p.age > 30) { scene.remove(p.g); cityPeds.splice(i, 1); continue; } }
-    else pedStep(p, dt, pd, onFoot ? 0 : Math.hypot(P.vx, P.vz));
+    else pedStep(p, dt, pd, GS.onFoot ? 0 : Math.hypot(GS.P.vx, GS.P.vz));
     p.g.position.set(p.x - ox, p.y, p.z - oz); p.g.rotation.y = p.yaw; p.g.visible = pd < 260;
   }
   for (let i = cityCars.length - 1; i >= 0; i--) {
-    const o = cityCars[i], pd = Math.hypot(P.x - o.x, P.z - o.z);
+    const o = cityCars[i], pd = Math.hypot(GS.P.x - o.x, GS.P.z - o.z);
     if (pd > 300 || !o.c.group) { scene.remove(o.g); cityCars.splice(i, 1); continue; }
     carStep(o, dt, pd);
     o.g.position.set(o.x - ox, o.y, o.z - oz); o.g.rotation.set(o.pitch, o.yaw, 0);
   }
-  if (P.alt < 2.5 && !onFoot) cityCarHits();
+  if (GS.P.alt < 2.5 && !GS.onFoot) cityCarHits();
 }
 function cityBlocked(x, z, r) {
   for (const c of cityLive.values()) {
@@ -555,4 +569,5 @@ function cityFlush() { for (const c of cityLive.values()) while (c.job) { if (c.
 return { pedKills: () => pedsKilled, blocked: cityBlocked, push: cityPush, flush: cityFlush, inside: () => inCity > 0.5, mask: cityMask, tint: cityTint, filter: cityFilter, locksMode: cityLocksMode, step: cityStep, blast: cityBlast,   // crochets du moteur
   site: citySite, build: cityBuild, live: cityLive, peds: cityPeds, cars: cityCars, spawnPed, spawnCar: spawnCityCar, killPed, collide: cityCollide, nodePos, cW, cL, teleport: cityTeleport };   // aussi utilisés par les tests
 })();
-if (typeof window !== 'undefined') window.__city = CITY;
+GS.CITY = CITY;
+

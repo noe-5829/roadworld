@@ -1,7 +1,7 @@
 # Entrées : réassignation mémorisée, manette, souris verrouillée, describe()
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : faite (le chef, 4 décembre)
+État : ouverte
 
 ## Contexte
 Le contrat §3 liste `bind`, `rebind`, `down`, `pressed`, `axis`, `mouse`. La mission 2 attend `ctx.input.describe()` et des touches personnalisables ; la mission 1 devait ajouter la manette et le verrouillage du pointeur.
@@ -16,4 +16,4 @@ Ajouts rétro-compatibles à reporter dans `CONTRACT.md` §3 :
 - **`pause` existe toujours** : si le jeu ne la déclare pas dans `bindings`, le noyau ajoute `pause: ['Escape', 'p']` (le jeu peut la redéfinir).
 - `consume(action)` efface le front montant d'une action (le noyau s'en sert pour `pause` : une pression = une seule bascule). `down/pressed/axis/analog` n'allouent rien.
 
-RÉPONSE : Validé et reporté dans CONTRACT.md (précisions 1.1.0).
+RÉPONSE :

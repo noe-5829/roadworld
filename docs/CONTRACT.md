@@ -110,3 +110,4 @@ Tant qu'un ajout n'est pas livré, ne l'appelle pas sans vérifier qu'il existe 
 - **Sauvegarde** : copie de secours, migrations, import validé ; une sauvegarde **par jeu** (export et import de fichier dans les réglages).
 - **Son** : désactivé (décision de Noé) ; `ctx.audio` garde son API mais ne fait rien.
 - **Texte long** : Pixelify Sans (Fredoka écartée, décision du chef) ; titres : Silkscreen.
+- **Reprise d'une ancienne sauvegarde** : `defineGame({ legacySave: [{ key: 'route-infinie-v17', into: 'progress' }, { key: 'gabriel-img', into: 'gabriel', raw: true }] })`. Au premier lancement, si la sauvegarde du jeu est vide, le noyau copie ces clés (JSON, ou texte brut avec `raw: true`) dans `ctx.save`, sans jamais effacer l'ancienne clé.

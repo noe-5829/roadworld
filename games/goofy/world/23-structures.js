@@ -1,23 +1,26 @@
+// Porté de legacy/src/js/23-structures.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { clamp, h2, mixv, mulberry32, ss } from './00-core.js';
 // ================= structures : outils de construction et modèles communs =================
 // Chaque modèle est construit UNE fois (couleurs de sommet, faces plates), puis recopié déjà placé dans un seul maillage par chunk.
 // Les fenêtres sont à part : leur teinte suit l'heure (verre sombre le jour, lumière chaude quand la nuit tombe).
 // Repère d'un modèle : origine au centre de la base, y vers le haut, la FAÇADE regarde +z.
 
-const K = h => { const c = new THREE.Color(h); return [Math.pow(c.r, 2.2), Math.pow(c.g, 2.2), Math.pow(c.b, 2.2)]; };   // couleur sRGB -> linéaire
+export const K = h => { const c = new THREE.Color(h); return [Math.pow(c.r, 2.2), Math.pow(c.g, 2.2), Math.pow(c.b, 2.2)]; };   // couleur sRGB -> linéaire
 
 // ---------- matériaux ----------
-const structMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 1 });
+export const structMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 1 });
 const winU = { uWinDark: { value: new THREE.Color() }, uWinWarm: { value: new THREE.Color() }, uWinCool: { value: new THREE.Color() }, uWinLamp: { value: new THREE.Color() } };
-const winMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+export const winMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 winMat.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, winU);
   sh.fragmentShader = 'uniform vec3 uWinDark; uniform vec3 uWinWarm; uniform vec3 uWinCool; uniform vec3 uWinLamp;\n' + sh.fragmentShader.replace('#include <color_fragment>',
     // vColor.r = allumée (0..1), vColor.g = teinte : < 0,78 jaune chaud, < 1,2 blanc bleuté (télé), < 2,5 vert (sorcière), au-delà : plafonnier / lampe, clair même le jour
     'float lt = clamp(vColor.r, 0.0, 1.0);\n    vec3 lc = vColor.g > 1.2 ? vec3(0.25, 1.0, 0.4) * uWinWarm.g : (vColor.g > 0.78 ? uWinCool : uWinWarm);\n    diffuseColor.rgb = vColor.g > 2.5 ? uWinLamp * (0.55 + 0.45 * lt) : mix(uWinDark, lc, lt);');
 };
-const signTex = new THREE.CanvasTexture(document.createElement('canvas'));
+export const signTex = new THREE.CanvasTexture(document.createElement('canvas'));
 signTex.encoding = THREE.sRGBEncoding;
-const signMat = new THREE.MeshBasicMaterial({ map: signTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+export const signMat = new THREE.MeshBasicMaterial({ map: signTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 function updateWindows(dl) {
   const nl = clamp((0.62 - dl) / 0.45, 0, 1);                    // 0 le jour -> 1 la nuit : elles s'allument pendant la longue tombée du soir
   winU.uWinDark.value.setRGB(mixv(0.06, 0.02, nl), mixv(0.1, 0.03, nl), mixv(0.14, 0.05, nl));
@@ -25,6 +28,7 @@ function updateWindows(dl) {
   winU.uWinCool.value.setRGB(mixv(0.06, 0.5, nl), mixv(0.1, 0.72, nl), mixv(0.14, 1.0, nl));
   winU.uWinLamp.value.setRGB(mixv(0.8, 1.0, nl), mixv(0.8, 0.86, nl), mixv(0.77, 0.58, nl));
 }
+GS.updateWindows = updateWindows;
 updateWindows(1);
 
 // ---------- panneaux : une planche d'affiches dessinées (texte + filet), choisies par numéro ----------
@@ -46,7 +50,8 @@ const SIGN_CELLS = [
   ['BANQUE', 'fermée depuis 1887', '#3b3a36', '#d9cfae', '#b09a52'],
   ['GRAND HÔTEL', 'chambre avec vue sur rien', '#5d3a2a', '#f1dfb8', '#c9a24a']
 ];
-const SIGN_COLS = 4, SIGN_ROWS = 4;
+const SIGN_COLS = 4;
+const SIGN_ROWS = 4;
 function drawSigns() {
   const cw = 512, ch = 256, q = 2;                                // cellule de 512 × 256 : le texte reste net de près comme de loin
   const cv = signTex.image;
@@ -72,12 +77,18 @@ drawSigns();
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('46px "RI Num"'), document.fonts.load('600 20px "RI Txt"')]).then(drawSigns, () => {});
 
 // ---------- constructeur ----------
-let SB = null;
-function sbBegin() { SB = { s: [], w: [], g: [], circ: [], svc: [], top: 0, n: 0, fx: 0, fz: 0 }; }
-const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v3 = new THREE.Vector3(), _s3 = new THREE.Vector3(), _zA = new THREE.Vector3(0, 0, 1), _dv = new THREE.Vector3();
+GS.SB = null;
+export function sbBegin() { GS.SB = { s: [], w: [], g: [], circ: [], svc: [], top: 0, n: 0, fx: 0, fz: 0 }; }
+const _m4 = new THREE.Matrix4();
+const _q = new THREE.Quaternion();
+const _e = new THREE.Euler();
+const _v3 = new THREE.Vector3();
+const _s3 = new THREE.Vector3();
+const _zA = new THREE.Vector3(0, 0, 1);
+const _dv = new THREE.Vector3();
 // couleur de sommet : un léger grain par pièce, et par face pour les boîtes (jamais par triangle : la diagonale se verrait)
 function addColor(g, c, perFace) {
-  const n = g.attributes.position.count, a = new Float32Array(n * 3), id = ++SB.n;
+  const n = g.attributes.position.count, a = new Float32Array(n * 3), id = ++GS.SB.n;
   const base = 0.975 + 0.05 * h2(id * 17 + 3, 91);
   for (let i = 0; i < n; i++) {
     const k = perFace ? 0.965 + 0.07 * h2(id * 31 + ((i / 6) | 0), 57) : base;
@@ -85,31 +96,31 @@ function addColor(g, c, perFace) {
   }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3));
 }
-function part(geo, c, x, y, z, ry, sx, sy, sz, rx, rz) {
-  const g = plain(geo);
+export function part(geo, c, x, y, z, ry, sx, sy, sz, rx, rz) {
+  const g = GS.plain(geo);
   _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e);
   _m4.compose(_v3.set(x, y, z), _q, _s3.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz));
-  g.applyMatrix4(_m4); addColor(g, c, geo.type === 'BoxGeometry'); SB.s.push(g);
+  g.applyMatrix4(_m4); addColor(g, c, geo.type === 'BoxGeometry'); GS.SB.s.push(g);
   return g;
 }
 // boîte posée : centre (x, z), BAS à y ; rotation ry autour de y, rz = inclinaison
-function pBox(w, h, d, c, x, y, z, ry, rz) { return part(new THREE.BoxGeometry(w, h, d), c, x, y + h / 2, z, ry, 1, 1, 1, 0, rz); }
+export function pBox(w, h, d, c, x, y, z, ry, rz) { return part(new THREE.BoxGeometry(w, h, d), c, x, y + h / 2, z, ry, 1, 1, 1, 0, rz); }
 // cylindre (rayon bas, rayon haut), BAS à y ; rx / rz le couchent (autour du centre)
-function pCyl(rb, rt, h, seg, c, x, y, z, ry, rx, rz) { return part(new THREE.CylinderGeometry(rt, rb, h, seg), c, x, y + h / 2, z, ry, 1, 1, 1, rx, rz); }
-function pCone(r, h, seg, c, x, y, z) { return part(new THREE.ConeGeometry(r, h, seg), c, x, y + h / 2, z); }
-function pSph(r, c, x, y, z, sx, sy, sz, seg) { return part(new THREE.SphereGeometry(r, seg || 10, Math.max(5, (seg || 10) >> 1)), c, x, y, z, 0, sx, sy, sz); }
+export function pCyl(rb, rt, h, seg, c, x, y, z, ry, rx, rz) { return part(new THREE.CylinderGeometry(rt, rb, h, seg), c, x, y + h / 2, z, ry, 1, 1, 1, rx, rz); }
+export function pCone(r, h, seg, c, x, y, z) { return part(new THREE.ConeGeometry(r, h, seg), c, x, y + h / 2, z); }
+export function pSph(r, c, x, y, z, sx, sy, sz, seg) { return part(new THREE.SphereGeometry(r, seg || 10, Math.max(5, (seg || 10) >> 1)), c, x, y, z, 0, sx, sy, sz); }
 // segment fin entre deux points (fils électriques, câbles) : boîte allongée orientée
-function pSeg(ax, ay, az, bx, by, bz, th, c) {
+export function pSeg(ax, ay, az, bx, by, bz, th, c) {
   const dx = bx - ax, dy = by - ay, dz = bz - az, len = Math.hypot(dx, dy, dz) || 0.001;
-  const g = plain(new THREE.BoxGeometry(th, th, len));
+  const g = GS.plain(new THREE.BoxGeometry(th, th, len));
   _q.setFromUnitVectors(_zA, _dv.set(dx / len, dy / len, dz / len));
   _m4.compose(_v3.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2), _q, _s3.set(1, 1, 1));
-  g.applyMatrix4(_m4); addColor(g, c, false); SB.s.push(g);
+  g.applyMatrix4(_m4); addColor(g, c, false); GS.SB.s.push(g);
 }
 // obstacle : cylindre vertical (x, z, rayon, sommet) ; cb / cr : houppier au-dessus de cb (rayon cr) ; air : ne compte qu'en vol
-function pCirc(x, z, r, top, cb, cr, air) { SB.circ.push([x, z, r, top, cb || 0, cr || r, !!air]); SB.top = Math.max(SB.top, top); }
+export function pCirc(x, z, r, top, cb, cr, air) { GS.SB.circ.push([x, z, r, top, cb || 0, cr || r, !!air]); GS.SB.top = Math.max(GS.SB.top, top); }
 // soubassement : un bloc qui plonge de 3 m sous le niveau 0 (le terrain le plus haut de l'emprise) : sur une pente, le côté bas montre de la pierre au lieu de flotter
-function pFoot(w, d, top, c, x, z) { pBox(w, 3.0 + top, d, c || STONE, x || 0, -3.0, z || 0); }
+export function pFoot(w, d, top, c, x, z) { pBox(w, 3.0 + top, d, c || STONE, x || 0, -3.0, z || 0); }
 
 // maillage à la main : triangles / quads. mDone oriente chaque face vers l'extérieur (loin du centre de la pièce) : aucun souci de sens.
 function mb() { return { p: [], c: [] }; }
@@ -129,15 +140,15 @@ function mDone(m, x, y, z, ry) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
   g.computeVertexNormals();
-  const col = new Float32Array(m.c), k = 0.975 + 0.05 * h2(++SB.n * 17 + 3, 91);
+  const col = new Float32Array(m.c), k = 0.975 + 0.05 * h2(++GS.SB.n * 17 + 3, 91);
   for (let i = 0; i < col.length; i++) col[i] *= k;
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   _e.set(0, ry || 0, 0); _q.setFromEuler(_e);
   _m4.compose(_v3.set(x || 0, y || 0, z || 0), _q, _s3.set(1, 1, 1)); g.applyMatrix4(_m4);
-  SB.s.push(g);
+  GS.SB.s.push(g);
 }
 // toit à deux pans : faîte le long de z, largeur w (x), longueur d (z), hauteur h ; over = débord. gc = couleur du pignon.
-function pRoof(w, h, d, c, gc, x, y, z, ry, over, thick, strips) {
+export function pRoof(w, h, d, c, gc, x, y, z, ry, over, thick, strips) {
   over = over === undefined ? 0.45 : over;
   const W = w / 2 + over, D = d / 2 + 0.3, m = mb(), t = thick === undefined ? 0.03 : thick;
   const y1 = h * over / W;                       // hauteur de la pente à l'aplomb du mur
@@ -178,55 +189,55 @@ function pGambrel(len, d, hLow, hTop, c, gc, x, y, z, ry) {
   mDone(m, x, y, z, ry);
 }
 // fenêtre : un quad qui regarde +z avant rotation (ry). lit : 0 éteinte … 1 allumée (la nuit) ; tint : teinte de la lumière
-function pWin(w, h, x, y, z, ry, lit, tint) {
-  const g = plain(new THREE.PlaneGeometry(w, h));
+export function pWin(w, h, x, y, z, ry, lit, tint) {
+  const g = GS.plain(new THREE.PlaneGeometry(w, h));
   _e.set(0, ry || 0, 0); _q.setFromEuler(_e);
   _m4.compose(_v3.set(x, y + h / 2, z), _q, _s3.set(1, 1, 1)); g.applyMatrix4(_m4);
   const n = g.attributes.position.count, a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { a[i * 3] = lit; a[i * 3 + 1] = tint === undefined ? 0.3 : tint; a[i * 3 + 2] = 0; }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); SB.w.push(g);
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); GS.SB.w.push(g);
 }
 // plafonnier / lampe : quad clair même le jour, qui s'illumine la nuit ; rx = π/2 le tourne vers le bas
 function pLamp(w, h, x, y, z, ry, rx, lit) {
-  const g = plain(new THREE.PlaneGeometry(w, h));
+  const g = GS.plain(new THREE.PlaneGeometry(w, h));
   _e.set(rx || 0, ry || 0, 0, 'YXZ'); _q.setFromEuler(_e);
   _m4.compose(_v3.set(x, y, z), _q, _s3.set(1, 1, 1)); g.applyMatrix4(_m4);
   const n = g.attributes.position.count, a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { a[i * 3] = lit === undefined ? 1 : lit; a[i * 3 + 1] = 3; a[i * 3 + 2] = 0; }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); SB.w.push(g);
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); GS.SB.w.push(g);
 }
 // affiche : cellule i de la planche de panneaux ; regarde +z avant rotation
-function pSign(w, h, cell, x, y, z, ry) {
-  const g = plain(new THREE.PlaneGeometry(w, h)), uv = new Float32Array(12);
+export function pSign(w, h, cell, x, y, z, ry) {
+  const g = GS.plain(new THREE.PlaneGeometry(w, h)), uv = new Float32Array(12);
   const cx = cell % SIGN_COLS, cy = Math.floor(cell / SIGN_COLS), u0 = cx / SIGN_COLS, u1 = (cx + 1) / SIGN_COLS, v1 = 1 - cy / SIGN_ROWS, v0 = 1 - (cy + 1) / SIGN_ROWS;
   const U = [[u0, v1], [u0, v0], [u1, v1], [u0, v0], [u1, v0], [u1, v1]];     // ordre des 6 sommets d'un PlaneGeometry non indexé
   for (let i = 0; i < 6; i++) { uv[i * 2] = U[i][0]; uv[i * 2 + 1] = U[i][1]; }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   _e.set(0, ry || 0, 0); _q.setFromEuler(_e);
   _m4.compose(_v3.set(x, y + h / 2, z), _q, _s3.set(1, 1, 1)); g.applyMatrix4(_m4);
-  SB.g.push(g);
+  GS.SB.g.push(g);
 }
 // fin du modèle : fusion + le pied des murs est un peu plus sombre
-function sbEnd() {
-  const out = { s: null, w: null, g: null, circ: SB.circ, svc: SB.svc, pk: SB.pk || null, top: SB.top, fx: SB.fx, fz: SB.fz, rad: Math.hypot(SB.fx, SB.fz) / 2, slope: SB.slope || 2.6 };
-  if (SB.s.length) {
-    const g = mergeGeos(SB.s), p = g.attributes.position.array, c = g.attributes.color.array;
+export function sbEnd() {
+  const out = { s: null, w: null, g: null, circ: GS.SB.circ, svc: GS.SB.svc, pk: GS.SB.pk || null, top: GS.SB.top, fx: GS.SB.fx, fz: GS.SB.fz, rad: Math.hypot(GS.SB.fx, GS.SB.fz) / 2, slope: GS.SB.slope || 2.6 };
+  if (GS.SB.s.length) {
+    const g = GS.mergeGeos(GS.SB.s), p = g.attributes.position.array, c = g.attributes.color.array;
     for (let i = 0; i < p.length; i += 3) {
       const ao = 0.8 + 0.2 * ss(0, 3.0, p[i + 1]);
       c[i] *= ao; c[i + 1] *= ao; c[i + 2] *= ao;
     }
     out.s = g;
   }
-  if (SB.w.length) out.w = mergeGeos(SB.w);
-  if (SB.g.length) {
-    let total = 0; for (const g of SB.g) total += g.attributes.position.count;
+  if (GS.SB.w.length) out.w = GS.mergeGeos(GS.SB.w);
+  if (GS.SB.g.length) {
+    let total = 0; for (const g of GS.SB.g) total += g.attributes.position.count;
     const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2); let o = 0;
-    for (const g of SB.g) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); uv.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
+    for (const g of GS.SB.g) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); uv.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
     const G = new THREE.BufferGeometry();
     G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); G.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     out.g = G;
   }
-  SB = null;
+  GS.SB = null;
   return out;
 }
 
@@ -234,12 +245,17 @@ function sbEnd() {
 const WALLS = [0xece3cf, 0xe4d2a8, 0xc9d2c4, 0xd8c6b4, 0xb7c7d1, 0xe9d9c9, 0xddb98a].map(K);
 const ROOFS = [0x8a3b2c, 0x5d4a42, 0x37454f, 0x7a2f2a, 0x4e5b46, 0x6d5a52].map(K);
 const DOORS = [0x2d4f7a, 0x7a2f2a, 0x2f5a3d, 0x4a3425, 0xc79a3a].map(K);
-const BRICK = K(0x93432f), STONE = K(0x8c8a84), TRIMC = K(0xf3efe3), DARK = K(0x2a2c2e), WOOD = K(0x6b4a30), GLASSK = K(0x2b3a46);
-const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
+const BRICK = K(0x93432f);
+const STONE = K(0x8c8a84);
+const TRIMC = K(0xf3efe3);
+export const DARK = K(0x2a2c2e);
+const WOOD = K(0x6b4a30);
+const GLASSK = K(0x2b3a46);
+export const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
 
 // ---------- fenêtre alignée sur un mur ----------
 // mur : 0 = +z (façade), 1 = +x, 2 = -z, 3 = -x ; w, d = taille du bâtiment ; pos = abscisse le long du mur (vu de dehors, vers la droite)
-function wallWin(w, d, wall, pos, y, ww, wh, r, litP, shut, frame) {
+export function wallWin(w, d, wall, pos, y, ww, wh, r, litP, shut, frame) {
   const ry = [0, Math.PI / 2, Math.PI, -Math.PI / 2][wall], sn = Math.sin(ry), cs = Math.cos(ry);
   const half = (wall % 2 === 0 ? d : w) / 2, side = wall % 2 === 1;
   const at = (p, o) => [sn * (half + o) + cs * p, cs * (half + o) - sn * p];
@@ -252,11 +268,11 @@ function wallWin(w, d, wall, pos, y, ww, wh, r, litP, shut, frame) {
 // =====================================================================================================
 //                                       MODÈLES
 // =====================================================================================================
-const TPL = {};
-function tpl(name, seed, fn) { const k = name + '#' + seed; if (!TPL[k]) { sbBegin(); fn(mulberry32(seed * 7919 + 17)); TPL[k] = sbEnd(); } return TPL[k]; }
+export const TPL = {};
+export function tpl(name, seed, fn) { const k = name + '#' + seed; if (!TPL[k]) { sbBegin(); fn(mulberry32(seed * 7919 + 17)); TPL[k] = sbEnd(); } return TPL[k]; }
 
 // ---------- maison ----------
-function houseT(seed) {
+export function houseT(seed) {
   return tpl('house', seed, r => {
     const w = 7.6 + r() * 2.2, d = 6.2 + r() * 1.6, two = r() < 0.42, wh = two ? 5.7 : 3.0;
     const wall = pick(WALLS, r), roof = pick(ROOFS, r), door = pick(DOORS, r), shut = r() < 0.6 ? pick(DOORS, r) : null;
@@ -289,12 +305,12 @@ function houseT(seed) {
       pBox(w + 2, 0.07, 0.07, TRIMC, 0, 0.35, d / 2 + 3.2); pBox(w + 2, 0.07, 0.07, TRIMC, 0, 0.7, d / 2 + 3.2);
     }
     const rr = d / 2 + 0.1; pCirc(-w / 3, 0, rr, wh + rh); pCirc(0, 0, rr, wh + rh); pCirc(w / 3, 0, rr, wh + rh);
-    SB.fx = w + ex; SB.fz = d + 1.2;
+    GS.SB.fx = w + ex; GS.SB.fz = d + 1.2;
   });
 }
 
 // ---------- grange + silo + hangar à foin ----------
-function barnT(seed) {
+export function barnT(seed) {
   return tpl('barn', seed, r => {
     const w = 12.5, d = 9.2, wh = 4.6, red = pick([K(0x9b2d22), K(0x8a2a20), K(0xa8472e)], r), roof = pick([K(0x4a4d52), K(0x6a3a2b)], r);
     pFoot(w + 0.4, d + 0.4, 0.3);
@@ -313,12 +329,12 @@ function barnT(seed) {
     pBox(4.4, 2.8, d * 0.7, K(0x7a5a3c), -w / 2 - 2.2, 0.2, -d * 0.1); pBox(5, 0.16, d * 0.7 + 0.5, roof, -w / 2 - 2.2, 3.0, -d * 0.1);   // appentis
     for (let i = 0; i < 3; i++) pCyl(0.7, 0.7, 1.2, 10, K(0xd7b85a), -w / 2 - 5 + (i % 2) * 1.4, 0, d / 2 + 1.5 + (i >> 1) * 1.3, 0, 0, Math.PI / 2);   // balles de foin
     pCirc(-w / 3.2, 0, d / 2, 7); pCirc(0, 0, d / 2, 7); pCirc(w / 3.2, 0, d / 2, 7); pCirc(sx, sz, 2.0, 12); pCirc(-w / 2 - 2.2, 0, 2.6, 3.2);
-    SB.fx = w + 11.5; SB.fz = d + 3.2;
+    GS.SB.fx = w + 11.5; GS.SB.fz = d + 3.2;
   });
 }
 
 // ---------- cabane en rondins ----------
-function cabinT(seed, snowy) {
+export function cabinT(seed, snowy) {
   return tpl('cabin' + (snowy ? 'S' : ''), seed, r => {
     const w = 6.6 + r() * 1.4, d = 5.2 + r(), wh = 2.7, logs = [K(0x6e4a2c), K(0x7a5433), K(0x62422a), K(0x84603c)], dk = K(0x3a291e);
     pFoot(w + 0.5, d + 0.5, 0.25);
@@ -339,13 +355,13 @@ function cabinT(seed, snowy) {
     pBox(w * 0.66, 0.16, 1.9, dk, 0, 2.7, d / 2 + 1.0);
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4 - i; j++) pCyl(0.17, 0.17, 1.6, 7, K(0x8a6a44), -w / 2 - 1.1, 0.2 + i * 0.32 + 0.0, -d * 0.2 + j * 0.34 + i * 0.17, 0, Math.PI / 2, 0);   // bûcher
     const rr = d / 2 + 0.1; pCirc(-w / 3, 0, rr, wh + rh); pCirc(0, 0, rr, wh + rh); pCirc(w / 3, 0, rr, wh + rh);
-    SB.fx = w + 2.2; SB.fz = d + 2.6;
+    GS.SB.fx = w + 2.2; GS.SB.fz = d + 2.6;
   });
 }
 
 // ---------- immeuble de bourg ----------
 const BLD_WALLS = [0x9a4f3a, 0xc9a063, 0x93a58a, 0x6f8197, 0xe0d7c3, 0xa9a9a3, 0xb8765a].map(K);
-function buildingT(seed, floors) {
+export function buildingT(seed, floors) {
   return tpl('bld' + floors, seed, r => {
     const w = 9 + r() * 4, d = 8 + r() * 3, fh = 3.1, g0 = 4.5, wh = g0 + (floors - 1) * fh, wall = pick(BLD_WALLS, r), band = K(0xece6d6);
     const cellS = [4, 5, 7, 4, 2, 6][Math.floor(r() * 6) % 6];
@@ -369,12 +385,12 @@ function buildingT(seed, floors) {
     pBox(2.6, 2.4, 2.6, K(0x8d8b86), w * 0.2, wh + 0.5, -d * 0.15);          // local technique, château d'eau
     if (r() < 0.55) { const tx = -w * 0.25, tz = d * 0.1; for (const [sx, sz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) pBox(0.12, 1.2, 0.12, DARK, tx + sx, wh + 0.5, tz + sz); pCyl(1.15, 1.15, 1.7, 10, K(0x8a5a3a), tx, wh + 1.7, tz); pCone(1.3, 0.7, 10, K(0x4a4d52), tx, wh + 3.4, tz); }
     const rr = Math.min(w, d) / 2 + 0.2, top = wh + 1.2; pCirc(-w / 4, 0, rr, top); pCirc(w / 4, 0, rr, top);
-    SB.fx = w + 0.8; SB.fz = d + 1.2;
+    GS.SB.fx = w + 0.8; GS.SB.fz = d + 1.2;
   });
 }
 
 // ---------- église ----------
-function churchT(seed) {
+export function churchT(seed) {
   return tpl('church', seed, r => {
     const w = 6.6, d = 13.5, wh = 5.4, wall = K(0xe6dfcf), roof = K(0x4b4f57);
     pFoot(w + 0.6, d + 0.6, 0.3);
@@ -389,12 +405,12 @@ function churchT(seed) {
     for (const z of [-3.6, -0.2, 3.2]) for (const s of [-1, 1]) wallWin(w, d, s > 0 ? 1 : 3, z, 1.8, 0.95, 2.6, r, 0.85, null, K(0xcfc7b4));
     pWin(1.1, 2.2, 0, 2.2, -d / 2 - 0.05, Math.PI, 0.9, 0.2);
     pCirc(0, -d / 4, w / 2 + 0.1, 8.6); pCirc(0, d / 5, w / 2 + 0.1, 8.6); pCirc(0, tz, 2.5, 18);
-    SB.fx = w + 1; SB.fz = d + 5.5;
+    GS.SB.fx = w + 1; GS.SB.fz = d + 5.5;
   });
 }
 
 // ---------- moulin à vent : la tour est fixe, les ailes (windmillBlades) tournent dans un maillage à part ----------
-function windmillT(seed) {
+export function windmillT(seed) {
   return tpl('mill', seed, r => {
     const cream = K(0xe9e1cc), roofC = K(0x5a3d2b);
     pCyl(3.3, 3.3, 3.6, 8, STONE, 0, -3.0, 0);
@@ -404,11 +420,11 @@ function windmillT(seed) {
     pWin(0.8, 1.0, 0, 4.4, 2.37, 0, 0.8, 0.3); pWin(0.7, 0.9, 1.45, 6.2, 1.9, 0.62, 0.5, 0.3);
     pBox(2.2, 0.16, 1.2, K(0x6b4b34), 0, 0.0, 3.2);
     pCirc(0, 0, 3.2, 11.8);
-    SB.fx = 7; SB.fz = 8; SB.slope = 2.2;
+    GS.SB.fx = 7; GS.SB.fz = 8; GS.SB.slope = 2.2;
   });
 }
-const MILL_HUB = [0, 8.3, 2.55];
-function windmillBlades() {
+export const MILL_HUB = [0, 8.3, 2.55];
+export function windmillBlades() {
   const k = 'blades#0';
   if (TPL[k]) return TPL[k];
   sbBegin();
@@ -420,13 +436,13 @@ function windmillBlades() {
     part(new THREE.BoxGeometry(1.5, 5.4, 0.06), sail, cs * 0.95 - sn * 4.3, sn * 0.95 + cs * 4.3, 0.1, 0, 1, 1, 1, 0, a);
     for (let j = 0; j < 5; j++) { const t = 1.9 + j * 1.0; part(new THREE.BoxGeometry(1.5, 0.08, 0.1), spar, cs * 0.95 - sn * t, sn * 0.95 + cs * t, 0.16, 0, 1, 1, 1, 0, a); }
   }
-  SB.fx = 8; SB.fz = 1;
+  GS.SB.fx = 8; GS.SB.fz = 1;
   TPL[k] = sbEnd();
   return TPL[k];
 }
 
 // ---------- station-service + garage (la tôle y est réparée sous l'auvent) ----------
-function stationT(seed) {
+export function stationT(seed) {
   return tpl('station', seed, r => {
     const white = K(0xf3f0e8), red = K(0xc2362b), blue = K(0x2c6a9a), conc = K(0x7a7e7f);
     pBox(28, 0.5, 21, conc, 0, -0.35, -1.5);                                   // dalle : x ±14, z −12 → +9
@@ -448,16 +464,16 @@ function stationT(seed) {
     pSign(2.8, 1.35, 1, 12.4, 9.9, 6.58, Math.PI); pSign(2.8, 1.35, 2, 12.4, 8.65, 6.58, Math.PI);
     for (let i = 0; i < 4; i++) pCyl(0.5, 0.5, 0.3, 12, DARK, 12.2, i * 0.3 - 0.35 + 0.35, -2.2 + (i % 2) * 0.1, 0, Math.PI / 2, 0);                  // pneus
     for (let i = 0; i < 3; i++) pCyl(0.3, 0.3, 0.9, 8, i === 1 ? red : blue, -9.0 + i * 0.7, 0.0, -3.0);                                              // bidons
-    SB.svc.push({ x: 0, z: 4.1, r: 5.2, type: 'repair' });
+    GS.SB.svc.push({ x: 0, z: 4.1, r: 5.2, type: 'repair' });
     for (const x of [-7.6, 7.6]) for (const z of [0.8, 7.4]) pCirc(x, z, 0.55, 5.9);
     for (const x of [-4.6, 4.6]) for (const z of [2.7, 5.5]) pCirc(x, z, 0.9, 2.2);
     pCirc(-6.4, -6.4, 3.0, 4.6); pCirc(-3.2, -6.4, 3.0, 4.6); pCirc(0, -6.4, 3.0, 4.6); pCirc(9.4, -6.4, 3.4, 5.4); pCirc(12.4, 6.8, 0.6, 11.5);
-    SB.fx = 28; SB.fz = 21; SB.slope = 2.0;
+    GS.SB.fx = 28; GS.SB.fz = 21; GS.SB.slope = 2.0;
   });
 }
 
 // ---------- panneau publicitaire ----------
-function billboardT(cell) {
+export function billboardT(cell) {
   return tpl('bill', cell, r => {
     const steel = K(0x8b8f91);
     pBox(0.42, 12.4, 0.42, steel, -4.6, -3.0, 0); pBox(0.42, 12.4, 0.42, steel, 4.6, -3.0, 0);
@@ -465,6 +481,6 @@ function billboardT(cell) {
     pSign(12.2, 4.9, cell, 0, 6.3, 0.22, 0);
     for (const x of [-4, 0, 4]) { pBox(0.12, 0.7, 0.12, steel, x, 11.5, 0.45, 0, -0.5); pBox(0.5, 0.18, 0.4, K(0x303436), x, 12.1, 0.6); }
     pCirc(-4.6, 0, 0.7, 9.4); pCirc(4.6, 0, 0.7, 9.4); pCirc(0, 0, 0.5, 11.8, 5.4, 6.4, true);
-    SB.fx = 13.4; SB.fz = 2; SB.slope = 3.2;
+    GS.SB.fx = 13.4; GS.SB.fz = 2; GS.SB.slope = 3.2;
   });
 }

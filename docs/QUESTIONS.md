@@ -12,6 +12,8 @@ Le chef les range ici ; Noé répond quand il peut, le chef met à jour. Les que
 7. **Performances** : peux-tu dire si ça saccade sur ton MacBook M1 (Zen ou Helium), surtout avec le ciel et la météo ? Touche F3 = infos.
 8. **Icône** : le gros « R » te convient-il ? Sinon : couleur, petite voiture, autre fond.
 
+9. **Train dans Libre** (demande de l'agent 5) : 1) à conduire, ou navette automatique qu'on prend comme passager ? 2) rails de ville en ville le long des grandes routes, ou boucle autour d'une ville ? 3) des gares avec un arrêt où l'on monte ? Proposition de l'agent : navette automatique de 3 wagons, voie le long des grandes routes, arrêt de 20 s en gare, montée à pied (touche F), sans bruit.
+
 ## Résolues
 - Sauvegarde par jeu, sans compte : oui. Licence : MIT. Son : désactivé partout. Caméra d'Arcade : isométrique voxel (défaut).
 - Polices : Silkscreen (titres) et Pixelify Sans (texte long), validées.

@@ -164,7 +164,7 @@ export async function boot(loadGame, opts = {}) {
     const game = mod && mod.default;
     if (!game || typeof game.init !== 'function' || typeof game.update !== 'function') throw new Error('game.js doit faire « export default defineGame({ id, title, init, update, … }) ».');
     ctx.game = game;
-    ctx.save = createSave(game.id || opts.gameId || 'game', game.saveSchema || 1, game.saveMigrations || {}, { onError: (m) => ctx.log('sauvegarde :', m) });
+    ctx.save = createSave(game.id || opts.gameId || 'game', game.saveSchema || 1, game.saveMigrations || {}, { onError: (m) => ctx.log('sauvegarde :', m), legacy: game.legacySave });
     input.bind({ pause: ['Escape', 'p'], ...(game.bindings || {}) });          // « pause » existe toujours (le jeu peut la redéfinir)
     const mine = (settings.get('keybinds') || {})[game.id];
     if (mine) for (const [a, k] of Object.entries(mine)) if (a in input.bindings() && Array.isArray(k)) input.rebind(a, k, true);

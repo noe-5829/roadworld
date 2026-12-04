@@ -1,3 +1,9 @@
+// Porté de legacy/src/js/69-easter-eggs.js (v17). Voir games/goofy/AGENT.md.
+import { GS } from '../engine/shared.js';
+import { $, save } from '../player/30-state.js';
+import { scene } from '../render/10-rendering.js';
+import { WATER, surfaceAt } from '../world/00-core.js';
+import { roadX } from '../world/24-sites.js';
 // ================= easter eggs : 18 œufs cachés qui rapportent de l'argent =================
 // Petites gemmes dorées posées hors de la route, à des distances fixes (9 vers l'avant, 9 vers l'arrière). Aucune indication à l'écran :
 // on les repère par leur scintillement. Les œufs trouvés sont gardés dans la sauvegarde (save.eggs).
@@ -18,21 +24,21 @@ for (const e of eggDefs) {
   const m = new THREE.Mesh(eggGeo, eggMat); m.visible = false; scene.add(m);
   eggMesh.push(m);
 }
-function paintEggs() { const el = $('eggs'); if (el) el.textContent = eggFound.size + '/' + EGG_N; }
+function paintEggs() { GS.eggsTxt = eggFound.size + '/' + EGG_N; }
 paintEggs();
-function updateEggs(dt) {
-  const ox = Math.round(P.x / 1000) * 1000, oz = Math.round(P.z / 1000) * 1000;
+export function updateEggs(dt) {
+  const ox = Math.round(GS.P.x / 1000) * 1000, oz = Math.round(GS.P.z / 1000) * 1000;
   for (const e of eggDefs) {
     const m = eggMesh[e.id];
     if (eggFound.has(e.id)) { m.visible = false; continue; }
-    const dx = e.x - P.x, dz = e.z - P.z, d2 = dx * dx + dz * dz;
+    const dx = e.x - GS.P.x, dz = e.z - GS.P.z, d2 = dx * dx + dz * dz;
     m.visible = d2 < 220 * 220;
     if (!m.visible) continue;
-    m.position.set(e.x - ox, Math.max(surfaceAt(e.x, e.z), WATER) + 1.4 + Math.sin(time * 2 + e.id) * 0.18, e.z - oz);
-    m.rotation.y = time * 1.6 + e.id;
+    m.position.set(e.x - ox, Math.max(surfaceAt(e.x, e.z), WATER) + 1.4 + Math.sin(GS.time * 2 + e.id) * 0.18, e.z - oz);
+    m.rotation.y = GS.time * 1.6 + e.id;
     if (d2 < 4.5 * 4.5) {
-      eggFound.add(e.id); save.eggs = Array.from(eggFound); saveSoon(); paintEggs();
-      addMoney(e.reward, 'Œuf de Pâques ' + eggFound.size + '/' + EGG_N);
+      eggFound.add(e.id); save.eggs = Array.from(eggFound); GS.saveSoon(); paintEggs();
+      GS.addMoney(e.reward, 'Œuf de Pâques ' + eggFound.size + '/' + EGG_N);
       m.visible = false;
     }
   }
