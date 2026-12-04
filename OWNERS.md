@@ -11,6 +11,8 @@ Un dossier = un propriétaire. On n'écrit que chez soi. Le chef (Claude) fusion
 | **5 · Libre** | `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/` | tout | core, ui, sky, render, vehicles, people, fx |
 | **6 · Goofy** | `games/goofy/`, `legacy/` | tout | core, ui, sky, render, vehicles, people, fx |
 | **7 · Arcade** | `games/arcade/` | tout | core, ui, sky, render, vehicles, people, fx |
+| **8 · Testeur** | `tools/smoke.py`, `docs/TESTS.md`, `docs/requests/8-*.md` (ne modifie aucun jeu) | tout | — |
+| **9 · Relecteur** | `docs/` (sauf fichiers des autres : il leur écrit une demande) | tout | — |
 
 Dossiers partagés en écriture contrôlée : `assets/licenses/SOURCES-ET-LICENCES.md` (ajoute une ligne par ressource, ne réécris pas les autres), `docs/requests/` (une demande = un fichier à ton nom).
 
