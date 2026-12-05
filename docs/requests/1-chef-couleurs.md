@@ -1,7 +1,7 @@
 # Règle des couleurs (sortie sRGB et color(hex)) à écrire dans docs/ARCHITECTURE.md
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort (à trancher avant que les missions 2 à 7 écrivent leurs couleurs)
-État : ouverte
+État : traitée
 
 ## Contexte
 Three r128 traite une couleur hexadécimale brute comme **linéaire** : avec une sortie sRGB, `new THREE.Color(0x61b15b)` s'affiche trop claire ; sans sortie sRGB, éclairage et textures sont faux (piège noté dans `LEGACY-V17.md`). `ARCHITECTURE.md` dit « le noyau fixe le choix ». Il faut une règle unique, sinon chaque jeu règle ses teintes « à la louche ».

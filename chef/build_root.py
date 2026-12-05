@@ -13,15 +13,17 @@ s = s.replace('<script type="module" src="menu/menu.js"></script>', '<script typ
 assert 'offline-btn' in s and 'offline.js' in s, 'injection impossible : le menu a changé'
 (ROOT / 'index.html').write_text(s, encoding='utf-8')
 
-SKIP_DIRS = {'.git', '.github', 'chef', 'docs', 'src', 'tools', 'missions', 'inputs', 'node_modules', '_template'}
-SKIP_EXT = {'.md', '.py', '.mjs', '.command', '.bat', '.zip', '.icns', '.txt'}
+# écartés seulement s'ils sont À LA RACINE (games/arcade/missions et games/goofy/tools doivent partir hors connexion)
+SKIP_ROOT = {'.git', '.github', 'chef', 'docs', 'src', 'tools', 'missions', 'inputs', 'node_modules', 'legacy', 'tests'}
+SKIP_ANY = {'_template', 'demo', 'node_modules', '.git'}   # démos et gabarits n'ont rien à faire hors connexion
+SKIP_PATHS = {'assets/models/galerie.html'}
+SKIP_EXT = {'.md', '.py', '.mjs', '.command', '.bat', '.zip', '.icns'}
 SKIP_NAMES = {'precache.json', 'sw.js', 'OWNERS.md', 'CLAUDE.md', 'AGENTS.md', 'vitrine.html', 'vitrine.js'}
 files = []
 for p in sorted(ROOT.rglob('*')):
     rel = p.relative_to(ROOT)
-    if not p.is_file() or set(rel.parts[:-1]) & SKIP_DIRS or p.suffix in SKIP_EXT or p.name in SKIP_NAMES or p.name.startswith('.'):
+    if not p.is_file() or rel.parts[0] in SKIP_ROOT or set(rel.parts[:-1]) & SKIP_ANY or rel.as_posix() in SKIP_PATHS or p.suffix in SKIP_EXT or p.name in SKIP_NAMES or p.name.startswith('.') or p.name.startswith('apercu'):
         continue
-    if p.suffix == '.txt' and 'licen' in str(rel).lower(): pass
     files.append(rel.as_posix())
 extra = []
 for f in files:

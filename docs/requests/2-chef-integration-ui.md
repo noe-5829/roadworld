@@ -1,7 +1,7 @@
 # Intégration de l'interface (pages des jeux, menu à la racine)
 De : mission 2 (Menus et identité)   Vers : le chef
 Urgence : confort
-État : ouverte
+État : traitée
 ## Contexte
 La mission 2 livre `common/ui/` (HUD, pause, réglages, commandes, chargement, billets, fiches, garage), `menu/` (menu principal, icône, logo) et `assets/fonts/`. Je n'ai touché ni à `index.html` à la racine, ni aux pages des jeux, ni à `games/_template/` (il se charge déjà sans erreur avec le nouveau style : il lie `base.css`, qui charge le reste).
 ## Besoin

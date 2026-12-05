@@ -1,6 +1,6 @@
-# Contrat des modules (API_VERSION 1.0.0)
+# Contrat des modules (API_VERSION 1.1.0)
 
-Ce document fait loi. Les `index.js` de `common/*` en sont l'incarnation (les stubs v0 existent déjà : mêmes noms, mêmes signatures). Une mission peut **ajouter** des fonctions ou des options (rétro-compatible) en les documentant dans la section du module concerné **de son propre `AGENT.md`**, et en le signalant au chef. Elle ne **supprime ni ne renomme** rien. Changement cassant : demande au chef (`docs/requests/`).
+Ce document fait loi. Les `index.js` de `common/*` en sont l'incarnation (les versions finales sont livrées ; les ébauches v0 ont disparu). Une mission peut **ajouter** des fonctions ou des options (rétro-compatible) en les documentant dans la section du module concerné **de son propre `AGENT.md`**, et en le signalant au chef. Elle ne **supprime ni ne renomme** rien. Changement cassant : demande au chef (`docs/requests/`).
 
 Conventions : mètres, secondes, radians, Y haut, avant = −Z. Noms d'événements `domaine:verbe`. Aucun module ne touche à `window` (sauf `THREE` en lecture).
 
@@ -11,7 +11,7 @@ Conventions : mètres, secondes, radians, Y haut, avant = −Z. Noms d'événeme
 | `renderer` `scene` `camera` `canvas` `container` | objets Three / DOM | un seul renderer ; `ctx.setCamera(cam)` pour remplacer la caméra |
 | `events` | `EventBus` | `on(nom, fn) → off()`, `off`, `emit(nom, payload)` |
 | `settings` | Réglages | `get(k)`, `set(k, v)`, `all()`, `reset()` — communs aux 3 jeux |
-| `save` | Sauvegarde du jeu | `get(k, défaut)`, `set`, `update(k, fn, défaut)`, `flush`, `export()`, `import(json)`, `clear` |
+| `save` | Sauvegarde du jeu | `get(k, défaut)`, `has`, `set`, `update(k, fn, défaut)`, `flush`, `export()`, `import(json)`, `restoreBackup()`, `status()`, `clear` |
 | `input` | Entrées | voir §3 |
 | `loader` | Chargeur | voir §9 |
 | `perf` | Performances | voir §7 |
@@ -19,8 +19,11 @@ Conventions : mètres, secondes, radians, Y haut, avant = −Z. Noms d'événeme
 | `origin` | Origine flottante | `update(x, z)` ; `toScene(x, z) → {x,z}` ; événement `world:rebase` (ajouté par la mission 1) |
 | `time` | `{now, dt, scale}` | temps de simulation (pas fixe 1/60) |
 | `paused` `pause()` `resume()` `quitToMenu()` | — | pause = fige `update`, ouvre le menu pause |
-| `audio` | Audio minimal | `play(id)`, `beep(freq, dur)`, volumes liés aux réglages (ajouté par la mission 1) |
+| `audio` | Audio (muet) | **Son désactivé** : `play`, `engine`, `music`, `stopMusic`, `unlock` ne font rien. `beep(freq, dur)`, prévu depuis la 1.0.0, **manque dans le code** (demande `docs/requests/9-1-audio-beep.md`) |
 | `log(...)` | — | journal préfixé |
+| `origin` `color(hex)` `gpu` `debug` `apiVersion` | — | origine flottante, couleurs, GPU détecté, `?debug`, version du contrat |
+| `game` | définition | le `defineGame` en cours |
+| `setCamera(cam)` `requestRender()` | — | changer de caméra ; redessiner pendant la pause |
 
 ## 2. Définition d'un jeu (`games/<id>/game.js`)
 ```js
@@ -30,18 +33,21 @@ export default defineGame({
   assets: ['vehicles/sedan', 'nature/pine'],     // ids du manifeste, chargés derrière l'écran de chargement
   bindings: { accelerate: ['z','ArrowUp'], … },  // actions (voir §3)
   saveSchema: 1, saveMigrations: { 2: (old) => nouveau },
+  legacySave: [{ key, into, raw }],             // reprise d'anciennes clés (facultatif)
+  register(ctx) {},                             // enregistre les manifestes avant le chargement des `assets`
   init(ctx) {}, start() {}, update(dt) {}, render(alpha) {},   // dt = 1/60 constant
 });
 ```
-Ordre : `assets` → `init` → `start`. `update` n'est jamais appelé en pause. Pas de `requestAnimationFrame` dans un jeu.
+Ordre : `register` → `assets` → `init` → `start`. `update` n'est jamais appelé en pause. Pas de `requestAnimationFrame` dans un jeu.
 
 ## 3. Entrées (`ctx.input`)
 Actions standard (réutilise ces noms quand ils conviennent) : `accelerate brake left right handbrake nitro camera interact pause fire jump up down map`. Un jeu peut en ajouter.
-`bind({action:[touches]})`, `rebind(action, touches)`, `down(action)`, `pressed(action)` (front montant depuis la dernière étape), `axis(negAction, posAction)`, `mouse {x,y,dx,dy,buttons}`.
-Touches = `event.key` ; lettres en minuscule (AZERTY ET QWERTY : donner `['z','w']`). Défaut du chef : **AZERTY d'abord** (Z avancer, Q/D tourner, S freiner). Les touches personnalisées sont stockées dans `settings.keybinds[jeu][action]`.
+`bind({action:[touches]})`, `rebind(action, touches)`, `resetBindings(action?)`, `down(action)`, `pressed(action)` (front montant depuis la dernière étape), `axis(negAction, posAction)`, `analog(action)`, `listen(cb)`, `describe()`, `lockPointer()`, `unlockPointer()`, `pointerLocked`, `gamepadConnected`, `mouse {x,y,dx,dy,buttons}`.
+Touches = `event.key` ; lettres en minuscule. **Obligatoire dans les trois jeux, à pied comme en voiture : Z Q S D et les flèches** (Z/↑ avancer, S/↓ freiner puis reculer, Q/← et D/→ tourner). Les alias QWERTY (`w`, `a`) sont facultatifs. Un jeu ne lit pas le clavier à côté de `ctx.input` pour ces actions. Les touches personnalisées sont stockées dans `settings.keybinds[jeu][action]`. La manette et les libellés français ne connaissent que les noms standard (`handbrake`, pas un synonyme).
+**Interagir / descendre : touche F dans Libre et Goofy** (action `interact`). Arcade, indépendant, garde E (et F pour tirer).
 
 ## 4. Sauvegarde et réglages
-Sauvegarde : clé `roadworld.<jeu>` `{v, data}` ; migrations par version ; écriture différée 2 s + `pagehide`. Réglages : `roadworld.settings.v1` : `quality ('auto'|'low'|'medium'|'high')`, `resolutionScale`, `volume {master,music,sfx}`, `showFps`, `reducedMotion`, `language`, `keybinds`. **Jamais** d'accès direct à `localStorage` hors du noyau. Export/import de sauvegarde en fichier : boutons dans les réglages (mission 2) appelant `ctx.save.export()/import()`.
+Sauvegarde : **une seule par jeu**, clé `roadworld.<jeu>` `{v, data}`, avec copie de secours `roadworld.<jeu>.bak` ; migrations par version ; écriture différée 2 s + `pagehide` + onglet caché. Réglages communs : `roadworld.settings.v1` : `quality ('auto'|'low'|'medium'|'high')`, `resolutionScale`, `fpsCap (30|60|0)`, `showFps`, `reducedMotion`, `language`, `keybinds` (plus de réglage de volume). **Jamais** d'accès direct à `localStorage` hors du noyau. Export/import de sauvegarde en fichier : boutons dans les réglages (mission 2) appelant `ctx.save.export()/import()`.
 
 ## 5. Interface (`ctx.ui`, mission 2)
 ```
@@ -55,14 +61,24 @@ ui.banknote(fromPx:{x,y}, montant)   // billets qui s'envolent vers le compteur 
 ui.modal({ title, body, actions:[{label, kind, onPress}] })
 ui.gameOver({ title, rows:[{label,value}], actions:[…] })
 ```
+Ajouts livrés (détail dans `common/ui/AGENT.md`) :
+```
+ui.hud.set : nitro, hint, biome, counters, help ; ui.hud.photo(on?) ; ui.hud.panel(on?)
+ui.card.show({ items, index, onSelect, onBack })
+ui.garage.show({ items, index, stage, cash, onSelect, onPaint, onUpgrade, onPlay, onBack })
+ui.settings.open(onClose?) ; ui.settings.addHiddenEntry({ label, onOpen }) ; ui.controls.open()
+exports de common/ui : createUI, icon(nom), iconNames, PALETTE
+```
 Thème par jeu : attribut `data-theme="arcade|libre|goofy"` sur `<body>`, qui ne change QUE des variables CSS de `tokens.css`.
 
 ## 6. Ciel (`createSky(ctx, opts)`, mission 3)
+Options et retours étendus, météo `sky.weather` (8 états) : voir `common/sky/AGENT.md`.
+
 `opts : { style:'realistic'|'flat', dayLengthSec, startHour, stars, clouds, shadows }` → `{ group, sun, hemi, sunDir, daylight(0..1), hour, setTime(h), update(dt), follow(pos), dispose() }`. Le module possède la lumière directionnelle, l'hémisphérique, le brouillard et la couleur de fond. Événement `sky:phase {phase}` (`dawn|day|dusk|night`). Le jeu appelle `update(dt)` à chaque pas et `follow(position)` avec la position (scène) de la caméra ou du joueur.
 
 ## 7. Rendu et performances (mission 1 pour `ctx.perf`, mission 3 pour `render`)
 `ctx.perf` : `quality`, `tier {pixelRatio, shadowMapSize, shadowDistance, viewDistance, density, particles, maxCars, maxPeople}`, `budget`, `stats {fps, frameMs, drawCalls, triangles}`, `setQuality(q)`, `schedule(fn, priorité)` (travaux lourds découpés, ≤ 3 ms/image), événement `perf:quality`.
-`common/render` : `createStreamer(ctx, { cell, build(cx,cz) → Object3D|Promise, loadRadius, unloadRadius })` → `{ update(camPos, camForward), clear(), stats }` ; `warmCameraModes(ctx, cameras, objects)` ; `createObjectPool(factory, size)`. Les `tier.*` dictent les densités : **tout jeu lit `ctx.perf.tier`** pour dimensionner végétation, trafic, particules, distance de vue.
+`common/render` : `createStreamer(ctx, { cell, build(cx,cz) → Object3D|Promise, loadRadius, unloadRadius })` → `{ update(camPos, camForward), clear(), stats }` ; `warmCameraModes(ctx, cameras, objects)` ; `createObjectPool(factory, size)`. Aussi exportés : `createRelevance`, `createInstanceBatch`, `mergeStatic`, `createLod`, `createSpatialGrid`, `disposeObject`. Les `tier.*` dictent les densités : **tout jeu lit `ctx.perf.tier`** pour dimensionner végétation, trafic, particules, distance de vue.
 
 ## 8. Véhicules, personnages, effets (mission 4)
 ```js
@@ -77,7 +93,7 @@ createFx(ctx) → { update(dt), explosion(pos, power), sparks(pos, normal, n), d
 Événements : `vehicle:crash {vehicle, impulse, point}`, `vehicle:destroyed {vehicle}`, `person:dead {person, cause}`. La collision monde/objets reste côté jeu (le jeu fournit la hauteur du sol et les obstacles à `step` via `vehicle.world = { groundAt(x,z), blocked(x,z,r) }`). **Règle absolue** : pas de fumée qui vient vers la caméra (voir mission 4).
 
 ## 9. Ressources
-Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json', url:'…' } }`, URL relative au fichier qui l'enregistre (`loader.register(manifest, import.meta.url)`). Chaque module a un `manifest.js`. `loader.gltf(id)` renvoie une copie ; `loader.warm(object3D, camera)` précompile avant affichage. Format de modèle : **GLB** de préférence, ≤ 20 000 triangles par véhicule, ≤ 2 matériaux, textures ≤ 1024².
+Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json'|'audio', url:'…' } }`, URL relative au fichier qui l'enregistre (`loader.register(manifest, import.meta.url)`). Un module qui charge des fichiers les déclare dans son `manifest.js` ; le nom `manifest.js` est réservé à cet usage (écart actuel dans Libre : `docs/REVUE.md`). `loader.gltf(id)` renvoie une copie ; `loader.warm(object3D, camera)` précompile avant affichage. Format de modèle : **GLB** de préférence, ≤ 20 000 triangles par véhicule, ≤ 2 matériaux, textures ≤ 1024². Uniquement des fichiers du dépôt (hors connexion).
 
 ## 10. Événements (liste officielle)
 | Événement | Charge utile | Émis par |
@@ -88,15 +104,17 @@ Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json', url:'…' } }
 | `perf:quality` | `{quality,tier}` | perf |
 | `world:rebase` | `{dx,dz}` | origine flottante |
 | `sky:phase` | `{phase}` | ciel |
+| `sky:weather` `sky:lightning` `sky:thunder` | voir `common/sky/AGENT.md` | ciel |
+| `core:contextlost` `core:contextrestored` | rien | noyau |
 | `vehicle:crash` `vehicle:destroyed` | voir §8 | véhicules |
 | `person:dead` | `{person,cause}` | personnages |
 Les événements **propres à un jeu** sont préfixés par l'id du jeu : `arcade:wanted`, `goofy:boss`, `libre:easteregg`.
 
-## 10 bis. Ajouts déjà décidés (v1.1, rétro-compatibles — présents dans le contrat dès leur livraison)
-- Mission 1 : `ctx.audio`, `ctx.origin`, `color(hex)` (règle de couleurs), `input.describe()`, `input.lockPointer()`, `settings.fpsCap` (30/60/illimité), incrustation F3.
-- Mission 2 : `ui.card.show({...})`, `ui.garage.show({...})`, thèmes `data-theme`.
-- Mission 3 : `createRelevance(ctx)`, `createInstanceBatch`, `mergeStatic`, `createLod`, `createSpatialGrid` (dans `common/render`).
-Tant qu'un ajout n'est pas livré, ne l'appelle pas sans vérifier qu'il existe (`if (ctx.audio) …`).
+## 10 bis. Ajouts v1.1 (rétro-compatibles, tous livrés)
+- Mission 1 : `ctx.audio` (muet), `ctx.origin`, `color(hex)`, `input.describe()`, `input.lockPointer()`, `settings.fpsCap`, incrustation F3.
+- Mission 2 : `ui.card`, `ui.garage`, `ui.settings`, thèmes `data-theme`.
+- Mission 3 : `createRelevance`, `createInstanceBatch`, `mergeStatic`, `createLod`, `createSpatialGrid`, `disposeObject`.
+- Mission 4 : voir « Ajouts de la mission 4 au §8 » plus bas.
 
 ## 11. Ajouter à ce contrat
 Écris une demande `docs/requests/<de>-<vers>-<sujet>.md` (qui, quoi, pourquoi, proposition d'API). Le chef tranche, met à jour ce fichier, `API_VERSION` et `docs/CONTRACT-CHANGELOG.md`.

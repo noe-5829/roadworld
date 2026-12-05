@@ -1,23 +1,25 @@
-# État du projet — 4 décembre 2026
+# État du projet — 5 décembre 2026
 
-Tenu à jour par le chef. Dernière mise à jour : après la livraison 3, le premier jet de Goofy et les retours de Noé du 3 décembre.
+Tenu à jour par le chef. Direction décidée le 5 décembre : voir `DIRECTION.md` (Arcade à part ; Libre et Goofy sur un monde commun, **quel monde exactement : en attente de la comparaison de Noé**).
 
 ## En ligne
-Depuis le 4 décembre, `main` = le **menu Road World** avec les trois jeux (Libre, Goofy, Arcade) ; la v17 est dans `legacy/route-infinie-v17.html` et dans l'historique. Le bouton « jouer hors connexion » a été vérifié avec un navigateur sans réseau (tout se charge) ; en local on peut le tester avec `?sw` dans l'adresse.
+`main` = menu Road World + Libre, Goofy, Arcade. Mode hors connexion vérifié le 5 décembre **pour les trois jeux** (réseau coupé : ils démarrent). Une première version de la v17 est dans `legacy/route-infinie-v17.html`.
 
 ## Modèles 3D
-Les packs Kenney (Car Kit, Roads, Suburban, Nature) et Quaternius (voitures, converties en GLB) sont dans `assets/models/`. **Galerie pour les parcourir : `assets/models/galerie.html`** (en local via LANCER). Les jeux ne les utilisent pas encore : les agents 4, 5, 6, 7 doivent remplacer leurs blocs en code.
+Les packs Kenney et Quaternius sont dans `assets/models/` (galerie : `assets/models/galerie.html`, en local). **Seul Libre les utilise** ; Goofy et Arcade n'en chargent aucun pour l'instant.
 
 ## Missions
 | # | Mission | État |
 |---|---|---|
-| 1 | Socle (noyau) | Livrée et fusionnée (version révisée du 3 décembre). Son désactivé par le chef. |
-| 2 | Menus et identité | Livrée et fusionnée. Le chef a fait ses tâches restantes (volumes retirés, vignette d'Arcade, nouvelle icône, entrée discrète des réglages). |
-| 3 | Ciel, météo, rendu | Livrée et fusionnée. Noé : « ciel très réussi ». |
-| 4 | Véhicules, dégâts, personnages, effets | Livrée et fusionnée (28 véhicules, dégâts nets, flammes, feux arrière, vue intérieure avec plafond, personnages, foule). **Pas encore branchée dans les jeux** : à faire par les agents 5, 6, 7. Le chef a corrigé un bug de shader des flammes. |
-| 5 | Libre | **Version GLB fusionnée (4 déc. soir)** : villes et villages en modèles Kenney, voitures et trafic du module 4, vue intérieure, allègement automatique. Testé par le chef dans un navigateur sans erreur ; reste : routes hors ville encore en code, pas de train, centre-ville sans gratte-ciel. |
-| 6 | Goofy | Premier jet fusionné (v17 portée). **Un deuxième agent travaille sur la version sérieuse** (modules, interface, triche, vue intérieure). |
-| 7 | Arcade | **En cours** (un agent). |
+| 1 | Socle (noyau) | Livrée. Son désactivé. Demandes de la revue : `createSettings`, `legacySave`/effacer, `audio.beep` (`docs/requests/9-1-*`). |
+| 2 | Interface et identité | Livrée. Défaut : ligature « fi » de Pixelify Sans (`9-2-ligature-fi`). |
+| 3 | Ciel, météo, rendu | Livrée. |
+| 4 | Véhicules, personnages, effets | Livrée. Utilisée par Libre ; Goofy doit la brancher. |
+| 5 | Monde commun + Libre | Version GLB fusionnée (4 déc.). Extraction vers `common/world/` **en pause** jusqu'à la décision de Noé. |
+| 6 | Goofy | Version sérieuse à brancher sur la mission 4 (agent relancé avec le dépôt à jour). À corriger : Z Q S D (`9-6-touches-zqsd`), reprise v17, 437 appels de rendu. Jeu à finir en premier. |
+| 7 | Arcade | Version fusionnée, indépendant. À corriger : progression perdue si on quitte en partie (`9-7-sauvegarde-perdue`). |
+| 8 | Testeur | En cours (`tools/smoke.py`, `docs/TESTS.md`). |
+| 9 | Relecteur | Première revue livrée et fusionnée : `docs/REVUE.md` (42 points, demandes `docs/requests/9-*`). |
 
 ## Règles du projet (décisions de Noé)
 - **Aucun son** pour l'instant, dans aucun jeu.

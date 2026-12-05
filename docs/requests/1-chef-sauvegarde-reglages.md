@@ -1,7 +1,7 @@
 # Sauvegarde (secours, migrations, quota, import validé) et réglages validés (fpsCap)
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : ouverte
+État : traitée
 
 ## Contexte
 Contrat §4 : clé `roadworld.<jeu>`, migrations, écriture différée 2 s ; réglages `roadworld.settings.v1`. La mission 2 attend un réglage « plafond d'images » et des boutons export/import.

@@ -1,7 +1,7 @@
 # Ressources (modèles, textures, polices, sons, interface)
 
 ## Règles
-- Licence **CC0 de préférence** ; sinon OFL (polices) ou CC-BY (attribution obligatoire, à lister). Pas de ressource sans licence claire.
+- Licence **CC0 de préférence** ; sinon OFL (polices), MIT (bibliothèques) ou CC-BY (attribution obligatoire, à lister). Pas de ressource sans licence claire.
 - Garde le fichier de licence fourni avec chaque pack (`assets/licenses/<pack>-License.txt`) et ajoute **une ligne** à `assets/licenses/SOURCES-ET-LICENCES.md` : nom · auteur · licence · URL · où elle est utilisée.
 - **Aucune ressource du jeu Smashy Road** ni d'aucun jeu commercial. Les captures de référence ne sont jamais dans `assets/`.
 - Formats : modèles **GLB** (convertir FBX/OBJ), textures PNG/JPG ≤ 1024², polices WOFF2, sons OGG/MP3 courts.

@@ -1,7 +1,7 @@
 # Performances : paliers, résolution adaptative, schedule annulable, incrustation F3
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : ouverte
+État : traitée
 
 ## Contexte
 Contrat §7 : `quality`, `tier`, `budget`, `stats`, `setQuality`, `schedule`, `perf:quality`. `PERFORMANCE.md` : 60 i/s à 1080p sur MacBook Air M1 et GPU intégrés, F3 fourni par le noyau, tout jeu lit `ctx.perf.tier`.

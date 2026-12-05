@@ -1,7 +1,7 @@
 # ctx.audio : audio procédural minimal (nouveau §12 du contrat)
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort (le son est la priorité la plus basse de Noé)
-État : ouverte
+État : traitée
 
 ## Contexte
 La mission demande un `ctx.audio` sans dépendance à des fichiers, créé au premier geste du joueur. Le contrat n'en parle pas.

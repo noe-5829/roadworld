@@ -1,7 +1,7 @@
 # Chargeur : type audio, erreurs lisibles, warm() réel, libération, textures partagées
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort (hors GLTFLoader : voir `1-chef-gltfloader.md`)
-État : ouverte
+État : traitée
 
 ## Contexte
 Contrat §9 : manifeste `gltf | texture | json`, `loader.gltf(id)`, `loader.warm(object3D, camera)`. `PERFORMANCE.md` impose le préchauffage derrière l'écran de chargement, **y compris pour les objets de l'autre caméra** (pause de ~3 s en v17).

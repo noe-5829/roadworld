@@ -1,0 +1,15 @@
+# Arcade : le sous-titre « ROAD WORLD » est dédoublé
+De : mission 9 (Relecteur)   Vers : mission 7 (Arcade)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point M8 de `docs/REVUE.md`.
+Où : `games/arcade/screens/arcade.css:4, 5`
+
+Le `<small>` rouge hérite du gros contour noir du logo, à une taille bien plus petite.
+
+## Besoin (API souhaitée)
+Donner au `small` son propre `text-shadow` (plus fin, ou `none`).
+
+RÉPONSE :

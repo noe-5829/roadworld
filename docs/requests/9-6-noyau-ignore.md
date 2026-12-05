@@ -1,0 +1,15 @@
+# Goofy : paliers de performance, manifest.js et START_MONEY
+De : mission 9 (Relecteur)   Vers : mission 6 (Goofy)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point C10 de `docs/REVUE.md`.
+Où : `games/goofy/manifest.js:2` · `games/goofy/engine/modules.js:13` · `games/goofy/config.js:8`
+
+Goofy ne lit jamais `ctx.perf.tier` ; `manifest.js` est une liste de scripts qui double `engine/modules.js` (le nom est réservé aux ressources) ; `START_MONEY` n'est pas utilisé.
+
+## Besoin (API souhaitée)
+Brancher les densités sur `ctx.perf.tier`, supprimer ou renommer `manifest.js`, utiliser ou retirer la constante.
+
+RÉPONSE :
