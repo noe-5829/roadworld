@@ -8,7 +8,7 @@ Un dossier = un propriétaire. On n'écrit que chez soi. Le chef (Claude) fusion
 | **2 · Menus et identité** | `common/ui/`, `menu/` (page du sélecteur et icônes ; le chef la copie à la racine), `assets/fonts/`, `assets/ui/` | tout | core |
 | **3 · Ciel, lumière, optimisation** | `common/sky/`, `common/render/`, `docs/PERFORMANCE.md` | tout | core |
 | **4 · Véhicules, dégâts, personnages** | `common/vehicles/`, `common/people/`, `common/fx/`, `assets/models/vehicles/` | tout | core, render |
-| **5 · Libre** | `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/` | tout | core, ui, sky, render, vehicles, people, fx |
+| **5 · Monde commun + Libre** | `common/world/` (monde partagé Libre/Goofy), `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/` | tout | core, ui, sky, render, vehicles, people, fx |
 | **6 · Goofy** | `games/goofy/`, `legacy/` | tout | core, ui, sky, render, vehicles, people, fx |
 | **7 · Arcade** | `games/arcade/` | tout | core, ui, sky, render, vehicles, people, fx |
 | **8 · Testeur** | `tools/smoke.py`, `docs/TESTS.md`, `docs/requests/8-*.md` (ne modifie aucun jeu) | tout | — |
