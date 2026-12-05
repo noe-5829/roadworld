@@ -1,0 +1,15 @@
+# Goofy : requestAnimationFrame dans un effet
+De : mission 9 (Relecteur)   Vers : mission 6 (Goofy)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point C5 de `docs/REVUE.md`.
+Où : `games/goofy/fx/goofy-stuff.js:103`
+
+La boucle tourne à part du noyau (pause comprise).
+
+## Besoin (API souhaitée)
+Animer depuis `update(dt)`.
+
+RÉPONSE :

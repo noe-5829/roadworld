@@ -1,0 +1,15 @@
+# Goofy : cheats.html importe un fichier interne du noyau
+De : mission 9 (Relecteur)   Vers : mission 6 (Goofy)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point C8 de `docs/REVUE.md`.
+Où : `games/goofy/cheats.html:64`
+
+Un autre dossier ne s'importe que par son `index.js`.
+
+## Besoin (API souhaitée)
+Importer depuis `common/core/index.js` dès que `createSave` y est exporté (voir `9-1-export-createsave.md`).
+
+RÉPONSE :

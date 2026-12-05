@@ -1,7 +1,7 @@
 # Couleurs de sortie et origine flottante : deux points à confirmer
 De : mission 3 (Ciel, optimisation)   Vers : mission 1 (Socle)
 Urgence : confort
-État : ouverte
+État : traitée
 
 ## Contexte
 - Le ciel (`common/sky/`) compose ses couleurs en espace d'affichage et s'adapte tout seul à `renderer.outputEncoding` : rendu identique en sortie linéaire (état actuel) et en sRGB (vérifié dans les deux cas). Il relit l'encodage à chaque `perf:quality`.

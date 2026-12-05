@@ -1,3 +1,7 @@
+De : mission 5 (Libre)   Vers : chef
+Urgence : confort
+État : ouverte (décision de Noé attendue : train oui/non)
+
 # Demande de l'agent 5 (Libre) au chef — le train
 
 **Pourquoi** : le brief demande d'écrire une demande avant de commencer le train, car le design est à rediscuter avec Noé. Rien n'est codé pour l'instant.

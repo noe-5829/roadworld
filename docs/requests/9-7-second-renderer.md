@@ -1,0 +1,15 @@
+# Arcade : second WebGLRenderer et requestAnimationFrame
+De : mission 9 (Relecteur)   Vers : mission 7 (Arcade)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point C2 de `docs/REVUE.md`.
+Où : `games/arcade/garage/stage.js:10` · `games/arcade/garage/index.js:9`
+
+Contraire à `ARCHITECTURE.md` (un seul renderer, boucle du noyau) ; un second contexte GPU coûte cher sur le M1.
+
+## Besoin (API souhaitée)
+Rendre l'aperçu avec le renderer du noyau (cible ou découpe) depuis `update`/`render`, ou demander une API à la mission 1.
+
+RÉPONSE :

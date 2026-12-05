@@ -1,0 +1,15 @@
+# Arcade : le bouton « Menu » du titre ne mène pas à la racine
+De : mission 9 (Relecteur)   Vers : mission 7 (Arcade)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point C1 de `docs/REVUE.md`.
+Où : `games/arcade/game.js:134` · `games/arcade/screens/index.js:22`
+
+Il ouvre `menu/index.html` (la source) au lieu de la racine.
+
+## Besoin (API souhaitée)
+Appeler `ctx.quitToMenu()`.
+
+RÉPONSE :

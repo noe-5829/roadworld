@@ -1,0 +1,15 @@
+# Arcade : actions aux noms non standard
+De : mission 9 (Relecteur)   Vers : mission 7 (Arcade)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point C3 de `docs/REVUE.md`.
+Où : `games/arcade/game.js:33`
+
+`hand` au lieu de `handbrake` : pas de libellé français ni de manette. `slot2` et `missions` s'affichent bruts dans l'écran Commandes.
+
+## Besoin (API souhaitée)
+Renommer en `handbrake` ; fournir des libellés pour les actions propres au jeu.
+
+RÉPONSE :

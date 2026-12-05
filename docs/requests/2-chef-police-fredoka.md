@@ -1,7 +1,7 @@
 # Police Fredoka pour le texte long
 De : mission 2 (Menus et identité)   Vers : le chef (ou toute personne ayant du réseau)
 Urgence : confort
-État : ouverte
+État : traitée
 ## Contexte
 `docs/DESIGN.md` demande *Fredoka* (OFL) pour le texte long. L'atelier de la mission 2 n'avait pas de réseau : Fredoka n'a pas pu être téléchargée. En attendant, le texte long (réglages, aide, descriptions) utilise **Pixelify Sans Medium** (OFL, déjà dans `assets/fonts/`) : elle reste dans l'esprit pixel des captures et se lit bien. `--rw-font-text` mentionne déjà `'Fredoka'` en deuxième choix.
 ## Besoin

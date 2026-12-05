@@ -1,7 +1,7 @@
 # Cycle de vie de la page : pause, onglet caché, perte du GPU, paramètres d'URL, boot() qui peut renvoyer null
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : ouverte
+État : traitée
 
 ## Contexte
 Le contrat §2 et §10 décrivent l'ordre `assets` → `init` → `start` et les événements `game:*`, `core:resize`. Les comportements ci-dessous sont nouveaux ou précisés ; les jeux et l'interface doivent les connaître.

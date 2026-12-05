@@ -1,7 +1,7 @@
 # Entrées : réassignation mémorisée, manette, souris verrouillée, describe()
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : ouverte
+État : traitée
 
 ## Contexte
 Le contrat §3 liste `bind`, `rebind`, `down`, `pressed`, `axis`, `mouse`. La mission 2 attend `ctx.input.describe()` et des touches personnalisables ; la mission 1 devait ajouter la manette et le verrouillage du pointeur.

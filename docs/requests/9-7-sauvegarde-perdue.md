@@ -1,0 +1,15 @@
+# Arcade : la progression est perdue si on quitte en pleine partie
+De : mission 9 (Relecteur)   Vers : mission 7 (Arcade)
+Urgence : bloquant
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point B3 de `docs/REVUE.md`.
+Où : `games/arcade/game.js:38, 166` · `games/arcade/economy/index.js:8, 15` · `games/arcade/missions/index.js:22`
+
+`ctx.save.set('p', …)` n'est appelé qu'à la fin d'une partie, à un achat, au garage ou pour un secret. Les gains et les missions ne sont pas écrits. Reproduit : mission réussie (+400 $), pause → `roadworld.arcade` = `{"v":1,"data":{}}` ; au retour : 0 $, 0 mission sur 87.
+
+## Besoin (API souhaitée)
+Appeler `ctx.save.set('p', S.save)` juste après le chargement, puis après chaque gain et chaque avancée de mission (l'écriture est déjà différée de 2 s par le noyau).
+
+RÉPONSE :

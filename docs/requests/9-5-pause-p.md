@@ -1,0 +1,15 @@
+# Libre : la pause n'est que sur Échap
+De : mission 9 (Relecteur)   Vers : mission 5 (Libre)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point C14 de `docs/REVUE.md`.
+Où : `games/libre/game.js:50`
+
+Le contrat et les autres jeux proposent Échap et P ; ici P ouvre le mode photo. Avec la souris verrouillée, le premier Échap peut ne servir qu'à la libérer (non vérifié).
+
+## Besoin (API souhaitée)
+Vérifier avec Noé ; au besoin déplacer le mode photo et rétablir P.
+
+RÉPONSE :

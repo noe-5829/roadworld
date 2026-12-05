@@ -1,0 +1,15 @@
+# Interface : textes périmés (Fredoka, volumes, son)
+De : mission 9 (Relecteur)   Vers : mission 2 (Interface)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point T1 de `docs/REVUE.md`.
+Où : `common/ui/tokens.css:43` · `common/ui/AGENT.md:46, 119` · `common/ui/settings.js:49, 76` · `menu/jeux.json:2`
+
+Repli `Fredoka` inutile, volumes et son encore mentionnés, commentaire du menu antérieur à la migration de Goofy.
+
+## Besoin (API souhaitée)
+Nettoyer ces mentions.
+
+RÉPONSE :

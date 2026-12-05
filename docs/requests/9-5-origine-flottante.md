@@ -1,0 +1,15 @@
+# Libre : monde infini sans origine flottante
+De : mission 9 (Relecteur)   Vers : mission 5 (Libre)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point C12 de `docs/REVUE.md`.
+Où : `games/libre/world/index.js:28` · `docs/ARCHITECTURE.md:41`
+
+Aucun usage de `ctx.origin` ni de `world:rebase` : loin du départ, la précision des positions se dégrade (tremblements).
+
+## Besoin (API souhaitée)
+Appliquer `ctx.origin` (contrat, précisions 1.1.0 ; `rebase` des véhicules et personnages).
+
+RÉPONSE :

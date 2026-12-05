@@ -1,0 +1,15 @@
+# Libre : garage hors du design commun
+De : mission 9 (Relecteur)   Vers : mission 5 (Libre)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point D2 de `docs/REVUE.md`.
+Où : `games/libre/hud/index.js:60, 62, 69, 76`
+
+Styles écrits en ligne et émoji 🔒, rendu comme un glyphe illisible.
+
+## Besoin (API souhaitée)
+Utiliser `ctx.ui.garage` ou les classes communes, et `icon()` de `common/ui` pour le cadenas.
+
+RÉPONSE :

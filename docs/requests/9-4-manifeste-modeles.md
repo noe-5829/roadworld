@@ -1,0 +1,15 @@
+# common/vehicles : manifeste et doc périmés, modèles GLB inutilisés
+De : mission 9 (Relecteur)   Vers : mission 4 (Véhicules)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point T3 de `docs/REVUE.md`.
+Où : `common/vehicles/manifest.js:4` · `common/vehicles/AGENT.md:87`
+
+Les deux disent les GLB absents ; ils sont dans `assets/models/vehicles*/`. Le format `{glb,textures,audio}` n'est pas celui du contrat §9.
+
+## Besoin (API souhaitée)
+Mettre au format du contrat, mettre la doc à jour, et dire si les modèles seront utilisés.
+
+RÉPONSE :

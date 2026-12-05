@@ -6,7 +6,7 @@
 | `vehicles-quaternius/` | Quaternius Realistic Car Pack (converti OBJ→GLB par `chef/obj2glb.py`) | `Cop NormalCar1 NormalCar2 SUV SportsCar SportsCar2 Taxi` — couleurs unies par matériau, **pas de texture**, pas de roues séparées. 1 unité = 1 m, Y vers le haut. | variété du trafic, police Arcade |
 | `roads/` | Kenney City Kit Roads | 95 GLB : routes droites/virages/carrefours, trottoirs, ponts, feux, panneaux, barrières. `Textures/colormap.png` | agent 5 (Libre), 7 (Arcade) |
 | `buildings/` | Kenney City Kit Suburban 2.0 | 40 GLB : maisons `building-type-*`, allées `driveway-*`, clôtures, arbres. | agent 5, 7 |
-| `nature/` | Kenney Nature Kit (sous-ensemble 165 sur 329) | `tree_* rock_* stone_* plant_* flower_* grass* log* stump_* cactus* mushroom* fence_*` | agent 5, 6 |
+| `nature/` | Kenney Nature Kit (sous-ensemble : 173 sur 329) | `tree_* rock_* stone_* plant_* flower_* grass* log* stump_* cactus* mushroom* fence_*` | agent 5, 6 |
 
 Les 329 modèles complets, les falaises, ponts, tentes… restent chez Noé (jeux aset.zip) : demande-les au chef si besoin.
 

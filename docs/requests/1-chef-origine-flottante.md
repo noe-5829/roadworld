@@ -1,7 +1,7 @@
 # Origine flottante : ctx.origin complet et sens de world:rebase
 De : mission 1 (Socle)   Vers : chef
 Urgence : confort
-État : ouverte
+État : traitée
 
 ## Contexte
 Le contrat (§1) ne donne que `update(x, z)`, `toScene(x, z)` et l'événement `world:rebase`, sans préciser le sens de `{dx, dz}`. `LEGACY-V17.md` décrit « recentrage tous les 1000 m ; position monde ≠ position scène » ; **le code v17 de `ox/oz` n'est pas dans `inputs/`** (seul un `ox, oz` local de `70-simulation.js` sert à mesurer la distance parcourue) : j'ai donc défini la sémantique à partir du contrat et de cette description.

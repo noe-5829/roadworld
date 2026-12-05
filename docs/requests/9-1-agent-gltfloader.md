@@ -1,0 +1,15 @@
+# common/core/AGENT.md dit que GLTFLoader manque
+De : mission 9 (Relecteur)   Vers : mission 1 (Socle)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point T5 de `docs/REVUE.md`.
+Où : `common/core/AGENT.md:8, 84`
+
+Le fichier est dans `vendor/three/` et Libre l'utilise.
+
+## Besoin (API souhaitée)
+Mettre à jour ces deux paragraphes.
+
+RÉPONSE :

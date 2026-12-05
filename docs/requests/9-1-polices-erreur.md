@@ -1,0 +1,15 @@
+# Écrans d'erreur du noyau en polices système
+De : mission 9 (Relecteur)   Vers : mission 1 (Socle)
+Urgence : confort
+État : ouverte
+
+## Contexte
+Revue du 5 décembre 2026 (`main` 37a99cf), point D3 de `docs/REVUE.md`.
+Où : `common/core/debug.js:17, 37`
+
+Mineur : ces écrans ne suivent pas les polices du projet.
+
+## Besoin (API souhaitée)
+Employer `RW Pixel`/`RW Text` avec repli système.
+
+RÉPONSE :
