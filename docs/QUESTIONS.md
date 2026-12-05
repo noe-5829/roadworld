@@ -23,7 +23,8 @@ Le chef les range ici ; Noé répond quand il peut, le chef met à jour. Les que
 Arcade à part ; Libre et Goofy partagent le même monde (`common/world/`), pas la progression ; Goofy à finir en premier ; Libre sans concession graphique, Goofy peut baisser la qualité.
 
 ## Nouvelles questions (à poser à Noé quand il veut)
-1. Goofy : la police à tuer remplace-t-elle les étoiles de recherche, ou gardes-tu les deux ?
+1. ~~Police~~ : réglé, Goofy garde les étoiles ET la police à tuer.
+0. **Compare la carte de Libre et celle de Goofy sur ton Mac** (site en ligne) et dis laquelle sert de monde commun.
 2. Goofy : quels monstres (liste d'idées) et quels boss ? Les amis peuvent proposer.
 3. Goofy : la progression, c'est quoi ? (niveaux, argent pour acheter des voitures, déblocages de zones…)
 4. Libre : combien de temps au maximum pour charger le monde au démarrage (5 s ? 15 s ?) et quelle distance de vue minimum souhaites-tu ?
