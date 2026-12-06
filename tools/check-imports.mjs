@@ -23,7 +23,7 @@ function walk(dir, out = []) {
   for (const n of names) {
     if (SKIP_DIRS.has(n) || n.startsWith('.')) continue;
     const p = join(dir, n); const st = statSync(p);
-    if (st.isDirectory()) walk(p, out); else if (/\.(js|mjs)$/.test(n)) out.push(p);
+    if (st.isDirectory()) walk(p, out); else if (/\.(js|mjs|html)$/.test(n)) out.push(p);
   }
   return out;
 }
@@ -40,7 +40,14 @@ const importRe = /(?:^|[\s;])(?:import\s+(?:[^'"()]*?\s+from\s+)?|export\s+[^'"(
 for (const base of SCAN) {
   for (const file of walk(join(ROOT, base))) {
     const rel = relative(ROOT, file).split(sep).join('/');
-    const src = readFileSync(file, 'utf8');
+    let src = readFileSync(file, 'utf8');
+    if (file.endsWith('.html')) {   // pages HTML : seuls les <script type="module"> en ligne sont analysés (lignes conservées)
+      const keep = []; const re = /<script\b[^>]*type=["']module["'][^>]*>([\s\S]*?)<\/script>/gi; let mm;
+      let out = ''; let last = 0;
+      while ((mm = re.exec(src))) { out += src.slice(last, mm.index + mm[0].indexOf(mm[1])).replace(/[^\n]/g, ' ') + mm[1]; last = mm.index + mm[0].indexOf(mm[1]) + mm[1].length; }
+      src = out + src.slice(last).replace(/[^\n]/g, ' ');
+      if (!/\S/.test(src)) continue;
+    }
     const lines = src.split('\n');
     const mod = moduleOf(rel);
     if (lines.length > MAX_LINES) warn(rel, 0, `${lines.length} lignes (> ${MAX_LINES}) : découpe ce fichier`);
