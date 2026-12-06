@@ -11,3 +11,4 @@ Les agents 1 à 4 d'origine n'existent plus. Noé renomme ses discussions à par
 | Agent 5 | Relecteur | 9 | `docs/` |
 | Agent 6 | Noyau et interface | 10 | `common/core/`, `common/ui/`, `menu/` |
 | Agent 7 | Monstres de Goofy (à lancer après la version Goofy avec le monde commun) | 11 | dossier à définir dans `games/goofy/` |
+| Agent 8 | Véhicules, dégâts, personnages, effets (l'ancien agent de la mission 4, toujours actif) | 4 | `common/vehicles/`, `common/people/`, `common/fx/` |
