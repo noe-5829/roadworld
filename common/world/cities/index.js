@@ -1,9 +1,9 @@
 // Villes et villages construits avec les modèles GLB (routes Kenney « roads », maisons « buildings », arbres et rochers « nature »).
 // Les gabarits sont chargés une seule fois (models/) et recopiés dans la géométrie de la cellule : aucun objet Three de plus.
 // Si les modèles ne sont pas disponibles, on retombe sur la ville construite en code (cities/code.js).
-import { S, settlementAt } from '../world/roads.js';
-import { rng } from '../world/noise.js';
-import { box, lin } from '../world/builder.js';
+import { S, settlementAt } from '../roads.js';
+import { rng } from '../noise.js';
+import { box, lin } from '../builder.js';
 import { HOUSES, TILE } from '../models/catalog.js';
 import { buildCodeSettlements } from './code.js';
 
@@ -46,7 +46,7 @@ function tree(env, name, x, y, z, r, sc) {
 }
 
 function city(env, s) {
-  const { boxes } = env, r0 = rng(s.seed * 17 + 3), y = s.h, K = 3;
+  const { boxes } = env, y = s.h, K = 2;
   // rues : une rangée de tuiles tous les P m (l'avenue centrale est la grande route du réseau)
   for (let k = -K; k <= K; k++) {
     if (k === 0) continue;
@@ -62,7 +62,7 @@ function city(env, s) {
     const cx = s.x + (kx + 0.5) * P, cz = s.z + (kz + 0.5) * P;
     if (!inCell(env, cx, cz)) continue;
     const r = rng(s.seed * 31 + (kx + 5) * 97 + (kz + 5) * 13);
-    const q = Math.hypot(kx + 0.5, kz + 0.5) / 3.2, w = P - TILE - 2;
+    const q = Math.hypot(kx + 0.5, kz + 0.5) / 2.3, w = P - TILE - 2;
     const park = r() < 0.12 && q > 0.25, suburb = !park && (q > 0.62 || (q > 0.45 && r() < 0.3));
     box(env.b, cx - env.x0, y, cz - env.z0, w, 0.28, w, park ? PARK : suburb ? LAWN : SLAB);
     const yy = y + 0.28;

@@ -65,8 +65,8 @@ export function settlementAt(i, j) {
   const h0 = hash2(i, j, 77);
   if (roadAllowed(x, z) > 0.98 && smoothHeight(x, z) < 60) {
     const both = isHwy(i) && isHwy(j);
-    if (both && h0 < 0.55) s = { kind: 'city', x, z, r0: 175, r1: 300, size: 3 + (h0 < 0.2 ? 1 : 0), seed: Math.floor(h0 * 1e6) };
-    else if (!both && h0 < 0.42) s = { kind: 'village', x, z, r0: 60, r1: 110, size: 1, seed: Math.floor(h0 * 1e6) };
+    if (both && h0 < 0.12) s = { kind: 'city', x, z, r0: 140, r1: 240, size: 2, seed: Math.floor(h0 * 1e6) };
+    else if (h0 < 0.7) s = { kind: 'village', x, z, r0: 60, r1: 110, size: 1, seed: Math.floor(h0 * 1e6) };
     if (s) s.h = Math.max(1.8, smoothHeight(x, z));
   }
   cache.set(k, s);

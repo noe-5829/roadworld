@@ -15,10 +15,10 @@ Les packs Kenney et Quaternius sont dans `assets/models/` (galerie : `assets/mod
 | 2 | Interface et identité | Livrée. Défaut : ligature « fi » de Pixelify Sans (`9-2-ligature-fi`). |
 | 3 | Ciel, météo, rendu | Livrée. |
 | 4 | Véhicules, personnages, effets | Livrée. Utilisée par Libre ; Goofy doit la brancher. |
-| 5 | Monde commun + Libre | Version GLB fusionnée (4 déc.). Extraction vers `common/world/` **en pause** jusqu'à la décision de Noé. |
+| 5 | Monde commun + Libre | **Monde extrait dans `common/world/` et fusionné (6 déc.)**, Libre vérifié à l'écran. Prochaine étape : porter les biomes de Goofy dans `common/world/` (c'est la carte que Noé préfère), puis le train. |
 | 6 | Goofy | Version sérieuse à brancher sur la mission 4 (agent relancé avec le dépôt à jour). À corriger : Z Q S D (`9-6-touches-zqsd`), reprise v17, 437 appels de rendu. Jeu à finir en premier. |
 | 7 | Arcade | Version fusionnée, indépendant. À corriger : progression perdue si on quitte en partie (`9-7-sauvegarde-perdue`). |
-| 8 | Testeur | En cours (`tools/smoke.py`, `docs/TESTS.md`). |
+| 8 | Testeur | Livré et fusionné (`tools/smoke.py`, `docs/TESTS.md`). Demandes : Goofy poids de rendu et Q/D, Arcade petite fenêtre. |
 | 9 | Relecteur | Première revue livrée et fusionnée : `docs/REVUE.md` (42 points, demandes `docs/requests/9-*`). |
 
 ## Règles du projet (décisions de Noé)

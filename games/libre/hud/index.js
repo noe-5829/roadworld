@@ -1,8 +1,6 @@
 // Interface de Libre : HUD discret (vitesse, heure, mini-carte), mode photo, garage, journal des easter eggs.
-import { biomeOf } from '../world/terrain.js';
-import { BIOME_FR } from '../world/shape.js';
-import { settlementNear } from '../world/roads.js';
 import { COLORS, VEHICLES } from '../eggs/index.js';
+import { BIOME_FR, biomeOf, settlementNear } from '../../../common/world/index.js';
 
 const MAP = { ocean: '#2f86b4', beach: '#e6dba6', plains: '#78b552', forest: '#4c9142', birch: '#86b856', taiga: '#48795a', desert: '#e0c47e', savanna: '#b9ab55', jungle: '#2e8c3c', snow: '#f3f7fb', city: '#8d9094' };
 const GN = 24, GS = 30, PX = 4;                                   // grille 24×24, 30 m par case, 4 px par case

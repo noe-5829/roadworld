@@ -1,5 +1,5 @@
 // Éléments de bâtiments : façades à fenêtres (géométrie à part, allumée la nuit), toits, maisons.
-import { box, gable, cyl, lin, shade, mix } from '../world/builder.js';
+import { box, gable, cyl, lin, shade, mix } from '../builder.js';
 
 export const WALLS = [0xc9c3b6, 0xe3d8b9, 0xefece4, 0xa8573e, 0xb7a58a, 0x9aa5ad, 0xd8cdb0, 0x8f6b52].map(lin);
 export const GLASS = [0x6e8ea8, 0x5f8296, 0x7d9bb0, 0x6b8f8a].map(lin);

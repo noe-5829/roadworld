@@ -3,9 +3,13 @@ export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
+let SEED = 0;
+/** Graine du monde (0 = la carte d'origine). À appeler UNE fois, avant tout calcul : une seule carte par page. */
+export function setWorldSeed(s) { SEED = Math.imul(s | 0, 40503); }
+
 /** Hachage entier → [0,1). */
 export function hash2(ix, iz, seed = 0) {
-  let h = Math.imul(ix | 0, 374761393) ^ Math.imul(iz | 0, 668265263) ^ Math.imul((seed | 0) + 0x9e3779b9, 2246822519);
+  let h = Math.imul(ix | 0, 374761393) ^ Math.imul(iz | 0, 668265263) ^ Math.imul((seed | 0) + 0x9e3779b9 + SEED, 2246822519);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
   return (h >>> 0) / 4294967296;

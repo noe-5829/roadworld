@@ -1,8 +1,8 @@
+import { blob, box, cyl, gable, lin, mix, shade } from '../../../common/world/index.js';
 // Monuments des easter eggs (low-poly, couleurs de sommets). Chaque fonction reçoit p :
 //   p.b (constructeur) · p.lx, p.lz (position locale à la cellule) · p.y (sol) · p.yaw · p.T (modèles d'arbres) · p.R (aléatoire)
 //   p.circle(dx, dz, r, haut) · p.rect(dx, dz, demi-largeur, demi-profondeur, haut) : obstacles solides (coordonnées relatives au centre)
 //   p.ramp(len, wid, hauteur) : rampe d'accès vers (0, 0) depuis le sud.
-import { box, cyl, blob, gable, lin, shade, mix } from '../world/builder.js';
 
 const GOLD = lin(0xe8b923), STONE = lin(0x9b9a95), SAND = lin(0xd9c9a0), WHITE = lin(0xf1efe8), RED = lin(0xd2392b), BLUE = lin(0x3a86c8), WOOD = lin(0x7a5a3a), DARK = lin(0x2a2a2e);
 const ring = (b, cx, cy, cz, R, t, col, n = 8, yaw = 0, from = 0, to = 6.2832) => {          // anneau vertical (plan x–y local), n boîtes
