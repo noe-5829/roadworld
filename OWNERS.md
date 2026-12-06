@@ -13,6 +13,7 @@ Un dossier = un propriétaire. On n'écrit que chez soi. Le chef (Claude) fusion
 | **7 · Arcade** | `games/arcade/` | tout | core, ui, sky, render, vehicles, people, fx |
 | **8 · Testeur** | `tools/smoke.py`, `docs/TESTS.md`, `docs/requests/8-*.md` (ne modifie aucun jeu) | tout | — |
 | **11 · Créatures** | `common/creatures/` | tout | core, vehicles, fx |
+| **12 · Cascades** | `common/stunts/` | tout | core, vehicles |
 | **Chef** | `chef/`, `assets/models/galerie.html`, `assets/licenses/`, racine (`index.html`, `sw.js`, `precache.json`…) | tout | — |
 | **9 · Relecteur** | `docs/` (sauf fichiers des autres : il leur écrit une demande) | tout | — |
 

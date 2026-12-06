@@ -12,4 +12,5 @@ Dans le dépôt, les dossiers, `OWNERS.md` et les fichiers `docs/requests/N-*` g
 | Agent 6 | Noyau et interface | 10 | `common/core/`, `common/ui/`, `menu/` |
 | Agent 7 | Créatures : animaux par biome, araignée géante, monstres de biome | 11 | `common/creatures/` |
 | Agent 8 | Véhicules, dégâts, personnages, effets (ex-« préparation de la mission 4 ») | 4 | `common/vehicles/`, `common/people/`, `common/fx/` |
-| (réserve) | Train de Libre, à lancer quand le monde commun est stable | — | à définir |
+| Agent 9 | Cascades : sauts, distance de saut, tricks, argent des sauts (module partagé par les 3 jeux) | 12 | `common/stunts/` |
+| (plus tard) | Train de Libre, quand le monde commun est stable | — | à définir |
