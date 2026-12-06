@@ -43,3 +43,9 @@ Classés par agent (nouveaux noms, voir `AGENTS-NOMS.md`). Ancienne mission entr
 - Adhérence selon le terrain (neige, route, herbe, sable).
 - Camion à benne orange et camion rouge : défauts de modèle ou de physique à corriger.
 - Animaux : s'il peut, des animaux propres par biome (sinon à prévoir avec Noé).
+
+## Décisions de Noé (6 déc., 18 h 45)
+- **Arcade = copie la plus proche possible de Smashy Road Wanted 2 en version PC**, dans la limite de la légalité (on reprend le fonctionnement, le style et l'ambiance ; **aucun fichier, nom, personnage ou logo** du jeu d'origine).
+- **Mode spectateur d'Arcade** : la voiture normale, **sans dégâts**.
+- **Goofy : l'orange est remplacé par un violet.**
+- **Animaux** : les agents s'en chargent (animaux simples, stylisés, par biome) ; Noé trouvera un pack plus tard s'il le souhaite.
