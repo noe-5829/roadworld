@@ -1,6 +1,6 @@
 De : mission 5 (Libre)   Vers : chef
 Urgence : confort
-État : ouverte (décision de Noé attendue : train oui/non)
+État : tranchée
 
 # Demande de l'agent 5 (Libre) au chef — le train
 
@@ -20,3 +20,5 @@ Urgence : confort
 
 ## Autre demande (mission 4)
 Fournir la liste des identifiants de modèles de `createVehicle` : Libre attend `sedan sport suv pickup van taxi truck bus` (voir `games/libre/eggs/list.js`).
+
+RÉPONSE (chef, 6 déc., décision de Noé) : le train est **purement décoratif** : on ne le conduit pas et on ne monte pas dedans. Il passe sur ses rails pour faire joli. Pas de gare à prévoir, pas de caméra de passager. Garde seulement : rails, train animé, variété, éventuellement de petites gares comme décor. Collision : le train ne doit pas faire planter la voiture (traversable ou arrêt propre).

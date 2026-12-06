@@ -47,3 +47,12 @@ Les jeux ajoutent chacun leur couche : Libre (balade, easter eggs, cascades, cam
 - (Réglé le 6 déc.) Monstres : une araignée géante + un monstre par biome (voir `RETOURS-NOE-6DEC.md`).
 - (Réglé le 5 déc.) Goofy **garde les étoiles de police** et **la police à tuer**.
 - (Réglé le 6 déc.) Progression : argent et points, voiture améliorée, voitures achetables, difficulté croissante, pas de zones à débloquer.
+
+## Précisions de Noé du 6 décembre (soir)
+- **Train de Libre : décor uniquement** (on ne le conduit pas, on ne monte pas dedans).
+- **Argent dans Libre** : sert à **améliorer la voiture** (mieux rouler dans la neige, sauter plus loin, etc.). Pas de boutique de délire, pas de police.
+- **Goofy, difficulté** : plus on progresse, plus il y a de police et de monstres.
+- **Pas d'accessibilité** particulière (« ADA » = DA, le design artistique : tout doit rester cohérent visuellement).
+- **Mission 3 (ciel, rendu)** : pas d'agent pour l'instant ; on regarde si ça rame sur le Mac de Noé avant d'en lancer un.
+- **Ancienne v17** : supprimée du dépôt (`legacy/route-infinie-v17.html`) ; il reste `legacy/src/` pour que l'Agent 2 puisse reprendre du code.
+- **Smashy Road** : Noé a déjà envoyé des captures, l'Agent 3 « y arrive très bien » ; il lui faut du temps et un objectif clair : copier au plus près Smashy Road Wanted 2.

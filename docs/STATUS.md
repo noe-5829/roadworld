@@ -3,7 +3,7 @@
 Tenu à jour par le chef. Direction décidée le 5 décembre : voir `DIRECTION.md` (Arcade à part ; Libre et Goofy sur un monde commun, **la base est la carte de Goofy**).
 
 ## En ligne
-`main` = menu Road World + Libre, Goofy, Arcade. Mode hors connexion vérifié le 5 décembre **pour les trois jeux** (réseau coupé : ils démarrent). Une première version de la v17 est dans `legacy/route-infinie-v17.html`.
+`main` = menu Road World + Libre, Goofy, Arcade. Mode hors connexion vérifié le 5 décembre **pour les trois jeux** (réseau coupé : ils démarrent). L'ancienne v17 a été supprimée du dépôt (il reste `legacy/src/` comme réserve de code pour Goofy).
 
 ## Modèles 3D
 Les packs Kenney et Quaternius sont dans `assets/models/` (galerie : `assets/models/galerie.html`, en local). Libre et Arcade les utilisent ; Goofy n'en charge aucun pour l'instant.
