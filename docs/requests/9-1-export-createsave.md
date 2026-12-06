@@ -1,7 +1,7 @@
 # Exporter createSave et vérifier les scripts des pages HTML
 De : mission 9 (Relecteur)   Vers : mission 1 (Socle)
 Urgence : confort
-État : ouverte
+État : traitée
 
 ## Contexte
 Revue du 5 décembre 2026 (`main` 37a99cf), point C9 de `docs/REVUE.md`.
@@ -12,4 +12,4 @@ Où : `common/core/save.js:18` · `games/goofy/cheats.html:64` · `tools/check-i
 ## Besoin (API souhaitée)
 Exporter `createSave` et faire analyser les `<script type="module">` en ligne.
 
-RÉPONSE :
+RÉPONSE : `createSave` exporté par l'agent Noyau (6 déc.) ; `tools/check-imports.mjs` analyse maintenant les `<script type="module">` en ligne des pages HTML (chef, 6 déc.).
