@@ -3,7 +3,7 @@
 ## Principes
 - **Un dossier, un propriétaire** (`OWNERS.md`). Tu n'écris que chez toi. Zéro fichier partagé en écriture libre.
 - **Le contrat est le seul point de rencontre** (`docs/CONTRACT.md`). Tu codes contre le contrat, pas contre le code des autres.
-- **Les stubs existent déjà** (`common/*/index.js`) : tu peux travailler même si la mission voisine n'a pas livré. Ne modifie jamais le stub d'un autre ; ton jeu doit marcher avec le stub *et* avec la version finale.
+- **Les modules communs sont maintenant livrés** (`common/*/index.js`) : lis leur `AGENT.md` et utilise-les ; ne réécris pas ce qu'ils font. Ne modifie jamais le stub d'un autre ; ton jeu doit marcher avec le stub *et* avec la version finale.
 - **Le chef (Claude) fusionne.** Il copie les dossiers livrés dans le dépôt principal. Comme les dossiers sont disjoints, il n'y a pas de conflit de fusion.
 
 ## Pour des amis avec leur propre IA

@@ -1,7 +1,7 @@
 # Documents du chef encore périmés (6 décembre)
 De : mission 9 (Relecteur, Agent 5)   Vers : chef
 Urgence : confort
-État : ouverte
+État : traitée
 
 ## Contexte
 Revue du 6 décembre (T10, R1), à la suite de `9-chef-docs-perimes.md` (traitée). Lignes de `2f12862`.
@@ -15,4 +15,4 @@ Revue du 6 décembre (T10, R1), à la suite de `9-chef-docs-perimes.md` (traité
 - `docs/COLLAB.md:6` : parle de « stubs » qui n'existent plus (`CONTRACT.md:3`).
 - `legacy/route-infinie-v17.html` joue du son (`legacy/src/js/41-audio.js`) et reste joignable par son adresse (non liée, non précachée). À toi de décider : la laisser en ligne ou ne pas publier `legacy/` (R1).
 
-RÉPONSE :
+RÉPONSE : traitée le 6 déc. : STATUS, DIRECTION, QUESTIONS, COLLAB corrigés, BACKLOG renvoie vers RETOURS-NOE-6DEC.md. `legacy/route-infinie-v17.html` (joue du son) reste dans le dépôt pour l'historique : à décider avec Noé s'il faut la retirer du site.

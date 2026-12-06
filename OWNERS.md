@@ -11,7 +11,7 @@ Un dossier = un propriétaire. On n'écrit que chez soi. Le chef (Claude) fusion
 | **5 · Monde commun + Libre** | `common/world/` (monde partagé Libre/Goofy), `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/` | tout | core, ui, sky, render, vehicles, people, fx |
 | **6 · Goofy** | `games/goofy/`, `legacy/` | tout | core, ui, sky, render, vehicles, people, fx |
 | **7 · Arcade** | `games/arcade/` | tout | core, ui, sky, render, vehicles, people, fx |
-| **8 · Testeur** | `tools/smoke.py`, `docs/TESTS.md`, `docs/requests/8-*.md` (ne modifie aucun jeu) | tout | — |
+| **8 · Testeur** | `tools/smoke.py`, `tools/results/`, `docs/TESTS.md`, `docs/requests/8-*.md` (ne modifie aucun jeu) | tout | — |
 | **11 · Créatures** | `common/creatures/` | tout | core, vehicles, fx |
 | **12 · Cascades** | `common/stunts/` | tout | core, vehicles |
 | **Chef** | `chef/`, `assets/models/galerie.html`, `assets/licenses/`, racine (`index.html`, `sw.js`, `precache.json`…) | tout | — |

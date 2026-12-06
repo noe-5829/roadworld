@@ -9,7 +9,7 @@ Dans le dépôt, les dossiers, `OWNERS.md` et les fichiers `docs/requests/N-*` g
 | Agent 3 | Arcade | 7 | `games/arcade/` |
 | Agent 4 | Testeur | 8 | `tools/smoke.py`, `tools/results/`, `docs/TESTS.md` |
 | Agent 5 | Relecteur | 9 | `docs/` |
-| Agent 6 | Noyau et interface | 10 | `common/core/`, `common/ui/`, `menu/` |
+| Agent 6 | Noyau et interface (reprend les missions 1 et 2 : `core`, `ui`, `menu`) | 10 | `common/core/`, `common/ui/`, `menu/` |
 | Agent 7 | Créatures : animaux par biome, araignée géante, monstres de biome | 11 | `common/creatures/` |
 | Agent 8 | Véhicules, dégâts, personnages, effets (ex-« préparation de la mission 4 ») | 4 | `common/vehicles/`, `common/people/`, `common/fx/` |
 | Agent 9 | Cascades : sauts, distance de saut, tricks, argent des sauts (module partagé par les 3 jeux) | 12 | `common/stunts/` |

@@ -1,12 +1,12 @@
 # État du projet — 5 décembre 2026
 
-Tenu à jour par le chef. Direction décidée le 5 décembre : voir `DIRECTION.md` (Arcade à part ; Libre et Goofy sur un monde commun, **quel monde exactement : en attente de la comparaison de Noé**).
+Tenu à jour par le chef. Direction décidée le 5 décembre : voir `DIRECTION.md` (Arcade à part ; Libre et Goofy sur un monde commun, **la base est la carte de Goofy**).
 
 ## En ligne
 `main` = menu Road World + Libre, Goofy, Arcade. Mode hors connexion vérifié le 5 décembre **pour les trois jeux** (réseau coupé : ils démarrent). Une première version de la v17 est dans `legacy/route-infinie-v17.html`.
 
 ## Modèles 3D
-Les packs Kenney et Quaternius sont dans `assets/models/` (galerie : `assets/models/galerie.html`, en local). **Seul Libre les utilise** ; Goofy et Arcade n'en chargent aucun pour l'instant.
+Les packs Kenney et Quaternius sont dans `assets/models/` (galerie : `assets/models/galerie.html`, en local). Libre et Arcade les utilisent ; Goofy n'en charge aucun pour l'instant.
 
 ## Missions
 | # | Mission | État |
@@ -14,9 +14,9 @@ Les packs Kenney et Quaternius sont dans `assets/models/` (galerie : `assets/mod
 | 1 | Socle (noyau) | Livrée. Son désactivé. Demandes de la revue : `createSettings`, `legacySave`/effacer, `audio.beep` (`docs/requests/9-1-*`). |
 | 2 | Interface et identité | Livrée. Défaut : ligature « fi » de Pixelify Sans (`9-2-ligature-fi`). |
 | 3 | Ciel, météo, rendu | Livrée. |
-| 4 | Véhicules, personnages, effets | Livrée. Utilisée par Libre ; Goofy doit la brancher. |
+| 4 | Véhicules, personnages, effets | Livrée. Utilisée par Libre et Arcade ; Goofy doit la brancher. |
 | 5 | Monde commun + Libre (Agent 1) | **Étape 3 fusionnée (6 déc.)** : carte et 10 biomes de Goofy dans `common/world/`, chargement par morceaux (< 1 s de calcul, 8 s de budget), 3 niveaux de qualité, montagnes lisses, routes qui ne volent plus, argent (distance + sauts), départ sûr, **premier train** (rails, pas encore montable). Testé à l'écran (max et léger). Reste : villes de Goofy, clôtures, train montable, sauts et tricks (Agent 9). |
-| 6 | Goofy | Version sérieuse à brancher sur la mission 4 (agent relancé avec le dépôt à jour). À corriger : Z Q S D (`9-6-touches-zqsd`), reprise v17, 437 appels de rendu. Jeu à finir en premier. |
+| 6 | Goofy | Version sérieuse à brancher sur la mission 4 (agent relancé avec le dépôt à jour). À corriger : Z Q S D (`9-6-touches-zqsd`), 437 appels de rendu. Jeu à finir en premier. |
 | 7 | Arcade | **v2 fusionnée (6 déc.)** : branché sur le module véhicules (22 véhicules), foule et effets du module, ville en modèles GLB, Z Q S D, testé sans erreur (titre, partie, mission réussie). Reste : vérifier que la progression est bien sauvegardée en cours de partie (`9-7-sauvegarde-perdue`), pas testé sur carte graphique. |
 | 8 | Testeur (Agent 4) | Passe du 6 déc. fusionnée : 0 erreur ; Goofy 409 appels (budget 350), chargements tous < 4 s. |
 | 10 | Noyau et interface (Agent 6) | **Livré et fusionné (6 déc.)** : réglages du menu sauvegardés, « Effacer la partie » efface tout, ligature « fi » corrigée, thème Goofy violet, composant `createPanelCycle`. |

@@ -1,3 +1,5 @@
+> Retours de Noé du 6 décembre : voir `docs/RETOURS-NOE-6DEC.md` (classés par agent).
+
 # Tout ce que Noé a demandé (à jour au 2 décembre 2026)
 
 Noé est français, joue sur **PC / MacBook Air M1** (Zen Browser ou Helium), clavier **AZERTY**. Pas de téléphone. Il ne veut **pas de campagnes de tests** : il teste en ligne et dit ce qui ne va pas. Il déteste le design « IA » (verre dépoli, dégradés néon génériques, étiquettes en capitales espacées) : design original, cohérent, avec seulement des infos utiles. Le son est la **priorité la plus basse**.

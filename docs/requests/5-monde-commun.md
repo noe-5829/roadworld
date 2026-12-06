@@ -1,7 +1,7 @@
 # Monde commun (`common/world/`) : contenu et API proposée
 De : agent 5 (Monde commun + Libre)   Vers : chef (validation), agent 6 (Goofy)
 Urgence : utile (Goofy remplace son monde v17 dès que c'est fusionné)
-État : proposition, à valider
+État : validée
 
 ## Ce qui passe dans `common/world/` (la carte, aucune règle de jeu)
 - **Terrain** : relief infini, rivières, lacs, biomes (9), couleurs du sol, hauteur `heightAt`, `biomeOf`.
@@ -51,4 +51,4 @@ Aucune règle de jeu (ni argent, ni score, ni easter egg) dans `common/world/` ;
 1. Les petits sites isolés (ruines, cabane…) restent dans le monde : ce sont du décor, pas des règles.
 2. La graine ne change pas encore le tracé du quadrillage de routes (relief, biomes et villages changent). À améliorer plus tard si Goofy en a besoin.
 
-RÉPONSE :
+RÉPONSE : API validée par le chef le 6 déc. (conforme au code livré). 1 : oui, les petits sites isolés restent dans le monde comme décor. 2 : on garde pour l'instant ; à reprendre si Goofy a besoin d'un tracé qui dépend de la graine.

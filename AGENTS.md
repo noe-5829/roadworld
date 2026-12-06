@@ -14,7 +14,7 @@ Dépôt : `noe-5829/roadworld` · Site : https://noe-5829.github.io/roadworld/
 Un menu principal (`index.html` à la racine, dossier `menu/`) permet de choisir. Chaque jeu est **une page à part** (`games/<id>/index.html`) : aucun état partagé entre jeux, rechargement propre.
 
 ## Le socle commun (`common/`)
-`core` (boucle, entrées, sauvegarde, réglages, chargement, performances) · `ui` (menus, HUD, polices, couleurs) · `sky` (ciel, soleil, jour/nuit) · `render` (chargement par zones, optimisation invisible) · `vehicles` `people` `fx` (voitures, dégâts, personnages, effets). Ce sont les **mêmes** modules pour les trois jeux.
+`core` (boucle, entrées, sauvegarde, réglages, chargement, performances) · `ui` (menus, HUD, polices, couleurs) · `sky` (ciel, soleil, jour/nuit) · `render` (chargement par zones, optimisation invisible) · `world` (monde commun Libre/Goofy) · `vehicles` `people` `fx` (voitures, dégâts, personnages, effets). Ce sont les **mêmes** modules pour les trois jeux.
 
 ## Règles d'or
 1. **Tu travailles uniquement dans les dossiers qui t'appartiennent** (`OWNERS.md`). Jamais dans ceux des autres. Besoin d'une modification ailleurs → un fichier dans `docs/requests/` (voir `docs/COLLAB.md`).

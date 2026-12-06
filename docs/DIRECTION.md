@@ -38,12 +38,12 @@ Il doit avoir **plusieurs niveaux de qualité** (`quality: 'max' | 'standard' | 
 Les jeux ajoutent chacun leur couche : Libre (balade, easter eggs, cascades, caméra), Goofy (progression, argent, boutique, police à tuer, monstres, boss, triche).
 
 ## Qui fait quoi
-- **Agent 5** passe de « Libre » à **« Monde commun + Libre »** : il extrait le monde dans `common/world/`, définit l'API (proposée dans `docs/requests/5-monde-commun.md`, validée par le chef), puis continue Libre par-dessus.
-- **Agent 6 (Goofy)** : en attendant le monde commun, il peut faire ce qui ne dépend pas du monde (véhicule du module, flammes, vue intérieure, triche, touches, progression, boutique, monstres). Dès que `common/world/` est fusionné, il **remplace le monde infini de la v17** par le monde commun.
-- **Agent 7 (Arcade)** : inchangé, indépendant.
-- **Agents 8 et 9** : testent et relisent aussi `common/world/`.
+- **Agent 1 (mission 5)** passe de « Libre » à **« Monde commun + Libre »** : il extrait le monde dans `common/world/`, définit l'API (proposée dans `docs/requests/5-monde-commun.md`, validée par le chef), puis continue Libre par-dessus.
+- **Agent 2 (Goofy, mission 6)** : en attendant le monde commun, il peut faire ce qui ne dépend pas du monde (véhicule du module, flammes, vue intérieure, triche, touches, progression, boutique, monstres). Dès que `common/world/` est fusionné, il **remplace le monde infini de la v17** par le monde commun.
+- **Agent 3 (Arcade, mission 7)** : inchangé, indépendant.
+- **Agents 4 et 5 (testeur et relecteur, missions 8 et 9)** : testent et relisent aussi `common/world/`.
 
 ## Points qui restent à voir avec Noé (plus tard)
-- Les monstres de Goofy : liste, comportement.
+- (Réglé le 6 déc.) Monstres : une araignée géante + un monstre par biome (voir `RETOURS-NOE-6DEC.md`).
 - (Réglé le 5 déc.) Goofy **garde les étoiles de police** et **la police à tuer**.
-- Le but de progression de Goofy (niveaux, déblocages, boss).
+- (Réglé le 6 déc.) Progression : argent et points, voiture améliorée, voitures achetables, difficulté croissante, pas de zones à débloquer.

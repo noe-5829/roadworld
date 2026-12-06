@@ -11,6 +11,9 @@ Ici vit tout ce qui sert à **au moins deux jeux**. Règle : si un seul jeu s'en
 | `vehicles/` | 4 | voitures (modèles, physique, dégâts) |
 | `people/` | 4 | personnages |
 | `fx/` | 4 | particules : flammes, explosions, débris, étincelles |
+| `world/` | 5 | monde commun Libre/Goofy : terrain, biomes, routes, villages, végétation, train |
+| `creatures/` | 11 | animaux par biome, araignée géante, monstres de biome (à venir) |
+| `stunts/` | 12 | sauts, distance, tricks, argent des sauts (à venir) |
 
 Chaque dossier expose **un seul** `index.js` (API publique, `docs/CONTRACT.md`). On n'importe jamais un fichier interne d'un autre dossier. Les stubs v0 présents au départ garantissent que tout s'importe dès maintenant.
 
