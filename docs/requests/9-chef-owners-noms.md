@@ -1,7 +1,7 @@
 # OWNERS.md et AGENTS-NOMS.md : les faire se recouper
 De : mission 9 (Relecteur, Agent 5)   Vers : chef (propriétaire de OWNERS.md)
 Urgence : confort
-État : ouverte
+État : traitée
 
 ## Contexte
 Revue du 6 décembre (T12). `docs/AGENTS-NOMS.md` est la numérotation de Noé ; `OWNERS.md` garde les anciennes missions.
@@ -12,4 +12,4 @@ Revue du 6 décembre (T12). `docs/AGENTS-NOMS.md` est la numérotation de Noé ;
 - La mission 3 (`common/sky/`, `common/render/`, `docs/PERFORMANCE.md`, `OWNERS.md:9`) n'a pas de nom d'agent dans `AGENTS-NOMS.md` : qui la tient ?
 - `OWNERS.md:15, 16` : `common/creatures/` et `common/stunts/` n'existent pas encore dans le dépôt ; rien à faire, à vérifier à l'arrivée des agents 7 et 9.
 
-RÉPONSE :
+RÉPONSE : traitée : Agent 6 = missions 1 et 2 (reprises), `tools/results/` ajouté au testeur ; la mission 3 (`sky`, `render`) n'a plus d'agent actif : le chef corrige si besoin ; `creatures` et `stunts` arrivent avec les Agents 7 et 9.

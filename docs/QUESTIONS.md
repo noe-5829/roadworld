@@ -24,8 +24,8 @@ Arcade à part ; Libre et Goofy partagent le même monde (`common/world/`), pas 
 
 ## Nouvelles questions (à poser à Noé quand il veut)
 1. ~~Police~~ : réglé, Goofy garde les étoiles ET la police à tuer.
-0. **Compare la carte de Libre et celle de Goofy sur ton Mac** (site en ligne) et dis laquelle sert de monde commun.
-2. Goofy : quels monstres (liste d'idées) et quels boss ? Les amis peuvent proposer.
-3. Goofy : la progression, c'est quoi ? (niveaux, argent pour acheter des voitures, déblocages de zones…)
-4. Libre : combien de temps au maximum pour charger le monde au démarrage (5 s ? 15 s ?) et quelle distance de vue minimum souhaites-tu ?
-5. Libre : le train, oui ou non ? (rails, gare, trajet)
+0. ~~Carte~~ : réglé le 6 déc., la base est la carte de Goofy.
+2. ~~Monstres~~ : réglé (araignée géante + un monstre par biome).
+3. ~~Progression~~ : réglé (argent, améliorations, voitures par touche, difficulté croissante).
+4. ~~Chargement~~ : réglé, 10 s maximum, vue lointaine sans tout charger.
+5. ~~Train~~ : réglé, oui (reste à décider : conduit ou monté dedans).

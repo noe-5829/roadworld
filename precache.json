@@ -1,5 +1,5 @@
 {
- "version": "ffbc087370a8",
+ "version": "12395e09b764",
  "files": [
   "./",
   "LICENSE",
@@ -11,6 +11,7 @@
   "assets/licenses/kenney-city-roads-License.txt",
   "assets/licenses/kenney-nature-License.txt",
   "assets/licenses/kenney-suburban-License.txt",
+  "assets/licenses/legacy-fonts-OFL.txt",
   "assets/licenses/quaternius-realistic-cars-License.txt",
   "assets/licenses/three-LICENSE.txt",
   "assets/models/buildings/Textures/colormap.png",
