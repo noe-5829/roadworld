@@ -19,6 +19,7 @@ Les packs Kenney et Quaternius sont dans `assets/models/` (galerie : `assets/mod
 | 6 | Goofy | Version sérieuse à brancher sur la mission 4 (agent relancé avec le dépôt à jour). À corriger : Z Q S D (`9-6-touches-zqsd`), reprise v17, 437 appels de rendu. Jeu à finir en premier. |
 | 7 | Arcade | **v2 fusionnée (6 déc.)** : branché sur le module véhicules (22 véhicules), foule et effets du module, ville en modèles GLB, Z Q S D, testé sans erreur (titre, partie, mission réussie). Reste : vérifier que la progression est bien sauvegardée en cours de partie (`9-7-sauvegarde-perdue`), pas testé sur carte graphique. |
 | 8 | Testeur | Livré et fusionné (`tools/smoke.py`, `docs/TESTS.md`). Demandes : Goofy poids de rendu et Q/D, Arcade petite fenêtre. |
+| 10 | Noyau et interface (Agent 6) | **Livré et fusionné (6 déc.)** : réglages du menu sauvegardés, « Effacer la partie » efface tout, ligature « fi » corrigée, thème Goofy violet, composant `createPanelCycle`. |
 | 9 | Relecteur | Première revue livrée et fusionnée : `docs/REVUE.md` (42 points, demandes `docs/requests/9-*`). |
 
 ## Règles du projet (décisions de Noé)

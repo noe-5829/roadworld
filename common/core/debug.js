@@ -34,12 +34,12 @@ export function createErrorBanner(debug) {
 /** Plein écran d'explication quand le jeu ne peut pas démarrer (pas de WebGL, ressource manquante…). */
 export function showFatal(title, detail) {
   const d = document.createElement('div');
-  d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:' + INK + ';color:' + PAPER + ';z-index:100;font:16px/1.5 system-ui,sans-serif;padding:24px;text-align:center';
+  d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:' + INK + ';color:' + PAPER + ';z-index:100;font:16px/1.5 \'RW Text\',\'Pixelify Sans\',system-ui,sans-serif;padding:24px;text-align:center';
   const card = document.createElement('div'); card.style.cssText = 'max-width:520px';
-  const h = document.createElement('h1'); h.textContent = title; h.style.cssText = 'margin:0 0 12px;font:700 26px system-ui,sans-serif;color:' + YELLOW + ';text-wrap:balance';
+  const h = document.createElement('h1'); h.textContent = title; h.style.cssText = 'margin:0 0 12px;font:400 26px/1.2 \'RW Pixel\',\'Silkscreen\',system-ui,sans-serif;color:' + YELLOW + ';text-wrap:balance';
   // espaces insécables à l'intérieur des guillemets français : « un mot » ne se coupe plus sur deux lignes
-  const p = document.createElement('p'); p.textContent = detail.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»'); p.style.cssText = 'margin:0 0 16px;white-space:pre-wrap;text-wrap:pretty';
-  const a = document.createElement('a'); a.textContent = 'Recharger la page'; a.href = location.href; a.style.cssText = 'color:' + INK + ';background:' + YELLOW + ';padding:10px 16px;text-decoration:none;font-weight:700;border:3px solid ' + PAPER + ';display:inline-block';
+  const p = document.createElement('p'); p.textContent = detail.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»'); p.style.cssText = 'margin:0 0 16px;white-space:pre-wrap;text-wrap:pretty;font:400 16px/1.5 \'RW Text\',\'Pixelify Sans\',system-ui,sans-serif';
+  const a = document.createElement('a'); a.textContent = 'Recharger la page'; a.href = location.href; a.style.cssText = 'color:' + INK + ';background:' + YELLOW + ';padding:10px 16px;text-decoration:none;font:400 16px/1.2 \'RW Pixel\',\'Silkscreen\',system-ui,sans-serif;border:3px solid ' + PAPER + ';display:inline-block';
   card.append(h, p, a); d.appendChild(card); document.body.appendChild(d);
   return d;
 }

@@ -1,5 +1,5 @@
 {
- "version": "7454d48d7175",
+ "version": "2e205bbcabaa",
  "files": [
   "./",
   "LICENSE",
@@ -437,6 +437,7 @@
   "common/ui/index.js",
   "common/ui/money.js",
   "common/ui/overlays.js",
+  "common/ui/panels.js",
   "common/ui/pause.js",
   "common/ui/screens.css",
   "common/ui/settings.js",

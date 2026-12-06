@@ -11,6 +11,9 @@
 html, body { margin: 0; height: 100%; background: var(--rw-night); color: var(--rw-paper); overflow: hidden;
   font: 400 calc(var(--u) * 1.5) / 1.35 var(--rw-font-text); -webkit-font-smoothing: antialiased;
   -webkit-user-select: none; user-select: none; overscroll-behavior: none; touch-action: none; }
+/* Pas de ligatures : dans Pixelify Sans, « fi » s'affiche comme un « A » (« Infinie » devenait « InAnie »).
+   La propriété « font » abrégée les remet à « normal » : on les coupe donc partout, pour que rien ne les rétablisse. */
+html, html *, html *::before, html *::after { font-variant-ligatures: none !important; }
 #app, #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #game { outline: none; }
 canvas.rw-pixel, .rw-pixel { image-rendering: pixelated; image-rendering: crisp-edges; }

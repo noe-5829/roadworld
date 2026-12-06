@@ -11,6 +11,8 @@ import { root } from './dom.js';
 
 export { icon, iconNames } from './icons.js';
 export { PALETTE } from './garage.js';
+// Cycle entre deux panneaux (touche H de Goofy) : voir panels.js.
+export { createPanelCycle, PANEL_STATES } from './panels.js';
 
 export function createUI(ctx) {
   root();
