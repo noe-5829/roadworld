@@ -17,9 +17,9 @@ const top = (G, x, z, T, dx, dy, dz, w, h, d, c) => G.vb.box(x + dx, T + dy, z +
 export const PLACES = [
   P('pyramide', 'Pyramide dorée', 6, 1500, { w: 11, d: 11, col: SAND }, (G, x, z, T) => { top(G, x, z, T, 0, 0, 0, 7, 0.8, 7, GOLD); top(G, x, z, T, 0, 0.8, 0, 4, 0.8, 4, SAND); }),
   P('vache', 'La vache perchée', 5, 1200, { w: 8, d: 8, col: W }, (G, x, z, T) => { top(G, x, z, T, 0, 0, 1.8, 2.8, 1.2, 1.4, W); top(G, x, z, T, -1.4, 0.4, 1.8, 0.8, 0.8, 0.8, DK); top(G, x, z, T, 0, 0.4, 0.7, 1.4, 1.2, 1.2, W); }),
-  P('ufo', 'Soucoupe en panne', 4, 2500, { w: 10, d: 10, col: 0x8fe4c2 }, (G, x, z, T) => { top(G, x, z, T, 0, 0, 3.4, 5, 0.7, 2.4, 0xc9ced4); top(G, x, z, T, 0, 0.7, 3.4, 2.4, 1.0, 1.4, 0x9be8ff); }, { unlockVeh: 'ovni' }),
-  P('duck', 'Le gros canard', 5, 2000, { w: 8, d: 10, col: GOLD }, (G, x, z, T) => { top(G, x, z, T, 0, 0, 3.4, 3.4, 2.4, 1.6, GOLD); top(G, x, z, T, 0, 1.2, 4.6, 1.6, 0.6, 1.1, 0xf08a2b); }, { unlockVeh: 'canard' }),
-  P('cart', 'Caddie égaré', 3, 1000, { w: 8, d: 8, col: 0xc9ced4, gap: 5 }, (G, x, z, T) => { G.quad(x, z, 24, 18, 0.09, 0x47d6fd); top(G, x, z, T, 0, 0, 3.2, 2, 0.6, 1.2, CHROME()); }, { unlockVeh: 'caddie' }),
+  P('ufo', 'Soucoupe en panne', 4, 2500, { w: 10, d: 10, col: 0x8fe4c2 }, (G, x, z, T) => { top(G, x, z, T, 0, 0, 3.4, 5, 0.7, 2.4, 0xc9ced4); top(G, x, z, T, 0, 0.7, 3.4, 2.4, 1.0, 1.4, 0x9be8ff); }, { unlockVeh: 'monster' }),
+  P('duck', 'Le gros canard', 5, 2000, { w: 8, d: 10, col: GOLD }, (G, x, z, T) => { top(G, x, z, T, 0, 0, 3.4, 3.4, 2.4, 1.6, GOLD); top(G, x, z, T, 0, 1.2, 4.6, 1.6, 0.6, 1.1, 0xf08a2b); }, { unlockVeh: 'glacier' }),
+  P('cart', 'Caddie égaré', 3, 1000, { w: 8, d: 8, col: 0xc9ced4, gap: 5 }, (G, x, z, T) => { G.quad(x, z, 24, 18, 0.09, 0x47d6fd); top(G, x, z, T, 0, 0, 3.2, 2, 0.6, 1.2, CHROME()); }, { unlockVeh: 'kart' }),
   P('chicken', 'Poulailler secret', 4, 1500, { w: 10, d: 8, col: 0xc9ced4 }, (G, x, z, T) => { top(G, x, z, T, 0, 0, 0, 4, 1.4, 3, R); top(G, x, z, T, 0, 1.4, 0, 4.4, 0.5, 3.4, 0xb98a4e); }, { unlockChar: 'poulet' }),
   P('zombie', 'Cimetière', 3, 1500, { w: 8, d: 8, col: 0x7f8884 }, (G, x, z, T) => { for (let i = 0; i < 5; i++) { G.vb.box(x - 14 + (i % 3) * 5, 0, z - 8 - ((i / 3) | 0) * 4, 1.2, 1.6, 0.6, STONE); G.vb.box(x + 9 + (i % 3) * 4, 0, z - 7 - ((i / 3) | 0) * 4, 1.2, 1.4, 0.6, STONE); } }, { unlockChar: 'zombie' }),
   P('tour', 'La tour solitaire', 7, 1800, { w: 6, d: 6, col: 0xd8c3a5 }, (G, x, z, T) => { top(G, x, z, T, 0, 0, 0, 7, 0.5, 7, DK); top(G, x, z, T, 2.8, 0.5, 2.8, 0.6, 1.4, 0.6, R); }),

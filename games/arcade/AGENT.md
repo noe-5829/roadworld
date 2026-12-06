@@ -1,46 +1,53 @@
-# Arcade (mission 7) — état : livré (v1)
+# Arcade (mission 7) — état : livré (v2, branchée sur la mission 4 + ville en modèles GLB)
 
-Jeu de destruction et de poursuites en blocs, vue isométrique, police à 6 niveaux, inspiré de *Smashy Road: Wanted 2* pour la DA, le HUD et le gameplay.
-**Aucun son. Aucune triche intégrée** (aucun code secret, aucune touche de debug, rien d'exposé sur `window`). **Hors connexion** : aucune ressource externe, tout est construit en code (blocs et couleurs plates).
-Détail du fait / pas fait : `LIVRAISON.md`. La mission d'origine est reprise en bas de ce fichier.
+Jeu de destruction et de poursuites, vue isométrique, police à 6 niveaux, inspiré de *Smashy Road: Wanted 2* pour la DA, le HUD et le gameplay.
+**Aucun son. Aucune triche intégrée** (aucun code secret, aucune touche de debug, rien d'exposé sur `window`). **Hors connexion** : aucune ressource externe (modèles = `assets/models/`, déjà dans le dépôt). Détail du fait / pas fait : `LIVRAISON.md`. La mission d'origine est reprise en bas.
 
 ## Jouer
-Commandes (réassignables dans Réglages → Commandes) : **Z/S** accélérer/freiner-reculer · **Q/D** tourner · **Espace** frein à main (dérapage ; à pied : saut) · **Maj** ou **1** nitro (à pied : courir) · **E** sortir / monter (vole n'importe quel véhicule proche) · **F** ou **Entrée** tirer (véhicule armé : Char Pachyderme) · **2** kit de réparation · **M** tableau des missions · **Échap/P** pause. Le gros bouton rouge fait la même chose que E (ou F au volant d'un véhicule armé).
+**Z Q S D** ou **flèches** (au volant comme à pied : Z/↑ avancer, S/↓ frein puis marche arrière, Q/← et D/→ tourner) · **Espace** frein à main (dérapage ; à pied : saut) · **Maj** ou **1** nitro (à pied : courir) · **E** sortir / monter (vole n'importe quel véhicule proche) · **F** ou **Entrée** tirer (véhicule armé : le Char) · **2** kit de réparation · **M** missions · **Échap/P** pause. Le gros bouton rouge fait comme E (ou F si le véhicule est armé). Commandes réassignables dans Réglages. Les feux arrière (module véhicules) s'allument au freinage et en marche arrière.
+
+## Ce qui vient des modules communs
+| Module | Utilisé pour |
+|---|---|
+| `common/vehicles` | **tous** les véhicules : `createVehicle({ style: 'voxel', physics: 'arcade' })` — conduite, dérapage, nitro, dégâts nets, flammes de capot, feux arrière, hélicoptère, char (tourelle `aim`), `ram()` entre véhicules, `createTrafficPicker` pour le trafic. Catalogue du garage = `listVehicles()` (22 jouables, 3 réservés aux easter eggs : `monster glacier kart`). Police : `police_patrol`, `police_interceptor`, `police_swat`, `blinde`, `camion_militaire`, `char`, `heli_police`. |
+| `common/people` | `createCrowd` (les passants, instanciés), `createPerson` (agents et soldats : courir, tirer, mourir). Le **personnage du joueur** et les **animaux** restent à Arcade (12 personnages à chapeaux et avantages, vaches, moutons). |
+| `common/fx` | explosions, étincelles, débris, fumée en cubes via un adaptateur de 20 lignes (`gfx/fx.js`). |
+| GLB (`assets/models/`) | routes (tuiles 1 × 1), maisons, lampadaires, plots, bennes, arbres, cactus, rochers, clôtures : voir « Ville ». |
 
 ## Architecture (`games/arcade/`)
 | Dossier | Rôle |
 |---|---|
-| `game.js` | `defineGame` : cycle titre → chargement → partie → fin ; caméra isométrique (azimut 45°, inclinaison 1,12 rad) ; HUD ; mini-carte |
-| `hub.js` | état partagé `S` + règles transversales : dégâts, explosions en chaîne (`S.blast`), décor brisé (`S.smashProp`), piétons (`S.killPed`), chaleur |
-| `world/` | `layout.js` biomes + routes (pur, déterministe), `gen.js` cellule → blocs, `city.js` `rural.js` `port.js` quartiers, `props.js` décor destructible, `index.js` streamer + collisions + rampes |
-| `cars/` | `drive.js` conduite arcade, `collide.js` collisions (décor, véhicules, piétons), `vehicle.js` entité, dégâts, épave, explosion |
-| `traffic/` | voitures civiles (voies, croisements), passants, animaux |
-| `police/` | patrouilles → intercepteurs → fourgons → hélicos → blindés → armée ; barrages + herses ; agents à pied ; projectiles |
-| `wanted/` | chaleur → niveau 0-6 (seuils dans `LEVELS`), décroissance |
-| `onfoot/` | joueur au volant / à pied, monter, descendre, voler, tirer, réparer |
-| `people/` `gfx/` | personnages en blocs, modèles de véhicules, particules en cubes (`gfx/fx.js`), constructeur de blocs (`gfx/voxel.js`) |
-| `missions/` | 29 types × 3 paliers (`defs.js`), moteur + sauvegarde (`index.js`) |
-| `eggs/` | 24 cachettes + 14 exploits (`defs.js`), détection (`index.js`), objets ramassables et défis à balise (`pickups.js`) |
-| `economy/` `data/` | argent + sauvegarde ; catalogues véhicules / personnages / caractéristiques |
-| `garage/` `screens/` | garage (`ui.garage`), fiches personnages (`ui.card`), scène 3D à part ; titre, missions, easter eggs, fin de partie |
+| `game.js` | `defineGame` ; cycle titre → chargement → partie → fin ; caméra isométrique ; HUD ; mini-carte ; boucle (IA → `v.step` → collisions) |
+| `hub.js` | état partagé `S` + règles : dégâts, explosions en chaîne (`S.blast`), décor brisé (`S.smashProp`), piétons (`S.killPed`), chaleur, récompenses à la destruction (`vehicle:destroyed`) |
+| `world/` | `layout.js` biomes + routes (pur) · `assets.js` charge et fusionne les GLB · `pool.js` **un InstancedMesh par modèle pour toute la scène** · `gen.js` cellule → instances + obstacles · `blocks.js` maisons / parcs / fermes / désert / neige · `port.js` · `props.js` décor brisable · `iface.js` le monde vu par le module véhicules (`groundAt`, `blocked`, `surface`) · `index.js` streamer + requêtes de collision |
+| `cars/` | `vehicle.js` enveloppe du véhicule du module (+ camp, rôle, IA, commandes) · `collide.js` véhicule↔véhicule et ↔ piétons · `track.js` sauts et dérapages (missions) |
+| `traffic/` `police/` `wanted/` `onfoot/` | trafic civil + passants + animaux · police (6 niveaux, barrages, herses, hélicos, chars) · chaleur 0-6 · joueur au volant / à pied |
+| `missions/` `eggs/` `economy/` `data/` | 29 types × 3 paliers · 24 cachettes + 14 exploits + ramassables et défis à balise · argent et sauvegarde · catalogues |
+| `garage/` `screens/` `gfx/` `people/` | garage (`ui.garage`), fiches personnages, scène 3D à part · titre, missions, easter eggs, fin de partie · constructeur de blocs, adaptateur fx · personnage du joueur et animaux |
 
-Sauvegarde (`ctx.save`, clé `p`) : argent, record, véhicules possédés (+ niveau, peinture), personnages, easter eggs, missions, statistiques.
+## Ville (modèles GLB)
+- Échelle : **une tuile de route = 64 / 6 ≈ 10,67 m** ; une cellule = 6 × 6 tuiles ; les routes sont sur les lignes `x = i·64`, `z = j·64` (nœud = tuile centrée sur l'intersection, 5 tuiles droites par tronçon). L'asphalte fait 0,6 tuile (≈ 6,4 m) : voie de ±1,6 m.
+- Tuiles : `road-straight / bend / crossroad / intersection / end` (et leurs variantes `-barrier` sur les lignes d'autoroute, une sur 8). `gen.js: tileFor` choisit tuile et rotation d'après les 4 bras ; orientations de base mesurées : droite = E-O, virage = O+S, T = O+E+S, bout = E.
+- Maisons Kenney (`building-type-a…u`, façade vers +Z) posées en couronne autour du bloc, tournées vers la rue (`blocks.js: ring`). Nature : échelle ×3,2. Les couleurs des matériaux « nature » sont remplacées par la palette du projet (`PAL` dans `assets.js`).
+- **Un modèle = un InstancedMesh partagé** (`world/pool.js`) : ≈ 140 appels de rendu quel que soit le nombre de cellules chargées ; capacité par modèle (si plein, l'objet est omis). Les cellules libèrent leurs emplacements au déchargement. Si les GLB ne se chargent pas : routes plates en aplats et pas de maisons, le jeu reste jouable.
+- Reste en code (aplats) : sol, rampes, plateformes d'easter eggs, station-service, port (conteneurs, grues), piste, derrick, bonbonnes, pompes, caisses.
 
 ## Ajouter…
-- **un véhicule** : un modèle `M.mon_modele = (vb, P) => …` dans `gfx/models.js` (repère : avant = −Z, `P` = peinture) + une ligne dans `data/vehicles.js` (`price: null, egg: 'id'` = secret). Il apparaît dans le garage et, si son `model` est dans `CIVIL_MODELS` (`data/specs.js`), dans le trafic.
-- **un personnage** : une entrée dans `data/characters.js` (look, perk : `cashMul`, `hpMul`, `footSpeed`, `jump`, `heatDecay`, `repairMul`).
-- **une mission** : `T(...)` dans `missions/defs.js` — `on: { 'arcade:…': (e) => valeur }` (événements : `destroyed prop jump drift wanted chain steal ped egg beacon delivery mission`) ou `tick(S)` (appelé chaque seconde).
-- **un easter egg** : une cachette dans `PLACES` (`P(id, nom, T, récompense, {w,d,col,gap}, deco, {unlockVeh|unlockChar})`) ou un exploit dans `EVENTS` + sa détection dans `eggs/index.js`. Les cachettes sont placées par `spotFor` (spirale fixe autour du départ).
-- **un biome / un quartier** : `biomeOf` dans `world/layout.js` + un constructeur dans `world/`.
-- **un niveau de police** : `PLAN` dans `police/index.js` (effectifs par niveau) et `LEVELS` dans `wanted/index.js`.
+- **un véhicule jouable** : rien à faire (le catalogue suit `listVehicles()`) ; pour le réserver à un easter egg, l'ajouter à `SECRET` dans `data/vehicles.js` ; pour l'exclure du garage, à `EXCLUDE`.
+- **un personnage** : `data/characters.js` (look, perk : `cashMul hpMul footSpeed jump heatDecay repairMul`).
+- **une mission** : `T(...)` dans `missions/defs.js` — `on: { 'arcade:…': (e) => valeur }` (événements : `destroyed prop jump drift wanted chain steal ped egg beacon delivery mission`) ou `tick(S)`.
+- **un easter egg** : `PLACES` (`P(id, nom, T, récompense, {w,d,col,gap}, deco, {unlockVeh|unlockChar})` : plate-forme + rampe d'accès) ou `EVENTS` + détection dans `eggs/index.js`.
+- **un modèle de ville** : l'ajouter à `IDS` dans `world/assets.js`, puis l'utiliser dans `blocks.js` (`G.solidModel(clé, x, z, yaw, échelle)`) ou comme décor (`PROPS` dans `props.js`, champ `models`).
+- **un niveau de police** : `PLAN` (`police/index.js`) et `LEVELS` (`wanted/index.js`).
 
-## Conso attendue
-≈ 85–130 appels de rendu et 8–25 k triangles en ville (plafond 350) ; une cellule = 1 maillage fusionné + 1 `InstancedMesh` par type de décor ; véhicule = 1 maillage fusionné ; particules = 1 `InstancedMesh` (≤ 900 × `tier.particles`). Trafic, passants, police plafonnés par `ctx.perf.tier` (`maxCars`, `maxPeople`, `particles`, `density`). Pas de rebase d'origine : le monde est en coordonnées absolues (précision ≈ 1 mm jusqu'à 10 km).
+## Conso mesurée
+≈ 130-145 appels de rendu, 150-200 k triangles en ville (plafond 350 appels) ; trafic, passants et police plafonnés par `ctx.perf.tier` (`maxCars`, `maxPeople`, `particles`, `density` : en qualité basse on retire des décors mous, jamais la qualité des modèles). Pas de rebase d'origine : coordonnées absolues du monde.
 
 ## Pièges connus
-- `vehicles` / `people` / `fx` (communs) étaient des stubs : Arcade a ses **propres** modèles, personnages et particules en blocs (originaux) pour rester jouable et identique avec ou sans les versions finales. Si les versions finales arrivent, on peut les brancher sans toucher au reste (voir `LIVRAISON.md`).
-- Les routes sont sur une grille de 64 m (lignes `x = i·64`, `z = j·64`) ; `hasV/hasH` décident quels tronçons existent ; une ligne sur 8 est une autoroute (pont au-dessus de la mer).
-- Les toits sont « atterrissables » : un véhicule dont la hauteur dépasse (toit − 0,9 m) roule dessus (voir `world.groundAt`).
+- `v.state` du module est l'objet d'état physique ; les champs de jeu sont `v.role` (cop/civil/player), `v.team`, `v.def` (entrée du catalogue), `v.ai`, `v.ctrl`. `v.x / z / y / yaw / vx / vz / speed` sont des raccourcis vers `v.state`. Détruit = `v.destroyed`.
+- Le module appelle `world.blocked/groundAt` sans dire quel véhicule : la boucle renseigne `S.wif.cur` avant chaque `v.step` (hauteur pour les plateformes, vitesse pour briser le décor).
+- Les toits des maisons GLB ne sont **pas** atterrissables (`roof:false`) ; seules les plateformes en code (easter eggs, port) le sont.
+- Les routes sont sur une grille de 64 m (`hasV/hasH`) ; une ligne sur 8 est « autoroute » (barrières, toujours présente).
 
 ---
 

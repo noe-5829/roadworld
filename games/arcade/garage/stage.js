@@ -1,5 +1,5 @@
 // Petite scène à part (second rendu) : un véhicule ou un personnage qui tourne, pour le garage, les fiches et l'écran-titre.
-import { buildModel } from '../gfx/models.js';
+import { createVehicle } from '../../../common/vehicles/index.js';
 import { materials } from '../gfx/voxel.js';
 import { personGeo } from '../gfx/people.js';
 
@@ -12,7 +12,7 @@ export function createStage(ctx) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 640 / 440, 0.1, 200);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa5b5, 0.95)); const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(-6, 10, 8); scene.add(sun);
   const holder = new THREE.Group(); scene.add(holder);
-  let cur = null, spin = 0.6, curKey = '';
+  let cur = null, spin = 0.6, curKey = '', mv = null;
   const mats = () => materials();
   function clear() { while (holder.children.length) holder.remove(holder.children[0]); }
   function fit(size) { const d = size * 2.05; cam.position.set(d * 0.6, d * 0.52, d * 0.85); cam.lookAt(0, size * 0.18, 0); }
@@ -20,9 +20,10 @@ export function createStage(ctx) {
     canvas, ok: !!r,
     showVehicle(model, paint) {
       const k = 'v' + model + paint; if (k === curKey) return; curKey = k; clear();
-      const m = buildModel(model, paint), mesh = new THREE.Mesh(m.geo, mats().solid); holder.add(mesh);
-      if (m.rotor) { const rot = new THREE.Mesh(m.rotor, mats().solid); rot.position.y = m.rotorY; mesh.add(rot); }
-      fit(Math.max(m.l, m.w * 1.4, m.h * 1.6)); cur = mesh;
+      if (mv) { mv.dispose(); mv = null; }
+      mv = createVehicle(ctx, { model, style: 'voxel', color: paint, detail: 'normal', halos: false, parent: false });
+      mv.group.rotation.set(0, 0, 0); holder.add(mv.group);
+      const d = mv.dims; fit(Math.max(d.length, d.width * 1.4, d.height * 1.6)); cur = mv.group;
     },
     showPerson(look) {
       const k = 'p' + JSON.stringify(look); if (k === curKey) return; curKey = k; clear();

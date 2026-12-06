@@ -17,12 +17,12 @@ export function createPickups(S) {
 
   function startChallenge() {
     const p = S.player.pos(); if (!S.player.vehicle) return;
-    const delivery = Math.random() < 0.3 && S.vehicles.some((v) => v.team === 'civil' && v.state !== 'wreck' && Math.hypot(v.x - p.x, v.z - p.z) < 70);
+    const delivery = Math.random() < 0.3 && S.vehicles.some((v) => v.team === 'civil' && !v.destroyed && Math.hypot(v.x - p.x, v.z - p.z) < 70);
     const r = S.world.roadSpawn(p.x, p.z, 120, 190); if (!r) return;
     const dist = Math.hypot(r.x - p.x, r.z - p.z), time = Math.round(dist / 15 + 22);
     const m = new THREE.Mesh(new THREE.BoxGeometry(5, 60, 5), beaconMat); m.position.set(r.x, 30, r.z); S.scene.add(m);
     beacon = { m, x: r.x, z: r.z, time, left: time, kind: delivery ? 'delivery' : 'reach' };
-    if (delivery) { const cand = S.vehicles.find((v) => v.team === 'civil' && v.state !== 'wreck' && Math.hypot(v.x - p.x, v.z - p.z) < 70); beacon.target = cand; beacon.picked = false; beacon.left = time + 20; beacon.pick = { x: cand.x, z: cand.z }; }
+    if (delivery) { const cand = S.vehicles.find((v) => v.team === 'civil' && !v.destroyed && Math.hypot(v.x - p.x, v.z - p.z) < 70); beacon.target = cand; beacon.picked = false; beacon.left = time + 20; beacon.pick = { x: cand.x, z: cand.z }; }
     S.ctx.ui.toast(delivery ? 'Livraison : vole la voiture marquée puis apporte-la à la balise !' : `Balise : rejoins-la en ${time} s !`, { kind: 'info', duration: 4000 });
   }
 
@@ -54,7 +54,7 @@ export function createPickups(S) {
         beacon.left -= dt; beacon.m.rotation.y += dt; S.ctx.ui.hud.set('timer', Math.max(0, Math.ceil(beacon.left)));
         const v = S.player.vehicle, tgtX = beacon.kind === 'delivery' && !beacon.picked ? beacon.target.x : beacon.x, tgtZ = beacon.kind === 'delivery' && !beacon.picked ? beacon.target.z : beacon.z;
         if (beacon.kind === 'delivery' && !beacon.picked && v && v === beacon.target) { beacon.picked = true; S.ctx.ui.toast('Bien joué ! Apporte-la à la balise.', { kind: 'good' }); }
-        if (beacon.kind === 'delivery' && !beacon.picked && (!beacon.target || beacon.target.dead || beacon.target.state === 'wreck')) { S.ctx.ui.toast('Défi raté : la voiture est détruite.', { kind: 'bad' }); clearBeacon(); }
+        if (beacon.kind === 'delivery' && !beacon.picked && (!beacon.target || beacon.target.dead || beacon.target.destroyed)) { S.ctx.ui.toast('Défi raté : la voiture est détruite.', { kind: 'bad' }); clearBeacon(); }
         else if (v && (beacon.kind === 'reach' || beacon.picked) && Math.hypot(v.x - beacon.x, v.z - beacon.z) < 7) {
           S.events.emit(beacon.kind === 'delivery' ? 'arcade:delivery' : 'arcade:beacon', {}); const gain = 700 + Math.round(beacon.left * 20);
           S.econ.earn(gain, { x: v.x, y: 1, z: v.z }); S.ctx.ui.toast(`Défi réussi ! +${gain} $`, { kind: 'good' }); S.fx.debris(beacon.x, 2, beacon.z, [0xfad24c, 0xffffff], 24, 1.5); clearBeacon();

@@ -1,10 +1,10 @@
 // Trafic civil (voitures qui suivent les voies, tournent aux croisements, s'arrêtent derrière un obstacle),
 // passants sur les trottoirs (ils fuient les véhicules rapides) et animaux de la campagne.
 import { createVehicle, removeVehicle } from '../cars/vehicle.js';
-import { createPed, removePed, movePed, civilLook } from '../people/ped.js';
+import { createPed, removePed, movePed } from '../people/ped.js';
+import { createTrafficPicker } from '../../../common/vehicles/index.js';
 import { hasV, hasH, CELL, roadHalf, biomeOf } from '../world/layout.js';
 import { DIRS } from '../world/gen.js';
-import { CIVIL_MODELS, CIVIL_PAINTS } from '../data/specs.js';
 
 const YAW = (d) => Math.atan2(-DIRS[d][0], -DIRS[d][1]);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -14,19 +14,17 @@ export function createTraffic(S) {
   const tier = S.ctx.perf.tier;
   const maxCars = () => Math.max(6, Math.round(tier.maxCars * 0.55)), maxPeds = () => Math.max(6, Math.round(tier.maxPeople * 0.6));
 
+  let picker = null;
   function spawnCar() {
     const p = S.player.pos();
     const sp = S.world.roadSpawn(p.x, p.z, 58, 100);
     if (!sp) return;
-    const b = biomeOf(Math.floor(sp.x / CELL), Math.floor(sp.z / CELL)).id;
-    let model = CIVIL_MODELS[(Math.random() * CIVIL_MODELS.length) | 0];
-    if (b === 'city' && Math.random() < 0.3) model = Math.random() < 0.5 ? 'taxi' : 'bus';
-    if ((b === 'country' || b === 'desert') && Math.random() < 0.35) model = Math.random() < 0.5 ? 'tracteur' : 'pickup';
-    if (model === 'limo' && Math.random() < 0.6) model = 'berline';
+    if (!picker || picker.sel !== S.save.selVeh) { picker = createTrafficPicker({ player: { model: S.save.selVeh, color: (S.save.owned[S.save.selVeh] || {}).paint ?? S.vehSpec(S.save.selVeh).paint }, originals: true }); picker.sel = S.save.selVeh; }
     for (const o of S.vehicles) if (Math.abs(o.x - sp.x) < 8 && Math.abs(o.z - sp.z) < 8) return;
-    const v = createVehicle(S, { kind: 'civil', team: 'civil', model, paint: model === 'taxi' ? 0xfad24c : model === 'bus' ? 0xf08a2b : CIVIL_PAINTS[(Math.random() * CIVIL_PAINTS.length) | 0], x: sp.x, z: sp.z, yaw: sp.yaw });
+    const pick = picker.next();
+    const v = createVehicle(S, { kind: 'civil', team: 'civil', model: pick.model, paint: pick.color, detail: 'low', x: sp.x, z: sp.z, yaw: sp.yaw });
     v.vx = -Math.sin(v.yaw) * 8; v.vz = -Math.cos(v.yaw) * 8;
-    const cruise = Math.min(v.spec.vmax * 0.52, 15) * (0.8 + Math.random() * 0.3);
+    const cruise = (v.model === 'tracteur' ? 8 : v.model === 'moto' ? 20 : 15) * (0.8 + Math.random() * 0.3);
     v.ai = { type: 'civil', dir: sp.dir, axis: sp.axis, line: sp.line, cruise, stun: 0, stuck: 0 };
     v.ai.next = nextCross(v);
   }
@@ -50,7 +48,7 @@ export function createTraffic(S) {
 
   function driveCivil(v, dt) {
     const a = v.ai;
-    if (a.stun > 0) { a.stun -= dt; v.ctrl.throttle = 0; v.ctrl.steer = 0; v.ctrl.hand = Math.hypot(v.vx, v.vz) > 6; if (a.stun <= 0) { a.dir = ((Math.round(-v.yaw / 1.5708) % 4) + 4) % 4; realign(v); } return; }
+    if (a.stun > 0) { a.stun -= dt; v.ctrl.throttle = 0; v.ctrl.steer = 0; v.ctrl.handbrake = Math.hypot(v.vx, v.vz) > 6; if (a.stun <= 0) { a.dir = ((Math.round(-v.yaw / 1.5708) % 4) + 4) % 4; realign(v); } return; }
     const [dx, dz] = DIRS[a.dir], along = dx ? v.x : v.z, sgn = dx || dz;
     if (sgn * (along - a.next) >= 0) turnAt(v);
     const [ndx, ndz] = DIRS[a.dir], rx = -ndz, rz = ndx, lane = S.world.laneOffset(a.line);
@@ -72,7 +70,7 @@ export function createTraffic(S) {
     if (pd < 14) { const ox = pp.x - v.x, oz = pp.z - v.z, ahead = ox * fx + oz * fz; if (ahead > 0 && ahead < 12 && Math.abs(ox * -fz + oz * fx) < 3) slow = Math.min(slow, 0.15); }
     if (a.turnT > 0) { a.turnT -= dt; slow = Math.min(slow, 0.6); }
     const target = a.cruise * slow, sp = v.speed;
-    v.ctrl.throttle = sp < target - 1 ? 1 : sp > target + 1.5 ? -1 : 0; v.ctrl.hand = false;
+    v.ctrl.throttle = sp < target - 1 ? 1 : sp > target + 1.5 ? -1 : 0; v.ctrl.handbrake = false;
     if (slow === 0 && sp < 0.6) { a.stuck += dt; if (a.stuck > 6) { a.stuck = 0; v.ctrl.throttle = -1; } } else a.stuck = 0;
   }
   function realign(v) {                                              // après un choc : on se recale sur la route la plus proche
@@ -81,29 +79,29 @@ export function createTraffic(S) {
     void ax; void az; a.next = nextCross(v);
   }
 
-  // ---- passants et animaux ----
+  // ---- passants (foule du module) et animaux ----
   function spawnPed() {
     const p = S.player.pos(), sp = S.world.roadSpawn(p.x, p.z, 38, 85);
     if (!sp) return;
-    const [dx, dz] = DIRS[sp.dir], off = (roadHalf(sp.line) + 1.4) * (Math.random() < 0.5 ? 1 : -1);
-    const x = sp.x + (dx ? 0 : off) - (dx ? 0 : (sp.axis === 'v' ? S.world.laneOffset(sp.line) * -dz : 0)), z = sp.z + (dz ? 0 : off);
+    const off = (roadHalf(sp.line) + 1.4) * (Math.random() < 0.5 ? 1 : -1);
     const bx = sp.axis === 'v' ? sp.line * CELL + off : sp.x, bz = sp.axis === 'v' ? sp.z : sp.line * CELL + off;
-    void x; void z;
     const b = biomeOf(Math.floor(bx / CELL), Math.floor(bz / CELL)).id; if (b === 'sea') return;
-    const ped = createPed(S, { x: bx, z: bz, look: civilLook(), speed: 1.4 + Math.random() * 0.5 });
-    ped.ai = { dir: Math.random() * 6.28, t: 2 + Math.random() * 4, axis: sp.axis, line: sp.line };
+    const ped = createPed(S, { x: bx, z: bz, crowd: true, speed: 1.4 + Math.random() * 0.5 });
+    if (ped) ped.ai = { dir: Math.random() * 6.28, t: 2 + Math.random() * 4, axis: sp.axis, line: sp.line };
   }
   function updatePed(p, dt) {
     const pl = S.player.pos(), dx = p.x - pl.x, dz = p.z - pl.z, d2 = dx * dx + dz * dz;
     if (d2 > 130 * 130) { removePed(S, p); return; }
-    if (p.state === 'fly') {                                           // projeté par un impact
-      p.t -= dt; p.vy -= 24 * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.group.rotation.x += dt * 9; p.group.position.set(p.x, Math.max(0, p.y), p.z);
-      S.pgrid.update(p, p.x, p.z); if (p.y <= 0 && p.t < 0.5) { S.fx.debris(p.x, 0.3, p.z, p.palette || [0xe26858], 9, 0.5); removePed(S, p); } return;
+    if (p.state === 'fly') {                                           // tombé : le personnage du module joue sa chute, puis disparaît
+      p.t -= dt; if (p.person) { p.person.update(dt); p.x = p.person.group.position.x; p.z = p.person.group.position.z; S.pgrid.update(p, p.x, p.z); }
+      else { p.vy -= 24 * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.group.rotation.x += dt * 9; p.group.position.set(p.x, Math.max(0, p.y), p.z); S.pgrid.update(p, p.x, p.z); if (p.y <= 0 && p.t < 2.6) { S.fx.debris(p.x, 0.3, p.z, p.palette || [0xe26858], 9, 0.5); removePed(S, p); return; } }
+      if (p.t <= 0) removePed(S, p);
+      return;
     }
     if (p.state === 'dead') return;
     let fleeX = 0, fleeZ = 0, flee = false;
     for (const v of S.vehicles) {
-      if (v.state === 'wreck' && !v.fireT) continue; const ox = p.x - v.x, oz = p.z - v.z, d = Math.hypot(ox, oz);
+      if (v.destroyed && !v.state) continue; const ox = p.x - v.x, oz = p.z - v.z, d = Math.hypot(ox, oz);
       if (d < 12 && (Math.abs(v.speed) > 6 || v.team === 'law')) { flee = true; fleeX += ox / d; fleeZ += oz / d; }
     }
     if (flee) { movePed(S, p, fleeX, fleeZ, p.isAnimal ? 3.2 : 2.6, dt); }
@@ -125,14 +123,14 @@ export function createTraffic(S) {
   return {
     onCell(cx, cz, cell) { if (cell.animals.length && S.mode !== 'title') spawnAnimals(cell); },
     update(dt) {
-      const cars = S.vehicles.filter((v) => v.team === 'civil' && v.state !== 'wreck').length;
+      const cars = S.vehicles.filter((v) => v.team === 'civil' && !v.destroyed).length;
       carT -= dt; if (carT <= 0) { carT = 0.35; if (cars < maxCars()) spawnCar(); }
       pedT -= dt; if (pedT <= 0) { pedT = 0.5; if (S.peds.filter((p) => p.kind === 'civil').length < maxPeds()) spawnPed(); }
       const pp = S.player.pos();
       for (const v of S.vehicles.slice()) {
         if (v.team !== 'civil') continue;
         const d = Math.hypot(v.x - pp.x, v.z - pp.z);
-        if (v.state === 'wreck') { v.wreckT += dt; if (v.wreckT > 28 && d > 25 || d > 140) removeVehicle(S, v); continue; }
+        if (v.destroyed) { v.wreckT += dt; if (v.wreckT > 28 && d > 25 || d > 140) removeVehicle(S, v); continue; }
         if (d > 135) { removeVehicle(S, v); continue; }
         if (v.ai) driveCivil(v, dt);
       }

@@ -25,6 +25,11 @@
 - **« Effacer la partie »** réinitialise complètement le jeu (argent, Léviathan, tout) ; « Exporter » existe pour garder une copie. Pendant le développement, une sauvegarde peut être remise à zéro ; GitHub garde l'historique et le chef peut remettre une ancienne version en ligne.
 - **Progression de Goofy** : on cumule argent et points, on améliore sa voiture de plus en plus, on débloque des voitures et des zones, et **le jeu devient de plus en plus difficile**. On garde tout ce qui existait (Léviathan, Gabriel Vatal, météores, chaos total, canon…) et on ajoute des nouveautés, des intermédiaires, une **araignée géante**.
 
+## Goofy : précisions de Noé du 6 décembre (après-midi)
+- **Monstres** : une **araignée géante**, plus **un monstre par biome**, qui a une chance plus ou moins forte d'apparaître quand on traverse le biome (selon des facteurs : heure, vitesse, argent, niveau de recherche…), « pour nous embêter ». Pas d'autres monstres au-delà de ça pour l'instant.
+- **Voitures** : on peut toutes les débloquer, **par touche d'achat** dans la boutique.
+- **Zones** : il n'y a **pas de zones à débloquer**. Les biomes sont tous accessibles ; seule la difficulté augmente.
+
 ## Conséquence technique : un monde commun
 Le monde de Libre (`games/libre/world`, `cities`, `vegetation`, `models`…) devient un module commun **`common/world/`**, utilisé par Libre et par Goofy. Il contient tout ce qui fait « la carte » : terrain, eau, routes, villages et villes, bâtiments, végétation, éléments de décor, chargement par morceaux. Il ne contient **aucune règle de jeu**.
 
