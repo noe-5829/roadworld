@@ -1,0 +1,294 @@
+{
+ "date": "2026-12-05T10:47:42",
+ "pages": [
+  {
+   "page": "menu",
+   "url": "index.html",
+   "title": "Road World",
+   "final_url": "/index.html",
+   "stats": {
+    "seconds": 6.15,
+    "rafFrames": 362,
+    "renderFrames": 0,
+    "fps": 0,
+    "rafFps": 58.9,
+    "msP50": 16.7,
+    "msP95": 16.8,
+    "msMax": 117,
+    "calls": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "tris": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": false,
+    "audio": 0
+   },
+   "fatal": "",
+   "controlled": true,
+   "right_page": true,
+   "errors": [],
+   "loaded": 28
+  },
+  {
+   "page": "libre",
+   "url": "games/libre/",
+   "title": "Road World · Libre",
+   "final_url": "/games/libre/",
+   "stats": {
+    "seconds": 9.43,
+    "rafFrames": 66,
+    "renderFrames": 29,
+    "fps": 3.1,
+    "rafFps": 7,
+    "msP50": 16.7,
+    "msP95": 283.3,
+    "msMax": 6483,
+    "calls": {
+     "p50": 44,
+     "p95": 44,
+     "max": 44
+    },
+    "tris": {
+     "p50": 60295,
+     "p95": 60295,
+     "max": 60295
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": true,
+    "geometries": 42,
+    "textures": 4,
+    "programs": 14,
+    "pixelRatio": 1,
+    "size": [
+     800,
+     450
+    ],
+    "audio": 0
+   },
+   "fatal": "",
+   "controlled": true,
+   "right_page": true,
+   "errors": [],
+   "loaded": 100
+  },
+  {
+   "page": "goofy",
+   "url": "games/goofy/",
+   "title": "Road World · Goofy",
+   "final_url": "/games/goofy/",
+   "stats": {
+    "seconds": 6.2,
+    "rafFrames": 370,
+    "renderFrames": 0,
+    "fps": 0,
+    "rafFps": 59.7,
+    "msP50": 16.7,
+    "msP95": 16.8,
+    "msMax": 50,
+    "calls": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "tris": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": false,
+    "audio": 0
+   },
+   "fatal": "GOOFY\nOn fait n’importe quoi. Léviathan inclus.\nChargement…\nEntrée\nImpossible de lancer le jeu\n\nFailed to fetch dynamically imported module: http://localhost:35919/games/goofy/engine/modules.js\n\nRecharger la page",
+   "controlled": true,
+   "right_page": true,
+   "errors": [
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [games/goofy/tools/31-tools.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "[roadworld] TypeError: Failed to fetch dynamically imported module: http://localhost:35919/games/goofy/engine/modules.js  [common/core/boot.js:185]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "games/goofy/tools/31-tools.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "games/goofy/tools/31-tools.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    }
+   ],
+   "loaded": 74
+  },
+  {
+   "page": "arcade",
+   "url": "games/arcade/",
+   "title": "Road World · Arcade",
+   "final_url": "/games/arcade/",
+   "stats": {
+    "seconds": 6.22,
+    "rafFrames": 372,
+    "renderFrames": 0,
+    "fps": 0,
+    "rafFps": 59.8,
+    "msP50": 16.7,
+    "msP95": 16.7,
+    "msMax": 33,
+    "calls": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "tris": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": false,
+    "audio": 0
+   },
+   "fatal": "Impossible de lancer le jeu\n\nFailed to fetch dynamically imported module: http://localhost:35919/games/arcade/game.js\n\nRecharger la page",
+   "controlled": true,
+   "right_page": true,
+   "errors": [
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [games/arcade/missions/index.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "[roadworld] TypeError: Failed to fetch dynamically imported module: http://localhost:35919/games/arcade/game.js  [common/core/boot.js:185]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "games/arcade/missions/index.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "games/arcade/missions/index.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    }
+   ],
+   "loaded": 77
+  },
+  {
+   "page": "demo",
+   "url": "common/vehicles/demo/",
+   "title": "Road World · Garage des véhicules, dégâts, personnages et effets",
+   "final_url": "/common/vehicles/demo/",
+   "stats": {
+    "seconds": 6.07,
+    "rafFrames": 80,
+    "renderFrames": 51,
+    "fps": 8.4,
+    "rafFps": 13.2,
+    "msP50": 16.7,
+    "msP95": 316.6,
+    "msMax": 767,
+    "calls": {
+     "p50": 96,
+     "p95": 98,
+     "max": 103
+    },
+    "tris": {
+     "p50": 72165,
+     "p95": 72165,
+     "max": 72369
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": true,
+    "geometries": 70,
+    "textures": 3,
+    "programs": 12,
+    "pixelRatio": 0.9,
+    "size": [
+     720,
+     405
+    ],
+    "audio": 0
+   },
+   "fatal": "",
+   "controlled": true,
+   "right_page": true,
+   "errors": [],
+   "loaded": 68
+  },
+  {
+   "page": "legacy",
+   "url": "legacy/route-infinie-v17.html",
+   "title": "Route Infinie",
+   "final_url": "/legacy/route-infinie-v17.html",
+   "stats": {
+    "seconds": 10.67,
+    "rafFrames": 5,
+    "renderFrames": 0,
+    "fps": 0,
+    "rafFps": 0.5,
+    "msP50": 766.6,
+    "msP95": 6749.7,
+    "msMax": 6750,
+    "calls": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "tris": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": false,
+    "audio": 0
+   },
+   "fatal": "",
+   "controlled": true,
+   "right_page": true,
+   "errors": [],
+   "loaded": 1
+  }
+ ],
+ "precache": {
+  "version": "1975074ca464",
+  "files": 585
+ },
+ "precache_missing": [],
+ "button_visible": true,
+ "button_label_before": "Télécharger pour jouer hors connexion",
+ "button_label_after": "Prêt hors connexion",
+ "download_seconds": 2.9,
+ "sw_controls": true,
+ "cache_entries": 587,
+ "cache_missing": [],
+ "online_errors": []
+}

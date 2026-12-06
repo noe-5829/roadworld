@@ -5,23 +5,21 @@ import { defineGame } from '../../common/core/index.js';
 import { createSky } from '../../common/sky/index.js';
 import { warmCameraModes } from '../../common/render/index.js';
 import { createFx } from '../../common/fx/index.js';
-import { createWorld } from './world/index.js';
-import { roadX, roadAllowed, settlementNear } from './world/roads.js';
 import { createEggs, COLORS, VEHICLES } from './eggs/index.js';
 import { createCar } from './drive/car.js';
 import { createWalker } from './drive/walk.js';
 import { createCameraRig } from './camera/rig.js';
-import { createModels } from './models/index.js';
 import { createTraffic } from './traffic/index.js';
 import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
+import { createWorld, roadAllowed, roadX, settlementNear } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
 const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage';
-let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp, models, traffic;
+let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp, traffic;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
 let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0;
-const cur = { vehicle: 'berline', color: 'cerise' };
+const cur = { vehicle: 'vieille', color: 'creme' };
 const fwd = { x: 0, z: -1 };
 
 /** Un point de départ sur la grande route la plus proche de l'origine, loin des villes. */
@@ -34,7 +32,7 @@ function findSpawn() {
 }
 
 function respawnCar(x, z, yaw, speed) {
-  const v = VEHICLES[cur.vehicle] || VEHICLES.berline, c = COLORS[cur.color] || COLORS.cerise;
+  const v = VEHICLES[cur.vehicle] || VEHICLES.vieille, c = COLORS[cur.color] || COLORS.creme;
   car.spawn({ model: v.model, color: c.hex }, x, z, yaw, speed);
   if (traffic) traffic.setPlayer(v.model, c.hex);
   ctx.save.set('vehicle', cur.vehicle); ctx.save.set('color', cur.color);
@@ -54,15 +52,13 @@ export default defineGame({
     ctx = c;
     const THREE = ctx.THREE;
     ctx.save.update('launches', (n) => n + 1, 0);
-    cur.vehicle = ctx.save.get('vehicle', 'berline'); cur.color = ctx.save.get('color', 'cerise');
+    cur.vehicle = ctx.save.get('vehicle', 'vieille'); cur.color = ctx.save.get('color', 'creme');
 
     sky = createSky(ctx, { style: 'realistic', startHour: ctx.save.get('hour', 9), weather: 'partly', weatherAuto: true, stars: true, clouds: true, shadows: true });
     eggs = createEggs(ctx);
-    // modèles GLB (routes, maisons, nature) : chargés UNE fois, convertis en gabarits ; en cas d'échec on garde la ville en code
-    models = createModels(ctx);
-    await models.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p));
-    if (models.errors.length) console.warn('[libre] modèles :', models.errors.join(' | '));
-    world = createWorld(ctx, { eggs, models });
+    // le monde est commun à Libre et Goofy (common/world) : qualité maximale ici ; les easter eggs sont dessinés par notre crochet decorate
+    world = createWorld(ctx, { quality: 'max', hooks: { decorate: (env, h) => eggs.draw(env, h) } });
+    await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p));      // modèles GLB : chargés une fois ; en cas d'échec, modèles de secours en code
     fx = createFx(ctx);
     car = createCar(ctx, world, fx);
     walker = createWalker(ctx, world);
@@ -70,8 +66,8 @@ export default defineGame({
     traffic = createTraffic(ctx, world);
     wild = createWildlife(ctx);
     const un = eggs.unlocked();
-    if (!un.vehicles.includes(cur.vehicle)) cur.vehicle = 'berline';
-    if (!un.colors.includes(cur.color)) cur.color = 'cerise';
+    if (!un.vehicles.includes(cur.vehicle)) cur.vehicle = 'vieille';
+    if (!un.colors.includes(cur.color)) cur.color = 'creme';
 
     // phares : une seule lumière, toujours présente (intensité 0 le jour) pour ne rien recompiler la nuit
     lamp = new THREE.SpotLight(0xfff0d0, 0, 90, 0.55, 0.6, 1);
@@ -165,7 +161,7 @@ export default defineGame({
     if (thinT <= 0) {
       thinT = 3; const fps = ctx.perf.stats && ctx.perf.stats.fps;
       if (fps && fps < 30) thin = Math.max(0.25, thin - 0.15); else if (fps > 52 && thin < 1) thin = Math.min(1, thin + 0.05);
-      world.state.thin = thin; traffic.setThin(thin); wild.setThin && wild.setThin(thin);
+      world.setThin(thin); traffic.setThin(thin); wild.setThin && wild.setThin(thin);
     }
     const px = mode === 'car' || photoOn ? vs.x : walker.s.x, pz = mode === 'car' || photoOn ? vs.z : walker.s.z;
     wild.update(dt, px, pz, mode === 'car' ? Math.abs(sp) : walker.s.speed);

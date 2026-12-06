@@ -1,6 +1,6 @@
 // À pied : marcher, courir, sauter, se baigner. Un seul personnage (createPerson).
 import { createPerson } from '../../../common/people/index.js';
-import { SEA } from '../world/index.js';
+import { SEA } from '../../../common/world/index.js';
 
 export function createWalker(ctx, world) {
   const person = createPerson(ctx, { look: 'player', style: 'lowpoly' });

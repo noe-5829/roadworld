@@ -5,7 +5,7 @@
 ## Règles propres à Libre (demandes de Noé)
 - **Aucun son** : Libre n'appelle jamais `ctx.audio`.
 - **Aucune triche** : pas de téléportation, pas de changement d'heure, pas de touche de debug ; les récompenses ne viennent que des easter eggs.
-- **Hors connexion** : aucun CDN ; seuls des fichiers locaux sont chargés (`assets/models/roads|buildings|nature` via `models/`). Si un GLB manque, les modèles de secours en code (`cities/code.js`, `vegetation/templates.js`) prennent le relais.
+- **Hors connexion** : aucun CDN ; seuls des fichiers locaux sont chargés (`assets/models/roads|buildings|nature` via `models/`). Si un GLB manque, les modèles de secours en code (`common/world/cities/code.js`, `common/world/vegetation/templates.js`) prennent le relais.
 - Pas de police, pas d'arme, pas de sang ; dégâts de voiture cosmétiques (elle se répare toute seule).
 
 ## Lancer
@@ -16,20 +16,12 @@ Touches (voiture et à pied) : **Z Q S D + flèches** · Z/↑ avancer, S/↓ fr
 | Dossier | Rôle |
 |---|---|
 | `game.js` | `defineGame` : relie tout, commandes, modes voiture / à pied / photo, sauvegarde |
-| `world/noise.js` `shape.js` | bruit déterministe ; relief naturel, rivières, climat, biomes (fonctions pures de x, z) |
-| `models/` | `catalog.js` (liste, échelles), `index.js` (chargement unique + conversion en gabarits), `nature.js` (arbres/rochers GLB) |
+| `../../common/world/` | **le monde (relief, routes, villages, végétation, chargement) est maintenant COMMUN à Libre et Goofy** : voir `common/world/AGENT.md`. Libre l'appelle avec `quality: 'max'` et son crochet `decorate` (easter eggs) |
 | `traffic/` | trafic du module véhicules sur les grandes routes, allégé selon les images/s |
-| `world/roads.js` | quadrillage infini de routes (grandes routes paires, chemins impairs), villes et villages aux carrefours, tremplins et plaques de vitesse |
-| `world/terrain.js` | relief final (routes et villes aplatis), pente, couleur du sol |
-| `world/builder.js` | `MeshBuilder` (triangles à couleurs de sommets) et primitives (boîte, cylindre, boule, toit, rampe) |
-| `world/cell.js` | construit UNE cellule de 128 m : relief + routes + tremplins + villes + monuments + végétation → **1 géométrie, 1 appel de rendu** (+1 pour les fenêtres d'une ville) |
-| `world/colliders.js` | obstacles solides par cellule (cercles, boîtes, rampes) ; `push()`, `surface()` |
-| `world/index.js` `water.js` | `createWorld` (streamer, `groundAt`, `push`, préconstruction) ; plan d'eau unique qui suit la caméra |
 | `vegetation/templates.js` | arbres (chêne, bouleau, pin, pin enneigé, acacia, jungle, palmier), cactus, buissons, rochers — **aucun feuillage rose ou violet** |
-| `cities/` | `index.js` : villes et villages en modèles GLB (rues Kenney, maisons, parcs, lampadaires) ; `code.js` : version en code, modèle de secours |
 | `wildlife/` | faune inoffensive (cerf, lapin, zèbre, girafe, chameau, oiseaux) |
 | `eggs/` | `list.js` (28 easter eggs), `props.js` (monuments), `index.js` (placement, découverte, journal) |
-| `drive/` | `car.js` (véhicule du module 4 + plaques de vitesse, turbo, réparation), `vworld.js` (monde vu par les véhicules), `walk.js` (à pied) |
+| `drive/` | `car.js` (véhicule du module 4 + plaques de vitesse, turbo, réparation), `walk.js` (à pied) |
 | `camera/rig.js` | caméras arrière / intérieur (yeux du module véhicules) / avant, orbite à pied, caméra libre (photo) |
 | `hud/index.js` | HUD `libre`, mini-carte, garage, journal |
 

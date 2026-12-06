@@ -2,14 +2,13 @@
 // grandes routes autour du joueur. Pilotage simple (cap vers un point devant, vitesse régulée, distance de sécurité).
 // Le nombre de voitures suit ctx.perf.tier.maxCars × le facteur d'allègement (thin) : si le jeu rame, on retire des voitures.
 import { createVehicle, createTrafficPicker } from '../../../common/vehicles/index.js';
-import { S, isHwy, roadX, roadZ, roadTangent, roadAllowed, LANE_HALF } from '../world/roads.js';
-import { createVehicleWorld } from '../drive/vworld.js';
+import { LANE_HALF, S, isHwy, roadAllowed, roadTangent, roadX, roadZ } from '../../../common/world/index.js';
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const tt = { x: 0, z: 0 };
 
 export function createTraffic(ctx, world) {
-  const vworld = createVehicleWorld(world, { solid: false });
+  const vworld = world.vehicleWorld({ solid: false });
   const cars = [];
   let picker = null, thin = 1, spawnT = 1, player = null;
   const api = {

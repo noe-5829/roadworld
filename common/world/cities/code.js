@@ -1,8 +1,8 @@
 // Villes (grille de rues, tours au centre, banlieue de maisons, parcs) et villages (maisons, puits, petite église).
 // Chaque bâtiment appartient à la cellule qui contient son centre ; tout est solide (boîtes de collision).
-import { S, settlementAt } from '../world/roads.js';
-import { hash2, rng } from '../world/noise.js';
-import { box, cyl, lin, shade } from '../world/builder.js';
+import { S, settlementAt } from '../roads.js';
+import { hash2, rng } from '../noise.js';
+import { box, cyl, lin, shade } from '../builder.js';
 import { tower, block, house, WALLS } from './buildings.js';
 
 export const P_CODE = 52;                                       // pas des rues d'une ville (m)

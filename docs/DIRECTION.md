@@ -17,9 +17,13 @@
 - **Pas partagé** : la **progression et la sauvegarde** (une sauvegarde par jeu, comme avant : Goofy et Libre n'ont **pas** de sauvegarde commune).
 - **Arcade** : ne partage avec les autres que l'interface, le menu, les modules `common/ui`, `core`, et éventuellement `vehicles`/`people`/`fx` (déjà acquis).
 
-## ⚠️ Point en suspens (5 déc., midi) : QUEL monde devient le monde commun ?
-Noé trouve que **la carte de Goofy (biomes de la v17 : taïga, forêts, neige…) est la plus belle et la plus propre**, et se souvient que celle de Libre était « un enfer, très buguée » (il ne l'a pas retestée depuis). Le chef a testé Libre le 4 déc. : elle se lance sans erreur, villes et villages en modèles Kenney, mais elle n'a pas la variété de biomes de Goofy.
-**Décision provisoire : on ne déplace rien tant que Noé n'a pas comparé les deux cartes sur son Mac.** Options : (a) le monde de Goofy devient le monde commun et Libre l'adopte, en y ajoutant routes, villages, bâtiments (modèles Kenney) ; (b) le monde de Libre reste la base. L'agent 5 attend ; l'agent 6 continue.
+## Décisions de Noé du 6 décembre
+- **La plus belle carte est celle de Goofy** (biomes de la v17 : taïga, forêts, neige, lacs…). Le monde commun doit donc **partir de la carte de Goofy** : ses biomes et son terrain, auxquels Libre ajoute routes, villages, bâtiments (modèles Kenney) et train.
+- Le travail de l'agent 5 (extraction du monde de Libre dans `common/world/`) est **fusionné** : c'est la structure d'accueil (API `createWorld`, niveaux de qualité, collisions, chargement par morceaux). La prochaine étape est d'y **porter les biomes de Goofy**.
+- **Goofy repart de zéro** (pas de reprise de la sauvegarde de la v17) ; **Libre : train oui**.
+- **Chargement : 10 s maximum**, on doit voir loin mais sans tout charger (par morceaux, optimisé).
+- **« Effacer la partie »** réinitialise complètement le jeu (argent, Léviathan, tout) ; « Exporter » existe pour garder une copie. Pendant le développement, une sauvegarde peut être remise à zéro ; GitHub garde l'historique et le chef peut remettre une ancienne version en ligne.
+- **Progression de Goofy** : on cumule argent et points, on améliore sa voiture de plus en plus, on débloque des voitures et des zones, et **le jeu devient de plus en plus difficile**. On garde tout ce qui existait (Léviathan, Gabriel Vatal, météores, chaos total, canon…) et on ajoute des nouveautés, des intermédiaires, une **araignée géante**.
 
 ## Conséquence technique : un monde commun
 Le monde de Libre (`games/libre/world`, `cities`, `vegetation`, `models`…) devient un module commun **`common/world/`**, utilisé par Libre et par Goofy. Il contient tout ce qui fait « la carte » : terrain, eau, routes, villages et villes, bâtiments, végétation, éléments de décor, chargement par morceaux. Il ne contient **aucune règle de jeu**.

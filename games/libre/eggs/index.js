@@ -2,10 +2,7 @@
 // dessin des monuments dans les cellules, découverte à l'approche, récompenses cosmétiques, journal.
 import { EGGS, COLORS, VEHICLES, START_COLORS, START_VEHICLES } from './list.js';
 import { props } from './props.js';
-import { heightAt } from '../world/terrain.js';
-import { biomeAt, SEA } from '../world/shape.js';
-import { nearestRoad, settlementNear, roadAllowed, roadX, roadTangent, S } from '../world/roads.js';
-import { wedge } from '../world/builder.js';
+import { S, SEA, biomeAt, heightAt, nearestRoad, roadAllowed, roadTangent, roadX, settlementNear, wedge } from '../../../common/world/index.js';
 
 export { COLORS, VEHICLES };
 const RADIUS = { pyramid: 22, henge: 18, billboard: 16, leviathan: 22, windmill: 16, rooftop: 22, rooftop2: 22, dino: 20, islet: 14, waterfall: 14, treehouse: 16, gate: 14 };

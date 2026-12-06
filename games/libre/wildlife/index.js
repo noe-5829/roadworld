@@ -1,9 +1,6 @@
+import { SEA, biomeOf, blob, box, heightAt, lin, nearestRoad, shade, template } from '../../../common/world/index.js';
 // Faune inoffensive : cerfs, lapins, zèbres, girafes, chameaux, oiseaux. Ils vivent autour du joueur (apparition et disparition
 // loin de l'écran), s'éloignent quand on approche, ne font jamais de mal et ne sont jamais blessés — pas de sang, pas de collision.
-import { template, box, blob, lin, shade } from '../world/builder.js';
-import { heightAt, biomeOf } from '../world/terrain.js';
-import { SEA } from '../world/shape.js';
-import { nearestRoad } from '../world/roads.js';
 
 const DARK = lin(0x2a2622), WHITE = lin(0xf2efe6);
 // Quadrupède générique : corps (long, haut, large), pattes, cou, tête. Orienté vers −Z.

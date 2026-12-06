@@ -4,16 +4,16 @@
 export const COLORS = {
   or: { name: 'Or', hex: 0xe0b020 }, turquoise: { name: 'Turquoise', hex: 0x1fb5ad }, orange: { name: 'Orange', hex: 0xe8741c },
   nacre: { name: 'Blanc nacré', hex: 0xf0eee6 }, noir: { name: 'Noir mat', hex: 0x24262a }, foret: { name: 'Vert forêt', hex: 0x2c6b43 },
-  cerise: { name: 'Rouge cerise', hex: 0xb3202d }, nuit: { name: 'Bleu nuit', hex: 0x1d2e5e }, sable: { name: 'Sable', hex: 0xd2b77c },
+  creme: { name: 'Crème', hex: 0xe6d9ae }, cerise: { name: 'Rouge cerise', hex: 0xb3202d }, nuit: { name: 'Bleu nuit', hex: 0x1d2e5e }, sable: { name: 'Sable', hex: 0xd2b77c },
   citron: { name: 'Citron', hex: 0xe4d83a }, violet: { name: 'Violet', hex: 0x6a3fa0 }, ciel: { name: 'Bleu ciel', hex: 0x5aa9e6 }, argent: { name: 'Argent', hex: 0xb9bec6 },
 };
-export const START_COLORS = ['cerise', 'ciel', 'nacre'];
+export const START_COLORS = ['creme', 'cerise', 'ciel', 'nacre'];
 export const VEHICLES = {
-  berline: { name: 'Berline', model: 'sedan' }, sport: { name: 'Sportive', model: 'sport' }, suv: { name: '4×4', model: 'suv' },
+  vieille: { name: 'Vieille citadine', model: 'compact' }, berline: { name: 'Berline', model: 'sedan' }, sport: { name: 'Sportive', model: 'sport' }, suv: { name: '4×4', model: 'suv' },
   pickup: { name: 'Pick-up', model: 'pickup' }, van: { name: 'Fourgonnette', model: 'van' }, taxi: { name: 'Taxi', model: 'taxi' },
   truck: { name: 'Camion', model: 'truck' }, bus: { name: 'Bus', model: 'bus' },
 };
-export const START_VEHICLES = ['berline'];
+export const START_VEHICLES = ['vieille', 'berline'];
 
 // site : où chercher (voir index.js) · r : rayon de découverte (m) · reward : { color } ou { vehicle }
 export const EGGS = [

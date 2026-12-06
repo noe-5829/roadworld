@@ -1,6 +1,6 @@
 // Modèles d'arbres, rochers et cactus (low-poly, couleurs de sommets). Fabriqués UNE fois, copiés dans chaque cellule.
 // Règle de Noé : jamais d'arbres roses ou violets — les feuillages sont tous dans les verts, jaunes et ocres.
-import { template, blob, cyl, box, lin, shade, mix } from '../world/builder.js';
+import { template, blob, cyl, box, lin, shade, mix } from '../builder.js';
 
 const V = 3;                                              // variantes par espèce
 const rnd = (i, k) => { const s = Math.sin((i + 1) * 91.7 + k * 17.3) * 43758.5453; return s - Math.floor(s); };

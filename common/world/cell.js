@@ -4,11 +4,10 @@ import { biomeAt, SEA } from './shape.js';
 import { MeshBuilder, wedge, lin, shade } from './builder.js';
 import { nearestRoad, roadX, roadZ, roadAllowed, roadFeatures, roadTangent, S, HWY_HALF, LANE_HALF, isHwy, halfWidth, settlementNear, settlementWeight } from './roads.js';
 import { hash2, noise2, fbm, ss } from './noise.js';
-import { buildSettlements } from '../cities/index.js';
+import { buildSettlements } from './cities/index.js';
 import { makeSites } from './sites.js';
 
-export const CELL = 128, N = 24, STEP = CELL / N;
-const M = N + 3;                                                   // grille de hauteurs avec une marge d'un cran
+export const CELL = 128;
 const ASPHALT = lin(0x3c3f44), DIRT = lin(0xa58f68), WHITE = lin(0xeeeeea), YEL = lin(0xe9c445), RAMPY = lin(0xe9b52e), RAMPD = lin(0x2a2a2c), RAMPS = lin(0x77777a), PADO = lin(0xe3811c), PADL = lin(0xffd45e);
 const ROAD_Y = 0.15;
 
@@ -16,11 +15,12 @@ const ROAD_Y = 0.15;
 export function createCellBuilder(ctx, deps) {
   const THREE = ctx.THREE;
   const T = deps.templates;
-  const mat = deps.materials;
+  const mat = deps.materials, prof = deps.profile, F = deps.features;
+  const N = prof.res, STEP = CELL / N, M = N + 3;                  // grille de hauteurs avec une marge d'un cran
   return function* build(cx, cz) {
     const x0 = cx * CELL, z0 = cz * CELL;
     const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T, excl: [], M: deps.models };
+    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T, excl: [], M: deps.models, N, STEP };
     // 1) hauteurs (grille avec marge, pour des normales sans couture entre cellules)
     const H = new Float32Array(M * M);
     for (let j = 0; j < M; j++) {
@@ -61,15 +61,15 @@ export function createCellBuilder(ctx, deps) {
     roads(b, x0, z0);
     yield;
     // 4) tremplins et plaques de vitesse
-    features(env, cx, cz);
-    // 5) villes, villages, sites, monuments
-    buildSettlements(env);
+    if (F.ramps || F.pads) features(env, cx, cz, F);
+    // 5) villes, villages, sites, décor du jeu (hooks.decorate)
+    if (F.villages) buildSettlements(env);
     yield;
-    makeSites(env, h);
-    if (deps.eggs) deps.eggs.draw(env, h);
+    if (F.sites) makeSites(env, h);
+    if (deps.decorate) deps.decorate(env, h);
     yield;
     // 6) végétation
-    scatter(env, h, (ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1) * (deps.thin ? deps.thin() : 1));
+    if (F.vegetation) scatter(env, h, (ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1) * prof.vegetation * (deps.thin ? deps.thin() : 1));
     // 7) objets Three
     const group = new THREE.Group();
     const mesh = new THREE.Mesh(b.build(THREE), mat.world);
@@ -120,9 +120,9 @@ function roads(b, x0, z0) {
 }
 
 // ----- tremplins (montée, vide, descente) et plaques de vitesse -----------------------------------------------------
-function features(env, cx, cz) {
+function features(env, cx, cz, F) {
   const f = roadFeatures(cx, cz, CELL), { b, x0, z0 } = env;
-  for (const r of f.ramps) {
+  for (const r of F.ramps ? f.ramps : []) {
     const fx = -Math.sin(r.yaw), fz = -Math.cos(r.yaw), y0 = heightAt(r.x, r.z) + ROAD_Y;
     const up = { u0: -(r.gap / 2 + r.len), h0: 0, h1: r.rise }, down = { u0: r.gap / 2, h0: r.rise, h1: 0 };
     for (const w of [up, down]) {
@@ -130,7 +130,7 @@ function features(env, cx, cz) {
       env.wedges.push(r.x + fx * w.u0, r.z + fz * w.u0, fx, fz, r.len, r.wid, w.h0, w.h1);
     }
   }
-  for (const p of f.pads) {
+  for (const p of F.pads ? f.pads : []) {
     const fx = -Math.sin(p.yaw) * p.dir, fz = -Math.cos(p.yaw) * p.dir, rx = -fz, rz = fx, y = heightAt(p.x, p.z) + ROAD_Y + 0.04;
     const P = (u, v) => [p.x - x0 + fx * u + rx * v, y, p.z - z0 + fz * u + rz * v];
     b.quadOut(P(-4, -3), P(4, -3), P(4, 3), P(-4, 3), PADO, [p.x - x0, y - 5, p.z - z0]);
@@ -140,7 +140,7 @@ function features(env, cx, cz) {
 // ----- végétation ----------------------------------------------------------------------------------------------------
 const GRID = 8;
 function scatter(env, h, density) {
-  const { b, x0, z0, T } = env;
+  const { b, x0, z0, T, N, STEP } = env;
   const n = CELL / GRID, ex = env.excl;
   for (let gz = 0; gz < n; gz++) for (let gx = 0; gx < n; gx++) {
     const k = hash2(Math.floor(x0 / GRID) + gx, Math.floor(z0 / GRID) + gz, 901);

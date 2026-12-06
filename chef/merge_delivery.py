@@ -16,9 +16,11 @@ OWNED = {
     2: ['common/ui/', 'menu/', 'assets/fonts/', 'assets/ui/'],
     3: ['common/sky/', 'common/render/', 'docs/PERFORMANCE.md'],
     4: ['common/vehicles/', 'common/people/', 'common/fx/', 'assets/models/vehicles/'],
-    5: ['games/libre/', 'assets/models/roads/', 'assets/models/buildings/', 'assets/models/nature/', 'assets/textures/'],
+    5: ['games/libre/', 'common/world/', 'assets/models/roads/', 'assets/models/buildings/', 'assets/models/nature/', 'assets/textures/'],
     6: ['games/goofy/', 'legacy/'],
     7: ['games/arcade/'],
+    8: ['tools/smoke.py', 'tools/results/', 'docs/TESTS.md'],
+    9: ['docs/'],
 }
 SHARED = ['docs/requests/']                      # demandes : ajout de fichiers à son nom
 LICENSE_FILE = 'assets/licenses/SOURCES-ET-LICENCES.md'
