@@ -21,6 +21,9 @@ OWNED = {
     7: ['games/arcade/'],
     8: ['tools/smoke.py', 'tools/results/', 'docs/TESTS.md'],
     9: ['docs/'],
+    10: ['common/core/', 'common/ui/', 'menu/'],
+    11: ['common/creatures/'],
+    12: ['common/stunts/'],
 }
 SHARED = ['docs/requests/']                      # demandes : ajout de fichiers à son nom
 LICENSE_FILE = 'assets/licenses/SOURCES-ET-LICENCES.md'

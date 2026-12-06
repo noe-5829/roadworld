@@ -5,7 +5,7 @@ But : un noyau solide, durable et économe sur lequel s'appuient les 6 autres mi
 
 ## État
 - **Fait** : démarrage robuste, couleurs, boucle à pas fixe avec plafond d'images, origine flottante, entrées, sauvegarde, réglages, chargeur, performances, F3, audio procédural, outils, documentation.
-- **Reste** (demandes ouvertes au chef) : **`vendor/three/GLTFLoader.js`** (réseau coupé pendant la mission : aucun `.glb` ne se charge tant qu'il manque), report des ajouts dans `docs/CONTRACT.md` et la ligne « Couleurs » d'`ARCHITECTURE.md`, lanceurs.
+- **Reste** (demandes ouvertes au chef) : report des ajouts dans `docs/CONTRACT.md` et la ligne « Couleurs » d'`ARCHITECTURE.md`, lanceurs. (`GLTFLoader` est présent dans `vendor/three/` depuis la revue du 5 décembre.)
 - **Non essayé** (sans carte graphique, navigateur ni manette réels) : voir `LIVRAISON.md`.
 
 ## Fichiers
@@ -81,13 +81,13 @@ const car = ctx.loader.gltf('vehicles/sedan');                 // copie (géomé
 await ctx.loader.warmMany([car, autre], ctx.camera, (p) => …); // un objet par image, via perf.schedule
 ```
 `warm(objet, caméra?)` : l'objet est dessiné une fois, **seul**, dans un carré de 2×2 pixels de l'écran, avec les lumières et le brouillard de la vraie scène : ce sont les **mêmes shaders que le vrai rendu**, ombres comprises, et textures et géométries sont envoyées au GPU. Tout est remis en l'état (visibilité, culling, parent et rang). Les enfants masqués (niveaux de détail, flammes, dégâts) sont préchauffés aussi. Coût : une mise à jour des matrices de la scène + un dessin minuscule → **au chargement ou en tâche de fond**, y compris pour l'objet de l'autre caméra ; jamais 50 fois dans une même image. Si la scène a `shadowMap.autoUpdate = false`, appelle-le au chargement (une image d'ombres incomplète est possible sinon). `dispose(id)` seulement quand plus aucune copie n'est affichée. `shared(clé, factory)` : un seul exemplaire d'une texture/matériau commun. `radialGradient()` : halo pour flammes et phares.
-**À savoir** : `GLTFLoader` se charge tout seul depuis `vendor/three/GLTFLoader.js` — **ce fichier manque encore** : voir `docs/requests/1-chef-gltfloader.md`. Tant qu'il manque, un chargement `gltf` échoue avec un message clair. Pour un modèle skinné/animé, clone avec `THREE.SkeletonUtils.clone(loader.get(id).scene)` (fichier à ajouter aussi).
+**À savoir** : `GLTFLoader` se charge tout seul depuis `vendor/three/GLTFLoader.js`, présent dans le dépôt. Pour un modèle skinné/animé, clone avec `THREE.SkeletonUtils.clone(loader.get(id).scene)`.
 
 ## Performances
 `ctx.perf.tier` (à lire par tout jeu pour dimensionner densité, particules, distance de vue, ombres) change quand la qualité change (`perf:quality`) : relis-le, ne le copie pas. Palier de départ selon le GPU (`ctx.gpu`) ; en `auto`, la résolution baisse vite et remonte lentement (en apprenant son plafond), puis, au pire, le noyau descend d'un palier (il ne monte jamais seul). `perf.schedule(fn, priorité)` : ≤ 3 ms par image au total (1,5 ms si l'image est déjà lente) ; `fn` renvoie `true` pour être rappelée ; la fonction renvoyée annule. **F3** : FPS, ms, appels, triangles, géométries, textures, mémoire GPU estimée.
 
 ## Audio
-`ctx.audio.play('click' | 'coin' | 'impact', { intensity })`, `beep(freq, dur)`, `engine() → { set(vitesse01, gaz01), stop() }`, `music(id)`. Le contexte n'est créé qu'au premier **vrai** geste du joueur (clic, touche autre qu'Échap ou qu'une touche de modification : le navigateur ne reconnaît pas les autres, et créer le son à ce moment-là provoquerait un avertissement) : avant, `play` renvoie `false` sans erreur, et `engine()` / `music()` démarrent tout seuls ensuite. Suspendu quand l'onglet est caché ; moteurs coupés en pause ; 24 voix au maximum.
+`ctx.audio.play('click' | 'coin' | 'impact', { intensity })`, `beep(freq, dur)` (muet : renvoie `false`, comme le reste de l'audio), `engine() → { set(vitesse01, gaz01), stop() }`, `music(id)`. Le contexte n'est créé qu'au premier **vrai** geste du joueur (clic, touche autre qu'Échap ou qu'une touche de modification : le navigateur ne reconnaît pas les autres, et créer le son à ce moment-là provoquerait un avertissement) : avant, `play` renvoie `false` sans erreur, et `engine()` / `music()` démarrent tout seuls ensuite. Suspendu quand l'onglet est caché ; moteurs coupés en pause ; 24 voix au maximum.
 
 ## Pièges
 - `ctx.camera` peut changer (`ctx.setCamera`) : relis-le, ne le garde pas en variable.

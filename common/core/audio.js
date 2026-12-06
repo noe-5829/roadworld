@@ -9,6 +9,8 @@ export function createAudio() {
     unlock() {},
     decode() { return Promise.resolve(null); },
     play() { return false; },
+    // Bip d'annonce (contrat 1.0.0) : version muette, comme le reste de l'audio.
+    beep() { return false; },
     engine() { return silentVoice; },
     music() { return false; },
     stopMusic() {},

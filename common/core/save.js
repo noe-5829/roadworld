@@ -16,7 +16,10 @@ const parse = (raw) => { try { const j = JSON.parse(raw); return j && typeof j =
  * @param {{onError?:(msg:string)=>void}} [opts]
  */
 export function createSave(gameId, schema = 1, migrations = {}, opts = {}) {
-  const key = 'roadworld.' + gameId, bak = key + '.bak';
+  const key = 'roadworld.' + gameId, bak = key + '.bak', legacyMark = key + '.legacy';
+  const legacyList = Array.isArray(opts.legacy) ? opts.legacy : [];
+  const legacyMarked = (l) => { try { return l.getItem(legacyMark) === '1'; } catch (e) { return true; } };
+  const markLegacy = (l) => { try { l.setItem(legacyMark, '1'); } catch (e) { /* ignoré */ } };
   const status = { recovered: false, newerThanGame: false, error: '', bytes: 0 };
   let data = {};
   let fileV = 1;                 // version du fichier lu : on ne la fait jamais redescendre (une sauvegarde d'un jeu plus récent reste intacte)
@@ -50,18 +53,22 @@ export function createSave(gameId, schema = 1, migrations = {}, opts = {}) {
       if (migrated) status.recovered = true;
     }
     if (migrated) data = migrated;
-    // Reprise d'une ancienne clé (ex. v17 de Goofy), une seule fois : seulement si la sauvegarde du jeu est vide. Les anciennes clés ne sont jamais effacées.
-    if (!migrated && Array.isArray(opts.legacy)) {
-      let any = false;
-      for (const l of opts.legacy) {
-        try {
-          const v = ls.getItem(l.key);
-          if (v == null || !l.into) continue;
-          data[l.into] = l.raw ? v : JSON.parse(v); any = true;
-        } catch (e) { /* ancienne clé illisible : on l'ignore */ }
-      }
-      if (any) { dirty = true; timer = setTimeout(() => { timer = 0; if (dirty) flush(); }, 0); }
+  }
+  // Reprise d'anciennes clés (ex. v17 de Goofy), clé par clé : une clé n'est reprise que si la sauvegarde ne la contient pas déjà
+  // (une page annexe ou une partie neuve ne bloque donc plus la reprise). Une seule fois : le marqueur « legacy » est conservé par clear().
+  if (ls && legacyList.length && !legacyMarked(ls)) {
+    const had = Object.keys(data).length > 0;
+    let any = false;
+    for (const l of legacyList) {
+      try {
+        if (!l || !l.into || l.into in data) continue;
+        const v = ls.getItem(l.key);
+        if (v == null) continue;
+        data[l.into] = l.raw ? v : JSON.parse(v); any = true;
+      } catch (e) { /* ancienne clé illisible : on l'ignore */ }
     }
+    if (any) { dirty = true; timer = setTimeout(() => { timer = 0; if (dirty) flush(); markLegacy(ls); }, 0); }
+    else if (had) markLegacy(ls);      // la partie existe déjà : on ne reprendra plus jamais d'ancienne clé
   }
 
   const flush = () => {
@@ -112,7 +119,18 @@ export function createSave(gameId, schema = 1, migrations = {}, opts = {}) {
       const jb = braw && parse(braw); const d = jb && migrate(jb);
       if (!d) return false; data = d; flush(); return true;
     },
-    clear() { data = {}; dirty = false; try { const l = store(); l && l.removeItem(key); l && l.removeItem(bak); } catch (e) { /* ignoré */ } },
+    /** « Effacer la partie » : supprime la sauvegarde, sa copie de secours et les anciennes clés reprises (legacySave). */
+    clear() {
+      data = {}; dirty = false; clearTimeout(timer); timer = 0;
+      const l = store();
+      try {
+        if (l) {
+          l.removeItem(key); l.removeItem(bak);
+          for (const x of legacyList) if (x && x.key) l.removeItem(x.key);
+          markLegacy(l);                       // jamais de reprise d'une ancienne partie après un effacement
+        }
+      } catch (e) { /* ignoré */ }
+    },
     status: () => ({ ...status }),
   };
 }

@@ -2,6 +2,9 @@
 // Types documentés en JSDoc (@typedef) : voir plus bas (le contrat détaillé est dans docs/CONTRACT.md).
 export { boot } from './boot.js';
 export { createEventBus } from './events.js';
+// Réglages et sauvegarde : exportés pour le menu principal (menu/menu.js) et les pages annexes (demandes 2-1 et 9-1-export-createsave).
+export { createSettings } from './settings.js';
+export { createSave } from './save.js';
 export { API_VERSION } from './api-version.js';
 // Couleurs : règle unique de Road World (voir color.js et docs/requests/1-chef-couleurs.md).
 export { color, setColor, colorArray, toScreenHex } from './color.js';

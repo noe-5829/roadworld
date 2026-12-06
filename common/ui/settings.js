@@ -5,12 +5,6 @@ import { icon } from './icons.js';
 
 const QUALITY = [['auto', 'Auto'], ['low', 'Bas'], ['medium', 'Moyen'], ['high', 'Élevé']];
 const FPSCAP = [[30, '30'], [60, '60'], [0, 'Libre']];
-const ACTION_LABELS = {
-  accelerate: 'Accélérer', brake: 'Freiner / reculer', left: 'Gauche', right: 'Droite', handbrake: 'Frein à main', nitro: 'Nitro',
-  camera: 'Changer de caméra', interact: 'Interagir / monter, descendre', pause: 'Pause', fire: 'Tirer', jump: 'Sauter', up: 'Monter', down: 'Descendre', map: 'Carte',
-};
-const KEY_LABELS = { ' ': 'Espace', ArrowUp: 'Haut', ArrowDown: 'Bas', ArrowLeft: 'Gauche', ArrowRight: 'Droite', Escape: 'Échap', Enter: 'Entrée', Shift: 'Maj', Control: 'Ctrl', Alt: 'Alt', Tab: 'Tab', Backspace: 'Retour' };
-export const keyLabel = (k) => KEY_LABELS[k] || (k.length === 1 ? k.toUpperCase() : k);
 
 /** Applique « mouvement réduit » à toute la page (classe sur <html>). Appelé au démarrage et à chaque changement. */
 export function applyMotion(settings) { document.documentElement.classList.toggle('rw-reduced', !!(settings && settings.get && settings.get('reducedMotion'))); }
@@ -46,7 +40,7 @@ export function buildSettings(ctx, onBack, openControls) {
   const S = ctx.settings, tell = (t, k) => ctx.ui && ctx.ui.toast && ctx.ui.toast(t, { kind: k });
   const pct = (v) => Math.round(v * 100) + ' %';
 
-  // deux colonnes : image à gauche ; son, touches et sauvegarde à droite (une seule colonne sur petit écran)
+  // deux colonnes : image à gauche ; touches et sauvegarde à droite (une seule colonne sur petit écran)
   const colA = h('div', { class: 'rw-col' },
     h('h2', { class: 'rw-section', text: 'Image' }),
     row('Qualité', segment(QUALITY, S.get('quality') || 'auto', (v) => { S.set('quality', v); ctx.perf && ctx.perf.setQuality && ctx.perf.setQuality(v); })),
@@ -73,7 +67,7 @@ export function buildSettings(ctx, onBack, openControls) {
         h('button', { class: 'rw-btn rw-btn--danger rw-btn--small', attrs: { type: 'button' }, text: 'Effacer', on: { click: () => confirmModal(ctx, { title: 'Effacer la partie ?', body: 'Tout ton avancement dans ce jeu sera perdu.', actions: [{ label: 'Garder', kind: 'secondary' }, { label: 'Effacer', kind: 'danger', onPress: () => { ctx.save.clear(); location.reload(); } }] }) } })),
       file);
   }
-  const resetBtn = h('button', { class: 'rw-btn rw-btn--danger rw-btn--small', attrs: { type: 'button' }, text: 'Réinitialiser', on: { click: () => confirmModal(ctx, { title: 'Réinitialiser les réglages ?', body: 'Qualité, son et touches reviennent à leur valeur de départ.', actions: [{ label: 'Annuler', kind: 'secondary' }, { label: 'Réinitialiser', kind: 'danger', onPress: () => { S.reset(); applyMotion(S); if (ctx.game && ctx.game.bindings && ctx.input) ctx.input.bind(ctx.game.bindings); onBack && onBack(); } }] }) } });
+  const resetBtn = h('button', { class: 'rw-btn rw-btn--danger rw-btn--small', attrs: { type: 'button' }, text: 'Réinitialiser', on: { click: () => confirmModal(ctx, { title: 'Réinitialiser les réglages ?', body: 'Qualité, affichage et touches reviennent à leur valeur de départ.', actions: [{ label: 'Annuler', kind: 'secondary' }, { label: 'Réinitialiser', kind: 'danger', onPress: () => { S.reset(); applyMotion(S); if (ctx.input && ctx.input.resetBindings) ctx.input.resetBindings(); onBack && onBack(); } }] }) } });
   const keysBtn = openControls && ctx.input && h('button', { class: 'rw-btn rw-btn--secondary rw-btn--small', attrs: { type: 'button' }, text: 'Touches', on: { click: openControls } });
   colB.append(h('div', { class: 'rw-tabs rw-tabs--gap' }, keysBtn, resetBtn));
   const list = h('div', { class: 'rw-scroll rw-cols' }, colA, colB);
@@ -95,13 +89,12 @@ function describe(ctx) {
 export function buildControls(ctx, onBack) {
   const list = h('div', { class: 'rw-scroll' });
   let listening = null;
-  const gameId = ctx.game && ctx.game.id;
 
   const stop = () => { if (listening) { removeEventListener('keydown', listening.fn, true); listening = null; } };
-  function save(action, keys) {
-    ctx.input.rebind && ctx.input.rebind(action, keys);
-    if (ctx.settings && gameId) { const all = { ...(ctx.settings.get('keybinds') || {}) }; all[gameId] = { ...(all[gameId] || {}), [action]: keys }; ctx.settings.set('keybinds', all); }
-  }
+  // Le noyau mémorise la réassignation (callback onRebind de boot.js) : l'interface ne l'écrit pas une seconde fois.
+  function save(action, keys) { ctx.input.rebind && ctx.input.rebind(action, keys); }
+  // Touches brutes (event.key) des autres actions : pour repérer un conflit.
+  const rawBindings = () => (ctx.input && ctx.input.bindings ? ctx.input.bindings() : {});
   function render() {
     stop(); clear(list);
     const rows = describe(ctx);
@@ -109,10 +102,10 @@ export function buildControls(ctx, onBack) {
     const editable = !!(ctx.input && ctx.input.rebind);
     for (const r of rows) {
       const keys = h('div', { class: 'rw-keys' });
-      r.keys.forEach((k) => keys.appendChild(h('kbd', { text: keyLabel(k) })));
+      r.keys.forEach((k) => keys.appendChild(h('kbd', { text: k })));
       if (!r.keys.length) keys.appendChild(h('span', { class: 'rw-note', text: '—' }));
       const edit = editable && h('button', { class: 'rw-tab', attrs: { type: 'button' }, text: 'Changer', on: { click: () => listen(r, keys, edit) } });
-      list.appendChild(h('div', { class: 'rw-row' }, h('span', { text: r.label || ACTION_LABELS[r.action] || r.action }), keys, edit));
+      list.appendChild(h('div', { class: 'rw-row' }, h('span', { text: r.label || r.action }), keys, edit));
     }
     if (editable) list.appendChild(h('p', { class: 'rw-note', text: 'Clique sur « Changer » puis appuie sur la nouvelle touche. Échap annule.' }));
   }
@@ -126,19 +119,17 @@ export function buildControls(ctx, onBack) {
       if (e.key === 'Escape') { render(); return; }
       if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key) && e.key !== 'Shift') return;
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      const other = describe(ctx).find((x) => x.action !== r.action && x.keys.includes(key));
+      const hit = Object.keys(rawBindings()).find((a) => a !== r.action && (rawBindings()[a] || []).includes(key));
+      const other = hit && (describe(ctx).find((x) => x.action === hit) || { action: hit, label: hit });
       save(r.action, [key]);
       render();
-      if (other && ctx.ui) ctx.ui.toast('Cette touche sert aussi à : ' + (other.label || ACTION_LABELS[other.action] || other.action), { kind: 'bad' });
+      if (other && ctx.ui) ctx.ui.toast('Cette touche sert aussi à : ' + (other.label || other.action), { kind: 'bad' });
     };
     listening = { fn }; addEventListener('keydown', fn, true);
   }
   render();
-  const reset = ctx.game && ctx.game.bindings && ctx.input && ctx.input.bind && h('button', { class: 'rw-btn rw-btn--secondary rw-btn--small', attrs: { type: 'button' }, text: 'Touches par défaut', on: { click: () => {
-    ctx.input.bind(ctx.game.bindings);
-    const all = { ...(ctx.settings.get('keybinds') || {}) }; delete all[gameId]; ctx.settings.set('keybinds', all);
-    render();
-  } } });
+  // « Touches par défaut » : le noyau rétablit ses touches et avertit les réglages (onRebind avec null) : rien à faire ici.
+  const reset = ctx.input && ctx.input.resetBindings && h('button', { class: 'rw-btn rw-btn--secondary rw-btn--small', attrs: { type: 'button' }, text: 'Touches par défaut', on: { click: () => { ctx.input.resetBindings(); render(); } } });
   return h('div', { class: 'rw-controls', style: { display: 'contents' } },
     h('h1', { class: 'rw-title', text: 'Commandes' }), list,
     h('div', { class: 'rw-foot' }, h('button', { class: 'rw-btn rw-btn--secondary', attrs: { type: 'button' }, html: icon('back'), on: { click: () => { stop(); onBack(); } } }, 'Retour'), reset));

@@ -40,7 +40,7 @@
   --rw-asphalt: #7e6c5e;
   /* typographie */
   --rw-font-pixel: 'RW Pixel', 'Silkscreen', monospace;
-  --rw-font-text: 'RW Text', 'Fredoka', 'Pixelify Sans', system-ui, sans-serif;
+  --rw-font-text: 'RW Text', 'Pixelify Sans', system-ui, sans-serif;
   /* échelle : 1 u = 1 % de la largeur d'un écran 16/9 (12,8 px à 1280×720, 25,6 px à 2560×1440) */
   --u: clamp(7px, min(1vw, 1.778vh), 30px);
   /* gabarits */
@@ -71,6 +71,6 @@
   --rw-surface: #1d2a2a; --rw-surface-2: #29403d; --rw-menu-bg: var(--rw-sky);
 }
 [data-theme="goofy"] {
-  --rw-accent: #ff9a3c; --rw-accent-deep: #d1701a; --rw-accent-ink: var(--rw-ink);
+  --rw-accent: #a777ff; --rw-accent-deep: #7c4fd6; --rw-accent-ink: var(--rw-ink);
   --rw-surface: #2b1d2e; --rw-surface-2: #43294a; --rw-menu-bg: #f2a1c7;
 }
