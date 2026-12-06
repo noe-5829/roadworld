@@ -13,3 +13,6 @@ Deux tables de libellés ; les touches sont enregistrées par l'interface et par
 Garder la table et l'enregistrement du noyau (`describe()`, `rebind`), retirer ceux de l'interface.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `common/ui/settings.js:8, 115` · `common/core/input.js:5` · `common/core/boot.js:82`.

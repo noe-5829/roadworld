@@ -13,3 +13,6 @@ Où : `games/arcade/game.js:33`
 Renommer en `handbrake` ; fournir des libellés pour les actions propres au jeu.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/arcade/game.js:35` (`hand`, `slot2`, `missions`).

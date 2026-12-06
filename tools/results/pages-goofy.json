@@ -1,17 +1,17 @@
 {
  "page": "goofy",
  "url": "games/goofy/",
- "date": "2026-12-04T21:29:01",
+ "date": "2026-12-06T18:36:17",
  "title": "Road World · Goofy",
  "idle": {
-  "seconds": 6.32,
-  "rafFrames": 37,
-  "renderFrames": 11,
-  "fps": 1.7,
-  "rafFps": 5.9,
+  "seconds": 7.72,
+  "rafFrames": 29,
+  "renderFrames": 5,
+  "fps": 0.6,
+  "rafFps": 3.8,
   "msP50": 16.7,
-  "msP95": 2266.6,
-  "msMax": 2617,
+  "msP95": 2399.9,
+  "msMax": 4550,
   "calls": {
    "p50": 61,
    "p95": 2032,
@@ -35,67 +35,74 @@
   ],
   "audio": 0
  },
+ "timing": {
+  "dom": 614,
+  "load": 615,
+  "first": 2177,
+  "title": 3267,
+  "ready_ms": 3267
+ },
  "fatal": "",
  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 10.48,
+  "seconds": 6.12,
   "rafFrames": 52,
   "renderFrames": 52,
-  "fps": 5,
-  "rafFps": 5,
-  "msP50": 83.3,
-  "msP95": 1166.6,
-  "msMax": 2283,
+  "fps": 8.5,
+  "rafFps": 8.5,
+  "msP50": 33.4,
+  "msP95": 133.3,
+  "msMax": 2300,
   "calls": {
-   "p50": 234,
-   "p95": 279,
-   "max": 279
+   "p50": 273,
+   "p95": 275,
+   "max": 275
   },
   "tris": {
-   "p50": 536808,
-   "p95": 683826,
-   "max": 683826
+   "p50": 681276,
+   "p95": 681588,
+   "max": 681588
   },
   "points": 800,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 212,
+  "geometries": 211,
   "textures": 7,
   "programs": 35,
-  "pixelRatio": 0.8,
+  "pixelRatio": 0.9,
   "size": [
-   640,
-   360
+   720,
+   405
   ],
   "audio": 0
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 28.87,
-  "rafFrames": 30,
-  "renderFrames": 30,
-  "fps": 1,
-  "rafFps": 1,
-  "msP50": 1050,
-  "msP95": 2449.9,
-  "msMax": 3550,
+  "seconds": 31.47,
+  "rafFrames": 40,
+  "renderFrames": 40,
+  "fps": 1.3,
+  "rafFps": 1.3,
+  "msP50": 699.9,
+  "msP95": 2383.3,
+  "msMax": 4467,
   "calls": {
-   "p50": 378,
-   "p95": 437,
-   "max": 440
+   "p50": 335,
+   "p95": 409,
+   "max": 410
   },
   "tris": {
-   "p50": 1000440,
-   "p95": 1162210,
-   "max": 1172090
+   "p50": 870628,
+   "p95": 1150386,
+   "max": 1162700
   },
   "points": 800,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 261,
-  "textures": 8,
+  "geometries": 253,
+  "textures": 7,
   "programs": 35,
   "pixelRatio": 0.6000000000000001,
   "size": [
@@ -186,6 +193,6 @@
   "games/goofy/world/65-city.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 115.3,
+ "seconds": 86.2,
  "browser": "158.0.8127.88"
 }

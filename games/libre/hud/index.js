@@ -31,6 +31,8 @@ export function createHud(ctx, eggs, hooks) {
       hud.set('minimap', minimap);
       hud.set('cash', null);
     },
+    /** Montre l'argent (nombre) dans le compteur. */
+    cash(n) { hud.set('cash', n); },
     /** info : { x, z, yaw, speedKmh|null, hour, hintText } */
     update(dt, info) {
       me = info; // la mini-carte lit me.x, me.z, me.yaw

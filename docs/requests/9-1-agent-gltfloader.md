@@ -13,3 +13,6 @@ Le fichier est dans `vendor/three/` et Libre l'utilise.
 Mettre à jour ces deux paragraphes.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `common/core/AGENT.md:8, 84` dit encore que `GLTFLoader` manque ; il est dans `vendor/three/` et Libre et Arcade s'en servent.

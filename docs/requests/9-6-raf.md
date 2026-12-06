@@ -13,3 +13,6 @@ La boucle tourne à part du noyau (pause comprise).
 Animer depuis `update(dt)`.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/goofy/fx/goofy-stuff.js:103`.

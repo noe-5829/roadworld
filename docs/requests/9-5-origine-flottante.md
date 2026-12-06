@@ -13,3 +13,6 @@ Aucun usage de `ctx.origin` ni de `world:rebase` : loin du départ, la précisio
 Appliquer `ctx.origin` (contrat, précisions 1.1.0 ; `rebase` des véhicules et personnages).
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai, et le monde a changé de dossier : le défaut est maintenant dans `common/world/` (aucun appel à `ctx.origin` ni à `world:rebase` ; `common/world/index.js:55`, `common/world/cell.js`). À traiter dans le monde commun avant que Goofy ne l'adopte.

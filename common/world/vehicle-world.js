@@ -26,7 +26,7 @@ export function createVehicleWorld(world, { solid = true } = {}) {
       const r = nearestRoad(x, z);
       if ((r.d < r.half + 0.6 && roadAllowed(x, z) > 0.5) || settlementNear(x, z)) return 'road';
       const b = world.biomeOf(x, z, h);
-      return b === 'snow' ? 'snow' : b === 'desert' || b === 'beach' ? 'sand' : 'grass';
+      return b === 'snow' ? 'snow' : b === 'desert' || b === 'badlands' || b === 'beach' ? 'sand' : 'grass';
     },
   };
 }

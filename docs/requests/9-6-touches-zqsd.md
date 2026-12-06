@@ -13,3 +13,6 @@ Où : `games/goofy/player/70-simulation.js:104, 105, 106` · `games/goofy/foot/6
 Z/↑ avancer, S/↓ freiner et reculer, Q/← et D/→ tourner, en voiture et à pied. Déplacer les modes (Q, E, D) et la combinaison A+Z+E sur d'autres touches, passer par `ctx.input` (contrat §3), mettre à jour l'aide.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai, c'est le point le plus important pour Goofy (le jeu à finir en premier). `games/goofy/player/70-simulation.js:104-106` · `foot/67-foot.js:177, 181` · `player/30-state.js:112-117` · `game.js:13` · `index.html:29-31`. ↑ et ↓ ne font rien ; Q = conduite normale, D = turbo, E = vol : ces trois modes sont à déplacer sur d'autres touches ou sur des actions déclarées dans `bindings` (le contrat réserve Z Q S D et les flèches à la conduite, à pied comme en voiture).

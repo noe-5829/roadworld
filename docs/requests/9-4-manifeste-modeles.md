@@ -13,3 +13,6 @@ Les deux disent les GLB absents ; ils sont dans `assets/models/vehicles*/`. Le f
 Mettre au format du contrat, mettre la doc à jour, et dire si les modèles seront utilisés.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `common/vehicles/manifest.js:1-5` dit les GLB absents ; `common/vehicles/AGENT.md:87` aussi. Les modèles sont dans `assets/models/vehicles*/` (aucun n'est chargé : véhicules construits en code).

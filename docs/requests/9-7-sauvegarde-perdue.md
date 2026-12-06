@@ -13,3 +13,6 @@ Où : `games/arcade/game.js:38, 166` · `games/arcade/economy/index.js:8, 15` ·
 Appeler `ctx.save.set('p', S.save)` juste après le chargement, puis après chaque gain et chaque avancée de mission (l'écriture est déjà différée de 2 s par le noyau).
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai sur `2f12862` (code inchangé par la v2). `games/arcade/economy/index.js:11` (`earn` n'écrit pas) · `games/arcade/missions/index.js:22` · `games/arcade/game.js:175`. Pistes : écrire dans `earn()` avec l'écriture différée du noyau (`ctx.save.set` n'écrit qu'après 2 s et à `pagehide`), ou à chaque mission réussie.

@@ -13,3 +13,6 @@ Un autre dossier ne s'importe que par son `index.js`.
 Importer depuis `common/core/index.js` dès que `createSave` y est exporté (voir `9-1-export-createsave.md`).
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/goofy/cheats.html:64` (`common/core/save.js`). Dépend de `9-1-export-createsave.md`.

@@ -13,3 +13,6 @@ La réponse à la demande 6-2 dit que Goofy appelle `addHiddenEntry` ; aucun app
 Dans `init` : `ctx.ui.settings.addHiddenEntry({ label:'Triche', onOpen:() => location.href = 'cheats.html' })`.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `common/ui/index.js:36` existe ; aucun appel dans `games/`. `games/goofy/index.html:45` (carré vers `cheats.html`).

@@ -13,3 +13,6 @@ Repli `Fredoka` inutile, volumes et son encore mentionnés, commentaire du menu 
 Nettoyer ces mentions.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `common/ui/tokens.css:43` (repli Fredoka) · `common/ui/AGENT.md:46, 105, 119` · `common/ui/settings.js:49, 76` · `menu/jeux.json:2`.

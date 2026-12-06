@@ -18,6 +18,8 @@ export function createCar(ctx, world, fx) {
     spawn(spec, x, z, yaw, keepSpeed = 0) {
       if (veh) { ctx.scene.remove(veh.group); veh.dispose && veh.dispose(); }
       veh = createVehicle(ctx, { model: spec.model, style: 'lowpoly', color: spec.color, physics: 'realistic', detail: 'high', halos: true, world: vworld });
+      // voiture plus vive que le préréglage « realistic » brut (trop lente en jeu libre) : réglage propre à Libre, en attendant un préréglage dédié de l'Agent 8
+      Object.assign(veh.P, { accel: 30, maxRoad: 68, maxOff: 46, brake: 48, steerRate: 2.0, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
       veh.damageScale = 0.5;                                              // dégâts visibles mais jamais fatals (réparation automatique)
       veh.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       veh.place(x, z, yaw, world.groundAt(x, z));

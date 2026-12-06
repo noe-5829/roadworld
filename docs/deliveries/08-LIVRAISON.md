@@ -1,24 +1,38 @@
-# Livraison de la mission 8 (testeur automatique)
+# Livraison de la mission 8 (testeur) : passe du 6 décembre 2026
 
-## Fait
-- `tools/smoke.py` (Python + Playwright, rendu SwiftShader avec `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`). Modes : `pages`, `offline`, `models`, `report`, `all`. Serveur local intégré (réutilise `tools/serve.py`) ; aucun fichier de jeu modifié.
-  - **pages** : menu, Libre, Goofy, Arcade, `common/vehicles/demo/` : chargement, 6 s d'attente, erreurs (`pageerror`, `console.error`, `requestfailed`, plus HTTP ≥ 400, requêtes hors dépôt et tentatives de son), capture, lancement de la partie depuis l'écran-titre, 30 s de touches (Z Q S D, flèches, Espace, F, G, C, V), nouvelles erreurs, capture. Mesure `renderer.info` (appels, triangles, géométries, textures, programmes) et compare les fichiers chargés à `precache.json`.
-  - **offline** : `?sw` sur `localhost`, clic sur le bouton de téléchargement, réseau coupé (serveur arrêté et Chromium hors ligne), rechargement de chaque page (plus `legacy/`).
-  - **models** : 365 GLB lus par `GLTFLoader`, dessinés une fois, textures vérifiées ; contrôle statique du fichier (en-tête, textures présentes, taille ≤ 1024²).
-- `docs/TESTS.md` : tableaux et analyse (généré par `smoke.py report`).
-- `tools/results/` : résultats bruts (JSON), captures d'écran, `notes.md` (analyse écrite à la main, incluse dans `TESTS.md`).
-- 4 demandes : `docs/requests/8-chef-precache-dossiers-exclus.md` (bloquant), `8-6-goofy-touches-qd.md`, `8-6-goofy-poids-rendu.md`, `8-7-arcade-hub-petite-fenetre.md`.
+Testé sur `main` au commit `2f12862` (aucun commit nouveau depuis ma passe précédente). Chromium 158, rendu logiciel SwiftShader, fenêtre 800×450.
 
-## Résultat en une phrase
-Aucune erreur de console sur les 5 pages et les 365 modèles se chargent ; **mais Goofy et Arcade ne démarrent pas hors connexion** (precache.json oublie leurs dossiers `tools/` et `missions/`) et **Goofy dépasse le budget de rendu** (437 appels, 1,16 M de triangles).
+## Contenu
+- `tools/smoke.py` : mesure du temps de chargement (budget 10 s), exclusions voulues du précache (`demo/`, `legacy/`), titre du rapport. (`tools/serve.py` et les autres outils de la mission 1 ne sont pas dans le zip.)
+- `tools/results/` : résultats bruts (JSON), captures d'écran, `notes.md`.
+- `docs/TESTS.md` : rapport complet (erreurs, appels de rendu, triangles, temps de chargement, hors connexion, modèles).
+- `docs/requests/8-*` : **renommage** de mes demandes `4-*` en `8-<mission cible>-<sujet>` (convention des anciens numéros de mission). Les trois fichiers `8-6-goofy-touches-qd`, `8-6-goofy-poids-rendu`, `8-7-arcade-hub-petite-fenetre` **remplacent** les versions du 5 décembre (même sujet, mesures du 6). `8-chef-precache-dossiers-exclus` est inchangé.
 
-## Pas fait / limites
-- Les images/s sont celles d'un rendu logiciel, pas d'un M1 : seuls les appels et triangles comptent. Noé doit mesurer sur le MacBook (touche F3).
-- Le clic sur le canvas (verrouillage du pointeur) n'est pas simulé : il plante Chromium sans écran (option `--click` pour le tenter).
-- Les touches sont envoyées « à l'aveugle » : on ne vérifie pas que chaque action réagit.
-- Test hors connexion fait en http sur `localhost`, pas en https sur GitHub Pages (étape 4 de `STATUS.md`).
-- `OWNERS.md` n'attribue pas `tools/` à la mission 8 (il est à la mission 1) : le chef doit l'inscrire s'il garde l'outil.
-- Ce lot demande une dépendance de développement (Playwright) : les outils existants n'en ont aucune. À savoir pour `tools/README.md` (non modifié, hors de mon périmètre).
+## Résultats
+| | Erreurs | Appels p95 | Triangles p95 | Prêt à jouer |
+|---|---|---|---|---|
+| Menu | 0 | — | — | 0,2 s |
+| Libre | 0 | 47 | 123 k | 2,7 s |
+| Goofy | 0 | **409** (budget 350) | 1,15 M (budget 1,2 M) | 3,3 s |
+| Arcade | 0 | 131 | 293 k | 2,0 s |
+| Garage des véhicules | 0 | 104 | 74 k | 1,1 s |
+
+- Chargement : **tous sous les 10 s**.
+- Hors connexion : menu, Libre, Goofy, Arcade démarrent réseau coupé, sans erreur ; précache complet. Garage et `legacy/` exclus du précache par le chef : non évalués.
+- Modèles : 365 GLB chargés et dessinés, 0 échec, 0 défaut de texture (185 avertissements du chargeur sur `KHR_texture_transform`, sans effet).
+
+## Défauts et demandes
+1. Goofy : Q et D ne tournent pas → `8-6-goofy-touches-qd` (mission 6).
+2. Goofy : 409 appels de rendu pour un budget de 350 → `8-6-goofy-poids-rendu` (mission 6, copie mission 5).
+3. Arcade : bas du hub coupé de 10 px à 800×450 → `8-7-arcade-hub-petite-fenetre` (mission 7, mineur).
+4. Déjà résolu : `8-chef-precache-dossiers-exclus` (vérifié) : le chef peut la passer à « faite ».
+
+## Limites
+- Images/s et temps de chargement d'un rendu logiciel, pas d'un M1 : seuls les appels et triangles sont indépendants du GPU. Noé doit confirmer sur le MacBook (F3).
+- Les mesures varient un peu d'une passe à l'autre (Goofy : 401 à 409 appels).
+- Le clic sur le canvas n'est pas simulé (il plante Chromium sans écran) ; les touches ne vérifient pas la réaction du jeu.
+- Le temps de génération du monde après « Jouer » n'est mesuré que par son blocage maximal.
+- Hors connexion testé en http sur `localhost`, pas en https sur GitHub Pages.
 
 ## Rejouer
 ```

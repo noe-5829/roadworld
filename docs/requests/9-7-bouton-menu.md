@@ -13,3 +13,6 @@ Il ouvre `menu/index.html` (la source) au lieu de la racine.
 Appeler `ctx.quitToMenu()`.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/arcade/game.js:143` (`../../menu/index.html`) · `games/arcade/screens/index.js:22`.

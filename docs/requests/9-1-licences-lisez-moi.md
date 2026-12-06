@@ -13,3 +13,6 @@ Seul échec de l'outil : `assets/ui/LISEZ-MOI.md` est compté comme une ressourc
 Ignorer les `LISEZ-MOI.md` / `README.md`.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `node tools/check-licenses.mjs` : 1 échec, `assets/ui/LISEZ-MOI.md`.
