@@ -13,3 +13,6 @@ Avec une clé v17 présente (testé avec 5555 $), effacer puis recharger rétabl
 Remplacer ce fichier par `legacySave: [{ key:'route-infinie-v17', into:'progress' }, { key:'gabriel-img', into:'gabriel', raw:true }]`, après la correction demandée au noyau (`9-1-effacer-partie.md`), sinon le défaut reste.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+**La demande change.** Noé a décidé le 6 décembre que Goofy repart de zéro (`docs/DIRECTION.md:23`). Il ne faut donc plus porter la reprise sur `legacySave` (ce que demandait la revue du 5 décembre) : il faut **retirer** `games/goofy/save/v17-import.js` et son appel (`games/goofy/game.js:5, 16`), ainsi que les commentaires qui l'annoncent (`games/goofy/gabriel/63-gabriel.js:72`). Cela supprime les deux erreurs de `check-imports` (`v17-import.js:9, 11`) et le défaut « Effacer la partie » (M2). L'image choisie pour Gabriel se garde dans `ctx.save`. Si Noé voulait finalement une reprise, elle passerait par `legacySave` (`CONTRACT.md` § 2).

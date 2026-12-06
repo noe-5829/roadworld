@@ -13,3 +13,6 @@ Goofy ne lit jamais `ctx.perf.tier` ; `manifest.js` est une liste de scripts qui
 Brancher les densités sur `ctx.perf.tier`, supprimer ou renommer `manifest.js`, utiliser ou retirer la constante.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/goofy/manifest.js:2` (liste de scripts) · `games/goofy/engine/modules.js:13` · `games/goofy/config.js:8` (`START_MONEY`) ; aucun usage de `ctx.perf.tier`.

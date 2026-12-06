@@ -13,3 +13,6 @@ Mineur : ces écrans ne suivent pas les polices du projet.
 Employer `RW Pixel`/`RW Text` avec repli système.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `common/core/debug.js:17, 37, 39` (mineur).

@@ -13,3 +13,6 @@ La tuile Goofy du menu affiche « Route InAnie ». Touche tous les textes longs 
 `font-variant-ligatures: none;` sur `html, body` (vérifié : corrige le rendu).
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai d'après le code (polices inchangées ; non revu à l'écran). `common/ui/base.css:12` · `menu/index.html:37`.

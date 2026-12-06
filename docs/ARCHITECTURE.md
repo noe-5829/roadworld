@@ -16,9 +16,11 @@ roadworld/
 │  ├─ ui/          mission 2   jetons, composants, HUD, pause, réglages, chargement, garage
 │  ├─ sky/         mission 3   ciel, soleil, nuages, jour/nuit, météo
 │  ├─ render/      mission 3   chargement par zones, visibilité, pools, préchauffage
+│  ├─ world/       mission 5   monde commun Libre/Goofy : relief, eau, routes, villages, végétation, collisions, chargement par morceaux
 │  ├─ vehicles/    mission 4   voitures, physique, dégâts
 │  ├─ people/      mission 4   personnages
-│  └─ fx/          mission 4   particules : flammes, explosions, débris
+│  ├─ fx/          mission 4   particules : flammes, explosions, débris
+│  └─ creatures/ stunts/  missions 11, 12   prévus (animaux par biome, monstres ; sauts et tricks), pas encore dans le dépôt
 ├─ menu/                      mission 2   source du menu, icône
 ├─ games/
 │  ├─ _template/              jeu d'exemple (copie-le)
@@ -37,7 +39,9 @@ roadworld/
 - **Un jeu = une page.** `games/<id>/index.html` appelle `boot()`. Retour au menu = `ctx.quitToMenu()` (vers `../../index.html`). Les **réglages** (`roadworld.settings.v1`) sont communs, chaque jeu a **une** sauvegarde (`roadworld.<id>`, plus sa copie `.bak`).
 - **Imports** : un autre dossier uniquement par son `index.js`. Les dossiers de jeux ne sont importés par personne.
 - **Unités** : mètres, secondes, radians. Y vers le haut. Une voiture avance vers **−Z** (yaw 0). Repère main droite.
-- **Grands mondes** : origine flottante `ctx.origin` (recentrage tous les 1000 m, événement `world:rebase`).
+- **Grands mondes** : origine flottante `ctx.origin` (recentrage tous les 1000 m, événement `world:rebase`). *Pas encore appliquée par `common/world/` ni par Arcade (REVUE C12, C13).*
+- **Monde commun** (décision de Noé, 5-6 décembre) : Libre et Goofy partagent la carte, donc `common/world/` (API : `CONTRACT.md` §10 ter) ; chacun garde sa progression et **sa** sauvegarde. Arcade a son propre monde (`games/arcade/world/`). Qualités du monde : `max | standard | light`.
+- **Chargement** : 10 s au plus avant de jouer ; on voit loin sans tout charger (par morceaux, derrière l'écran de chargement).
 - **Rendu** : un seul `WebGLRenderer`, créé par le noyau ; pas de `requestAnimationFrame` dans un jeu.
 - **Couleurs** : sortie sRGB (fixée par le noyau). Toute couleur hexadécimale voulue à l'écran passe par `color(hex)` (aussi `ctx.color`). Textures de couleur en sRGB, textures de données `data:true`. Aucun tone mapping par défaut ; Libre et Goofy peuvent en choisir un dans `init`.
 

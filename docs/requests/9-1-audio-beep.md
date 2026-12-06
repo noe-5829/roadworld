@@ -13,3 +13,6 @@ Le typedef, le contrat 1.0.0 et le journal disent que l'API audio est conservée
 Ajouter `beep() { return false; }` à la version muette.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `ctx.audio` n'a pas de `beep` (`common/core/audio.js:6-15`) ; typedef `common/core/index.js:139`, contrat `CONTRACT.md:22`. Choix possible : ajouter un `beep()` muet, ou retirer `beep` du typedef et du contrat.

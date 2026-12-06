@@ -6,6 +6,7 @@ import { nearestRoad, roadX, roadZ, roadAllowed, roadFeatures, roadTangent, S, H
 import { hash2, noise2, fbm, ss } from './noise.js';
 import { buildSettlements } from './cities/index.js';
 import { makeSites } from './sites.js';
+import { scatterGoofy } from './vegetation/goofy.js';
 
 export const CELL = 128;
 const ASPHALT = lin(0x3c3f44), DIRT = lin(0xa58f68), WHITE = lin(0xeeeeea), YEL = lin(0xe9c445), RAMPY = lin(0xe9b52e), RAMPD = lin(0x2a2a2c), RAMPS = lin(0x77777a), PADO = lin(0xe3811c), PADL = lin(0xffd45e);
@@ -69,7 +70,8 @@ export function createCellBuilder(ctx, deps) {
     if (deps.decorate) deps.decorate(env, h);
     yield;
     // 6) végétation
-    if (F.vegetation) scatter(env, h, (ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1) * prof.vegetation * (deps.thin ? deps.thin() : 1));
+    env.far = !!deps.far;
+    if (F.vegetation) scatterGoofy(env, h, (ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1) * prof.vegetation * (deps.thin ? deps.thin() : 1), deps.gtemplates);
     // 7) objets Three
     const group = new THREE.Group();
     const mesh = new THREE.Mesh(b.build(THREE), mat.world);
@@ -87,7 +89,7 @@ export function createCellBuilder(ctx, deps) {
 function roads(b, x0, z0) {
   const Q = [0, 0, 0], tt = { x: 0, z: 0 };
   const run = (vertical, idx) => {
-    const hw = halfWidth(idx), hwy = isHwy(idx), base = vertical ? z0 : x0, seg = CELL / 16;
+    const hw = halfWidth(idx), hwy = isHwy(idx), base = vertical ? z0 : x0, seg = CELL / 32;
     const road = hwy ? ASPHALT : DIRT;
     const pt = (t, k) => {                                          // point du bord k (m, latéral) à l'abscisse t ; coordonnées locales à la cellule
       const wx = vertical ? roadX(idx, t) : t, wz = vertical ? t : roadZ(idx, t);
@@ -95,7 +97,7 @@ function roads(b, x0, z0) {
       return [wx + tt.z * k - x0, 0, wz - tt.x * k - z0];
     };
     const yAt = (t) => heightAt(vertical ? roadX(idx, t) : t, vertical ? t : roadZ(idx, t)) + ROAD_Y;
-    for (let n = 0; n < 16; n++) {
+    for (let n = 0; n < 32; n++) {
       const t0 = base + n * seg, t1 = t0 + seg;
       const cx0 = vertical ? roadX(idx, t0) : t0, cz0 = vertical ? t0 : roadZ(idx, t0);
       const cx1 = vertical ? roadX(idx, t1) : t1, cz1 = vertical ? t1 : roadZ(idx, t1);
@@ -111,7 +113,7 @@ function roads(b, x0, z0) {
       if (hwy) {
         strip(-hw + 0.35, -hw + 0.6, y0 + 0.03, y1 + 0.03, WHITE); strip(hw - 0.6, hw - 0.35, y0 + 0.03, y1 + 0.03, WHITE);
         const m = ((t0 % S) + S) % S;
-        if (n % 2 === 0 && m > 20 && m < S - 20) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL);
+        if (n % 4 < 2 && m > 20 && m < S - 20) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL);
       }
     }
   };

@@ -13,3 +13,6 @@ Plus aucun fichier ne les importe, alors que la livraison les dit supprimés. Il
 Supprimer les deux fichiers ; le chef régénère `precache.json`.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+En partie faite : `games/libre/camera/cockpit.js` est supprimé. Reste `games/libre/drive/lights.js` (`attachTaillights` : aucun import dans `games/`), toujours copié hors connexion (`precache.json:566`).

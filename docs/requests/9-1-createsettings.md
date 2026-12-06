@@ -13,3 +13,6 @@ Le menu retombe sur des réglages en mémoire. La demande `2-1-core-reglages-et-
 `export { createSettings } from './settings.js';` dans `common/core/index.js`, puis marquer la demande 2-1 faite.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `common/core/index.js:3-9` n'exporte pas `createSettings` ; `menu/menu.js:26, 28` retombe sur des réglages en mémoire.

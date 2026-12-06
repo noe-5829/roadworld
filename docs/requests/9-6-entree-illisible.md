@@ -13,3 +13,6 @@ Le `<kbd>` hérite du `text-shadow` noir de `#playhint` : texte noir sur contour
 `#playhint kbd { text-shadow: none; }`.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/goofy/ui/style.css:47` · `games/goofy/index.html:43`.

@@ -13,3 +13,6 @@ Le `<small>` rouge hérite du gros contour noir du logo, à une taille bien plus
 Donner au `small` son propre `text-shadow` (plus fin, ou `none`).
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai d'après le code (non revu à l'écran). `games/arcade/screens/arcade.css:4, 5`.

@@ -1,12 +1,12 @@
-# Arcade : le hub est coupé dans une petite fenêtre
-De : mission 8 (testeur)   Vers : mission 7 (Arcade)
-Urgence : confort (à confirmer)
-État : ouverte
+# Arcade : le bas du hub dépasse de la fenêtre à 800×450
+De : mission 8 (Testeur)   Vers : mission 7 (Arcade)
+Urgence : confort (mineur)
+État : ouverte (mise à jour du 6 décembre de la demande du 5 décembre : défaut toujours présent)
 
 ## Contexte
-Dans une fenêtre de 800×450 pixels, l'écran d'accueil d'Arcade (`games/arcade/`) a son titre « ARCADE » coupé en haut et les boutons « Réglages » et « Menu » collés au bord bas ; rien n'indique qu'on peut faire défiler. Voir `tools/results/screens/arcade.png`. Sur un écran de MacBook ce ne sera sans doute pas visible : à confirmer avec une fenêtre réduite (moitié d'écran, par exemple).
+Mesure sur l'écran d'accueil de `games/arcade/` (corps en `overflow-y: hidden`, donc pas de défilement) : à 800×450 le bas des boutons atteint y = 460 pour 450 pixels de fenêtre, soit 10 px coupés (boutons « Réglages » et « Menu »). À 1280×720 et 1440×900 tout tient. Aucun effet sur un MacBook en plein écran ; visible dans une fenêtre réduite.
 
 ## Besoin
-Que le hub tienne dans 800×450 (réduire les marges ou la taille des icônes selon `innerHeight`), ou qu'il défile.
+Que le hub tienne dans 800×450 (marges ou icônes selon `innerHeight`), ou qu'il défile.
 
 RÉPONSE :

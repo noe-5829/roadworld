@@ -90,10 +90,10 @@ createPerson(ctx, { look:'civil'|'cop'|'swat'|'player'|…, style:'lowpoly'|'vox
 → { group, play('idle'|'walk'|'run'|'jump'|'fall'|'shoot'|'dead'), update(dt), dispose() }
 createFx(ctx) → { update(dt), explosion(pos, power), sparks(pos, normal, n), debris(pos, palette, n), flame(obj, offset, size)→{stop()}, smoke(pos, size), dispose() }
 ```
-Événements : `vehicle:crash {vehicle, impulse, point}`, `vehicle:destroyed {vehicle}`, `person:dead {person, cause}`. La collision monde/objets reste côté jeu (le jeu fournit la hauteur du sol et les obstacles à `step` via `vehicle.world = { groundAt(x,z), blocked(x,z,r) }`). **Règle absolue** : pas de fumée qui vient vers la caméra (voir mission 4).
+Événements : `vehicle:crash {vehicle, impulse, point}`, `vehicle:destroyed {vehicle}`, `person:dead {person, cause}`. La collision monde/objets reste côté jeu (le jeu fournit la hauteur du sol et les obstacles à `step` via `vehicle.world = { groundAt(x,z), blocked(x,z,r) }`). `vehicle.world.surface(x,z)` est facultatif : il renvoie la nature du sol (`'road'|'grass'|'sand'|'snow'|'water'…`) et règle l'adhérence ; `common/world` le fournit (§10 ter). **Règle absolue** : pas de fumée qui vient vers la caméra (voir mission 4).
 
 ## 9. Ressources
-Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json'|'audio', url:'…' } }`, URL relative au fichier qui l'enregistre (`loader.register(manifest, import.meta.url)`). Un module qui charge des fichiers les déclare dans son `manifest.js` ; le nom `manifest.js` est réservé à cet usage (écart actuel dans Libre : `docs/REVUE.md`). `loader.gltf(id)` renvoie une copie ; `loader.warm(object3D, camera)` précompile avant affichage. Format de modèle : **GLB** de préférence, ≤ 20 000 triangles par véhicule, ≤ 2 matériaux, textures ≤ 1024². Uniquement des fichiers du dépôt (hors connexion).
+Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json'|'audio', url:'…' } }`, URL relative au fichier qui l'enregistre (`loader.register(manifest, import.meta.url)`). Un module qui charge des fichiers les déclare dans son `manifest.js` ; le nom `manifest.js` est réservé à cet usage (écart actuel dans `common/world/`, qui déclare ses modèles dans le code : `docs/REVUE.md`, N3). `loader.gltf(id)` renvoie une copie ; `loader.warm(object3D, camera)` précompile avant affichage. Format de modèle : **GLB** de préférence, ≤ 20 000 triangles par véhicule, ≤ 2 matériaux, textures ≤ 1024². Uniquement des fichiers du dépôt (hors connexion).
 
 ## 10. Événements (liste officielle)
 | Événement | Charge utile | Émis par |
@@ -116,19 +116,41 @@ Les événements **propres à un jeu** sont préfixés par l'id du jeu : `arcade
 - Mission 3 : `createRelevance`, `createInstanceBatch`, `mergeStatic`, `createLod`, `createSpatialGrid`, `disposeObject`.
 - Mission 4 : voir « Ajouts de la mission 4 au §8 » plus bas.
 
+## 10 ter. Monde commun (`common/world`, mission 5 : ajout rétro-compatible, utilisé par Libre ; Goofy doit l'adopter)
+La carte partagée de Libre et de Goofy : relief infini, eau, routes, villages et villes, bâtiments, végétation, décor, collisions, chargement par morceaux de 128 m. **Aucune règle de jeu** (ni argent, ni score, ni easter egg) ; Arcade a son propre monde (`games/arcade/world/`). Les jeux n'importent que `common/world/index.js`. Source de vérité : le code (`index.js`, JSDoc) et `common/world/AGENT.md` ; la proposition d'origine (`docs/requests/5-monde-commun.md`) n'a pas reçu de réponse du chef. Version du contrat : le code dit toujours 1.1.0 ; la mise à 1.2.0 revient au chef (`docs/requests/9-chef-contrat-monde.md`).
+```js
+import { createWorld } from '../../common/world/index.js';
+const world = createWorld(ctx, {
+  seed: 0,                         // 0 = la carte de Libre ; état global du module : une seule carte par page
+  quality: 'max',                  // 'max' | 'standard' | 'light' (vocabulaire du monde, distinct de ctx.perf.quality 'low|medium|high')
+  features: { ramps, pads, villages, sites, vegetation, water },   // tous vrais par défaut
+  hooks: { decorate(env, h) {} },  // le jeu dessine ses monuments dans la cellule (env : maillage, colliders, exclusions ; h(i, j) : hauteur)
+});
+await world.load(onProgress);      // modèles GLB une fois ; un échec laisse les modèles en code
+await world.prebuild(x, z, rayon, onProgress);   // derrière l'écran de chargement
+world.update(camPos, forward, dt, time, daylight);   // à chaque pas
+world.groundAt(x, z, y?) · world.push(x, z, y, r) → { x, z, nx, nz, hit } · world.padAt(x, z) · world.heightAt · world.biomeOf · world.biomeName(x, z)
+world.vehicleWorld({ solid: true }) → { groundAt, blocked(x,z,r,alt) → {nx,nz}|false, surface(x,z) }   // pour createVehicle
+world.setThin(k)                   // 0,25..1 : moins d'objets dans les nouvelles cellules si le jeu rame
+world.quality · world.config
+```
+Niveaux de qualité (`QUALITY`) : `max` (relief 24×24 par cellule, végétation 100 %, vue ×1), `standard` (16×16, 70 %, ×0,8), `light` (12×12, 40 %, ×0,6). Le rayon de chargement est `min(viewDistance, 0,9 × viewDistance × vue)` ; `ctx.perf.tier` s'applique en plus.
+Exports pour les jeux : `SEA, CELL, BIOME_FR, S, WARP, LANE_HALF, HWY_HALF, halfWidth, isHwy, roadX, roadZ, roadTangent, nearestRoad, roadAllowed, roadFeatures, settlementAt, settlementNear, settlementWeight, heightAt, biomeOf, biomeAt, normalAt, QUALITY`, bruit `hash2, noise2, fbm, rng`, outils de maillage `MeshBuilder, template, box, cyl, blob, gable, wedge, lin, mix, shade`.
+Limites connues : `ctx.origin` n'est pas utilisé (coordonnées absolues : REVUE C12) ; seule la qualité `max` a été vue à l'écran.
+
 ## 11. Ajouter à ce contrat
 Écris une demande `docs/requests/<de>-<vers>-<sujet>.md` (qui, quoi, pourquoi, proposition d'API). Le chef tranche, met à jour ce fichier, `API_VERSION` et `docs/CONTRACT-CHANGELOG.md`.
 
 
 ## Précisions de la version 1.1.0 (3 décembre 2026)
-- **Origine flottante** : `monde = scène + décalage` ; `ctx.origin.x/.z` = le décalage, `origin.step` = 1000 m. `origin.update(x, z)` (position de scène) renvoie `true` s'il y a recentrage et émet `world:rebase {dx, dz}` = le vecteur à **soustraire** à toutes les positions de scène (objets Three et nombres gardés à part). Le noyau ne déplace rien lui-même. `toScene(x, z, out?)`, `toWorld(x, z, out?)`, `shift(objets, payload)`, `reset()`. Les jeux génèrent le terrain en coordonnées **monde** et placent avec `toScene`.
+- **Origine flottante** : `monde = scène + décalage` ; `ctx.origin.x/.z` = le décalage, `origin.step` = 1000 m. `origin.update(x, z)` (position de scène) renvoie `true` s'il y a recentrage et émet `world:rebase {dx, dz}` = le vecteur à **soustraire** à toutes les positions de scène (objets Three et nombres gardés à part). Le noyau ne déplace rien lui-même. `toScene(x, z, out?)`, `toWorld(x, z, out?)`, `shift(objets, payload)`, `reset()`. Les jeux génèrent le terrain en coordonnées **monde** et placent avec `toScene`. *État au 6 décembre : ni `common/world/` ni Arcade ne l'appliquent encore (REVUE C12, C13) ; Libre en hérite.*
 - **Couleurs** : voir `ARCHITECTURE.md` ; `color(hex)`, `setColor(cible, hex)`, `colorArray([...])`, `toScreenHex(couleur)`.
 - **Cycle de vie** : pause automatique quand la fenêtre perd le focus ou que l'onglet est caché ; en pause le décor n'est redessiné que s'il change (`ctx.requestRender()`) puis une fois par seconde ; `settings.fpsCap` (30 / 60 / illimité) ; perte du contexte WebGL : événements `core:contextlost` et `core:contextrestored` ; paramètres d'URL `?debug`, `?quality=low|medium|high`, `?fps=1` ; touche F3 = incrustation ; `boot()` renvoie `null` si le jeu ne peut pas démarrer (un écran d'explication s'affiche). `ctx` gagne `audio`, `origin`, `color`, `gpu`, `debug`, `apiVersion`.
 - **Entrées** : réassignation des touches mémorisée, manette, souris verrouillée, `ctx.input.describe()`.
 - **Sauvegarde** : copie de secours, migrations, import validé ; une sauvegarde **par jeu** (export et import de fichier dans les réglages).
 - **Son** : désactivé (décision de Noé) ; `ctx.audio` garde son API mais ne fait rien.
 - **Texte long** : Pixelify Sans (Fredoka écartée, décision du chef) ; titres : Silkscreen.
-- **Reprise d'une ancienne sauvegarde** : `defineGame({ legacySave: [{ key: 'route-infinie-v17', into: 'progress' }, { key: 'gabriel-img', into: 'gabriel', raw: true }] })`. Au premier lancement, si la sauvegarde du jeu est vide, le noyau copie ces clés (JSON, ou texte brut avec `raw: true`) dans `ctx.save`, sans jamais effacer l'ancienne clé.
+- **Reprise d'une ancienne sauvegarde** : `defineGame({ legacySave: [{ key: 'route-infinie-v17', into: 'progress' }, { key: 'gabriel-img', into: 'gabriel', raw: true }] })`. Au premier lancement, si la sauvegarde du jeu est vide, le noyau copie ces clés (JSON, ou texte brut avec `raw: true`) dans `ctx.save`, sans jamais effacer l'ancienne clé. *L'exemple ne vaut que pour le format : depuis le 6 décembre, Goofy repart de zéro (`DIRECTION.md`) et n'a donc plus besoin de reprise ; la reprise existe pour un jeu qui en aurait besoin (REVUE M1 : après « Effacer la partie », elle rend l'ancienne partie).*
 
 ## Ajouts de la mission 4 au §8 (4 décembre 2026)
 Détail complet : `common/vehicles/AGENT.md`, `common/people/AGENT.md`, `common/fx/AGENT.md`.

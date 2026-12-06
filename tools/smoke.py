@@ -39,6 +39,7 @@ EXPECT = {'menu': 'Road World', 'libre': 'Libre', 'goofy': 'Goofy', 'arcade': 'A
 
 # Budgets de docs/PERFORMANCE.md (palier high) ; au-delà : « lourd »
 BUDGET_CALLS, BUDGET_TRIS, BUDGET_VEH_TRIS, BUDGET_TEX = 350, 1_200_000, 20_000, 1024
+LOAD_BUDGET_S = 10      # un jeu doit être prêt à jouer en 10 s au plus
 
 # Séquence de touches : (touches tenues, secondes) ; « taps » = pressions brèves
 KEYSEQ = [
@@ -50,7 +51,18 @@ KEYSEQ = [
 # ---------------------------------------------------------------- instrumentation (injectée, jamais dans les jeux)
 INSTRUMENT = r"""
 (() => {
-  const S = window.__rwTest = { rafMs: [], samples: [], renderer: null, audio: 0, last: 0 };
+  const S = window.__rwTest = { rafMs: [], samples: [], renderer: null, audio: 0, last: 0, tFirst: null, tTitle: null, tClick: null };
+  // Temps de chargement : premier rendu 3D, et apparition d'un bouton « Jouer » actif (écran-titre)
+  const tIv = setInterval(() => {
+    if (S.tTitle !== null) { clearInterval(tIv); return; }
+    for (const e of document.querySelectorAll('button,a,[role=button]')) {
+      const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || e.disabled) continue;
+      if (/^\s*(jouer|commencer|démarrer|lancer|conduire)/i.test(e.textContent || '')) { S.tTitle = performance.now(); clearInterval(tIv); return; }
+    }
+  }, 50);
+  S.timing = () => { const n = performance.getEntriesByType('navigation')[0] || {};
+    return { dom: Math.round(n.domContentLoadedEventEnd || 0), load: Math.round(n.loadEventEnd || 0),
+             first: S.tFirst === null ? null : Math.round(S.tFirst), title: S.tTitle === null ? null : Math.round(S.tTitle) }; };
   // Aucun son : on compte toute tentative de créer un contexte audio ou de lire un média
   for (const k of ['AudioContext', 'webkitAudioContext']) {
     const A = window[k]; if (!A) continue;
@@ -102,7 +114,7 @@ INSTRUMENT = r"""
         super(...a);
         const orig = this.render;
         this.render = function (sc, cam) {
-          if (!S.renderer && this.domElement && this.domElement.id === 'game') { S.renderer = this; this.info.autoReset = false; }
+          if (!S.renderer && this.domElement && this.domElement.id === 'game') { S.renderer = this; S.tFirst = performance.now(); this.info.autoReset = false; }
           return orig.call(this, sc, cam);
         };
       }
@@ -296,6 +308,10 @@ def run_pages(args):
                 col.phase = 'attente'
                 res['title'] = page.title()
                 res['idle'] = page.evaluate('window.__rwTest.take()')
+                tm = page.evaluate('window.__rwTest.timing()')
+                # « prêt à jouer » = dernier des deux instants (premier rendu 3D, bouton Jouer actif) ; menu : fin du chargement de la page
+                marks = [v for v in (tm['first'], tm['title']) if v is not None] if tm['first'] is not None else [tm['load']]
+                tm['ready_ms'] = max(marks); res['timing'] = tm
                 res['fatal'] = fatal_text(page)
                 res['gpu'] = page.evaluate("""() => { const c = document.createElement('canvas'), g = c.getContext('webgl');
                   if (!g) return 'sans WebGL'; const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); }""")
@@ -332,7 +348,7 @@ def run_pages(args):
 
 # ---------------------------------------------------------------- mode « offline »
 OFFLINE_PAGES = dict(PAGES, legacy='legacy/route-infinie-v17.html')
-OFFLINE_EXPECT = dict(EXPECT, legacy='')
+OFFLINE_EXPECT = dict(EXPECT, legacy='Route Infinie')
 
 
 def run_offline(args):
@@ -377,7 +393,7 @@ def run_offline(args):
         # 2) on coupe le réseau : le serveur est arrêté ET Chromium passe hors ligne
         stop_server(httpd); ctx.set_offline(True)
         for name, url in OFFLINE_PAGES.items():
-            pg = ctx.new_page(); c2 = Collector(pg, [base]); r = {'page': name, 'url': url}
+            pg = ctx.new_page(); c2 = Collector(pg, [base]); r = {'page': name, 'url': url, 'precached': (url in pre['files'] or url.rstrip('/') + '/index.html' in pre['files'] or url + 'index.html' in pre['files'])}
             try:
                 pg.goto(base + url, wait_until='load', timeout=45000); pg.wait_for_timeout(int(args.wait * 1000))
                 r['title'] = pg.title(); r['final_url'] = pg.url.replace(base, '/')
@@ -476,7 +492,7 @@ def run_report(args):
     pages = {n: load('pages-%s.json' % n) for n in PAGES}; off = load('offline.json'); mod = load('models.json')
     notes = open(os.path.join(RES, 'notes.md'), encoding='utf-8').read() if os.path.exists(os.path.join(RES, 'notes.md')) else ''
     pre = set(json.load(open(os.path.join(ROOT, 'precache.json')))['files'])
-    L = ['# Résultats des tests automatiques (agent 8)', '',
+    L = ['# Résultats des tests automatiques (mission 8, testeur)', '',
          'Généré par `python3 tools/smoke.py report` le %s. Navigateur : %s sur %s, rendu **logiciel** (SwiftShader), fenêtre %dx%d.' % (
              datetime.date.today().isoformat(), next((p['browser'] for p in pages.values() if p and 'browser' in p), '?'), platform.platform(), VIEW['width'], VIEW['height']), '',
          '> **Lire les fps avec prudence** : SwiftShader dessine avec le processeur, pas avec un GPU. Les « images/s » ci-dessous servent à comparer les jeux entre eux et à repérer les blocages, pas à prédire le MacBook M1. Les **appels de rendu** et les **triangles** (`renderer.info`) ne dépendent pas du GPU : c\'est la mesure fiable. Budgets de `docs/PERFORMANCE.md` (palier high) : ≤ %d appels, ≤ %s triangles par image.' % (BUDGET_CALLS, f(BUDGET_TRIS)), '']
@@ -502,6 +518,16 @@ def run_report(args):
         L.append('| %s (`%s`) | %d / %d | %s / %s | %s (%s) | %s (%s) | %s | %s |' % (
             n, r['url'], e_idle, e_all - e_idle, i.get('fps', '—'), k.get('fps', '—'), calls.get('p95', '—'), calls.get('max', '—'),
             f(tris.get('p95', 0)) if tris else '—', f(tris.get('max', 0)) if tris else '—', w, '; '.join(note) or '—'))
+    L += ['', '### Temps de chargement (budget : %d s)' % LOAD_BUDGET_S, '',
+          'Mesuré depuis le début de la navigation, serveur local (réseau négligeable). « Prêt à jouer » = le dernier des deux instants : premier rendu 3D et bouton « Jouer » actif (menu : fin du chargement de la page). **Rendu logiciel** : la compilation des shaders se fait sur le processeur, donc ces temps sont plutôt pessimistes par rapport à un GPU ; un dépassement ici est à confirmer sur le M1.', '',
+          '| Page | Page chargée (s) | Premier rendu 3D (s) | Bouton « Jouer » actif (s) | **Prêt à jouer (s)** | Blocage max au lancement de la partie (s) | ≤ %d s |' % LOAD_BUDGET_S, '|---|---|---|---|---|---|---|']
+    sec = lambda v: '—' if v is None else '%.1f' % (v / 1000)
+    for n, r in pages.items():
+        tm = (r or {}).get('timing')
+        if not tm: L.append('| %s | non mesuré | | | | | |' % n); continue
+        stall = ((r.get('start') or {}).get('msMax'))
+        ok = tm['ready_ms'] <= LOAD_BUDGET_S * 1000
+        L.append('| %s | %s | %s | %s | **%s** | %s | %s |' % (n, sec(tm['load']), sec(tm['first']), sec(tm['title']), sec(tm['ready_ms']), sec(stall) if stall is not None else '—', 'oui' if ok else '**NON**'))
     L += ['', '### Détail des erreurs', '']
     any_err = False
     for n, r in pages.items():
@@ -519,7 +545,7 @@ def run_report(args):
     for n, r in pages.items():
         for u in (r or {}).get('loaded', []):
             rel = u.lstrip('/')
-            if rel not in pre and not (rel + 'index.html') in pre and rel not in ('', 'favicon.ico', '__harness.html') and (rel + '/') not in pre: miss.setdefault(rel, []).append(n)
+            if rel not in pre and not (rel + 'index.html') in pre and rel not in ('', 'favicon.ico', '__harness.html') and (rel + '/') not in pre and '/demo/' not in '/' + rel and not rel.startswith('legacy/'): miss.setdefault(rel, []).append(n)
     L += ['- `%s` (%s)' % (u, ', '.join(v)) for u, v in sorted(miss.items())] or ['Aucun.']
     L += ['', '## 2. Hors connexion', '']
     if off:
@@ -531,9 +557,11 @@ def run_report(args):
         for r in off['pages']:
             st = r.get('stats') or {}
             note = r.get('crash') or (r.get('fatal') or '')[:80].replace('\n', ' ') or '—'
+            if not r.get('precached', True):    # voulu : chef/build_root.py exclut démos et legacy du précache
+                L.append('| %s | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | non évaluée |' % r['page']); continue
             L.append('| %s | %s | %s | %s | %d | %s |' % (r['page'], 'oui' if r.get('right_page') else '**NON**', (r.get('title') or '—')[:50], ('oui, %s i/s' % st.get('fps')) if st.get('hasRenderer') else ('—' if r['page'] == 'menu' else 'non'), len(r['errors']), note))
         L += ['', 'Erreurs hors connexion :', '']
-        lines = ['- **%s** `%s` ×%d : %s' % (r['page'], e['type'], e['count'], e['msg'][:200]) for r in off['pages'] for e in r['errors'][:8]]
+        lines = ['- **%s** `%s` ×%d : %s' % (r['page'], e['type'], e['count'], e['msg'][:200]) for r in off['pages'] if r.get('precached', True) for e in r['errors'][:8]]
         L += lines or ['Aucune.']
     else:
         L.append('Non exécuté.')

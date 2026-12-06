@@ -5,6 +5,7 @@ import { createStreamer } from '../render/index.js';
 import { createColliders } from './colliders.js';
 import { createCellBuilder, CELL } from './cell.js';
 import { makeTemplates } from './vegetation/templates.js';
+import { makeGoofyTemplates } from './vegetation/goofy.js';
 import { createModels } from './models/index.js';
 import { applyNature } from './models/nature.js';
 import { heightAt, biomeOf } from './terrain.js';
@@ -24,7 +25,7 @@ export { CELL, SEA, BIOME_FR };
 
 /** Niveaux de qualité : résolution du relief (mailles par côté de cellule), part de végétation, part de la distance de vue. */
 export const QUALITY = {
-  max: { res: 24, vegetation: 1, view: 1 },
+  max: { res: 32, vegetation: 1, view: 1 },
   standard: { res: 16, vegetation: 0.7, view: 0.8 },
   light: { res: 12, vegetation: 0.4, view: 0.6 },
 };
@@ -45,19 +46,39 @@ export function createWorld(ctx, opts = {}) {
   const world = new THREE.MeshLambertMaterial({ vertexColors: true });
   const windows = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const colliders = createColliders(CELL);
-  const prebuilt = new Map();                                     // cellules construites d'avance (écran de chargement)
+  const prebuilt = new Map(), farPre = new Map();                                     // cellules construites d'avance (écran de chargement)
   const templates = makeTemplates();
+  const gtemplates = makeGoofyTemplates(THREE);
   const models = createModels(ctx);
   const state = { thin: 1 };                                      // 1 = tout ; plus bas = moins d'objets (végétation) quand le jeu rame
   const build = createCellBuilder(ctx, {
-    models, thin: () => state.thin, templates, profile, features, materials: { world, windows }, colliders, decorate: hooks.decorate,
+    models, thin: () => state.thin, templates, gtemplates, profile, features, materials: { world, windows }, colliders, decorate: hooks.decorate,
   });
+  const vdist = () => (ctx.perf && ctx.perf.tier && ctx.perf.tier.viewDistance) || 600;
+  const nearR = () => Math.max(140, Math.min(420, vdist() * 0.55 * profile.view));          // autour de la voiture : tout le détail (rayon réduit, chargement rapide)
+  const farR = () => vdist() * 0.95;                                                         // au-delà : relief grossier seul (vue lointaine, jusqu'où le brouillard la fond)
   const streamer = createStreamer(ctx, {
     cell: CELL,
-    get loadRadius() { const vd = (ctx.perf && ctx.perf.tier && ctx.perf.tier.viewDistance) || 600; return Math.min(vd, vd * 0.9 * profile.view); },
+    get loadRadius() { return nearR(); },
     build(cx, cz) { const k = cx + ',' + cz, p = prebuilt.get(k); if (p) { prebuilt.delete(k); return p; } return build(cx, cz); },
     onUnload(obj, cx, cz) { colliders.remove(cx, cz); },
     maxQueue: 6,
+  });
+  // vue lointaine : mêmes cellules de 128 m, mais très peu de points, sans objets ni collisions ; légèrement repoussée en profondeur pour ne jamais passer devant le décor détaillé
+  const farMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
+  const farBuild = createCellBuilder(ctx, {
+    models, thin: () => 1, templates, gtemplates, far: true, profile: { res: 8, vegetation: 0, view: 1 },
+    features: { ramps: false, pads: false, villages: false, sites: false, vegetation: false, water: true },
+    materials: { world: farMat, windows }, colliders: { set() {}, remove() {} }, decorate: null,
+  });
+  const farStreamer = createStreamer(ctx, {
+    cell: CELL,
+    get loadRadius() { return farR(); },
+    get unloadRadius() { return farR() * 1.4; },
+    backFactor: 0.7,
+    build(cx, cz) { const k = cx + ',' + cz, p = farPre.get(k); if (p) { farPre.delete(k); return p; } return farBuild(cx, cz); },
+    onLoad(obj) { obj.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); },
+    maxQueue: 4,
   });
   const water = createWater(ctx);
   water.mesh.visible = features.water;
@@ -65,7 +86,7 @@ export function createWorld(ctx, opts = {}) {
 
   const api = {
     quality, config: { seed: opts.seed || 0, quality, features, profile },
-    colliders, streamer, water, state, models, materials: { world, windows },
+    colliders, streamer, farStreamer, water, state, models, materials: { world, windows },
     heightAt, biomeOf,
     /** Charge les modèles GLB (une seule fois, mis en cache) et les convertit. Un échec laisse les modèles de secours en code. À appeler avant prebuild. */
     async load(onProgress) {
@@ -94,20 +115,32 @@ export function createWorld(ctx, opts = {}) {
     /** 0.25..1 : moins d'objets dans les NOUVELLES cellules si le jeu rame (jamais moins de qualité). */
     setThin(k) { state.thin = Math.max(0.25, Math.min(1, k)); },
     /** Construit d'avance les cellules autour de (x, z) ; rend la main entre chaque cellule. */
-    async prebuild(x, z, radius, onProgress) {
-      const ccx = Math.floor(x / CELL), ccz = Math.floor(z / CELL), n = Math.ceil(radius / CELL), list = [];
-      for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) list.push([ccx + a, ccz + b, a * a + b * b]);
-      list.sort((p, q) => p[2] - q[2]);
+    /** Construit d'avance, derrière l'écran de chargement : d'abord le détail près du départ, puis la vue lointaine, avec un budget de temps (le reste arrive par morceaux en jouant). */
+    async prebuild(x, z, radius, onProgress, budgetMs = 8000) {
+      const t0 = performance.now(), ccx = Math.floor(x / CELL), ccz = Math.floor(z / CELL);
+      const ring = (R, near) => {
+        const n = Math.ceil(R / CELL), list = [];
+        for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (Math.hypot((ccx + a + 0.5) * CELL - x, (ccz + b + 0.5) * CELL - z) <= R) list.push([ccx + a, ccz + b, a * a + b * b]);
+        return list.sort((p, q) => p[2] - q[2]);
+      };
+      const near = ring(Math.min(radius, nearR() * 0.85)), far = ring(farR());
+      const total = near.length + far.length;
       let done = 0;
-      for (const [cx, cz] of list) {
-        if (Math.hypot((cx + 0.5) * CELL - x, (cz + 0.5) * CELL - z) > radius) { done++; continue; }
-        const gen = build(cx, cz); let step; do { step = gen.next(); } while (!step.done);
-        prebuilt.set(cx + ',' + cz, step.value);
-        if (++done % 3 === 0) { if (onProgress) onProgress(done / list.length); await new Promise((r) => setTimeout(r, 0)); }
-      }
+      const run = async (list, fn, share) => {
+        for (const [cx, cz] of list) {
+          if (performance.now() - t0 > budgetMs * share) break;
+          fn(cx, cz);
+          if (++done % 3 === 0) { if (onProgress) onProgress(Math.min(1, done / total)); await new Promise((r) => setTimeout(r, 0)); }
+        }
+      };
+      const drain = (g) => { let s; do { s = g.next(); } while (!s.done); return s.value; };
+      await run(near, (cx, cz) => prebuilt.set(cx + ',' + cz, drain(build(cx, cz))), 0.65);
+      await run(far, (cx, cz) => farPre.set(cx + ',' + cz, drain(farBuild(cx, cz))), 1);
+      if (onProgress) onProgress(1);
     },
     update(camPos, forward, dt, time, daylight) {
       streamer.update(camPos, forward);
+      farStreamer.update(camPos, forward);
       water.update(camPos, time);
       const k = 1 - daylight;                                       // fenêtres : sombres le jour, allumées la nuit
       windows.color.setRGB(0.22 + 0.78 * k, 0.32 + 0.68 * k, 0.5 + 0.5 * k);

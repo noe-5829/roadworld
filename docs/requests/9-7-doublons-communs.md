@@ -13,3 +13,6 @@ Le dossier garde ses propres modèles parce que `common/` n'était qu'une ébauc
 Brancher les modules communs, puis supprimer les copies ; mettre `AGENT.md` à jour.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+En grande partie faite : la v2 d'Arcade passe par `common/vehicles` (`games/arcade/cars/vehicle.js:3`, `garage/stage.js:2`), `common/fx` (`gfx/fx.js:3`) et `common/people` (`game.js:14`, `people/ped.js:3`). Reste : `games/arcade/gfx/models.js` (190 lignes, `buildModel` n'est appelé nulle part ; copié dans `precache.json:491`) et `gfx/people.js:6` + `people/ped.js:2` (la géométrie des personnages à côté de `createPerson`). `games/arcade/AGENT.md:12-14` décrit déjà le bon état.

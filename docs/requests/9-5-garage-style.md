@@ -13,3 +13,6 @@ Styles écrits en ligne et émoji 🔒, rendu comme un glyphe illisible.
 Utiliser `ctx.ui.garage` ou les classes communes, et `icon()` de `common/ui` pour le cadenas.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/libre/hud/index.js:60, 61, 67, 74`.

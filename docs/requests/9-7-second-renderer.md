@@ -13,3 +13,6 @@ Contraire à `ARCHITECTURE.md` (un seul renderer, boucle du noyau) ; un second c
 Rendre l'aperçu avec le renderer du noyau (cible ou découpe) depuis `update`/`render`, ou demander une API à la mission 1.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/arcade/garage/stage.js:10` (second `WebGLRenderer`) · `games/arcade/garage/index.js:9, 10` (`requestAnimationFrame`).

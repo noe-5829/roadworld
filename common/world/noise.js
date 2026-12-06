@@ -3,7 +3,7 @@ export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-let SEED = 0;
+export let SEED = 0;
 /** Graine du monde (0 = la carte d'origine). À appeler UNE fois, avant tout calcul : une seule carte par page. */
 export function setWorldSeed(s) { SEED = Math.imul(s | 0, 40503); }
 

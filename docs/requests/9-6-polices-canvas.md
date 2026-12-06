@@ -13,3 +13,6 @@ Panneaux, police et boss utilisent RI Num/RI Txt/Impact/Arial, Barlow Condensed/
 Utiliser `RW Pixel` / `RW Text` et redessiner après `document.fonts.load`.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/goofy/world/23-structures.js:60` · `games/goofy/police/66-police.js:72` · `games/goofy/bosses/61-entities.js:19`.

@@ -13,3 +13,6 @@ La reprise `legacySave` s'applique dès qu'aucune sauvegarde n'est stockée. Apr
 Mémoriser « reprise faite ou partie effacée » (marqueur conservé par `clear()`), et décider la reprise clé par clé (`into` absent) plutôt que sur la sauvegarde entière.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `common/core/save.js:54` (reprise `legacy`), `:115` (`clear()` n'efface ni les anciennes clés ni ne marque la reprise comme faite). Depuis le 6 décembre Goofy n'a plus besoin de reprise (voir `9-6-reprise-v17.md`) : garde le correctif pour tout jeu qui en déclarerait une.

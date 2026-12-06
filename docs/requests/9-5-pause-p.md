@@ -13,3 +13,6 @@ Le contrat et les autres jeux proposent Échap et P ; ici P ouvre le mode photo.
 Vérifier avec Noé ; au besoin déplacer le mode photo et rétablir P.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai. `games/libre/game.js:48` (`pause: ['Escape']`, P = mode photo).

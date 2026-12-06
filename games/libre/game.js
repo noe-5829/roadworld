@@ -12,23 +12,50 @@ import { createCameraRig } from './camera/rig.js';
 import { createTraffic } from './traffic/index.js';
 import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
+import { createTrains } from './trains/index.js';
 import { createWorld, roadAllowed, roadX, settlementNear } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
 const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage';
-let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp, traffic;
+let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp, traffic, trains;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
 let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0;
 const cur = { vehicle: 'vieille', color: 'creme' };
 const fwd = { x: 0, z: -1 };
+// argent : on gagne selon la distance roulée et la longueur des sauts (le module partagé common/stunts, quand il existera, pourra le remplacer)
+const money = { total: 0, carry: 0, last: null, jumpFrom: null, shown: -1 };
+const M_PER_DOLLAR = 30;             // 1 $ tous les 30 m roulés
+const JUMP_MIN_AIR = 0.7;           // un saut compte au-delà de 0,7 s en l'air
 
 /** Un point de départ sur la grande route la plus proche de l'origine, loin des villes. */
 function findSpawn() {
   for (let n = 0; n < 200; n++) {
     const z = (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 40, x = roadX(0, z);
-    if (roadAllowed(x, z) > 0.98 && !settlementNear(x, z) && !settlementNear(x, z - 60) && !settlementNear(x, z + 60)) return { x: x + 2.6, z, yaw: 0 };
+    if ([-400, -250, -120, 0, 120, 250, 400].every((d) => roadAllowed(roadX(0, z + d), z + d) > 0.98) && !settlementNear(x, z) && !settlementNear(x, z - 60) && !settlementNear(x, z + 60)) return { x: x + 2.6, z, yaw: 0 };
   }
   return { x: 2.6, z: 0, yaw: 0 };
+}
+
+/** Distance roulée (au sol) et longueur des sauts → argent. */
+function earn(vs, st) {
+  if (money.last) {
+    const d = Math.hypot(vs.x - money.last.x, vs.z - money.last.z);
+    if (d < 40 && !st.air) { money.carry += d; if (money.carry >= M_PER_DOLLAR) { const n = Math.floor(money.carry / M_PER_DOLLAR); money.carry -= n * M_PER_DOLLAR; money.total += n; } }
+  }
+  money.last = { x: vs.x, z: vs.z };
+  if (st.air && !money.jumpFrom && st.airTime > 0.05) money.jumpFrom = { x: vs.x, z: vs.z, t: 0 };
+  if (money.jumpFrom) {
+    if (st.air) money.jumpFrom.t = st.airTime;
+    else {
+      const j = money.jumpFrom; money.jumpFrom = null;
+      if (j.t >= JUMP_MIN_AIR) {
+        const len = Math.round(Math.hypot(vs.x - j.x, vs.z - j.z)), gain = Math.max(1, Math.round(len * 0.6));
+        money.total += gain;
+        ctx.ui.toast('Saut de ' + len + ' m : +' + gain + ' $', { kind: 'good', duration: 2200 });
+      }
+    }
+  }
+  if (money.total !== money.shown) { money.shown = money.total; hud.cash(money.total); ctx.save.set('money', money.total); }
 }
 
 function respawnCar(x, z, yaw, speed) {
@@ -57,13 +84,15 @@ export default defineGame({
     sky = createSky(ctx, { style: 'realistic', startHour: ctx.save.get('hour', 9), weather: 'partly', weatherAuto: true, stars: true, clouds: true, shadows: true });
     eggs = createEggs(ctx);
     // le monde est commun à Libre et Goofy (common/world) : qualité maximale ici ; les easter eggs sont dessinés par notre crochet decorate
-    world = createWorld(ctx, { quality: 'max', hooks: { decorate: (env, h) => eggs.draw(env, h) } });
+    const qp = new URLSearchParams(location.search).get('q'), tn = ctx.perf.tier.viewDistance;           // niveau de détail : choisi selon la machine (?q=max|standard|light pour forcer)
+    world = createWorld(ctx, { quality: ['max', 'standard', 'light'].includes(qp) ? qp : tn >= 700 ? 'max' : tn >= 400 ? 'standard' : 'light', hooks: { decorate: (env, h) => eggs.draw(env, h) } });
     await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p));      // modèles GLB : chargés une fois ; en cas d'échec, modèles de secours en code
     fx = createFx(ctx);
     car = createCar(ctx, world, fx);
     walker = createWalker(ctx, world);
     rig = createCameraRig(ctx, world);
     traffic = createTraffic(ctx, world);
+    trains = createTrains(ctx, world);
     wild = createWildlife(ctx);
     const un = eggs.unlocked();
     if (!un.vehicles.includes(cur.vehicle)) cur.vehicle = 'vieille';
@@ -73,7 +102,9 @@ export default defineGame({
     lamp = new THREE.SpotLight(0xfff0d0, 0, 90, 0.55, 0.6, 1);
     ctx.scene.add(lamp, lamp.target);
 
-    const sp = ctx.save.get('pos', null) || findSpawn();
+    money.total = ctx.save.get('money', 0);
+    const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);          // ?at=x,z,yaw : départ forcé (vérifications)
+    const sp = at.length >= 2 && at.every(Number.isFinite) ? { x: at[0], z: at[1], yaw: at[2] || 0 } : ctx.save.get('pos', null) || findSpawn();
     respawnCar(sp.x, sp.z, sp.yaw, 0);
     walker.place(sp.x, sp.z, sp.yaw); walker.show(false);
 
@@ -96,7 +127,7 @@ export default defineGame({
   },
 
   start() {
-    hud.mount();
+    hud.mount(); hud.cash(money.total);
     rig.snap();
     ctx.ui.toast('Bonne balade ! Clique sur l’image pour regarder à la souris.', { kind: 'info', duration: 5000 });
     ctx.ui.toast('Il y a ' + eggs.total + ' secrets cachés. J : journal des découvertes.', { kind: 'info', duration: 5000 });
@@ -140,6 +171,7 @@ export default defineGame({
         else if (i.down('brake')) { if (sp > 1.5) brake = 1; else throttle = -1; }
       }
       car.update(dt, { throttle, steer: dead ? 0 : i.axis('left', 'right'), brake, handbrake: !dead && i.down('handbrake'), nitro: !dead && i.down('nitro') }, true);
+      earn(vs, car.st);
       car.setView(rig.s.mode === 'interior' ? 'interior' : 'exterior');
       rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed }, mdx, mdy, (p, q) => car.eyePose(p, q));
     } else {
@@ -157,6 +189,7 @@ export default defineGame({
     sky.update(dt); sky.follow(cam.position);
     car.night = 1 - sky.daylight;
     traffic.update(dt, car.vehicle, car.night);
+    trains.update(dt, vs.x, vs.z);
     thinT -= dt;                                              // toutes les 3 s : on regarde les images par seconde
     if (thinT <= 0) {
       thinT = 3; const fps = ctx.perf.stats && ctx.perf.stats.fps;

@@ -13,3 +13,6 @@ Voitures (`player/40`, `42`), passants (`people/43`) et effets (`fx/51`) refont 
 Brancher `common/vehicles`, `people`, `fx` (recette dans la demande 4-jeux), puis supprimer les copies.
 
 RÉPONSE :
+
+## Revue du 6 décembre 2026 (`2f12862`)
+Toujours vrai : Goofy n'importe rien de `common/vehicles`, `people`, `fx`, `world` (`games/goofy/` n'a pas changé depuis le 5 décembre). Prochaine étape annoncée (`DIRECTION.md:42`). Fichiers : `player/40-player-car.js`, `player/42-damage.js`, `people/43-people.js`, `fx/51-particles.js`.
