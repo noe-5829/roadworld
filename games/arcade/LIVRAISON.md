@@ -1,23 +1,19 @@
-# Livraison — mission 7, Arcade (v1)
+# Livraison — mission 7, Arcade (v2)
 
 ## Fait
-- **Monde en blocs infini** (`createStreamer`, cellules de 64 m) : villes (immeubles à étages et rebords, parcs, stations-service, commerces avec rampes vers les toits), banlieues (maisons à toit en pente), campagne (fermes, moulins, champs, vaches et moutons), désert (cactus, dunes-tremplins, oasis, derricks, pistes d'atterrissage), neige (pins, cabanes, bonshommes), port (conteneurs, grues), mer avec ponts d'autoroute. Passages piétons, trottoirs, marquages, autoroutes.
-- **Conduite arcade** : dérapage facile (frein à main), nitro avec jauge, sauts sur rampes et toits (bonus de saut par véhicule), eau dangereuse, destruction du décor (arbres, lampadaires, clôtures, caisses d'argent, bidons et pompes **explosifs**), collisions véhicule↔véhicule avec masses, véhicules lourds qui écrasent, explosions **en chaîne**.
-- **Police 0–6** : patrouilles → intercepteurs → fourgons d'intervention (agents à pied qui tirent) → hélicoptères qui mitraillent → blindés → armée (chars qui tirent des obus, camions de soldats). Barrages de fourgons et **herses**. Chaleur par dégâts, décroissance quand on se fait oublier. Véhicules de police plus durs.
-- **À pied** : descendre, courir, sauter, **voler** tout véhicule (chaleur), remonter.
-- **Véhicule armé** : le Char Pachyderme tire des obus (touche F).
-- **19 véhicules** (16 au garage + 3 secrets), **12 personnages** (dont 2 secrets) avec avantages ; fiches à l'aplat de rareté, repeinture 13 × 8, 5 niveaux d'amélioration.
-- **29 types de missions × 3 paliers (87 missions)** avec récompenses et sauvegarde ; défis à balise (rejoindre / livrer à temps) avec chrono vert.
-- **38 easter eggs** : 24 cachettes (structures uniques avec rampe d'accès et cube doré, dont 3 véhicules et 2 personnages secrets) + 14 exploits.
-- **Écrans** : titre, garage, personnages, missions, easter eggs, fin de partie, pause/réglages (noyau), HUD `arcade` complet (mini-carte tournante, score, argent, lampes, chrono, objets, bouton rouge, santé, vitesse), billets animés.
-- Aucun son, aucune triche, hors connexion, rien écrit hors de `games/arcade/`. `node tools/check-imports.mjs` : OK.
+- **Branché sur la mission 4** : tous les véhicules viennent de `common/vehicles` (`style: 'voxel'`, `physics: 'arcade'`) — conduite, dérapage, nitro, dégâts nets, flammes de capot, **feux arrière visibles** (vifs au freinage et en marche arrière), hélicoptère de police, chars, blindés, camions de l'armée, voitures de police. La gamme du module remplace mes modèles (22 véhicules jouables dont 3 secrets, rareté et caractéristiques du module). Les **passants** sont la foule du module (`createCrowd`), les **agents et soldats** sont des `createPerson`. Les **effets** (explosions, étincelles, débris, fumée) viennent de `common/fx`.
+- **Ville en modèles GLB** (`assets/models/roads`, `buildings`, `nature`) à la place des blocs en code : tuiles de route avec trottoirs et marquages (droites, virages, T, croisements, bouts, variantes à barrières pour les autoroutes), maisons Kenney en couronne autour des blocs, lampadaires, plots, bennes, arbres, cactus, rochers, clôtures. **Chargés une fois, instanciés** (un `InstancedMesh` par modèle pour toute la scène) : ≈ 130-145 appels de rendu.
+- **Touches : Z Q S D + flèches** (au volant et à pied), pas de W/A. Aucun son. Aucune triche intégrée. Hors connexion.
+- Tout le jeu précédent est conservé : conduite arcade, police 0-6 (barrages, herses, hélicos, chars, soldats), à pied + vol de véhicules, Char qui tire, garage et personnages, 29 types de missions × 3 paliers, 38 easter eggs (cachettes accessibles par rampe), défis à balise, écrans titre / missions / fin de partie, HUD `arcade`.
 
-## Vérifié (navigateur sans carte graphique, Chromium + rendu logiciel)
-Démarrage titre → partie, conduite, collisions, destruction, police niveau 6, sortie/montée à pied, tir du char, ramassage d'un easter egg, tableau des missions, garage, fin de partie, génération de 19 881 cellules sans erreur, 5 biomes visités. Un robot aux touches aléatoires pendant 40 s : aucune erreur console. ≈ 85–130 appels de rendu.
+## Vérifié (Chromium sans carte graphique, rendu logiciel)
+Titre, garage (véhicules du module), partie, conduite sur les tuiles de route, collisions avec bâtiments et décor, police niveau 5 et 6 (poursuite, tirs), sortie / montée à pied, tir du char, easter egg ramassé, tableau des missions, fin de partie, 5 biomes visités, robot au clavier : **aucune erreur console**. `node tools/check-imports.mjs` : aucune erreur dans `games/arcade/`.
 
 ## Pas fait / limites
-- **Pas testé sur une vraie carte graphique** ni sur tactile/manette (le bouton rouge accepte le toucher, mais il n'y a pas de stick virtuel).
-- Les modules communs `vehicles`, `people`, `fx` n'ont **pas** été utilisés (stubs à l'époque) : Arcade embarque ses propres modèles et particules en blocs. Demande possible aux missions 4 : brancher `createVehicle(style 'voxel')` si l'on veut la déformation/les dégâts communs.
-- Les agents ne remontent pas dans les véhicules ; pas de mission « sauver quelqu'un » ; pas de ponts au-dessus des routes (seulement au-dessus de la mer).
-- `precache.json` / `sw.js` (propriété du chef d'orchestre) doivent être régénérés pour inclure `games/arcade/` hors connexion.
+- **Pas testé sur une vraie carte graphique**, ni au tactile / à la manette (le bouton rouge répond au toucher, mais pas de stick virtuel).
+- Les modèles de maisons Kenney sont des **maisons de banlieue** : la « ville » est une ville basse et dense (pas de gratte-ciel dans le kit). Les toits des maisons ne sont pas atterrissables.
+- Resté en code : sol en aplats, rampes, plateformes d'easter eggs, station-service, port, piste, derrick (pas de modèles équivalents dans les kits fournis).
+- Les personnages **jouables** (12, avec chapeaux et avantages) et les animaux gardent leurs modèles en blocs d'Arcade : le module `people` n'a pas ces variantes.
+- Pas d'agents qui remontent dans les véhicules ; pas de mission « sauver quelqu'un » ; pas de ponts au-dessus des routes (seulement au-dessus de la mer, tuiles de route sur l'eau).
+- `precache.json` / `sw.js` (chef d'orchestre) doivent inclure `games/arcade/` pour le hors-ligne.
 - Équilibrage (prix, difficulté, fréquence des défis) à ajuster en jouant.

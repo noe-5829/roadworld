@@ -107,6 +107,8 @@ export function materials() {
     flash: new THREE.MeshLambertMaterial({ vertexColors: true, color: color(0xffffff), emissive: color(0xffffff) }),
     redLamp: new THREE.MeshBasicMaterial({ color: color(0xe24b4b) }),
     blueLamp: new THREE.MeshBasicMaterial({ color: color(0x4a6cf0) }),
+    tailDim: new THREE.MeshBasicMaterial({ color: color(0x9a2323) }),
+    tailOn: new THREE.MeshBasicMaterial({ color: color(0xff3b30) }),
     lampOff: new THREE.MeshBasicMaterial({ color: color(0x222630) }),
     glow: new THREE.MeshBasicMaterial({ color: color(0xfad24c) }),
     cube: new THREE.MeshLambertMaterial({ color: 0xffffff }),

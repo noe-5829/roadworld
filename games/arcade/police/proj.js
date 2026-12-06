@@ -1,7 +1,7 @@
 // Projectiles : balles (agents, hélicos) et obus (chars, véhicule armé du joueur).
 export function createProjectiles(S) {
   const list = [];
-  const wrapHit = (x, y, z, r) => { for (const v of S.vehicles) if (v.state !== 'wreck' && !v.fly && Math.hypot(v.x - x, v.z - z) < v.r + r + v.m.l * 0.3 && y < v.y + v.m.h + 0.5) return v; return null; };
+  const wrapHit = (x, y, z, r) => { for (const v of S.vehicles) if (!v.destroyed && !v.fly && Math.hypot(v.x - x, v.z - z) < v.r + r + v.m.l * 0.3 && y < v.y + v.m.h + 0.5) return v; return null; };
   return {
     list,
     fire(o) { list.push({ x: o.x, y: o.y, z: o.z, vx: o.vx, vy: o.vy || 0, vz: o.vz, life: o.life || 1.6, dmg: o.dmg, kind: o.kind || 'bullet', owner: o.owner, team: o.team, r: o.kind === 'shell' ? 0.5 : 0.2 }); },
@@ -15,7 +15,7 @@ export function createProjectiles(S) {
         S.world.queryStatic(p.x, p.z, 0.1, p.y - 0.5, (k) => { if (k === 'box') blocked = true; });
         if (p.team === 'law') {
           const pv = S.player.vehicle;
-          if (pv && pv.state !== 'wreck' && Math.hypot(pv.x - p.x, pv.z - p.z) < pv.r + 1.2 && p.y < pv.y + pv.m.h + 0.4) { hit = pv; }
+          if (pv && !pv.destroyed && Math.hypot(pv.x - p.x, pv.z - p.z) < pv.r + 1.2 && p.y < pv.y + pv.m.h + 0.4) { hit = pv; }
           else if (!pv && S.player.person && S.player.person.state === 'walk' && Math.hypot(S.player.person.x - p.x, S.player.person.z - p.z) < 0.8) hit = S.player.person;
         } else { const v = wrapHit(p.x, p.y, p.z, p.r); if (v && v !== p.owner) hit = v; }
         const ground = p.kind === 'shell' && p.y <= 0.2;

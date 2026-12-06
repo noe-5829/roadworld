@@ -2,25 +2,26 @@
 // Coordonnées : celles de la scène = celles du monde (pas d'origine flottante dans Arcade : le noyau ne reçoit jamais update()).
 import { createStreamer } from '../../../common/render/index.js';
 import { materials } from '../gfx/voxel.js';
-import { CELL, ROAD_W, HW_W, biomeOf, hasV, hasH, isHw, roadHalf, roadAt, isWater } from './layout.js';
+import { CELL, TILE, biomeOf, hasV, hasH, isHw, roadHalf, roadAt, isWater } from './layout.js';
 import { genCell, DIRS } from './gen.js';
 import { PROPS, propGeo } from './props.js';
-import { hash2 } from './noise.js';
+import { createPool } from './pool.js';
 
 export { CELL, biomeOf, roadAt, isWater, DIRS };
 const key = (cx, cz) => cx * 100003 + cz;
 const SOFT = new Set(['tree', 'pine', 'palm', 'cactus', 'bush', 'bin', 'cone', 'bench', 'fence', 'hydrant', 'mailbox', 'sign', 'snowman']);
 
 export function createWorld(ctx, opts = {}) {
-  const THREE = ctx.THREE, mats = materials();
+  const THREE = ctx.THREE, mats = materials(), assets = opts.assets || null;
   const cells = new Map();
-  const zero = new THREE.Matrix4().makeScale(0, 0, 0);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
+  const pool = createPool(ctx);
+  if (assets) for (const id of opts.modelIds || []) { const a = assets.get(id); if (a) pool.register(id, a.geo, a.mat, /road-/.test(id) ? 520 : /tree|palm|pine|cactus|bush|rock|fence|lamp|light|cone|dumpster/.test(id) ? 340 : 160); }
+  for (const t of Object.keys(PROPS)) if (PROPS[t].make) pool.register('vb:' + t, propGeo(t), mats.solid, 120);
   const density = () => ctx.perf.tier.density;
 
   function* build(cx, cz) {
     const egg = opts.eggAt ? opts.eggAt(cx, cz) : null;
-    const data = genCell(cx, cz, { egg });
+    const data = genCell(cx, cz, { egg, assets });
     yield;
     const g = new THREE.Group();
     const mesh = new THREE.Mesh(data.vb.geometry(), mats.solid);
@@ -28,20 +29,14 @@ export function createWorld(ctx, opts = {}) {
     g.add(mesh);
     data.vb = null;
     yield;
-    // décor : un InstancedMesh par type
-    const byType = {};
+    // décor : on retire une partie des éléments mous quand la qualité est basse (moins d'objets plutôt que moins de qualité)
     const d = density();
     data.props = data.props.filter((p, i) => !(SOFT.has(p.type) && (i * 0.618034) % 1 > d + 0.25));
-    for (const p of data.props) (byType[p.type] = byType[p.type] || []).push(p);
-    for (const t in byType) {
-      const list = byType[t], im = new THREE.InstancedMesh(propGeo(t), mats.solid, list.length);
-      im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      list.forEach((p, i) => {
-        e.set(0, p.yaw, 0); q.setFromEuler(e);
-        im.setMatrixAt(i, m4.compose(p3.set(p.x, 0, p.z), q, s3.set(p.scale, p.scale, p.scale)));
-        p.inst = im; p.idx = i; p.r = PROPS[t].r * p.scale; p.def = PROPS[t];
-      });
-      g.add(im);
+    data.slots = [];
+    for (const it of data.inst) { const i = pool.add(it.key, it.x, it.y, it.z, it.yaw, it.sc); if (i >= 0) data.slots.push([it.key, i]); }
+    for (const p of data.props) {
+      p.def = PROPS[p.type]; p.r = p.def.r * p.scale; p.slot = pool.add(p.key, p.x, 0, p.z, p.yaw, p.sc);
+      if (p.slot < 0) p.dead = true;                       // pool plein : l'objet n'existe pas (et n'a pas d'obstacle)
     }
     data.group = g;
     cells.set(key(cx, cz), data);
@@ -51,12 +46,13 @@ export function createWorld(ctx, opts = {}) {
 
   const streamer = createStreamer(ctx, {
     cell: CELL, build, place: false, loadRadius: opts.loadRadius || 150, backFactor: 0.95, unloadRadius: (opts.loadRadius || 150) * 1.5, maxQueue: 10,
-    onUnload: (obj, cx, cz) => { const d = cells.get(key(cx, cz)); if (d && opts.onCellFree) opts.onCellFree(cx, cz, d); cells.delete(key(cx, cz)); },
+    onUnload: (obj, cx, cz) => { const d = cells.get(key(cx, cz)); if (d) { if (opts.onCellFree) opts.onCellFree(cx, cz, d); for (const [k, i] of d.slots) pool.remove(k, i); for (const p of d.props) if (!p.dead) pool.remove(p.key, p.slot); } cells.delete(key(cx, cz)); },
   });
 
   const world = {
     streamer, cells,
-    update(x, z, fx = 0, fz = -1) { streamer.update(p3.set(x, 0, z), s3.set(fx, 0, fz)); },
+    pool,
+    update(x, z, fx = 0, fz = -1) { streamer.update(new THREE.Vector3(x, 0, z), new THREE.Vector3(fx, 0, fz)); pool.flush(); },
     cellOf: (x, z) => cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))),
     loaded: (x, z) => cells.has(key(Math.floor(x / CELL), Math.floor(z / CELL))),
     /** Appelle fn(kind, ref) pour chaque obstacle statique qui chevauche le disque (x, z, r) à la hauteur y.
@@ -78,13 +74,10 @@ export function createWorld(ctx, opts = {}) {
         const px = x - r.x, pz = z - r.z, u = px * r.dx + pz * r.dz, v = px * r.dz - pz * r.dx;
         if (Math.abs(v) < r.w / 2 && u > -r.len / 2 && u < r.len / 2) h = Math.max(h, r.h * (u + r.len / 2) / r.len);
       }
-      for (const b of c.boxes) if (b.top <= y + 0.9 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) h = Math.max(h, b.top);
+      for (const b of c.boxes) if (b.roof !== false && b.top <= y + 0.9 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) h = Math.max(h, b.top);
       return h;
     },
-    smash(p) {
-      if (p.dead) return; p.dead = true;
-      p.inst.setMatrixAt(p.idx, zero); p.inst.instanceMatrix.needsUpdate = true;
-    },
+    smash(p) { if (p.dead) return; p.dead = true; pool.remove(p.key, p.slot); },
     /** Position et cap sur une route, dans l'anneau [minR, maxR] autour de (x, z) ; null si rien de chargé. */
     roadSpawn(x, z, minR, maxR, rnd = Math.random) {
       for (let t = 0; t < 10; t++) {
@@ -104,8 +97,8 @@ export function createWorld(ctx, opts = {}) {
       }
       return null;
     },
-    laneOffset: (line, rnd = Math.random) => (isHw(line) ? (rnd() < 0.5 ? 2.5 : 6.5) : 3),
-    dispose() { streamer.dispose(); },
+    laneOffset: () => TILE * 0.15,                       // milieu d'une voie : l'asphalte fait 0,6 tuile de large
+    dispose() { streamer.dispose(); pool.dispose(); },
   };
   function lane(rnd, axis, line, along, dir) {
     const [dx, dz] = DIRS[dir], off = world.laneOffset(line, rnd), rx = -dz, rz = dx;

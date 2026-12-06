@@ -52,7 +52,7 @@ export function createEggs(S) {
     /** Exploits : appelé à chaque pas de jeu en partie. */
     tick(dt) {
       const v = S.player.vehicle, p = S.player.person, run = S.run;
-      if (v && v.state !== 'wreck') {
+      if (v && !v.destroyed) {
         st.rev = v.speed < -3 ? st.rev + -v.speed * dt : 0; if (st.rev >= 300) grant('recul');
         st.idle = Math.abs(v.speed) < 0.5 && S.wanted.level === 0 && !v.air ? st.idle + dt : 0; if (st.idle >= 45) grant('pause');
         if (v.air) { let dy = v.yaw - st.lastYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); st.spin += Math.abs(dy); if (st.spin >= 4 * Math.PI) grant('vrille'); } else st.spin = 0;

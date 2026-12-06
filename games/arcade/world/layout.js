@@ -2,7 +2,7 @@
 // Tout est pur et déterministe (aucun état sauf des caches).
 import { hash2, fbm } from './noise.js';
 
-export const CELL = 64, ROAD_W = 12, HW_W = 18, SIDEWALK = 2.6, SEED = 1337;
+export const CELL = 64, TILE = CELL / 6, ROAD_W = TILE, HW_W = TILE, SIDEWALK = 0, SEED = 1337;   // une cellule = 6 tuiles de route (modèles GLB 1 × 1 unité)
 const cacheB = new Map();
 const ROAD_P = { city: 0.97, suburb: 0.88, country: 0.5, desert: 0.36, snow: 0.45, port: 0.9, sea: 0 };
 
@@ -25,7 +25,7 @@ export function biomeOf(cx, cz) {
   return b;
 }
 export const isHw = (i) => ((i % 8) + 8) % 8 === 0;
-export const roadHalf = (i) => (isHw(i) ? HW_W : ROAD_W) / 2;
+export const roadHalf = () => TILE / 2;
 
 /** Segment de route vertical (ligne x = i·64) entre z = j·64 et (j+1)·64 ? */
 export function hasV(i, j) {

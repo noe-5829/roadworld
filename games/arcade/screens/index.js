@@ -23,7 +23,7 @@ export function createScreens(S, stage) {
       const stats = el('div', 'ar-stats'); stats.append(el('span', '', `${fmt(S.save.cash)} $`), el('span', '', `Record ${fmt(S.save.best)}`), el('span', '', `Missions ${S.missions.completed()}/${S.missions.total}`));
       titleEl.append(logo, cars, menu, stats);
       document.getElementById('rw-ui').append(titleEl);
-      const pick = ['citadine', 'taxi', 'buggy', 'suv', 'dragster', 'bus', 'bolide'].map((id) => VEHICLES.find((v) => v.id === id));
+      const pick = ['compact', 'taxi', 'buggy', 'suv', 'sport', 'bus', 'bolide'].map((id) => VEHICLES.find((v) => v.id === id));
       setTimeout(() => stage.row(cars, pick), 30);
     },
     hideTitle() { if (titleEl) { titleEl.remove(); titleEl = null; } },

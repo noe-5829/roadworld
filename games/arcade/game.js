@@ -4,12 +4,14 @@
 import { defineGame } from '../../common/core/index.js';
 import { createSky } from '../../common/sky/index.js';
 import { createWorld } from './world/index.js';
+import { MANIFEST, ALL_IDS, buildAssets } from './world/assets.js';
 import { biomeOf, CELL, roadAt, isWater } from './world/layout.js';
 import { createFx } from './gfx/fx.js';
 import { createHub } from './hub.js';
-import { stepDrive } from './cars/drive.js';
-import { collideStatic, collideVehicles, collidePeds } from './cars/collide.js';
-import { syncVisual, removeVehicle } from './cars/vehicle.js';
+import { collideVehicles, collidePeds } from './cars/collide.js';
+import { removeVehicle } from './cars/vehicle.js';
+import { track } from './cars/track.js';
+import { createCrowd } from '../../common/people/index.js';
 import { syncPed, removePed } from './people/ped.js';
 import { createTraffic } from './traffic/index.js';
 import { createPolice } from './police/index.js';
@@ -29,10 +31,11 @@ const START = { x: 67, z: 96, yaw: 0 };
 export default defineGame({
   id: 'arcade', title: 'Arcade', saveSchema: 1,
   bindings: {
-    accelerate: ['z', 'w', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'a', 'ArrowLeft'], right: ['d', 'ArrowRight'],
+    accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],
     hand: [' '], nitro: ['Shift', '1'], fire: ['f', 'Enter'], interact: ['e'], slot2: ['2'], missions: ['m'], pause: ['Escape', 'p'],
   },
-  init(c) {
+  register(c) { c.loader.register(MANIFEST, import.meta.url); },
+  async init(c) {
     ctx = c;
     S = createHub(ctx);
     S.save = Object.assign(DEFAULT_SAVE(), ctx.save.get('p', {}) || {});
@@ -41,6 +44,7 @@ export default defineGame({
     sky = createSky(ctx, { style: 'flat', startHour: 11, weather: 'clear', dayLengthSec: 1500 });
     ctx.camera.fov = 32; ctx.camera.updateProjectionMatrix();
     S.fx = createFx(ctx);
+    S.crowd = createCrowd(ctx, { max: Math.max(12, ctx.perf.tier.maxPeople), style: 'voxel' });
     S.econ = createEconomy(S);
     S.wanted = createWanted(S);
     S.player = createPlayer(S);
@@ -49,12 +53,18 @@ export default defineGame({
     S.missions = createMissions(S);
     S.eggs = createEggs(S);
     S.pick = createPickups(S);
+    let assets = null;                                       // la ville est faite de modèles GLB ; sans eux : routes plates, pas de maisons (le jeu reste jouable)
+    try { await ctx.loader.load(ALL_IDS, (p) => ctx.ui.loading.progress(p)); assets = buildAssets(ctx); } catch (e) { ctx.log('modèles de ville indisponibles :', e.message); }
+    S.assets = assets;
     S.world = world = createWorld(ctx, {
+      assets, modelIds: ALL_IDS,
       eggAt: (cx, cz) => S.eggs.eggAt(cx, cz),
       onCell: (cx, cz, d) => { S.eggs.onCell(cx, cz, d); S.traffic.onCell(cx, cz, d); },
       onCellFree: (cx, cz, d) => S.eggs.onCellFree(cx, cz, d),
-      loadRadius: 40 + 100 * Math.min(1.2, ctx.perf.tier.viewDistance / 400 + 0.4),
+      loadRadius: 118,
     });
+    S.fx.module.ground = (x, z) => world.groundAt(x, z, 0);
+    ctx.events.on('vehicle:crash', (e) => { if (e.vehicle.isPlayer) S.shake(Math.min(0.8, e.impulse / 22)); });
     stage = createStage(ctx);
     garage = createGarage(S, stage);
     screens = createScreens(S, stage);
@@ -82,24 +92,23 @@ export default defineGame({
     // ---- IA ----
     if (playing) { S.traffic.update(dt); S.police.update(dt, T); S.wanted.update(dt); }
     else S.police.proj.update(dt);
-    // ---- physique ----
+    // ---- physique (module common/vehicles : conduite, dégâts, flammes) ----
     const list = S.vehicles.slice();
     for (const v of list) {
       if (v.dead) continue;
       v.hitCd -= dt; if (v.hitCd < 0) v.hitCd = 0;
-      if (v.fly) { S.grid.update(v, v.x, v.z); syncVisual(S, v, dt, T); continue; }
-      if (v.state === 'wreck') { const k = Math.exp(-1.6 * dt); v.vx *= k; v.vz *= k; v.yawRate *= k; v.ctrl.throttle = 0; v.ctrl.steer = 0; }
-      if (!v.isPlayer && v.state !== 'wreck' && !v.ai && v.team === 'player') { v.vx *= Math.exp(-3 * dt); v.vz *= Math.exp(-3 * dt); }
-      stepDrive(S, v, dt);
-      v.water = isWater(v.x, v.z); if (v.water && v.state !== 'wreck') S.hurt(v, 22 * dt, null);
-      collideStatic(S, v, dt);
+      if (v.slipT > 0) { v.slipT -= dt; if (v.slipT <= 0) v.perfK = v.isPlayer ? 1 + ((S.save.owned[S.save.selVeh] || {}).lvl || 0) * 0.05 : 1; }
+      const c = v.ctrl; if (v.destroyed) { c.throttle = 0; c.steer = 0; c.handbrake = false; c.nitro = false; }
+      S.wif.cur = v; v.step(dt, c); S.wif.cur = null;
+      if (v.isPlayer) track(S, v, dt);
+      if (!v.fly && !v.destroyed && v.state.onGround && S.wif.surface(v.x, v.z) === 'water') S.hurt(v, 22 * dt, null);
       S.grid.update(v, v.x, v.z);
     }
     for (const v of list) if (!v.dead && !v.fly) collideVehicles(S, v);
     for (const v of list) if (!v.dead && !v.fly && (Math.abs(v.vx) + Math.abs(v.vz) > 3) && !(v.team === 'law' && S.peds.length === 0)) collidePeds(S, v);
-    for (const v of list) if (!v.dead) syncVisual(S, v, dt, T);
-    for (const p of S.peds.slice()) { if (p.hitCd > 0) p.hitCd -= dt; if (p.state !== 'fly') syncPed(p); }
+    for (const p of S.peds.slice()) { if (p.hitCd > 0) p.hitCd -= dt; if (p.state !== 'fly') syncPed(S, p, dt); }
     if (S.player.person && S.player.person.hitCd === undefined) S.player.person.hitCd = 0;
+    S.crowd.update(dt);
     // ---- systèmes ----
     S.fx.update(dt); S.econ.update(dt);
     if (playing) {
@@ -201,7 +210,7 @@ function minimap(g, w, h) {
     const dx = x - p.x, dz = z - p.z, px = (c * dx - sn * dz) / s + w / 2, py = (sn * dx + c * dz) / s + h / 2;
     if (px < 2 || py < 2 || px > w - 2 || py > h - 2) return; g.fillStyle = col; g.fillRect(px - sz / 2, py - sz / 2, sz, sz);
   };
-  for (const v of S.vehicles) if (v.team === 'law' && v.state !== 'wreck') dot(v.x, v.z, ((T * 4) | 0) % 2 ? '#e24b4b' : '#4a6cf0', 4);
+  for (const v of S.vehicles) if (v.team === 'law' && !v.destroyed) dot(v.x, v.z, ((T * 4) | 0) % 2 ? '#e24b4b' : '#4a6cf0', 4);
   const b = S.pick.beacon(); if (b) dot(b.x, b.z, '#fad24c', 6);
   g.fillStyle = '#fff'; g.fillRect(w / 2 - 2.5, h / 2 - 2.5, 5, 5);
 }
@@ -215,6 +224,6 @@ function hud(dt) {
   const slots = JSON.stringify([v ? Math.round((1 - v.nitro) * 20) : 20, S.items.repair]);
   if (slots !== lastSlots) { lastSlots = slots; h.set('slots', [{ icon: 'bolt', cooldown: v ? 1 - v.nitro : 1 }, { icon: 'heart', count: S.items.repair, cooldown: S.items.repair ? 0 : 1 }]); }
   let act = '';
-  if (v && v.spec.armed) act = 'fire'; else if (v) act = 'exit'; else if (p && S.player.nearestEnterable(p.x, p.z, 3.6)) act = 'car';
+  if (v && v.def.armed) act = 'fire'; else if (v) act = 'exit'; else if (p && S.player.nearestEnterable(p.x, p.z, 3.6)) act = 'car';
   if (act !== lastAct) { lastAct = act; h.set('action', act ? { icon: act, onPress: () => (act === 'fire' ? S.player.fire() : S.player.interact()) } : null); }
 }
