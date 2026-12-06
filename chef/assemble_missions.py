@@ -11,7 +11,7 @@ J = 'legacy/src/js/'
 LEG = {
  4: [J + f for f in ['21-models.js', '40-player-car.js', '42-damage.js', '43-people.js', '50-traffic.js', '51-particles.js', '70-simulation.js', '31-tools.js', '68-cannon.js']],
  5: ['legacy/src/BIOME-VILLE.txt'] + [J + f for f in ['00-core.js', '20-terrain-shader.js', '22-chunks.js', '23-structures.js', '24-sites.js', '65-city.js', '52-animals.js', '21-models.js', '31-tools.js']],
- 6: ['legacy/src', 'legacy/route-infinie-v17.html'],
+ 6: ['legacy/src'],
  7: [J + f for f in ['66-police.js', '67-foot.js', '64-survival.js', '68-cannon.js', '65-city.js', '61-entities.js', '62-shop.js', '60-economy.js']],
 }
 HEAD = """> **État du dépôt au 3 décembre 2026** : noyau v1 (`common/core`), interface (`common/ui`, `menu`), ciel, météo et rendu (`common/sky`, `common/render`) et `vendor/three/GLTFLoader.js` sont livrés et fusionnés. Restent à faire : `common/vehicles`, `common/people`, `common/fx` (mission 4), puis les trois jeux (missions 5, 6, 7).

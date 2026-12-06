@@ -347,7 +347,7 @@ def run_pages(args):
 
 
 # ---------------------------------------------------------------- mode « offline »
-OFFLINE_PAGES = dict(PAGES, legacy='legacy/route-infinie-v17.html')
+OFFLINE_PAGES = dict(PAGES)
 OFFLINE_EXPECT = dict(EXPECT, legacy='Route Infinie')
 
 
