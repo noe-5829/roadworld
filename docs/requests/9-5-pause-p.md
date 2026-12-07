@@ -19,3 +19,6 @@ Toujours vrai. `games/libre/game.js:48` (`pause: ['Escape']`, P = mode photo).
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai. `games/libre/game.js:75`.
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+Toujours vrai. `games/libre/game.js:88`.

@@ -19,3 +19,6 @@ Toujours vrai. `games/goofy/manifest.js:2` (liste de scripts) · `games/goofy/en
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai. `games/goofy/manifest.js:2` · `games/goofy/config.js:8`. Le testeur mesure 409 appels de rendu (budget 350 : `8-6-goofy-poids-rendu`).
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+En partie faite (`START_MONEY` est lu : `games/goofy/config.js:9`). Reste : `games/goofy/manifest.js:2` (liste de scripts, le nom est réservé aux ressources) et la lecture de `ctx.perf.tier` (aucune dans `games/goofy/`).

@@ -1,7 +1,7 @@
 # Goofy : « Effacer la partie » ne l'efface pas ; accès direct à localStorage
 De : mission 9 (Relecteur)   Vers : mission 6 (Goofy)
 Urgence : confort
-État : ouverte
+État : faite
 
 ## Contexte
 Revue du 5 décembre 2026 (`main` 37a99cf), point M2 de `docs/REVUE.md`.
@@ -19,3 +19,6 @@ RÉPONSE :
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 **Plus grave qu'annoncé.** Le noyau efface maintenant les anciennes clés d'un jeu qui déclare `legacySave` ; Goofy ne le déclare pas et lit `localStorage` lui-même. Résultat : « Effacer la partie » vide `roadworld.goofy`, mais la clé `route-infinie-v17` reste et `importV17` la relit au rechargement (`games/goofy/save/v17-import.js:6` n'importe que si `progress` manque, `:9-10` lit la clé). L'argent, les achats et le Léviathan de la v17 reviennent, contre `docs/DIRECTION.md:25`. Retirer la reprise (comme dit plus haut : `games/goofy/game.js:5, 16`, `save/v17-import.js`) règle les deux.
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+Vérifié : `games/goofy/save/` ne contient plus que `cheats.js`, aucune référence à `route-infinie-v17` ni `gabriel-img` dans `games/goofy/`, `check-imports` répond OK. « Effacer la partie » vide donc bien le jeu.

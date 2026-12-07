@@ -46,7 +46,25 @@ Mises en page : **arcade** = tout (mini-carte, score + argent, 2 cases, lampes, 
 - **Réglages** : qualité (`ctx.perf.setQuality` + `settings.quality`), **plafond d'images** (`settings.fpsCap` : 30 / 60 / 0 = libre — **le noyau doit l'appliquer**, voir la demande), résolution (`resolutionScale`), compteur d'images (`showFps`), mouvement réduit (`reducedMotion`, classe `rw-reduced` sur `<html>`), export / import / effacement de la partie (`ctx.save.clear()` : supprime aussi les anciennes clés `legacySave`), réinitialisation (`ctx.settings.reset()`). Pas de réglage de volume : l'audio est désactivé pour l'instant.
 - **Commandes** : lit `ctx.input.describe()` (libellés et touches déjà formatés par le noyau : c'est la seule table de libellés) et, à défaut, `ctx.input.bindings()`. « Changer » capte la prochaine touche et appelle `ctx.input.rebind(action, [touche])` ; le noyau l'écrit dans `settings.keybinds[jeu][action]` (callback `onRebind`), l'interface n'écrit pas deux fois. « Touches par défaut » appelle `ctx.input.resetBindings()`. Signale si la touche sert déjà ailleurs.
 - **Deux panneaux qui se partagent une touche** (`panels.js`) : `createPanelCycle({ first, second })` → `next()` fait tourner les états `both → first → second → none` (touche H de Goofy). Exporté par `common/ui/index.js`.
-- **Écran-titre commun** (`title.js`) : `createTitleScreen({ logo, tagline, buttons, footer })` → logo Silkscreen, phrase, boutons (`kind` : `primary` par défaut, `secondary`, `danger`, `good`), pied de page. Le bouton principal est une face sombre à liseré d'accent (contraste sur fond jaune). Couleur d'accent et fond = thème (`data-theme`). Exporté par `common/ui/index.js`. Demandé aux missions Goofy, Arcade et Libre (`docs/requests/10-*-design.md`).
+- **Écran-titre commun** (`title.js`) : `createTitleScreen({ logo, tagline, buttons, footer })` → logo Silkscreen, phrase, boutons (`kind` : `primary` par défaut, `secondary`, `danger`, `good`), pied de page. Retourne `{ el, buttons, show(), hide(), remove() }`. Le bouton principal est une face sombre à liseré d'accent (`--rw-accent`, 1,1 × `--u`) : lisible sur les trois fonds (jaune, vert/bleu, rose). Couleur d'accent et fond = thème (`data-theme`). Exporté par `common/ui/index.js`. Clics : les enfants directs de `#rw-ui` captent la souris.
+
+**Brancher l'écran-titre dans un jeu** (vague B, issue #33) :
+```js
+import { createTitleScreen } from '../../common/ui/index.js';
+
+const title = createTitleScreen({
+  logo: 'Goofy',                                   // texte, ou un nœud SVG
+  tagline: 'On fait n’importe quoi. Léviathan à gagner.',
+  buttons: [
+    { label: 'Jouer', kind: 'primary', onPress: () => { title.hide(); startGame(); } },
+    { label: 'Réglages', kind: 'secondary', onPress: () => ctx.ui.settings.open(() => title.show()) },
+    { label: 'Commandes', kind: 'secondary', onPress: () => ctx.ui.controls.open() },
+  ],
+  footer: 'Record 0 $',
+});
+// au démarrage : title.show() ; quand la partie commence : title.hide() ; à la fin : title.show()
+```
+`mount: false` ne l'ajoute pas à l'interface (à faire soi-même). Dans la page du jeu, `data-theme` doit être posé dans le HTML pour que l'écran ait déjà ses couleurs.
 - **Pictogrammes** : `icon('lock')` (cadenas) ajouté à `icons.js`.
 - `ui.loading.show(titre)` · `progress(0–1)` (barre en 20 paliers) · `hide()`.
 - `ui.toast(texte, { kind:'info'|'good'|'bad', duration })` — 4 au plus à l'écran.

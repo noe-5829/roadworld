@@ -19,3 +19,6 @@ Toujours vrai d'après le code (non revu à l'écran). `games/arcade/screens/arc
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai d'après le code (non revu à l'écran). `games/arcade/screens/arcade.css:4, 5`.
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+Toujours vrai d'après le code (CSS inchangé par la v3 ; non revu à l'écran). `games/arcade/screens/arcade.css:4, 5`.

@@ -21,4 +21,9 @@ Non examinés : `cheats.html` (page de triche) et les fins de partie. À vérifi
 ## Besoin (API souhaitée)
 `createTitleScreen({ logo, tagline, buttons, footer })` et `createPanelCycle(...)`, tous deux exportés par `common/ui/index.js`.
 
+## Mise à jour 7 décembre (issue #33, vague B)
+Le composant est prêt et vérifié : un vrai clic sur « Jouer » appelle `onPress`, et `hide()` masque l'écran.
+Exemple complet pour brancher l'accueil : `common/ui/AGENT.md`, section « Brancher l'écran-titre dans un jeu ».
+Points à trancher avec Noé : garder l'aperçu de la voiture (FACE / PROFIL) à droite, ou le déplacer dans les réglages.
+
 RÉPONSE :

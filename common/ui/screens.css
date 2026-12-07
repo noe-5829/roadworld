@@ -57,5 +57,5 @@
 /* bouton principal de l'écran-titre : face sombre + liseré de l'accent du thème (sinon jaune sur fond jaune chez Arcade) */
 .rw-title-screen .rw-btn:not(.rw-btn--secondary):not(.rw-btn--danger):not(.rw-btn--good) {
   --b: var(--rw-ink); --b-deep: var(--rw-ink); --b-ink: var(--rw-paper);
-  box-shadow: inset 0 calc(var(--u) * .45) 0 var(--rw-accent), var(--rw-shadow);
+  box-shadow: inset 0 calc(var(--u) * 1.1) 0 var(--rw-accent), var(--rw-shadow);
 }

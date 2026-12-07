@@ -19,3 +19,6 @@ Toujours vrai. `games/libre/hud/index.js:60, 61, 67, 74`.
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai. `games/libre/hud/index.js:62, 63, 69, 76`. À faire avant d'y ajouter les améliorations de la voiture (`docs/PLAN.md`).
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+Toujours vrai : `games/libre/hud/index.js:62, 63, 69`. À faire avant d'y ajouter la boutique d'améliorations (`docs/CONSIGNES-VAGUE-B.md`) ; `ui.garage.show` existe (`CONTRACT.md:68`).

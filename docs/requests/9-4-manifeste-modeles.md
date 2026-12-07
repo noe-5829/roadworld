@@ -19,3 +19,6 @@ Toujours vrai. `common/vehicles/manifest.js:1-5` dit les GLB absents ; `common/v
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai. `common/vehicles/manifest.js:1-4` · `common/vehicles/AGENT.md:87` (« n'étaient pas dans `inputs/` »).
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+Toujours vrai. `common/vehicles/manifest.js:2` · `common/vehicles/AGENT.md:87`.

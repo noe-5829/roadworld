@@ -17,4 +17,8 @@ Déjà conforme : pause, réglages, commandes (composants communs), thème `libr
 ## Besoin (API souhaitée)
 Composants communs et `icon('lock')`. Aucune nouvelle API.
 
+## Mise à jour 7 décembre (issue #33, vague B)
+Libre n'a pas d'écran d'accueil aujourd'hui : il entre directement dans le monde. L'écran-titre commun peut être ajouté au lancement (« Jouer », « Garage », « Réglages », « Commandes ») : exemple dans `common/ui/AGENT.md`, section « Brancher l'écran-titre dans un jeu ». Le composant est vérifié (clic sur « Jouer », `hide()`) et le liseré vert ressort sur le fond bleu du thème Libre.
+À décider avec Noé : faut-il un accueil dans Libre, ou seulement un bouton « Menu » en pause ?
+
 RÉPONSE :

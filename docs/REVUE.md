@@ -1,144 +1,90 @@
-# Revue de cohérence — 7 décembre 2026
-Relecteur : Agent 5 (ancienne mission 9). Version examinée : `main`, commit `4012f4c` (fusion de la PR #25). Revue précédente : commit `2f12862` (6 décembre). Les numéros de ligne valent pour `4012f4c` ; pour `docs/`, ils désignent la version d'avant les corrections de cette revue.
+# Revue de cohérence — 7 décembre 2026 (lot 4)
+Relecteur : Agent 5 (ancienne mission 9). Version examinée : `main`, commit `05e816e` (fusion de la PR #27, qui contient le lot 4 et les consignes de la vague B). Revue précédente : commit `4012f4c`. Les numéros de ligne valent pour `05e816e` ; pour `docs/`, ils désignent la version d'avant les corrections de cette revue.
 
 ## Les règles, jeu par jeu
 | Règle | Libre | Goofy | Arcade |
 |---|---|---|---|
 | Aucun son | oui | oui (`games/goofy/audio/41-audio.js` ne fait rien) | oui |
 | Aucun CDN ni fichier distant | oui | oui | oui |
-| Aucune triche (permise dans Goofy) | oui | sans objet | oui |
-| Z Q S D + flèches | oui (`game.js:73`, à pied aussi : `game.js:166, 170`) | **non** (B2) | oui (`game.js:34`, `onfoot/player.js:60, 65`) |
+| Aucune triche (permise dans Goofy) | oui | sans objet (page cachée : `games/goofy/game.js:17`) | oui |
+| Z Q S D + flèches | oui (`game.js:86`, à pied aussi) | **oui** (`player/30-state.js:80-85`, à pied `foot/67-foot.js:177, 181`) mais non déclarées dans `bindings` (C15) | oui (`game.js:36`) |
 | Licence MIT (dépôt) | oui (`LICENSE`, `README.md:23`) | oui | oui |
-| Une sauvegarde par jeu via `ctx.save` | oui (`game.js:58, 105`) | **écarts** (M2, C8, N1) | une seule clé `p`, **écrite trop tard** (B3) |
+| Une sauvegarde par jeu via `ctx.save` | oui (7 clés, une seule sauvegarde) | oui (`progress`, `gabriel`, `cheats` ; plus aucun accès direct à `localStorage`) | oui (clé `p`, écrite à chaque gain) |
 | Licences à jour | oui | oui | oui |
 | Jouable hors connexion | oui (par `precache.json`) | oui (idem) | oui (idem) |
 
-Licences : `node tools/check-licenses.mjs` répond « OK (374 fichiers) » ; la table couvre maintenant Arcade, le monde commun et les polices de `legacy/` (`assets/licenses/SOURCES-ET-LICENCES.md:10-12, 17-18`, `legacy-fonts-OFL.txt`).
+Les deux nouveaux modules (`common/creatures/`, `common/stunts/`) respectent aussi les règles : ni son, ni réseau, ni `localStorage`, ni `requestAnimationFrame`, ni second renderer ; leurs `demo/` ne sont pas précachées ; `common/stunts/stunts.css` l'est.
 
 ## Comment c'est vérifié
-- Dépôt cloné à jour (`4012f4c`, 12 commits depuis `2f12862`). Relus : `AGENTS.md`, `OWNERS.md`, `docs/REVUE.md`, `docs/AGENTS-NOMS.md`, `docs/DIRECTION.md`, `docs/PLAN.md`, `docs/STATUS.md`, `docs/QUESTIONS.md`, `docs/CONTRACT-CHANGELOG.md`, `common/world/AGENT.md`, et les différences de `CONTRACT.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `DESIGN.md`, `OWNERS.md` depuis `2f12862`.
-- `node tools/check-imports.mjs` (qui lit maintenant les pages HTML) : **3 erreurs**, toutes dans Goofy : `games/goofy/cheats.html:64` (C8), `games/goofy/save/v17-import.js:9, 11` (M2).
+- Dépôt cloné à jour (`05e816e`, 4 commits depuis `4012f4c`, 162 fichiers). Relus : `docs/CONSIGNES-VAGUE-B.md`, `docs/STATUS.md`, `docs/DIRECTION.md`, `docs/CONTRACT-CHANGELOG.md`, `common/creatures/AGENT.md`, `common/stunts/AGENT.md`, `common/world/AGENT.md`, `common/ui/AGENT.md` ; différences de `CONTRACT.md`, `common/ui`, `common/world`, `games/libre` et `menu`.
+- `node tools/check-imports.mjs` : **OK**, plus aucune erreur (il en avait trois). `node tools/check-licenses.mjs` : **OK (374 fichiers)**. `API_VERSION` : 1.2.0.
 - `grep` sur le son, les adresses distantes, le stockage, les touches, les polices, la triche, `requestAnimationFrame`, `WebGLRenderer`, `ctx.origin`. Aucun fichier de plus de 600 lignes dans `common/`, `games/`, `menu/` ; `tools/smoke.py` en a 611 (R1).
-- `python3 chef/build_root.py` sur une copie : `precache.json` ressort **identique** (603 fichiers). Il contient les nouveaux fichiers (`common/world/relief.js`, `common/world/vegetation/goofy.js`, `games/libre/trains/index.js`, `common/ui/panels.js`) et aucun fichier importé par le code n'en est absent.
-- `common/world/index.js` importé sous Node : tous les exports sont décrits dans `CONTRACT.md` § 10 ter.
-- **Navigateur** : pas de lancement de mon côté (Chromium n'est pas installé ici). Le testeur (Agent 4) a fait sa passe sur `2f12862` : zéro erreur, chargement sous 4 s, hors connexion complet (`tools/results/notes.md`). **Aucune passe navigateur n'existe encore sur `4012f4c`** : le monde v2 (relief de Goofy, vue lointaine), le train de Libre et la reprise de la sauvegarde dans le noyau n'ont été vus que par leurs auteurs. M7, M8 et D1 : constats de code, pas revus à l'écran.
+- `python3 chef/build_root.py` sur une copie : `precache.json` ressort **identique** (626 fichiers). Il contient `common/creatures/`, `common/stunts/` (css compris) et aucune démo.
+- Exports de `common/world/index.js` comparés à `CONTRACT.md` § 10 ter : aucun manque.
+- **Navigateur** : pas de lancement de mon côté (Chromium absent). Le testeur (Agent 4) a fait sa dernière passe sur `2f12862` ; **aucune passe n'existe sur `05e816e`** : la progression de Goofy, Arcade v3, l'écran-titre commun, le train de Libre et les deux nouveaux modules n'ont été vus que par leurs auteurs. La vague B (`CONSIGNES-VAGUE-B.md`) n'est pas encore livrée : les créatures et les cascades ne sont branchées dans aucun jeu.
 
 ## Monde commun (`common/world/`) : l'API est-elle documentée ?
-**Oui.** `CONTRACT.md` § 10 ter (écrit à la revue précédente, mis à jour dans celle-ci pour la v2 : relief 32×32, deux anneaux de cellules, budget de temps de `prebuild`, graine) décrit tout ce que le code exporte (contrôle sous Node : aucun export manquant). Reste dans `common/world/AGENT.md` (N3) : la liste des exports et la mention « Propriétaire : agent 5 », qui désigne maintenant le relecteur. Ce que le monde ne respecte toujours pas : l'origine flottante (C12) et le `manifest.js` (N2).
+**Oui.** `CONTRACT.md` § 10 ter couvre tous les exports ; `common/world/AGENT.md:32-33` les répartit maintenant entre « pour les jeux » et « internes » ; le `manifest.js` existe (`common/world/manifest.js:3`, utilisé par `models/index.js:7, 17`). Reste dans `AGENT.md:3` la mention « Propriétaire : agent 5 », qui désigne maintenant le relecteur (N3), et l'origine flottante (C12) : Goofy a la sienne (`games/goofy/player/vehicle.js:203` émet `world:rebase`), le monde commun n'en a pas, et Goofy ne l'utilise pas encore.
 
 ## Les trois documents sont-ils d'accord ? (`CONTRACT.md`, `ARCHITECTURE.md`, `DIRECTION.md`)
 | Point | Constat | Suite |
 |---|---|---|
-| Monde commun | décrit dans les trois (`DIRECTION.md:33-38`, `ARCHITECTURE.md` arborescence et décisions, `CONTRACT.md` § 10 ter) | cohérent |
-| Version du contrat | `common/core/api-version.js:4` dit 1.2.0, `CONTRACT-CHANGELOG.md:14-15` aussi ; mais `CONTRACT.md` ne décrivait ni `createSave`/`createSettings` exportés, ni `beep`, ni `createPanelCycle`, et disait encore que `beep` manque (`CONTRACT.md:22`) | **corrigé** (`CONTRACT.md` § 10 ter, § 10 quater, ligne 22) |
-| Reprise d'anciennes clés | le noyau reprend maintenant clé par clé, une fois, et `clear()` efface les anciennes clés (`common/core/save.js:19-22, 58-71, 123-131`) ; `CONTRACT.md:153` disait le contraire (« sans jamais effacer l'ancienne clé ») | **corrigé** |
-| Reprise de la v17 par Goofy | `DIRECTION.md:23` : Goofy repart de zéro ; le code la reprend encore, et après « Effacer la partie » elle revient (`games/goofy/game.js:16`, `save/v17-import.js:6-10` ; `DIRECTION.md:25`) | code : N1, M2 |
-| Monde de départ | `DIRECTION.md:21` : la carte de Goofy ; le code l'a fait (`common/world/AGENT.md:14`) ; `DIRECTION.md:22` annonce encore ce portage comme « prochaine étape » | demande [`9-chef-docs-perimes-7dec`](requests/9-chef-docs-perimes-7dec.md) |
-| Vocabulaire « qualité » | monde : `max | standard | light` ; réglages : `auto | low | medium | high` | précisé dans `CONTRACT.md` § 10 ter |
-| Origine flottante | `ARCHITECTURE.md:42` et `CONTRACT.md:146` l'exigent ; ni le monde commun ni Arcade ne l'appliquent | dit dans les deux ; code : C12, C13 |
-| Chargement en 10 s | `DIRECTION.md:24` ; maintenant dans `ARCHITECTURE.md` et `PERFORMANCE.md:10` ; code : budget de 8 s dans `world.prebuild` (`common/world/index.js`) | **cohérent** (`PERFORMANCE.md` corrigé) |
+| Créatures et cascades | les deux modules sont dans le dépôt ; `ARCHITECTURE.md:23` les disait « prévus, pas encore dans le dépôt » et `CONTRACT.md` n'en parlait pas | **corrigé** (`ARCHITECTURE.md` arborescence, `CONTRACT.md` § 10 quinquies : le chef avait demandé à l'Agent 9 de documenter les événements dans le § 10, à ne pas faire en double) |
+| Version du contrat | `API_VERSION` et `CONTRACT-CHANGELOG.md:14` s'arrêtent à la 1.2.0, sans `common/creatures`, `common/stunts`, `createTitleScreen` | décision du chef : [`9-chef-docs-perimes-7dec`](requests/9-chef-docs-perimes-7dec.md) |
+| Écran-titre commun, icônes | exportés par `common/ui/index.js:12-17`, absents du contrat | **corrigé** (`CONTRACT.md` § 10 quater) |
+| Reprise de la v17 | `DIRECTION.md:23` : Goofy repart de zéro ; le code est conforme (plus aucune lecture de la v17) | **cohérent** ; note du contrat mise à jour |
+| Monde de départ | `DIRECTION.md:22` annonce encore le portage des biomes de Goofy comme « prochaine étape » et parle de « l'agent 5 » ; c'est fait, et Agent 5 est le relecteur | [`9-chef-docs-perimes-7dec`](requests/9-chef-docs-perimes-7dec.md) |
+| État du projet | `STATUS.md:1` daté du 5 décembre ; `:19` dit Goofy « à corriger : Z Q S D » (fait) ; `:20` « Arcade v2 … reste : vérifier la progression » (v3 livrée, corrigé) ; `:23` « 41 points ouverts » (voir bilan) | [`9-chef-docs-perimes-7dec`](requests/9-chef-docs-perimes-7dec.md) |
+| Origine flottante | `ARCHITECTURE.md:42` et `CONTRACT.md:153` l'exigent ; ni le monde commun ni Arcade ne l'appliquent | dit dans les deux documents ; code : C12, C13 |
+| Chargement en 10 s | `DIRECTION.md:24`, `ARCHITECTURE.md:44`, `PERFORMANCE.md:10` d'accord ; le monde s'arrête à 8 s (`prebuild`) | **cohérent** |
 | Touche d'interaction | `CONTRACT.md:47` : F dans Libre et Goofy, E dans Arcade ; le code le fait | cohérent |
-| Noms des agents | `DIRECTION.md:41-44` et `ROADMAP.md:10` emploient les noms d'`AGENTS-NOMS.md` | cohérent |
-| Thème de Goofy | `DESIGN.md:31` disait l'orange ; `common/ui/tokens.css:74` est violet (`#a777ff`) | **corrigé** (`DESIGN.md`) |
+| Thème de Goofy | `DESIGN.md:31`, `common/ui/tokens.css` : Libre vert, Goofy violet, Arcade jaune | cohérent |
 
-## Corrigé depuis la revue précédente (15 points)
-- **M1** : `common/core/save.js:19-22, 58-71, 123-131` : marqueur « legacy » conservé, `clear()` efface les anciennes clés déclarées. (Goofy n'en déclare aucune : voir M2.)
-- **M3** : `common/core/index.js:6` exporte `createSettings` (le menu s'en sert : `menu/menu.js:26`). **C9** : `common/core/index.js:7` exporte `createSave`, et `tools/check-imports.mjs` lit les pages HTML (il voit maintenant `cheats.html:64`).
-- **M4** : `common/core/audio.js:13` : `beep()` muet.
-- **M5** : `common/ui/base.css:14-16` : `font-variant-ligatures: none`.
-- **M6** : Libre a de l'argent (distance et sauts : `games/libre/game.js:43, 53, 58, 130` ; `DIRECTION.md:53`) ; le compteur n'est plus un « $ 0 » sans cause.
-- **D3** : `common/core/debug.js:37, 39` utilisent les polices du projet.
-- **T1** : plus de Fredoka dans `common/ui/tokens.css`, plus de volume dans `common/ui/settings.js` (`common/ui/AGENT.md:46` : « pas de réglage de volume »), `menu/jeux.json` à jour. **T2** : plus de table `ACTION_LABELS` dans `common/ui/settings.js`.
-- **T4** : `check-licenses` OK. **T5** : `common/core/AGENT.md:84`. **T6** : voir plus haut.
-- **T12** : `AGENTS-NOMS.md` dit que l'Agent 6 reprend les missions 1 et 2 ; `OWNERS.md` donne `tools/results/` au testeur ; `DIRECTION.md:56` dit que la mission 3 n'a pas d'agent.
-- **T13** : budget de 10 s écrit dans `PERFORMANCE.md:10` (par moi : la mission 3 n'a pas d'agent). **R1 (ancien)** : la v17 est supprimée (`DIRECTION.md:57`) ; `legacy/` ne contient plus que `README.md` et `src/`.
-- Aussi : `STATUS.md`, `QUESTIONS.md`, `AGENTS.md:17`, `common/AGENT.md:14` et le journal du contrat sont à jour.
-
-## Cassé — bloquant
-
-### B2 · Goofy : Z Q S D + flèches non respecté
-- **Où** : `games/goofy/player/70-simulation.js:104, 105, 106` · `games/goofy/foot/67-foot.js:177, 181` · `games/goofy/player/30-state.js:112, 115, 116, 117` · `games/goofy/game.js:13` · `games/goofy/index.html:29, 30, 31`
-- **Constat** : ↑ et ↓ ne font rien ; Q passe en conduite normale et D lance le turbo (ni l'un ni l'autre ne tourne) ; seules ← et → tournent. `bindings` ne déclare que la pause : l'écran Commandes n'affiche rien d'autre. Le testeur le signale aussi (`8-6-goofy-touches-qd`). Goofy n'a presque pas changé depuis le 5 décembre (seuls `config.js` et `index.html` : Léviathan à acheter).
-- **Demande** : [`9-6-touches-zqsd`](requests/9-6-touches-zqsd.md) → mission 6 (Goofy, Agent 2)
-
-### B3 · Arcade : la progression est perdue si on quitte en pleine partie
-- **Où** : `games/arcade/economy/index.js:11` · `games/arcade/missions/index.js:22` · `games/arcade/game.js:175`
-- **Constat** : `earn()` ajoute l'argent sans écrire ; la sauvegarde n'a lieu qu'à la fin d'une partie, à un achat (`economy/index.js:15`), au garage ou pour un secret. Arcade n'a pas changé depuis le 5 décembre.
-- **Demande** : [`9-7-sauvegarde-perdue`](requests/9-7-sauvegarde-perdue.md) → mission 7 (Arcade, Agent 3)
+## Corrigé depuis la revue précédente (12 points)
+- **B2 · Z Q S D dans Goofy** : `games/goofy/player/30-state.js:80-85` (Z/↑, S/↓, Q/←, D/→ ; A croisière, Tab nitro, Espace drift, E vol, R turbo, X conduite normale), à pied `games/goofy/foot/67-foot.js:177, 181`. Reste C15.
+- **B3 · progression d'Arcade** : `games/arcade/economy/index.js:11` (`earn` écrit), `games/arcade/missions/index.js:18`, `games/arcade/game.js:46, 189`.
+- **M2 et N1 · reprise de la v17 dans Goofy** : `games/goofy/save/` ne contient plus que `cheats.js`, aucune référence à `route-infinie-v17` ; « Effacer la partie » vide donc bien Goofy.
+- **M7** : le `<kbd>` illisible et `#playhint` n'existent plus ; l'écran d'accueil de Goofy a été refait (non revu à l'écran). Détail : le script d'erreur de `games/goofy/index.html:11` cherche encore `#playhint` et n'affichera plus le message d'une erreur de démarrage (il écrit seulement « Erreur » sur le bouton).
+- **C1** : `games/arcade/game.js:157` (`ctx.quitToMenu()`). **C3** : `games/arcade/game.js:37` (`handbrake`, plus de `hand`, `slot2`).
+- **C5 et C6** : plus de `requestAnimationFrame` ni de screamer dans `games/goofy/fx/goofy-stuff.js` (seul un commentaire le dit).
+- **C7** : `games/goofy/game.js:17` appelle `addHiddenEntry`. **C8** : `games/goofy/cheats.html:10` redirige vers `index.html?triche`, plus d'import interne.
+- **N2** : `common/world/manifest.js` existe, `models/catalog.js` ne parle plus de Libre.
+- Aussi : `START_MONEY` est lu (`games/goofy/config.js:9`) ; Goofy utilise `common/vehicles` (`player/vehicle.js:1`, `ui/81-menu.js:4`, `economy/progress.js:6`) et `common/fx` ; la v17 n'est plus dans Goofy ; M8 et D1 : voir plus bas.
 
 ## Cassé — gênant
 
-### M2 · Goofy : accès direct à localStorage, reprise de la v17
-- **Où** : `games/goofy/save/v17-import.js:9, 11` · `games/goofy/game.js:5, 16`
-- **Constat** : les deux lectures de `localStorage` sont deux des erreurs de `check-imports`. Et « Effacer la partie » ne règle rien pour Goofy : le noyau n'efface que les clés déclarées par `legacySave`, que Goofy ne déclare pas ; la clé `route-infinie-v17` reste donc dans le navigateur et `importV17` la relit au rechargement (`v17-import.js:6, 9-10` : il n'importe que si `progress` est absent, ce qui est le cas juste après l'effacement). L'argent, les achats et le Léviathan de la v17 reviennent, contre `DIRECTION.md:25` (« Effacer la partie réinitialise complètement le jeu »). Voir aussi N1.
-- **Demande** : [`9-6-reprise-v17`](requests/9-6-reprise-v17.md) → mission 6 (Goofy)
-
-### M7 · Goofy : la touche « Entrée » de l'écran d'accueil est illisible
-- **Où** : `games/goofy/ui/style.css:47` · `games/goofy/index.html:43`
-- **Constat** : le `<kbd>` hérite du `text-shadow` noir de `#playhint`.
-- **Demande** : [`9-6-entree-illisible`](requests/9-6-entree-illisible.md) → mission 6 (Goofy)
-
 ### M8 · Arcade : le sous-titre « ROAD WORLD » est dédoublé
 - **Où** : `games/arcade/screens/arcade.css:4, 5`
-- **Constat** : le `<small>` rouge hérite du gros contour noir du logo.
-- **Demande** : [`9-7-titre-illisible`](requests/9-7-titre-illisible.md) → mission 7 (Arcade)
+- **Constat** : le `<small>` rouge hérite du gros contour noir du logo. CSS inchangé par la v3 ; non revu à l'écran.
+- **Demande** : [`9-7-titre-illisible`](requests/9-7-titre-illisible.md) → mission 7 (Arcade, Agent 3)
 
 ## Design différent d'un jeu à l'autre
 
-### D1 · Goofy : polices hors projet sur les canvas
-- **Où** : `games/goofy/world/23-structures.js:60` · `games/goofy/police/66-police.js:72` · `games/goofy/bosses/61-entities.js:19`
-- **Constat** : RI Num / RI Txt / Impact / Arial, Barlow Condensed, system-ui.
-- **Demande** : [`9-6-polices-canvas`](requests/9-6-polices-canvas.md) → mission 6 (Goofy)
+### D1 · Goofy : une police hors projet sur un canvas
+- **Où** : `games/goofy/world/23-structures.js:60, 77`
+- **Constat** : « RI Num », Impact, Arial Narrow pour les panneaux dessinés sur canvas ; les autres canvas ont été corrigés.
+- **Demande** : [`9-6-polices-canvas`](requests/9-6-polices-canvas.md) → mission 6 (Goofy, Agent 2)
 
 ### D2 · Libre : garage hors du design commun
-- **Où** : `games/libre/hud/index.js:62, 63, 69, 76`
-- **Constat** : styles écrits en ligne, émoji 🔒 illisible, couleurs `#111` et `#555` en dur. (Le garage va servir aux améliorations de la voiture : `PLAN.md`.)
+- **Où** : `games/libre/hud/index.js:62, 63, 69`
+- **Constat** : styles écrits en ligne, émoji 🔒 illisible. À régler avant d'y mettre la boutique d'améliorations (`CONSIGNES-VAGUE-B.md`) ; `ui.garage` existe (`CONTRACT.md:68`).
 - **Demande** : [`9-5-garage-style`](requests/9-5-garage-style.md) → mission 5 (Libre, Agent 1)
 
 ## Incohérent avec le contrat ou les demandes
 
-### C1 · Arcade : le bouton « Menu » du titre ne mène pas à la racine
-- **Où** : `games/arcade/game.js:143` · `games/arcade/screens/index.js:22`
-- **Constat** : il ouvre `../../menu/index.html` (la source) au lieu de la racine.
-- **Demande** : [`9-7-bouton-menu`](requests/9-7-bouton-menu.md) → mission 7 (Arcade)
-
-### C2 · Arcade : second WebGLRenderer et requestAnimationFrame
-- **Où** : `games/arcade/garage/stage.js:10` · `games/arcade/garage/index.js:9, 10`
-- **Constat** : contraire à `ARCHITECTURE.md:45` (un seul renderer, boucle du noyau).
+### C2 · Arcade : second WebGLRenderer dans le garage
+- **Où** : `games/arcade/garage/stage.js:29`
+- **Constat** : contraire à `ARCHITECTURE.md:45` (un seul renderer). La boucle propre (`requestAnimationFrame`) est partie.
 - **Demande** : [`9-7-second-renderer`](requests/9-7-second-renderer.md) → mission 7 (Arcade)
 
-### C3 · Arcade : actions aux noms non standard
-- **Où** : `games/arcade/game.js:35`
-- **Constat** : `hand` au lieu de `handbrake` ; `slot2` et `missions` s'affichent bruts dans l'écran Commandes.
-- **Demande** : [`9-7-action-frein-a-main`](requests/9-7-action-frein-a-main.md) → mission 7 (Arcade)
-
-### C5 · Goofy : requestAnimationFrame dans un effet
-- **Où** : `games/goofy/fx/goofy-stuff.js:103`
-- **Demande** : [`9-6-raf`](requests/9-6-raf.md) → mission 6 (Goofy)
-
-### C6 · Goofy : le screamer est toujours là
-- **Où** : `games/goofy/fx/goofy-stuff.js:36, 116` · `games/goofy/cheats.html:66` · `games/goofy/ui/style.css:62` · `docs/BACKLOG.md:61`
-- **Constat** : Noé a demandé de le retirer (les effets de couleurs restent).
-- **Demande** : [`9-6-screamer`](requests/9-6-screamer.md) → mission 6 (Goofy)
-
-### C7 · Goofy : entrée discrète des réglages jamais branchée
-- **Où** : `common/ui/index.js:36` · `games/goofy/index.html:45` · `docs/requests/6-2-bouton-discret.md:18`
-- **Constat** : la réponse à la demande 6-2 dit que Goofy appelle `addHiddenEntry` ; aucun appel dans `games/`.
-- **Demande** : [`9-6-entree-reglages`](requests/9-6-entree-reglages.md) → mission 6 (Goofy)
-
-### C8 · Goofy : cheats.html importe un fichier interne du noyau
-- **Où** : `games/goofy/cheats.html:64`
-- **Constat** : `common/core/save.js` au lieu de `common/core/index.js` (qui exporte `createSave` depuis `common/core/index.js:7`). `check-imports` le signale.
-- **Demande** : [`9-6-import-interne`](requests/9-6-import-interne.md) → mission 6 (Goofy)
-
-### C10 · Goofy : paliers de performance, manifest.js et START_MONEY
-- **Où** : `games/goofy/manifest.js:2` · `games/goofy/config.js:8`
-- **Constat** : Goofy ne lit jamais `ctx.perf.tier` ; `manifest.js` est une liste de scripts (le nom est réservé aux ressources) ; `START_MONEY` n'est lu nulle part. Le testeur mesure 409 appels de rendu (budget 350 : `8-6-goofy-poids-rendu`).
+### C10 · Goofy : paliers de performance et manifest.js
+- **Où** : `games/goofy/manifest.js:2` · `games/goofy/` (aucune lecture de `ctx.perf`)
+- **Constat** : `manifest.js` est une liste de scripts (le nom est réservé aux ressources) ; Goofy ne lit jamais `ctx.perf.tier`. Le testeur mesurait 409 appels de rendu (budget 350 : `8-6-goofy-poids-rendu`), avant ce lot.
 - **Demande** : [`9-6-noyau-ignore`](requests/9-6-noyau-ignore.md) → mission 6 (Goofy)
 
 ### C12 · Monde commun : pas d'origine flottante
-- **Où** : `common/world/index.js:60, 74` (aucun appel à `ctx.origin` ni à `world:rebase` dans `common/world/` ni `games/libre/`) · `docs/ARCHITECTURE.md:42`
-- **Constat** : loin du départ, la précision des positions se dégrade. Le monde étant maintenant celui de Goofy aussi, le problème concernera les deux jeux.
+- **Où** : `common/world/index.js` (aucun appel à `ctx.origin` ni `world:rebase` dans `common/world/`) · `docs/ARCHITECTURE.md:42`
+- **Constat** : loin du départ, la précision des positions se dégrade. Goofy a la sienne (`games/goofy/player/vehicle.js:203`) et `common/stunts` suit `world:rebase` (`tracker.js:238`) : tout est prêt côté jeux, il manque le monde.
 - **Demande** : [`9-5-origine-flottante`](requests/9-5-origine-flottante.md) → mission 5 (Monde commun)
 
 ### C13 · Arcade : coordonnées absolues, sans origine flottante
@@ -147,51 +93,46 @@ Licences : `node tools/check-licenses.mjs` répond « OK (374 fichiers) » ; la 
 - **Demande** : [`9-7-origine-flottante`](requests/9-7-origine-flottante.md) → mission 7 (Arcade)
 
 ### C14 · Libre : la pause n'est que sur Échap
-- **Où** : `games/libre/game.js:75`
+- **Où** : `games/libre/game.js:88`
 - **Constat** : les autres jeux proposent Échap et P ; ici P ouvre le mode photo.
 - **Demande** : [`9-5-pause-p`](requests/9-5-pause-p.md) → mission 5 (Libre)
 
-### N1 · Goofy reprend encore la partie de la v17, contre la décision du 6 décembre
-- **Où** : `games/goofy/game.js:5, 16` · `games/goofy/save/v17-import.js:1-12` · `docs/DIRECTION.md:23`
-- **Constat** : Noé a décidé que Goofy repart de zéro. Le code lit encore les clés `route-infinie-v17` et `gabriel-img`. À retirer (pas à porter sur `legacySave`) : cela règle M2.
-- **Demande** : [`9-6-reprise-v17`](requests/9-6-reprise-v17.md) → mission 6 (Goofy)
+### C15 · Goofy : les touches de conduite ne sont pas déclarées dans `bindings`
+- **Où** : `games/goofy/game.js:13` · `games/goofy/player/30-state.js:80-85`
+- **Constat** : `bindings` ne déclare que la pause ; les touches sont lues au clavier brut (le commentaire le nomme une « dette »). Conséquence : l'écran Commandes commun n'affiche rien de la conduite, les touches ne sont pas réassignables et la manette n'existe pas, contrairement à `CONTRACT.md:46`. Zéro régression de jeu.
+- **Demande** : [`9-6-touches-zqsd`](requests/9-6-touches-zqsd.md) (réécrite) → mission 6 (Goofy)
 
-### N2 · Monde commun : ressources déclarées dans le code, pas dans `manifest.js`
-- **Où** : `common/world/models/index.js:8, 17-19` · `common/world/models/catalog.js:1, 3` · `docs/CONTRACT.md:96`
-- **Constat** : le contrat réserve `manifest.js` à la liste des fichiers chargés par un module ; `common/world/` n'en a pas. Les commentaires parlent encore de « Libre ».
-- **Demande** : [`9-5-monde-manifest`](requests/9-5-monde-manifest.md) → mission 5 (Monde commun)
-
-### N3 · Monde commun : `AGENT.md` à compléter
-- **Où** : `common/world/AGENT.md:3` · `common/world/index.js:19-24`
-- **Constat** : « Propriétaire : agent 5 » (c'est l'Agent 1 ; Agent 5 est le relecteur) ; douze exports (`QUALITY, WARP, biomeAt, fbm, halfWidth, hash2, noise2, normalAt, rng, roadFeatures, settlementWeight, template`) ne sont cités que dans `CONTRACT.md` ; la demande `docs/requests/5-monde-commun.md` n'a toujours pas de réponse du chef.
+### N3 · Monde commun : en-tête de `AGENT.md`
+- **Où** : `common/world/AGENT.md:3`
+- **Constat** : « Propriétaire : agent 5 » ; c'est l'Agent 1 (mission 5). La demande `docs/requests/5-monde-commun.md` n'a toujours pas de réponse du chef.
 - **Demande** : [`9-5-monde-doc`](requests/9-5-monde-doc.md) → mission 5 (Monde commun)
 
 ## En double
 
-### DB1 · Goofy : véhicules, personnages et effets en double de common/
-- **Où** : `games/goofy/player/40-player-car.js` · `games/goofy/player/42-damage.js:11` · `games/goofy/people/43-people.js` · `games/goofy/fx/51-particles.js`
-- **Constat** : Goofy n'importe rien de `common/vehicles`, `people`, `fx`, `world`. C'est la vague B du plan (`PLAN.md`).
+### DB1 · Goofy : personnages et monde en double de common/
+- **Où** : `games/goofy/people/43-people.js` · le monde propre de Goofy (`games/goofy/world/`)
+- **Constat** : Goofy importe maintenant `common/vehicles` et `common/fx` mais ni `common/people` ni `common/world` ; les créatures et les cascades sont pour la vague B.
 - **Demande** : [`9-6-doublons-communs`](requests/9-6-doublons-communs.md) → mission 6 (Goofy)
 
 ### DB2 · Arcade : deux doublons et un fichier mort
-- **Où** : `games/arcade/gfx/models.js:1-4` (190 lignes, `buildModel` n'est appelé nulle part ; `precache.json:495`) · `games/arcade/gfx/people.js:6` et `games/arcade/people/ped.js:2`
+- **Où** : `games/arcade/gfx/models.js:178` (`buildModel` n'est appelé nulle part ; `precache.json:514`) · `games/arcade/gfx/people.js` et `games/arcade/people/ped.js`
 - **Demande** : [`9-7-doublons-communs`](requests/9-7-doublons-communs.md) → mission 7 (Arcade)
 
 ### DB3 · Libre : anciens feux toujours présents
-- **Où** : `games/libre/drive/lights.js:4` · `precache.json:570`
+- **Où** : `games/libre/drive/lights.js` · `precache.json:593`
 - **Constat** : plus aucun fichier ne l'importe.
 - **Demande** : [`9-5-fichiers-morts`](requests/9-5-fichiers-morts.md) → mission 5 (Libre)
 
 ## Documentation et rangement
 
 ### T3 · common/vehicles : manifeste et doc périmés
-- **Où** : `common/vehicles/manifest.js:1-4` · `common/vehicles/AGENT.md:87`
-- **Constat** : ils disent les GLB absents (« n'étaient pas dans `inputs/` ») ; ils sont dans `assets/models/vehicles*/`. Le format `{glb, textures, audio}` n'est pas celui du contrat § 9. Aucun jeu ne charge ces modèles : le module construit ses 28 véhicules en code.
+- **Où** : `common/vehicles/manifest.js:2` · `common/vehicles/AGENT.md:87`
+- **Constat** : ils disent les GLB absents (« n'étaient pas dans `inputs/` ») ; ils sont dans `assets/models/vehicles*/`. Aucun jeu ne les charge : le module construit ses 28 véhicules en code.
 - **Demande** : [`9-4-manifeste-modeles`](requests/9-4-manifeste-modeles.md) → mission 4 (Véhicules, Agent 8)
 
-### T10 · Documents du chef : deux restes
-- **Où** : `docs/DIRECTION.md:22` · `docs/BACKLOG.md:3`
-- **Constat** : `DIRECTION.md:22` annonce comme « prochaine étape » le portage des biomes de Goofy, fait depuis ; `BACKLOG.md` est daté du 2 décembre.
+### T10 · Documents du chef : état du projet et version du contrat
+- **Où** : `docs/STATUS.md:1, 19, 20, 23` · `docs/DIRECTION.md:22` · `docs/BACKLOG.md:3` · `docs/CONTRACT-CHANGELOG.md:14` · `common/core/api-version.js:4`
+- **Constat** : voir le tableau des trois documents. En plus : décider si `common/creatures`, `common/stunts` et `createTitleScreen` font passer le contrat en 1.3.0 (ajouts rétro-compatibles), et le dire dans le journal.
 - **Demande** : [`9-chef-docs-perimes-7dec`](requests/9-chef-docs-perimes-7dec.md) → chef
 
 ### R1 · Remarque : `tools/smoke.py` fait 611 lignes
@@ -199,5 +140,5 @@ Licences : `node tools/check-licenses.mjs` répond « OK (374 fichiers) » ; la 
 - **Constat** : à peine au-dessus ; à découper au prochain ajout. Pas de demande.
 
 ## Bilan
-**27 points ouverts** (2 bloquants, 3 gênants, 2 de design, 14 d'incohérence, 3 doublons, 2 de documentation, 1 remarque) ; **15 points clos** depuis la revue précédente. Les défauts nouveaux de cette revue : R1 (`tools/smoke.py`) ; la dérive de `CONTRACT.md` sur la 1.2.0 est corrigée dans la livraison.
-Ordre conseillé pour Noé : B2 (Goofy est le jeu à finir en premier), N1 + M2 (même chantier : retirer la reprise de la v17, ce qui rend aussi « Effacer la partie » efficace dans Goofy), B3, puis C12 **avant** que Goofy adopte le monde commun. Une passe navigateur du testeur sur `4012f4c` est à faire avant la suite.
+**16 points ouverts** (0 bloquant, 1 gênant, 2 de design, 7 d'incohérence, 3 doublons, 2 de documentation, 1 remarque) ; **12 clos** depuis la revue précédente ; 1 nouveau (C15). Les deux bloquants de la revue précédente (Z Q S D dans Goofy, progression d'Arcade) sont réglés.
+Avant la vague B : C12 (l'origine flottante du monde commun, que Goofy, les créatures et les cascades vont tous utiliser), D2 (le garage de Libre, avant la boutique d'améliorations) et une passe navigateur du testeur sur `05e816e`. Revue à refaire après la livraison de la vague B (`CONSIGNES-VAGUE-B.md`, ligne « Agent 5 »).

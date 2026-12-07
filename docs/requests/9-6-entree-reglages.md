@@ -1,7 +1,7 @@
 # Goofy : entrée discrète des réglages jamais branchée
 De : mission 9 (Relecteur)   Vers : mission 6 (Goofy)
 Urgence : confort
-État : ouverte
+État : faite
 
 ## Contexte
 Revue du 5 décembre 2026 (`main` 37a99cf), point C7 de `docs/REVUE.md`.
@@ -19,3 +19,6 @@ Toujours vrai. `common/ui/index.js:36` existe ; aucun appel dans `games/`. `game
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai. Aucun appel à `addHiddenEntry` dans `games/`. `games/goofy/index.html:45`.
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+Vérifié : `games/goofy/game.js:17` appelle `ctx.ui.settings.addHiddenEntry`.
