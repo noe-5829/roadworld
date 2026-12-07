@@ -19,7 +19,7 @@
 
 ## Décisions de Noé du 6 décembre
 - **La plus belle carte est celle de Goofy** (biomes de la v17 : taïga, forêts, neige, lacs…). Le monde commun doit donc **partir de la carte de Goofy** : ses biomes et son terrain, auxquels Libre ajoute routes, villages, bâtiments (modèles Kenney) et train.
-- Le travail de l'agent 5 (extraction du monde de Libre dans `common/world/`) est **fusionné** : c'est la structure d'accueil (API `createWorld`, niveaux de qualité, collisions, chargement par morceaux). La prochaine étape est d'y **porter les biomes de Goofy**.
+- Le travail de l'Agent 1 (extraction du monde de Libre dans `common/world/`) est **fusionné** : c'est la structure d'accueil (API `createWorld`, niveaux de qualité, collisions, chargement par morceaux). Les biomes de Goofy y sont portés (fait le 6 déc.) ; Goofy doit maintenant adopter ce monde commun.
 - **Goofy repart de zéro** (pas de reprise de la sauvegarde de la v17) ; **Libre : train oui**.
 - **Chargement : 10 s maximum**, on doit voir loin mais sans tout charger (par morceaux, optimisé).
 - **« Effacer la partie »** réinitialise complètement le jeu (argent, Léviathan, tout) ; « Exporter » existe pour garder une copie. Pendant le développement, une sauvegarde peut être remise à zéro ; GitHub garde l'historique et le chef peut remettre une ancienne version en ligne.

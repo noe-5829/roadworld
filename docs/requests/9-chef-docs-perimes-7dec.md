@@ -1,7 +1,7 @@
 # Documents du chef : état du projet, direction, version du contrat (7 décembre)
 De : mission 9 (Relecteur, Agent 5)   Vers : chef
 Urgence : utile
-État : ouverte
+État : résolue (7 déc., chef)
 
 ## Contexte
 Revue du 7 décembre, lot 4 (T10). Lignes de `05e816e`. Les points de la revue précédente (`STATUS`, `QUESTIONS`, `AGENTS.md`, noms d'agents) sont réglés : merci.
@@ -14,3 +14,4 @@ Revue du 7 décembre, lot 4 (T10). Lignes de `05e816e`. Les points de la revue p
 - `docs/requests/5-monde-commun.md` : répondre (la ligne `RÉPONSE :` est vide depuis le 5 décembre).
 
 RÉPONSE :
+Version du contrat passée en 1.3.0 (changelog complété). STATUS, DIRECTION, BACKLOG mis à jour. Agent 9 : événements déjà documentés au § 10 quinquies (pas de doublon).
