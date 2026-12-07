@@ -1,32 +1,32 @@
 {
  "page": "arcade",
  "url": "games/arcade/",
- "date": "2026-12-06T18:38:42",
+ "date": "2026-12-07T10:14:56",
  "title": "Road World · Arcade",
  "idle": {
-  "seconds": 6.12,
-  "rafFrames": 132,
-  "renderFrames": 52,
-  "fps": 8.5,
-  "rafFps": 21.6,
+  "seconds": 6.57,
+  "rafFrames": 134,
+  "renderFrames": 55,
+  "fps": 8.4,
+  "rafFps": 20.4,
   "msP50": 16.7,
   "msP95": 183.3,
-  "msMax": 983,
+  "msMax": 1267,
   "calls": {
-   "p50": 102,
-   "p95": 104,
-   "max": 104
+   "p50": 117,
+   "p95": 121,
+   "max": 121
   },
   "tris": {
-   "p50": 215565,
-   "p95": 215789,
-   "max": 215789
+   "p50": 245641,
+   "p95": 246345,
+   "max": 246345
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 92,
-  "textures": 41,
+  "geometries": 102,
+  "textures": 44,
   "programs": 10,
   "pixelRatio": 1,
   "size": [
@@ -36,40 +36,40 @@
   "audio": 0
  },
  "timing": {
-  "dom": 307,
-  "load": 308,
-  "first": 1810,
-  "title": 2042,
-  "ready_ms": 2042
+  "dom": 387,
+  "load": 387,
+  "first": 1734,
+  "title": 1945,
+  "ready_ms": 1945
  },
  "fatal": "",
  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 12.87,
-  "rafFrames": 51,
-  "renderFrames": 51,
-  "fps": 4,
-  "rafFps": 4,
+  "seconds": 9.33,
+  "rafFrames": 53,
+  "renderFrames": 53,
+  "fps": 5.7,
+  "rafFps": 5.7,
   "msP50": 16.7,
-  "msP95": 1283.4,
-  "msMax": 2867,
+  "msP95": 816.6,
+  "msMax": 1733,
   "calls": {
-   "p50": 102,
-   "p95": 115,
-   "max": 117
+   "p50": 116,
+   "p95": 128,
+   "max": 129
   },
   "tris": {
-   "p50": 215565,
-   "p95": 257039,
-   "max": 257519
+   "p50": 245509,
+   "p95": 281165,
+   "max": 281295
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 101,
-  "textures": 41,
+  "geometries": 110,
+  "textures": 44,
   "programs": 13,
   "pixelRatio": 0.8,
   "size": [
@@ -80,29 +80,29 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 25.97,
-  "rafFrames": 134,
-  "renderFrames": 134,
-  "fps": 5.2,
-  "rafFps": 5.2,
+  "seconds": 27.42,
+  "rafFrames": 141,
+  "renderFrames": 141,
+  "fps": 5.1,
+  "rafFps": 5.1,
   "msP50": 16.7,
-  "msP95": 500,
-  "msMax": 6150,
+  "msP95": 533.4,
+  "msMax": 4950,
   "calls": {
-   "p50": 128,
-   "p95": 131,
-   "max": 132
+   "p50": 139,
+   "p95": 145,
+   "max": 146
   },
   "tris": {
-   "p50": 292681,
-   "p95": 292873,
-   "max": 294941
+   "p50": 291659,
+   "p95": 321105,
+   "max": 321149
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
   "geometries": 118,
-  "textures": 41,
+  "textures": 44,
   "programs": 13,
   "pixelRatio": 0.6000000000000001,
   "size": [
@@ -115,7 +115,7 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 38
+  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 41
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -148,13 +148,20 @@
   "assets/models/nature/cactus_short.glb",
   "assets/models/nature/cactus_tall.glb",
   "assets/models/nature/fence_simple.glb",
+  "assets/models/nature/flower_purpleA.glb",
+  "assets/models/nature/flower_redA.glb",
+  "assets/models/nature/flower_yellowA.glb",
+  "assets/models/nature/grass_large.glb",
+  "assets/models/nature/log.glb",
   "assets/models/nature/log_stack.glb",
+  "assets/models/nature/mushroom_redGroup.glb",
   "assets/models/nature/plant_bush.glb",
   "assets/models/nature/plant_bushLarge.glb",
   "assets/models/nature/rock_largeA.glb",
   "assets/models/nature/rock_largeB.glb",
   "assets/models/nature/rock_tallA.glb",
   "assets/models/nature/rock_tallB.glb",
+  "assets/models/nature/stump_round.glb",
   "assets/models/nature/tree_default.glb",
   "assets/models/nature/tree_detailed.glb",
   "assets/models/nature/tree_fat.glb",
@@ -180,8 +187,11 @@
   "assets/models/roads/road-end.glb",
   "assets/models/roads/road-intersection-barrier.glb",
   "assets/models/roads/road-intersection.glb",
+  "assets/models/roads/road-sign-stop.glb",
+  "assets/models/roads/road-sign-street.glb",
   "assets/models/roads/road-straight-barrier.glb",
   "assets/models/roads/road-straight.glb",
+  "assets/models/roads/traffic-light.glb",
   "common/core/api-version.js",
   "common/core/audio.js",
   "common/core/boot.js",
@@ -237,9 +247,11 @@
   "common/ui/index.js",
   "common/ui/money.js",
   "common/ui/overlays.js",
+  "common/ui/panels.js",
   "common/ui/pause.js",
   "common/ui/screens.css",
   "common/ui/settings.js",
+  "common/ui/title.js",
   "common/ui/tokens.css",
   "common/vehicles/build.js",
   "common/vehicles/catalog-voxel.js",
@@ -278,7 +290,9 @@
   "games/arcade/police/index.js",
   "games/arcade/police/proj.js",
   "games/arcade/screens/arcade.css",
+  "games/arcade/screens/dest.js",
   "games/arcade/screens/index.js",
+  "games/arcade/screens/map.js",
   "games/arcade/traffic/index.js",
   "games/arcade/wanted/index.js",
   "games/arcade/world/assets.js",
@@ -294,6 +308,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 66.8,
+ "seconds": 61.5,
  "browser": "158.0.8127.88"
 }
