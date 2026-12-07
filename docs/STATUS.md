@@ -44,3 +44,7 @@ Lire `AGENTS.md`, puis le `AGENT.md` de ton dossier ; ne pas sortir de ton dossi
 ## 7 déc. — lot 4 fusionné
 Fusionné : Goofy progression (niv. 1–10, violet), Arcade v3, Monde commun + villes + train, Noyau/interface (DA, écran titre), Cascades (`common/stunts/`), Revue 2, Créatures (`common/creatures/`, démo OK). Racine : 626 fichiers hors connexion, 16,4 Mo. check-imports et check-licenses OK.
 À faire : Goofy/Libre branchent monde commun + créatures + cascades ; train = décor seulement (à dire à l'agent 1) ; nettoyer fichiers morts Goofy/Arcade.
+
+## 7 déc. (11 h 30) — lot 5 fusionné
+Fusionné : revue 3 (agent 5), vague B agent 6 (noyau/interface). Menu, Libre, Goofy testés sans erreur. check-imports et check-licenses OK, racine 626 fichiers.
+Vague B lancée (issues #28–#36 + docs/CONSIGNES-VAGUE-B.md). En attente de : agent 1 (train décor, créatures/cascades/boutique Libre), agent 2 (Goofy sur monde commun), agent 3 (Arcade), agent 8 (véhicules en l'air), agent 9 (doc cascades).
