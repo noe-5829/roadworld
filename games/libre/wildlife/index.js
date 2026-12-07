@@ -1,5 +1,6 @@
-import { SEA, biomeOf, blob, box, heightAt, lin, nearestRoad, shade, template } from '../../../common/world/index.js';
-// Faune inoffensive : cerfs, lapins, zèbres, girafes, chameaux, oiseaux. Ils vivent autour du joueur (apparition et disparition
+import { createCreature, listCreatures } from '../../../common/creatures/index.js';   // animaux seulement : aucun monstre, aucune araignée
+import { SEA, settlementNear, biomeOf, blob, box, heightAt, lin, nearestRoad, shade, template } from '../../../common/world/index.js';
+// Faune inoffensive : les animaux du module common/creatures (cerfs, loups, vaches, chiens…, jamais de monstres) et des oiseaux dessinés ici. Ils vivent autour du joueur (apparition et disparition
 // loin de l'écran), s'éloignent quand on approche, ne font jamais de mal et ne sont jamais blessés — pas de sang, pas de collision.
 
 const DARK = lin(0x2a2622), WHITE = lin(0xf2efe6);
@@ -28,7 +29,9 @@ function templates() {
   T.bird0 = template(wing(true)); T.bird1 = template(wing(false));
   return T;
 }
-const HABITAT = { plains: ['deer', 'rabbit'], forest: ['deer', 'rabbit'], birch: ['deer', 'rabbit'], taiga: ['deer'], savanna: ['zebra', 'giraffe'], desert: ['camel'], jungle: ['deer'], snow: ['deer'], beach: [], ocean: [] };
+const CBIOME = { plains: 'plains', forest: 'birch', birch: 'birch', taiga: 'taiga', snow: 'taiga', savanna: 'desert', desert: 'desert', badlands: 'desert', jungle: 'plains', mountain: 'mountain' };
+const FAUNA = {};
+const HABITAT_OLD = { plains: ['deer', 'rabbit'], forest: ['deer', 'rabbit'], birch: ['deer', 'rabbit'], taiga: ['deer'], savanna: ['zebra', 'giraffe'], desert: ['camel'], jungle: ['deer'], snow: ['deer'], beach: [], ocean: [] };
 
 function geo(THREE, t) {
   const g = new THREE.BufferGeometry();
@@ -55,11 +58,20 @@ export function createWildlife(ctx) {
     const biome = biomeOf(x, z, h);
     let kind;
     if (bird) { if (biome === 'desert') return; kind = 'bird'; }
-    else { const opts = HABITAT[biome]; if (!opts || !opts.length) return; kind = opts[Math.floor(rnd() * opts.length)]; if (nearestRoad(x, z).d < 12) return; }
-    const mesh = new THREE.Mesh(geos[bird ? 'bird0' : kind], mat);
-    mesh.castShadow = !bird; mesh.rotation.order = 'YXZ';
+    let cr = null;
+    if (!bird) {
+      const city = settlementNear(x, z), cb = city ? 'city' : CBIOME[biome];
+      if (!cb) return;
+      if (!city && nearestRoad(x, z).d < 12) return;
+      const opts = FAUNA[cb] || (FAUNA[cb] = listCreatures({ biome: cb, kind: 'animal' }));
+      if (!opts.length) return;
+      const f = opts[Math.floor(rnd() * opts.length)]; kind = f.id;
+      cr = createCreature(kind, { THREE, style: 'lowpoly', variant: Math.floor(rnd() * f.variants) });
+    }
+    const mesh = cr ? cr.group : new THREE.Mesh(geos.bird0, mat);
+    if (!cr) { mesh.castShadow = false; mesh.rotation.order = 'YXZ'; }
     group.add(mesh);
-    list.push({ mesh, kind, bird, x, z, y: bird ? h + 20 + rnd() * 25 : h, yaw: rnd() * 6.2832, speed: 0, wait: rnd() * 4, flee: 0, ph: rnd() * 6, sc: kind === 'rabbit' ? 1 : 0.9 + rnd() * 0.25 });
+    list.push({ cr, mesh, kind, bird, x, z, y: bird ? h + 20 + rnd() * 25 : h, yaw: rnd() * 6.2832, speed: 0, wait: rnd() * 4, flee: 0, ph: rnd() * 6, sc: kind === 'rabbit' ? 1 : 0.9 + rnd() * 0.25 });
   }
 
   return {
@@ -72,7 +84,7 @@ export function createWildlife(ctx) {
       if (timer > 0.5) { timer = 0; if (ng < c.ground) spawn(px, pz, false); if (nb < c.birds) spawn(px, pz, true); }
       for (let i = list.length - 1; i >= 0; i--) {
         const a = list[i], dx = a.x - px, dz = a.z - pz, d2 = dx * dx + dz * dz;
-        if (d2 > 300 * 300) { group.remove(a.mesh); list.splice(i, 1); continue; }
+        if (d2 > 300 * 300) { group.remove(a.mesh); a.cr && a.cr.dispose(); list.splice(i, 1); continue; }
         if (a.bird) {
           a.yaw += Math.sin(t * 0.3 + a.ph) * dt * 0.5; a.x += -Math.sin(a.yaw) * 9 * dt; a.z += -Math.cos(a.yaw) * 9 * dt;
           a.mesh.geometry = geos[Math.sin(t * 9 + a.ph) > 0 ? 'bird0' : 'bird1'];
@@ -90,8 +102,9 @@ export function createWildlife(ctx) {
         const nx = a.x - Math.sin(a.yaw) * a.speed * dt, nz = a.z - Math.cos(a.yaw) * a.speed * dt, nh = heightAt(nx, nz);
         if (nh < SEA + 0.4 || Math.abs(nh - a.y) > 1.6 * Math.max(dt * 20, 1)) { a.yaw += 2.4; a.speed = 0; }   // l'eau et les falaises les arrêtent
         else { a.x = nx; a.z = nz; a.y = nh; }
-        a.mesh.position.set(a.x, a.y + Math.abs(Math.sin(t * a.speed * 2.2 + a.ph)) * 0.05 * a.speed, a.z);
-        a.mesh.rotation.set(0, a.yaw, 0); a.mesh.scale.setScalar(a.sc);
+        a.mesh.position.set(a.x, a.y, a.z);
+        a.mesh.rotation.set(0, a.yaw, 0);
+        if (a.cr) { a.cr.play(a.flee > 0 ? 'run' : a.speed > 0.3 ? 'walk' : 'idle'); if (d2 < 140 * 140) a.cr.update(dt); }
       }
     },
     setThin(k) { thin = k; },

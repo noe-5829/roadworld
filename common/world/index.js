@@ -84,6 +84,7 @@ export function createWorld(ctx, opts = {}) {
   water.mesh.visible = features.water;
   ctx.scene.add(water.mesh);
 
+  let surf = null;
   const api = {
     quality, config: { seed: opts.seed || 0, quality, features, profile },
     colliders, streamer, farStreamer, water, state, models, materials: { world, windows },
@@ -112,6 +113,8 @@ export function createWorld(ctx, opts = {}) {
     },
     /** Le monde tel que le voient les véhicules (createVehicle) : { groundAt, blocked, surface }. solid:false = pas de collisions (trafic). */
     vehicleWorld: (o) => createVehicleWorld(api, o),
+    /** Matière du sol en (x, z) : 'road' | 'water' | 'snow' | 'sand' | 'grass' (les routes et les villes donnent 'road'). */
+    surface: (x, z) => (surf || (surf = createVehicleWorld(api, { solid: false }))).surface(x, z),
     /** 0.25..1 : moins d'objets dans les NOUVELLES cellules si le jeu rame (jamais moins de qualité). */
     setThin(k) { state.thin = Math.max(0.25, Math.min(1, k)); },
     /** Construit d'avance les cellules autour de (x, z) ; rend la main entre chaque cellule. */

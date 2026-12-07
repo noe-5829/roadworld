@@ -50,7 +50,7 @@ Un jeu de **liberté totale** : monde ouvert, réaliste et beau (esprit GTA / Mi
 2. **Monde infini** : relief, biomes riches façon Minecraft (plaine, forêt, **bouleaux**, taïga, désert, savane, jungle, montagnes enneigées, plages, lacs/rivières) — **jamais d'arbres roses ou violets** ; routes (grandes routes avec lignes, chemins) ; généré par cellules via `createStreamer` (mission 3), construction étalée (`ctx.perf.schedule`), densités selon `ctx.perf.tier.density`. Porte et améliore `00-core.js`, `22-chunks.js`, `20-terrain-shader.js` (v17).
 3. **Décor** : végétation instanciée (Kenney Nature Kit → GLB), rochers, eau animée simple, **villages et sites** (porte `23-structures.js`/`24-sites.js`), **villes** (porte `65-city.js` + `BIOME-VILLE.txt`, avec Kenney City Kit Roads/Suburban) — *les amis de Noé ont aimé les villes*. Tout ce qui est construit est solide. Faune **inoffensive** (animaux qui vivent, jamais de sang).
 4. **Ciel et lumière** : utilise `createSky(ctx, { style: 'realistic', … })` (mission 3) avec un jour/nuit lent ; ambiance de **photo** : brume, lumière rasante, ombres propres.
-5. **Conduite** : `createVehicle` (preset `'realistic'`, style `'lowpoly'`) avec choix de véhicule ; **marche arrière (S)** ; caméras intérieur / arrière / avant **sans aucune pause** au changement (préchauffage) ; **sauts** : rampes, tremplins, tremplins de vitesse ; dégâts **purement cosmétiques**, la voiture se répare toute seule (pas d'argent, pas de mort).
+5. **Conduite** : `createVehicle` (preset `'realistic'`, style `'lowpoly'`) avec choix de véhicule ; **marche arrière (S)** ; caméras intérieur / arrière / avant **sans aucune pause** au changement (préchauffage) ; **sauts** : rampes, tremplins, tremplins de vitesse ; dégâts **purement cosmétiques**, la voiture se répare toute seule (la voiture ne meurt pas ; l’argent vient de `common/stunts`).
 6. **À pied** (F) : marcher, courir, **sauter**, remonter en voiture ; un seul personnage (`createPerson`).
 7. **Easter eggs** (système `eggs/`) : ≥ **25** cachés (lieux insolites, secrets sur les toits, cascades, grottes, monuments cachés, véhicules rares, clins d'œil à Route Infinie…), indice discret, journal des découvertes dans le menu pause (via `ui.modal`), **récompenses** cosmétiques (couleurs, véhicules) — pas d'argent. Sauvegarde : découvertes, position, réglages de journée.
 8. **HUD `libre`** minimal + **mode photo** (touche dédiée : masque tout, caméra libre).
@@ -70,3 +70,7 @@ Un jeu de **liberté totale** : monde ouvert, réaliste et beau (esprit GTA / Mi
 
 ## Fini quand
 `games/libre/index.html` démarre, on conduit/marche/saute dans un monde infini beau et fluide, jour/nuit, easter eggs découvrables, sauvegarde, pause ; ressources listées dans `SOURCES-ET-LICENCES.md`.
+
+
+## Mises à jour (décembre)
+- Train : décor seulement (pas de gare, pas de montée). Argent : `common/stunts` (préréglage `libre`). Faune : `common/creatures` (animaux seuls). Boutique : touche B, `drive/upgrades.js` (4 pièces × 3 niveaux, clé de sauvegarde `upgrades`), effets appliqués par `drive/car.js` (`applyUpgrades`).
