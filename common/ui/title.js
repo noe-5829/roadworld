@@ -10,6 +10,7 @@ const KIND = { danger: 'rw-btn--danger', secondary: 'rw-btn--secondary', good: '
  *   tagline?: string,              phrase sous le logo (Pixelify Sans)
  *   buttons?: Array<{label:string, kind?:'primary'|'secondary'|'danger'|'good', onPress?:()=>void, disabled?:boolean}>,
  *   footer?: string,               ligne discrète en bas (ex. record, missions)
+ *   size?: 'normal'|'large',      'large' : accueil plein écran, logo et boutons plus grands
  *   mount?: boolean                ajoute l'écran à l'interface (défaut : oui)
  * }} o
  * @returns {{el:HTMLElement, buttons:HTMLButtonElement[], show:()=>void, hide:()=>void, remove:()=>void}}
@@ -26,6 +27,7 @@ export function createTitleScreen(o = {}) {
   const menu = h('nav', { class: 'rw-title-menu', attrs: { 'aria-label': 'Menu principal' } }, ...buttons);
   const foot = o.footer ? h('p', { class: 'rw-title-foot', text: o.footer }) : null;
   const el = h('div', { class: 'rw-title-screen' }, h('div', { class: 'rw-title-box' }, logo, tag, menu, foot));
+  if (o.size === 'large') el.classList.add('rw-title-screen--large');
   arrowNav(el);
   if (o.mount !== false) root().appendChild(el);
   return {
