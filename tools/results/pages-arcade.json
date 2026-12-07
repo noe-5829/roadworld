@@ -1,76 +1,33 @@
 {
  "page": "arcade",
  "url": "games/arcade/",
- "date": "2026-12-07T10:14:56",
+ "date": "2026-12-07T18:57:34",
  "title": "Road World · Arcade",
  "idle": {
-  "seconds": 6.57,
-  "rafFrames": 134,
-  "renderFrames": 55,
-  "fps": 8.4,
-  "rafFps": 20.4,
-  "msP50": 16.7,
-  "msP95": 183.3,
-  "msMax": 1267,
+  "seconds": 6.3,
+  "rafFrames": 149,
+  "renderFrames": 84,
+  "fps": 13.3,
+  "rafFps": 23.7,
+  "msP50": 33.3,
+  "msP95": 66.7,
+  "msMax": 733,
   "calls": {
    "p50": 117,
-   "p95": 121,
+   "p95": 120,
    "max": 121
   },
   "tris": {
-   "p50": 245641,
-   "p95": 246345,
-   "max": 246345
+   "p50": 245617,
+   "p95": 246191,
+   "max": 246321
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 102,
+  "geometries": 103,
   "textures": 44,
   "programs": 10,
-  "pixelRatio": 1,
-  "size": [
-   800,
-   450
-  ],
-  "audio": 0
- },
- "timing": {
-  "dom": 387,
-  "load": 387,
-  "first": 1734,
-  "title": 1945,
-  "ready_ms": 1945
- },
- "fatal": "",
- "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "errors_idle": 0,
- "started_via": "Jouer",
- "start": {
-  "seconds": 9.33,
-  "rafFrames": 53,
-  "renderFrames": 53,
-  "fps": 5.7,
-  "rafFps": 5.7,
-  "msP50": 16.7,
-  "msP95": 816.6,
-  "msMax": 1733,
-  "calls": {
-   "p50": 116,
-   "p95": 128,
-   "max": 129
-  },
-  "tris": {
-   "p50": 245509,
-   "p95": 281165,
-   "max": 281295
-  },
-  "points": 0,
-  "lines": 0,
-  "hasRenderer": true,
-  "geometries": 110,
-  "textures": 44,
-  "programs": 13,
   "pixelRatio": 0.8,
   "size": [
    640,
@@ -78,30 +35,73 @@
   ],
   "audio": 0
  },
- "fatal_start": "",
- "keys": {
-  "seconds": 27.42,
-  "rafFrames": 141,
-  "renderFrames": 141,
-  "fps": 5.1,
-  "rafFps": 5.1,
-  "msP50": 16.7,
-  "msP95": 533.4,
-  "msMax": 4950,
+ "timing": {
+  "dom": 259,
+  "load": 260,
+  "first": 1236,
+  "title": 1584,
+  "ready_ms": 1584
+ },
+ "fatal": "",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
+ "errors_idle": 0,
+ "started_via": "Jouer",
+ "start": {
+  "seconds": 6.43,
+  "rafFrames": 117,
+  "renderFrames": 117,
+  "fps": 18.2,
+  "rafFps": 18.2,
+  "msP50": 50,
+  "msP95": 83.4,
+  "msMax": 283,
   "calls": {
-   "p50": 139,
-   "p95": 145,
-   "max": 146
+   "p50": 141,
+   "p95": 152,
+   "max": 152
   },
   "tris": {
-   "p50": 291659,
-   "p95": 321105,
-   "max": 321149
+   "p50": 287309,
+   "p95": 292471,
+   "max": 292471
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 118,
+  "geometries": 126,
+  "textures": 44,
+  "programs": 13,
+  "pixelRatio": 0.6000000000000001,
+  "size": [
+   480,
+   270
+  ],
+  "audio": 0
+ },
+ "fatal_start": "",
+ "keys": {
+  "seconds": 30.08,
+  "rafFrames": 556,
+  "renderFrames": 556,
+  "fps": 18.5,
+  "rafFps": 18.5,
+  "msP50": 50,
+  "msP95": 83.2,
+  "msMax": 100,
+  "calls": {
+   "p50": 143,
+   "p95": 150,
+   "max": 155
+  },
+  "tris": {
+   "p50": 373705,
+   "p95": 387123,
+   "max": 390027
+  },
+  "points": 0,
+  "lines": 0,
+  "hasRenderer": true,
+  "geometries": 140,
   "textures": 44,
   "programs": 13,
   "pixelRatio": 0.6000000000000001,
@@ -115,7 +115,8 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 41
+  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 41,
+  "[.WebGL-0x2c04003b8800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -308,6 +309,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 61.5,
+ "seconds": 43.9,
  "browser": "158.0.8127.88"
 }
