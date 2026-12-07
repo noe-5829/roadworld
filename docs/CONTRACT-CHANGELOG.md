@@ -13,3 +13,6 @@ Décision de Noé : aucun son dans aucun jeu pour l'instant. `ctx.audio` garde l
 
 ## 1.2.0 — 6 décembre 2026
 Ajouts rétro-compatibles : **monde commun** `common/world/` (`createWorld`, niveaux de qualité `max`/`standard`/`light`, `surface`, `groundAt`, voir `CONTRACT.md` § 10 ter) ; **module véhicules, personnages, effets** de la mission 4 (`createVehicle`, `createPerson`, `createCrowd`, `fx.*`) ; **`legacySave`** (reprise unique d'anciennes clés) ; `createSettings` et `createSave` exportés ; `audio.beep` muet ; `createPanelCycle` dans `common/ui`. Modules à venir : `common/creatures/` (animaux, monstres) et `common/stunts/` (sauts, tricks).
+
+## 1.3.0 — 7 décembre 2026
+Ajouts rétro-compatibles : **créatures** `common/creatures/` (animaux, monstres par biome, araignée géante ; voir `common/creatures/AGENT.md`) ; **cascades** `common/stunts/` (`createStuntTracker`, `createAirControl`, `createStuntHud`, événements `stunts:*`, argent ; voir `CONTRACT.md` § 10 quinquies et `common/stunts/AGENT.md`) ; **écran-titre commun** `createTitleScreen`, `icon`, `PALETTE` (`CONTRACT.md` § 10 quater). `world.surface()` renvoie `'road'` sur les routes.

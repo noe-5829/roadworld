@@ -1,4 +1,4 @@
-# État du projet — 5 décembre 2026
+# État du projet — 7 décembre 2026 (voir les sections datées en bas)
 
 Tenu à jour par le chef. Direction décidée le 5 décembre : voir `DIRECTION.md` (Arcade à part ; Libre et Goofy sur un monde commun, **la base est la carte de Goofy**).
 
