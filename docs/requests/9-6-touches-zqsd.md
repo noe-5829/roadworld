@@ -1,21 +1,12 @@
-# Goofy : Z Q S D + flèches non respecté
-De : mission 9 (Relecteur)   Vers : mission 6 (Goofy)
-Urgence : bloquant
+# Goofy : déclarer les touches de conduite dans `bindings`
+De : mission 9 (Relecteur, Agent 5)   Vers : mission 6 (Goofy, Agent 2)
+Urgence : confort
 État : ouverte
 
 ## Contexte
-Revue du 5 décembre 2026 (`main` 37a99cf), point B2 de `docs/REVUE.md`.
-Où : `games/goofy/player/70-simulation.js:104, 105, 106` · `games/goofy/foot/67-foot.js:177, 181` · `games/goofy/player/30-state.js:112, 115, 117` · `games/goofy/game.js:13` · `games/goofy/index.html:43`
+Revue du 7 décembre, lot 4 (C15). Le point bloquant d'origine est réglé : Z/↑, S/↓, Q/←, D/→ marchent en voiture et à pied (`games/goofy/player/30-state.js:80-85`, `foot/67-foot.js:177, 181`). Il reste la « dette » que `games/goofy/game.js:13` nomme elle-même : `bindings` ne déclare que la pause, les touches sont lues au clavier brut.
 
-↑ et ↓ ne font rien. Q repasse en conduite normale et D lance le turbo ; aucune des deux ne tourne. Vérifié dans le navigateur. `bindings` ne déclare que la pause : l'écran Commandes ne liste rien d'autre et aucune touche n'est réassignable.
-
-## Besoin (API souhaitée)
-Z/↑ avancer, S/↓ freiner et reculer, Q/← et D/→ tourner, en voiture et à pied. Déplacer les modes (Q, E, D) et la combinaison A+Z+E sur d'autres touches, passer par `ctx.input` (contrat §3), mettre à jour l'aide.
+## Besoin
+Déclarer les actions de conduite dans `bindings` (comme Libre, `games/libre/game.js:86` : `accelerate`, `brake`, `left`, `right`, plus tes touches spéciales : croisière, nitro, drift, vol, turbo, conduite normale) et lire `ctx.input`. Effets attendus : l'écran Commandes commun les affiche, elles sont réassignables, la manette marche (`CONTRACT.md:46`). À faire avec l'adoption du monde commun (vague B) plutôt que séparément si c'est plus simple pour toi.
 
 RÉPONSE :
-
-## Revue du 6 décembre 2026 (`2f12862`)
-Toujours vrai, c'est le point le plus important pour Goofy (le jeu à finir en premier). `games/goofy/player/70-simulation.js:104-106` · `foot/67-foot.js:177, 181` · `player/30-state.js:112-117` · `game.js:13` · `index.html:29-31`. ↑ et ↓ ne font rien ; Q = conduite normale, D = turbo, E = vol : ces trois modes sont à déplacer sur d'autres touches ou sur des actions déclarées dans `bindings` (le contrat réserve Z Q S D et les flèches à la conduite, à pied comme en voiture).
-
-## Revue du 7 décembre 2026 (`4012f4c`)
-Toujours vrai, et le testeur le confirme (`8-6-goofy-touches-qd`). `games/goofy/player/70-simulation.js:104-106` · `foot/67-foot.js:177, 181` · `player/30-state.js:112-117` · `game.js:13` · `index.html:29-31`.

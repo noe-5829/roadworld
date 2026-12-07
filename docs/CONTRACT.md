@@ -93,7 +93,7 @@ createFx(ctx) → { update(dt), explosion(pos, power), sparks(pos, normal, n), d
 Événements : `vehicle:crash {vehicle, impulse, point}`, `vehicle:destroyed {vehicle}`, `person:dead {person, cause}`. La collision monde/objets reste côté jeu (le jeu fournit la hauteur du sol et les obstacles à `step` via `vehicle.world = { groundAt(x,z), blocked(x,z,r) }`). `vehicle.world.surface(x,z)` est facultatif : il renvoie la nature du sol (`'road'|'grass'|'sand'|'snow'|'water'…`) et règle l'adhérence ; `common/world` le fournit (§10 ter). **Règle absolue** : pas de fumée qui vient vers la caméra (voir mission 4).
 
 ## 9. Ressources
-Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json'|'audio', url:'…' } }`, URL relative au fichier qui l'enregistre (`loader.register(manifest, import.meta.url)`). Un module qui charge des fichiers les déclare dans son `manifest.js` ; le nom `manifest.js` est réservé à cet usage (écart actuel dans `common/world/`, qui déclare ses modèles dans le code : `docs/REVUE.md`, N3). `loader.gltf(id)` renvoie une copie ; `loader.warm(object3D, camera)` précompile avant affichage. Format de modèle : **GLB** de préférence, ≤ 20 000 triangles par véhicule, ≤ 2 matériaux, textures ≤ 1024². Uniquement des fichiers du dépôt (hors connexion).
+Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json'|'audio', url:'…' } }`, URL relative au fichier qui l'enregistre (`loader.register(manifest, import.meta.url)`). Un module qui charge des fichiers les déclare dans son `manifest.js` ; le nom `manifest.js` est réservé à cet usage (`common/world/manifest.js` le fait depuis le 7 décembre ; `games/goofy/manifest.js` est une liste de scripts : REVUE C10). `loader.gltf(id)` renvoie une copie ; `loader.warm(object3D, camera)` précompile avant affichage. Format de modèle : **GLB** de préférence, ≤ 20 000 triangles par véhicule, ≤ 2 matériaux, textures ≤ 1024². Uniquement des fichiers du dépôt (hors connexion).
 
 ## 10. Événements (liste officielle)
 | Événement | Charge utile | Émis par |
@@ -140,10 +140,29 @@ Exports pour les jeux : `SEA, CELL, BIOME_FR, S, WARP, LANE_HALF, HWY_HALF, half
 Limites connues : `ctx.origin` n'est pas utilisé (coordonnées absolues : REVUE C12) ; les trois qualités ont été vues à l'écran par l'Agent 1 (`common/world/AGENT.md`), pas encore par le testeur.
 
 ## 10 quater. Autres ajouts de la 1.2.0 (rétro-compatibles)
-- **Noyau** : `createSave(gameId, schema?, migrations?, opts?)` et `createSettings(events)` sont exportés par `common/core/index.js`, pour le menu principal et les pages annexes (comme `games/goofy/cheats.html`). Un jeu n'en a pas besoin : il reçoit `ctx.save` et `ctx.settings`. Une page annexe passe par `common/core/index.js`, jamais par `common/core/save.js` (REVUE C8).
+- **Noyau** : `createSave(gameId, schema?, migrations?, opts?)` et `createSettings(events)` sont exportés par `common/core/index.js`, pour le menu principal et les pages annexes (comme `games/goofy/cheats.html`). Un jeu n'en a pas besoin : il reçoit `ctx.save` et `ctx.settings`. Une page annexe passe par `common/core/index.js`, jamais par `common/core/save.js` (`check-imports` le vérifie, pages HTML comprises).
 - **Audio** : `ctx.audio.beep(freq?, dur?, opts?)` existe et renvoie `false` (§1).
 - **Interface** : `createPanelCycle({ first, second }, { initial?, onChange? })` (`common/ui`) fait tourner deux panneaux sur une même touche : `both → first → second → none`. `next()` passe à l'état suivant et le renvoie, `set(état)` l'impose, `state()` le lit, `PANEL_STATES` liste les états. Le composant ne lit aucune touche : le jeu déclare l'action et appelle `next()`. Première utilisation prévue : touche H de Goofy.
+- **Interface** (suite) : `createTitleScreen({ logo, tagline, buttons, footer })` (`common/ui/title.js`) : l'écran-titre commun ; `icon(nom)` et `iconNames` (pictogrammes) ; `PALETTE` (peintures du garage). Aucun jeu ne branche encore l'écran-titre commun. Détails : `common/ui/AGENT.md`.
 - **Sauvegarde** : reprise d'anciennes clés clé par clé et « Effacer la partie » complet (§ Précisions, `legacySave`).
+
+## 10 quinquies. Créatures et cascades (modules ajoutés après la 1.2.0 : `API_VERSION` à décider par le chef)
+Deux modules indépendants des jeux, construits en code : **aucun son, aucun fichier à charger, aucun réseau**. Les jeux n'importent que leur `index.js`. Aucun jeu ne les branche encore (vague B : Libre les animaux, Goofy tout, Arcade les rampes). Détails, tableaux et réglages : `common/creatures/AGENT.md` et `common/stunts/AGENT.md`.
+```js
+// common/creatures (mission 11, Agent 7) : sans dépendance, pas même au noyau
+import { createCreature, listCreatures, spawnForBiome, planSpawn, createBiomeTracker, monsterChance, spiderChance, resolveBiome, resolveType } from '../../common/creatures/index.js';
+const c = createCreature('deer', { style: 'lowpoly', variant: 0 });   // style : 'lowpoly' (Libre, Goofy) | 'voxel' (Arcade) ; type par id, nom français ou alias
+scene.add(c.group); c.face(dx, dz); c.play('walk');                    // l'avant du modèle est −Z ; 'idle' | 'walk' | 'run' | { speed }
+c.update(dt);                                                          // le JEU déplace le groupe
+listCreatures({ biome: 'taiga', kind: 'animal' });                     // biomes : taiga, birch, desert, plains, mountain, city (BIOME_IDS)
+
+// common/stunts (mission 12, Agent 9) : dépend de common/vehicles (état) et common/ui (HUD) ; stunts.css est précaché
+import { createStuntTracker, createAirControl, createStuntHud } from '../../common/stunts/index.js';
+const tracker = createStuntTracker(vehicle, { config: 'goofy', events: ctx.events });   // 'libre' | 'goofy' | 'arcade' | { preset, … }
+tracker.on('money', ({ amount }) => { /* le jeu encaisse */ });         // aussi 'jump', 'trick', 'land', 'distance' ; relayés en « stunts:jump »… sur ctx.events
+// par pas, dans cet ordre : vehicle.step(dt, air.filter(controls)) → air.update(dt, controls) → tracker.update(dt)
+```
+Le tracker suit `world:rebase` tout seul quand on lui donne `events: ctx.events`. Il lit seulement `vehicle.state` et `vehicle.group.quaternion` ; la distance de route demande `world.surface()` (§ 10 ter). Aucune règle de jeu dans ces modules : l'argent, le score et la sauvegarde restent aux jeux.
 
 ## 11. Ajouter à ce contrat
 Écris une demande `docs/requests/<de>-<vers>-<sujet>.md` (qui, quoi, pourquoi, proposition d'API). Le chef tranche, met à jour ce fichier, `API_VERSION` et `docs/CONTRACT-CHANGELOG.md`.
@@ -157,7 +176,7 @@ Limites connues : `ctx.origin` n'est pas utilisé (coordonnées absolues : REVUE
 - **Sauvegarde** : copie de secours, migrations, import validé ; une sauvegarde **par jeu** (export et import de fichier dans les réglages).
 - **Son** : désactivé (décision de Noé) ; `ctx.audio` garde son API mais ne fait rien.
 - **Texte long** : Pixelify Sans (Fredoka écartée, décision du chef) ; titres : Silkscreen.
-- **Reprise d'une ancienne sauvegarde** : `defineGame({ legacySave: [{ key: 'route-infinie-v17', into: 'progress' }, { key: 'gabriel-img', into: 'gabriel', raw: true }] })`. Le noyau copie ces clés (JSON, ou texte brut avec `raw: true`) dans `ctx.save`, **clé par clé** : une clé n'est reprise que si la sauvegarde du jeu ne la contient pas déjà. La reprise n'a lieu qu'**une fois** (marqueur `roadworld.<jeu>.legacy`). `ctx.save.clear()` (« Effacer la partie ») efface la sauvegarde, sa copie de secours **et les anciennes clés déclarées**, puis empêche toute reprise ultérieure. *L'exemple ne vaut que pour le format : depuis le 6 décembre, Goofy repart de zéro (`DIRECTION.md`) et ne doit donc déclarer aucune reprise (REVUE N1).*
+- **Reprise d'une ancienne sauvegarde** : `defineGame({ legacySave: [{ key: 'route-infinie-v17', into: 'progress' }, { key: 'gabriel-img', into: 'gabriel', raw: true }] })`. Le noyau copie ces clés (JSON, ou texte brut avec `raw: true`) dans `ctx.save`, **clé par clé** : une clé n'est reprise que si la sauvegarde du jeu ne la contient pas déjà. La reprise n'a lieu qu'**une fois** (marqueur `roadworld.<jeu>.legacy`). `ctx.save.clear()` (« Effacer la partie ») efface la sauvegarde, sa copie de secours **et les anciennes clés déclarées**, puis empêche toute reprise ultérieure. *L'exemple ne vaut que pour le format : depuis le 6 décembre, Goofy repart de zéro (`DIRECTION.md`) et a retiré sa reprise le 7 décembre ; une reprise qui n'est pas déclarée dans `legacySave` survivrait à « Effacer la partie ».*
 
 ## Ajouts de la mission 4 au §8 (4 décembre 2026)
 Détail complet : `common/vehicles/AGENT.md`, `common/people/AGENT.md`, `common/fx/AGENT.md`.

@@ -19,3 +19,6 @@ Toujours vrai. `games/goofy/world/23-structures.js:60` · `games/goofy/police/66
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai. `games/goofy/world/23-structures.js:60` · `games/goofy/police/66-police.js:72` · `games/goofy/bosses/61-entities.js:19`.
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+En grande partie faite. Reste `games/goofy/world/23-structures.js:60, 77` (« RI Num », Impact, Arial Narrow sur les canvas des panneaux).

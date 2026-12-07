@@ -19,3 +19,6 @@ Toujours vrai, et le monde a changé de dossier : le défaut est maintenant dans
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai : aucun appel à `ctx.origin` dans `common/world/` (`common/world/index.js:60, 74` créent les deux streamers) ni dans `games/libre/`. À faire avant que Goofy n'adopte le monde.
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+Toujours vrai, et c'est le point à faire avant la vague B : Goofy a déjà son origine flottante (`games/goofy/player/vehicle.js:203` émet `world:rebase`) et `common/stunts` la suit (`tracker.js:238`) ; il manque le monde commun (`common/world/` n'appelle ni `ctx.origin` ni `world:rebase`).

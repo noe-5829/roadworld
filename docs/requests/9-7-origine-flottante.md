@@ -19,3 +19,6 @@ Toujours vrai. Le choix est documenté à `games/arcade/world/index.js:2` (« le
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai. `games/arcade/world/index.js:2`.
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+Toujours vrai. `games/arcade/world/index.js:2`.

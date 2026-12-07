@@ -19,3 +19,6 @@ En grande partie faite : la v2 d'Arcade passe par `common/vehicles` (`games/arca
 
 ## Revue du 7 décembre 2026 (`4012f4c`)
 Toujours vrai. `games/arcade/gfx/models.js:1-4` (`buildModel` jamais appelé ; `precache.json:495`) · `gfx/people.js:6` · `people/ped.js:2`.
+
+## Revue du 7 décembre 2026, lot 4 (`05e816e`)
+Toujours vrai. `games/arcade/gfx/models.js:178` (`buildModel` n'est appelé nulle part ; `precache.json:514`) · `gfx/people.js` · `people/ped.js`.
