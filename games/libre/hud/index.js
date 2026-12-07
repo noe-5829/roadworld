@@ -1,5 +1,6 @@
 // Interface de Libre : HUD discret (vitesse, heure, mini-carte), mode photo, garage, journal des easter eggs.
 import { COLORS, VEHICLES } from '../eggs/index.js';
+import { UPGRADES, ORDER, MAX_LEVEL, nextPrice } from '../drive/upgrades.js';
 import { BIOME_FR, biomeOf, settlementNear } from '../../../common/world/index.js';
 
 const MAP = { ocean: '#2f86b4', beach: '#e6dba6', plains: '#78b552', forest: '#4c9142', birch: '#86b856', taiga: '#48795a', desert: '#e0c47e', savanna: '#b9ab55', jungle: '#2e8c3c', snow: '#f3f7fb', city: '#8d9094' };
@@ -55,6 +56,33 @@ export function createHud(ctx, eggs, hooks) {
     get photoOn() { return photoOn; },
 
     openJournal() { return ctx.ui.modal({ title: 'Journal des découvertes', body: eggs.journal(), actions: [{ label: 'Fermer', kind: 'secondary' }] }); },
+
+    /** Boutique : shop = { money(): $ possédés, levels: { clé: niveau }, buy(clé) → vrai si acheté }. */
+    openShop(shop) {
+      const body = document.createElement('div');
+      body.style.cssText = 'display:flex;flex-direction:column;gap:10px;text-align:left';
+      const bal = document.createElement('div'); bal.style.fontWeight = '700'; body.append(bal);
+      const rows = ORDER.map((k) => {
+        const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:space-between';
+        const info = document.createElement('div'), btn = document.createElement('button'); btn.className = 'rw-btn rw-btn--small'; btn.style.minWidth = '110px';
+        row.append(info, btn); body.append(row);
+        btn.onclick = () => { shop.buy(k); refresh(); };
+        return { k, info, btn };
+      });
+      const refresh = () => {
+        const m = Math.floor(shop.money()); bal.textContent = 'Argent : ' + m + ' $';
+        for (const r of rows) {
+          const lvl = shop.levels[r.k], p = nextPrice(r.k, lvl), u = UPGRADES[r.k];
+          r.info.innerHTML = '';
+          const t = document.createElement('div'); t.style.fontWeight = '700'; t.textContent = u.name + '  ' + '●'.repeat(lvl) + '○'.repeat(MAX_LEVEL - lvl);
+          const d = document.createElement('div'); d.style.cssText = 'font-size:0.85em;opacity:0.8'; d.textContent = u.desc;
+          r.info.append(t, d);
+          r.btn.textContent = p === null ? 'Au maximum' : p + ' $'; r.btn.disabled = p === null || m < p;
+        }
+      };
+      refresh();
+      return ctx.ui.modal({ title: 'Boutique', body, actions: [{ label: 'Fermer', kind: 'primary' }] });
+    },
 
     /** Garage : véhicule et couleur (ce qui est débloqué par les easter eggs). */
     openGarage(cur) {

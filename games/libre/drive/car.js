@@ -3,23 +3,44 @@
 // les plaques de vitesse, le turbo, les phares de nuit, la réparation automatique (les dégâts restent cosmétiques).
 // Aucun son dans Libre (demande de Noé).
 import { createVehicle, makeFir } from '../../../common/vehicles/index.js';
+import { createStuntTracker, createAirControl, createStuntHud } from '../../../common/stunts/index.js';   // argent, sauts, tricks : module partagé (Agent 9)
 
 export function createCar(ctx, world, fx) {
-  let veh = null, view = 'exterior';
+  let veh = null, view = 'exterior', tracker = null, air = null, stuntHud = null;
+  const moneyListeners = [];
+  const up = { tires: 0, susp: 0, engine: 0, boost: 0 };   // niveaux des améliorations (voir upgrades.js)
+  let baseP = null;
   const vworld = world.vehicleWorld();
   fx.ground = (x, z) => world.groundAt(x, z);
   const st = { pitch: 0, roll: 0, air: false, airTime: 0, boost: 0, onPad: false };
 
   const api = {
     st, night: 0,
+    get stunts() { return tracker; },
+    upgrades: up,
+    /** Applique les niveaux d'amélioration à la voiture actuelle (appelé à la création et à chaque achat). */
+    applyUpgrades() {
+      if (!veh || !baseP) return;
+      const P = veh.P;
+      P.latOff = baseP.latOff * (1 + 0.35 * up.tires); P.maxOff = baseP.maxOff * (1 + 0.18 * up.tires);
+      P.accel = baseP.accel * (1 + 0.12 * up.engine); P.maxRoad = baseP.maxRoad * (1 + 0.06 * up.engine);
+      P.restitution = baseP.restitution * (1 - 0.2 * up.susp);
+      veh.damageScale = 0.5 / (1 + 0.5 * up.susp);
+      if (tracker) { const L = tracker.config.landing; L.perfectImpact = 8 + 3 * up.susp; L.perfectTilt = 10 + 4 * up.susp; L.bailTilt = 80 + 3 * up.susp; }
+    },
+    /** fn({ amount, source, total }) à chaque versement d'argent (route, saut, trick). */
+    onMoney(fn) { moneyListeners.push(fn); },
+    setStuntsVisible(on) { if (stuntHud) stuntHud.setVisible(on); },
     get vehicle() { return veh; },
     get view() { return view; },
     /** Crée (ou remplace) la voiture. spec : { model, color }. */
     spawn(spec, x, z, yaw, keepSpeed = 0) {
       if (veh) { ctx.scene.remove(veh.group); veh.dispose && veh.dispose(); }
+      if (stuntHud) stuntHud.destroy(); if (tracker) tracker.dispose();
       veh = createVehicle(ctx, { model: spec.model, style: 'lowpoly', color: spec.color, physics: 'realistic', detail: 'high', halos: true, world: vworld });
       // voiture plus vive que le préréglage « realistic » brut (trop lente en jeu libre) : réglage propre à Libre, en attendant un préréglage dédié de l'Agent 8
       Object.assign(veh.P, { accel: 30, maxRoad: 68, maxOff: 46, brake: 48, steerRate: 2.0, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
+      baseP = { accel: veh.P.accel, maxRoad: veh.P.maxRoad, maxOff: veh.P.maxOff, latOff: veh.P.latOff, restitution: veh.P.restitution };
       veh.damageScale = 0.5;                                              // dégâts visibles mais jamais fatals (réparation automatique)
       veh.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       veh.place(x, z, yaw, world.groundAt(x, z));
@@ -28,6 +49,11 @@ export function createCar(ctx, world, fx) {
       // habitacle : construit et préchauffé maintenant (aucune pause à la première vue intérieure), sapin au rétroviseur
       veh.setView('interior'); veh.interior.hang(makeFir(ctx)); ctx.loader.warm(veh.group); veh.setView('exterior'); view = 'exterior';
       st.pitch = 0; st.roll = 0; st.air = false; st.airTime = 0; st.boost = 0;
+      tracker = createStuntTracker(veh, { config: 'libre', events: ctx.events });
+      air = createAirControl(veh, { config: 'libre' });
+      stuntHud = createStuntHud(ctx, tracker);
+      tracker.on('money', (e) => moneyListeners.forEach((f) => f(e)));
+      api.applyUpgrades();
       return veh;
     },
     /** 'interior' | 'exterior'. */
@@ -39,8 +65,10 @@ export function createCar(ctx, world, fx) {
     update(dt, c, active = true) {
       const s = veh.state;
       if (active) {
-        veh.step(dt, { throttle: c.throttle, steer: c.steer, brake: c.brake, handbrake: c.handbrake, nitro: false, jump: false });
-        if (c.nitro && c.throttle > 0 && s.onGround) s.speed = Math.min(s.speed + 24 * dt, 78);
+        const ctl = { throttle: c.throttle, steer: c.steer, brake: c.brake, handbrake: c.handbrake, nitro: false, jump: false };
+        veh.step(dt, air.filter(ctl));
+        air.update(dt, ctl);
+        if (c.nitro && c.throttle > 0 && s.onGround) s.speed = Math.min(s.speed + 24 * (1 + 0.35 * up.boost) * dt, 78 + 6 * up.boost);
       } else {
         veh.step(dt, { throttle: 0, steer: 0, brake: 0.6, handbrake: true, nitro: false, jump: false });
       }
@@ -48,9 +76,10 @@ export function createCar(ctx, world, fx) {
       if (s.y < gy - 0.25) { s.y = gy; if (s.vy < 0) s.vy = 0; veh.group.position.y = gy; }
       veh.setHeadlights(api.night > 0.45);
       st.onPad = s.onGround && world.padAt(s.x, s.z);
-      if (st.onPad) st.boost = 0.7;
-      if (st.boost > 0) { st.boost -= dt; if (s.speed > 3) s.speed = Math.min(s.speed + 80 * dt, 88); }
+      if (st.onPad) st.boost = 0.7 + 0.2 * up.boost;
+      if (st.boost > 0) { st.boost -= dt; if (s.speed > 3) s.speed = Math.min(s.speed + 80 * (1 + 0.25 * up.boost) * dt, 88 + 6 * up.boost); }
       veh.repair(8 * dt);                                                 // se répare toute seule
+      if (active) tracker.update(dt);
       st.air = !s.onGround; st.airTime = st.air ? st.airTime + dt : 0; st.pitch = s.pitch; st.roll = s.roll;
       return s;
     },

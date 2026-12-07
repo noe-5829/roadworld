@@ -48,3 +48,6 @@ Fusionné : Goofy progression (niv. 1–10, violet), Arcade v3, Monde commun + v
 ## 7 déc. (11 h 30) — lot 5 fusionné
 Fusionné : revue 3 (agent 5), vague B agent 6 (noyau/interface). Menu, Libre, Goofy testés sans erreur. check-imports et check-licenses OK, racine 626 fichiers.
 Vague B lancée (issues #28–#36 + docs/CONSIGNES-VAGUE-B.md). En attente de : agent 1 (train décor, créatures/cascades/boutique Libre), agent 2 (Goofy sur monde commun), agent 3 (Arcade), agent 8 (véhicules en l'air), agent 9 (doc cascades).
+
+## 7 déc. (11 h 45) — lot 6
+Fusionné : agent 1 (train décor, `world.surface()`, créatures animaux, cascades, boutique B dans Libre) et agent 9 (contrat des cascades §10, précache vérifié). Libre testé : conduite sans erreur. Reste à régler en jouant : effets de la boutique, saut de rampe, animaux de près.

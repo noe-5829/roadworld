@@ -108,6 +108,7 @@ Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json'|'audio', url:'
 | `core:contextlost` `core:contextrestored` | rien | noyau |
 | `vehicle:crash` `vehicle:destroyed` | voir §8 | véhicules |
 | `person:dead` | `{person,cause}` | personnages |
+| `stunts:jump` `stunts:land` `stunts:trick` `stunts:distance` `stunts:money` | voir § 10 quinquies | cascades (si le jeu donne `events: ctx.events` au tracker) |
 Les événements **propres à un jeu** sont préfixés par l'id du jeu : `arcade:wanted`, `goofy:boss`, `libre:easteregg`.
 
 ## 10 bis. Ajouts v1.1 (rétro-compatibles, tous livrés)
@@ -163,6 +164,17 @@ tracker.on('money', ({ amount }) => { /* le jeu encaisse */ });         // aussi
 // par pas, dans cet ordre : vehicle.step(dt, air.filter(controls)) → air.update(dt, controls) → tracker.update(dt)
 ```
 Le tracker suit `world:rebase` tout seul quand on lui donne `events: ctx.events`. Il lit seulement `vehicle.state` et `vehicle.group.quaternion` ; la distance de route demande `world.surface()` (§ 10 ter). Aucune règle de jeu dans ces modules : l'argent, le score et la sauvegarde restent aux jeux.
+
+**Événements des cascades** (`tracker.on(nom, fn)` ; relayés en `stunts:<nom>` sur `ctx.events` si `events` est donné ; angles en degrés, longueurs en mètres, durées en secondes, argent en $ entiers) :
+| Événement | Quand | Charge utile |
+|---|---|---|
+| `jump` | décollage confirmé (0,18 s en l'air : une bosse ne compte pas) | `{ x, z, y, speed, vy }` |
+| `trick` | trick validé en l'air (`pending: true`) ou au sol (`twoWheels`, `perfectLanding`) | `{ type, name, label, count, degrees, dir, points, total, combo, pending, landing?, money? }` ; `type` : `barrelRoll` `backflip` `frontflip` `spin` `twoWheels` `perfectLanding` |
+| `land` | atterrissage d'un saut confirmé | `{ distance, airTime, height, impact, tilt, clean, bail, perfect, counted, tricks[], trickPoints, combo, comboMult, farm, jumpMoney, trickMoney, money, record{distance,airTime,height,trickScore}, from{x,z}, x, z }` (`distance` = longueur du saut ; `bail` = raté, retombé sur le toit ou le nez) |
+| `distance` | tous les `distance.step` mètres de route | `{ delta, road, all, money }` |
+| `money` | à chaque versement : **c'est lui que le jeu branche sur son argent** | `{ amount, source: 'jump' \| 'trick' \| 'distance', total }` |
+
+`tracker.update(dt)` renvoie l'argent versé pendant le pas, `tracker.lastJump` le dernier `land`, `tracker.stats` les totaux. Préréglages `libre`, `goofy`, `arcade` (`STUNT_PRESETS`) ; la distance de route compte seulement `surface(x, z) === 'road'`. Mode d'emploi complet : `common/stunts/AGENT.md`.
 
 ## 11. Ajouter à ce contrat
 Écris une demande `docs/requests/<de>-<vers>-<sujet>.md` (qui, quoi, pourquoi, proposition d'API). Le chef tranche, met à jour ce fichier, `API_VERSION` et `docs/CONTRACT-CHANGELOG.md`.

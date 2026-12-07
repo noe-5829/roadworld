@@ -1,5 +1,5 @@
 {
- "version": "88c303c130f1",
+ "version": "4ca01a179182",
  "files": [
   "./",
   "LICENSE",
@@ -591,6 +591,7 @@
   "games/libre/camera/rig.js",
   "games/libre/drive/car.js",
   "games/libre/drive/lights.js",
+  "games/libre/drive/upgrades.js",
   "games/libre/drive/walk.js",
   "games/libre/eggs/index.js",
   "games/libre/eggs/list.js",

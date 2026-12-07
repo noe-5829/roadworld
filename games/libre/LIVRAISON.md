@@ -1,15 +1,14 @@
-# Livraison — Monde commun + Libre (agent 5), étape 2 : le monde est dans `common/world/`
+# Livraison — Libre : tâches de la liste (train, surface, animaux, cascades, boutique)
 
 ## Fait
-- **`docs/requests/5-monde-commun.md`** : ce qui passe dans le monde commun, ce qui reste dans Libre, API et niveaux de qualité (à valider par le chef).
-- **`common/world/`** (nouveau) : terrain, eau, routes, villages et villes (modèles GLB, repli en code), végétation, chargement par morceaux, collisions, monde vu par les véhicules. `createWorld(ctx, { seed, quality: 'max'|'standard'|'light', features, hooks })`, puis `await world.load()`, `world.prebuild()`, `world.update()`. Aucune règle de jeu. `AGENT.md` dans le dossier. Hors connexion, aucun CDN.
-- **`games/libre/`** ne garde que le jeu : conduite, caméra, à pied, easter eggs, interface, faune, trafic. Les easter eggs sont dessinés par le crochet `hooks.decorate` ; l'effet des plaques de vitesse reste dans la voiture (le monde dit seulement `padAt`).
-- Je réapplique ici des changements déjà livrés mais pas encore dans `main` : villages plus nombreux et villes plus petites, vieille citadine crème au départ, hauteur de chaussée sous les roues et contrôle « jamais sous le sol ».
-- **Vérifié à l'écran** (navigateur sans carte graphique, qualité `max`) : même route, même ciel, même carte qu'avant le déplacement ; la voiture roule et flotte sur le lac ; aucune erreur dans la console. La voiture a changé (vieille citadine crème) à cause du point précédent, pas du déplacement.
-- `tools/check-imports.mjs` : aucune erreur dans `common/world` ni `games/libre` (les 2 erreurs sont dans `games/goofy`).
+1. **Train = décor.** Plus de gares, plus de montée à bord. Il roule en navette sur la ligne à côté de la route et garde sa collision pour les voitures.
+2. **`world.surface(x, z)`** (dans `common/world/`) : renvoie `'road'` sur les routes et dans les villes, sinon `'water'`, `'snow'`, `'sand'` ou `'grass'`. Même réponse que `vehicleWorld().surface`.
+3. **Créatures.** Les animaux de `common/creatures/` remplacent mes animaux au sol (renards, lièvres, cerfs, vaches, chiens en ville…, choisis selon le biome). **Aucun monstre, aucune araignée.** Les oiseaux restent les miens.
+4. **Cascades.** `common/stunts/` est branché (argent de route, sauts, tricks, affichage). Réponse écrite dans `docs/requests/5-9-argent-et-sauts.md`.
+5. **Boutique (touche B)** : pneus neige, suspension, moteur, boost, 3 niveaux chacun (prix 100 à 1 100 $). Payée avec l'argent gagné en roulant et en sautant. Niveaux sauvegardés. Vérifié à l'écran : achats, solde et sauvegarde corrects.
 
 ## À savoir
-- Les niveaux `standard` et `light` n'ont pas été vus à l'écran. La graine change le relief, les biomes et les villages, pas encore le tracé du quadrillage de routes.
-- Défaut vu à l'écran : la voiture laisse des traces de pneus sur l'eau (effet du module `fx`, pas du monde).
-- Le jeu Libre garde ses choix : pas de son, pas de triche, hors connexion, touches Z Q S D et flèches, pas de mode vol pour l'instant.
-- Train : non commencé.
+- Pas testé à l'écran : un vrai saut de rampe, et les animaux de près (je n'ai vu que des renards et des lièvres au loin, rendu logiciel).
+- Effets de la boutique réglés « au jugé » (ex. moteur +12 % d'accélération par niveau) : à ajuster en jouant.
+- Le train s'arrête brièvement aux bouts de son tronçon avant de repartir en sens inverse.
+- `tools/check-imports.mjs` : sans erreur.

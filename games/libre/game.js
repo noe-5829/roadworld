@@ -12,20 +12,19 @@ import { createCameraRig } from './camera/rig.js';
 import { createTraffic } from './traffic/index.js';
 import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
+import { loadUpgrades, nextPrice, ORDER } from './drive/upgrades.js';
 import { createTrains } from './trains/index.js';
 import { createWorld, roadAllowed, roadX, settlementNear } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
-const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage';
+const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage · B boutique';
 let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp, traffic, trains;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
 let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0;
 const cur = { vehicle: 'vieille', color: 'creme' };
 const fwd = { x: 0, z: -1 };
-// argent : on gagne selon la distance roulée et la longueur des sauts (le module partagé common/stunts, quand il existera, pourra le remplacer)
-const money = { total: 0, carry: 0, last: null, jumpFrom: null, shown: -1 };
-const M_PER_DOLLAR = 30;             // 1 $ tous les 30 m roulés
-const JUMP_MIN_AIR = 0.7;           // un saut compte au-delà de 0,7 s en l'air
+// argent : fourni par le module partagé common/stunts (préréglage « libre » : 1 $ tous les 30 m, sauts, tricks) ; Libre le garde et l'affiche
+const money = { total: 0, shown: -1 };
 
 /** Un point de départ sur la grande route la plus proche de l'origine, loin des villes. */
 function findSpawn() {
@@ -36,40 +35,27 @@ function findSpawn() {
   return { x: 2.6, z: 0, yaw: 0 };
 }
 
-/** Distance roulée (au sol) et longueur des sauts → argent. */
-function earn(vs, st) {
-  if (money.last) {
-    const d = Math.hypot(vs.x - money.last.x, vs.z - money.last.z);
-    if (d < 40 && !st.air) { money.carry += d; if (money.carry >= M_PER_DOLLAR) { const n = Math.floor(money.carry / M_PER_DOLLAR); money.carry -= n * M_PER_DOLLAR; money.total += n; } }
-  }
-  money.last = { x: vs.x, z: vs.z };
-  if (st.air && !money.jumpFrom && st.airTime > 0.05) money.jumpFrom = { x: vs.x, z: vs.z, t: 0 };
-  if (money.jumpFrom) {
-    if (st.air) money.jumpFrom.t = st.airTime;
-    else {
-      const j = money.jumpFrom; money.jumpFrom = null;
-      if (j.t >= JUMP_MIN_AIR) {
-        const len = Math.round(Math.hypot(vs.x - j.x, vs.z - j.z)), gain = Math.max(1, Math.round(len * 0.6));
-        money.total += gain;
-        ctx.ui.toast('Saut de ' + len + ' m : +' + gain + ' $', { kind: 'good', duration: 2200 });
-      }
-    }
-  }
-  if (money.total !== money.shown) { money.shown = money.total; hud.cash(money.total); ctx.save.set('money', money.total); }
+/** La boutique : achète le niveau suivant d'une pièce si l'argent suffit, applique l'effet, sauvegarde. */
+const shop = {
+  money: () => money.total,
+  get levels() { return car.upgrades; },
+  buy(k) {
+    const p = nextPrice(k, car.upgrades[k]);
+    if (p === null || money.total < p) return false;
+    money.total -= p; car.upgrades[k]++; car.applyUpgrades();
+    money.shown = Math.floor(money.total); hud.cash(money.shown);
+    ctx.save.set('money', money.total); ctx.save.set('upgrades', { ...car.upgrades }); ctx.save.flush && ctx.save.flush();
+    return true;
+  },
+};
+
+/** Argent versé par le module de cascades : cumul, sauvegarde, affichage. */
+function onMoney(e) {
+  money.total += e.amount;
+  const n = Math.floor(money.total);
+  if (n !== money.shown) { money.shown = n; hud.cash(n); ctx.save.set('money', money.total); }
 }
 
-let hintT = 0;
-/** Petites invites près des gares (jamais plus d'une toutes les 6 s). */
-function trainHints(dt, p) {
-  hintT -= dt;
-  if (hintT > 0) return;
-  if (trains.riding) {
-    const sg = trains.seat(), st = sg && trains.nearTrain(p.x, p.z);
-    if (st) { ctx.ui.toast('Gare : F pour descendre.', { kind: 'info', duration: 2400 }); hintT = 6; }
-  } else if (trains.prompt) {
-    ctx.ui.toast(mode === 'foot' ? 'Le train est à quai : F pour monter.' : 'Une gare ! F : descendre de voiture, puis F près du train pour monter.', { kind: 'info', duration: 2600 }); hintT = 12;
-  }
-}
 
 function respawnCar(x, z, yaw, speed) {
   const v = VEHICLES[cur.vehicle] || VEHICLES.vieille, c = COLORS[cur.color] || COLORS.creme;
@@ -85,7 +71,7 @@ export default defineGame({
   bindings: {
     accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],      // Z Q S D + flèches, voiture et à pied
     handbrake: [' '], jump: [' '], nitro: ['Shift'], camera: ['c'], interact: ['f'],
-    photo: ['p'], journal: ['j'], garage: ['g'], up: ['e'], down: ['x'], pause: ['Escape'],
+    photo: ['p'], journal: ['j'], garage: ['g'], shop: ['b'], up: ['e'], down: ['x'], pause: ['Escape'],
   },
 
   async init(c) {
@@ -118,6 +104,8 @@ export default defineGame({
     ctx.scene.add(lamp, lamp.target);
 
     money.total = ctx.save.get('money', 0);
+    Object.assign(car.upgrades, loadUpgrades(ctx.save)); car.applyUpgrades();
+    car.onMoney(onMoney);
     const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);          // ?at=x,z,yaw : départ forcé (vérifications)
     const sp = at.length >= 2 && at.every(Number.isFinite) ? { x: at[0], z: at[1], yaw: at[2] || 0 } : ctx.save.get('pos', null) || findSpawn();
     respawnCar(sp.x, sp.z, sp.yaw, 0);
@@ -142,10 +130,10 @@ export default defineGame({
   },
 
   start() {
-    hud.mount(); hud.cash(money.total);
+    hud.mount(); hud.cash(Math.floor(money.total));
     rig.snap();
     ctx.ui.toast('Bonne balade ! Clique sur l’image pour regarder à la souris.', { kind: 'info', duration: 5000 });
-    ctx.ui.toast('Il y a ' + eggs.total + ' secrets cachés. J : journal des découvertes.', { kind: 'info', duration: 5000 });
+    ctx.ui.toast('Il y a ' + eggs.total + ' secrets cachés. J : journal, B : boutique.', { kind: 'info', duration: 5000 });
     const v0 = car.vehicle.state;                                                       // la caméra n'est pas encore placée : on charge autour de la voiture
     world.update({ x: v0.x, y: v0.y, z: v0.z }, { x: -Math.sin(v0.yaw), z: -Math.cos(v0.yaw) }, 0, 0, 1);
   },
@@ -160,22 +148,19 @@ export default defineGame({
 
     // ----- commandes de jeu -----
     if (!dead && i.pressed('photo')) {
-      photoOn = !photoOn; hud.photo(photoOn);
+      photoOn = !photoOn; hud.photo(photoOn); car.setStuntsVisible(!photoOn);
       if (photoOn) rig.startPhoto(); else rig.endPhoto();
     }
     if (!dead && !photoOn) {
       if (i.pressed('journal')) hud.openJournal();
       if (i.pressed('garage')) hud.openGarage(cur);
+      if (i.pressed('shop')) hud.openShop(shop);
       if (i.pressed('camera') && mode === 'car') ctx.ui.toast(MODE_FR[rig.next()], { kind: 'info', duration: 1400 });
       if (i.pressed('interact')) {
         if (mode === 'car' && Math.abs(vs.speed) < 4) {                      // descendre, à gauche de la voiture
           const lx = -Math.cos(vs.yaw), lz = Math.sin(vs.yaw);
           walker.place(vs.x + lx * 2.6, vs.z + lz * 2.6, vs.yaw); walker.show(true); mode = 'foot'; rig.s.footYaw = vs.yaw; rig.snap();
-        } else if (mode === 'foot' && trains.riding) {
-          const o = trains.getOff();
-          if (o) { walker.place(o.x, o.z, o.yaw); rig.s.footYaw = o.yaw; rig.snap(); } else ctx.ui.toast('Attends l’arrêt du train pour descendre.', { kind: 'info', duration: 1600 });
-        } else if (mode === 'foot' && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < (trains.prompt ? 2.4 : 5)) { mode = 'car'; walker.show(false); rig.snap(); }
-        else if (mode === 'foot' && trains.board(walker.s.x, walker.s.z)) { ctx.ui.toast('Bon voyage ! F : descendre à la prochaine gare.', { kind: 'good', duration: 2600 }); }
+        } else if (mode === 'foot' && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < 5) { mode = 'car'; walker.show(false); rig.snap(); }
       }
     }
 
@@ -191,7 +176,6 @@ export default defineGame({
         else if (i.down('brake')) { if (sp > 1.5) brake = 1; else throttle = -1; }
       }
       car.update(dt, { throttle, steer: dead ? 0 : i.axis('left', 'right'), brake, handbrake: !dead && i.down('handbrake'), nitro: !dead && i.down('nitro') }, true);
-      earn(vs, car.st);
       car.setView(rig.s.mode === 'interior' ? 'interior' : 'exterior');
       rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed }, mdx, mdy, (p, q) => car.eyePose(p, q));
     } else {
@@ -199,10 +183,7 @@ export default defineGame({
       car.update(dt, { throttle: 0, steer: 0, brake: 1, handbrake: true, nitro: false }, false);
       const w = walker.s, move = dead ? 0 : (i.down('accelerate') ? 1 : 0) - (i.down('brake') ? 0.6 : 0);
       const yaw = rig.foot(dt, { x: w.x, y: w.y, z: w.z }, dead ? 0 : -i.axis('left', 'right') * 2.2 * dt, mdx, mdy);
-      if (trains.riding) {                                                  // porté par le train
-        const sg = trains.seat();
-        if (sg) { walker.place(sg.x, sg.z, walker.s.yaw); walker.s.y = sg.y; walker.group.position.y = sg.y; }
-      } else walker.update(dt, move, yaw, !dead && i.down('nitro'), !dead && i.pressed('jump'));
+      walker.update(dt, move, yaw, !dead && i.down('nitro'), !dead && i.pressed('jump'));
     }
 
     // ----- monde, ciel, vie -----
@@ -212,7 +193,7 @@ export default defineGame({
     sky.update(dt); sky.follow(cam.position);
     car.night = 1 - sky.daylight;
     traffic.update(dt, car.vehicle, car.night);
-    { const wp = mode === 'foot' ? walker.s : vs; trains.update(dt, wp.x, wp.z, ctx.time.now); trainHints(dt, wp); }
+    { const wp = mode === 'foot' ? walker.s : vs; trains.update(dt, wp.x, wp.z, ctx.time.now); }
     thinT -= dt;                                              // toutes les 3 s : on regarde les images par seconde
     if (thinT <= 0) {
       thinT = 3; const fps = ctx.perf.stats && ctx.perf.stats.fps;
