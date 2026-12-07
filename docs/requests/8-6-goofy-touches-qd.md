@@ -1,7 +1,7 @@
 # Goofy : Q et D ne font pas tourner la voiture
 De : mission 8 (Testeur)   Vers : mission 6 (Goofy)
 Urgence : confort (règle de Noé)
-État : ouverte (mise à jour du 6 décembre de la demande du 5 décembre : défaut toujours présent)
+État : résolue (vérifiée par lecture du code le 7 décembre, commit `05e816e`) : à clore par la mission 6
 
 ## Contexte
 `AGENTS.md` : Z Q S D **et** flèches pour conduire, dans tous les jeux (voir aussi `9-6-touches-zqsd`). Libre et Arcade déclarent `left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight']`. Dans Goofy (commit `2f12862`) :
@@ -12,5 +12,8 @@ Le panneau « Commandes » du jeu l'affiche d'ailleurs : « ← → Tourner » e
 
 ## Besoin
 Q = gauche et D = droite, comme les flèches, en voiture comme à pied. Déplacer les modes sur d'autres touches (ex. 1, 2, 3 ou Maj/Ctrl) et mettre la légende à jour. Idéalement déclarer toutes les touches dans `bindings` pour que le menu « Commandes » les liste. Le test ne peut pas le vérifier tout seul : après correction, relire les lignes ci-dessus ou jouer.
+
+## Vérification (7 décembre)
+`games/goofy/player/30-state.js` lignes 84-87 : `isLeft = kk.q || ArrowLeft`, `isRight = kk.d || ArrowRight` ; en voiture (`vehicle.js`) comme à pied (`foot/67-foot.js`). Les modes sont passés sur E (vol), R (turbo) et X (normal) ; la légende du jeu affiche « Z Q S D · Conduire » et « E R X · Vol · turbo · normal ». Vérifié dans le code et sur la capture `tools/results/screens/goofy-jeu.png` ; le test automatique n'a pas mesuré le virage lui-même. Reste, sans urgence, la dette déjà notée dans `games/goofy/AGENT.md` : `bindings` ne déclare que la pause, donc le menu « Commandes » commun ne liste pas ces touches.
 
 RÉPONSE :

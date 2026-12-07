@@ -1,5 +1,5 @@
 {
- "date": "2026-12-06T18:39:49",
+ "date": "2026-12-07T10:24:37",
  "pages": [
   {
    "page": "menu",
@@ -8,14 +8,14 @@
    "title": "Road World",
    "final_url": "/index.html",
    "stats": {
-    "seconds": 6.17,
-    "rafFrames": 363,
+    "seconds": 6.18,
+    "rafFrames": 359,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 58.9,
+    "rafFps": 58.1,
     "msP50": 16.7,
     "msP95": 16.8,
-    "msMax": 133,
+    "msMax": 200,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -35,7 +35,7 @@
    "controlled": true,
    "right_page": true,
    "errors": [],
-   "loaded": 28
+   "loaded": 30
   },
   {
    "page": "libre",
@@ -44,30 +44,30 @@
    "title": "Road World · Libre",
    "final_url": "/games/libre/",
    "stats": {
-    "seconds": 9.65,
-    "rafFrames": 138,
-    "renderFrames": 29,
-    "fps": 3,
-    "rafFps": 14.3,
+    "seconds": 12.43,
+    "rafFrames": 150,
+    "renderFrames": 32,
+    "fps": 2.6,
+    "rafFps": 12.1,
     "msP50": 16.7,
-    "msP95": 66.7,
-    "msMax": 5783,
+    "msP95": 133.3,
+    "msMax": 6383,
     "calls": {
-     "p50": 42,
-     "p95": 42,
-     "max": 42
+     "p50": 56,
+     "p95": 56,
+     "max": 56
     },
     "tris": {
-     "p50": 117625,
-     "p95": 117625,
-     "max": 117625
+     "p50": 78077,
+     "p95": 78077,
+     "max": 78077
     },
     "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 34,
+    "geometries": 55,
     "textures": 3,
-    "programs": 12,
+    "programs": 13,
     "pixelRatio": 1,
     "size": [
      800,
@@ -79,7 +79,7 @@
    "controlled": true,
    "right_page": true,
    "errors": [],
-   "loaded": 187
+   "loaded": 194
   },
   {
    "page": "goofy",
@@ -88,30 +88,30 @@
    "title": "Road World · Goofy",
    "final_url": "/games/goofy/",
    "stats": {
-    "seconds": 7.98,
-    "rafFrames": 31,
-    "renderFrames": 4,
-    "fps": 0.5,
-    "rafFps": 3.9,
+    "seconds": 7.57,
+    "rafFrames": 74,
+    "renderFrames": 1,
+    "fps": 0.1,
+    "rafFps": 9.8,
     "msP50": 16.7,
-    "msP95": 2699.8,
-    "msMax": 4583,
+    "msP95": 133.3,
+    "msMax": 5550,
     "calls": {
-     "p50": 61,
-     "p95": 2032,
-     "max": 2032
+     "p50": 986,
+     "p95": 986,
+     "max": 986
     },
     "tris": {
-     "p50": 53086,
-     "p95": 4992072,
-     "max": 4992072
+     "p50": 2478572,
+     "p95": 2478572,
+     "max": 2478572
     },
     "points": 800,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 186,
-    "textures": 7,
-    "programs": 35,
+    "geometries": 160,
+    "textures": 4,
+    "programs": 28,
     "pixelRatio": 1,
     "size": [
      800,
@@ -123,7 +123,7 @@
    "controlled": true,
    "right_page": true,
    "errors": [],
-   "loaded": 76
+   "loaded": 94
   },
   {
    "page": "arcade",
@@ -132,29 +132,29 @@
    "title": "Road World · Arcade",
    "final_url": "/games/arcade/",
    "stats": {
-    "seconds": 6.08,
-    "rafFrames": 148,
-    "renderFrames": 45,
-    "fps": 7.4,
-    "rafFps": 24.3,
+    "seconds": 8.33,
+    "rafFrames": 213,
+    "renderFrames": 3,
+    "fps": 0.4,
+    "rafFps": 25.6,
     "msP50": 16.7,
-    "msP95": 66.8,
-    "msMax": 1033,
+    "msP95": 50,
+    "msMax": 3033,
     "calls": {
-     "p50": 102,
-     "p95": 104,
-     "max": 104
+     "p50": 22,
+     "p95": 80,
+     "max": 80
     },
     "tris": {
-     "p50": 215541,
-     "p95": 215765,
-     "max": 215765
+     "p50": 16403,
+     "p95": 109945,
+     "max": 109945
     },
     "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 92,
-    "textures": 41,
+    "geometries": 95,
+    "textures": 44,
     "programs": 10,
     "pixelRatio": 1,
     "size": [
@@ -167,7 +167,7 @@
    "controlled": true,
    "right_page": true,
    "errors": [],
-   "loaded": 175
+   "loaded": 189
   },
   {
    "page": "demo",
@@ -176,13 +176,13 @@
    "title": "Road World",
    "final_url": "/common/vehicles/demo/",
    "stats": {
-    "seconds": 6.03,
-    "rafFrames": 362,
+    "seconds": 6.02,
+    "rafFrames": 361,
     "renderFrames": 0,
     "fps": 0,
     "rafFps": 60,
     "msP50": 16.7,
-    "msP95": 16.7,
+    "msP95": 16.8,
     "msMax": 17,
     "calls": {
      "p50": 0,
@@ -235,6 +235,12 @@
     },
     {
      "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/tile-goofy.svg:0]",
      "count": 1,
      "phase": "chargement"
@@ -242,12 +248,6 @@
     {
      "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/tile-arcade.svg:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/menu.js:0]",
      "count": 1,
      "phase": "chargement"
     },
@@ -289,6 +289,12 @@
     },
     {
      "type": "http",
+     "msg": "common/vehicles/demo/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
      "msg": "common/vehicles/demo/menu/icon/tile-goofy.svg → 503",
      "count": 1,
      "phase": "chargement"
@@ -296,12 +302,6 @@
     {
      "type": "http",
      "msg": "common/vehicles/demo/menu/icon/tile-arcade.svg → 503",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
-     "msg": "common/vehicles/demo/menu/menu.js → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -345,20 +345,20 @@
    "loaded": 10
   },
   {
-   "page": "legacy",
-   "url": "legacy/route-infinie-v17.html",
+   "page": "creatures",
+   "url": "common/creatures/demo/",
    "precached": false,
    "title": "Road World",
-   "final_url": "/legacy/route-infinie-v17.html",
+   "final_url": "/common/creatures/demo/",
    "stats": {
-    "seconds": 6.1,
-    "rafFrames": 364,
+    "seconds": 6.03,
+    "rafFrames": 362,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 59.7,
+    "rafFps": 60,
     "msP50": 16.7,
-    "msP95": 16.7,
-    "msMax": 33,
+    "msP95": 16.8,
+    "msMax": 17,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -380,157 +380,901 @@
    "errors": [
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [legacy/assets/fonts/Silkscreen-Regular.woff2:0]",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/assets/fonts/Silkscreen-Regular.woff2:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [legacy/common/ui/base.css:0]",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/common/ui/base.css:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [legacy/menu/menu.css:0]",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/menu.css:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [legacy/menu/icon/logo.svg:0]",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/logo.svg:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [legacy/menu/icon/tile-libre.svg:0]",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/tile-libre.svg:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [legacy/menu/menu.js:0]",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/menu.js:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [legacy/menu/icon/tile-goofy.svg:0]",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/tile-goofy.svg:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [legacy/menu/icon/tile-arcade.svg:0]",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/tile-arcade.svg:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [legacy/offline.js:0]",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/offline.js:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "http",
-     "msg": "legacy/assets/fonts/Silkscreen-Regular.woff2 → 503",
+     "msg": "common/creatures/demo/assets/fonts/Silkscreen-Regular.woff2 → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "http",
-     "msg": "legacy/common/ui/base.css → 503",
+     "msg": "common/creatures/demo/common/ui/base.css → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "http",
-     "msg": "legacy/menu/menu.css → 503",
+     "msg": "common/creatures/demo/menu/menu.css → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "http",
-     "msg": "legacy/menu/icon/logo.svg → 503",
+     "msg": "common/creatures/demo/menu/icon/logo.svg → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "http",
-     "msg": "legacy/menu/icon/tile-libre.svg → 503",
+     "msg": "common/creatures/demo/menu/icon/tile-libre.svg → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "http",
-     "msg": "legacy/menu/menu.js → 503",
+     "msg": "common/creatures/demo/menu/menu.js → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "http",
-     "msg": "legacy/menu/icon/tile-goofy.svg → 503",
+     "msg": "common/creatures/demo/menu/icon/tile-goofy.svg → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "http",
-     "msg": "legacy/menu/icon/tile-arcade.svg → 503",
+     "msg": "common/creatures/demo/menu/icon/tile-arcade.svg → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "http",
-     "msg": "legacy/offline.js → 503",
+     "msg": "common/creatures/demo/offline.js → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "requestfailed",
-     "msg": "legacy/assets/fonts/Silkscreen-Regular.woff2 (net::ERR_ABORTED)",
+     "msg": "common/creatures/demo/assets/fonts/Silkscreen-Regular.woff2 (net::ERR_ABORTED)",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "requestfailed",
-     "msg": "legacy/common/ui/base.css (net::ERR_ABORTED)",
+     "msg": "common/creatures/demo/common/ui/base.css (net::ERR_ABORTED)",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "requestfailed",
-     "msg": "legacy/menu/menu.css (net::ERR_ABORTED)",
+     "msg": "common/creatures/demo/menu/menu.css (net::ERR_ABORTED)",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "requestfailed",
-     "msg": "legacy/menu/menu.js (net::ERR_ABORTED)",
+     "msg": "common/creatures/demo/menu/menu.js (net::ERR_ABORTED)",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "requestfailed",
-     "msg": "legacy/offline.js (net::ERR_ABORTED)",
+     "msg": "common/creatures/demo/offline.js (net::ERR_ABORTED)",
      "count": 1,
      "phase": "chargement"
     }
    ],
    "loaded": 10
+  },
+  {
+   "page": "ciel",
+   "url": "common/sky/demo/",
+   "precached": false,
+   "title": "Road World",
+   "final_url": "/common/sky/demo/",
+   "stats": {
+    "seconds": 6.02,
+    "rafFrames": 361,
+    "renderFrames": 0,
+    "fps": 0,
+    "rafFps": 60,
+    "msP50": 16.7,
+    "msP95": 16.8,
+    "msMax": 17,
+    "calls": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "tris": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": false,
+    "audio": 0
+   },
+   "fatal": "",
+   "controlled": true,
+   "right_page": false,
+   "errors": [
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/assets/fonts/Silkscreen-Regular.woff2:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/common/ui/base.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/menu.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/logo.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/tile-libre.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/tile-goofy.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/tile-arcade.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/offline.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/assets/fonts/Silkscreen-Regular.woff2 → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/common/ui/base.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/menu.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/logo.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/tile-libre.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/tile-goofy.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/tile-arcade.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/offline.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/sky/demo/assets/fonts/Silkscreen-Regular.woff2 (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/sky/demo/common/ui/base.css (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/sky/demo/menu/menu.css (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/sky/demo/menu/menu.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/sky/demo/offline.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    }
+   ],
+   "loaded": 10
+  },
+  {
+   "page": "cascades",
+   "url": "common/stunts/demo/",
+   "precached": false,
+   "title": "Road World",
+   "final_url": "/common/stunts/demo/",
+   "stats": {
+    "seconds": 6.05,
+    "rafFrames": 363,
+    "renderFrames": 0,
+    "fps": 0,
+    "rafFps": 60,
+    "msP50": 16.7,
+    "msP95": 16.7,
+    "msMax": 17,
+    "calls": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "tris": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": false,
+    "audio": 0
+   },
+   "fatal": "",
+   "controlled": true,
+   "right_page": false,
+   "errors": [
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/assets/fonts/Silkscreen-Regular.woff2:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/common/ui/base.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/menu.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/logo.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/tile-libre.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/tile-goofy.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/tile-arcade.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/offline.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/assets/fonts/Silkscreen-Regular.woff2 → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/common/ui/base.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/menu.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/logo.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/tile-libre.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/tile-goofy.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/tile-arcade.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/offline.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/stunts/demo/assets/fonts/Silkscreen-Regular.woff2 (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/stunts/demo/common/ui/base.css (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/stunts/demo/menu/menu.css (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/stunts/demo/menu/menu.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "common/stunts/demo/offline.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    }
+   ],
+   "loaded": 10
+  },
+  {
+   "page": "vitrine",
+   "url": "menu/vitrine.html",
+   "precached": false,
+   "title": "Road World",
+   "final_url": "/menu/vitrine.html",
+   "stats": {
+    "seconds": 6.05,
+    "rafFrames": 363,
+    "renderFrames": 0,
+    "fps": 0,
+    "rafFps": 60,
+    "msP50": 16.7,
+    "msP95": 16.7,
+    "msMax": 17,
+    "calls": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "tris": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": false,
+    "audio": 0
+   },
+   "fatal": "",
+   "controlled": true,
+   "right_page": false,
+   "errors": [
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/assets/fonts/Silkscreen-Regular.woff2:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/common/ui/base.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/menu.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/logo.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/tile-libre.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/tile-goofy.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/tile-arcade.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/offline.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/assets/fonts/Silkscreen-Regular.woff2 → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/common/ui/base.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/menu.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/logo.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/tile-libre.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/tile-goofy.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/tile-arcade.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/offline.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "menu/assets/fonts/Silkscreen-Regular.woff2 (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "menu/common/ui/base.css (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "menu/menu/menu.css (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "menu/menu/menu.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "menu/offline.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    }
+   ],
+   "loaded": 10
+  },
+  {
+   "page": "galerie",
+   "url": "assets/models/galerie.html",
+   "precached": false,
+   "title": "Road World",
+   "final_url": "/assets/models/galerie.html",
+   "stats": {
+    "seconds": 6.07,
+    "rafFrames": 364,
+    "renderFrames": 0,
+    "fps": 0,
+    "rafFps": 60,
+    "msP50": 16.7,
+    "msP95": 16.8,
+    "msMax": 17,
+    "calls": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "tris": {
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "points": 0,
+    "lines": 0,
+    "hasRenderer": false,
+    "audio": 0
+   },
+   "fatal": "",
+   "controlled": true,
+   "right_page": false,
+   "errors": [
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/assets/fonts/Silkscreen-Regular.woff2:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/common/ui/base.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/menu.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/logo.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/tile-libre.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/tile-goofy.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/tile-arcade.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/offline.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/assets/fonts/Silkscreen-Regular.woff2 → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/common/ui/base.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/menu.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/logo.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/tile-libre.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/tile-goofy.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/tile-arcade.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/offline.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "assets/models/assets/fonts/Silkscreen-Regular.woff2 (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "assets/models/common/ui/base.css (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "assets/models/menu/menu.css (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "assets/models/menu/menu.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "requestfailed",
+     "msg": "assets/models/offline.js (net::ERR_ABORTED)",
+     "count": 1,
+     "phase": "chargement"
+    }
+   ],
+   "loaded": 10
+  },
+  {
+   "page": "cheats",
+   "url": "games/goofy/cheats.html",
+   "precached": true,
+   "title": "Road World · Goofy",
+   "final_url": "/games/goofy/index.html?triche",
+   "stats": {
+    "seconds": 6.4,
+    "rafFrames": 125,
+    "renderFrames": 1,
+    "fps": 0.2,
+    "rafFps": 19.5,
+    "msP50": 16.7,
+    "msP95": 16.8,
+    "msMax": 2950,
+    "calls": {
+     "p50": 986,
+     "p95": 986,
+     "max": 986
+    },
+    "tris": {
+     "p50": 2478560,
+     "p95": 2478560,
+     "max": 2478560
+    },
+    "points": 800,
+    "lines": 0,
+    "hasRenderer": true,
+    "geometries": 160,
+    "textures": 4,
+    "programs": 28,
+    "pixelRatio": 1,
+    "size": [
+     800,
+     450
+    ],
+    "audio": 0
+   },
+   "fatal": "",
+   "controlled": true,
+   "right_page": true,
+   "errors": [],
+   "loaded": 95
   }
  ],
  "precache": {
-  "version": "7454d48d7175",
-  "files": 598
+  "version": "6cbe6450a698",
+  "files": 626
  },
  "precache_missing": [],
  "button_visible": true,
  "button_label_before": "Télécharger pour jouer hors connexion",
  "button_label_after": "Prêt hors connexion",
- "download_seconds": 3.3,
+ "download_seconds": 4.3,
  "sw_controls": true,
- "cache_entries": 600,
+ "cache_entries": 628,
  "cache_missing": [],
  "online_errors": []
 }

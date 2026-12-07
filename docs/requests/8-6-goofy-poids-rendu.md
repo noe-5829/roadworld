@@ -1,7 +1,7 @@
 # Goofy dépasse le budget de rendu (appels et triangles)
 De : mission 8 (Testeur)   Vers : mission 6 (Goofy), copie mission 5 (monde commun)
 Urgence : confort (important pour le MacBook M1 de Noé)
-État : ouverte (mise à jour du 6 décembre de la demande du 5 décembre : défaut toujours présent)
+État : résolue (mesures du 7 décembre, commit `05e816e`) : à clore par la mission 6
 
 ## Contexte
 `renderer.info` pendant 30 s de conduite (`python3 tools/smoke.py pages --only goofy`, commit `2f12862` ; ces nombres ne dépendent pas du GPU) :
@@ -14,5 +14,8 @@ Le temps de chargement est correct (prêt à jouer en 3,3 s en rendu logiciel, b
 
 ## Besoin
 Fusionner ou instancier les objets répétés (arbres, poteaux, lampadaires), alléger les arbres et montagnes, regrouper les matériaux. Cible : ≤ 350 appels et ≤ 800 000 triangles, y compris après le branchement des véhicules du module. Mesure à refaire : `python3 tools/smoke.py pages --only goofy`, puis `docs/TESTS.md`.
+
+## Vérification (7 décembre)
+Après le lot 4 : **241 appels de rendu** (max 242) pour un budget de 350, et **477 658 triangles** (max 505 314) pour 1 200 000, soit environ 69 % et 40 % des budgets. Avant : 401 à 437 appels et 1,13 à 1,17 M de triangles. 206 géométries et 28 programmes de shader (265 et 35 avant). Prêt à jouer en 2,8 s (rendu logiciel), blocage de 1,4 s au clic sur « Jouer ». À rouvrir si le branchement des créatures ou des véhicules du module fait remonter les chiffres (une vue par biome de la démo `common/creatures/demo/` coûte 59 à 73 appels et 10 à 15 k triangles).
 
 RÉPONSE :

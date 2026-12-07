@@ -1,31 +1,31 @@
 {
  "page": "demo",
  "url": "common/vehicles/demo/",
- "date": "2026-12-06T18:37:54",
+ "date": "2026-12-07T10:15:58",
  "title": "Road World · Garage des véhicules, dégâts, personnages et effets",
  "idle": {
-  "seconds": 6.17,
-  "rafFrames": 75,
-  "renderFrames": 50,
+  "seconds": 6.3,
+  "rafFrames": 82,
+  "renderFrames": 51,
   "fps": 8.1,
-  "rafFps": 12.2,
+  "rafFps": 13,
   "msP50": 16.7,
-  "msP95": 316.7,
-  "msMax": 850,
+  "msP95": 250,
+  "msMax": 917,
   "calls": {
-   "p50": 98,
-   "p95": 100,
-   "max": 105
+   "p50": 104,
+   "p95": 104,
+   "max": 107
   },
   "tris": {
-   "p50": 69433,
-   "p95": 69433,
-   "max": 70093
+   "p50": 72985,
+   "p95": 72985,
+   "max": 73501
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 66,
+  "geometries": 75,
   "textures": 3,
   "programs": 12,
   "pixelRatio": 0.9,
@@ -36,39 +36,39 @@
   "audio": 0
  },
  "timing": {
-  "dom": 282,
-  "load": 332,
-  "first": 1071,
+  "dom": 370,
+  "load": 417,
+  "first": 1272,
   "title": null,
-  "ready_ms": 1071
+  "ready_ms": 1272
  },
  "fatal": "",
  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 30.03,
-  "rafFrames": 309,
-  "renderFrames": 309,
-  "fps": 10.3,
-  "rafFps": 10.3,
-  "msP50": 83.4,
-  "msP95": 199.9,
-  "msMax": 483,
+  "seconds": 30.12,
+  "rafFrames": 427,
+  "renderFrames": 427,
+  "fps": 14.2,
+  "rafFps": 14.2,
+  "msP50": 66.7,
+  "msP95": 133.3,
+  "msMax": 267,
   "calls": {
-   "p50": 44,
-   "p95": 104,
+   "p50": 35,
+   "p95": 105,
    "max": 111
   },
   "tris": {
-   "p50": 44855,
-   "p95": 74213,
-   "max": 74753
+   "p50": 39389,
+   "p95": 75829,
+   "max": 78725
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 69,
+  "geometries": 78,
   "textures": 3,
   "programs": 12,
   "pixelRatio": 0.6000000000000001,
@@ -131,9 +131,11 @@
   "common/ui/index.js",
   "common/ui/money.js",
   "common/ui/overlays.js",
+  "common/ui/panels.js",
   "common/ui/pause.js",
   "common/ui/screens.css",
   "common/ui/settings.js",
+  "common/ui/title.js",
   "common/ui/tokens.css",
   "common/vehicles/build.js",
   "common/vehicles/catalog-voxel.js",
@@ -152,6 +154,6 @@
   "common/vehicles/vehicle.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 55.1,
+ "seconds": 43.7,
  "browser": "158.0.8127.88"
 }

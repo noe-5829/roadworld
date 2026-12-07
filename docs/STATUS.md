@@ -51,3 +51,6 @@ Vague B lancée (issues #28–#36 + docs/CONSIGNES-VAGUE-B.md). En attente de : 
 
 ## 7 déc. (11 h 45) — lot 6
 Fusionné : agent 1 (train décor, `world.surface()`, créatures animaux, cascades, boutique B dans Libre) et agent 9 (contrat des cascades §10, précache vérifié). Libre testé : conduite sans erreur. Reste à régler en jouant : effets de la boutique, saut de rampe, animaux de près.
+
+## 7 déc. (15 h) — lot 7
+Fusionné : rapport du testeur (agent 4) : 0 erreur sur toutes les pages, chargement ≤ 3,4 s, Goofy 241 appels / 478 k triangles (budget OK). Demande précache : déjà corrigée. Reste ouvert : Arcade, le bas du hub dépasse à 800×450 (agent 3).

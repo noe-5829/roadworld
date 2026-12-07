@@ -1,0 +1,112 @@
+{
+ "page": "creatures",
+ "url": "common/creatures/demo/",
+ "date": "2026-12-07T10:18:46",
+ "title": "Road World · Créatures",
+ "idle": {
+  "seconds": 7.08,
+  "rafFrames": 49,
+  "renderFrames": 48,
+  "fps": 6.8,
+  "rafFps": 6.9,
+  "msP50": 33.4,
+  "msP95": 383.2,
+  "msMax": 833,
+  "calls": {
+   "p50": 277,
+   "p95": 277,
+   "max": 277
+  },
+  "tris": {
+   "p50": 50424,
+   "p95": 50424,
+   "max": 50424
+  },
+  "points": 0,
+  "lines": 0,
+  "hasRenderer": true,
+  "geometries": 142,
+  "textures": 1,
+  "programs": 3,
+  "pixelRatio": 1,
+  "size": [
+   800,
+   450
+  ],
+  "audio": 0
+ },
+ "timing": {
+  "dom": 1305,
+  "load": 1423,
+  "first": 1103,
+  "title": null,
+  "ready_ms": 1103
+ },
+ "fatal": "",
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "errors_idle": 0,
+ "started_via": null,
+ "keys": {
+  "seconds": 29.95,
+  "rafFrames": 303,
+  "renderFrames": 303,
+  "fps": 10.1,
+  "rafFps": 10.1,
+  "msP50": 99.9,
+  "msP95": 200,
+  "msMax": 267,
+  "calls": {
+   "p50": 277,
+   "p95": 277,
+   "max": 277
+  },
+  "tris": {
+   "p50": 50424,
+   "p95": 50424,
+   "max": 50424
+  },
+  "points": 0,
+  "lines": 0,
+  "hasRenderer": true,
+  "geometries": 142,
+  "textures": 1,
+  "programs": 3,
+  "pixelRatio": 1,
+  "size": [
+   800,
+   450
+  ],
+  "audio": 0
+ },
+ "fatal_after": "",
+ "crashed": false,
+ "errors": [],
+ "warnings": {},
+ "loaded": [
+  "assets/fonts/PixelifySans-Medium.woff2",
+  "assets/fonts/Silkscreen-Regular.woff2",
+  "common/creatures/animals.js",
+  "common/creatures/biomes.js",
+  "common/creatures/creature.js",
+  "common/creatures/demo/",
+  "common/creatures/demo/demo.css",
+  "common/creatures/demo/demo.js",
+  "common/creatures/geo.js",
+  "common/creatures/index.js",
+  "common/creatures/monsters.js",
+  "common/creatures/registry.js",
+  "common/creatures/rigs.js",
+  "common/creatures/spawn.js",
+  "common/creatures/spider.js",
+  "common/ui/base.css",
+  "common/ui/components.css",
+  "common/ui/fonts.css",
+  "common/ui/garage.css",
+  "common/ui/hud.css",
+  "common/ui/screens.css",
+  "common/ui/tokens.css",
+  "vendor/three/three.min.js"
+ ],
+ "seconds": 43.0,
+ "browser": "158.0.8127.88"
+}

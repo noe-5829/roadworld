@@ -1,17 +1,17 @@
 {
  "page": "menu",
  "url": "index.html",
- "date": "2026-12-06T18:35:38",
+ "date": "2026-12-07T10:11:35",
  "title": "Road World",
  "idle": {
-  "seconds": 6.1,
+  "seconds": 6.17,
   "rafFrames": 346,
   "renderFrames": 0,
   "fps": 0,
-  "rafFps": 56.7,
+  "rafFps": 56.1,
   "msP50": 16.7,
-  "msP95": 16.8,
-  "msMax": 283,
+  "msP95": 16.7,
+  "msMax": 300,
   "calls": {
    "p50": 0,
    "p95": 0,
@@ -28,18 +28,18 @@
   "audio": 0
  },
  "timing": {
-  "dom": 180,
-  "load": 180,
+  "dom": 274,
+  "load": 274,
   "first": null,
-  "title": 104,
-  "ready_ms": 180
+  "title": 159,
+  "ready_ms": 274
  },
  "fatal": "",
  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "keys": {
-  "seconds": 30,
-  "rafFrames": 1800,
+  "seconds": 30.02,
+  "rafFrames": 1801,
   "renderFrames": 0,
   "fps": 0,
   "rafFps": 60,
@@ -81,9 +81,11 @@
   "common/ui/index.js",
   "common/ui/money.js",
   "common/ui/overlays.js",
+  "common/ui/panels.js",
   "common/ui/pause.js",
   "common/ui/screens.css",
   "common/ui/settings.js",
+  "common/ui/title.js",
   "common/ui/tokens.css",
   "index.html",
   "menu/icon/logo.svg",
@@ -95,6 +97,6 @@
   "menu/menu.js",
   "offline.js"
  ],
- "seconds": 39.8,
+ "seconds": 38.2,
  "browser": "158.0.8127.88"
 }

@@ -34,8 +34,18 @@ PAGES = {
     'goofy': 'games/goofy/',
     'arcade': 'games/arcade/',
     'demo': 'common/vehicles/demo/',
+    # démos du socle et pages annexes (ajoutées le 7 décembre : « tout le site »)
+    'creatures': 'common/creatures/demo/',
+    'ciel': 'common/sky/demo/',
+    'cascades': 'common/stunts/demo/',
+    'vitrine': 'menu/vitrine.html',
+    'galerie': 'assets/models/galerie.html',
+    'cheats': 'games/goofy/cheats.html',
 }
-EXPECT = {'menu': 'Road World', 'libre': 'Libre', 'goofy': 'Goofy', 'arcade': 'Arcade', 'demo': 'Garage'}
+EXPECT = {'menu': 'Road World', 'libre': 'Libre', 'goofy': 'Goofy', 'arcade': 'Arcade', 'demo': 'Garage',
+          'creatures': 'Créatures', 'ciel': 'ciel', 'cascades': 'Cascades', 'vitrine': 'Vitrine', 'galerie': 'Galerie', 'cheats': 'Goofy'}   # cheats.html redirige vers Goofy (?triche)
+NO_START = {'menu', 'vitrine', 'galerie', 'cheats'}   # pas de « Jouer » à cliquer (sur le menu il ouvre un jeu)
+NO_3D = {'menu', 'vitrine', 'cheats', 'galerie'}       # pas de rendu 3D attendu au chargement (la galerie charge un modèle au clic ; cheats redirige vers Goofy)
 
 # Budgets de docs/PERFORMANCE.md (palier high) ; au-delà : « lourd »
 BUDGET_CALLS, BUDGET_TRIS, BUDGET_VEH_TRIS, BUDGET_TEX = 350, 1_200_000, 20_000, 1024
@@ -114,7 +124,9 @@ INSTRUMENT = r"""
         super(...a);
         const orig = this.render;
         this.render = function (sc, cam) {
-          if (!S.renderer && this.domElement && this.domElement.id === 'game') { S.renderer = this; S.tFirst = performance.now(); this.info.autoReset = false; }
+          const el = this.domElement, isGame = el && el.id === 'game';
+          if (el && (!S.renderer || (isGame && S.renderer.domElement.id !== 'game')) && (isGame || (el.isConnected && el.width >= 200))) {
+            S.renderer = this; if (S.tFirst === null) S.tFirst = performance.now(); this.info.autoReset = false; }
           return orig.call(this, sc, cam);
         };
       }
@@ -317,7 +329,7 @@ def run_pages(args):
                   if (!g) return 'sans WebGL'; const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); }""")
                 shot(page, os.path.join(SHOTS, name + '.png'))
                 res['errors_idle'] = len(col.dump())
-                if name != 'menu':        # (sur le menu, « Jouer » ouvre un jeu : ce n'est pas le but)
+                if name not in NO_START:   # (sur le menu, « Jouer » ouvre un jeu : ce n'est pas le but)
                     col.phase = 'démarrage'
                     res['started_via'] = page.evaluate(START_JS)
                     if res['started_via']:
@@ -506,12 +518,12 @@ def run_report(args):
         if r.get('crash'): note.append('PLANTAGE : ' + r['crash'])
         if r.get('crashed'): note.append('onglet planté')
         if r.get('fatal'): note.append('écran d\'échec : ' + r['fatal'][:80].replace('\n', ' '))
-        if not i.get('hasRenderer') and n != 'menu': note.append('aucun rendu détecté')
+        if not i.get('hasRenderer') and n not in NO_3D: note.append('aucun rendu détecté')
         if (i.get('audio', 0) + k.get('audio', 0)): note.append('SON : %d tentative(s)' % (i.get('audio', 0) + k.get('audio', 0)))
         if any(e['type'] == 'externe' for e in r['errors']): note.append('requête externe (CDN ?)')
         st = r.get('start') or {}
         if r.get('started_via'): note.append('partie lancée par « %s »' % r['started_via'])
-        elif n != 'menu': note.append('pas d\'écran-titre')
+        elif n not in NO_START: note.append('pas d\'écran-titre')
         if st.get('hasRenderer') and st.get('calls', {}).get('max', 0) > 600: note.append('pic au lancement : %d appels, %s triangles' % (st['calls']['max'], f(st['tris']['max'])))
         calls, tris = k.get('calls', {}), k.get('tris', {})
         w = weight(calls.get('p95', 0), tris.get('p95', 0)) if i.get('hasRenderer') else '—'
@@ -545,7 +557,7 @@ def run_report(args):
     for n, r in pages.items():
         for u in (r or {}).get('loaded', []):
             rel = u.lstrip('/')
-            if rel not in pre and not (rel + 'index.html') in pre and rel not in ('', 'favicon.ico', '__harness.html') and (rel + '/') not in pre and '/demo/' not in '/' + rel and not rel.startswith('legacy/'): miss.setdefault(rel, []).append(n)
+            if rel not in pre and not (rel + 'index.html') in pre and rel not in ('', 'favicon.ico', '__harness.html') and (rel + '/') not in pre and '/demo/' not in '/' + rel and not rel.startswith('legacy/') and rel not in ('assets/models/galerie.html', 'menu/vitrine.html', 'menu/vitrine.js'): miss.setdefault(rel, []).append(n)
     L += ['- `%s` (%s)' % (u, ', '.join(v)) for u, v in sorted(miss.items())] or ['Aucun.']
     L += ['', '## 2. Hors connexion', '']
     if off:
@@ -559,7 +571,7 @@ def run_report(args):
             note = r.get('crash') or (r.get('fatal') or '')[:80].replace('\n', ' ') or '—'
             if not r.get('precached', True):    # voulu : chef/build_root.py exclut démos et legacy du précache
                 L.append('| %s | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | non évaluée |' % r['page']); continue
-            L.append('| %s | %s | %s | %s | %d | %s |' % (r['page'], 'oui' if r.get('right_page') else '**NON**', (r.get('title') or '—')[:50], ('oui, %s i/s' % st.get('fps')) if st.get('hasRenderer') else ('—' if r['page'] == 'menu' else 'non'), len(r['errors']), note))
+            L.append('| %s | %s | %s | %s | %d | %s |' % (r['page'], 'oui' if r.get('right_page') else '**NON**', (r.get('title') or '—')[:50], ('oui, %s i/s' % st.get('fps')) if st.get('hasRenderer') else ('—' if r['page'] in NO_3D else 'non'), len(r['errors']), note))
         L += ['', 'Erreurs hors connexion :', '']
         lines = ['- **%s** `%s` ×%d : %s' % (r['page'], e['type'], e['count'], e['msg'][:200]) for r in off['pages'] if r.get('precached', True) for e in r['errors'][:8]]
         L += lines or ['Aucune.']

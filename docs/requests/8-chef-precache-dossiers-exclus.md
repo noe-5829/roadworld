@@ -1,7 +1,7 @@
 # precache.json oublie `games/goofy/tools/` et `games/arcade/missions/`
 De : mission 8 (testeur)   Vers : chef (`chef/build_root.py`)
 Urgence : bloquant
-État : ouverte
+État : résolue (7 déc., chef : règles SKIP_ROOT/SKIP_ANY dans chef/build_root.py ; hors connexion testé coupé : Libre, Goofy, Arcade démarrent)
 
 ## Contexte
 Test hors connexion (`python3 tools/smoke.py offline`, version de cache `1975074ca464`) : bouton `?sw` → « Prêt hors connexion », réseau coupé, rechargement de chaque page. Menu, Libre et Garage fonctionnent. **Goofy et Arcade affichent « Impossible de lancer le jeu »** :
