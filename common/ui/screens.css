@@ -59,3 +59,10 @@
   --b: var(--rw-ink); --b-deep: var(--rw-ink); --b-ink: var(--rw-paper);
   box-shadow: inset 0 calc(var(--u) * 1.1) 0 var(--rw-accent), var(--rw-shadow);
 }
+
+/* accueil « grand » (createTitleScreen({ size: 'large' })) */
+.rw-title-screen--large .rw-title-box { width: min(100%, calc(var(--u) * 44)); gap: calc(var(--u) * 3); }
+.rw-title-screen--large .rw-title-logo { font-size: calc(var(--u) * 9); }
+.rw-title-screen--large .rw-title-tag { font-size: calc(var(--u) * 1.8); }
+.rw-title-screen--large .rw-title-menu { gap: calc(var(--u) * 1.6); }
+.rw-title-screen--large .rw-btn--block { min-height: calc(var(--u) * 5); font-size: calc(var(--u) * 1.9); }

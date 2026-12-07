@@ -27,3 +27,6 @@ Pas de freinage en l'air, rotation en l'air, rotor. Trois niveaux de look pour l
 
 ## Agent 9 — Cascades
 Réglage fin des sauts et tricks (Libre réaliste, Goofy fun), aide au placement de rampes, affichage argent/combo, tests de la démo.
+
+## Agent « Interface et menus » (mission 2, `common/ui/` + `menu/`)
+Les menus font une grande partie de l'expérience de jeu : ils doivent être **parfaits partout** (menu principal, accueils, pause, réglages, commandes, garage, boutique, fin de partie, messages d'erreur). Tu es libre d'être inventif, tant que la direction artistique (`docs/DESIGN.md`) est respectée : un accent par jeu (Libre vert, Goofy violet, Arcade jaune), pas de verre dépoli ni de dégradés néon, seulement des infos utiles. Fournis des composants prêts à l'emploi que les jeux n'ont qu'à brancher.
