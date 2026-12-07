@@ -1,69 +1,69 @@
 {
  "page": "demo",
  "url": "common/vehicles/demo/",
- "date": "2026-12-07T10:15:58",
+ "date": "2026-12-07T18:54:12",
  "title": "Road World · Garage des véhicules, dégâts, personnages et effets",
  "idle": {
-  "seconds": 6.3,
-  "rafFrames": 82,
-  "renderFrames": 51,
-  "fps": 8.1,
-  "rafFps": 13,
-  "msP50": 16.7,
-  "msP95": 250,
-  "msMax": 917,
+  "seconds": 6.27,
+  "rafFrames": 147,
+  "renderFrames": 132,
+  "fps": 21.1,
+  "rafFps": 23.5,
+  "msP50": 33.4,
+  "msP95": 66.6,
+  "msMax": 550,
   "calls": {
-   "p50": 104,
+   "p50": 102,
    "p95": 104,
-   "max": 107
+   "max": 105
   },
   "tris": {
-   "p50": 72985,
-   "p95": 72985,
-   "max": 73501
+   "p50": 73073,
+   "p95": 73073,
+   "max": 73589
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 75,
+  "geometries": 72,
   "textures": 3,
   "programs": 12,
-  "pixelRatio": 0.9,
+  "pixelRatio": 0.7000000000000001,
   "size": [
-   720,
-   405
+   560,
+   315
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 370,
-  "load": 417,
-  "first": 1272,
+  "dom": 201,
+  "load": 242,
+  "first": 710,
   "title": null,
-  "ready_ms": 1272
+  "ready_ms": 710
  },
  "fatal": "",
- "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 30.12,
-  "rafFrames": 427,
-  "renderFrames": 427,
-  "fps": 14.2,
-  "rafFps": 14.2,
-  "msP50": 66.7,
-  "msP95": 133.3,
-  "msMax": 267,
+  "seconds": 30.05,
+  "rafFrames": 1399,
+  "renderFrames": 1399,
+  "fps": 46.6,
+  "rafFps": 46.6,
+  "msP50": 16.7,
+  "msP95": 33.4,
+  "msMax": 83,
   "calls": {
-   "p50": 35,
-   "p95": 105,
+   "p50": 48,
+   "p95": 100,
    "max": 111
   },
   "tris": {
-   "p50": 39389,
-   "p95": 75829,
-   "max": 78725
+   "p50": 47287,
+   "p95": 71881,
+   "max": 76541
   },
   "points": 0,
   "lines": 0,
@@ -154,6 +154,6 @@
   "common/vehicles/vehicle.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 43.7,
+ "seconds": 36.9,
  "browser": "158.0.8127.88"
 }

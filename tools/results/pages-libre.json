@@ -1,74 +1,31 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-07T10:10:39",
+ "date": "2026-12-07T18:56:11",
  "title": "Road World · Libre",
  "idle": {
-  "seconds": 12.75,
-  "rafFrames": 171,
-  "renderFrames": 30,
-  "fps": 2.4,
-  "rafFps": 13.4,
-  "msP50": 16.7,
-  "msP95": 83.3,
-  "msMax": 7566,
+  "seconds": 6.32,
+  "rafFrames": 172,
+  "renderFrames": 94,
+  "fps": 14.9,
+  "rafFps": 27.2,
+  "msP50": 33.3,
+  "msP95": 66.6,
+  "msMax": 433,
   "calls": {
-   "p50": 56,
-   "p95": 56,
-   "max": 56
+   "p50": 59,
+   "p95": 62,
+   "max": 64
   },
   "tris": {
-   "p50": 78077,
-   "p95": 78077,
-   "max": 78077
+   "p50": 77961,
+   "p95": 78009,
+   "max": 81777
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
   "geometries": 55,
-  "textures": 3,
-  "programs": 13,
-  "pixelRatio": 1,
-  "size": [
-   800,
-   450
-  ],
-  "audio": 0
- },
- "timing": {
-  "dom": 590,
-  "load": 591,
-  "first": 3380,
-  "title": null,
-  "ready_ms": 3380
- },
- "fatal": "",
- "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "errors_idle": 0,
- "started_via": null,
- "keys": {
-  "seconds": 29.9,
-  "rafFrames": 142,
-  "renderFrames": 142,
-  "fps": 4.7,
-  "rafFps": 4.7,
-  "msP50": 16.7,
-  "msP95": 566.6,
-  "msMax": 6483,
-  "calls": {
-   "p50": 63,
-   "p95": 70,
-   "max": 73
-  },
-  "tris": {
-   "p50": 102041,
-   "p95": 104699,
-   "max": 104735
-  },
-  "points": 0,
-  "lines": 0,
-  "hasRenderer": true,
-  "geometries": 67,
   "textures": 3,
   "programs": 13,
   "pixelRatio": 0.8,
@@ -78,11 +35,56 @@
   ],
   "audio": 0
  },
+ "timing": {
+  "dom": 281,
+  "load": 284,
+  "first": 1628,
+  "title": null,
+  "ready_ms": 1628
+ },
+ "fatal": "",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
+ "errors_idle": 0,
+ "started_via": null,
+ "keys": {
+  "seconds": 30.05,
+  "rafFrames": 880,
+  "renderFrames": 880,
+  "fps": 29.3,
+  "rafFps": 29.3,
+  "msP50": 33.3,
+  "msP95": 66.6,
+  "msMax": 117,
+  "calls": {
+   "p50": 59,
+   "p95": 74,
+   "max": 81
+  },
+  "tris": {
+   "p50": 86229,
+   "p95": 99413,
+   "max": 120636
+  },
+  "points": 0,
+  "lines": 0,
+  "hasRenderer": true,
+  "geometries": 96,
+  "textures": 3,
+  "programs": 13,
+  "pixelRatio": 0.6000000000000001,
+  "size": [
+   480,
+   270
+  ],
+  "audio": 0
+ },
  "fatal_after": "",
  "crashed": false,
  "errors": [],
  "warnings": {
-  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 40
+  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 40,
+  "[.WebGL-0xf4003bbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0xf4003bbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -184,6 +186,16 @@
   "common/core/perf.js",
   "common/core/save.js",
   "common/core/settings.js",
+  "common/creatures/animals.js",
+  "common/creatures/biomes.js",
+  "common/creatures/creature.js",
+  "common/creatures/geo.js",
+  "common/creatures/index.js",
+  "common/creatures/monsters.js",
+  "common/creatures/registry.js",
+  "common/creatures/rigs.js",
+  "common/creatures/spawn.js",
+  "common/creatures/spider.js",
   "common/fx/index.js",
   "common/fx/particles.js",
   "common/people/build.js",
@@ -211,6 +223,14 @@
   "common/sky/shadows.js",
   "common/sky/stars.js",
   "common/sky/weather.js",
+  "common/stunts/air.js",
+  "common/stunts/config.js",
+  "common/stunts/hud.js",
+  "common/stunts/index.js",
+  "common/stunts/money.js",
+  "common/stunts/quat.js",
+  "common/stunts/stunts.css",
+  "common/stunts/tracker.js",
   "common/ui/base.css",
   "common/ui/card.js",
   "common/ui/components.css",
@@ -268,6 +288,7 @@
   "games/libre/",
   "games/libre/camera/rig.js",
   "games/libre/drive/car.js",
+  "games/libre/drive/upgrades.js",
   "games/libre/drive/walk.js",
   "games/libre/eggs/index.js",
   "games/libre/eggs/list.js",
@@ -280,6 +301,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 54.1,
+ "seconds": 37.2,
  "browser": "158.0.8127.88"
 }

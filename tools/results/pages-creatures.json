@@ -1,17 +1,17 @@
 {
  "page": "creatures",
  "url": "common/creatures/demo/",
- "date": "2026-12-07T10:18:46",
+ "date": "2026-12-07T18:54:49",
  "title": "Road World · Créatures",
  "idle": {
-  "seconds": 7.08,
-  "rafFrames": 49,
-  "renderFrames": 48,
-  "fps": 6.8,
-  "rafFps": 6.9,
-  "msP50": 33.4,
-  "msP95": 383.2,
-  "msMax": 833,
+  "seconds": 6.57,
+  "rafFrames": 131,
+  "renderFrames": 128,
+  "fps": 19.5,
+  "rafFps": 20,
+  "msP50": 50,
+  "msP95": 66.7,
+  "msMax": 317,
   "calls": {
    "p50": 277,
    "p95": 277,
@@ -36,25 +36,25 @@
   "audio": 0
  },
  "timing": {
-  "dom": 1305,
-  "load": 1423,
-  "first": 1103,
+  "dom": 277,
+  "load": 437,
+  "first": 212,
   "title": null,
-  "ready_ms": 1103
+  "ready_ms": 212
  },
  "fatal": "",
- "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 29.95,
-  "rafFrames": 303,
-  "renderFrames": 303,
-  "fps": 10.1,
-  "rafFps": 10.1,
-  "msP50": 99.9,
-  "msP95": 200,
-  "msMax": 267,
+  "seconds": 30.05,
+  "rafFrames": 592,
+  "renderFrames": 592,
+  "fps": 19.7,
+  "rafFps": 19.7,
+  "msP50": 50,
+  "msP95": 66.7,
+  "msMax": 100,
   "calls": {
    "p50": 277,
    "p95": 277,
@@ -107,6 +107,6 @@
   "common/ui/tokens.css",
   "vendor/three/three.min.js"
  ],
- "seconds": 43.0,
+ "seconds": 37.7,
  "browser": "158.0.8127.88"
 }
