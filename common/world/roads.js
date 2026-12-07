@@ -65,7 +65,7 @@ export function settlementAt(i, j) {
   const h0 = hash2(i, j, 77);
   if (roadAllowed(x, z) > 0.98 && smoothHeight(x, z) < 60) {
     const both = isHwy(i) && isHwy(j);
-    if (both && h0 < 0.12) s = { kind: 'city', x, z, r0: 140, r1: 240, size: 2, seed: Math.floor(h0 * 1e6) };
+    if (both && h0 < 0.35 && [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([a, b]) => roadAllowed(x + a * 330, z + b * 330) > 0.6)) s = { kind: 'city', x, z, r0: 470, r1: 560, size: 2, seed: Math.floor(h0 * 1e6) };      // ville de Goofy : 720 × 744 m, posée sur un sol plat
     else if (h0 < 0.7) s = { kind: 'village', x, z, r0: 60, r1: 110, size: 1, seed: Math.floor(h0 * 1e6) };
     if (s) s.h = Math.max(1.8, smoothHeight(x, z));
   }
@@ -75,10 +75,20 @@ export function settlementAt(i, j) {
 /** Établissement dont l'influence recouvre (x, z), ou null. */
 export function settlementNear(x, z) {
   const i = Math.round(x / S), j = Math.round(z / S);
+  let best = null, bd = 1e9;
   const s = settlementAt(i, j);
-  if (!s) return null;
-  const d = Math.hypot(x - s.x, z - s.z);
-  return d < s.r1 ? s : null;
+  if (s) { const d = Math.hypot(x - s.x, z - s.z); if (d < s.r1) { best = s; bd = d / s.r1; } }
+  if (!best || best.kind !== 'city') {
+    const fx = Math.abs(x - i * S), fz = Math.abs(z - j * S);
+    if (fx > 200 || fz > 200) {                                                   // une ville voisine (rayon > 350 m) peut recouvrir ce point
+      for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) {
+        if (!a && !c) continue;
+        const n = settlementAt(i + a, j + c);
+        if (n && n.kind === 'city') { const d = Math.hypot(x - n.x, z - n.z); if (d < n.r1 && d / n.r1 < bd) { best = n; bd = d / n.r1; } }
+      }
+    }
+  }
+  return best;
 }
 /** Poids 0..1 de l'aplatissement de la ville/village en (x, z). */
 export function settlementWeight(x, z, s) {

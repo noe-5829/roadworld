@@ -174,11 +174,11 @@ function footVehicles(dt) {
 export function stepFoot(dt) {
   const dead = GS.gameOver;
   GS.P.px = GS.P.x; GS.P.pz = GS.P.z;
-  if (!dead) GS.P.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 2.8 * dt;
+  if (!dead) GS.P.yaw += ((GS.isLeft() ? 1 : 0) - (GS.isRight() ? 1 : 0)) * 2.8 * dt;
   const fx = -Math.sin(GS.P.yaw), fz = -Math.cos(GS.P.yaw);
   const water = surfaceAt(GS.P.x, GS.P.z) < WATER - 0.3;
   let want = 0;
-  if (!dead) { if (kk.z || GS.cruise) want = 1; else if (kk.s) want = -1; }
+  if (!dead) { if (GS.isFwd() || GS.cruise) want = 1; else if (GS.isBack()) want = -1; }
   const sprint = want > 0 && !!keys.Tab && !GS.P.nitLock && GS.P.nit > 0 && !water;
   if (GS.levOn) { GS.P.nit = 100; GS.P.nitLock = false; }
   if (sprint) { GS.P.nit = Math.max(0, GS.P.nit - 20 * dt); if (GS.P.nit <= 0) GS.P.nitLock = true; } else GS.P.nit = Math.min(100, GS.P.nit + 16 * dt);

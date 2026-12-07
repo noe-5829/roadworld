@@ -6,6 +6,7 @@ const G = {
   shield: ['XXXXXXXX', 'XXXXXXXX', 'XXX..XXX', 'XXX..XXX', 'XXXXXXXX', '.XXXXXX.', '.XXXXXX.', '..XXXX..', '...XX...'],
   play: ['XX.....', 'XXXX...', 'XXXXXX.', 'XXXXXXXX', 'XXXXXXXXX', 'XXXXXXXX', 'XXXXXX.', 'XXXX...', 'XX.....'],
   back: ['.....XX', '...XXXX', '.XXXXXX', 'XXXXXXXX', 'XXXXXXXXX', 'XXXXXXXX', '.XXXXXX', '...XXXX', '.....XX'],
+  lock: ['..XXXXXX..', '.XX....XX.', '.XX....XX.', 'XXXXXXXXXX', 'XXXXXXXXXX', 'XXXX..XXXX', 'XXXX..XXXX', 'XXXXXXXXXX', 'XXXXXXXXXX'],
   car: ['....XXXXX....', '...XXXXXXX...', '..XXXXXXXXX..', 'XXXXXXXXXXXXX', 'XXXXXXXXXXXXX', 'XXXXXXXXXXXXX', '.XXX.....XXX.', '..X.......X..'],
   cart: ['XX.........', '.X.........', '.XXXXXXXXXX', '..XXXXXXXX.', '..XXXXXXXX.', '...XXXXXX..', '...XXXXXX..', '...........', '...XX..XX..'],
   bolt: ['....XXX', '...XXX.', '..XXX..', '.XXXXXX', 'XXXXXX.', '..XXX..', '.XX....', 'XX.....'],

@@ -21,6 +21,7 @@ export function createVehicle(S, o) {
   v.isPlayer = false; v.ai = null; v.hitCd = 0; v.slipT = 0; v.chainId = 0; v.lastHitBy = null; v.dead = false; v.wreckT = 0;
   v.reward = o.reward ?? Math.round(40 + v.mass * 55 + v.maxHp * 2.2);
   v.siren = !!o.siren;
+  if (o.hpMul) { v.maxHp = Math.round(v.maxHp * o.hpMul); v.hp = v.maxHp; }           // solidité de jeu : les voitures encaissent plus que les PV bruts du module
   v.place(o.x, o.z, o.yaw || 0, S.world.groundAt(o.x, o.z, 0));
   S.vehicles.push(v); S.grid.insert(v, v.x, v.z);
   return v;

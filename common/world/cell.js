@@ -21,7 +21,7 @@ export function createCellBuilder(ctx, deps) {
   return function* build(cx, cz) {
     const x0 = cx * CELL, z0 = cz * CELL;
     const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T, excl: [], M: deps.models, N, STEP };
+    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T, excl: [], G: deps.gtemplates, M: deps.models, N, STEP };
     // 1) hauteurs (grille avec marge, pour des normales sans couture entre cellules)
     const H = new Float32Array(M * M);
     for (let j = 0; j < M; j++) {

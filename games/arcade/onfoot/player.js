@@ -1,20 +1,24 @@
-// Le joueur : au volant (conduite arcade, nitro, tir du véhicule armé) ou à pied (course, saut, vol de véhicules).
+// Le joueur : au volant (conduite arcade, nitro, armes) ou à pied (même logique : Q/D tournent, Z avance dans le sens où l'on regarde).
 import { createVehicle, removeVehicle } from '../cars/vehicle.js';
-import { statsOf } from '../data/vehicles.js';
-import { createPed, removePed, movePed, syncPed } from '../people/ped.js';
+import { createPed, removePed, movePed } from '../people/ped.js';
+
+export const DURABILITY = 2.4;       // une voiture est plus solide que les PV bruts du module : ×2,4 pour le joueur
+export const PERF = 1.1;             // petite marge de vitesse : le module arcade est un peu mou en ville
 
 export function createPlayer(S) {
+  let warnT = -99, flameT = 0;
   const P = {
-    vehicle: null, person: null, hp: 30, maxHp: 30, fireCd: 0, repair: 1, lastVeh: null, nitroLock: 0,
+    vehicle: null, person: null, hp: 30, maxHp: 30, fireCd: 0, lastVeh: null,
     pos() { const e = P.vehicle || P.person; return e ? { x: e.x, z: e.z, y: e.y } : S.camFocus; },
     target() { const e = P.vehicle || P.person; if (!e) return { x: S.camFocus.x, z: S.camFocus.z, vx: 0, vz: 0, r: 1 }; return { x: e.x, z: e.z, vx: e.vx, vz: e.vz, r: e.r || 0.4 }; },
-    /** Crée la voiture de départ choisie dans le garage. */
+    /** Crée le véhicule choisi dans le garage (niveau d'amélioration et peinture compris). */
     spawn(x, z, yaw) {
       const sel = S.save.selVeh, def = S.vehSpec(sel), lvl = (S.save.owned[sel] || {}).lvl || 0, paint = (S.save.owned[sel] || {}).paint ?? def.paint;
       P.cleanup();
-      const hp = Math.round((20 + 40 * def.stats.life) * (1 + lvl * 0.12) * (S.perk.hpMul || 1));
+      const hp = Math.round((20 + 40 * def.stats.life) * DURABILITY * (1 + lvl * 0.12) * (S.perk.hpMul || 1));
       const v = createVehicle(S, { kind: 'player', team: 'player', model: def.model, paint, detail: 'high', halos: true, hp, x, z, yaw });
-      v.isPlayer = true; v.nitro = 1; v.perfK = 1 + lvl * 0.05; v.reward = 0; P.vehicle = v; P.person = null; P.hp = P.maxHp = Math.round(30 * (S.perk.hpMul || 1));
+      v.isPlayer = true; v.nitro = 1; v.perfK = PERF * (1 + lvl * 0.05); v.reward = 0; v.invulnerable = !!S.save.spectator;
+      P.vehicle = v; P.person = null; P.hp = P.maxHp = Math.round(30 * (S.perk.hpMul || 1));
       v.state.vx = -Math.sin(yaw) * 6; v.state.vz = -Math.cos(yaw) * 6;
       return v;
     },
@@ -24,15 +28,15 @@ export function createPlayer(S) {
       const v = P.vehicle; if (!v || Math.abs(v.speed) > 14 || v.air) return false;
       const rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw), off = v.m.w * 0.5 + 1.0;
       const ped = createPed(S, { x: v.x + rx * off, z: v.z + rz * off, look: S.look(), kind: 'player', team: 'player', speed: 5.2 * (S.perk.footSpeed || 1) });
-      ped.y = v.y; ped.ai = null; ped.hp = P.hp; P.person = ped; v.isPlayer = false; v.ctrl.throttle = 0; v.ctrl.steer = 0; v.ctrl.handbrake = true; P.lastVeh = v; P.vehicle = null;
+      ped.y = v.y; ped.ai = null; ped.hp = P.hp; ped.yaw = v.yaw; P.person = ped; v.isPlayer = false; v.ctrl.throttle = 0; v.ctrl.steer = 0; v.ctrl.handbrake = true; P.lastVeh = v; P.vehicle = null;
       S.events.emit('arcade:exit', {}); return true;
     },
     enter(v) {
       if (!v || v.destroyed) return false;
       const stolen = v.team !== 'player';
       if (stolen) { S.events.emit('arcade:steal', { vehicle: v, from: v.team }); S.wanted.add(v.team === 'law' ? 14 : 4, 'vol'); }
-      v.team = 'player'; v.isPlayer = true; v.ai = null; v.kind = 'player'; v.siren = false; v.hitCd = 0;
-      if (stolen) { v.hp = Math.max(v.hp, v.maxHp * 0.7); v.reward = 0; v.siren = false; v.perfK = 1; v.setHeadlights(false); }
+      v.team = 'player'; v.isPlayer = true; v.ai = null; v.role = 'player'; v.siren = false; v.hitCd = 0; v.invulnerable = !!S.save.spectator;
+      if (stolen) { v.hp = Math.max(v.hp, v.maxHp * 0.7); v.reward = 0; v.perfK = PERF; v.setHeadlights(false); }
       if (P.person) { P.hp = P.person.hp; removePed(S, P.person); P.person = null; }
       P.vehicle = v; S.events.emit('arcade:enter', { vehicle: v, stolen }); return true;
     },
@@ -41,11 +45,30 @@ export function createPlayer(S) {
       if (P.person) { const v = P.nearestEnterable(P.person.x, P.person.z, 3.6); return v ? P.enter(v) : false; }
       return false;
     },
-    fire() {
-      const v = P.vehicle; if (!v || v.def.armed !== 'shell' || P.fireCd > 0 || v.destroyed) return false;
-      P.fireCd = 1.2; const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
-      S.police.proj.fire({ x: v.x + fx * 3, y: 2.1, z: v.z + fz * 3, vx: fx * 38 + v.vx, vz: fz * 38 + v.vz, vy: 3, dmg: 70, kind: 'shell', owner: v, team: 'player', life: 2.2 });
-      v.state.vx -= fx * 3; v.state.vz -= fz * 3; S.shake(0.3); S.fx.sparks(v.x + fx * 3, 2, v.z + fz * 3, 10); S.events.emit('arcade:fire', {}); return true;
+    /** « Tirer » : le Char lance des obus (appui), le Camion Lance-Flammes crache du feu (maintenu). Les autres véhicules ne sont pas armés. */
+    fire(held) {
+      const v = P.vehicle; if (!v || v.destroyed) return false;
+      const arm = v.def.armed;
+      if (!arm) { if (!held && S.run.time - warnT > 6) { warnT = S.run.time; S.ctx.ui.toast('Ce véhicule n\'a pas d\'arme. Le Char Mastodonte tire des obus, le Camion Lance-Flammes crache du feu.', { kind: 'info', duration: 3500 }); } return false; }
+      const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
+      if (arm === 'shell') {
+        if (P.fireCd > 0) return false;
+        P.fireCd = 1.2;
+        S.police.proj.fire({ x: v.x + fx * 3, y: 2.1, z: v.z + fz * 3, vx: fx * 38 + v.vx, vz: fz * 38 + v.vz, vy: 3, dmg: 70, kind: 'shell', owner: v, team: 'player', life: 2.2 });
+        v.state.vx -= fx * 3; v.state.vz -= fz * 3; S.shake(0.3); S.fx.sparks(v.x + fx * 3, 2, v.z + fz * 3, 10); S.events.emit('arcade:fire', {}); return true;
+      }
+      if (arm === 'flame') {                                           // jet de flammes : cône de 14 m devant le camion
+        flameT -= 1 / 60; if (flameT > 0) return true; flameT = 0.1;
+        for (let k = 3; k <= 12; k += 3) S.fx.module.explosion({ x: v.x + fx * k, y: 1.2 + k * 0.06, z: v.z + fz * k }, 0.18 + k * 0.015, { style: 'cubes' });
+        S.grid.forEachInRadius(v.x + fx * 7, v.z + fz * 7, 8, (o) => {
+          if (o === v || o.destroyed) return; const dx = o.x - v.x, dz = o.z - v.z, d = Math.hypot(dx, dz) || 1;
+          if ((dx * fx + dz * fz) / d > 0.6 && d < 15) { S.hurt(o, 4.5, v); if (o.team === 'civil') S.wanted.add(0.15, 'feu'); }
+        });
+        S.pgrid.forEachInRadius(v.x + fx * 7, v.z + fz * 7, 8, (p) => { const dx = p.x - v.x, dz = p.z - v.z, d = Math.hypot(dx, dz) || 1; if (p.state === 'walk' && p.kind !== 'player' && (dx * fx + dz * fz) / d > 0.6 && d < 15) S.killPed(p, v, 12); });
+        S.world.queryStatic(v.x + fx * 8, v.z + fz * 8, 6, 0.5, (k, ref) => { if (k === 'prop' && ref.def.explosive && !ref.dead) S.smashProp(ref, v, 20); });
+        return true;
+      }
+      return false;
     },
     useRepair() {
       const v = P.vehicle; if (!v || v.destroyed || S.items.repair <= 0 || v.hp >= v.maxHp - 0.5) return false;
@@ -58,16 +81,18 @@ export function createPlayer(S) {
       if (v && !v.destroyed) {
         const c = v.ctrl;
         c.throttle = i.down('accelerate') ? 1 : i.down('brake') ? -1 : 0;
-        c.steer = i.axis('left', 'right'); c.handbrake = i.down('hand'); c.nitro = i.down('nitro');
-        if (i.down('fire')) P.fire();
+        c.steer = i.axis('left', 'right'); c.handbrake = i.down('handbrake'); c.nitro = i.down('nitro'); c.jump = false;
+        if (i.pressed('fire')) P.fire(false); else if (i.down('fire') && v.def.armed) P.fire(true);
       } else if (p && p.state === 'walk') {
-        // à pied : les touches sont relatives à l'écran (la caméra est tournée de 45°)
-        const up = i.axis('brake', 'accelerate'), rt = i.axis('left', 'right'), c = S.cam.cos, sn = S.cam.sin;
-        const dx = -up * sn + rt * c, dz = -up * c - rt * sn;
-        movePed(S, p, dx, dz, i.down('nitro') ? 1.5 : 1, dt);
-        if (i.pressed('hand') && !p.air) { p.air = true; p.vy = 8.5 * (S.perk.jump || 1); }
+        // à pied comme en voiture : Q/D tournent, Z avance dans la direction où le personnage regarde, S recule (plus lentement)
+        const turn = i.axis('left', 'right'), up = i.axis('brake', 'accelerate');
+        p.yaw -= turn * 3.4 * dt;
+        const sp = up > 0 ? 1 : up < 0 ? -0.55 : 0;
+        movePed(S, p, -Math.sin(p.yaw) * sp, -Math.cos(p.yaw) * sp, (i.down('nitro') ? 1.5 : 1) * Math.abs(sp), dt, true);
+        if (i.pressed('jump') && !p.air) { p.air = true; p.vy = 8.5 * (S.perk.jump || 1); }
         if (p.air) { p.vy -= 28 * dt; p.y += p.vy * dt; const g = S.world.groundAt(p.x, p.z, p.y); if (p.y <= g) { p.y = g; p.air = false; p.vy = 0; } }
         P.hp = p.hp;
+        if (i.pressed('fire') && S.run.time - warnT > 6) { warnT = S.run.time; S.ctx.ui.toast('À pied, on n\'a pas d\'arme : monte dans le Char ou le Camion Lance-Flammes pour tirer.', { kind: 'info', duration: 3500 }); }
       }
     },
   };

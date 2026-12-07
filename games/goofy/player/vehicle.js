@@ -1,0 +1,269 @@
+// Voiture du joueur : le véhicule du module common/vehicles (style « lowpoly », physique « goofy » portée de la v17).
+// Le module fournit : la carrosserie, la conduite (vol, turbo, nitro), les dégâts nets (creux, pièces qui partent), les flammes
+// de capot, les feux (arrière toujours allumés), la vue intérieure avec le sapin au rétroviseur. Le jeu garde le reste :
+// points de vie (GS.carHp), boutique, police, canon, triches. GS.P reste la position du joueur (coordonnées du monde) ;
+// la scène, elle, est décalée d'une origine flottante (ORX, ORZ) : le véhicule vit en coordonnées de scène.
+import { GS, host } from '../engine/shared.js';
+import { createVehicle, makeFir, vehicleInfo } from '../../../common/vehicles/index.js';
+import { createFx } from '../../../common/fx/index.js';
+import { camera, scene } from '../render/10-rendering.js';
+import { CH, ROAD_HALF, WATER, clamp, roadOffset, ss, surfaceAt } from '../world/00-core.js';
+import { chunks } from '../world/22-chunks.js';
+import { keys, save } from './30-state.js';
+
+const ctx = host.ctx;
+export const PLAYER_MODEL = (save.car && vehicleInfoSafe(save.car)) || 'compact';
+function vehicleInfoSafe(id) { try { vehicleInfo(id); return id; } catch (e) { return null; } }
+export const RED = 0xb91c1c, GOLD = 0xffb340;
+
+let ORX = 0, ORZ = 0;                                   // origine courante : scène = monde − origine
+export const origin = () => [ORX, ORZ];
+
+// ---- le monde, tel que le véhicule le voit ----
+const world = {
+  groundAt: (x, z) => Math.max(surfaceAt(x + ORX, z + ORZ), WATER),
+  surface: (x, z) => {
+    const X = x + ORX, Z = z + ORZ;
+    if (surfaceAt(X, Z) < WATER) return 'water';
+    return Math.abs(roadOffset(X, Z)) < ROAD_HALF + 1.5 ? 'road' : 'dirt';
+  },
+  // arbres, rochers, bâtiments, train : cylindres verticaux (tronc au sol, houppier en l'air) — mêmes règles que la v17
+  blocked(x, z, r, alt) {
+    const X = x + ORX, Z = z + ORZ, pcx = Math.floor(X / CH), pcz = Math.floor(Z / CH), air = alt > 1.5;
+    let best = null, bd = 1e9;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const c = chunks.get((pcx + dx) + ',' + (pcz + dz));
+      if (!c) continue;
+      for (const t of c.solids) {
+        if (t.air && !air) continue;                    // parties hautes (réservoir, panneau) : on passe dessous au sol
+        let rad = t.r;
+        if (air) {
+          if (alt > t.ct) continue;
+          if (alt + 1.3 > t.cb && t.cr > rad) rad = t.cr;
+        }
+        const ex = X - t.x, ez = Z - t.z, rr = rad + r, d2 = ex * ex + ez * ez;
+        if (d2 >= rr * rr) continue;
+        const d = Math.sqrt(d2) || 0.001;
+        if (d - rr < bd) { bd = d - rr; best = { nx: ex / d, nz: ez / d }; }
+      }
+    }
+    return best || false;
+  },
+};
+
+// ---- effets et véhicule ----
+export const fx = createFx(ctx);
+fx.ground = world.groundAt;
+// ---- la voiture du joueur : n'importe quel modèle du catalogue (concession : touche K) ----
+export let veh = null, dims = null;
+let P0 = null, head = null, headTarget = null, cabinLight = null, boost = [], wingsRig = [], modelId = null;
+export const modelColor = id => vehicleInfo(id).color;
+GS.carAttachments = [];                                  // objets accrochés à la voiture (canon, prise d'air) : f(véhicule) les repose sur le nouveau modèle
+
+function makeVehicle(id) {
+  const v = createVehicle(ctx, { model: id, style: 'lowpoly', physics: 'goofy', detail: 'high', halos: true, color: modelColor(id), world });
+  v.world = world;
+  v.invulnerable = true;                                 // les points de vie sont ceux du jeu (GS.carHp) ; le module ne fait que la tôle et les flammes
+  v.interior.hang(makeFir(ctx));                         // sapin au rétroviseur intérieur : le module le fait pendre et balancer
+  // habitacle trop sombre sous nos lumières (plafond et tableau de bord presque noirs) : on éclaircit ses couleurs, sans toucher au module
+  v.interior.group.traverse(o => {
+    const c = o.isMesh && o.geometry.attributes.color;
+    if (!c) return;
+    for (let i = 0; i < c.array.length; i++) c.array[i] = Math.min(1, c.array[i] * 3.2 + 0.05);
+    c.needsUpdate = true;
+  });
+  return v;
+}
+// lumières posées sur la voiture : lumière de cabine (vue intérieure) et projecteur de nuit. Le nombre de lumières ne change jamais (pas de recompilation).
+function placeLights() {
+  if (!cabinLight) {
+    cabinLight = new THREE.PointLight(0xfff0dc, 0, 5.5, 1.1);
+    head = new THREE.SpotLight(0xffe8bf, 0, 190, 0.48, 0.52); GS.head = head;
+    headTarget = new THREE.Object3D(); headTarget.position.set(0, 0, -30); head.target = headTarget;
+  }
+  cabinLight.position.set(0, dims.height * 0.5, (dims.zFront + dims.zBack) * 0.5 + 0.1);   // bas dans la cabine : le plafond reçoit la lumière de face
+  head.position.set(0, 0.9, dims.zFront + 0.6);
+  veh.group.add(cabinLight, head, headTarget);
+}
+// flammes du nitro (cônes bleus à l'arrière) et ailes rétractables du Léviathan (rangées dans les flancs, elles sortent en mode vol)
+function placeExtras() {
+  boost = [];
+  for (const sx of [-1, 1]) {
+    const fg = new THREE.ConeGeometry(0.16, 1, 10); fg.rotateX(Math.PI / 2); fg.translate(0, 0, 0.5);
+    const f = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    f.position.set(sx * dims.width * 0.27, dims.height * 0.36, dims.zBack - 0.1); f.visible = false; veh.group.add(f); boost.push(f);
+  }
+  wingsRig = [];
+  const L = 1.75;
+  const mainShape = new THREE.Shape(); mainShape.moveTo(0, -0.42); mainShape.lineTo(L, 0.18); mainShape.lineTo(L, 0.62); mainShape.lineTo(0, 0.5); mainShape.closePath();
+  const tipShape = new THREE.Shape(); tipShape.moveTo(0, 0); tipShape.lineTo(0.78, 0.3); tipShape.lineTo(0.78, 0.5); tipShape.lineTo(0, 0.44); tipShape.closePath();
+  const mk = (shape, depth, sx, mat) => {
+    const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+    g.rotateX(Math.PI / 2); g.translate(0, depth / 2, 0);
+    if (sx < 0) g.scale(-1, 1, 1);
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); m.castShadow = true; return m;
+  };
+  const wingMat = new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.25, metalness: 0.9, side: THREE.DoubleSide });
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide });
+  const wy = dims.height * 0.52, wz = (dims.zBack + dims.zFront) * 0.5 + 0.8;
+  for (const sx of [-1, 1]) {
+    const pivot = new THREE.Group(); pivot.position.set(sx * dims.width * 0.25, wy, wz);
+    pivot.add(mk(mainShape, 0.05, sx, wingMat));
+    const tip = new THREE.Group(); tip.position.set(sx * L, 0, 0.14);
+    tip.add(mk(tipShape, 0.04, sx, tipMat));
+    pivot.add(tip); pivot.visible = false; veh.group.add(pivot);
+    wingsRig.push({ pivot, tip, sx, wy });
+  }
+}
+function adopt(v, id) {
+  veh = v; dims = v.dims; modelId = id; P0 = { ...v.P };
+  GS.veh = v; GS.car = v.group;
+  GS.carModel = id; GS.carLife = vehicleInfo(id).stats.life || 3;
+  placeLights(); placeExtras();
+  for (const f of GS.carAttachments) f(v);
+}
+adopt(makeVehicle(PLAYER_MODEL), PLAYER_MODEL);
+
+// changement de voiture : le nouveau modèle prend la place, la vitesse et le cap de l'ancien
+export function swapModel(id) {
+  if (id === modelId) return;
+  const old = veh, s = old.state, inside = old.view === 'interior';
+  const nv = makeVehicle(id);
+  nv.reset({ x: s.x, y: s.y, z: s.z, yaw: s.yaw });
+  nv.state.vx = s.vx; nv.state.vz = s.vz; nv.state.vy = s.vy;
+  const hpRatio = clamp(GS.carHp / GS.maxCarHp(), 0, 1);
+  old.group.remove(cabinLight, head, headTarget);
+  old.dispose();
+  adopt(nv, id);
+  GS.carHp = Math.max(1, hpRatio * GS.maxCarHp()); lastHp = hpRatio;
+  setView(inside); paintCar();
+}
+
+GS.wingK = 0;
+export function updateWings(dt, open) {
+  const to = open ? 1 : 0, step = dt * 0.8;
+  GS.wingK += clamp(to - GS.wingK, -step, step);
+  const vis = GS.wingK > 0.01;
+  for (const w of wingsRig) {
+    w.pivot.visible = vis;
+    if (!vis) continue;
+    const e1 = ss(0, 0.62, GS.wingK), e2 = ss(0.5, 1, GS.wingK);
+    w.pivot.rotation.y = w.sx * (Math.PI / 2 * (1 - e1) - 0.3 * e1);
+    w.tip.rotation.z = w.sx * (Math.PI * (1 - e2) + 0.2 * e2);
+    w.pivot.position.y = w.wy + 0.02 * e1;
+  }
+}
+
+// peinture : rouge, or (Léviathan) ; l'épave noircit toute seule (module)
+export function paintCar() { veh.setColor(GS.levOn && !GS.carBurnt ? GOLD : modelColor(modelId)); }
+
+// ---- vue : intérieure (avec pavillon, sapin) ou extérieure ----
+export function setView(inside) {
+  veh.setView(inside ? 'interior' : 'exterior');
+  if (inside) {
+    veh.interior.eyeAnchor.add(camera);
+    camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
+    camera.near = 0.05;
+  } else {
+    scene.add(camera);
+    camera.near = 0.1;
+  }
+  camera.updateProjectionMatrix();
+  cabinShadows();
+}
+// vue intérieure : la tôle ne fait plus d'ombre sur l'habitacle (sinon le plafond et le tableau de bord restent noirs)
+function cabinShadows() {
+  cabinLight.intensity = veh.view === "interior" ? 3.2 : 0;
+  if (!veh._R) return;
+  const on = veh.view !== 'interior';
+  for (const m of Object.values(veh._R.meshes)) if (m && m.isMesh) m.castShadow = on;
+}
+
+GS.setView = setView;
+
+// ---- un pas de conduite ----
+let lastHp = 1;
+function mirrorHp() {
+  const want = clamp(GS.carHp / GS.maxCarHp(), 0, 1);
+  if (want <= 0) { if (!veh.destroyed) veh.explode(1); lastHp = 0; return; }
+  if (veh.destroyed) { lastHp = 0; return; }
+  if (want > lastHp + 1e-4) veh.repair((want - lastHp) * veh.maxHp);          // réparation : la tôle se redresse
+  else if (Math.abs(want - lastHp) > 1e-4) {                                  // dégâts du jeu : les flammes se déclenchent à 40 %
+    veh.hp = want * veh.maxHp;
+    if (veh._R && veh._R.refreshHealth) veh._R.refreshHealth();               // (le module n'a pas de réglage public des PV : voir LIVRAISON.md)
+  }
+  lastHp = want;
+}
+export function driveStep(dt) {
+  const P = GS.P, s = veh.state, dead = GS.gameOver;
+  const ox = Math.round(P.x / 1000) * 1000, oz = Math.round(P.z / 1000) * 1000;
+  if (ox !== ORX || oz !== ORZ) {                                              // origine flottante : le monde est recalé
+    const dx = ox - ORX, dz = oz - ORZ; ORX = ox; ORZ = oz;
+    ctx.events.emit('world:rebase', { dx, dz }); veh.rebase(dx, dz);
+  }
+  mirrorHp();
+  // ce que les autres systèmes ont pu changer (poussée d'un autre véhicule, d'un mur, d'un boss) entre dans le véhicule
+  s.x = P.x - ORX; s.z = P.z - ORZ; s.yaw = P.yaw; s.vx = P.vx; s.vz = P.vz;
+  if (GS.levOn || GS.cheat.nitro) { s.nitro = 100; s.nitroLock = false; } else { s.nitro = P.nit; s.nitroLock = !!P.nitLock; }
+
+  // commandes
+  const L = GS.isLeft(), Rr = GS.isRight();
+  let thr = dead ? 0 : ((GS.isFwd() || GS.cruise || GS.dashing) ? 1 : 0);
+  if (!dead && GS.isBack() && !GS.flying && !GS.dashing) thr = -1;
+  GS.engThr = thr;
+  const st = dead ? 0 : (L ? 1 : 0) - (Rr ? 1 : 0);                            // + = gauche
+  GS.steerVis += (st - GS.steerVis) * Math.min(1, dt * 7);
+  const ctl = {
+    throttle: thr, steer: -st, brake: 0,
+    handbrake: !dead && !!keys.Space && !GS.flying && !GS.dashing,
+    nitro: !dead && !!keys.Tab,
+    fly: GS.flying, dash: GS.dashing && !dead,
+    lift: (keys.Space ? 1 : 0) - (GS.isBack() ? 1 : 0),
+  };
+
+  // réglages de la physique : Léviathan, moteur renforcé, triche de vitesse maximale
+  const Pv = veh.P;
+  const stp = GS.carStep || 0;                                               // améliorations par étapes (touche U)
+  Pv.kSpeed = P0.kSpeed * (GS.levOn ? 1.2 : 1) * (GS.engineOn ? 1.12 : 1) * (1 + 0.035 * stp);
+  Pv.kAccel = P0.kAccel * (GS.engineOn ? 1.25 : 1) * (1 + 0.06 * stp);
+  if (GS.cheat.vmax) {
+    Pv.maxRoad = Pv.maxOff = GS.cheat.vmax / 3.6 / Pv.kSpeed;
+    const k = Math.max(1, GS.cheat.vmax / 3.6 / 60); Pv.accel = P0.accel * k; Pv.nitroAccel = P0.nitroAccel * k;
+  } else { Pv.maxRoad = P0.maxRoad; Pv.maxOff = P0.maxOff; Pv.accel = P0.accel; Pv.nitroAccel = P0.nitroAccel; }
+
+  // le turbo passe par-dessus les arbres et les bâtiments (règle de la v17)
+  const fx_ = -Math.sin(P.yaw), fz_ = -Math.cos(P.yaw);
+  const need = GS.dashing && !dead ? GS.obstacleClearance(fx_, fz_, surfaceAt(P.x, P.z)) : 0;
+
+  P.px = P.x; P.pz = P.z;
+  veh.step(dt, ctl);
+  if (veh.view === 'interior') cabinShadows();
+
+  if (need > s.alt && s.dashing) { s.y += (need - s.alt) * Math.min(1, dt * 6); s.alt = need; }
+  P.x = s.x + ORX; P.z = s.z + ORZ; P.yaw = s.yaw; P.vx = s.vx; P.vz = s.vz;
+  P.y = s.y; P.vy = s.vy; P.alt = s.alt; P.ay = s.y;
+  P.nit = s.nitro; P.nitLock = s.nitroLock;
+  GS.nitOn = s.nitroOn; GS.braking = s.braking; GS.reversing = s.reversing;
+  GS.pitchV = s.pitch; GS.rollV = s.roll; GS.wheelAng = s.wheelAng;
+}
+
+// remise à neuf (nouvelle partie, remorquage) : tôle, vitres, peinture, flammes
+export function resetVehicle() {
+  veh.reset({ x: GS.P.x - ORX, z: GS.P.z - ORZ, y: GS.P.y, yaw: GS.P.yaw });
+  lastHp = 1;
+}
+
+// flammes du nitro, ailes, phares : à chaque image
+export function updateVehicleLook(dt) {
+  GS.nitK += ((GS.nitOn ? 1 : 0) - GS.nitK) * Math.min(1, dt * 5);
+  const showFl = GS.nitOn && GS.camMode !== 0;
+  for (const f of boost) { f.visible = showFl; if (showFl) f.scale.set(1, 1, 1.2 + Math.random() * 1.5); }
+  updateWings(dt, GS.flying);
+  veh.setHeadlights(GS.daylight < 0.55);
+}
+
+// la voiture garée (à pied) est posée à la main ; au volant, c'est le véhicule qui se place
+export function parkAt(x, y, z, yaw, pitch, roll) {
+  veh.group.position.set(x - ORX, y, z - ORZ); veh.group.rotation.set(pitch || 0, yaw, roll || 0);
+}

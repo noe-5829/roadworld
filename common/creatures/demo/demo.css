@@ -1,0 +1,25 @@
+/* Démo des créatures : mêmes jetons que le reste du jeu (tokens.css), angles droits, ombres pleines. */
+#panel { position: fixed; top: 12px; left: 12px; width: 300px; max-height: calc(100% - 24px); overflow: auto; z-index: 30; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; background: var(--rw-night); border: 3px solid var(--rw-ink); box-shadow: 4px 4px 0 var(--rw-ink), inset 3px 3px 0 rgba(255,255,255,.12); font: 400 15px/1.3 var(--rw-font-text); pointer-events: auto; touch-action: auto; user-select: none; }
+body.noui #panel, body.noui #labels { display: none; }
+h1 { margin: 0; font: 400 22px/1 var(--rw-font-pixel); color: var(--rw-yellow); text-shadow: 2px 2px 0 var(--rw-ink); }
+h2 { margin: 6px 0 0; font: 400 14px/1 var(--rw-font-pixel); color: var(--rw-paper); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lab { width: 62px; font: 400 12px/1 var(--rw-font-pixel); opacity: .8; }
+.seg { display: flex; gap: 4px; flex: 1; }
+.b { font: 400 12px/1 var(--rw-font-pixel); padding: 7px 8px; color: var(--rw-ink); background: var(--rw-paper); border: 3px solid var(--rw-ink); border-radius: 0; cursor: pointer;
+  box-shadow: inset 2px 2px 0 rgba(255,255,255,.5), inset -2px -2px 0 #c9c5b2, 3px 3px 0 var(--rw-ink); }
+.b:active { transform: translate(3px, 3px); box-shadow: inset 2px 2px 0 rgba(0,0,0,.18); }
+.b.on { background: var(--rw-yellow); box-shadow: inset 2px 2px 0 rgba(255,255,255,.5), inset -2px -2px 0 var(--rw-yellow-deep), 3px 3px 0 var(--rw-ink); }
+.b.main { background: var(--rw-green); padding: 10px; font-size: 14px; box-shadow: inset 2px 2px 0 rgba(255,255,255,.45), inset -2px -2px 0 var(--rw-green-deep), 3px 3px 0 var(--rw-ink); }
+.sl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font: 400 12px/1 var(--rw-font-pixel); }
+.sl b { color: var(--rw-yellow); font-weight: 400; } .sl input { grid-column: 1 / 3; width: 100%; accent-color: var(--rw-yellow); margin: 2px 0; }
+#chance { padding: 8px; background: var(--rw-night-2); border: 2px solid var(--rw-ink); font-size: 14px; }
+#chance .big { font: 400 20px/1.2 var(--rw-font-pixel); color: var(--rw-white); text-shadow: 2px 2px 0 var(--rw-ink); }
+#chance small { display: block; opacity: .85; margin-top: 3px; font-size: 13px; }
+#report { font-size: 14px; min-height: 18px; color: var(--rw-paper); }
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+.lbl { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; text-align: center; font: 400 12px/1.2 var(--rw-font-pixel); color: var(--rw-white); text-shadow: -1px 0 var(--rw-ink), 1px 0 var(--rw-ink), 0 -1px var(--rw-ink), 0 1px var(--rw-ink); }
+.lbl i { display: block; font: 400 12px/1.2 var(--rw-font-text); font-style: normal; opacity: .9; }
+.lbl.monster { color: #ff8a8a; } .lbl.spider { color: #ffd34a; }
+body.many .lbl i { display: none; }

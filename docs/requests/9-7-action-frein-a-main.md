@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `games/arcade/game.js:35` (`hand`, `slot2`, `missions`).
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai (Arcade inchangé depuis le 5 décembre). `games/arcade/game.js:35`.

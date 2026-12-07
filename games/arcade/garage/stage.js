@@ -1,56 +1,69 @@
-// Petite scène à part (second rendu) : un véhicule ou un personnage qui tourne, pour le garage, les fiches et l'écran-titre.
+// Petite scène à part : un véhicule ou un personnage qui tourne, pour le garage, les fiches et l'écran-titre.
+// Le rendu GPU supplémentaire n'existe QUE pendant que le garage / les fiches / le titre en ont besoin (ensure → release) ;
+// les vignettes sont figées en canvas 2D (aucun rendu en continu hors de ces écrans).
 import { createVehicle } from '../../../common/vehicles/index.js';
 import { materials } from '../gfx/voxel.js';
 import { personGeo } from '../gfx/people.js';
 
 export function createStage(ctx) {
-  const THREE = ctx.THREE, canvas = document.createElement('canvas');
-  canvas.width = 640; canvas.height = 440; canvas.className = 'ar-stage';
-  let r;
-  try { r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' }); } catch (e) { r = null; }
-  if (r) { r.setClearColor(0x000000, 0); r.setPixelRatio(1); r.outputEncoding = THREE.sRGBEncoding; }
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 640 / 440, 0.1, 200);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa5b5, 0.95)); const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(-6, 10, 8); scene.add(sun);
+  const THREE = ctx.THREE;
+  let canvas = null, r = null;                       // un canvas NEUF à chaque ouverture : un contexte perdu ne peut pas être réutilisé
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 640 / 440, 0.1, 300);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa5b5, 0.95)); const sun = new THREE.DirectionalLight(0xffffff, 0.95); sun.position.set(-6, 10, 8); scene.add(sun);
   const holder = new THREE.Group(); scene.add(holder);
   let cur = null, spin = 0.6, curKey = '', mv = null;
   const mats = () => materials();
   function clear() { while (holder.children.length) holder.remove(holder.children[0]); }
-  function fit(size) { const d = size * 2.05; cam.position.set(d * 0.6, d * 0.52, d * 0.85); cam.lookAt(0, size * 0.18, 0); }
+  /** Cadre la caméra sur un objet de dimensions (l, w, h) : distance d'après la diagonale, vue trois quarts. */
+  function fit(l, w, h, aspect, tight) {
+    cam.aspect = aspect; cam.updateProjectionMatrix();
+    const diag = Math.hypot(l, w), d = tight ? Math.max(diag * 1.12, h * 2.3) : Math.max(diag * (aspect > 1.6 ? 1.75 : 1.5), h * 3.2);
+    cam.position.set(d * 0.55, d * 0.42 + h * 0.2, d * 0.8); cam.lookAt(0, h * 0.38, 0);
+  }
   const api = {
-    canvas, ok: !!r,
+    get canvas() { return canvas; },
+    /** Crée le rendu supplémentaire si besoin (renvoie false sans GPU). */
+    ensure() {
+      if (r) return true;
+      canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 440; canvas.className = 'ar-stage';
+      try { r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (e) { r = null; return false; }
+      r.setClearColor(0x000000, 0); r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(640, 440, false); r.outputEncoding = THREE.sRGBEncoding; return true;
+    },
+    /** Libère le contexte GPU (les vignettes déjà dessinées restent). */
+    release() { if (!r) return; r.dispose(); if (r.forceContextLoss) r.forceContextLoss(); r = null; if (mv) { mv.dispose(); mv = null; } clear(); cur = null; curKey = ''; },
     showVehicle(model, paint) {
       const k = 'v' + model + paint; if (k === curKey) return; curKey = k; clear();
       if (mv) { mv.dispose(); mv = null; }
       mv = createVehicle(ctx, { model, style: 'voxel', color: paint, detail: 'normal', halos: false, parent: false });
       mv.group.rotation.set(0, 0, 0); holder.add(mv.group);
-      const d = mv.dims; fit(Math.max(d.length, d.width * 1.4, d.height * 1.6)); cur = mv.group;
+      const d = mv.dims; fit(d.length, d.width, d.height, 640 / 440); cur = mv.group;
     },
     showPerson(look) {
       const k = 'p' + JSON.stringify(look); if (k === curKey) return; curKey = k; clear();
+      if (mv) { mv.dispose(); mv = null; }
       const g = personGeo(look), body = new THREE.Mesh(g.body, mats().solid); holder.add(body);
-      for (const s of [-1, 1]) { const l = new THREE.Mesh(g.leg, mats().solid); l.position.set(s * 0.17, 0, 0); body.add(l); }
-      body.position.y = 0.62; body.children.forEach((l) => (l.position.y = 0)); body.position.y = 0.0; body.children.forEach((l) => (l.position.y = 0));
-      fit(2.4); cur = body;
+      for (const s of [-1, 1]) { const l = new THREE.Mesh(g.leg, mats().solid); l.position.set(s * 0.17, 0.62, 0); l.geometry = g.leg; body.add(l); }
+      fit(1.6, 1.6, 2.0, 640 / 440); cur = body;
     },
     render(dt) { if (!r || !cur) return; cur.rotation.y += dt * spin; r.render(scene, cam); },
-    /** Une vignette 2D figée (pour les carrousels). */
-    thumb(model, paint, w = 160, h = 110) {
+    /** Vignette 2D figée (carrousel du garage : cadre 2:1). */
+    thumb(model, paint, w = 256, h = 128) {
       const c = document.createElement('canvas'); c.width = w; c.height = h;
-      if (!r) return c;
-      const prevKey = curKey, prevRot = cur ? cur.rotation.y : 0; curKey = ''; api.showVehicle(model, paint); cur.rotation.y = 0.9;
-      r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); r.render(scene, cam);
+      if (!api.ensure()) return c;
+      const prev = curKey, rot = cur ? cur.rotation.y : 0; curKey = '';
+      api.showVehicle(model, paint); cur.rotation.y = 0.78; const d = mv.dims; fit(d.length, d.width, d.height, w / h, true);
+      r.setPixelRatio(1); r.setSize(w, h, false); r.render(scene, cam);
       c.getContext('2d').drawImage(canvas, 0, 0, w, h);
-      r.setSize(640, 440, false); cam.aspect = 640 / 440; cam.updateProjectionMatrix(); curKey = ''; void prevKey; if (cur) cur.rotation.y = prevRot;
+      r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(640, 440, false); fit(d.length, d.width, d.height, 640 / 440); curKey = prev === '' ? '' : prev; void rot;
       return c;
     },
     /** Rangée de véhicules pour l'écran-titre (dessinée sur un canvas 2D donné). */
     row(target, list) {
-      if (!r) return;
-      const w = target.width, h = target.height, g = target.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h);
+      const w = target.width, h = target.height, g = target.getContext('2d'); g.imageSmoothingEnabled = true; g.clearRect(0, 0, w, h);
       const n = list.length, cw = w / n;
-      list.forEach((it, i) => { const t = api.thumb(it.model, it.paint, 192, 132); g.drawImage(t, i * cw - cw * 0.2, h * 0.1, cw * 1.4, cw * 1.4 * 132 / 192); });
+      list.forEach((it, i) => { const t = api.thumb(it.model, it.paint, 256, 128); g.drawImage(t, i * cw - cw * 0.25, h * 0.05, cw * 1.5, cw * 0.75); });
     },
-    dispose() { if (r) r.dispose(); },
+    dispose() { api.release(); },
   };
   return api;
 }

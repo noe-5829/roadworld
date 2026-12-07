@@ -33,6 +33,25 @@
   --rw-panel: #352f48;        /* panneau sombre bleuté, relevé #352f48 */
   --rw-panel-line: #5b5478;
   --rw-gray: #666666;         /* boutons carrés gris, relevé #666666 */
+  --rw-gray-deep: #4c4c4c;    /* bas/droite du bouton gris */
+  --rw-paper-deep: #c9c5b2;   /* bas/droite des boutons clairs */
+  --rw-red-dark: #7d1413;     /* bas/droite du bouton danger */
+  --rw-red-shade: #8a2f31;    /* bas/droite du carré rouge */
+  --rw-switch: #55504a;       /* curseurs et interrupteurs éteints */
+  --rw-shade: #2a2540;        /* fond sombre violet-bleu (garage, véhicule verrouillé) */
+  --rw-violet-light: #a984ff; /* compteur « épique » clair */
+  --rw-violet-deep: #5a3fae;  /* bouton « caddie » : bas/droite */
+  --rw-amber: #e0a060;        /* étoile d'amélioration */
+  --rw-orange: #ff9a3c;       /* carrosserie orange (véhicules, icône de compteur) : un objet du jeu, PAS un accent de thème */
+  --rw-money-light: #8fe8b8;  /* billet : reflet clair */
+  --rw-money-pale: #b9f5d3;   /* billet : liseré */
+  --rw-map-bg: #3a4a3a;       /* fond de la mini-carte */
+  --rw-paper-cool: #e8e8f0;   /* texte du garage (blanc froid) */
+  --rw-neutral: #cccccc;      /* couleur de repli d'un véhicule sans couleur */
+  --rw-bar-track: #3a3a2c;    /* fond de la barre d'amélioration */
+  --rw-tile-goofy: #f2a1c7;   /* tuiles du menu : une couleur par jeu */
+  --rw-tile-arcade: #7a5ac7;
+  --rw-tile-libre: #47d6fd;
   --rw-upgrade: #7d59da;      /* bouton « caddie », relevé #7d59da */
   --rw-select: #7dff3a;       /* liseré vert vif de la sélection */
   /* sols (Arcade) */

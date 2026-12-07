@@ -1,10 +1,21 @@
-# Arcade (mission 7) — état : livré (v2, branchée sur la mission 4 + ville en modèles GLB)
+# Arcade (mission 7) — état : livré (v3 : copie la plus proche possible de Smashy Road: Wanted 2 PC, sans rien reprendre du jeu d'origine)
 
 Jeu de destruction et de poursuites, vue isométrique, police à 6 niveaux, inspiré de *Smashy Road: Wanted 2* pour la DA, le HUD et le gameplay.
 **Aucun son. Aucune triche intégrée** (aucun code secret, aucune touche de debug, rien d'exposé sur `window`). **Hors connexion** : aucune ressource externe (modèles = `assets/models/`, déjà dans le dépôt). Détail du fait / pas fait : `LIVRAISON.md`. La mission d'origine est reprise en bas.
 
 ## Jouer
-**Z Q S D** ou **flèches** (au volant comme à pied : Z/↑ avancer, S/↓ frein puis marche arrière, Q/← et D/→ tourner) · **Espace** frein à main (dérapage ; à pied : saut) · **Maj** ou **1** nitro (à pied : courir) · **E** sortir / monter (vole n'importe quel véhicule proche) · **F** ou **Entrée** tirer (véhicule armé : le Char) · **2** kit de réparation · **M** missions · **Échap/P** pause. Le gros bouton rouge fait comme E (ou F si le véhicule est armé). Commandes réassignables dans Réglages. Les feux arrière (module véhicules) s'allument au freinage et en marche arrière.
+**Z Q S D** ou **flèches** (au volant **comme à pied** : Z/↑ avancer, S/↓ frein puis marche arrière / reculer, Q/← et D/→ tourner : à pied le personnage avance dans le sens où il regarde) · **Espace** frein à main (dérapage ; à pied : saut) · **Maj** ou **1** nitro (à pied : courir) · **E** sortir / monter (vole n'importe quel véhicule proche) · **F** ou **Entrée** tirer — **seuls le Char (obus, appui) et le Camion Lance-Flammes (jet de feu, maintenu) sont armés** ; les autres véhicules affichent une explication · **R** (ou **2**) kit de réparation · **M** carte (cliquer pour poser une destination ; bouton Missions) · **C** zoom caméra · **Échap/P** pause. Le gros bouton rouge fait comme E (ou F si le véhicule est armé). Commandes réassignables dans Réglages. Les feux arrière (module véhicules) s'allument au freinage et en marche arrière.
+
+## Nouveautés de la v3
+- **Carte** (`screens/map.js`) : monde fixe nord en haut, ± 4,6 km, biomes + routes + « ? » pour chaque easter egg non trouvé (✓ une fois trouvé) ; clic = destination (colonne bleue + étiquette « DESTINATION n m », `screens/dest.js`) ; M ouvre/ferme, pause pendant l'affichage.
+- **Biomes en douceur** : sol en 8 × 8 carrés dont la couleur est mélangée avec les cellules voisines, plage près de la mer, lisière de décor du biome voisin (`world/gen.js`, `world/blocks.js: fringe`).
+- **Garage** : argent affiché, vignettes 2:1 cadrées (véhicules non possédés assombris), contexte GPU supplémentaire seulement pendant les écrans qui en ont besoin (`garage/stage.js: ensure/release`, plus aucune boucle `requestAnimationFrame` : `garage.tick(dt)` est appelé par `game.js`).
+- **Spectateur** (bouton du titre) : ta voiture normale sans aucun dégât (`v.invulnerable`), pour tester ; la progression continue.
+- **Argent moins facile** : prime de destruction selon la VICTIME (civil ≈ 30-60 $, police 110-1500 $), réduite si le véhicule du joueur est lourd (bus, camion, char) et si l'on enchaîne (série sur 25 s) ; missions à moitié prix ; les tremplins rapportent un peu (8 + 1,3 $/m + 6 $/m de hauteur, plafonné à 160 $).
+- **Solidité** : PV du joueur ×2,4, trafic ×1,6, police ×1,7 (`DURABILITY` dans `onfoot/player.js`).
+- **Sauvegarde immédiate** : à chaque gain d'argent et à chaque avancée de mission (le noyau groupe les écritures), pas seulement à la fin de partie.
+- **Longs véhicules** : jusqu'à 5 cercles de contact le long de la carrosserie (`cars/collide.js: spine`) : plus de bus ou de camion qui se traversent.
+- Graphismes : feux tricolores et panneaux aux carrefours, fleurs, herbes, souches et champignons, lumière de milieu d'après-midi, léger vignettage.
 
 ## Ce qui vient des modules communs
 | Module | Utilisé pour |

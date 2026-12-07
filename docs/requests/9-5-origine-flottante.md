@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai, et le monde a changé de dossier : le défaut est maintenant dans `common/world/` (aucun appel à `ctx.origin` ni à `world:rebase` ; `common/world/index.js:55`, `common/world/cell.js`). À traiter dans le monde commun avant que Goofy ne l'adopte.
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai : aucun appel à `ctx.origin` dans `common/world/` (`common/world/index.js:60, 74` créent les deux streamers) ni dans `games/libre/`. À faire avant que Goofy n'adopte le monde.

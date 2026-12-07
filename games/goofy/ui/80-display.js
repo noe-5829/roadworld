@@ -6,7 +6,7 @@ import { syncCannon } from '../cannon/68-cannon.js';
 import { FOOT_SPRINT, avatar } from '../foot/67-foot.js';
 import { flushParticles } from '../fx/51-particles.js';
 import { $ } from '../player/30-state.js';
-import { flames, revMat, sapinPivots, steerWheel, tailMat, updateWings, wheels } from '../player/40-player-car.js';
+import { updateVehicleLook } from '../player/vehicle.js';
 import { hpFrac, hurtEl } from '../player/64-survival.js';
 import { heatStars, syncCops } from '../police/66-police.js';
 import { camera, sun } from '../render/10-rendering.js';
@@ -22,8 +22,10 @@ export function syncScene(dt) {
   for (const c of chunks.values()) c.group.position.set(c.cx * CH - ox, 0, c.cz * CH - oz);
   // au volant la voiture suit P ; à pied elle reste garée en PK. Ciel, eau, ombres et caméra suivent toujours le joueur.
   const B = GS.onFoot ? GS.PK : GS.P, px_ = GS.P.x - ox, pz_ = GS.P.z - oz;
-  GS.car.position.set(B.x - ox, B.y, B.z - oz);
-  GS.car.rotation.set(GS.onFoot ? GS.PK.pitch : GS.pitchV, B.yaw, GS.onFoot ? GS.PK.roll : GS.rollV);
+  if (GS.onFoot || !GS.started) {                        // garée (à pied) ou en vitrine : on la pose ; au volant, c'est le véhicule qui se place lui-même
+    GS.car.position.set(B.x - ox, B.y, B.z - oz);
+    GS.car.rotation.set(GS.onFoot ? GS.PK.pitch : GS.pitchV, B.yaw, GS.onFoot ? GS.PK.roll : GS.rollV);
+  }
   skyGroup.position.set(px_, GS.P.y, pz_);
   water.position.set(px_, WATER, pz_);
   if (GS.onFoot) { avatar.g.position.set(px_, GS.P.y, pz_); avatar.g.rotation.y = GS.P.yaw; avatar.g.visible = GS.camMode !== 0; } else avatar.g.visible = false;
@@ -47,25 +49,7 @@ export function syncScene(dt) {
   sun.position.set(px_ + lightDir.x * 250, GS.P.y + lightDir.y * 250, pz_ + lightDir.z * 250);
   sun.target.position.set(px_, GS.P.y, pz_);
 
-  for (const w of wheels) {
-    w.spin.rotation.x = GS.wheelAng;
-    if (w.front) w.pivot.rotation.y = GS.steerVis * 0.45;
-  }
-  steerWheel.rotation.z = -GS.steerVis * 1.3;
-  updateWings(dt, GS.flying);
-  GS.nitK += ((GS.nitOn ? 1 : 0) - GS.nitK) * Math.min(1, dt * 5);
-  const showFl = GS.nitOn && GS.camMode !== 0;
-  for (const f of flames) { f.visible = showFl; if (showFl) f.scale.set(1, 1, 1.2 + Math.random() * 1.5); }
-  // le sapin se balance avec la voiture (virages, freinage, relief)
-  const spdNow = Math.hypot(GS.P.vx, GS.P.vz), accS = clamp((spdNow - GS.prevSpdS) / Math.max(dt, 0.001), -40, 40); GS.prevSpdS = spdNow;
-  sapinPivots.forEach((p, i) => {
-    p.rotation.z = Math.sin(GS.time * 1.7 + i * 1.3) * 0.04 + GS.steerVis * 0.5 - GS.rollV * 0.6;
-    p.rotation.x = clamp(-GS.pitchV * 0.5 + accS * 0.006, -0.5, 0.5) + Math.sin(GS.time * 2.1 + i) * 0.03;
-  });
-  const night = 1 - GS.daylight;
-  const tl = GS.braking ? 1 : 0.35 + night * 0.35;
-  tailMat.color.setRGB(tl, tl * 0.08, tl * 0.08);
-  revMat.color.setHex(GS.reversing && !GS.gameOver ? 0xfff6e0 : 0x35302c);
+  updateVehicleLook(dt);                                 // flammes du nitro, ailes, phares (le reste — roues, volant, sapin, feux — est fait par le module)
 
   const spd = Math.hypot(GS.P.vx, GS.P.vz);
   if (GS.gameOver) GS.camYaw += dt * 0.3;                                  // à la mort la caméra tourne lentement autour de l'épave
@@ -90,7 +74,8 @@ export function syncScene(dt) {
   } else if (GS.camMode === 0) {
     const onRoad = Math.abs(roadOffset(GS.P.x, GS.P.z)) < ROAD_HALF + 1.5;
     const shake = (onRoad ? 0.004 : 0.02) * Math.min(spd, 40) / 40;
-    camera.position.set(-0.4 + (Math.random() - .5) * shake, 1.25 + (Math.random() - .5) * shake, 0.4);
+    camera.position.set((Math.random() - .5) * shake, (Math.random() - .5) * shake, 0);   // la caméra est fixée aux yeux du conducteur (ancre du module)
+    camera.rotation.set(-0.09, 0, 0);                                    // regard un peu plus bas : moins de plafond, plus de route
     const fov = 74 + Math.min(spd, 80) * 0.2 + (GS.dashing ? 8 : 0) + GS.nitK * 6;
     if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
   } else {
@@ -147,9 +132,10 @@ export function updateViewOffset(dt) {
 // ----- HUD : interface commune (ctx.ui.hud, thème Goofy). hud.set() n'écrit dans la page que si la valeur change : on l'appelle à chaque image -----
 let lastBiome = '', lastMode = '';
 const HELP = [
-  { keys: ['Z'], label: 'Avancer · A : croisière' }, { keys: ['←', '→'], label: 'Tourner' }, { keys: ['Tab'], label: 'Nitro' },
-  { keys: ['S'], label: 'Frein · recul' }, { keys: ['Espace'], label: 'Drift · monter' }, { keys: ['F', 'C'], label: 'Descendre · rappeler' },
-  { keys: ['Q', 'E', 'D'], label: 'Normal · vol · turbo' }, { keys: ['V'], label: 'Changer de vue' }, { keys: ['G'], label: 'Faire apparaître un truc' },
+  { keys: ['Z', 'Q', 'S', 'D'], label: 'Conduire' }, { keys: ['A'], label: 'Croisière' }, { keys: ['Tab'], label: 'Nitro' },
+  { keys: ['Espace'], label: 'Drift · monter' }, { keys: ['F', 'C'], label: 'Descendre · rappeler' },
+  { keys: ['E', 'R', 'X'], label: 'Vol · turbo · normal' }, { keys: ['K'], label: 'Voitures' }, { keys: ['U'], label: 'Améliorer' },
+  { keys: ['G'], label: 'Un truc goofy' }, { keys: ['V'], label: 'Changer de vue' }, { keys: ['H'], label: 'Panneaux' },
 ];
 let lastEggs = '';
 let lastHurtOp = -1;
@@ -166,8 +152,8 @@ export function updateHud() {
   const md = (GS.onFoot ? 'À pied' : GS.flying ? 'Vol' : GS.dashing ? 'Turbo' : 'Conduite') + (GS.cruise ? ' · auto' : '');
   if (md !== lastMode || GS.biomeName !== lastBiome) { lastMode = md; lastBiome = GS.biomeName; hud.set('biome', { name: GS.biomeName || '', mode: md, tint: GS.biomeTint }); }
   hud.set('counters', { animals: GS.animalsKilled, cars: GS.carsDestroyed, people: GS.CITY.pedKills(), police: GS.copsKilled });
-  const eg = GS.eggsTxt || '';
-  if (eg !== lastEggs) { lastEggs = eg; hud.set('help', HELP.concat([{ keys: ['★'], label: 'Œufs de Pâques ' + eg }])); }
+  const eg = (GS.levelTxt || '') + '|' + (GS.eggsTxt || '');
+  if (eg !== lastEggs) { lastEggs = eg; hud.set('help', [{ keys: ['★'], label: GS.levelTxt || '' }].concat(HELP, [{ keys: ['?'], label: 'Œufs de Pâques ' + (GS.eggsTxt || '') }])); }
   const hf = hpFrac();
   hud.set('health', hf);
   hud.set('wanted', heatStars());

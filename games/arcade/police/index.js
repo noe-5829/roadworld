@@ -51,7 +51,7 @@ export function createPolice(S) {
       else { sp = S.world.roadSpawn(p.x, p.z, 70, 115); if (!sp) return null; }
     }
     for (const o of S.vehicles) if (!o.fly && Math.abs(o.x - sp.x) < 7 && Math.abs(o.z - sp.z) < 7) return null;
-    const v = createVehicle(S, { kind: 'cop', team: 'law', model, siren: true, x: sp.x, z: sp.z, yaw: sp.yaw || 0 });
+    const v = createVehicle(S, { kind: 'cop', team: 'law', model, siren: true, hpMul: 1.7, x: sp.x, z: sp.z, yaw: sp.yaw || 0 });
     v.siren = true; v.ai = { type: 'cop', role: model, t: 0, stuck: 0, rev: 0, deployed: false, fire: 1 + Math.random() * 2, leave: false };
     if (v.fly) { v.place(sp.x, sp.z, sp.yaw || 0, 10); v.state.targetAlt = 10; }
     else { v.state.vx = -Math.sin(v.yaw) * 12; v.state.vz = -Math.cos(v.yaw) * 12; }

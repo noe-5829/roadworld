@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `games/goofy/cheats.html:64` (`common/core/save.js`). Dépend de `9-1-export-createsave.md`.
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai : `games/goofy/cheats.html:64` importe `common/core/save.js`. `check-imports` le signale maintenant. Tu peux passer par `common/core/index.js`, qui exporte `createSave` (`:7`).

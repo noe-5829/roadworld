@@ -5,6 +5,8 @@ export function createMissions(S) {
   const M = { defs: MISSIONS, runVal: {}, acc: 0, fracAcc: {} };
   const rec = (id) => (S.save.missions[id] = S.save.missions[id] || { tier: 0, prog: 0 });
   const goalOf = (d, r) => d.goals[Math.min(r.tier, 2)];
+  const REWARD_K = 0.5;                                        // récompenses de missions réduites de moitié : l'argent ne doit pas être trop facile
+  const rewardOf = (d, t) => Math.round(d.rewards[Math.min(t, 2)] * REWARD_K);
   const done = (d, r) => r.tier >= 3;
 
   function progress(d, value) {
@@ -13,10 +15,11 @@ export function createMissions(S) {
     else if (d.kind === 'max') r.prog = Math.max(r.prog, value);
     else if (d.kind === 'run') { r.prog = Math.max(r.prog, value); }
     check(d, r);
+    S.ctx.save.set('p', S.save);                                  // chaque avancée de mission est écrite (le noyau groupe les écritures sur 2 s)
   }
   function check(d, r) {
     while (r.tier < 3 && r.prog >= goalOf(d, r)) {
-      const reward = d.rewards[r.tier];
+      const reward = rewardOf(d, r.tier);
       r.tier++;
       if (d.kind === 'sum') r.prog = 0;
       S.econ.earn(reward, null, { silent: false, noMul: true });

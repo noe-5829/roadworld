@@ -7,7 +7,7 @@ Noé : « il faut un maximum d'optimisation qui ne se voit pas au gameplay, qui 
 - Batterie raisonnable : rendu **suspendu** quand l'onglet est caché, résolution adaptative, pas de travail inutile.
 - Budget par image (palier `high`) : **≤ 350 appels de rendu**, **≤ 1,2 M de triangles visibles**, **≤ 3 ms** de travaux planifiés, **0 allocation** dans les boucles chaudes (pas de `new Vector3()` par image).
 - Mémoire : textures ≤ 1024² (sauf ciel), un véhicule ≤ 20 000 triangles, ≤ 2 matériaux.
-- Chargement : écran de chargement avec progression ; tout ce qui sera vu est **préparé avant** (pas de bégaiement au premier affichage).
+- Chargement : écran de chargement avec progression ; tout ce qui sera vu est **préparé avant** (pas de bégaiement au premier affichage). **Budget : 10 s au plus avant de pouvoir jouer** (décision de Noé du 6 décembre, `DIRECTION.md`) : on voit loin sans tout charger, le reste arrive par morceaux en jouant (`world.prebuild` s'arrête à 8 s). Mesures du testeur du 6 décembre : tous les jeux prêts en moins de 4 s en rendu logiciel (`tools/results/notes.md`).
 
 ## Techniques obligatoires
 1. **Visibilité par direction de caméra** (mission 3) : on ne construit/montre que ce qui est devant (avec une marge latérale et un petit rayon derrière). Les zones derrière la caméra sont en « veille » (retirées de la scène), pas détruites. Changement de caméra (vue arrière/avant) : **aucune pause** — voir préchauffage.

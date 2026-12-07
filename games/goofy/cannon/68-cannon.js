@@ -15,7 +15,7 @@ import { clamp, normAngle, surfaceAt } from '../world/00-core.js';
 // même quand on est descendu de la voiture. Le Léviathan (1 000 000 $) y ajoute : quatre canons, cadence ×3, missiles à tête chercheuse,
 // carrosserie dorée, invulnérabilité, nitro infini, gains doublés. Rien de tout ça ne vise les bêtes, les passants ni le trafic.
 // Esprit Goofy : Léviathan dès le départ (config.js : ALWAYS_LEVIATHAN). La sauvegarde ne garde que l'achat réel.
-GS.levOn = !!save.lev || GOOFY.ALWAYS_LEVIATHAN;
+GS.levOn = !!save.lev || GOOFY.ALWAYS_LEVIATHAN || GS.cheat.lev;
 GS.cannonOn = !!save.cannon || GS.levOn;
 export const CN = { shots: 0, target: null, yaw: 0, pitch: 0, cd: 0, scan: 0, bar: 0, msl: 2, rec: [0, 0, 0, 0], idle: 0 };
 export const missiles = [];
@@ -59,8 +59,10 @@ const tBars = [];
     barrel.castShadow = true; g.add(barrel); tParts.push(barrel);
     tBars.push(g);
   }
-  turret.position.set(0, 1.45, 0.62); turret.visible = false;
-  GS.car.add(turret);
+  turret.visible = false;
+  // le canon suit la voiture quand on change de modèle (concession, touche K)
+  const mount = v => { v.group.add(turret); turret.position.set(0, v.dims.height + 0.08, v.dims.zFront * 0.15 + 0.4); };
+  GS.carAttachments.push(mount); mount(GS.veh);
 }
 function refreshTurret() {
   for (const m of tParts) m.material = GS.levOn ? tGold : tMetal;

@@ -10,7 +10,9 @@ export const RARITY_PRICE = { common: 700, rare: 3800, epic: 14500, legendary: 4
 const EXCLUDE = new Set(['police_patrol', 'police_interceptor', 'police_swat', 'heli_police', 'camion_militaire', 'ambulance']);
 // seulement par easter egg : véhicule → identifiant de l'œuf
 const SECRET = { monster: 'ufo', glacier: 'duck', kart: 'cart' };
-const EXTRA = { char: { armed: 'shell' }, limousine: { cashMul: 1.15 }, bulldozer: { crush: 1 }, monster: { crush: 1 } };
+// armed : 'shell' = obus (appui), 'flame' = jet de feu (maintenu) · crush = écrase / résiste mieux (0–1) · cashMul = bonus d'argent
+const EXTRA = { char: { armed: 'shell', crush: 1 }, camion_pompiers: { armed: 'flame', crush: 0.6 }, limousine: { cashMul: 1.15 }, bulldozer: { crush: 1 }, monster: { crush: 1 },
+  bus: { crush: 0.7 }, truck: { crush: 0.6 }, blinde: { crush: 0.8 }, citerne: { crush: 0.4 }, tracteur: { crush: 0.4 }, suv: { crush: 0.3 }, camion_militaire: { crush: 0.6 } };
 
 export const VEHICLES = listVehicles().filter((v) => !EXCLUDE.has(v.id)).map((v) => ({
   id: v.id, model: v.id, name: v.name, rarity: v.rarity, paint: v.color, kind: v.kind, stats: v.stats,

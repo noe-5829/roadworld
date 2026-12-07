@@ -15,7 +15,7 @@ export function createWorld(ctx, opts = {}) {
   const THREE = ctx.THREE, mats = materials(), assets = opts.assets || null;
   const cells = new Map();
   const pool = createPool(ctx);
-  if (assets) for (const id of opts.modelIds || []) { const a = assets.get(id); if (a) pool.register(id, a.geo, a.mat, /road-/.test(id) ? 520 : /tree|palm|pine|cactus|bush|rock|fence|lamp|light|cone|dumpster/.test(id) ? 340 : 160); }
+  if (assets) for (const id of opts.modelIds || []) { const a = assets.get(id); if (a) pool.register(id, a.geo, a.mat, /road-/.test(id) ? 520 : /tree|palm|pine|cactus|bush|rock|fence|lamp|light|cone|dumpster|flower|grass/.test(id) ? 420 : 160); }
   for (const t of Object.keys(PROPS)) if (PROPS[t].make) pool.register('vb:' + t, propGeo(t), mats.solid, 120);
   const density = () => ctx.perf.tier.density;
 
@@ -77,6 +77,8 @@ export function createWorld(ctx, opts = {}) {
       for (const b of c.boxes) if (b.roof !== false && b.top <= y + 0.9 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) h = Math.max(h, b.top);
       return h;
     },
+    /** Un tremplin à moins de 7 m (x, z) ? (pour récompenser les sauts) */
+    nearRamp(x, z) { for (let i = Math.floor((x - 7) / CELL); i <= Math.floor((x + 7) / CELL); i++) for (let j = Math.floor((z - 7) / CELL); j <= Math.floor((z + 7) / CELL); j++) { const c = cells.get(key(i, j)); if (c) for (const r of c.ramps) if (Math.abs(x - r.x) < Math.abs(r.dx) * r.len / 2 + Math.abs(r.dz) * r.w / 2 + 7 && Math.abs(z - r.z) < Math.abs(r.dz) * r.len / 2 + Math.abs(r.dx) * r.w / 2 + 7) return true; } return false; },
     smash(p) { if (p.dead) return; p.dead = true; pool.remove(p.key, p.slot); },
     /** Position et cap sur une route, dans l'anneau [minR, maxR] autour de (x, z) ; null si rien de chargé. */
     roadSpawn(x, z, minR, maxR, rnd = Math.random) {

@@ -8,6 +8,7 @@ const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 export function createScreens(S, stage) {
   const ui = S.ctx.ui;
   let titleEl = null;
+  const ctx_toast = (t) => ui.toast(t, { kind: 'info', duration: 3000 });
   const api = {
     showTitle(h) {
       api.hideTitle();
@@ -19,12 +20,13 @@ export function createScreens(S, stage) {
       menu.append(btn('Jouer', 'rw-btn--good', h.play));
       const r1 = el('div', 'ar-row'); r1.append(btn('Garage', 'rw-btn--secondary', h.garage), btn('Personnage', 'rw-btn--secondary', h.chars)); menu.append(r1);
       const r2 = el('div', 'ar-row'); r2.append(btn('Missions', 'rw-btn--secondary', h.missions), btn('Easter eggs', 'rw-btn--secondary', h.eggs)); menu.append(r2);
-      const r3 = el('div', 'ar-row'); r3.append(btn('Réglages', 'rw-btn--dark', h.settings), btn('Menu', 'rw-btn--dark', h.quit)); menu.append(r3);
+      const spec = btn(S.save.spectator ? 'Spectateur : oui' : 'Spectateur : non', S.save.spectator ? 'rw-btn--good' : 'rw-btn--dark', () => { S.save.spectator = !S.save.spectator; S.ctx.save.set('p', S.save); spec.textContent = S.save.spectator ? 'Spectateur : oui' : 'Spectateur : non'; spec.className = 'rw-btn ' + (S.save.spectator ? 'rw-btn--good' : 'rw-btn--dark'); ctx_toast(S.save.spectator ? 'Mode spectateur : ta voiture ne prend aucun dégât (pour tester).' : 'Mode spectateur désactivé.'); });
+      const r3 = el('div', 'ar-row'); r3.append(btn('Réglages', 'rw-btn--dark', h.settings), btn('Menu', 'rw-btn--dark', h.quit)); menu.append(spec, r3);
       const stats = el('div', 'ar-stats'); stats.append(el('span', '', `${fmt(S.save.cash)} $`), el('span', '', `Record ${fmt(S.save.best)}`), el('span', '', `Missions ${S.missions.completed()}/${S.missions.total}`));
       titleEl.append(logo, cars, menu, stats);
       document.getElementById('rw-ui').append(titleEl);
       const pick = ['compact', 'taxi', 'buggy', 'suv', 'sport', 'bus', 'bolide'].map((id) => VEHICLES.find((v) => v.id === id));
-      setTimeout(() => stage.row(cars, pick), 30);
+      setTimeout(() => { if (stage.ensure()) { stage.row(cars, pick); } stage.release(); }, 30);
     },
     hideTitle() { if (titleEl) { titleEl.remove(); titleEl = null; } },
     showMissions(onClose) {

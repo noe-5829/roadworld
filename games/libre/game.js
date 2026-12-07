@@ -58,6 +58,19 @@ function earn(vs, st) {
   if (money.total !== money.shown) { money.shown = money.total; hud.cash(money.total); ctx.save.set('money', money.total); }
 }
 
+let hintT = 0;
+/** Petites invites près des gares (jamais plus d'une toutes les 6 s). */
+function trainHints(dt, p) {
+  hintT -= dt;
+  if (hintT > 0) return;
+  if (trains.riding) {
+    const sg = trains.seat(), st = sg && trains.nearTrain(p.x, p.z);
+    if (st) { ctx.ui.toast('Gare : F pour descendre.', { kind: 'info', duration: 2400 }); hintT = 6; }
+  } else if (trains.prompt) {
+    ctx.ui.toast(mode === 'foot' ? 'Le train est à quai : F pour monter.' : 'Une gare ! F : descendre de voiture, puis F près du train pour monter.', { kind: 'info', duration: 2600 }); hintT = 12;
+  }
+}
+
 function respawnCar(x, z, yaw, speed) {
   const v = VEHICLES[cur.vehicle] || VEHICLES.vieille, c = COLORS[cur.color] || COLORS.creme;
   car.spawn({ model: v.model, color: c.hex }, x, z, yaw, speed);
@@ -86,6 +99,8 @@ export default defineGame({
     // le monde est commun à Libre et Goofy (common/world) : qualité maximale ici ; les easter eggs sont dessinés par notre crochet decorate
     const qp = new URLSearchParams(location.search).get('q'), tn = ctx.perf.tier.viewDistance;           // niveau de détail : choisi selon la machine (?q=max|standard|light pour forcer)
     world = createWorld(ctx, { quality: ['max', 'standard', 'light'].includes(qp) ? qp : tn >= 700 ? 'max' : tn >= 400 ? 'standard' : 'light', hooks: { decorate: (env, h) => eggs.draw(env, h) } });
+    // les voitures du joueur butent sur le train (collision dynamique) ; la circulation, elle, l'ignore
+    { const vwOrig = world.vehicleWorld; world.vehicleWorld = (o) => { const w = vwOrig(o); if (o && o.solid === false) return w; const b = w.blocked; w.blocked = (x, z, r, a) => b(x, z, r, a) || (trains ? trains.blocked(x, z, r) : false); return w; }; }
     await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p));      // modèles GLB : chargés une fois ; en cas d'échec, modèles de secours en code
     fx = createFx(ctx);
     car = createCar(ctx, world, fx);
@@ -131,7 +146,8 @@ export default defineGame({
     rig.snap();
     ctx.ui.toast('Bonne balade ! Clique sur l’image pour regarder à la souris.', { kind: 'info', duration: 5000 });
     ctx.ui.toast('Il y a ' + eggs.total + ' secrets cachés. J : journal des découvertes.', { kind: 'info', duration: 5000 });
-    world.update(ctx.camera.position, fwd, 0, 0, 1);
+    const v0 = car.vehicle.state;                                                       // la caméra n'est pas encore placée : on charge autour de la voiture
+    world.update({ x: v0.x, y: v0.y, z: v0.z }, { x: -Math.sin(v0.yaw), z: -Math.cos(v0.yaw) }, 0, 0, 1);
   },
 
   update(dt) {
@@ -155,7 +171,11 @@ export default defineGame({
         if (mode === 'car' && Math.abs(vs.speed) < 4) {                      // descendre, à gauche de la voiture
           const lx = -Math.cos(vs.yaw), lz = Math.sin(vs.yaw);
           walker.place(vs.x + lx * 2.6, vs.z + lz * 2.6, vs.yaw); walker.show(true); mode = 'foot'; rig.s.footYaw = vs.yaw; rig.snap();
-        } else if (mode === 'foot' && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < 5) { mode = 'car'; walker.show(false); rig.snap(); }
+        } else if (mode === 'foot' && trains.riding) {
+          const o = trains.getOff();
+          if (o) { walker.place(o.x, o.z, o.yaw); rig.s.footYaw = o.yaw; rig.snap(); } else ctx.ui.toast('Attends l’arrêt du train pour descendre.', { kind: 'info', duration: 1600 });
+        } else if (mode === 'foot' && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < (trains.prompt ? 2.4 : 5)) { mode = 'car'; walker.show(false); rig.snap(); }
+        else if (mode === 'foot' && trains.board(walker.s.x, walker.s.z)) { ctx.ui.toast('Bon voyage ! F : descendre à la prochaine gare.', { kind: 'good', duration: 2600 }); }
       }
     }
 
@@ -179,7 +199,10 @@ export default defineGame({
       car.update(dt, { throttle: 0, steer: 0, brake: 1, handbrake: true, nitro: false }, false);
       const w = walker.s, move = dead ? 0 : (i.down('accelerate') ? 1 : 0) - (i.down('brake') ? 0.6 : 0);
       const yaw = rig.foot(dt, { x: w.x, y: w.y, z: w.z }, dead ? 0 : -i.axis('left', 'right') * 2.2 * dt, mdx, mdy);
-      walker.update(dt, move, yaw, !dead && i.down('nitro'), !dead && i.pressed('jump'));
+      if (trains.riding) {                                                  // porté par le train
+        const sg = trains.seat();
+        if (sg) { walker.place(sg.x, sg.z, walker.s.yaw); walker.s.y = sg.y; walker.group.position.y = sg.y; }
+      } else walker.update(dt, move, yaw, !dead && i.down('nitro'), !dead && i.pressed('jump'));
     }
 
     // ----- monde, ciel, vie -----
@@ -189,7 +212,7 @@ export default defineGame({
     sky.update(dt); sky.follow(cam.position);
     car.night = 1 - sky.daylight;
     traffic.update(dt, car.vehicle, car.night);
-    trains.update(dt, vs.x, vs.z);
+    { const wp = mode === 'foot' ? walker.s : vs; trains.update(dt, wp.x, wp.z, ctx.time.now); trainHints(dt, wp); }
     thinT -= dt;                                              // toutes les 3 s : on regarde les images par seconde
     if (thinT <= 0) {
       thinT = 3; const fps = ctx.perf.stats && ctx.perf.stats.fps;

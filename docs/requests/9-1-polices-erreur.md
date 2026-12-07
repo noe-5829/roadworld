@@ -1,7 +1,7 @@
 # Écrans d'erreur du noyau en polices système
 De : mission 9 (Relecteur)   Vers : mission 1 (Socle)
 Urgence : confort
-État : ouverte
+État : faite
 
 ## Contexte
 Revue du 5 décembre 2026 (`main` 37a99cf), point D3 de `docs/REVUE.md`.
@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `common/core/debug.js:17, 37, 39` (mineur).
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Vérifié : `common/core/debug.js:37, 39` utilisent `RW Text`, `RW Pixel` (la boîte F3, `:17`, reste en monospace : voulu).

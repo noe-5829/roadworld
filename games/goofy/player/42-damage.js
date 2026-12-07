@@ -1,41 +1,24 @@
-// Porté de legacy/src/js/42-damage.js (v17). Voir games/goofy/AGENT.md.
+// Porté de legacy/src/js/42-damage.js (v17), puis branché sur common/vehicles (mission 4).
 import { GS } from '../engine/shared.js';
-import { crunch, wrench } from '../audio/41-audio.js';
+import { wrench } from '../audio/41-audio.js';
 import { showHint } from './30-state.js';
-import { DENT_N, dentB } from '../tools/31-tools.js';
-import { updateHoodFire } from '../fx/hood-fire.js';
 import { CH, clamp } from '../world/00-core.js';
 import { chunks } from '../world/22-chunks.js';
+import { fx, resetVehicle, veh } from './vehicle.js';
+
 // ================= dégâts de carrosserie =================
-// DÉFORMATION DÉSACTIVÉE (demande de Noé : celle de la v17 était laide) : la carrosserie ne se froisse plus du tout.
-// Restent les étincelles, les éclats et le choc ressenti. En attendant common/vehicles (mission 4), `dents` reste toujours vide :
-// le shader de déformation de tools/31-tools.js ne reçoit que des profondeurs nulles.
-export const dents = [];
-let lastCrash = -9;
-export function resetDamage() { for (let i = 0; i < DENT_N; i++) dentB[i].set(0, 0, 0, 0); }
-resetDamage();
-
-// hit = { sev : vitesse d'impact (m/s), nx, nz : normale de l'obstacle vers la voiture, t : obstacle }
+// Le module fait tout : creux nets, pièces qui partent, étincelles, débris, flammes de capot, épave. Ici : seulement le pont avec le jeu.
+// un choc compté par le jeu (ville, véhicules, police, boss) : hit = { sev : vitesse d'impact (m/s), nx, nz : normale de l'obstacle vers la voiture }
 export function carCrash(hit) {
-  if (GS.time - lastCrash < 0.12) return;
-  lastCrash = GS.time;
-  const sev = hit.sev;
-  const wx = -hit.nx, wz = -hit.nz;                     // direction de l'obstacle (la tôle ne se déforme plus : voir en-tête)
-
-  // étincelles, éclats (feuilles ou terre selon l'obstacle), fumée
-  const px = GS.P.x + wx * 1.15, py = GS.P.y + 0.75, pz = GS.P.z + wz * 1.15;
-  const tree = hit.t && hit.t.cb > 0.5, nS = Math.min(26, 4 + Math.floor(sev * 0.8));
-  for (let i = 0; i < nS; i++) {
-    const sp = 2 + Math.random() * 7, a = Math.random() * 6.283;
-    GS.pt(GS.fire, px, py, pz, hit.nx * sp + Math.cos(a) * 3, 1 + Math.random() * 5, hit.nz * sp + Math.sin(a) * 3, 0.05 + Math.random() * 0.07, 0.3 + Math.random() * 0.35, 1, 0.78 + Math.random() * 0.2, 0.3);
-  }
-  if (tree) for (let i = 0; i < Math.min(14, 3 + Math.floor(sev * 0.5)); i++) {
-    const sp = 1 + Math.random() * 5, a = Math.random() * 6.283, g = Math.random() < 0.7;
-    GS.pt(GS.fire, px, py + 1 + Math.random() * 2, pz, hit.nx * sp + Math.cos(a) * 2, 2 + Math.random() * 4, hit.nz * sp + Math.sin(a) * 2, 0.1 + Math.random() * 0.12, 0.9 + Math.random() * 0.6, g ? 0.2 : 0.42, g ? 0.5 : 0.3, g ? 0.12 : 0.18);
-  }
-  if (sev > 9) for (let i = 0; i < 3; i++) GS.pt(GS.fire, px, py, pz, hit.nx * 2, 1 + Math.random() * 2, hit.nz * 2, 0.12, 0.25, 1, 0.55, 0.15);
-  crunch(sev);
+  const s = veh.state;
+  GS.inLegacyCrash = true;                               // (la liaison « vehicle:crash » de player/64-survival.js ignore ce choc : le jeu le compte déjà)
+  veh.damage({ point: { x: s.x - hit.nx * 1.1, y: s.y + 0.6, z: s.z - hit.nz * 1.1 }, normal: { x: hit.nx, y: 0, z: hit.nz }, impulse: hit.sev });
+  GS.inLegacyCrash = false;
+  if (hit.t && hit.t.cb > 0.5 && hit.sev > 4) fx.debris({ x: s.x - hit.nx * 1.1, y: s.y + 1.2, z: s.z - hit.nz * 1.1 }, [0x2f7a2c, 0x4a9a3a, 0x6b4a2a], Math.min(14, 3 + Math.floor(hit.sev * 0.5)), { style: 'shards', speed: 5 });
 }
+export const dents = [];
+export function resetDamage() { resetVehicle(); }
+export function updateDamage() {}
 
 // ---- atelier : sous l'auvent d'une station-service, la tôle se redresse (voiture presque à l'arrêt) et le nitro se recharge ----
 let repairT = 0;
@@ -81,13 +64,10 @@ export function updateRepair(dt) {
   if (GS.carHp < GS.maxCarHp() && !GS.gameOver && !stBroke) {          // réparation en cours : étincelles de soudure
     if (Math.random() < dt * 9) {                       // étincelles de soudure, pas de ton rouge : ça répare
       const a = Math.random() * 6.283, r = 0.9 + Math.random() * 0.8;
-      GS.pt(GS.fire, GS.P.x + Math.cos(a) * r, GS.P.y + 0.7 + Math.random() * 0.5, GS.P.z + Math.sin(a) * r, Math.cos(a) * 1.5, 1.5 + Math.random() * 2, Math.sin(a) * 1.5, 0.05 + Math.random() * 0.05, 0.3 + Math.random() * 0.3, 0.75, 0.9, 1);
+      fx.sparks({ x: GS.P.x + Math.cos(a) * r, y: GS.P.y + 0.7 + Math.random() * 0.5, z: GS.P.z + Math.sin(a) * r }, null, 3);
     }
     if (repairT - dt < 0.8 + 1e-6 || Math.random() < dt * 2.5) wrench();
     repairNote = true;
   } else if (repairNote) { repairNote = false; showHint('Station-service · carrosserie remise à neuf, nitro rechargé', 3200); }
 }
 
-// Les flammes de capot sont un objet fixé à la voiture (fx/hood-fire.js) : elles suivent le capot exactement.
-// `GS.hoodFireLevel` (0..1) est posé par la survie (player/64-survival.js) ; ici on ne fait qu'animer.
-export function updateDamage(dt) { updateHoodFire(dt, GS.hoodFireLevel || 0, GS.camMode === 0 && !GS.onFoot); }

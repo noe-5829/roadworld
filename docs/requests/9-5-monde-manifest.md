@@ -12,3 +12,6 @@ Revue du 6 décembre (N2). `docs/CONTRACT.md` § 9 réserve `manifest.js` à la 
 3. Contrôle : `node tools/check-imports.mjs` toujours à 2 erreurs (celles de Goofy) ; `precache.json` contient `common/world/manifest.js` après `python3 chef/build_root.py` (le chef le fabrique).
 
 RÉPONSE :
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai. `common/world/models/index.js:8, 17-19` · `common/world/models/catalog.js:1, 3`.

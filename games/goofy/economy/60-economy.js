@@ -21,7 +21,8 @@ GS.saveSoon = saveSoon;
 function saveNow() {
   if (!saveDirty || GS.wiping) return;
   saveDirty = false;
-  Object.assign(save, { money: GS.money, armor: GS.armorOn, engine: GS.engineOn, cannon: GS.cannonOn, lev: GOOFY.ALWAYS_LEVIATHAN ? !!save.lev : GS.levOn, a: GS.animalsKilled, c: GS.carsDestroyed, p: GS.CITY.pedKills(), o: GS.copsKilled });
+  const free = GOOFY.ALWAYS_LEVIATHAN || GS.cheat.lev;                  // Léviathan offert : on ne l'écrit pas dans la progression
+  Object.assign(save, { money: GS.money, armor: GS.armorOn, engine: GS.engineOn, cannon: free ? !!save.cannon : GS.cannonOn, lev: free ? !!save.lev : GS.levOn, a: GS.animalsKilled, c: GS.carsDestroyed, p: GS.CITY.pedKills(), o: GS.copsKilled });
   host.ctx.save.set('progress', { ...save });
 }
 export const hasProgress = () => save.money > 100 || save.armor || save.engine || save.cannon || save.lev || save.a > 0 || save.c > 0 || save.p > 0 || save.o > 0;
@@ -37,7 +38,7 @@ GS.setMoney = setMoney;
 // Gain : le compteur d'argent du HUD défile et un billet animé (ui.banknote) s'envole vers lui.
 function addMoney(n, label) {
   if (GS.levOn) n *= 2;                                         // Léviathan : gains doublés
-  GS.money += n; setMoney(); saveSoon();
+  GS.money += n; GS.addPoints(n); setMoney(); saveSoon();
   host.ctx.ui.banknote({ x: innerWidth * 0.5, y: innerHeight * 0.42 }, n);
   if (label) showHint(label + ' · +' + fmtMoney(n) + ' $', 1200);
 }

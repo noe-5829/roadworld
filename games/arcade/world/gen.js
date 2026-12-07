@@ -8,6 +8,7 @@ import { buildBlock } from './blocks.js';
 import { buildPort } from './port.js';
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];      // N, E, S, O (dx, dz)
+const SAND = 0xe3d3a0;
 const ROAD_Y = 0;                                               // l'asphalte des tuiles est à y = 0 ; le sol en aplats est juste dessous
 
 // bras des tuiles de base (0 = N, 1 = E, 2 = S, 3 = O) ; une rotation de k quarts de tour fait passer le bras d à (d − k) mod 4
@@ -36,9 +37,17 @@ export function genCell(cx, cz, opts = {}) {
     chance: (p) => rnd() < p,
     range: (a, b) => a + rnd() * (b - a),
     asset: (key) => (assets ? assets.get(key) : null),
+    neighbor: (i, j) => biomeOf(i, j).id,
     quad: (x, z, w, d, y, col) => vb.top(x, z, w, d, y, col),
     use(x, z, w, d) { used.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]); },
     free(x, z, r) { for (const u of used) if (x + r > u[0] && x - r < u[2] && z + r > u[1] && z - r < u[3]) return false; return true; },
+    /** Petits détails sans obstacle ni destruction (fleurs, herbes, souches) : n éléments au hasard dans le bloc. */
+    deco(models, n, sc, margin = 2) {
+      for (let i = 0; i < n; i++) {
+        const x = G.range(G.ix0 + margin, G.ix1 - margin), z = G.range(G.iz0 + margin, G.iz1 - margin);
+        if (G.free(x, z, 1.2)) G.model(models[(rnd() * models.length) | 0], x, z, rnd() * 6.28, sc * (0.8 + rnd() * 0.5));
+      }
+    },
     /** Instance d'un modèle GLB (sans obstacle). sc = échelle uniforme. */
     model(key, x, z, yaw = 0, sc = 1, y = 0) { if (assets && assets.has(key)) data.inst.push({ key, x, y, z, yaw, sc }); },
     /** Bâtiment GLB avec obstacle rectangulaire (yaw en quarts de tour). */
@@ -80,11 +89,18 @@ export function genCell(cx, cz, opts = {}) {
     },
   };
 
-  // ---- sol (aplats, damier discret) ----
-  const base = GROUND[id], sea = id === 'sea', gy = sea ? -0.35 : -0.06;
-  for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
-    const k = (a + b + cx + cz) & 1, f = k ? 1 : 0.965, c = (n) => Math.round(((base >> n) & 255) * f);
-    vb.top(x0 + (a + 0.5) * CELL / 4, z0 + (b + 0.5) * CELL / 4, CELL / 4 + 0.02, CELL / 4 + 0.02, gy, (c(16) << 16) | (c(8) << 8) | c(0));
+  // ---- sol : 8 × 8 carrés de 8 m, couleur MÉLANGÉE avec les biomes voisins (dégradé lisse près des bords, plage près de la mer) ----
+  const sea = id === 'sea', gy = sea ? -0.35 : -0.06;
+  const NB = {};                                                      // couleurs des cellules voisines (mémorisées)
+  const colOf = (i, j, from) => { const k = i * 7919 + j; if (NB[k] !== undefined) return NB[k]; const b = biomeOf(i, j).id; return (NB[k] = b === 'sea' && !sea ? SAND : b === 'sea' ? GROUND.sea : (from === 'sea' ? SAND : GROUND[b])); };
+  const lerpC = (a, b, t) => { const f = (n) => Math.round(((a >> n) & 255) * (1 - t) + ((b >> n) & 255) * t); return (f(16) << 16) | (f(8) << 8) | f(0); };
+  const sm = (t) => t * t * (3 - 2 * t), edge = (u) => 0.5 * sm(Math.max(0, Math.min(1, (Math.abs(u) - 0.1) / 0.4)));
+  const N = 8, q = CELL / N;
+  for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
+    const u = (a + 0.5) / N - 0.5, v = (b + 0.5) / N - 0.5, su = u < 0 ? -1 : 1, sv = v < 0 ? -1 : 1, wu = edge(u), wv = edge(v);
+    const c0 = colOf(cx, cz, null), cu = colOf(cx + su, cz, id), cv = colOf(cx, cz + sv, id), cd = colOf(cx + su, cz + sv, id);
+    const top = lerpC(c0, cu, wu), bot = lerpC(cv, cd, wu), col = lerpC(top, bot, wv), k = (a + b + cx + cz) & 1, f = k ? 1 : 0.972, c = (n) => Math.round(((col >> n) & 255) * f);
+    vb.top(x0 + (a + 0.5) * q, z0 + (b + 0.5) * q, q + 0.02, q + 0.02, gy, (c(16) << 16) | (c(8) << 8) | c(0));
   }
   drawRoads(G, assets);
   if (opts.egg) { data.eggSpot = { def: opts.egg, x: x0 + CELL / 2, z: z0 + CELL / 2 }; opts.egg.build(G, x0 + CELL / 2, z0 + CELL / 2); if (!sea) G.scatter(id === 'snow' ? 'pine' : id === 'desert' ? 'cactus' : 'tree', 4); }
@@ -102,7 +118,15 @@ function drawRoads(G, assets) {
   const flat = (x, z, w, d) => { if (!have) vb.top(x, z, w, d, 0.05, ROAD_COL); };       // secours : routes plates si les modèles manquent
   const nodeBarrier = (arms[0] || arms[2] ? isHw(cx) : true) && (arms[1] || arms[3] ? isHw(cz) : true);
   const t = tileFor(arms, nodeBarrier);
-  if (t) { place(t.key, x0, z0, t.yaw); flat(x0, z0, TILE, TILE); }
+  if (t) {
+    place(t.key, x0, z0, t.yaw); flat(x0, z0, TILE, TILE);
+    const n = arms.filter(Boolean).length;
+    if (n >= 3 && !nodeBarrier) {                                                   // carrefour : deux feux tricolores en diagonale et un panneau
+      const o = TILE * 0.47;
+      G.model('roads/traffic-light', x0 + o, z0 + o, Math.PI * 0.75, TILE * 0.9); G.model('roads/traffic-light', x0 - o, z0 - o, -Math.PI * 0.25, TILE * 0.9);
+      if (G.chance(0.6)) G.model('roads/road-sign-stop', x0 - o, z0 + o, Math.PI * 0.25, TILE * 0.8);
+    } else if (n === 1) G.model('roads/road-sign-street', x0 + TILE * 0.45, z0 + TILE * 0.45, 0, TILE * 0.8);
+  }
   if (segV) {
     data.roads.push({ axis: 'v', line: cx, z0, z1: z0 + CELL });
     for (let k = 1; k < 6; k++) place('roads/road-straight' + (isHw(cx) ? '-barrier' : ''), x0, z0 + k * TILE, Math.PI / 2);

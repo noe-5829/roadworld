@@ -78,12 +78,12 @@ export function removePed(S, p) {
 }
 
 /** Déplacement générique d'un piéton : (dx, dz) = direction voulue (non normalisée ok), k = vitesse × k. Gère décor et marche. */
-export function movePed(S, p, dx, dz, k, dt) {
+export function movePed(S, p, dx, dz, k, dt, keepYaw) {
   const d = Math.hypot(dx, dz);
   if (d > 0.01) {
     const sp = p.speed * k;
     p.vx += (dx / d * sp - p.vx) * Math.min(1, 10 * dt); p.vz += (dz / d * sp - p.vz) * Math.min(1, 10 * dt);
-    const ty = Math.atan2(-dx, -dz); let df = ty - p.yaw; df = Math.atan2(Math.sin(df), Math.cos(df)); p.yaw += df * Math.min(1, 12 * dt);
+    if (!keepYaw) { const ty = Math.atan2(-dx, -dz); let df = ty - p.yaw; df = Math.atan2(Math.sin(df), Math.cos(df)); p.yaw += df * Math.min(1, 12 * dt); }
   } else { p.vx *= Math.exp(-10 * dt); p.vz *= Math.exp(-10 * dt); }
   p.x += p.vx * dt; p.z += p.vz * dt;
   S.world.queryStatic(p.x, p.z, p.r, p.y, (kind, ref) => {

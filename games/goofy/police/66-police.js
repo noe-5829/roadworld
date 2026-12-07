@@ -34,7 +34,8 @@ const COP_TYPES = {
 
 export function heatStars() { let s = 0; for (let i = 0; i < STAR_AT.length; i++) if (GS.heat >= STAR_AT[i]) s = i + 1; return s; }
 function heatAdd(n, why) {
-  if (!GOOFY.POLICE_STARS || GS.cheat.nopolice) return;                       // interrupteur de Noé : config.js (false = plus d'étoiles, plus de poursuite)
+  if (!GOOFY.POLICE_STARS || GS.cheat.nopolice) return;
+  n *= GS.heatK || 1;                                    // la difficulté monte avec le niveau                       // interrupteur de Noé : config.js (false = plus d'étoiles, plus de poursuite)
   if (GS.gameOver || !GS.started || n <= 0) return;
   const before = heatStars();
   GS.heat = Math.min(HEAT_MAX, GS.heat + n); GS.lastCrime = GS.time;
@@ -69,9 +70,10 @@ const copDecalMat = (() => {
   const g = cv.getContext('2d');
   g.fillStyle = '#17306e'; g.fillRect(0, 0, 256, 64);
   g.fillStyle = '#e8edf2'; g.fillRect(0, 0, 256, 5); g.fillRect(0, 59, 256, 5);
-  g.fillStyle = '#ffffff'; g.font = '700 40px "Barlow Condensed", "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff'; g.font = '40px "RW Pixel", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('POLICE', 128, 34);
   const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+  if (document.fonts && document.fonts.load) document.fonts.load('40px "RW Pixel"').then(() => { g.fillStyle = '#17306e'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#e8edf2'; g.fillRect(0, 0, 256, 5); g.fillRect(0, 59, 256, 5); g.fillStyle = '#ffffff'; g.fillText('POLICE', 128, 34); tex.needsUpdate = true; });   // redessine quand la police est prête
   return new THREE.MeshBasicMaterial({ map: tex });
 })();
 const copGeoCache = {};

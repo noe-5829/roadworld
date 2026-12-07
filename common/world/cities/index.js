@@ -6,6 +6,7 @@ import { rng } from '../noise.js';
 import { box, lin } from '../builder.js';
 import { HOUSES, TILE } from '../models/catalog.js';
 import { buildCodeSettlements } from './code.js';
+import { goofyCity, picketFence } from './goofy.js';
 
 export const P = 60;                                         // pas des rues d'une ville : 6 tuiles (rue d'une tuile + îlot de 5)
 const SLAB = lin(0xb9b7ae), LAWN = lin(0x78b052), PARK = lin(0x6aa84b), SOIL = lin(0x9b8a63);
@@ -13,13 +14,14 @@ const Y0 = 0.14;
 
 export function buildSettlements(env) {
   const M = env.M;
+  if (env.far) return;
   if (!M || !M.ready || !M.has('straight') || !M.has('crossroad') || !M.has('house_a')) return buildCodeSettlements(env);
   const { x0, z0, cell } = env;
   for (let i = Math.floor((x0 - 320) / S); i <= Math.floor((x0 + cell + 320) / S) + 1; i++) {
     for (let j = Math.floor((z0 - 320) / S); j <= Math.floor((z0 + cell + 320) / S) + 1; j++) {
       const s = settlementAt(i, j);
       if (!s || s.x + s.r1 < x0 || s.x - s.r1 > x0 + cell || s.z + s.r1 < z0 || s.z - s.r1 > z0 + cell) continue;
-      if (s.kind === 'city') city(env, s); else village(env, s);
+      if (s.kind === 'city') { try { goofyCity(env, s); } catch (e) { console.error('[ville] ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } } else village(env, s);
     }
   }
 }
@@ -109,7 +111,7 @@ function village(env, s) {
     if (put(env, nm, hx, y, hz, yaw, sc)) {
       solid(env, nm, hx, hz, yaw, sc, y);
       if (r() < 0.7) tree(env, pick(r, ['gardenTree', 'oak', 'tree']), hx + (r() < 0.5 ? -9 : 9), y, hz + (r() - 0.5) * 8, r, 0.9);
-      if (r() < 0.5) put(env, 'fenceLow', hx, y, hz + 8 * Math.cos(yaw), yaw + Math.PI / 2, 1);
+      if (r() < 0.55) picketFence(env, hx, hz + 8.5, y, 12, 0);                          // clôture blanche de Goofy devant la maison
     }
   }
   if (put(env, 'stoneL', s.x + 17, y, s.z + 17, 0.6, 0.5)) env.circles.push(s.x + 17, s.z + 17, 1.6, y + 1.5);       // pierre du village

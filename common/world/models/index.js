@@ -4,8 +4,8 @@
 // la cellule (MeshBuilder.add) → toute la ville et la nature d'une cellule restent dans le MÊME appel de rendu que le relief.
 // Si un fichier manque ou échoue, le jeu garde son modèle de secours construit en code (voir cities/ et vegetation/).
 import { MODELS } from './catalog.js';
+import { manifest } from '../manifest.js';
 
-const BASE = new URL('../../../assets/models/', import.meta.url).href;
 const lin1 = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
 
 /** @returns {{ ready:boolean, loaded:number, load(onProgress?:Function):Promise<void>, get(name:string):object|null, has(name:string):boolean }} */
@@ -14,9 +14,7 @@ export function createModels(ctx) {
   const templates = new Map(), pixels = new Map();
   const api = { ready: false, loaded: 0, errors: [], get: (n) => templates.get(n) || null, has: (n) => templates.has(n) };
 
-  const manifest = {};
-  for (const [name, [pack, file]] of Object.entries(MODELS)) manifest[pack + '/' + file] = { type: 'gltf', url: pack + '/' + file + '.glb' };
-  loader.register(manifest, BASE);
+  loader.register(manifest, new URL('../manifest.js', import.meta.url).href);          // ids « dossier/nom », URL relatives à manifest.js
 
   function palette(map) {                                   // pixels de la palette (lus une fois par texture)
     if (!map || !map.image) return null;

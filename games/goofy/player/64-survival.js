@@ -4,7 +4,7 @@ import { crunch, wrench } from '../audio/41-audio.js';
 import { shopMsg } from '../economy/62-shop.js';
 import { bleed, smoke } from '../fx/51-particles.js';
 import { $, applyCamMode, save, showHint } from './30-state.js';
-import { paintMats } from './40-player-car.js';
+import { paintCar as paintVeh, veh } from './vehicle.js';
 import { resetDamage } from './42-damage.js';
 import { xform } from '../tools/31-tools.js';
 import { ROAD_SP, WATER, surfaceAt } from '../world/00-core.js';
@@ -20,7 +20,6 @@ const REPAIR_STATION = 5;
 GS.REPAIR_STATION = REPAIR_STATION;      // dollars par point de vie : sur place (instantané) ou sous l'auvent d'une station-service
 const CRASH_MIN = 18;
 const CRASH_K = 0.7;             // un choc contre le décor n'abîme qu'au-delà de 18 m/s (65 km/h) ; 0,7 PV par m/s en plus
-GS.carHp = HP_BASE + (save.armor ? HP_ARMOR : 0);
 GS.footHp = FOOT_HP;
 GS.armorOn = !!save.armor;
 GS.engineOn = !!save.engine;
@@ -30,25 +29,17 @@ GS.hurtFlash = 0;
 let hurtAt = -9;
 GS.shopDirty = true;
 GS.carBurnt = false;
-const maxCarHp = () => HP_BASE + (GS.armorOn ? HP_ARMOR : 0);
+// points de vie : le modèle (fiche « vie » de 1 à 5), le blindage et les étapes d'amélioration (touche U) comptent
+const maxCarHp = () => Math.round(46 + 18 * (GS.carLife || 3) + (GS.armorOn ? HP_ARMOR : 0) + 15 * (GS.carStep || 0));
 GS.maxCarHp = maxCarHp;
+GS.carHp = maxCarHp();
 const godMode = () => GS.levOn || GS.cheat.god;                     // Léviathan : indestructible
 
 let overUi = null;                                  // écran de fin de l'interface commune (ctx.ui.gameOver)
 export const hurtEl = $('hurt');
 let camBeforeDeath = 1;
 // la peinture : rouge, or (Léviathan) ou noircie (épave) ; l'aile de vol a son propre matériau
-export function paintCar() {
-  const burnt = GS.carBurnt, gold = GS.levOn && !burnt;
-  for (const m of paintMats) {
-    m.color.setHex(burnt ? 0x1a1816 : gold ? 0xffb340 : 0xb91c1c);
-    m.metalness = burnt ? 0.15 : gold ? 1 : 0.52;
-    m.roughness = burnt ? 0.95 : gold ? 0.17 : 0.19;
-    if ('clearcoat' in m) m.clearcoat = burnt ? 0 : 1;
-    m.emissive.setHex(gold ? 0x3a2400 : 0x000000);
-  }
-  GS.car.scale.y = burnt ? 0.9 : 1;
-}
+export function paintCar() { paintVeh(); }
 
 // ---- dégâts ----
 export function hurtPlayer(n, kind) {
@@ -132,7 +123,6 @@ function buyRepair() {
   if (pts <= 0) { shopMsg('Il manque ' + GS.fmtMoney(REPAIR_SHOP - GS.money) + ' $', true); return false; }
   GS.money -= pts * REPAIR_SHOP; GS.setMoney();
   GS.carHp = Math.min(maxCarHp(), GS.carHp + pts); GS.shopDirty = true;
-  if (GS.carHp >= maxCarHp()) resetDamage();                    // plus de bosses non plus
   const B = GS.onFoot ? GS.PK : GS.P;
   for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283; GS.pt(GS.fire, B.x + Math.cos(a) * 1.4, B.y + 0.8, B.z + Math.sin(a) * 1.4, Math.cos(a) * 1.5, 1.5 + Math.random() * 2, Math.sin(a) * 1.5, 0.05 + Math.random() * 0.05, 0.35, 0.75, 0.9, 1); }
   wrench();
@@ -143,7 +133,8 @@ GS.buyRepair = buyRepair;
 // moteur renforcé : une prise d'air sur le capot ; +12 % de vitesse de pointe et +25 % d'accélération au sol
 const scoop = new THREE.Mesh(GS.mergeGeos([xform(GS.plain(new THREE.BoxGeometry(0.5, 0.11, 0.66)), 0, 0.055, 0), xform(GS.plain(new THREE.BoxGeometry(0.4, 0.06, 0.04)), 0, 0.075, -0.34)]),
   new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.4, metalness: 0.7 }));
-scoop.position.set(0, 0.86, -1.1); scoop.castShadow = true; scoop.visible = GS.engineOn; GS.car.add(scoop);
+scoop.castShadow = true; scoop.visible = GS.engineOn;
+GS.carAttachments.push(v => { v.group.add(scoop); scoop.position.set(0, v.dims.height * 0.5, v.dims.zFront * 0.5); }); GS.carAttachments[GS.carAttachments.length - 1](GS.veh);
 function buyEngine() { GS.engineOn = true; scoop.visible = true; GS.shopDirty = true; GS.saveSoon(); shopMsg('Moteur renforcé · plus nerveux', false); }
 GS.buyEngine = buyEngine;
 function buyArmor() {
@@ -159,3 +150,6 @@ export function updateSurvival(dt) {
   else if (GS.onFoot && GS.footHp < FOOT_HP && GS.time - hurtAt > 7 && GS.heat <= 0) { GS.footHp = Math.min(FOOT_HP, GS.footHp + 6 * dt); GS.shopDirty = true; }
   updateCarFire(dt);
 }
+
+// les chocs que le module détecte lui-même (arbres, rochers, bâtiments) blessent aussi la voiture (les chocs du jeu sont comptés à part)
+host.ctx.events.on('vehicle:crash', e => { if (e.vehicle === veh && !GS.inLegacyCrash) crashHurt(e.impulse); });

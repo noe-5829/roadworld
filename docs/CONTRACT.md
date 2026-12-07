@@ -19,7 +19,7 @@ Conventions : mètres, secondes, radians, Y haut, avant = −Z. Noms d'événeme
 | `origin` | Origine flottante | `update(x, z)` ; `toScene(x, z) → {x,z}` ; événement `world:rebase` (ajouté par la mission 1) |
 | `time` | `{now, dt, scale}` | temps de simulation (pas fixe 1/60) |
 | `paused` `pause()` `resume()` `quitToMenu()` | — | pause = fige `update`, ouvre le menu pause |
-| `audio` | Audio (muet) | **Son désactivé** : `play`, `engine`, `music`, `stopMusic`, `unlock` ne font rien. `beep(freq, dur)`, prévu depuis la 1.0.0, **manque dans le code** (demande `docs/requests/9-1-audio-beep.md`) |
+| `audio` | Audio (muet) | **Son désactivé** : `play`, `engine`, `music`, `stopMusic`, `unlock` ne font rien. `beep(freq, dur)` existe (depuis la 1.2.0) et renvoie `false` : muet comme le reste |
 | `log(...)` | — | journal préfixé |
 | `origin` `color(hex)` `gpu` `debug` `apiVersion` | — | origine flottante, couleurs, GPU détecté, `?debug`, version du contrat |
 | `game` | définition | le `defineGame` en cours |
@@ -116,27 +116,34 @@ Les événements **propres à un jeu** sont préfixés par l'id du jeu : `arcade
 - Mission 3 : `createRelevance`, `createInstanceBatch`, `mergeStatic`, `createLod`, `createSpatialGrid`, `disposeObject`.
 - Mission 4 : voir « Ajouts de la mission 4 au §8 » plus bas.
 
-## 10 ter. Monde commun (`common/world`, mission 5 : ajout rétro-compatible, utilisé par Libre ; Goofy doit l'adopter)
-La carte partagée de Libre et de Goofy : relief infini, eau, routes, villages et villes, bâtiments, végétation, décor, collisions, chargement par morceaux de 128 m. **Aucune règle de jeu** (ni argent, ni score, ni easter egg) ; Arcade a son propre monde (`games/arcade/world/`). Les jeux n'importent que `common/world/index.js`. Source de vérité : le code (`index.js`, JSDoc) et `common/world/AGENT.md` ; la proposition d'origine (`docs/requests/5-monde-commun.md`) n'a pas reçu de réponse du chef. Version du contrat : le code dit toujours 1.1.0 ; la mise à 1.2.0 revient au chef (`docs/requests/9-chef-contrat-monde.md`).
+## 10 ter. Monde commun (`common/world`, mission 5 : ajout rétro-compatible de la 1.2.0, utilisé par Libre ; Goofy doit l'adopter)
+La carte partagée de Libre et de Goofy (relief, climat et 10 biomes portés de Goofy, `relief.js` ; routes, villages et modèles Kenney de Libre) : relief infini, eau, routes, villages et villes, bâtiments, végétation, décor, collisions, chargement par morceaux de 128 m. **Aucune règle de jeu** (ni argent, ni score, ni easter egg) ; Arcade a son propre monde (`games/arcade/world/`). Les jeux n'importent que `common/world/index.js`. Source de vérité : le code (`index.js`, JSDoc) et `common/world/AGENT.md` ; la proposition d'origine (`docs/requests/5-monde-commun.md`) n'a pas reçu de réponse du chef. Version du contrat : le code dit toujours 1.1.0 ; la mise à 1.2.0 revient au chef (`docs/requests/9-chef-contrat-monde.md`).
 ```js
 import { createWorld } from '../../common/world/index.js';
 const world = createWorld(ctx, {
-  seed: 0,                         // 0 = la carte de Libre ; état global du module : une seule carte par page
+  seed: 0,                         // 0 = la carte de référence (celle de Goofy) ; état global du module : une seule carte par page
   quality: 'max',                  // 'max' | 'standard' | 'light' (vocabulaire du monde, distinct de ctx.perf.quality 'low|medium|high')
   features: { ramps, pads, villages, sites, vegetation, water },   // tous vrais par défaut
   hooks: { decorate(env, h) {} },  // le jeu dessine ses monuments dans la cellule (env : maillage, colliders, exclusions ; h(i, j) : hauteur)
 });
 await world.load(onProgress);      // modèles GLB une fois ; un échec laisse les modèles en code
-await world.prebuild(x, z, rayon, onProgress);   // derrière l'écran de chargement
+await world.prebuild(x, z, rayon, onProgress, budgetMs = 8000);   // derrière l'écran de chargement ; s'arrête à son budget de temps, le reste arrive en jouant
 world.update(camPos, forward, dt, time, daylight);   // à chaque pas
 world.groundAt(x, z, y?) · world.push(x, z, y, r) → { x, z, nx, nz, hit } · world.padAt(x, z) · world.heightAt · world.biomeOf · world.biomeName(x, z)
 world.vehicleWorld({ solid: true }) → { groundAt, blocked(x,z,r,alt) → {nx,nz}|false, surface(x,z) }   // pour createVehicle
 world.setThin(k)                   // 0,25..1 : moins d'objets dans les nouvelles cellules si le jeu rame
 world.quality · world.config
 ```
-Niveaux de qualité (`QUALITY`) : `max` (relief 24×24 par cellule, végétation 100 %, vue ×1), `standard` (16×16, 70 %, ×0,8), `light` (12×12, 40 %, ×0,6). Le rayon de chargement est `min(viewDistance, 0,9 × viewDistance × vue)` ; `ctx.perf.tier` s'applique en plus.
+(`world.streamer` et `world.farStreamer`, `colliders`, `water`, `state`, `models`, `materials` sont visibles sur l'objet mais internes : ne pas s'en servir.)
+Niveaux de qualité (`QUALITY`) : `max` (relief 32×32 par cellule, végétation 100 %, vue ×1), `standard` (16×16, 70 %, ×0,8), `light` (12×12, 40 %, ×0,6). Deux anneaux de cellules de 128 m : tout le détail autour de la voiture (`max(140, min(420, 0,55 × viewDistance × vue))` m), puis, jusqu'à 0,95 × `viewDistance`, un relief grossier 8×8 sans objets ni collisions (`farStreamer`). `ctx.perf.tier.viewDistance` fixe la portée.
 Exports pour les jeux : `SEA, CELL, BIOME_FR, S, WARP, LANE_HALF, HWY_HALF, halfWidth, isHwy, roadX, roadZ, roadTangent, nearestRoad, roadAllowed, roadFeatures, settlementAt, settlementNear, settlementWeight, heightAt, biomeOf, biomeAt, normalAt, QUALITY`, bruit `hash2, noise2, fbm, rng`, outils de maillage `MeshBuilder, template, box, cyl, blob, gable, wedge, lin, mix, shade`.
-Limites connues : `ctx.origin` n'est pas utilisé (coordonnées absolues : REVUE C12) ; seule la qualité `max` a été vue à l'écran.
+Limites connues : `ctx.origin` n'est pas utilisé (coordonnées absolues : REVUE C12) ; les trois qualités ont été vues à l'écran par l'Agent 1 (`common/world/AGENT.md`), pas encore par le testeur.
+
+## 10 quater. Autres ajouts de la 1.2.0 (rétro-compatibles)
+- **Noyau** : `createSave(gameId, schema?, migrations?, opts?)` et `createSettings(events)` sont exportés par `common/core/index.js`, pour le menu principal et les pages annexes (comme `games/goofy/cheats.html`). Un jeu n'en a pas besoin : il reçoit `ctx.save` et `ctx.settings`. Une page annexe passe par `common/core/index.js`, jamais par `common/core/save.js` (REVUE C8).
+- **Audio** : `ctx.audio.beep(freq?, dur?, opts?)` existe et renvoie `false` (§1).
+- **Interface** : `createPanelCycle({ first, second }, { initial?, onChange? })` (`common/ui`) fait tourner deux panneaux sur une même touche : `both → first → second → none`. `next()` passe à l'état suivant et le renvoie, `set(état)` l'impose, `state()` le lit, `PANEL_STATES` liste les états. Le composant ne lit aucune touche : le jeu déclare l'action et appelle `next()`. Première utilisation prévue : touche H de Goofy.
+- **Sauvegarde** : reprise d'anciennes clés clé par clé et « Effacer la partie » complet (§ Précisions, `legacySave`).
 
 ## 11. Ajouter à ce contrat
 Écris une demande `docs/requests/<de>-<vers>-<sujet>.md` (qui, quoi, pourquoi, proposition d'API). Le chef tranche, met à jour ce fichier, `API_VERSION` et `docs/CONTRACT-CHANGELOG.md`.
@@ -150,7 +157,7 @@ Limites connues : `ctx.origin` n'est pas utilisé (coordonnées absolues : REVUE
 - **Sauvegarde** : copie de secours, migrations, import validé ; une sauvegarde **par jeu** (export et import de fichier dans les réglages).
 - **Son** : désactivé (décision de Noé) ; `ctx.audio` garde son API mais ne fait rien.
 - **Texte long** : Pixelify Sans (Fredoka écartée, décision du chef) ; titres : Silkscreen.
-- **Reprise d'une ancienne sauvegarde** : `defineGame({ legacySave: [{ key: 'route-infinie-v17', into: 'progress' }, { key: 'gabriel-img', into: 'gabriel', raw: true }] })`. Au premier lancement, si la sauvegarde du jeu est vide, le noyau copie ces clés (JSON, ou texte brut avec `raw: true`) dans `ctx.save`, sans jamais effacer l'ancienne clé. *L'exemple ne vaut que pour le format : depuis le 6 décembre, Goofy repart de zéro (`DIRECTION.md`) et n'a donc plus besoin de reprise ; la reprise existe pour un jeu qui en aurait besoin (REVUE M1 : après « Effacer la partie », elle rend l'ancienne partie).*
+- **Reprise d'une ancienne sauvegarde** : `defineGame({ legacySave: [{ key: 'route-infinie-v17', into: 'progress' }, { key: 'gabriel-img', into: 'gabriel', raw: true }] })`. Le noyau copie ces clés (JSON, ou texte brut avec `raw: true`) dans `ctx.save`, **clé par clé** : une clé n'est reprise que si la sauvegarde du jeu ne la contient pas déjà. La reprise n'a lieu qu'**une fois** (marqueur `roadworld.<jeu>.legacy`). `ctx.save.clear()` (« Effacer la partie ») efface la sauvegarde, sa copie de secours **et les anciennes clés déclarées**, puis empêche toute reprise ultérieure. *L'exemple ne vaut que pour le format : depuis le 6 décembre, Goofy repart de zéro (`DIRECTION.md`) et ne doit donc déclarer aucune reprise (REVUE N1).*
 
 ## Ajouts de la mission 4 au §8 (4 décembre 2026)
 Détail complet : `common/vehicles/AGENT.md`, `common/people/AGENT.md`, `common/fx/AGENT.md`.

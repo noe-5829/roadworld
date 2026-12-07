@@ -15,8 +15,8 @@ export const PALETTE = (() => {
   for (let r = 0; r < 7; r++) for (let c = 0; c < 13; c++) out.push(hex((c * 27 + 330) % 360, r === 0 ? 0.5 : 0.85, L[r]));
   return out;
 })();
-const COUNT_COLORS = { common: 'var(--rw-green)', rare: 'var(--rw-blue)', epic: '#a984ff', legendary: 'var(--rw-rarity-legendary)' };
-const cssColor = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c || '#cccccc');
+const COUNT_COLORS = { common: 'var(--rw-green)', rare: 'var(--rw-blue)', epic: 'var(--rw-violet-light)', legendary: 'var(--rw-rarity-legendary)' };
+const cssColor = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c || 'var(--rw-neutral)');
 
 export function createGarage() {
   let el = null, opts = null, index = 0, items = [], onKey = null, onWheel = null;
@@ -26,7 +26,7 @@ export function createGarage() {
     const t = it.thumb;
     if (t && t.nodeType === 1) return t;
     if (typeof t === 'string') return h('img', { src: t, alt: '', class: 'rw-pixel' });
-    return h('span', { class: 'g-ph', html: icon('car'), style: { color: it.locked ? '#2a2540' : cssColor(it.color) } });
+    return h('span', { class: 'g-ph', html: icon('car'), style: { color: it.locked ? 'var(--rw-shade)' : cssColor(it.color) } });
   }
   function buildItems() {
     clear(R.car);
@@ -87,7 +87,7 @@ export function createGarage() {
       const chips = h('div', { class: 'g-counts' }, Object.keys(COUNT_COLORS).map((k) => { const n = h('b', { class: 'rw-num', text: '0' }); R.counts[k] = n; return h('div', { class: 'g-chip', style: { color: COUNT_COLORS[k] }, attrs: { title: RARITY[k].label } }, n, h('span', { html: icon('car') })); }));
       R.upBar = h('div', { class: 'rw-bar rw-bar--ticks g-upbar', style: { '--c': 'var(--rw-money)' } }, h('i'));
       R.price = h('b', { class: 'rw-num' });
-      R.buy = h('button', { class: 'rw-btn g-buy', attrs: { type: 'button', 'aria-label': 'Acheter' }, style: { '--b': 'var(--rw-upgrade)', '--b-deep': '#5a3fae', '--b-ink': 'var(--rw-white)', borderColor: 'var(--rw-white)' }, html: icon('cart'), on: { click: () => { const it = items[index]; opts.onUpgrade && opts.onUpgrade(it); } } });
+      R.buy = h('button', { class: 'rw-btn g-buy', attrs: { type: 'button', 'aria-label': 'Acheter' }, style: { '--b': 'var(--rw-upgrade)', '--b-deep': 'var(--rw-violet-deep)', '--b-ink': 'var(--rw-white)', borderColor: 'var(--rw-white)' }, html: icon('cart'), on: { click: () => { const it = items[index]; opts.onUpgrade && opts.onUpgrade(it); } } });
       R.buy.append(R.price);
       R.pal = pal.map((c) => { const k = cssColor(c).toLowerCase(); return h('button', { class: 'g-sw', data: { c: k }, style: { background: k }, attrs: { type: 'button', 'aria-label': 'Couleur ' + k }, on: { click: () => paint(k) } }); });
       const play = h('button', { class: 'rw-btn rw-btn--gray g-play', attrs: { type: 'button', 'aria-label': 'Jouer' }, html: icon('play'), on: { click: () => opts.onPlay && opts.onPlay(items[index]) } });
@@ -97,7 +97,7 @@ export function createGarage() {
         h('div', { class: 'g-head' }, R.name, R.rar, R.stats), R.total, stage, R.car,
         h('aside', { class: 'g-side' },
           h('div', { class: 'g-box' }, chips),
-          h('div', { class: 'g-box g-up' }, h('h2', { class: 'rw-num', text: 'Amélioration' }), h('div', { class: 'g-uprow' }, h('span', { class: 'rw-ico-lg', html: icon('star'), style: { color: '#e0a060' } }), R.upBar, h('span', { class: 'rw-ico-lg', html: icon('star'), style: { color: '#e8e8f0' } })), R.buy),
+          h('div', { class: 'g-box g-up' }, h('h2', { class: 'rw-num', text: 'Amélioration' }), h('div', { class: 'g-uprow' }, h('span', { class: 'rw-ico-lg', html: icon('star'), style: { color: 'var(--rw-amber)' } }), R.upBar, h('span', { class: 'rw-ico-lg', html: icon('star'), style: { color: 'var(--rw-paper-cool)' } })), R.buy),
           h('div', { class: 'g-box g-pal' }, R.pal)),
         play, back);
       root().appendChild(el);

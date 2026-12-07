@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `games/libre/game.js:48` (`pause: ['Escape']`, P = mode photo).
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai. `games/libre/game.js:75`.

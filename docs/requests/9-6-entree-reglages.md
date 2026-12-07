@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `common/ui/index.js:36` existe ; aucun appel dans `games/`. `games/goofy/index.html:45` (carré vers `cheats.html`).
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai. Aucun appel à `addHiddenEntry` dans `games/`. `games/goofy/index.html:45`.

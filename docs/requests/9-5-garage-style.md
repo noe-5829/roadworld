@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `games/libre/hud/index.js:60, 61, 67, 74`.
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai. `games/libre/hud/index.js:62, 63, 69, 76`. À faire avant d'y ajouter les améliorations de la voiture (`docs/PLAN.md`).

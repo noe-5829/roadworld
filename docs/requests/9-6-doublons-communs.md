@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai : Goofy n'importe rien de `common/vehicles`, `people`, `fx`, `world` (`games/goofy/` n'a pas changé depuis le 5 décembre). Prochaine étape annoncée (`DIRECTION.md:42`). Fichiers : `player/40-player-car.js`, `player/42-damage.js`, `people/43-people.js`, `fx/51-particles.js`.
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai (Goofy : seuls `config.js` et `index.html` ont changé depuis le 5 décembre). Vague B du plan (`docs/PLAN.md`).

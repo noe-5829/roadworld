@@ -19,7 +19,7 @@
 .h-cash::before { content: '$'; font-size: .9em; color: var(--rw-money); text-shadow: var(--rw-text-outline); }
 .h-timer { font-size: calc(var(--u) * 4.6); color: var(--rw-green); text-shadow: var(--rw-text-outline); }
 .h-timer small { font-size: .5em; margin-left: .1em; }
-.h-map { width: calc(var(--u) * 11); height: calc(var(--u) * 11); background: #3a4a3a; border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); overflow: hidden; }
+.h-map { width: calc(var(--u) * 11); height: calc(var(--u) * 11); background: var(--rw-map-bg); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); overflow: hidden; }
 .h-map canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .h-slots { display: flex; gap: calc(var(--u) * .8); }
 .h-slot { position: relative; width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); background: rgba(18,18,14,.45); border: var(--rw-outline) solid var(--rw-ink); color: var(--rw-white); display: flex; align-items: center; justify-content: center; }
@@ -70,7 +70,7 @@
 .hud--goofy .g-counters { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * .8); }
 .hud--goofy .g-c { display: flex; align-items: center; gap: calc(var(--u) * .8); padding: calc(var(--u) * .6); background: rgba(18,18,14,.4); border: 3px solid var(--rw-ink); font-size: calc(var(--u) * 2.2); }
 .hud--goofy .g-c svg { height: calc(var(--u) * 2.4); width: auto; flex: none; fill: currentColor; }
-.hud--goofy .g-c.an svg { color: var(--rw-alert); } .hud--goofy .g-c.ca svg { color: #ff9a3c; } .hud--goofy .g-c.pe svg { color: var(--rw-paper); } .hud--goofy .g-c.po svg { color: var(--rw-blue); }
+.hud--goofy .g-c.an svg { color: var(--rw-alert); } .hud--goofy .g-c.ca svg { color: var(--rw-orange); } .hud--goofy .g-c.pe svg { color: var(--rw-paper); } .hud--goofy .g-c.po svg { color: var(--rw-blue); }
 .hud--goofy .g-help { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--u) * .7); font: 400 calc(var(--u) * 1.4) / 1.2 var(--rw-font-text); color: var(--rw-paper); overflow: hidden; }
 .hud--goofy .g-help li { display: flex; gap: .6em; align-items: center; }
 .hud--goofy .g-foot { margin-top: auto; font: 400 calc(var(--u) * 1.2) / 1.2 var(--rw-font-text); opacity: .75; }

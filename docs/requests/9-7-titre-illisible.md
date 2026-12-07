@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai d'après le code (non revu à l'écran). `games/arcade/screens/arcade.css:4, 5`.
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai d'après le code (non revu à l'écran). `games/arcade/screens/arcade.css:4, 5`.

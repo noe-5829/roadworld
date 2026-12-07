@@ -1,17 +1,17 @@
 // Les trucs goofy (touche G, page de triche) : des idées absurdes tirées de la culture internet, toutes dessinées ici (rien d'emprunté).
-// Pas de son (Goofy est muet). Les flashs plein écran sont coupés si le système demande « moins d'animations ».
+// Pas de son (Goofy est muet), pas de screamer. Le mode disco est coupé si le système demande « moins d'animations ».
 import { GS, host } from '../engine/shared.js';
 import { scene } from '../render/10-rendering.js';
 import { surfaceAt } from '../world/00-core.js';
 
-const props = [];          // objets à physique simple : { m, x, y, z, vx, vy, vz, r, spin, life, hit }
+const props = [];          // objets à physique simple : { m, x, y, z, vx, vy, vz, r, spin, life, hit, slot? }
 const followers = [];      // objets qui suivent la voiture : { m, dx, dz, h, life, ph }
 const mat = (c, extra) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, extra));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const originXZ = () => [Math.round(GS.P.x / 1000) * 1000, Math.round(GS.P.z / 1000) * 1000];
 const ahead = d => [GS.P.x - Math.sin(GS.P.yaw) * d, GS.P.z - Math.cos(GS.P.yaw) * d];
 
-// ---------- affichage (bannière, screamer) ----------
+// ---------- affichage (bannière) ----------
 function fxLayer() {
   let l = document.getElementById('goofy-fx');
   if (!l) { l = document.createElement('div'); l.id = 'goofy-fx'; document.body.appendChild(l); }
@@ -21,88 +21,89 @@ function banner(text) {
   const b = document.createElement('div'); b.className = 'gf-banner'; b.textContent = text;
   fxLayer().appendChild(b); setTimeout(() => b.remove(), 1900);
 }
-function screamerFace() {
-  const c = document.createElement('canvas'); c.width = c.height = 96;
-  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.fillStyle = '#e9e2c8'; g.fillRect(8, 4, 80, 88);                         // visage
-  g.fillStyle = '#12120e'; g.fillRect(14, 22, 28, 26); g.fillRect(54, 22, 28, 26);   // orbites
-  g.fillStyle = '#f05b58'; g.fillRect(24, 30, 8, 10); g.fillRect(64, 30, 8, 10);     // pupilles rouges
-  g.fillStyle = '#12120e'; g.fillRect(18, 58, 60, 30);                       // bouche grande ouverte
-  g.fillStyle = '#e9e2c8';
-  for (let i = 0; i < 6; i++) { g.fillRect(20 + i * 10, 58, 6, 8); g.fillRect(24 + i * 10, 80, 6, 8); }   // dents
-  g.fillStyle = '#f05b58'; g.fillRect(34, 70, 28, 10);                       // langue
-  return c;
-}
-function screamer() {
-  banner('BOO !');
-  if (reduced()) return;                                                      // pas de flash pour qui ne le souhaite pas
-  const d = document.createElement('div'); d.className = 'gf-scream'; d.appendChild(screamerFace());
-  fxLayer().appendChild(d); setTimeout(() => d.remove(), 950);
-}
-
 // ---------- fabrication ----------
+// Règle de rendu (PC modeste, budget de 350 appels) : chaque truc goofy est UN SEUL maillage (formes fusionnées, couleurs dans les sommets),
+// et les cônes partagent un seul InstancedMesh.
+const lin = c => { const k = new THREE.Color(c); return [Math.pow(k.r, 2.2), Math.pow(k.g, 2.2), Math.pow(k.b, 2.2)]; };
+const vmat = new THREE.MeshLambertMaterial({ vertexColors: true });
+function merged(parts) {                                   // parts : [{ geo, color, pos, scale, rot }] -> un seul BufferGeometry coloré
+  const pos = [], nor = [], col = [];
+  for (const q of parts) {
+    const g = q.geo.index ? q.geo.toNonIndexed() : q.geo.clone();
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(...(q.pos || [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(q.rot || [0, 0, 0]))), new THREE.Vector3(...(q.scale || [1, 1, 1])));
+    g.applyMatrix4(m);
+    const c = lin(q.color), pa = g.attributes.position, na = g.attributes.normal;
+    for (let i = 0; i < pa.count; i++) { pos.push(pa.getX(i), pa.getY(i), pa.getZ(i)); nor.push(na.getX(i), na.getY(i), na.getZ(i)); col.push(c[0], c[1], c[2]); }
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return out;
+}
+const solo = (parts, s) => { const m = new THREE.Mesh(merged(parts), vmat); m.scale.setScalar(s || 1); return m; };
+const dummyHolder = new THREE.Object3D();                   // porte la position d'un cône instancié
 function addProp(m, x, z, h, o) {
-  scene.add(m);
+  if (m.isMesh || m.isGroup) scene.add(m);
   const p = Object.assign({ m, x, y: h, z, vx: 0, vy: 0, vz: 0, r: 2, spin: 0, life: 40, hit: false }, o);
   props.push(p); return p;
 }
 function duck() {
-  const g = new THREE.Group(), y = mat(0xfad24c), o = mat(0xf08a2a), k = mat(0x12120e);
-  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), y); body.scale.set(1.2, 0.9, 1.5); g.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), y); head.position.set(0, 1.1, -0.9); g.add(head);
-  const beak = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.5), o); beak.position.set(0, 1.0, -1.5); g.add(beak);
-  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.05), k); e.position.set(s * 0.3, 1.3, -1.35); g.add(e); }
-  g.scale.setScalar(2.6);
+  const m = solo([
+    { geo: new THREE.SphereGeometry(1, 10, 8), color: 0xfad24c, scale: [1.2, 0.9, 1.5] },
+    { geo: new THREE.SphereGeometry(0.6, 8, 6), color: 0xfad24c, pos: [0, 1.1, -0.9] },
+    { geo: new THREE.BoxGeometry(0.5, 0.15, 0.5), color: 0xf08a2a, pos: [0, 1.0, -1.5] },
+    { geo: new THREE.BoxGeometry(0.12, 0.12, 0.05), color: 0x12120e, pos: [-0.3, 1.3, -1.35] },
+    { geo: new THREE.BoxGeometry(0.12, 0.12, 0.05), color: 0x12120e, pos: [0.3, 1.3, -1.35] },
+  ], 2.6);
   const [x, z] = ahead(45);
-  addProp(g, x, z, surfaceAt(x, z) + 90, { r: 5, vy: -30, life: 30 });
+  addProp(m, x, z, surfaceAt(x, z) + 90, { r: 5, vy: -30, life: 30 });
   banner('CANARD GÉANT');
 }
+let coneMesh = null, coneFree = [];
 function cones() {
-  const base = mat(0xf08a2a), band = mat(0xf4f2e9);
-  for (let i = 0; i < 26; i++) {
-    const g = new THREE.Group();
-    const c = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 8), base); c.position.y = 0.6; g.add(c);
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.34, 0.2, 8), band); b.position.y = 0.55; g.add(b);
+  const N = 26;
+  if (!coneMesh) {
+    const g = merged([{ geo: new THREE.ConeGeometry(0.45, 1.2, 8), color: 0xf08a2a, pos: [0, 0.6, 0] }, { geo: new THREE.CylinderGeometry(0.27, 0.34, 0.2, 8), color: 0xf4f2e9, pos: [0, 0.55, 0] }]);
+    coneMesh = new THREE.InstancedMesh(g, vmat, N); coneMesh.frustumCulled = false; coneMesh.count = 0; coneMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    coneFree = Array.from({ length: N }, (_, i) => i);
+  }
+  if (!coneMesh.parent) scene.add(coneMesh);
+  for (let i = 0; i < N && coneFree.length; i++) {
+    const slot = coneFree.pop(); coneMesh.count = Math.max(coneMesh.count, slot + 1);
+    const o = new THREE.Object3D();
     const [x, z] = ahead(30 + (i % 13) * 3.2); const side = (i < 13 ? -1 : 1) * (2 + (i % 3) * 2.2);
     const px = x + Math.cos(GS.P.yaw) * side, pz = z - Math.sin(GS.P.yaw) * side;
-    addProp(g, px, pz, surfaceAt(px, pz), { r: 1.8, life: 60 });
+    addProp(o, px, pz, surfaceAt(px, pz), { r: 1.8, life: 60, slot });
   }
   banner('SOIRÉE DES CÔNES');
 }
 function chonk() {                                                            // un chat énorme, rond, qui flotte à côté de la voiture
-  const g = new THREE.Group(), f = mat(0xf08a2a), w = mat(0xf4f2e9), k = mat(0x12120e);
-  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 12), f); body.scale.set(1.5, 1.2, 1.3); g.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 10), f); head.position.set(0, 0.5, -1.3); g.add(head);
+  const f = 0xf08a2a, parts = [
+    { geo: new THREE.SphereGeometry(1, 12, 10), color: f, scale: [1.5, 1.2, 1.3] },
+    { geo: new THREE.SphereGeometry(0.75, 10, 8), color: f, pos: [0, 0.5, -1.3] },
+    { geo: new THREE.SphereGeometry(0.8, 8, 6), color: 0xf4f2e9, pos: [0, -0.35, -0.3], scale: [1.2, 0.6, 1] },
+  ];
   for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.5, 4), f); ear.position.set(s * 0.45, 1.15, -1.3); g.add(ear);
-    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.05), k); eye.position.set(s * 0.28, 0.6, -2.0); g.add(eye);
+    parts.push({ geo: new THREE.ConeGeometry(0.28, 0.5, 4), color: f, pos: [s * 0.45, 1.15, -1.3] });
+    parts.push({ geo: new THREE.BoxGeometry(0.16, 0.2, 0.05), color: 0x12120e, pos: [s * 0.28, 0.6, -2.0] });
   }
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8), w); belly.position.set(0, -0.35, -0.3); belly.scale.set(1.2, 0.6, 1); g.add(belly);
-  g.scale.setScalar(3.2); scene.add(g);
+  const g = solo(parts, 3.2); scene.add(g);
   followers.push({ m: g, dx: 11, dz: 0, h: 9, life: 16, ph: 0 });
   banner('GROS CHAT');
 }
 function stonks() {                                                           // une flèche verte géante qui monte, et de l'argent facile
-  const g = new THREE.Group(), m = mat(0x62c55b);
-  const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7, 0.8), m); shaft.position.y = 3.5; g.add(shaft);
-  const head = new THREE.Mesh(new THREE.ConeGeometry(3, 3.5, 4), m); head.position.y = 8.6; head.rotation.y = Math.PI / 4; g.add(head);
-  g.scale.setScalar(1.8);
+  const g = solo([
+    { geo: new THREE.BoxGeometry(1.4, 7, 0.8), color: 0x62c55b, pos: [0, 3.5, 0] },
+    { geo: new THREE.ConeGeometry(3, 3.5, 4), color: 0x62c55b, pos: [0, 8.6, 0], rot: [0, Math.PI / 4, 0] },
+  ], 1.8);
   const [x, z] = ahead(40);
   addProp(g, x, z, surfaceAt(x, z), { r: 3, life: 12, spin: 0.8, vy: 0 });
   GS.addMoney(10000, 'À LA LUNE');
   banner('ÇA MONTE !');
 }
-function disco() {                                                            // les couleurs du monde tournent pendant 8 s
+let discoT = 0;                                                               // mode disco : les couleurs du monde tournent 8 s (piloté par updateGoofy)
+function disco() {
   if (reduced()) { banner('MODE DISCO (calme)'); return; }
-  const cv = host.ctx.canvas, t0 = performance.now();
-  banner('MODE DISCO');
-  const tick = () => {
-    const t = (performance.now() - t0) / 1000;
-    if (t > 8) { cv.style.filter = ''; return; }
-    cv.style.filter = 'hue-rotate(' + ((t * 220) % 360).toFixed(0) + 'deg) saturate(1.6)';
-    requestAnimationFrame(tick);
-  };
-  tick();
+  discoT = 8; banner('MODE DISCO');
 }
 function fakeError() {
   host.ctx.ui.toast('Erreur 404 : le sérieux est introuvable', { kind: 'bad', duration: 2600 });
@@ -113,7 +114,6 @@ function launchAll() {                                                        //
 }
 
 export const GOOFY_STUFF = [
-  { id: 'screamer', label: 'Screamer', fn: screamer },
   { id: 'duck', label: 'Canard géant', fn: duck },
   { id: 'cones', label: 'Soirée des cônes', fn: cones },
   { id: 'cat', label: 'Gros chat', fn: chonk },
@@ -129,7 +129,12 @@ export function spawnGoofy(id) {
 }
 GS.spawnGoofy = spawnGoofy;
 
+let coneDirty = false;
 export function updateGoofy(dt) {
+  if (discoT > 0) {
+    discoT -= dt; const cv = host.ctx.canvas;
+    cv.style.filter = discoT > 0 ? 'hue-rotate(' + (((8 - discoT) * 220) % 360).toFixed(0) + 'deg) saturate(1.6)' : '';
+  }
   if (!props.length && !followers.length) return;
   const [ox, oz] = originXZ();
   const sp = Math.hypot(GS.P.vx, GS.P.vz);
@@ -145,8 +150,14 @@ export function updateGoofy(dt) {
       if (!p.hit) { p.hit = true; GS.addMoney(25); }
     }
     p.m.position.set(p.x - ox, p.y, p.z - oz); p.m.rotation.y += p.spin * dt; if (p.hit) p.m.rotation.x += p.spin * 0.4 * dt;
-    if (p.life <= 0 || d > 700) { scene.remove(p.m); props.splice(i, 1); }
+    if (p.slot !== undefined) { p.m.updateMatrix(); coneMesh.setMatrixAt(p.slot, p.m.matrix); coneDirty = true; }
+    if (p.life <= 0 || d > 700) {
+      if (p.slot !== undefined) { p.m.scale.setScalar(0); p.m.updateMatrix(); coneMesh.setMatrixAt(p.slot, p.m.matrix); coneFree.push(p.slot); coneDirty = true; }
+      else scene.remove(p.m);
+      props.splice(i, 1);
+    }
   }
+  if (coneDirty && coneMesh) { coneMesh.instanceMatrix.needsUpdate = true; coneDirty = false; }
   for (let i = followers.length - 1; i >= 0; i--) {
     const f = followers[i]; f.life -= dt; f.ph += dt;
     const side = Math.cos(GS.P.yaw), fwd = Math.sin(GS.P.yaw);
