@@ -33,8 +33,8 @@
 .g-up h2 { margin: 0; font-size: calc(var(--u) * 2.8); }
 .g-uprow { display: flex; align-items: center; gap: calc(var(--u) * 1); width: 100%; }
 .rw-ico-lg svg { height: calc(var(--u) * 2.6); width: auto; display: block; fill: currentColor; }
-.g-upbar { flex: 1; height: calc(var(--u) * 2); background: #3a3a2c; border-color: var(--rw-white); }
-.g-buy { width: calc(var(--u) * 13); height: calc(var(--u) * 6.6); min-height: 0; padding: 0; box-shadow: inset 3px 3px 0 rgba(255,255,255,.3), inset -3px -3px 0 #5a3fae; }
+.g-upbar { flex: 1; height: calc(var(--u) * 2); background: var(--rw-bar-track); border-color: var(--rw-white); }
+.g-buy { width: calc(var(--u) * 13); height: calc(var(--u) * 6.6); min-height: 0; padding: 0; box-shadow: inset 3px 3px 0 rgba(255,255,255,.3), inset -3px -3px 0 var(--rw-violet-deep); }
 .g-buy svg { height: calc(var(--u) * 3.4); width: auto; } .g-buy b { font-size: calc(var(--u) * 1.8); }
 .g-pal { display: grid; grid-template-columns: repeat(13, 1fr); gap: calc(var(--u) * .4); padding: calc(var(--u) * .8); background: var(--rw-white); }
 .g-sw { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(0,0,0,.18); }

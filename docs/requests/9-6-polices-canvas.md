@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `games/goofy/world/23-structures.js:60` · `games/goofy/police/66-police.js:72` · `games/goofy/bosses/61-entities.js:19`.
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai. `games/goofy/world/23-structures.js:60` · `games/goofy/police/66-police.js:72` · `games/goofy/bosses/61-entities.js:19`.

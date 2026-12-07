@@ -69,7 +69,7 @@ GS.pickGabriel = pickGabriel;
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); gabFromFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
 
-// image de départ : le dernier choix fait (sauvegarde du noyau, reprise de la v17 par save/v17-import.js)
+// image de départ : le dernier choix fait (sauvegarde du noyau)
 {
   const src = host.ctx.save.get('gabriel', '');
   if (src) setGabrielImage(src, false);

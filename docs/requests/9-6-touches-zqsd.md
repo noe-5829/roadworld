@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai, c'est le point le plus important pour Goofy (le jeu à finir en premier). `games/goofy/player/70-simulation.js:104-106` · `foot/67-foot.js:177, 181` · `player/30-state.js:112-117` · `game.js:13` · `index.html:29-31`. ↑ et ↓ ne font rien ; Q = conduite normale, D = turbo, E = vol : ces trois modes sont à déplacer sur d'autres touches ou sur des actions déclarées dans `bindings` (le contrat réserve Z Q S D et les flèches à la conduite, à pied comme en voiture).
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai, et le testeur le confirme (`8-6-goofy-touches-qd`). `games/goofy/player/70-simulation.js:104-106` · `foot/67-foot.js:177, 181` · `player/30-state.js:112-117` · `game.js:13` · `index.html:29-31`.

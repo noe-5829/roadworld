@@ -29,7 +29,32 @@ function ring(G, o) {
   return n;
 }
 
+// Lisière : près d'un bord, quelques éléments caractéristiques du biome voisin (pins vers la neige, cactus vers le désert…) → transition douce.
+const FRINGE = { country: ['tree', 'bush'], suburb: ['tree', 'bush'], desert: ['cactus', 'rock'], snow: ['pine', 'pine', 'rock'], city: [], port: [] };
+function fringe(G, id) {
+  const { x0, z0, x1, z1 } = G, cx = G.cx, cz = G.cz, R = G.rnd;
+  for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    const nb = G.neighbor(cx + dx, cz + dz); if (!nb || nb === id || !(FRINGE[nb] || []).length) continue;
+    for (let i = 0; i < 6; i++) {
+      const t = R(), d = 4 + R() * 16;                                  // distance au bord commun
+      const x = dx ? (dx < 0 ? x0 + d : x1 - d) : x0 + 8 + t * (x1 - x0 - 16), z = dz ? (dz < 0 ? z0 + d : z1 - d) : z0 + 8 + t * (z1 - z0 - 16);
+      if (R() < d / 22) continue;                                        // de plus en plus rare en s'éloignant du bord
+      if (G.free(x, z, 2)) G.prop(FRINGE[nb][(R() * FRINGE[nb].length) | 0], x, z, R() * 6.28, 0.9 + R() * 0.3);
+    }
+  }
+}
+
+const FLOWERS = ['nature/flower_redA', 'nature/flower_yellowA', 'nature/flower_purpleA'], TUFTS = ['nature/grass_large', 'nature/grass_large', 'nature/flower_yellowA'];
 export function buildBlock(G, id) {
+  buildBlock0(G, id); if (id !== 'city') fringe(G, id);
+  // détails de sol : fleurs et touffes (prés, parcs, jardins), souches et champignons en lisière
+  if (id === 'country') { G.deco(FLOWERS, 14, 3.2); G.deco(TUFTS, 22, 3.2); G.deco(['nature/stump_round', 'nature/log', 'nature/mushroom_redGroup'], 2, 3.2); }
+  else if (id === 'suburb') { G.deco(FLOWERS, 10, 3.2); G.deco(TUFTS, 10, 3.2); }
+  else if (id === 'city') G.deco(FLOWERS, 3, 3.2);
+  else if (id === 'snow') G.deco(['nature/stump_round', 'nature/log'], 2, 3.2);
+  else if (id === 'desert') G.deco(['nature/stump_round'], 1, 3.0);
+}
+function buildBlock0(G, id) {
   const { ix0, iz0, ix1, iz1, vb } = G, mx = (ix0 + ix1) / 2, mz = (iz0 + iz1) / 2;
   if (id === 'city') {
     const r = G.rnd();

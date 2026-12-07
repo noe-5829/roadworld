@@ -40,3 +40,7 @@ Les idées des amis vont dans `IDEES-AMIS.md`, le détail des demandes dans `BAC
 
 ## Pour les agents
 Lire `AGENTS.md`, puis le `AGENT.md` de ton dossier ; ne pas sortir de ton dossier (`OWNERS.md`) ; demander par `docs/requests/`.
+
+## 7 déc. — lot 4 fusionné
+Fusionné : Goofy progression (niv. 1–10, violet), Arcade v3, Monde commun + villes + train, Noyau/interface (DA, écran titre), Cascades (`common/stunts/`), Revue 2, Créatures (`common/creatures/`, démo OK). Racine : 626 fichiers hors connexion, 16,4 Mo. check-imports et check-licenses OK.
+À faire : Goofy/Libre branchent monde commun + créatures + cascades ; train = décor seulement (à dire à l'agent 1) ; nettoyer fichiers morts Goofy/Arcade.

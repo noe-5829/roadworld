@@ -14,7 +14,8 @@ export const SHOP = [
   { n: 'Blindage', cost: 3000, fn: () => GS.buyArmor(), own: () => GS.armorOn },
   { n: 'Moteur renforcé', cost: 25000, fn: () => GS.buyEngine(), own: () => GS.engineOn },
   { n: 'Canon automatique', cost: 100000, fn: () => GS.buyCannon(), own: () => GS.cannonOn },
-  { n: 'Léviathan', cost: 1000000, fn: () => GS.buyLeviathan(), own: () => GS.levOn }
+  { n: 'Léviathan', cost: 1000000, fn: () => GS.buyLeviathan(), own: () => GS.levOn },
+  { n: 'Araignée géante', cost: 800, fn: () => GS.spawnSpider() }
 ];
 const costOf = it => typeof it.cost === 'function' ? it.cost() : it.cost;
 function shopPrice(c) {                    // prix courts : la colonne reste étroite (100 k$, 1 M$)
@@ -30,7 +31,7 @@ const shopTxt = [];
   const box = $('shop');
   SHOP.forEach((it, i) => {
     const li = document.createElement('li');
-    li.innerHTML = '<kbd>' + (i + 1) + '</kbd><span class="p"></span><span class="n">' + it.n + '</span>';
+    li.innerHTML = '<kbd>' + ((i + 1) % 10) + '</kbd><span class="p"></span><span class="n">' + it.n + '</span>';
     box.appendChild(li); shopRows.push(li); shopPEl.push(li.children[1]);
   });
 }

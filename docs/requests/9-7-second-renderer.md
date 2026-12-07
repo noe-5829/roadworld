@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `games/arcade/garage/stage.js:10` (second `WebGLRenderer`) · `games/arcade/garage/index.js:9, 10` (`requestAnimationFrame`).
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai. `games/arcade/garage/stage.js:10` · `games/arcade/garage/index.js:9, 10`.

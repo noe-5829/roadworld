@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `common/vehicles/manifest.js:1-5` dit les GLB absents ; `common/vehicles/AGENT.md:87` aussi. Les modèles sont dans `assets/models/vehicles*/` (aucun n'est chargé : véhicules construits en code).
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai. `common/vehicles/manifest.js:1-4` · `common/vehicles/AGENT.md:87` (« n'étaient pas dans `inputs/` »).

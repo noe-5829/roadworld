@@ -1,6 +1,8 @@
 // Collisions entre véhicules et avec les personnages. Le décor est géré par le module de véhicules (via S.wif.blocked) ;
 // ici : séparation + échange d'impulsion + `ram` du module (chacun encaisse selon la masse de l'autre : la police fait mal).
 const e = 0.3;                                    // rebond
+/** Cercles de contact le long de la carrosserie : 2 pour une voiture, jusqu'à 5 pour un bus ou un camion (plus de recouvrement au milieu). */
+function spine(v) { const n = Math.max(2, Math.min(5, Math.ceil(v.m.l / (v.r * 1.7)))), out = [], fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw); for (let i = 0; i < n; i++) { const t = (i / (n - 1) * 2 - 1) * v.cz; out.push(v.x + fx * t, v.z + fz * t); } return out; }
 
 /** Véhicule ↔ véhicule. Une paire n'est traitée qu'une fois (l'identifiant le plus petit parle). */
 export function collideVehicles(S, v) {
@@ -8,9 +10,9 @@ export function collideVehicles(S, v) {
   S.grid.forEachInRadius(v.x, v.z, 9, (o) => {
     if (o === v || o.id < v.id || v.fly || o.fly || o.dead) return;
     if (Math.abs(o.y - v.y) > 1.8) return;
-    const vfx = -Math.sin(v.yaw), vfz = -Math.cos(v.yaw), ofx = -Math.sin(o.yaw), ofz = -Math.cos(o.yaw);
-    for (let a = -1; a <= 1; a += 2) for (let b = -1; b <= 1; b += 2) {
-      const ax = v.x + vfx * v.cz * a, az = v.z + vfz * v.cz * a, bx = o.x + ofx * o.cz * b, bz = o.z + ofz * o.cz * b;
+    const SA = spine(v), SB = spine(o);
+    for (let ia = 0; ia < SA.length; ia += 2) for (let ib = 0; ib < SB.length; ib += 2) {
+      const ax = SA[ia], az = SA[ia + 1], bx = SB[ib], bz = SB[ib + 1];
       let dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz); const rr = v.r + o.r;
       if (d >= rr) continue;
       if (d < 1e-4) { dx = 1; dz = 0; d = 1; }
@@ -41,9 +43,9 @@ export function collidePeds(S, v) {
   if (v.fly) return;
   S.pgrid.forEachInRadius(v.x, v.z, v.m.l * 0.7 + 1, (p) => {
     if (p.state === 'dead' || p.state === 'fly' || Math.abs(p.y - v.y) > 1.6) return;
-    const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
-    for (let k = -1; k <= 1; k += 2) {
-      const cx = v.x + fx * v.cz * k, cz = v.z + fz * v.cz * k, dx = p.x - cx, dz = p.z - cz, rr = v.r + 0.45;
+    const S2 = spine(v);
+    for (let k = 0; k < S2.length; k += 2) {
+      const cx = S2[k], cz = S2[k + 1], dx = p.x - cx, dz = p.z - cz, rr = v.r + 0.45;
       if (dx * dx + dz * dz < rr * rr) {
         if (sp > 3.2) S.killPed(p, v, sp);
         else { const d = Math.hypot(dx, dz) || 1; p.x += dx / d * 0.15; p.z += dz / d * 0.15; }

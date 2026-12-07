@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 En partie faite : `games/libre/camera/cockpit.js` est supprimé. Reste `games/libre/drive/lights.js` (`attachTaillights` : aucun import dans `games/`), toujours copié hors connexion (`precache.json:566`).
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai : `games/libre/drive/lights.js:4` (`attachTaillights`) n'est importé nulle part ; copié hors connexion (`precache.json:570`).

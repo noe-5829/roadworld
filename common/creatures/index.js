@@ -1,0 +1,21 @@
+// API publique de common/creatures (mission 11). Les autres dossiers n'importent QUE ce fichier.
+//   createCreature(type, { style:'lowpoly'|'voxel', variant, scale })  → créature animée (group, play, update…)
+//   spawnForBiome(biome, context)                                       → ce qui apparaît dans le biome (créatures prêtes)
+// Module indépendant des jeux : aucune dépendance (ni core, ni vehicles, ni fx), pas de son, pas de réseau, pas de fichier à charger.
+// Voir AGENT.md pour les détails et la consommation attendue.
+import { listCreatures as listAll } from './registry.js';
+import { resolveBiome } from './biomes.js';
+
+export { createCreature, disposeCreatureCaches } from './creature.js';
+export { spawnForBiome, planSpawn, monsterChance, spiderChance, createBiomeTracker, createRng } from './spawn.js';
+export { BIOMES, TUNING, resolveBiome, setBiomeAlias } from './biomes.js';
+export { resolveType } from './registry.js';
+
+/** Fiches des créatures { id, name, kind, biomes, variants }. Filtres : { biome (id ou nom français), kind: 'animal'|'spider'|'monster' }. */
+export function listCreatures(filter) {
+  const f = Object.assign({}, filter);
+  if (f.biome !== undefined) f.biome = resolveBiome(f.biome) || '?';
+  return listAll(f);
+}
+/** Les identifiants des biomes gérés, dans l'ordre : taïga, bouleaux, désert, plaine, montagne, ville. */
+export const BIOME_IDS = ['taiga', 'birch', 'desert', 'plains', 'mountain', 'city'];

@@ -46,7 +46,7 @@ export function createWorld(ctx, opts = {}) {
   const world = new THREE.MeshLambertMaterial({ vertexColors: true });
   const windows = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const colliders = createColliders(CELL);
-  const prebuilt = new Map(), farPre = new Map();                                     // cellules construites d'avance (écran de chargement)
+  const prebuilt = new Map(), farPre = new Map(), lastCam = { x: 1e9, z: 1e9, n: 0 };                                     // cellules construites d'avance (écran de chargement)
   const templates = makeTemplates();
   const gtemplates = makeGoofyTemplates(THREE);
   const models = createModels(ctx);
@@ -139,6 +139,9 @@ export function createWorld(ctx, opts = {}) {
       if (onProgress) onProgress(1);
     },
     update(camPos, forward, dt, time, daylight) {
+      if (Math.abs(camPos.x - lastCam.x) + Math.abs(camPos.z - lastCam.z) > CELL * 2) lastCam.n = 120;          // téléportation / premier appel : on réévalue (sinon les cellules demandées pour l'ancien endroit bloquent la file)
+      lastCam.x = camPos.x; lastCam.z = camPos.z;
+      if (lastCam.n > 0) { lastCam.n--; streamer.refresh(); farStreamer.refresh(); }                 // pendant 2 s les demandes sont réévaluées à chaque image
       streamer.update(camPos, forward);
       farStreamer.update(camPos, forward);
       water.update(camPos, time);

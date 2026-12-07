@@ -43,3 +43,19 @@
 /* entrée discrète des réglages (Goofy : page de triche) : un petit carré à peine visible */
 .rw-hidden-entry { width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); align-self: flex-end; margin-left: auto; padding: 0; border: 0; background: currentColor; opacity: .08; cursor: pointer; }
 .rw-hidden-entry:hover, .rw-hidden-entry:focus-visible { opacity: .5; }
+
+/* ---------- écran-titre commun (title.js) : même composition pour les trois jeux ---------- */
+.rw-title-screen { position: fixed; inset: 0; z-index: 16; display: flex; align-items: center; justify-content: center;
+  background: var(--rw-menu-bg); padding: calc(var(--u) * 2); overflow: auto; }
+.rw-title-screen[hidden] { display: none; }
+.rw-title-box { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); width: min(100%, calc(var(--u) * 34)); }
+.rw-title-logo { margin: 0; font: 400 calc(var(--u) * 6) / 1 var(--rw-font-pixel); color: var(--rw-paper); text-transform: uppercase;
+  text-align: center; text-shadow: var(--rw-text-outline); }
+.rw-title-tag { margin: 0; font: 400 calc(var(--u) * 1.4) / 1.3 var(--rw-font-text); color: var(--rw-ink); text-align: center; }
+.rw-title-menu { display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); width: 100%; }
+.rw-title-foot { margin: 0; font: 400 calc(var(--u) * 1.2) / 1.3 var(--rw-font-pixel); color: var(--rw-ink); opacity: .8; text-align: center; }
+/* bouton principal de l'écran-titre : face sombre + liseré de l'accent du thème (sinon jaune sur fond jaune chez Arcade) */
+.rw-title-screen .rw-btn:not(.rw-btn--secondary):not(.rw-btn--danger):not(.rw-btn--good) {
+  --b: var(--rw-ink); --b-deep: var(--rw-ink); --b-ink: var(--rw-paper);
+  box-shadow: inset 0 calc(var(--u) * .45) 0 var(--rw-accent), var(--rw-shadow);
+}

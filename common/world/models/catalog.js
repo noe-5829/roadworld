@@ -1,6 +1,6 @@
-// Modèles GLB de Libre (Kenney, CC0) : dossier, échelle (les modèles mesurent ~1 unité = une tuile ; 1 tuile de route = 10 m) et rôle.
+// Modèles GLB du monde commun (Kenney, CC0) : dossier, échelle (les modèles mesurent ~1 unité = une tuile ; 1 tuile de route = 10 m) et rôle.
 // Les trois familles regardent vers +Z. Les ids sont « dossier/nom » ; les fichiers sont dans assets/models/.
-export const TILE = 10;                                   // une tuile de route / une maison Kenney ≈ 10 m dans le monde de Libre
+export const TILE = 10;                                   // une tuile de route / une maison Kenney ≈ 10 m dans le monde commun
 
 const R = (n, s = TILE) => ['roads', n, s], B = (n, s = TILE) => ['buildings', n, s], N = (n, s) => ['nature', n, s];
 

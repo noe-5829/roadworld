@@ -22,7 +22,7 @@ export function createTraffic(S) {
     if (!picker || picker.sel !== S.save.selVeh) { picker = createTrafficPicker({ player: { model: S.save.selVeh, color: (S.save.owned[S.save.selVeh] || {}).paint ?? S.vehSpec(S.save.selVeh).paint }, originals: true }); picker.sel = S.save.selVeh; }
     for (const o of S.vehicles) if (Math.abs(o.x - sp.x) < 8 && Math.abs(o.z - sp.z) < 8) return;
     const pick = picker.next();
-    const v = createVehicle(S, { kind: 'civil', team: 'civil', model: pick.model, paint: pick.color, detail: 'low', x: sp.x, z: sp.z, yaw: sp.yaw });
+    const v = createVehicle(S, { kind: 'civil', team: 'civil', model: pick.model, paint: pick.color, detail: 'low', hpMul: 1.6, x: sp.x, z: sp.z, yaw: sp.yaw });
     v.vx = -Math.sin(v.yaw) * 8; v.vz = -Math.cos(v.yaw) * 8;
     const cruise = (v.model === 'tracteur' ? 8 : v.model === 'moto' ? 20 : 15) * (0.8 + Math.random() * 0.3);
     v.ai = { type: 'civil', dir: sp.dir, axis: sp.axis, line: sp.line, cruise, stun: 0, stuck: 0 };

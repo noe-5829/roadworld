@@ -28,7 +28,7 @@ Relevées sur les captures (aplats) et sur la palette de `bibliotheque_assets_ar
 | `--rw-lamp-blue/red` | #3b57c0 / #e24b4b | gyrophares et lampes de niveau de recherche |
 | raretés | commun #9aa5a0 · rare #57b8f5 · épique #7657c6 · légendaire #cbb166 | fonds de la fiche véhicule/personnage |
 | sols | `--rw-desert` #c29c68 · `--rw-asphalt` #7e6c5e | Arcade |
-Thèmes (`data-theme`), accent : Arcade jaune #fad24c · Libre vert #5fc58a · Goofy orange #ff9a3c (**à remplacer par un violet**, décision de Noé du 6 décembre ; `common/ui/tokens.css:74` porte encore l'orange, teinte du violet à choisir). Un thème ne change que des variables.
+Thèmes (`data-theme`), accent : Arcade jaune #fad24c · Libre vert #5fc58a · Goofy violet #a777ff (l'orange est abandonné : décision de Noé du 6 décembre, thème changé dans `common/ui/tokens.css:74`). Un thème ne change que des variables.
 Les agents peuvent **échantillonner** les captures pour affiner une valeur (puis la mettre dans `tokens.css` via la mission 2 — `docs/requests/`).
 
 ## 2. Typographie (identique dans le menu et les trois jeux)

@@ -31,7 +31,7 @@ export function createHub(ctx) {
 
   S.hurtPerson = (p, dmg, src) => {
     if (p === S.player.person) {
-      if (p.hitCd > 0) return; p.hitCd = 0.25; p.hp -= dmg; S.shake(0.3); S.fx.debris(p.x, p.y + 1, p.z, [0xe26858], 4, 0.4);
+      if (S.save.spectator || p.hitCd > 0) return; p.hitCd = 0.25; p.hp -= dmg; S.shake(0.3); S.fx.debris(p.x, p.y + 1, p.z, [0xe26858], 4, 0.4);
       if (p.hp <= 0 && S.mode === 'play') { S.fx.debris(p.x, p.y + 0.8, p.z, [p.look.top, p.look.skin, p.look.bottom], 18, 1); S.player.person.state = 'dead'; S.player.person.group.visible = false; S.onPlayerDeath('Mis K.O.'); }
     } else { p.hp -= dmg; if (p.hp <= 0) S.killPed(p, src, 10); }
   };
@@ -108,10 +108,26 @@ export function createHub(ctx) {
     S.events.emit('arcade:destroyed', { vehicle: v, kind: v.role, model: v.model, byPlayer, src, chain: cid });
     if (v.isPlayer) { S.onPlayerDeath('Épave'); return; }
     if (byPlayer && S.mode === 'play') {
-      const base = v.reward || 60; S.wanted.add(v.team === 'law' ? (base > 1500 ? 24 : 10) : 6, 'destruction');
-      S.econ.earn(base, { x: v.x, y: v.y + 1, z: v.z }); S.run.destroyed++; S.save.stats.destroyed++; S.run.score += 25;
+      const base = destroyReward(v);
+      S.wanted.add(v.team === 'law' ? (base > 1000 ? 24 : 10) : 6, 'destruction');
+      // gains moins faciles : un gros véhicule (bus, camion, char) rapporte moins par victime, et enchaîner les victimes rapporte de moins en moins
+      const pm = S.player.vehicle ? Math.max(0.4, Math.min(1, 1 / (0.55 + 0.45 * S.player.vehicle.mass))) : 1;
+      const now = S.run.time; S.kills = (S.kills || []).filter((t) => now - t < 25); const streak = S.kills.length; S.kills.push(now);
+      const gain = Math.max(5, Math.round(base * pm * Math.max(0.3, 1 - streak * 0.1)));
+      S.econ.earn(gain, { x: v.x, y: v.y + 1, z: v.z }); S.run.destroyed++; S.save.stats.destroyed++; S.run.score += 25;
       const c = S.chains.get(cid) || { n: 0, t: S.run.time }; c.n++; c.t = S.run.time; S.chains.set(cid, c); S.events.emit('arcade:chain', { count: c.n });
     }
   });
+  // Sauts : seuls les tremplins rapportent un peu d'argent (selon la distance et la hauteur).
+  S.events.on('arcade:jump', (e) => {
+    if (S.mode !== 'play' || !e.vehicle.isPlayer || !e.ramp || e.dist < 6) return;
+    const pm = Math.max(0.5, Math.min(1, 1 / (0.55 + 0.45 * e.vehicle.mass)));
+    const gain = Math.min(160, Math.round((8 + e.dist * 1.3 + e.height * 6) * pm));
+    S.econ.earn(gain, { x: e.vehicle.x, y: e.vehicle.y + 1.5, z: e.vehicle.z }); S.ctx.ui.toast(`Saut de ${Math.round(e.dist)} m  +${gain} $`, { kind: 'good', duration: 1600 });
+  });
   return S;
 }
+
+const LAW_REWARD = { police_patrol: 110, police_interceptor: 200, police_swat: 380, blinde: 800, camion_militaire: 650, char: 1500, heli_police: 1000 };
+/** Prime de destruction selon la victime (et non selon le véhicule du joueur) : civil ≈ 30–60 $, police 110–1500 $. */
+function destroyReward(v) { return LAW_REWARD[v.model] || Math.round(18 + v.maxHp * 0.22); }

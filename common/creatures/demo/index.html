@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Créatures</title>
+<link rel="stylesheet" href="../../ui/base.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="labels"></div>
+<aside id="panel">
+  <h1>Créatures</h1>
+  <div class="row" id="biomes"></div>
+  <div class="row"><span class="lab">Style</span><span id="styles" class="seg"></span></div>
+  <div class="row"><span class="lab">Marche</span><span id="anims" class="seg"></span></div>
+  <h2>Apparition du monstre</h2>
+  <label class="sl">Heure <b id="v-hour"></b><input id="hour" type="range" min="0" max="24" step="0.5" value="12"></label>
+  <label class="sl">Vitesse <b id="v-speed"></b><input id="speed" type="range" min="0" max="45" step="1" value="0"></label>
+  <label class="sl">Recherche <b id="v-research"></b><input id="research" type="range" min="0" max="6" step="1" value="0"></label>
+  <label class="sl">Difficulté <b id="v-difficulty"></b><input id="difficulty" type="range" min="0" max="1.5" step="0.1" value="0"></label>
+  <div id="chance"></div>
+  <button class="b main" id="cross">Traverser le biome</button>
+  <div id="report"></div>
+</aside>
+<script src="../../../vendor/three/three.min.js"></script>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

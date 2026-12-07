@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai sur `2f12862` (code inchangé par la v2). `games/arcade/economy/index.js:11` (`earn` n'écrit pas) · `games/arcade/missions/index.js:22` · `games/arcade/game.js:175`. Pistes : écrire dans `earn()` avec l'écriture différée du noyau (`ctx.save.set` n'écrit qu'après 2 s et à `pagehide`), ou à chaque mission réussie.
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Toujours vrai (Arcade inchangé depuis le 5 décembre). `games/arcade/economy/index.js:11` · `games/arcade/missions/index.js:22` · `games/arcade/game.js:175`.

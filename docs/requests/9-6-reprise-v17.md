@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 **La demande change.** Noé a décidé le 6 décembre que Goofy repart de zéro (`docs/DIRECTION.md:23`). Il ne faut donc plus porter la reprise sur `legacySave` (ce que demandait la revue du 5 décembre) : il faut **retirer** `games/goofy/save/v17-import.js` et son appel (`games/goofy/game.js:5, 16`), ainsi que les commentaires qui l'annoncent (`games/goofy/gabriel/63-gabriel.js:72`). Cela supprime les deux erreurs de `check-imports` (`v17-import.js:9, 11`) et le défaut « Effacer la partie » (M2). L'image choisie pour Gabriel se garde dans `ctx.save`. Si Noé voulait finalement une reprise, elle passerait par `legacySave` (`CONTRACT.md` § 2).
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+**Plus grave qu'annoncé.** Le noyau efface maintenant les anciennes clés d'un jeu qui déclare `legacySave` ; Goofy ne le déclare pas et lit `localStorage` lui-même. Résultat : « Effacer la partie » vide `roadworld.goofy`, mais la clé `route-infinie-v17` reste et `importV17` la relit au rechargement (`games/goofy/save/v17-import.js:6` n'importe que si `progress` manque, `:9-10` lit la clé). L'argent, les achats et le Léviathan de la v17 reviennent, contre `docs/DIRECTION.md:25`. Retirer la reprise (comme dit plus haut : `games/goofy/game.js:5, 16`, `save/v17-import.js`) règle les deux.

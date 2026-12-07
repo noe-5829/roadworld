@@ -45,16 +45,18 @@ const fire = Pool(chipG, new THREE.MeshBasicMaterial(), 420, true);
 GS.fire = fire;
 export const glow = Pool(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), 96, true);
 export const smoke = Pool(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.4, depthWrite: false }), 260, true);
-export const blood = Pool(chipG, new THREE.MeshLambertMaterial({ color: 0x7a0606 }), 450, false);
+// « blood » garde son nom de la v17 mais Goofy n'est pas un jeu de sang : ce sont des confettis (couleurs vives, taches colorées au sol).
+export const blood = Pool(chipG, new THREE.MeshLambertMaterial({ color: 0xffffff }), 450, false);
 const splatG = new THREE.CircleGeometry(1, 12); splatG.rotateX(-Math.PI / 2);
 export const splat = Pool(splatG, new THREE.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 140, true);
 const FIRE_COLS = [[1, 0.82, 0.4], [1, 0.48, 0.14], [0.9, 0.28, 0.1], [0.22, 0.22, 0.22], [0.72, 0.72, 0.72]];
-const BLOOD_COL = [0.36, 0.02, 0.02];
+const CONFETTI = [[1, 0.35, 0.4], [1, 0.8, 0.2], [0.3, 0.85, 0.5], [0.35, 0.6, 1], [0.85, 0.45, 1], [1, 0.95, 0.9]];
+const confetti = () => CONFETTI[Math.floor(Math.random() * CONFETTI.length)];
 const SCORCH_COL = [0.06, 0.05, 0.045];
 
 export function addSplat(x, z, s, c) {
   const p = splat.a[splat.ptr]; splat.ptr = (splat.ptr + 1) % splat.N;
-  const col = c || BLOOD_COL;
+  const col = c || confetti();
   p.on = true; p.x = x; p.z = z; p.y = surfaceAt(x, z) + 0.12; p.sc = s; p.r = col[0]; p.g = col[1]; p.b = col[2];
 }
 export function puff(x, y, z) { const p = pt(smoke, x, y, z, 0, 1.5, 0, 0.5, 1.1, 0.82, 0.82, 0.82); p.gr = 4.4; p.k = 1; }
@@ -76,10 +78,10 @@ function createExplosion(x, y, z, power = 1, lite = false) {
 }
 GS.createExplosion = createExplosion;
 export function bleed(x, y, z, power, vx, vz) {
-  const n = Math.floor(110 * power), gy = surfaceAt(x, z);
+  const n = Math.floor(70 * power), gy = surfaceAt(x, z);
   for (let k = 0; k < n; k++) {
     const a = Math.random() * 6.283, sp = 2 + Math.random() * 11 * power;
-    const p = pt(blood, x, y, z, Math.cos(a) * sp + vx * 0.35, 3 + Math.random() * 13 * power, Math.sin(a) * sp + vz * 0.35, 0.07 + Math.random() * 0.2, 9, 1, 1, 1);
+    const p = pt(blood, x, y, z, Math.cos(a) * sp + vx * 0.35, 3 + Math.random() * 13 * power, Math.sin(a) * sp + vz * 0.35, 0.07 + Math.random() * 0.2, 9, ...confetti());
     p.gy = gy;
   }
   const ns = Math.floor(5 + 8 * power);

@@ -1,5 +1,6 @@
 // Porté de legacy/src/js/61-entities.js (v17). Voir games/goofy/AGENT.md.
-import { GS } from '../engine/shared.js';
+import { GS, host } from '../engine/shared.js';
+import { save } from '../player/30-state.js';
 import { animals, killAnimal, makeAnimal, sph } from '../animals/52-animals.js';
 import { bleed, puff } from '../fx/51-particles.js';
 import { scene } from '../render/10-rendering.js';
@@ -16,11 +17,13 @@ function labelSprite(text, color) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
   sp.scale.set(8, 1.5, 1); sp.renderOrder = 20;
   sp.userData.set = t => {
-    g.clearRect(0, 0, 512, 96); g.font = 'bold 54px system-ui'; g.textAlign = 'center';
+    sp.userData.text = t;
+    g.clearRect(0, 0, 512, 96); g.font = '40px "RW Pixel", monospace'; g.textAlign = 'center';
     g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(t, 256, 66);
     g.fillStyle = color; g.fillText(t, 256, 66); tex.needsUpdate = true;
   };
   sp.userData.set(text);
+  if (document.fonts && document.fonts.load) document.fonts.load('40px "RW Pixel"').then(() => sp.userData.set(sp.userData.text));   // redessine quand la police est prête
   return sp;
 }
 
@@ -56,6 +59,30 @@ export function makeBoss() {
   g.scale.setScalar(1.5);
   const label = labelSprite('BOSS', '#f87171'); label.position.set(0, 9.6, 0); g.add(label);
   return { g, legs, arms, label };
+}
+// Araignée géante : huit pattes qui trottent, abdomen violet, yeux rouges. Rapide, solide, rapporte gros.
+export function makeSpider() {
+  const g = new THREE.Group(), legs = [];
+  const body = lamC(0x1b1030), abd = lamC(0x2a1748), glow = new THREE.MeshBasicMaterial({ color: 0xff3b6b }), fang = lamC(0xf4f2e9), mark = lamC(0xb78cff);
+  msphere(g, 2.4, 1.7, 2.8, abd, 0, 2.7, 2.4, 12);
+  msphere(g, 1.5, 1.2, 1.5, body, 0, 2.6, -0.9, 10);
+  for (const sx of [-1, 1]) {
+    for (let r = 0; r < 3; r++) mbox(g, 0.32, 0.3, 0.12, glow, sx * (0.35 + r * 0.28), 3.0 - r * 0.02, -2.3);
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.1, 6), fang); f.rotation.x = Math.PI; f.position.set(sx * 0.45, 1.6, -2.1); g.add(f);
+  }
+  mbox(g, 0.6, 0.1, 2.2, mark, 0, 4.45, 2.4); mbox(g, 1.7, 0.1, 0.5, mark, 0, 4.4, 2.0); mbox(g, 1.2, 0.1, 0.4, mark, 0, 4.4, 3.0);
+  for (let i = 0; i < 8; i++) {
+    const side = i < 4 ? -1 : 1, k = i % 4;
+    const pivot = new THREE.Group(); pivot.position.set(side * 1.1, 2.7, -1.3 + k * 0.95);
+    pivot.rotation.y = side * (-0.35 + k * 0.28); pivot.userData.s = (k % 2 ? 1 : -1) * side;
+    const upper = new THREE.Group(); upper.rotation.z = side * 0.55; mbox(upper, 2.8, 0.3, 0.3, body, side * 1.4, 0, 0); pivot.add(upper);
+    const lower = new THREE.Group(); lower.position.set(side * 2.45, 1.45, 0); lower.rotation.z = side * 0.22; mbox(lower, 0.26, 3.9, 0.26, body, side * 0.4, -1.9, 0); pivot.add(lower);
+    g.add(pivot); legs.push(pivot);
+  }
+  mergeByMaterial(g);
+  g.scale.setScalar(1.7);
+  const label = labelSprite('ARAIGNÉE', '#c4a3ff'); label.position.set(0, 8.2, 0); g.add(label);
+  return { g, legs, arms: [], label };
 }
 export function makeGabriel() {
   const g = new THREE.Group(), legs = [], arms = [];
@@ -115,24 +142,41 @@ function spawnPos(dmin, dmax, spread) {
   const d = dmin + Math.random() * (dmax - dmin), s = (Math.random() - 0.5) * spread;
   return { x: GS.P.x + fx * d + rx * s, z: GS.P.z + fz * d + rz * s };
 }
+// Au plus 9 monstres à la fois : chaque monstre est plusieurs maillages, et Goofy doit rester fluide sur un PC modeste.
+const MAX_ENTS = 9;
+const crowded = () => { if (ents.length < MAX_ENTS) return false; host.ctx.ui.toast('Assez de monstres comme ça !', { kind: 'bad', duration: 1400 }); return true; };
 function pushEnt(kind, m, dmin, dmax, spread, props) {
   const p = spawnPos(dmin, dmax, spread);
   const E = Object.assign({ kind, g: m.g, legs: m.legs, arms: m.arms, label: m.label, x: p.x, z: p.z, y: Math.max(surfaceAt(p.x, p.z), WATER), yaw: 0, tyaw: 0, t: 0, hitCd: 0, ph: Math.random() * 6, hop: 0 }, props);
+  E.maxhp = E.hp = Math.ceil(E.hp * (GS.diff || 1)); E.spd *= GS.speedK || 1; E.reward = Math.round(E.reward * (GS.rewardK || 1));   // la difficulté monte avec le niveau
   scene.add(m.g); ents.push(E); return E;
 }
-export function spawnBoss() { const m = makeBoss(); pushEnt('boss', m, 90, 130, 60, { hp: 14, maxhp: 14, r: 4.2, spd: 9, reward: 800, name: 'Boss' }); m.label.userData.set('BOSS 14/14'); }
-export function spawnGabriel() { pushEnt('gab', makeGabriel(), 70, 110, 50, { hp: 3, maxhp: 3, r: 1.9, spd: 16, reward: 400, name: 'Gabriel Vatal' }); }
-function spawnBrainrot() { pushEnt('brain', makeBrainrot(), 50, 130, 120, { hp: 1, maxhp: 1, r: 1.6, spd: 10, reward: 25 + Math.floor(Math.random() * 26), name: 'Brainrot' }); }
+export function spawnBoss() { if (crowded()) return; const m = makeBoss(); const E = pushEnt('boss', m, 90, 130, 60, { hp: 14, maxhp: 14, r: 4.2, spd: 9, reward: 800, name: 'Boss' }); m.label.userData.set('BOSS ' + E.hp + '/' + E.maxhp); }
+export function spawnGabriel() { if (crowded()) return; pushEnt('gab', makeGabriel(), 70, 110, 50, { hp: 3, maxhp: 3, r: 1.9, spd: 16, reward: 400, name: 'Gabriel Vatal' }); }
+export function spawnSpider() {
+  if (crowded()) return;
+  const m = makeSpider(), E = pushEnt('spider', m, 80, 120, 60, { hp: 22, maxhp: 22, r: 5.4, spd: 21, reward: 1500, name: 'Araignée géante' });
+  m.label.userData.set('ARAIGNÉE ' + E.hp + '/' + E.maxhp);
+}
+GS.spawnSpider = spawnSpider;
+// monstres qui arrivent tout seuls quand la difficulté monte (appelé par economy/progress.js)
+GS.spawnWild = () => {
+  const L = GS.level, r = Math.random();
+  if (L >= 4 && r < 0.2) spawnBoss(); else if (L >= 3 && r < 0.5) spawnSpider(); else if (L >= 3 && r < 0.7) spawnGabriel(); else for (let i = 0; i < 2 + L; i++) spawnBrainrot();
+};
+function spawnBrainrot() { if (ents.length >= MAX_ENTS) return; pushEnt('brain', makeBrainrot(), 50, 130, 120, { hp: 1, maxhp: 1, r: 1.6, spd: 10, reward: 25 + Math.floor(Math.random() * 26), name: 'Brainrot' }); }
 
 function killEnt(E, i) {
-  GS.createExplosion(E.x, E.y + 1.5, E.z, E.kind === 'boss' ? 1.8 : 1.1, E.kind !== 'boss');
+  GS.createExplosion(E.x, E.y + 1.5, E.z, E.kind === 'boss' || E.kind === 'spider' ? 1.8 : 1.1, E.kind !== 'boss');
   bleed(E.x, E.y + 1.5, E.z, E.kind === 'boss' ? 2.5 : 0.8, 0, 0);
   scene.remove(E.g); ents.splice(i, 1);
+  save.mk = (save.mk || 0) + 1;                         // « monstres vaincus » (carte de progression)
   GS.addMoney(E.reward, E.name);
 }
 export function hurtEnt(E, i, dmg) {
   E.hp -= dmg;
   if (E.kind === 'boss') E.label.userData.set('BOSS ' + Math.max(0, E.hp) + '/' + E.maxhp);
+  if (E.kind === 'spider') E.label.userData.set('ARAIGNÉE ' + Math.max(0, E.hp) + '/' + E.maxhp);
   if (E.hp <= 0) { killEnt(E, i); return true; }
   return false;
 }
@@ -144,7 +188,7 @@ export function updateEnts(dt) {
     if (d > 800) { scene.remove(E.g); ents.splice(i, 1); continue; }
     E.t -= dt; E.hitCd -= dt; E.ph += dt;
     let spd;
-    if (E.kind === 'boss' || E.kind === 'gab') { E.tyaw = Math.atan2(-dx, -dz); spd = E.spd * (d > 6 ? 1 : 0.2); }
+    if (E.kind === 'boss' || E.kind === 'gab' || E.kind === 'spider') { E.tyaw = Math.atan2(-dx, -dz); spd = E.spd * (d > 6 ? 1 : 0.2); }
     else {
       if (E.t <= 0) { E.t = 0.8 + Math.random() * 1.8; E.tyaw = Math.random() < 0.25 ? Math.atan2(-dx, -dz) : Math.random() * 6.283; E.spd = 6 + Math.random() * 16; }
       spd = E.spd;
@@ -153,10 +197,10 @@ export function updateEnts(dt) {
     const nx_ = E.x - Math.sin(E.yaw) * spd * dt, nz_ = E.z - Math.cos(E.yaw) * spd * dt;
     if (surfaceAt(nx_, nz_) > WATER + 1) { E.x = nx_; E.z = nz_; } else { E.tyaw = Math.random() * 6.283; E.t = 0; }
     E.y = Math.max(surfaceAt(E.x, E.z), WATER);
-    const sw = Math.sin(E.ph * (E.kind === 'boss' ? 5 : 12));
+    const sw = Math.sin(E.ph * (E.kind === 'boss' ? 5 : E.kind === 'spider' ? 9 : 12));
     for (const l of E.legs) l.rotation.x = sw * 0.6 * (l.userData.s || 1);
     if (E.kind === 'boss') for (const a of E.arms) a.rotation.x = -sw * 0.5 * a.userData.s;
-    E.hop = E.kind === 'boss' ? 0 : Math.abs(Math.sin(E.ph * 6)) * 0.8;
+    E.hop = E.kind === 'boss' ? 0 : E.kind === 'spider' ? Math.abs(Math.sin(E.ph * 2.2)) * 2.2 : Math.abs(Math.sin(E.ph * 6)) * 0.8;
     const rr = E.r + 1.8;
     if (GS.P.alt < 5 && d < rr) {
       const ux = dx / d, uz = dz / d;
@@ -165,7 +209,7 @@ export function updateEnts(dt) {
       if (pspd > 7 && E.hitCd <= 0) {
         E.hitCd = 0.45;
         GS.createExplosion(E.x + ux * E.r, E.y + 1.5, E.z + uz * E.r, 0.8, true);
-        const k = E.kind === 'boss' ? 16 : 7;
+        const k = E.kind === 'boss' || E.kind === 'spider' ? 16 : 7;
         GS.P.vx = GS.P.vx * 0.3 + ux * k; GS.P.vz = GS.P.vz * 0.3 + uz * k;
         hurtEnt(E, i, Math.max(1, Math.round(pspd / 22)));
       } else if (pspd <= 7) { GS.P.vx += ux * 30 * dt; GS.P.vz += uz * 30 * dt; }
@@ -228,5 +272,5 @@ function spawnCowRain() {
   }
 }
 export function spawnChaos() {
-  spawnBoss(); spawnGabriel(); for (let i = 0; i < 8; i++) spawnBrainrot(); spawnBlasts(); spawnMeteors();
+  spawnBoss(); spawnGabriel(); for (let i = 0; i < 5; i++) spawnBrainrot(); spawnBlasts(); spawnMeteors();
 }

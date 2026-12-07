@@ -4,12 +4,12 @@ const BASE = '../../assets/models/';
 const HOUSE = 'abcdefghijklmnopqrstu'.split('').map((c) => 'buildings/building-type-' + c);
 export const IDS = {
   roads: ['roads/road-straight', 'roads/road-bend', 'roads/road-crossroad', 'roads/road-intersection', 'roads/road-end', 'roads/road-straight-barrier', 'roads/road-bend-barrier',
-    'roads/road-crossroad-barrier', 'roads/road-intersection-barrier', 'roads/road-end-barrier', 'roads/light-square', 'roads/construction-cone', 'roads/dumpster', 'roads/road-crossing'],
+    'roads/road-crossroad-barrier', 'roads/road-intersection-barrier', 'roads/road-end-barrier', 'roads/light-square', 'roads/construction-cone', 'roads/dumpster', 'roads/road-crossing', 'roads/traffic-light', 'roads/road-sign-stop', 'roads/road-sign-street'],
   houses: HOUSE,
   extras: ['buildings/fence-low', 'buildings/planter', 'buildings/tree-large'],
   nature: ['nature/tree_default', 'nature/tree_oak', 'nature/tree_detailed', 'nature/tree_fat', 'nature/tree_simple', 'nature/tree_pineTallA', 'nature/tree_pineTallB', 'nature/tree_pineRoundA',
     'nature/tree_pineRoundB', 'nature/tree_palm', 'nature/tree_palmTall', 'nature/tree_palmBend', 'nature/cactus_tall', 'nature/cactus_short', 'nature/plant_bush', 'nature/plant_bushLarge',
-    'nature/rock_largeA', 'nature/rock_largeB', 'nature/rock_tallA', 'nature/rock_tallB', 'nature/fence_simple', 'nature/log_stack'],
+    'nature/rock_largeA', 'nature/rock_largeB', 'nature/rock_tallA', 'nature/rock_tallB', 'nature/fence_simple', 'nature/log_stack', 'nature/flower_redA', 'nature/flower_yellowA', 'nature/flower_purpleA', 'nature/grass_large', 'nature/stump_round', 'nature/log', 'nature/mushroom_redGroup'],
 };
 export const ALL_IDS = [].concat(IDS.roads, IDS.houses, IDS.extras, IDS.nature);
 export const MANIFEST = Object.fromEntries(ALL_IDS.map((id) => [id, { type: 'gltf', url: BASE + id + '.glb' }]));

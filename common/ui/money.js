@@ -39,12 +39,12 @@ export function createOdometer(suffix = '') {
 
 // Billet : 24 × 12 pixels, dessin original (ocre-vert, médaillon jaune, liserés).
 const BILL = (() => {
-  const r = (x, y, w, hh, f) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${f}"/>`;
+  const r = (x, y, w, hh, f) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" style="fill:${f}"/>`;
   return '<svg viewBox="0 0 24 12" shape-rendering="crispEdges" aria-hidden="true">'
-    + r(0, 0, 24, 12, '#12120e') + r(1, 1, 22, 10, '#65d69a') + r(2, 2, 20, 8, '#4ca983') + r(3, 3, 18, 6, '#8fe8b8')
-    + r(9, 3, 6, 6, '#12120e') + r(10, 4, 4, 4, '#fad24c') + r(11, 5, 2, 2, '#d9a92a')
-    + r(4, 4, 3, 1, '#4ca983') + r(4, 7, 3, 1, '#4ca983') + r(17, 4, 3, 1, '#4ca983') + r(17, 7, 3, 1, '#4ca983')
-    + r(1, 1, 22, 1, '#b9f5d3') + '</svg>';
+    + r(0, 0, 24, 12, 'var(--rw-ink)') + r(1, 1, 22, 10, 'var(--rw-money)') + r(2, 2, 20, 8, 'var(--rw-teal)') + r(3, 3, 18, 6, 'var(--rw-money-light)')
+    + r(9, 3, 6, 6, 'var(--rw-ink)') + r(10, 4, 4, 4, 'var(--rw-yellow)') + r(11, 5, 2, 2, 'var(--rw-yellow-deep)')
+    + r(4, 4, 3, 1, 'var(--rw-teal)') + r(4, 7, 3, 1, 'var(--rw-teal)') + r(17, 4, 3, 1, 'var(--rw-teal)') + r(17, 7, 3, 1, 'var(--rw-teal)')
+    + r(1, 1, 22, 1, 'var(--rw-money-pale)') + '</svg>';
 })();
 
 export function createBanknotes(ctx) {

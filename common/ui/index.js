@@ -13,6 +13,8 @@ export { icon, iconNames } from './icons.js';
 export { PALETTE } from './garage.js';
 // Cycle entre deux panneaux (touche H de Goofy) : voir panels.js.
 export { createPanelCycle, PANEL_STATES } from './panels.js';
+// Écran-titre commun (accueil des jeux et du menu) : voir title.js.
+export { createTitleScreen } from './title.js';
 
 export function createUI(ctx) {
   root();

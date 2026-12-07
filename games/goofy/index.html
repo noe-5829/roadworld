@@ -12,23 +12,50 @@
 </head>
 <body data-theme="goofy">
 <div id="app"></div>
-<aside id="gshop" hidden><h3>Boutique</h3><ul id="shop"></ul></aside>
+<aside id="gshop" hidden><h3>Boutique</h3><ul id="shop"></ul><div id="pgr"></div></aside>
+<section id="garage" hidden aria-label="Voitures"><main><h1>Voitures</h1><p class="lead" id="gar-lead"></p><ul id="gar-list" class="rw-list"></ul><div class="row"><button class="rw-btn" id="gar-close" type="button">Fermer (K)</button></div><p class="lead">↑ ↓ pour choisir · Entrée pour acheter ou choisir · K pour fermer</p></main></section>
 <div id="hurt"></div>
+<section id="cheats" hidden aria-label="Triches">
+<main>
+  <h1>Triches</h1>
+  <p class="lead">Pour Goofy seulement. Les réglages s'appliquent tout de suite et restent dans la sauvegarde de Goofy.</p>
+  <section class="card"><h2>Argent</h2>
+    <div class="row"><div class="val" id="ch-moneyv">0 $</div><button class="rw-btn rw-btn--small" data-m="10000">10 k</button><button class="rw-btn rw-btn--small" data-m="100000">100 k</button><button class="rw-btn rw-btn--small" data-m="1000000">1 M</button></div>
+    <input id="ch-money" type="range" min="0" max="1000000" step="1000" value="0" aria-label="Argent">
+    <div class="row"><button class="rw-btn rw-btn--small" id="ch-givemoney">Donner cet argent</button></div>
+  </section>
+  <section class="card"><h2>Vitesse maximale</h2>
+    <div class="row"><div class="val" id="ch-vmaxv">normale</div><button class="rw-btn rw-btn--small" data-v="0">Normale</button><button class="rw-btn rw-btn--small" data-v="400">400</button><button class="rw-btn rw-btn--small" data-v="900">900</button><button class="rw-btn rw-btn--small" data-v="1500">1500</button></div>
+    <input id="ch-vmax" type="range" min="0" max="1500" step="10" value="0" aria-label="Vitesse maximale">
+  </section>
+  <section class="card"><h2>Pouvoirs</h2>
+    <label class="chk"><input id="ch-lev" type="checkbox"> Léviathan gratuit (voiture dorée, canons, gains doublés)</label>
+    <label class="chk"><input id="ch-god" type="checkbox"> Indestructible</label>
+    <label class="chk"><input id="ch-nitro" type="checkbox"> Nitro infini</label>
+    <label class="chk"><input id="ch-nopolice" type="checkbox"> Plus de police (zéro étoile)</label>
+    <div class="row"><button class="rw-btn rw-btn--small rw-btn--danger" id="ch-remlev">Retirer le Léviathan et le canon</button></div>
+  </section>
+  <section class="card"><h2>Trucs goofy</h2><div class="stuff" id="ch-stuff"></div></section>
+  <div class="row"><button class="rw-btn" id="ch-close">Fermer</button></div>
+  <p class="msg" id="ch-msg"></p>
+</main>
+</section>
+
 <div id="start">
   <aside id="cmds">
     <div class="sign">Commandes</div>
-    <div class="grp"><h3>Conduite</h3>
-      <div class="r"><span><kbd>Z</kbd></span>Avancer</div>
-      <div class="r"><span><kbd>A</kbd></span>Avancer sans arrêt</div>
-      <div class="r"><span><kbd>←</kbd><kbd>→</kbd></span>Tourner</div>
-      <div class="r"><span><kbd>Tab</kbd></span>Nitro</div>
-      <div class="r"><span><kbd>S</kbd></span>Frein · recul</div>
+    <div class="grp"><h3>Conduire · marcher</h3>
+      <div class="r"><span><kbd>Z</kbd></span>Avancer (ou ↑)</div>
+      <div class="r"><span><kbd>S</kbd></span>Reculer · freiner (ou ↓)</div>
+      <div class="r"><span><kbd>Q</kbd><kbd>D</kbd></span>Gauche · droite (ou ←→)</div>
       <div class="r"><span><kbd>Espace</kbd></span>Drift · monter</div>
     </div>
-    <div class="grp"><h3>Modes</h3>
-      <div class="r"><span><kbd>Q</kbd></span>Conduite normale</div>
+    <div class="grp"><h3>Spécial Goofy</h3>
+      <div class="r"><span><kbd>Tab</kbd></span>Nitro</div>
+      <div class="r"><span><kbd>A</kbd></span>Avancer sans arrêt</div>
       <div class="r"><span><kbd>E</kbd></span>Vol</div>
-      <div class="r"><span><kbd>D</kbd></span>Turbo</div>
+      <div class="r"><span><kbd>R</kbd></span>Turbo</div>
+      <div class="r"><span><kbd>X</kbd></span>Conduite normale</div>
     </div>
     <div class="grp"><h3>Jeu</h3>
       <div class="r"><span><kbd>1</kbd>–<kbd>9</kbd></span>Boutique</div>
@@ -36,13 +63,29 @@
       <div class="r"><span><kbd>C</kbd></span>Rappeler la voiture</div>
       <div class="r"><span><kbd>V</kbd></span>Changer de vue</div>
       <div class="r"><span><kbd>G</kbd></span>Un truc goofy !</div>
+      <div class="r"><span><kbd>K</kbd></span>Voitures</div>
+      <div class="r"><span><kbd>U</kbd></span>Améliorer la voiture</div>
+      <div class="r"><span><kbd>H</kbd></span>Panneaux</div>
       <div class="r act" id="gabrow" title="Choisir l'image affichée sur la tête de Gabriel Vatal (Maj+G pour la retirer)"><span><kbd>Clic</kbd></span><b>Image de Gabriel<i>✓</i></b></div>
     </div>
   </aside>
   <input type="file" id="gabfile" accept="image/*" hidden>
-  <main id="mid"><div class="logo">Goofy</div><div class="tag">On fait n’importe quoi. Léviathan à gagner.</div><button id="play" class="rw-btn" disabled>Chargement…</button><div id="playhint"><kbd>Entrée</kbd></div><button id="newgame" class="rw-btn rw-btn--small rw-btn--danger" hidden>Nouvelle partie</button></main>
-  <section id="scrcol"><div id="screen"></div><nav id="tabs"></nav></section>
-  <a id="cheatsq" href="cheats.html" aria-label="Triche"></a>
+  <main id="mid"><div class="logo">Goofy</div><div class="tag">On fait n’importe quoi. Tout casser, tout grimper, tout acheter.</div><button id="play" class="rw-btn" disabled>Chargement…</button><button id="settingsbtn" class="rw-btn rw-btn--secondary" type="button">Réglages</button></main>
+  <aside id="side">
+    <section id="pgcard" class="card" aria-label="Ta progression">
+      <h2>Ta progression</h2>
+      <p id="pgfresh" class="fresh">Nouvelle partie</p>
+      <ul id="pgrows" class="rw-list">
+        <li class="rw-row"><span>Argent</span><b class="rw-val" id="pg-money">0 $</b></li>
+        <li class="rw-row"><span>Niveau</span><b class="rw-val" id="pg-level">Niveau 1</b></li>
+        <li class="rw-row"><span>Record de saut</span><b class="rw-val" id="pg-jump">0 m</b></li>
+        <li class="rw-row"><span>Voitures</span><b class="rw-val" id="pg-cars">1</b></li>
+        <li class="rw-row"><span>Biomes visités</span><b class="rw-val" id="pg-biomes">0</b></li>
+        <li class="rw-row"><span>Monstres vaincus</span><b class="rw-val" id="pg-monsters">0</b></li>
+      </ul>
+    </section>
+    <button id="pgwipe" class="wipe" type="button" hidden>Effacer la partie</button>
+  </aside>
 </div>
 <script src="../../vendor/three/three.min.js"></script>
 <script type="module">

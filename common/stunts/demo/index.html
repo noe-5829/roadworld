@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Cascades : sauts, tricks, distance, argent</title>
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../../ui/base.css">
+<style>
+  /* panneau de la démo seulement (le module, lui, ne pose que stunts.css) */
+  #sd-panel { position: fixed; right: calc(var(--u) * 1.2); top: 38%; width: calc(var(--u) * 24); padding: calc(var(--u) * 1); font: 400 calc(var(--u) * 1.05) / 1.35 var(--rw-font-text); font-variant-ligatures: none; z-index: 21; }
+  #sd-panel h1 { margin: 0 0 calc(var(--u) * .6); font: 400 calc(var(--u) * 1.5) / 1 var(--rw-font-pixel); color: var(--rw-accent); }
+  #sd-panel .sd-row { display: flex; gap: calc(var(--u) * .5); margin-bottom: calc(var(--u) * .7); }
+  #sd-panel .rw-btn { font-size: calc(var(--u) * 1.1); padding: .35em .7em; min-height: 0; text-decoration: none; }
+  #sd-panel pre { margin: 0 0 calc(var(--u) * .7); white-space: pre-wrap; font: inherit; color: var(--rw-paper); }
+  #sd-panel .sd-log { color: #b9b5a4; }
+  #sd-panel .sd-help { color: #b9b5a4; border-top: 2px solid var(--rw-panel-line); padding-top: calc(var(--u) * .6); }
+  #sd-panel kbd { font-size: .9em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../../../vendor/three/three.min.js"></script>
+<script type="module">
+  // Démo des cascades : piste d'essai avec rampes. Adresse : ?game=libre|goofy|arcade · ?model=sport · ?auto=all|jump|twowheels|backflip|frontflip|combo|roll|spin|bail · ?hour=16 · ?quality=low
+  import { boot } from '../../core/index.js';
+  boot(() => import('./game.js'), { gameId: 'stunts-demo', title: 'Cascades' });
+</script>
+</body>
+</html>

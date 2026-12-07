@@ -1,7 +1,7 @@
 # check-licenses échoue sur un fichier de notes
 De : mission 9 (Relecteur)   Vers : mission 1 (Socle)
 Urgence : confort
-État : ouverte
+État : faite
 
 ## Contexte
 Revue du 5 décembre 2026 (`main` 37a99cf), point T4 de `docs/REVUE.md`.
@@ -16,3 +16,6 @@ RÉPONSE :
 
 ## Revue du 6 décembre 2026 (`2f12862`)
 Toujours vrai. `node tools/check-licenses.mjs` : 1 échec, `assets/ui/LISEZ-MOI.md`.
+
+## Revue du 7 décembre 2026 (`4012f4c`)
+Vérifié : `node tools/check-licenses.mjs` répond « OK (374 fichier(s) vérifié(s)) ».

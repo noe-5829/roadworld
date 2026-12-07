@@ -72,6 +72,6 @@ export function groundColor(x, z, h, ny, out) {
   const rr = nearestRoad(x, z);
   if (rr.d < rr.half + 3.5) { const k = 1 - ss(rr.half, rr.half + 3.5, rr.d); const a = mix(out, P.verge, k * 0.8 * roadAllowed(x, z)); out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; }
   const s = settlementNear(x, z);
-  if (s) { const w2 = s.kind === 'city' ? ss(s.r0 + 10, s.r0 - 40, Math.hypot(x - s.x, z - s.z)) : ss(s.r0, s.r0 - 30, Math.hypot(x - s.x, z - s.z)) * 0.5; const a = mix(out, P.concrete, w2); out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; }
+  if (s) { const w2 = s.kind === 'city' ? 1 - ss(0, 30, Math.max(Math.abs(x - s.x) - 345, Math.abs(z - s.z) - 357)) : ss(s.r0, s.r0 - 30, Math.hypot(x - s.x, z - s.z)) * 0.5; const a = mix(out, P.concrete, w2); out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; }
   return out;
 }
