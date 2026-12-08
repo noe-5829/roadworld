@@ -23,7 +23,7 @@ c.update(dt);                                                            // à c
 | `mountain` | `ibex` Bouquetin · `dahu` Dahu (pattes de droite plus courtes) | `rock_troll` Troll des roches |
 | `city` | `dog` Chien · `pigeon` Pigeon | `rat_king` Roi des rats |
 | tous | `spider` Araignée géante (3 variantes) | — |
-| ambiance (Libre) | `sparrow` `crow` `gull` `eagle` `parrot` (oiseaux), `fish_small` `fish_big` (poissons) | — |
+| ambiance (Libre) | `sparrow` `crow` `gull` `eagle` `parrot` (oiseaux), `fish_small` `fish_big` (poissons), `butterfly` `bee` `dragonfly` `firefly` (insectes) | — |
 
 Animations (toutes par code) : trot qui passe au **galop** avec la vitesse (suspension), pattes qui se replient en avançant, poids qui passe d'un côté à l'autre, tête qui compense le tangage, queue qui traîne ; bond (lièvre), bipède (monstres, torsion du buste), oiseau (tête qui avance), rampant (lézard, scorpion, araignée : tétrapodes alternés) ; vol (ailes, virage `bank`, tangage `pitch`, plané `glide`) ; nage (ondulation, nageoires). Au repos : respiration, tête qui cherche, et les herbivores (cerf, vache, mouton, bouquetin, dahu, lièvre) **broutent** de temps en temps.
 
@@ -38,23 +38,38 @@ Animations (toutes par code) : trot qui passe au **galop** avec la vitesse (susp
 ## Règle des monstres (claire, une seule)
 Un monstre (ou l'araignée) n'apparaît **que** par un tirage : *tirage < chance*, **un tirage par traversée de biome** (`createBiomeTracker`, avec repos entre deux menaces). `chance = base du biome × heure × vitesse × recherche × difficulté × argent`, plafonnée (`TUNING.maxChance`, 0,8). `explainChance(biome, ctx)` écrit la règle et les facteurs en une phrase ; chaque menace d'un plan porte `reason` (`'tirage'`, `'tracker'`, `'forcé'`) et `rule`. **Impossible de forcer sans le dire** : `threat: 'monster'` est ignoré sauf `force: true` (debug, marqué « forcé ») ; `monsters: false` (Libre) supprime toute menace. Difficulté : en plus de la chance, `maxThreats` > 1 autorise jusqu'à 1 + ⌊difficulté × `extraThreats`⌋ menaces à la fois.
 
-## Budget M1 : instanciation (`crowd.js`)
-`createCrowdSet({ THREE, style, parent })` → `acquire(type, variante)` rend un **membre** (une vraie créature « sans maillage » : `group`, `play`, `setSpeed`, `face`, `dispose`…) ; le jeu déplace `member.group` comme d'habitude et appelle `crowds.update(dt, camera.position)` une fois par image. Toute la foule d'un type/variante est dessinée avec **un `InstancedMesh` par pièce du modèle** (4 à 12 appels pour toute la foule). Loin de la caméra (`near` 45 m) l'animation se recalcule une image sur trois ; au-delà de `far` (140 m) le membre n'est ni animé ni dessiné. Pas d'ombres projetées par défaut (`shadows: true` pour en avoir). `spawnForBiome(..., { crowds })` met les **animaux** en foule ; menaces et araignée restent individuelles (peu nombreuses, ombres, détails). Appels de rendu = types × variantes × pièces : garder peu de variantes par foule. Les membres ne sont **pas** dans la scène : ne pas déplacer `crowd.group`, garder-le à l'origine du monde (`rebase(dx, dz)` décale tout).
-Mesure (démo `?mode=crowd`, 80 animaux, rendu logiciel) : **428 appels / 10,5 ms CPU** individuels → **107 appels / 2,7 ms** instanciés (lowpoly 94 k triangles, voxel 55 k).
+## Comportement réaliste des animaux (`wildlife.js`)
+```js
+const wild = createWildlife({ THREE, style, parent: scene, crowds /* partagé, optionnel */, groundAt, accept, radius: 160 });
+wild.addPlan(planSpawn('plains', { monsters: false, anchor, heading }));          // ou wild.spawn('plains', ctx)
+wild.update(dt, { x, y, z, speed }, [{ x, z }] /* menaces : monstre, véhicule… */);  wild.scare(x, z, rayon);
+```
+Les animaux vivent en **troupeaux** (un chef, les autres suivent à leur place sans se traverser) qui alternent **brouter** (immobiles, tête basse, certains regardent le joueur) et **se déplacer** vers un point de passage proche de leur zone. À l'approche du joueur : **alerte** (immobiles, tête haute, face à la menace, regard fixé), puis **fuite** de tout le troupeau d'un coup (léger décalage de réaction, course dans la direction opposée, virages inclinés, accélération progressive) quand la distance passe sous le seuil de l'espèce — qui **grandit avec la vitesse du joueur** (`BEHAVIOUR` : cerf 28 m, ibex 24, loup 14, vache 9, lézard 6, chien 0 : il ne fuit pas). Retour au calme (3,5 s hors de portée) puis nouveau point de passage. Côté créature : `lookAt(x, z, poids)` / `lookOff()` (la tête suit ±63°), `alert` (0–1 : tête haute, plus de balancement), `bank` (le corps se penche dans les virages) ; la marche passe du pas au trot puis au galop avec la vitesse. `wild.stats()` : troupeaux, animaux, calmes/alertes/en fuite.
+
+## Budget M1 : instances + niveaux de détail (`crowd.js`)
+`createCrowdSet({ THREE, style, parent })` → `acquire(type, variante)` rend un **membre** (une vraie créature « sans maillage » : `group`, `play`, `setSpeed`, `lookAt`, `dispose`…) ; le jeu déplace `member.group` comme d'habitude et appelle **une fois par image** `crowds.update(dt, camera.position, cameraForward)` (un seul appel même si `wildlife` et `ambient` partagent l'ensemble). Trois niveaux :
+- **LOD 0 (près)** : modèle complet animé, un `InstancedMesh` par pièce (4 à 12 appels pour toute la foule) ; à mi-distance l'animation ne se recalcule qu'une image sur deux ;
+- **LOD 1 (moyen)** : tout le modèle fusionné en pose de repos, **un seul `InstancedMesh`** (1 appel), plus d'animation ;
+- **LOD −1** : loin (`far`) ou derrière la caméra (au-delà de 20 m, grâce à `forward`) → ni animé ni dessiné.
+Seuils selon la taille (`far` = longueur × 80, entre 28 et 220 m ; `near` = 0,4 × `far`), avec hystérésis. Les instances sont **compactées à chaque image** (`count` exact) : une instance masquée ne coûte rien au GPU. Pas d'ombres projetées par défaut. `spawnForBiome(..., { crowds })` met les animaux en foule ; menaces et araignée restent individuelles. Appels de rendu = types × variantes × pièces au LOD 0 + 1 par foule au LOD 1 : peu de variantes par foule. Les membres ne sont **pas** dans la scène : garder `crowd.group` à l'origine du monde (`rebase(dx, dz)` décale tout).
+Mesure (démo, 80 animaux, rendu logiciel) : **428 appels / 79 k triangles / 8,0 ms CPU** individuels → **73 appels / 74 k triangles / 2,2 ms** instanciés avec LOD. Troupeaux (28 animaux) : 28 appels.
 
 ## Faune d'ambiance (Libre) : `createAmbientLife` (`ambient.js`)
 ```js
-const life = createAmbientLife({ THREE, style, parent: scene, radius: 120, maxBirds: 24, maxFish: 40,
+const life = createAmbientLife({ THREE, style, parent: scene, crowds /* optionnel, partagé */, radius: 120, maxBirds: 24, maxFish: 40, maxInsects: 40, insectRadius: 38,
   biomeAt: (x, z) => biomeIdDuMonde, groundAt: (x, z) => hauteurDuSol, waterAt: (x, z) => altitudeDeLaSurfaceOuNull });
-life.update(dt, { x, y, z } /* caméra */, { density: ctx.perf.tier…, hour | daylight });
+life.update(dt, { x, y, z, forward } /* caméra */, { density: ctx.perf.tier…, hour | daylight });
 ```
-Oiseaux par biome du monde (`AMBIENT_BIRDS` : moineaux, corbeaux, mouettes sur les côtes, aigles en montagne/désert/savane, perroquets en jungle) en volées qui suivent leur chef, tournent, planent ; **moins la nuit** (−70 %). Poissons (petits, grands au large) en bancs qui restent dans l'eau (`waterAt`), font demi-tour à la rive et fuient le joueur à moins de 8 m ; sans `waterAt`, pas de poissons. Les animaux naissent et disparaissent entre 0,3 et 1,3 × `radius` autour de la caméra, jamais devant l'œil. Deux variantes de couleur par espèce au plus. `life.stats()` donne oiseaux, poissons, appels de rendu. Mesure (démo `?mode=ambient`) : **24 oiseaux + 41 poissons = 35 appels de rendu**, ~45 k triangles. Libre n'appelle jamais `spawnForBiome` avec menaces : `monsters: false`.
+- **Oiseaux** par biome du monde (`AMBIENT_BIRDS` : moineaux, corbeaux, mouettes sur les côtes, aigles en montagne/désert/savane, perroquets en jungle) en volées qui suivent leur chef, tournent et planent ; −70 % la nuit.
+- **Poissons** (petits, grands au large) en bancs qui restent dans l'eau (`waterAt`), font demi-tour à la rive et fuient le joueur à moins de 8 m ; sans `waterAt`, pas de poissons.
+- **Insectes** (`AMBIENT_INSECTS`) : papillons (vol qui flâne, plané), abeilles (élans et pauses), libellules (au-dessus de l'eau, élans fulgurants), le jour ; **lucioles** la nuit (matériau non éclairé : elles brillent, et clignotent). Chacun flâne autour d'un foyer ; le jour/la nuit remplace progressivement les espèces.
+- Naissances/disparitions entre 0,3 et 1,3 × rayon autour de la caméra, jamais devant l'œil. Deux variantes de couleur par espèce au plus. `life.stats()` : oiseaux, poissons, insectes, appels de rendu, LOD. Mesure (démo) : 24 oiseaux + 40 poissons + 60 insectes = **49 appels** de jour, **16** de nuit. Libre n'appelle jamais `spawnForBiome` avec menaces : `monsters: false`.
 
 ## Coût (mesuré sous Node, Three r128)
 Animal : 550 à 1 600 triangles (lowpoly), 350 à 1 000 (voxel), 4 à 7 appels de rendu (scorpion 12). Monstre : 290 à 2 000 triangles, 6 à 7 appels. Araignée : 2 800 (lowpoly) / 3 500 (voxel), 11 appels. Géométries cuites **une fois** par type/style/variante ; aucune allocation dans `update`. Le jeu doit cacher ou retirer les créatures hors du champ (`rebase`, `dispose`) et lire `ctx.perf.tier` pour `density`/`maxAnimals`.
 
 ## Fichiers
-`index.js` (API) · `creature.js` (assemblage, animation, mode sans maillage) · `crowd.js` (foules instanciées) · `ambient.js` + `ambient-models.js` (oiseaux, poissons) · `geo.js` (formes, deux styles) · `rigs.js` (gabarits quadrupède/bipède) · `animals.js` · `monsters.js` · `spider.js` · `registry.js` (liste, noms, alias) · `biomes.js` (faune, chances, réglages) · `spawn.js` (chances, plan, tracker) · `demo/` (`index.html`, `?biome=taiga&style=voxel&anim=walk&mode=field&hour=0…` ; voir l'en-tête de `demo.js`).
+`index.js` (API) · `creature.js` (assemblage, animation, mode sans maillage) · `crowd.js` (foules instanciées + LOD) · `wildlife.js` (troupeaux : regard, alerte, fuite) · `ambient.js` + `ambient-models.js` (oiseaux, poissons) · `geo.js` (formes, deux styles) · `rigs.js` (gabarits quadrupède/bipède) · `animals.js` · `monsters.js` · `spider.js` · `registry.js` (liste, noms, alias) · `biomes.js` (faune, chances, réglages) · `spawn.js` (chances, plan, tracker) · `demo/` (`index.html`, `?biome=taiga&style=voxel&anim=walk&mode=field&hour=0…` ; voir l'en-tête de `demo.js`).
 
 ## Non essayé / à surveiller
 Rendu GPU et fluidité sur MacBook Air M1 non mesurés (captures en rendu logiciel, Chromium sans écran). Les tailles sont « dessin animé » (pigeon, lézard, scorpion agrandis) : `scale` ajuste. Le comportement (fuite, poursuite, dégâts, mort) reste au jeu : le module ne déplace ni ne simule rien.

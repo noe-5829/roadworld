@@ -111,16 +111,17 @@ export function planSpawn(biome, context) {
   // faune : des groupes (troupeau, meute, volée) devant le joueur
   if (c.animals !== false) {
     const max = c.maxAnimals !== undefined ? c.maxAnimals : Math.round(2 + 8 * clamp(num(c.density, 0.5), 0, 1));
-    let count = 0, guard = 0;
+    let count = 0, guard = 0, hid = 0;
     while (count < max && guard++ < 12) {
       const sp = weightedPick(B.animals, rng), type = sp[0], size = Math.min(max - count, sp[2][0] + Math.floor(rng() * (sp[2][1] - sp[2][0] + 1)));
       const at = place(ar[0], ar[1], 2.2); if (!at) break;
       const yaw = rng() * TAU, base = Math.floor(rng() * META[type].variants);
       for (let k = 0; k < size; k++) {
         const x = at.x + (rng() - 0.5) * 5, z = at.z + (rng() - 0.5) * 5;
-        plan.animals.push({ role: 'animal', type, variant: rng() < 0.7 ? base : Math.floor(rng() * META[type].variants), x, y: ground(x, z), z, yaw: yaw + (rng() - 0.5) * 0.6, anim: rng() < 0.6 ? 'walk' : 'idle' });
+        plan.animals.push({ role: 'animal', herd: hid, type, variant: rng() < 0.7 ? base : Math.floor(rng() * META[type].variants), x, y: ground(x, z), z, yaw: yaw + (rng() - 0.5) * 0.6, anim: rng() < 0.6 ? 'walk' : 'idle' });
         count++;
       }
+      hid++;
     }
   }
 

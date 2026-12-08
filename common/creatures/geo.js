@@ -161,4 +161,27 @@ export function bakeParts(THREE, parts, style, unit) {
   return geo;
 }
 
+/**
+ * Fusionne des géométries déjà cuites (avec leur matrice) en une seule : sert au niveau de détail lointain
+ * (tout le modèle en pose de repos = 1 maillage, 1 appel de rendu par foule). items : [{ geo, m: Matrix4 }].
+ */
+export function mergeBaked(THREE, items) {
+  const P = [], N = [], K = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  for (const it of items) {
+    const pos = it.geo.attributes.position.array, nor = it.geo.attributes.normal.array, col = it.geo.attributes.color.array;
+    nm.getNormalMatrix(it.m);
+    for (let i = 0; i < pos.length; i += 3) {
+      v.set(pos[i], pos[i + 1], pos[i + 2]).applyMatrix4(it.m); P.push(v.x, v.y, v.z);
+      v.set(nor[i], nor[i + 1], nor[i + 2]).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z);
+      K.push(col[i], col[i + 1], col[i + 2]);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(K), 3));
+  geo.computeBoundingSphere(); geo.computeBoundingBox();
+  return geo;
+}
+
 export { TAU };

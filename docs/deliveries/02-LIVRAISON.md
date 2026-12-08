@@ -1,34 +1,20 @@
-# Livraison — mission 2 : chargement, sauvegardes, accueils
+# Livraison — mission 2 : chargeur de modèles (demande à la mission 1)
 
-Périmètre : `common/ui/` et `menu/`. Le reste (noyau, plafond d'images, batterie, perte du contexte WebGL, accueils des jeux) est dans d'autres missions ; voir plus bas.
+## Ce qui n'est PAS fait dans mon dossier
+La demande touche `common/core/loader.js`, qui appartient à la mission 1 (Socle) selon `OWNERS.md`. Je ne l'ai donc pas écrite dans `main`. Le correctif est proposé dans `docs/requests/10-socle-chargeur-textures.md`, avec le code.
 
-## 1. Chargement : mesures
-Mesuré sur `main` (chargement complet de la page, sans compression — hébergement réel plus rapide) :
+## Ce qui est fait
+- **Partage des textures** : prototype hors dépôt, testé sur la vraie page Arcade. 41 requêtes `colormap.png` deviennent 2.
+- **Préchargement par priorité** et **cache des modèles** : le cache existe déjà (d'après l'en-tête de `loader.js`) ; le préchargement par priorité est proposé dans la demande, pour les missions 1, 5 et 7.
 
-| Page | Rapide (3G, 1,6 Mb/s, 150 ms) | Lent (750 kb/s, 300 ms) | Poids transféré |
-|---|---|---|---|
-| Menu | 1,5 s | 3,1 s | 211 Ko |
-| Libre | 5,0 s | 10,3 s | 787 Ko |
-| Goofy | 5,1 s | 10,6 s | 816 Ko |
-| Arcade | 5,1 s | 10,5 s | 821 Ko |
+## Mesures (Arcade, gzip, réseau bridé, dernier octet réseau)
+| Version | Rapide (1,6 Mb/s) | Lent (750 kb/s) | Requêtes `colormap.png` | Poids compressé |
+|---|---|---|---|---|
+| Actuelle | 13,6 s | 27,4 s | 41 (2 uniques) | 1 546 Ko |
+| Avec correctif (prototype) | 10,5 s | 20,9 s | 2 (2 uniques) | 1 092 Ko |
 
-- Le plus gros fichier est `vendor/three/three.min.js` : 603 Ko brut, **149 Ko compressé**. Avec la compression de l'hébergeur, les pages passent largement sous 10 s sur les deux réseaux. Les mesures ci-dessus sont sans compression.
-- Ce qui reste hors de mon dossier : les jeux doivent précharger les modèles `.glb` (15 Mo au total) et ne pas bloquer l'accueil sur leur chargement. Mission 1 (noyau) et missions 5, 6, 7 (jeux).
+Le correctif ne suffit pas seul : sur le réseau lent, Arcade reste au-dessus de 10 s, car les 70 `.glb` sont chargés avant « Jouer ». C'est la séparation par zone (missions 5 et 7) qui réglera le reste.
 
-## 2. Sauvegardes (réglages)
-- **Import** : fichier limité à 2 Mo ; JSON vérifié ; si le fichier est invalide, message d'erreur clair (modale rouge) ; **confirmation** avant de remplacer la partie ; si `ctx.save.import` échoue, message d'erreur et la partie actuelle n'est pas modifiée.
-- **Export** : erreur capturée (message rouge) ; succès annoncé par une notification.
-- **Effacer la partie** : si le stockage est indisponible, message d'erreur et la partie n'est pas effacée.
-- Testé : fichier invalide et fichier valide (page de test, `captures-sauvegarde/`).
-
-## 3. Composants déjà dans ce zip (mission 2, livraison précédente)
-- Boutique (`shop.js`), message d'erreur (`ui.modal({ tone: 'bad' })`), liseré clair des cartes, toasts en Pixelify Sans, écran-titre `size: 'large'`. Non encore fusionnés dans `main` au moment de cette livraison : ils sont inclus.
-
-## Non fait, hors de mon périmètre
-- **Plafond d'images** (`settings.fpsCap`) : appliqué par la boucle de rendu, donc noyau et jeux. Le réglage existe déjà dans l'interface.
-- **Batterie** : la limitation d'images sur batterie faible doit être décidée par le noyau (mission 1).
-- **Perte du contexte WebGL** : gestion dans le renderer (noyau et jeux). Aucun composant de ma part.
-- **Accueils des jeux** : `createTitleScreen` (normal et `size:'large'`) est prêt et documenté dans `common/ui/AGENT.md`. Les jeux doivent l'appeler : missions 5, 6, 7.
-
-## Points à trancher (Noé)
-- Sur la limite de 2 Mo à l'import : suffisante pour les sauvegardes actuelles, à confirmer.
+## Points à trancher
+- Mission 1 : accepter le correctif de `loader.js` (ou demander une autre solution).
+- Missions 5 et 7 : ne pas attendre tous les `.glb` avant « Jouer ».

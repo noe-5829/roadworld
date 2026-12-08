@@ -20,15 +20,17 @@ export function createWater(ctx) {
   // reflets : le ciel (dégradé, soleil, nuages) est peint dans une petite image 256×128 (aucun fichier) que l'eau reflète, plus fort quand on la regarde de loin (Fresnel)
   const RW = 256, RH = 128, rc = document.createElement('canvas'); rc.width = RW; rc.height = RH;
   const refl = new THREE.CanvasTexture(rc); refl.wrapS = THREE.RepeatWrapping; refl.minFilter = THREE.LinearFilter; refl.generateMipmaps = false;
-  const U = { uSky: { value: refl }, uAmount: { value: 0 } };
+  const U = { uSky: { value: refl }, uAmount: { value: 0 }, uRefl: { value: null }, uTexMat: { value: new THREE.Matrix4() }, uReflOn: { value: 0 } };
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uSky = U.uSky; sh.uniforms.uAmount = U.uAmount;
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSky;\nuniform float uAmount;').replace('#include <envmap_fragment>', `
+    sh.uniforms.uSky = U.uSky; sh.uniforms.uAmount = U.uAmount; sh.uniforms.uRefl = U.uRefl; sh.uniforms.uTexMat = U.uTexMat; sh.uniforms.uReflOn = U.uReflOn;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uTexMat;\nvarying vec4 vRefl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRefl = uTexMat * vec4(position, 1.0);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSky;\nuniform float uAmount;\nuniform sampler2D uRefl;\nuniform float uReflOn;\nvarying vec4 vRefl;').replace('#include <envmap_fragment>', `
       {
         vec3 vd = normalize(vViewPosition);
         vec3 wr = inverseTransformDirection(reflect(-vd, normal), viewMatrix);
         vec2 suv = vec2(atan(wr.z, wr.x) * 0.15915 + 0.5, asin(clamp(wr.y, -1.0, 1.0)) * 0.31831 + 0.5);
         vec3 sky = pow(texture2D(uSky, suv).rgb, vec3(2.2));
+        if (uReflOn > 0.5) { vec4 ruv = vRefl; ruv.xy += normal.xy * 0.05 * ruv.w; sky = texture2DProj(uRefl, ruv).rgb; }
         float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(vd, normal), 0.0, 1.0), 4.0);
         outgoingLight = mix(outgoingLight, sky, clamp(fres * 1.1, 0.0, 0.85) * uAmount);
       }`);
@@ -58,9 +60,39 @@ export function createWater(ctx) {
   mesh.position.y = SEA - 0.05;
   mesh.renderOrder = 2;
   mesh.frustumCulled = false;
+  // vrai miroir (arbres, montagnes, ciel) : la scène est redessinée une fois, vue d'en dessous, dans une petite image (moitié de la vitesse d'image, et seulement quand de l'eau est à l'écran)
+  const mir = { on: false, size: 384, rt: null, cam: new THREE.PerspectiveCamera(), frame: 0, busy: false, tm: new THREE.Matrix4(), plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -SEA + 0.02) };
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), nrm = new THREE.Vector3(0, 1, 0), rot = new THREE.Matrix4();
+  mesh.onBeforeRender = (renderer, scene, camera) => {
+    if (!mir.on || mir.busy || camera === mir.cam) return;
+    if (!mir.rt || mir.rt.width !== mir.size) {
+      if (mir.rt) mir.rt.dispose();
+      mir.rt = new THREE.WebGLRenderTarget(mir.size, Math.round(mir.size / 2), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+      U.uRefl.value = mir.rt.texture;
+    }
+    const c = mir.cam, wp = v1.setFromMatrixPosition(mesh.matrixWorld), cp = v2.setFromMatrixPosition(camera.matrixWorld);
+    U.uReflOn.value = 1;
+    if (cp.y < SEA + 0.1) { U.uReflOn.value = 0; return; }                                    // caméra sous l'eau
+    mir.frame++;
+    if (mir.frame % 2 === 0 && mir.have) { return; }                                              // une image sur deux : on garde le miroir précédent
+    // caméra virtuelle : celle du joueur, retournée par rapport au plan de l'eau
+    const view = v3.copy(wp).sub(cp); view.reflect(nrm).negate().add(wp);
+    rot.extractRotation(camera.matrixWorld);
+    const look = new THREE.Vector3(0, 0, -1).applyMatrix4(rot).add(cp), tgt = new THREE.Vector3().copy(wp).sub(look).reflect(nrm).negate().add(wp);
+    c.position.copy(view); c.up.set(0, 1, 0).applyMatrix4(rot).reflect(nrm); c.lookAt(tgt);
+    c.far = Math.min(camera.far, 1400); c.near = camera.near; c.fov = camera.fov; c.aspect = camera.aspect; c.updateProjectionMatrix(); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+    U.uTexMat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse).multiply(mesh.matrixWorld);
+    // rendu du miroir : sans l'eau, sans ombres recalculées, en ne gardant que ce qui est au-dessus de l'eau
+    const prevRT = renderer.getRenderTarget(), shAuto = renderer.shadowMap.autoUpdate, prevClip = renderer.clippingPlanes, xr = renderer.xr.enabled;
+    mir.busy = true; mesh.visible = false; renderer.shadowMap.autoUpdate = false; renderer.xr.enabled = false; renderer.clippingPlanes = [mir.plane];
+    renderer.setRenderTarget(mir.rt); renderer.clear(); renderer.render(scene, c);
+    renderer.setRenderTarget(prevRT); renderer.clippingPlanes = prevClip; renderer.shadowMap.autoUpdate = shAuto; renderer.xr.enabled = xr; mesh.visible = true; mir.busy = false; mir.have = true;
+  };
   const base = new THREE.Color(0x2f86b4).convertSRGBToLinear(), alt = new THREE.Color(0x3a97bd).convertSRGBToLinear();
   return {
     mesh, setSky,
+    /** Miroir réel : on = actif ; size = largeur de l'image (384 conseillé ; 0 = coupé). */
+    setReflection(on, size) { mir.on = !!on && size !== 0; if (size) mir.size = size; if (!mir.on) { U.uReflOn.value = 0; } },
     update(cam, t) {
       mesh.position.x = Math.round(cam.x / 64) * 64; mesh.position.z = Math.round(cam.z / 64) * 64;
       mesh.position.y = SEA - 0.05 + Math.sin(t * 0.8) * 0.04;

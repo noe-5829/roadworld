@@ -88,6 +88,7 @@ export function createCellBuilder(ctx, deps) {
 }
 
 // ----- routes -------------------------------------------------------------------------------------------------------
+const KERB_TOP = lin(0xa9a8a3), KERB_SIDE = lin(0x6d6c69);
 function roads(b, x0, z0) {
   const Q = [0, 0, 0], tt = { x: 0, z: 0 };
   const run = (vertical, idx) => {
@@ -113,6 +114,16 @@ function roads(b, x0, z0) {
       };
       strip(-hw, hw, y0, y1, road);
       if (hwy) {
+        // vrai relief : bordures de 8 cm (face intérieure, dessus clair, talus extérieur) de chaque côté de la chaussée
+        const at = (k, h, y) => { const p = pt(y === 0 ? t0 : t1, k); p[1] = (y === 0 ? y0 : y1) + h; return p; };
+        const wall = (k, h0, h1, kIn, col) => { const A = at(k, h0, 0), B = at(k, h0, 1), C = at(k, h1, 1), D = at(k, h1, 0), I = pt(t0, kIn); I[1] = y0 + (h0 + h1) / 2; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
+        const slab = (k0, k1, h0, h1, col) => { const A = at(k0, h0, 0), B = at(k1, h1, 0), C = at(k1, h1, 1), D = at(k0, h0, 1), I = pt(t0, (k0 + k1) / 2); I[1] = y0 - 5; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
+        for (const sg of [-1, 1]) {
+          const e = sg * hw, o = sg * (hw + 0.4), q = sg * (hw + 0.7);
+          wall(e, 0, 0.1, sg * (hw + 1), KERB_SIDE);
+          slab(e, o, 0.1, 0.1, KERB_TOP);
+          slab(o, q, 0.1, -0.1, KERB_SIDE);
+        }
         strip(-hw + 0.35, -hw + 0.6, y0 + 0.03, y1 + 0.03, WHITE); strip(hw - 0.6, hw - 0.35, y0 + 0.03, y1 + 0.03, WHITE);
         const m = ((t0 % S) + S) % S;
         if (n % 4 < 2 && m > 20 && m < S - 20) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL);

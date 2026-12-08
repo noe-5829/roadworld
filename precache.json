@@ -1,5 +1,5 @@
 {
- "version": "a0e780cf3391",
+ "version": "fa177ab547ce",
  "files": [
   "./",
   "LICENSE",
@@ -412,6 +412,7 @@
   "common/creatures/rigs.js",
   "common/creatures/spawn.js",
   "common/creatures/spider.js",
+  "common/creatures/wildlife.js",
   "common/fx/index.js",
   "common/fx/particles.js",
   "common/people/build.js",

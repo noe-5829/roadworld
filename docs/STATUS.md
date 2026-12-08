@@ -61,3 +61,6 @@ Fusionné : créatures v2 (+ ambiance, foule), Goofy évolution de la voiture (v
 ## 8 déc. (9 h) — lot 10
 Fusionné : agent 1 (textures du sol, panneaux, villageois, reflets du ciel dans l'eau) et agent interface (boutique commune `shop.js`, messages d'erreur, import/export de sauvegarde sécurisés ; mesures de chargement : pages sous 10 s). Menu et Libre : 0 erreur. Racine : 640 fichiers, 16,7 Mo ; check-imports et check-licenses OK.
 Points signalés : bande de sol rayée à grande vitesse (z-fighting entre vue lointaine et proche, à vérifier sur ton Mac) ; panneau de village sans texte ; préchargement des modèles .glb à faire par les jeux.
+
+## 8 déc. (15 h) — lot 11
+Fusionné : créatures v3 (`wildlife.js`), Libre : voitures garées (collision, position fixe), reflets dans l'eau (arbres/montagnes), relief 3D des routes (bordures), fumée des cheminées ; demande de l'agent interface au socle (textures partagées des .glb, à traiter par l'agent 6 : `docs/requests/10-socle-chargeur-textures.md`). Libre, démo créatures, Goofy : 0 erreur. Racine : 641 fichiers, 16,7 Mo ; check-imports et check-licenses OK.

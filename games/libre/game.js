@@ -15,11 +15,11 @@ import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
 import { loadUpgrades, nextPrice, ORDER } from './drive/upgrades.js';
 import { createTrains } from './trains/index.js';
-import { createWorld, roadAllowed, roadX, settlementNear } from '../../common/world/index.js';
+import { createWorld, heightAt, SEA, roadAllowed, roadX, settlementNear } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
 const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage · B boutique';
-let skyT = 0;
+let skyT = 0, mirT = 0;
 let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
 let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0;
@@ -89,7 +89,7 @@ export default defineGame({
     const qp = new URLSearchParams(location.search).get('q'), tn = ctx.perf.tier.viewDistance;           // niveau de détail : choisi selon la machine (?q=max|standard|light pour forcer)
     world = createWorld(ctx, { quality: ['max', 'standard', 'light'].includes(qp) ? qp : tn >= 700 ? 'max' : tn >= 400 ? 'standard' : 'light', hooks: { decorate: (env, h) => eggs.draw(env, h) } });
     // les voitures du joueur butent sur le train (collision dynamique) ; la circulation, elle, l'ignore
-    { const vwOrig = world.vehicleWorld; world.vehicleWorld = (o) => { const w = vwOrig(o); if (o && o.solid === false) return w; const b = w.blocked; w.blocked = (x, z, r, a) => b(x, z, r, a) || (trains ? trains.blocked(x, z, r) : false); return w; }; }
+    { const vwOrig = world.vehicleWorld; world.vehicleWorld = (o) => { const w = vwOrig(o); if (o && o.solid === false) return w; const b = w.blocked; w.blocked = (x, z, r, a) => b(x, z, r, a) || (trains ? trains.blocked(x, z, r) : false) || (villagers ? villagers.blocked(x, z, r) : false); return w; }; }
     await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p));      // modèles GLB : chargés une fois ; en cas d'échec, modèles de secours en code
     fx = createFx(ctx);
     car = createCar(ctx, world, fx);
@@ -211,6 +211,16 @@ export default defineGame({
       world.setThin(thin); traffic.setThin(thin); wild.setThin && wild.setThin(thin);
     }
     const px = mode === 'car' || photoOn ? vs.x : walker.s.x, pz = mode === 'car' || photoOn ? vs.z : walker.s.z;
+    mirT -= dt;
+    if (mirT <= 0) {                                                // miroir de l'eau : seulement s'il y a de l'eau devant ou autour (coût d'un 2e rendu)
+      mirT = 0.5; const q = world.quality, size = q === 'max' ? 512 : q === 'standard' ? 320 : 0;
+      let near = false; const fw = ctx.camera.getWorldDirection(new ctx.THREE.Vector3()), fl = Math.hypot(fw.x, fw.z) || 1, hx = fw.x / fl, hz = fw.z / fl;
+      if (size) for (let a = -0.9; a <= 0.9 && !near; a += 0.45) for (let d = 30; d <= 380; d += 70) {
+        const c = Math.cos(a), sn = Math.sin(a), x = px + (hx * c - hz * sn) * d, z = pz + (hx * sn + hz * c) * d;
+        if (heightAt(x, z) < SEA - 0.3) { near = true; break; }
+      }
+      world.water.setReflection(near, size);
+    }
     villagers.update(dt, px, pz);
     wild.update(dt, px, pz, mode === 'car' ? Math.abs(sp) : walker.s.speed);
     fx.update(dt);

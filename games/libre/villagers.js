@@ -1,6 +1,7 @@
 // Villageois : des habitants qui marchent sur les trottoirs des villages et des villes quand on s'en approche (common/people, foule instanciée : très peu d'appels de rendu).
 // Ils font des allers-retours le long des rues, s'arrêtent de temps en temps. Rien ne leur fait de mal. Ils disparaissent quand on s'éloigne.
 import { createCrowd } from '../../common/people/index.js';
+import { createVehicle, createTrafficPicker } from '../../common/vehicles/index.js';
 import { settlementAt, heightAt, HWY_HALF, S } from '../../common/world/index.js';
 
 const CITY_P = 60;         // pas des rues d’une ville (common/world/cities : P)
@@ -8,7 +9,9 @@ export function createVillagers(ctx) {
   const maxPeople = Math.max(6, Math.min(36, Math.round((ctx.perf.tier.maxPeople || 16) * 1.5)));
   const crowd = createCrowd(ctx, { max: maxPeople, style: 'lowpoly' });
   const folk = new Map();            // clé « i,j » du lieu → { s, list: [personne] }
-  let scanT = 0;
+  let scanT = 0, picker = null;
+  const maxParked = Math.max(2, Math.min(10, Math.round((ctx.perf.tier.maxCars || 8) * 0.7)));
+  let parkedCount = 0;
   const rnd = Math.random;
 
   function spawn(s) {
@@ -20,12 +23,28 @@ export function createVillagers(ctx) {
       if (id < 0) break;
       list.push({ id, vertical, fixed, t: a, dir: rnd() < 0.5 ? -1 : 1, ext, speed: 1.1 + rnd() * 0.6, pause: rnd() * 4, c: vertical ? s.z : s.x });
     }
-    return { s, list };
+    // voitures garées le long du trottoir (immobiles, avec collision)
+    let sd = (s.seed | 0) + 12345; const prnd = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // même emplacement à chaque visite
+    const parked = [], np = Math.min(city ? 7 : 3, maxParked - parkedCount);
+    if (!picker) picker = createTrafficPicker({ originals: true });
+    for (let k = 0; k < np; k++) {
+      const vertical = prnd() < 0.5, side = prnd() < 0.5 ? -1 : 1, line = city ? Math.floor(prnd() * 5 - 2) * CITY_P : 0, a = (prnd() * 2 - 1) * (city ? 200 : 45);
+      if (Math.abs(a) < 14 && line === 0) continue;                                    // pas au carrefour central
+      const x = vertical ? s.x + line + side * (HWY_HALF - 1.1) : s.x + a, z = vertical ? s.z + a : s.z + line + side * (HWY_HALF - 1.1);
+      try {
+        const pk = picker.next(), v = createVehicle(ctx, { model: pk.model, style: 'lowpoly', color: pk.color, physics: 'realistic', detail: 'low' });
+        v.group.position.set(x, heightAt(x, z), z); v.group.rotation.y = vertical ? (prnd() < 0.5 ? 0 : Math.PI) : (prnd() < 0.5 ? Math.PI / 2 : -Math.PI / 2);
+        v.setHeadlights && v.setHeadlights(false); ctx.scene.add(v.group); parked.push({ v, x, z }); parkedCount++;
+      } catch (e) { break; }
+    }
+    return { s, list, parked };
   }
-  function drop(g) { for (const p of g.list) crowd.remove(p.id); }
+  function drop(g) { for (const p of g.list) crowd.remove(p.id); for (const c of g.parked) { ctx.scene.remove(c.v.group); c.v.dispose && c.v.dispose(); parkedCount--; } }
 
   return {
     group: crowd.group,
+    /** Collision avec les voitures garées (cercle de 2,3 m). */
+    blocked(x, z, r) { for (const g of folk.values()) for (const c of g.parked) { const d = r + 2.3; if ((c.x - x) ** 2 + (c.z - z) ** 2 < d * d) return true; } return false; },
     /** px, pz : position du joueur. */
     update(dt, px, pz) {
       scanT -= dt;

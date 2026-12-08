@@ -4,19 +4,20 @@
 // Repère : avant = −Z, Y haut, origine au sol au centre de l'animal (contrat : mètres, secondes, radians).
 // Mode « sans maillage » (options._noMesh) : la hiérarchie existe et s'anime mais ne dessine rien ; crowd.js lit
 // `parts` (objet + géométrie partagée) pour dessiner des centaines d'instances en quelques appels de rendu.
-import { bakeParts, TAU } from './geo.js';
+import { bakeParts, mergeBaked, TAU } from './geo.js';
 import { resolveType, META } from './registry.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const wrapA = (a) => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
 const caches = new WeakMap();          // THREE → { mat, baked: Map }
 
 function env(THREE) {
   let e = caches.get(THREE);
-  if (!e) { e = { mat: new THREE.MeshLambertMaterial({ vertexColors: true }), baked: new Map() }; caches.set(THREE, e); }
+  if (!e) { e = { mat: new THREE.MeshLambertMaterial({ vertexColors: true }), unlit: new THREE.MeshBasicMaterial({ vertexColors: true }), baked: new Map() }; caches.set(THREE, e); }
   return e;
 }
 /** Matériau partagé (utile pour les foules instanciées). */
-export function sharedMaterial(THREE) { return env(THREE).mat; }
+export function sharedMaterial(THREE, unlit) { const e = env(THREE); return unlit ? e.unlit : e.mat; }   // unlit : couleurs pures, sans éclairage (lucioles qui brillent la nuit)
 
 /** Cuit (une seule fois par type/style/variante) les géométries d'un modèle. */
 function bakeModel(THREE, id, style, variant) {
@@ -36,8 +37,8 @@ function bakeModel(THREE, id, style, variant) {
 export function disposeCreatureCaches(THREE) {
   const e = caches.get(THREE);
   if (!e) return;
-  for (const m of e.baked.values()) for (const g of [m.body, m.head, m.tail, ...m.limbs]) if (g) g.dispose();
-  e.mat.dispose(); caches.delete(THREE);
+  for (const m of e.baked.values()) for (const g of [m.body, m.head, m.tail, ...m.limbs, m.lod1]) if (g) g.dispose();
+  e.mat.dispose(); e.unlit.dispose(); caches.delete(THREE);
 }
 
 /**
@@ -57,7 +58,7 @@ export function createCreature(a, b, c) {
   if (!id) throw new Error('createCreature : type inconnu « ' + type + ' » (voir listCreatures())');
   const style = opts.style === 'voxel' ? 'voxel' : 'lowpoly', meta = META[id];
   const variant = (opts.variant | 0) % meta.variants, noMesh = !!opts._noMesh;
-  const baked = bakeModel(THREE, id, style, variant), def = baked.def, mat = env(THREE).mat;
+  const baked = bakeModel(THREE, id, style, variant), def = baked.def, mat = sharedMaterial(THREE, meta.unlit);
   const scale = (opts.scale === undefined ? 1 : opts.scale) * (meta.scale || 1), shadows = opts.shadows !== false;
   const parts = [];                                               // { obj, geo } : de quoi dessiner sans scène
 
@@ -80,21 +81,33 @@ export function createCreature(a, b, c) {
   const hb = def.head ? def.head.base : null;
   if (head && hb) head.rotation.set(hb.x, hb.y, hb.z);
   const limbs = def.limbs.map((l, i) => ({ l, o: mesh(baked.limbs[i], l.up ? host : rig, l.pivot), sg: l.sg === undefined ? 1 : l.sg }));
+  if (opts._lod && !baked.lod1) {                                // niveau de détail lointain : tout le modèle, pose de repos, un seul maillage
+    group.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(model.matrixWorld).invert();
+    baked.lod1 = mergeBaked(THREE, parts.map((p) => ({ geo: p.geo, m: new THREE.Matrix4().multiplyMatrices(inv, p.obj.matrixWorld) })));
+    baked.lod1Tris = baked.lod1.attributes.position.count / 3;
+  }
+  model.updateMatrix();
   const headY = def.head ? def.head.pivot[1] : 0, headZ = def.head ? def.head.pivot[2] : 0;
   const drop = headY * 0.42;                                      // de combien la tête descend pour brouter
 
   const g = def.gait, k = g.kind, seed = Math.random() * TAU, isQuad = def.rig === 'quad';
   let cycle = seed, amp = 0, t = seed * 3, fl = seed, sw = seed;  // phase de marche · amplitude · temps · battement · nage
+  let lk = 0, lyaw = 0, al = 0;                                    // regard (poids, angle lissé) · alerte lissée
   let bk = 0, pt = 0, gr = 0, grT = 3 + Math.random() * 6, grD = 0; // virage · tangage · brouter (progression, minuteur, durée)
 
   const C = {
-    group, id, name: meta.name, kind: meta.kind, biomes: meta.biomes.slice(), style, variant, scale, speed: 0, anim: 'idle', bank: 0, pitch: 0, glide: 0, parts,
+    group, model, lod1: baked.lod1 || null, lod1Tris: baked.lod1Tris || 0, id, name: meta.name, kind: meta.kind, look: null, alert: 0,
+    biomes: meta.biomes.slice(), style, variant, scale, speed: 0, anim: 'idle', bank: 0, pitch: 0, glide: 0, parts,
     info: { height: def.height * scale, length: def.length * scale, radius: def.radius * scale, triangles: baked.tris | 0, drawCalls: 1 + (head ? 1 : 0) + (tail ? 1 : 0) + limbs.length, walkSpeed: g.walk, runSpeed: g.run },
     /** 'idle' | 'walk' | 'run' (ou { speed } en m/s). La créature ne se déplace pas : le jeu déplace `group`. */
     play(anim, o) {
       C.anim = anim;
       C.speed = o && o.speed !== undefined ? o.speed : anim === 'run' ? g.run : anim === 'walk' ? g.walk : 0;
     },
+    /** Regarde un point du monde (la tête tourne, ±63°, avec un poids w 0–1) ; lookOff() pour arrêter. Le corps, lui, se tourne via group.rotation.y. */
+    lookAt(x, z, w) { if (!C.look) C.look = { x, z, w: 1 }; C.look.x = x; C.look.z = z; C.look.w = w === undefined ? 1 : w; },
+    lookOff() { C.look = null; },
     setSpeed(v) { C.speed = v; C.anim = v < 0.05 ? 'idle' : v > g.walk * 1.6 ? 'run' : 'walk'; },
     /** Tourne vers une direction monde (dx, dz) : l'avant du modèle est −Z. */
     face(dx, dz) { group.rotation.y = Math.atan2(-dx, -dz); },
@@ -105,7 +118,8 @@ export function createCreature(a, b, c) {
       const sp = C.speed, moving = sp > 0.05, flying = k === 'fly', swimming = k === 'swim';
       if (moving && !flying && !swimming) cycle += dt * (sp / g.stride) * TAU;
       amp += ((moving ? clamp(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
-      const A = amp, idle = 1 - Math.min(1, A * 1.5), ph = cycle, bob = g.bob * A;
+      al += (C.alert - al) * Math.min(1, dt * 5);                  // alerte : tête haute, immobile, sans balancement
+      const A = amp, idle = (1 - Math.min(1, A * 1.5)) * (1 - al * 0.7), ph = cycle, bob = g.bob * A;
       const gal = isQuad && k === 'trot' ? clamp((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;   // trot → galop
       const e = Math.min(1, dt * 6); bk += (C.bank - bk) * e; pt += (C.pitch - pt) * e;
       if (flying) fl += dt * g.flap * (1 - 0.8 * C.glide);
@@ -143,17 +157,22 @@ export function createCreature(a, b, c) {
       } else {                                                      // trot, galop, oiseau
         rig.position.y = def.baseY + (Math.abs(Math.cos(ph)) * (1 - gal) + Math.max(0, Math.sin(ph)) * 2.5 * gal) * bob;
         pitch = rig.rotation.x = Math.sin(ph * 2) * 0.015 * A * (1 - gal) + Math.cos(ph) * 0.1 * gal * A;
-        rig.rotation.z = def.roll + Math.sin(ph) * 0.02 * A * (1 - gal);   // le poids passe d'un côté à l'autre
+        rig.rotation.z = def.roll + Math.sin(ph) * 0.02 * A * (1 - gal) + bk * 0.35;   // le poids passe d'un côté à l'autre ; le corps se penche dans les virages
       }
 
       if (head) {
-        if (meta.graze && idle > 0.9) {                             // au repos, de temps en temps, on broute
+        if (meta.graze && idle > 0.9 && al < 0.2) {                             // au repos, de temps en temps, on broute
           grT -= dt;
           if (grT <= 0) { if (grD <= 0) { grD = 2.5 + Math.random() * 2.5; grT = grD; } else { grD = 0; grT = 6 + Math.random() * 8; } }
         } else if (grD > 0) { grD = 0; grT = 6; }
         gr += ((grD > 0 ? 1 : 0) - gr) * Math.min(1, dt * 2.5);
         head.rotation.x = hb.x - pitch * 0.8 - gr * 0.85 + (k === 'bound' ? -Math.cos(ph) * 0.12 * A : Math.sin(ph * 2) * 0.05 * A) + Math.sin(t * 0.9) * 0.03 * idle;
-        head.rotation.y = hb.y + Math.sin(t * 0.55 + seed) * 0.2 * idle * (1 - gr); head.rotation.z = hb.z;
+        const lw = C.look ? C.look.w : 0;
+        lk += (lw - lk) * Math.min(1, dt * 4);
+        if (C.look) lyaw += (clamp(wrapA(Math.atan2(-(C.look.x - group.position.x), -(C.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
+        else lyaw -= lyaw * Math.min(1, dt * 4);
+        head.rotation.y = hb.y + Math.sin(t * 0.55 + seed) * 0.2 * idle * (1 - gr) * (1 - lk) + lyaw * lk; head.rotation.z = hb.z;
+        head.rotation.x += al * 0.22;
         head.position.y = headY - gr * drop;
         if (k === 'bird') head.position.z = headZ + Math.sin(ph) * 0.045 * A;       // le pigeon avance la tête à chaque pas
         else if (id === 'spider') head.rotation.x += Math.sin(t * 6) * 0.04 * idle;  // mandibules qui frémissent
