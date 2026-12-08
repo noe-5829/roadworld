@@ -15,6 +15,30 @@ const CONCURRENCY = 4;
  */
 export function createLoader(renderer, deps = {}) {
   const THREE = window.THREE;
+
+  // Partage des images (demande docs/requests/10-socle-chargeur-textures.md) : une seule requête par URL d'image.
+  // Les modèles d'une même famille référencent le même colormap.png : sans ce partage, chacun en redemande une copie,
+  // en parallèle, et le cache ne sert pas. Patch unique de THREE.ImageLoader et THREE.ImageBitmapLoader (utilisés par
+  // GLTFLoader et TextureLoader selon le navigateur). Une image terminée reste en mémoire : une image 512 px ≈ 1 Mo décodé,
+  // quelques URL seulement. Un échec n'est pas gardé : il sera retenté.
+  if (THREE && !THREE.__rwImageShare) {
+    THREE.__rwImageShare = true;
+    const images = new Map();                              // URL -> promesse de l'image (en cours ou terminée)
+    for (const C of [THREE.ImageLoader, THREE.ImageBitmapLoader]) {
+      if (!C || !C.prototype || typeof C.prototype.load !== 'function') continue;
+      const orig = C.prototype.load;
+      C.prototype.load = function (url, onLoad, onProgress, onError) {
+        let p = images.get(url);
+        if (!p) {
+          p = new Promise((res, rej) => orig.call(this, url, res, undefined, rej));
+          images.set(url, p);
+          p.catch(() => images.delete(url));
+        }
+        p.then((img) => onLoad && onLoad(img), (e) => onError && onError(e));
+        return null;
+      };
+    }
+  }
   const registry = new Map();
   const promises = new Map();
   const values = new Map();
