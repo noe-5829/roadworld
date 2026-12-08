@@ -64,3 +64,6 @@ Points signalés : bande de sol rayée à grande vitesse (z-fighting entre vue l
 
 ## 8 déc. (15 h) — lot 11
 Fusionné : créatures v3 (`wildlife.js`), Libre : voitures garées (collision, position fixe), reflets dans l'eau (arbres/montagnes), relief 3D des routes (bordures), fumée des cheminées ; demande de l'agent interface au socle (textures partagées des .glb, à traiter par l'agent 6 : `docs/requests/10-socle-chargeur-textures.md`). Libre, démo créatures, Goofy : 0 erreur. Racine : 641 fichiers, 16,7 Mo ; check-imports et check-licenses OK.
+
+## 8 déc. (15 h 30) — lot 12
+Fusionné : agent 6 (socle) : textures partagées dans `common/core/loader.js` (1 requête par image). Mesures gzip réseau lent : Arcade 27,5 → 21,3 s, Libre 29,4 → 25,5 s. **Encore au-dessus de 10 s** : reste à faire par les jeux (charger seulement la zone de départ, le reste après « Jouer ») et Goofy (118 requêtes). Menu, Libre, Goofy, Arcade : 0 erreur.
