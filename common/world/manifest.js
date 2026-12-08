@@ -1,6 +1,7 @@
 // Manifeste des ressources de common/world : les modèles GLB (Kenney, CC0) du monde commun. Ids « dossier/nom », URL relatives à CE fichier.
 // Rien d'autre n'est chargé (terrain, arbres, train : tout est construit en code). Hors connexion : fichiers locaux seulement.
 export const manifest = {
+  'textures/world-detail': { type: 'texture', data: true, url: '../../assets/textures/world-detail.png' },   // grain du sol, bitume, taches (fabriquée par assets/textures/make-world-textures.py)
   'roads/road-straight': { type: 'gltf', url: '../../assets/models/roads/road-straight.glb' },
   'roads/road-crossroad': { type: 'gltf', url: '../../assets/models/roads/road-crossroad.glb' },
   'roads/road-bend': { type: 'gltf', url: '../../assets/models/roads/road-bend.glb' },

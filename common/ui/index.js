@@ -7,6 +7,7 @@ import { createBanknotes } from './money.js';
 import { createCard } from './card.js';
 import { createGarage } from './garage.js';
 import { applyMotion } from './settings.js';
+import { createShop } from './shop.js';
 import { root } from './dom.js';
 
 export { icon, iconNames } from './icons.js';
@@ -15,6 +16,8 @@ export { PALETTE } from './garage.js';
 export { createPanelCycle, PANEL_STATES } from './panels.js';
 // Écran-titre commun (accueil des jeux et du menu) : voir title.js.
 export { createTitleScreen } from './title.js';
+// Boutique (liste d'achats dans une fenêtre) : voir shop.js.
+export { createShop } from './shop.js';
 
 export function createUI(ctx) {
   root();
@@ -33,6 +36,7 @@ export function createUI(ctx) {
     banknote: createBanknotes(ctx),
     // ---- ajouts rétro-compatibles ----
     card: createCard(),
+    shop: createShop(ctx),
     garage: createGarage(),
     settings: {
       open(onClose) { ui.pause.openSettings(onClose); },

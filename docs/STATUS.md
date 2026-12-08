@@ -57,3 +57,7 @@ Fusionné : rapport du testeur (agent 4) : 0 erreur sur toutes les pages, charge
 
 ## 8 déc. (7 h 30) — lot 9
 Fusionné : créatures v2 (+ ambiance, foule), Goofy évolution de la voiture (verte → rouge → jaune, améliorer U), revue 5, Libre réalisme (agent 1), Arcade (issue #30), cascades v1.1 (repères de rampe). Menu/Libre/Goofy/Arcade/démos créatures et cascades : 0 erreur. Racine : 636 fichiers, 16,5 Mo ; check-imports et check-licenses OK.
+
+## 8 déc. (9 h) — lot 10
+Fusionné : agent 1 (textures du sol, panneaux, villageois, reflets du ciel dans l'eau) et agent interface (boutique commune `shop.js`, messages d'erreur, import/export de sauvegarde sécurisés ; mesures de chargement : pages sous 10 s). Menu et Libre : 0 erreur. Racine : 640 fichiers, 16,7 Mo ; check-imports et check-licenses OK.
+Points signalés : bande de sol rayée à grande vitesse (z-fighting entre vue lointaine et proche, à vérifier sur ton Mac) ; panneau de village sans texte ; préchargement des modèles .glb à faire par les jeux.

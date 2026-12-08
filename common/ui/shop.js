@@ -1,0 +1,63 @@
+// Boutique : liste d'achats dans une fenêtre (même modale que le reste de l'interface).
+// Chaque ligne montre pictogramme, nom, note, prix et état (Possédé · Verrouillé · Acheter).
+// Le prix est vert (argent) s'il est abordable, rouge sinon. Le jeu décide de l'achat dans onBuy.
+import { h, clear } from './dom.js';
+import { icon } from './icons.js';
+
+const fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' $';
+
+/**
+ * createShop(ctx) → { show(o) }
+ * show({
+ *   title: 'Boutique', cash: 1240,
+ *   items: [{ id, name, price, icon?:'bolt', note?:'Gratuit', owned?:bool, locked?:bool }],
+ *   onBuy(item) → true si l'achat est fait (l'article passe « Possédé ») ; false sinon,
+ *   onClose?()
+ * })
+ * ctx.ui.modal est utilisé pour la fenêtre (Échap et « Fermer » la ferment).
+ */
+export function createShop(ctx) {
+  return {
+    show(o = {}) {
+      const items = (o.items || []).map((x) => ({ ...x }));
+      let cash = Number(o.cash) || 0;
+      const body = h('div', { class: 'rw-shop' });
+      const head = h('p', { class: 'rw-shop-cash' });
+
+      const render = () => {
+        head.textContent = '';
+        head.append(h('span', { class: 'rw-sub', text: 'Argent' }), h('span', { class: 'rw-num rw-money', text: fmt(cash) }));
+        clear(body);
+        for (const it of items) {
+          const can = !it.owned && !it.locked && cash >= (it.price || 0);
+          const status = it.owned ? 'Possédé' : it.locked ? 'Verrouillé' : (it.price ? fmt(it.price) : 'Gratuit');
+          const priceCls = it.owned || it.locked ? 'rw-sub' : can || !it.price ? 'rw-num rw-money' : 'rw-num rw-bad';
+          const btn = h('button', {
+            class: 'rw-btn rw-btn--small ' + (can ? '' : 'rw-btn--secondary'),
+            attrs: { type: 'button', ...(can ? {} : { disabled: '' }) },
+            text: it.owned ? 'OK' : it.locked ? '—' : 'Acheter',
+            on: { click: () => {
+              if (!can) return;
+              const ok = o.onBuy ? o.onBuy(it) : false;
+              if (ok) { it.owned = true; cash -= it.price || 0; render(); }
+            } },
+          });
+          body.appendChild(h('div', { class: 'rw-row rw-shop-row' + (it.owned ? ' is-owned' : '') },
+            h('span', { class: 'rw-ico-lg', html: it.icon ? icon(it.icon) : '' }),
+            h('span', { class: 'rw-shop-name' }, h('b', { class: 'rw-pixel-text', text: it.name }), it.note ? h('small', { class: 'rw-sub', text: it.note }) : null),
+            h('span', { class: priceCls, text: status }),
+            btn));
+        }
+        if (!items.length) body.appendChild(h('p', { class: 'rw-sub', text: 'Rien à acheter pour le moment.' }));
+      };
+
+      render();
+      const bodyWrap = h('div', { class: 'rw-shop-wrap' }, head, body);
+      ctx.ui.modal({
+        title: o.title || 'Boutique',
+        body: bodyWrap,
+        actions: [{ label: 'Fermer', kind: 'primary', onPress: () => o.onClose && o.onClose() }],
+      });
+    },
+  };
+}

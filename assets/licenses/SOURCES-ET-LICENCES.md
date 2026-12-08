@@ -16,3 +16,4 @@ Une ligne par ressource ajoutée (ne réécris pas les lignes des autres). Garde
 | Three.js r128, examples/js (GLTFLoader) | mrdoob et contributeurs | MIT (`three-LICENSE.txt`) | https://threejs.org | `vendor/three/` (chargement des modèles .glb) |
 | Anton (Regular), anciennes polices de la v17 | Vernon Adams | SIL OFL 1.1 (`assets/licenses/legacy-fonts-OFL.txt`) | https://fonts.google.com/specimen/Anton | `legacy/src/fonts/anton.woff` (version d'archive uniquement) |
 | Fira Sans (400, 500, 600, 700), anciennes polices de la v17 | The Mozilla Foundation, Telefonica S.A., Carrois Corporation | SIL OFL 1.1 (`assets/licenses/legacy-fonts-OFL.txt`) | https://github.com/mozilla/Fira | `legacy/src/fonts/fira*.woff` (version d'archive uniquement) |
+| world-detail.png | généré par `assets/textures/make-world-textures.py` (bruit calculé, Agent 1) | aucune source externe (domaine public) | — | grain du sol et bitume de `common/world/` |

@@ -1,5 +1,5 @@
 {
- "version": "1e6bb634c609",
+ "version": "a0e780cf3391",
  "files": [
   "./",
   "LICENSE",
@@ -383,6 +383,7 @@
   "assets/models/vehicles/wheel-tractor-dark-front.glb",
   "assets/models/vehicles/wheel-tractor-front.glb",
   "assets/models/vehicles/wheel-truck.glb",
+  "assets/textures/world-detail.png",
   "common/core/api-version.js",
   "common/core/audio.js",
   "common/core/boot.js",
@@ -465,6 +466,7 @@
   "common/ui/pause.js",
   "common/ui/screens.css",
   "common/ui/settings.js",
+  "common/ui/shop.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
   "common/vehicles/build.js",
@@ -496,6 +498,7 @@
   "common/world/relief.js",
   "common/world/roads.js",
   "common/world/shape.js",
+  "common/world/signs.js",
   "common/world/sites.js",
   "common/world/terrain.js",
   "common/world/vegetation/goofy.js",
@@ -611,6 +614,7 @@
   "games/libre/manifest.js",
   "games/libre/traffic/index.js",
   "games/libre/trains/index.js",
+  "games/libre/villagers.js",
   "games/libre/wildlife/index.js",
   "index.html",
   "manifest.webmanifest",

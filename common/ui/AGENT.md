@@ -66,6 +66,10 @@ const title = createTitleScreen({
 ```
 `mount: false` ne l'ajoute pas à l'interface (à faire soi-même). Dans la page du jeu, `data-theme` doit être posé dans le HTML pour que l'écran ait déjà ses couleurs.
 - **Pictogrammes** : `icon('lock')` (cadenas) ajouté à `icons.js`.
+- **Boutique** (`shop.js`, `ui.shop`) : `ui.shop.show({ title, cash, items:[{id,name,price,icon?,note?,owned?,locked?}], onBuy(item)→bool, onClose? })`. Chaque ligne : pictogramme, nom, note, prix (vert si abordable, rouge sinon), état (Possédé / Verrouillé / Acheter). `onBuy` renvoie `true` si l'achat est fait : l'article passe « Possédé » et l'argent baisse.
+- **Message d'erreur** : `ui.modal({ tone:'bad', title, body, actions })` — titre rouge clair avec pictogramme et liseré rouge en haut. Pour une notification brève : `ui.toast(texte, { kind:'bad' | 'good' })`.
+- **Cartes d'écran** (pause, modale, fin de partie) : contour noir 3 px et ombre pleine, plus un liseré clair extérieur pour qu'elles se détachent du fond sombre.
+- **Toasts** : texte en Pixelify Sans (phrases lisibles), plus en capitales Silkscreen.
 - `ui.loading.show(titre)` · `progress(0–1)` (barre en 20 paliers) · `hide()`.
 - `ui.toast(texte, { kind:'info'|'good'|'bad', duration })` — 4 au plus à l'écran.
 - `ui.modal({ title, body (texte ou nœud), actions:[{label, kind:'primary'|'secondary'|'danger'|'good', onPress}], dismissable })` → `{ close }`.

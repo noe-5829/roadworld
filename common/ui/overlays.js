@@ -1,5 +1,6 @@
 // Écran de chargement, toasts, fenêtres modales et écran de fin de partie.
 import { h, root, clear, arrowNav } from './dom.js';
+import { icon } from './icons.js';
 
 export function createOverlays(ctx) {
   /* ---------- chargement ---------- */
@@ -42,14 +43,15 @@ export function createOverlays(ctx) {
   }
 
   /* ---------- modale / fin de partie ---------- */
-  function dialog(cls, title, bodyNode, actions, dismissable) {
+  function dialog(cls, title, bodyNode, actions, dismissable, tone) {
     const prevFocus = document.activeElement;
     const card = h('div', { class: 'rw-card rw-pop ' + cls, attrs: { role: 'dialog', 'aria-modal': 'true' } });
     const overlay = h('div', { class: 'rw-screen rw-dim' }, card);
     const close = () => { overlay.remove(); removeEventListener('keydown', onKey, true); prevFocus && prevFocus.focus && prevFocus.focus(); };
     const onKey = (e) => { if (e.key === 'Escape' && dismissable) { e.stopPropagation(); close(); } };
     addEventListener('keydown', onKey, true);
-    if (title) card.appendChild(h('h2', { class: 'rw-title', text: title }));
+    if (tone === 'bad') card.classList.add('rw-modal--bad');
+    if (title) card.appendChild(h('h2', { class: 'rw-title' }, tone === 'bad' ? h('span', { class: 'rw-ico-lg', html: icon('cross') }) : null, title));
     if (bodyNode) card.appendChild(bodyNode);
     const bar = h('div', { class: 'rw-actions' });
     (actions && actions.length ? actions : [{ label: 'OK', kind: 'primary' }]).forEach((a) => {
@@ -64,8 +66,8 @@ export function createOverlays(ctx) {
   const kindClass = (k) => (k === 'danger' ? 'rw-btn--danger' : k === 'secondary' ? 'rw-btn--secondary' : k === 'good' ? 'rw-btn--good' : '');
   const asNode = (b) => (b == null ? null : typeof b === 'object' ? b : h('p', { class: 'rw-sub', text: String(b) }));
 
-  /** ui.modal({ title, body, actions:[{label, kind:'primary'|'secondary'|'danger'|'good', onPress}], dismissable }) */
-  function modal(o = {}) { return dialog('rw-modal', o.title, asNode(o.body), o.actions, o.dismissable !== false); }
+  /** ui.modal({ title, body, actions:[{label, kind:'primary'|'secondary'|'danger'|'good', onPress}], dismissable, tone:'bad' }) — tone 'bad' : message d'erreur (titre rouge, pictogramme). */
+  function modal(o = {}) { return dialog('rw-modal', o.title, asNode(o.body), o.actions, o.dismissable !== false, o.tone); }
   /** ui.gameOver({ title, rows:[{label,value}], actions }) */
   function gameOver(o = {}) {
     const rows = h('ul', { class: 'rw-list rw-over-rows' }, (o.rows || []).map((r) => h('li', { class: 'rw-row' }, h('span', { text: r.label }), h('b', { class: 'rw-val', text: String(r.value) }))));

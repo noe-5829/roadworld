@@ -34,7 +34,7 @@
 
 /* toasts */
 .rw-toasts { position: fixed; top: calc(var(--u) * 8); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .8); z-index: 60; pointer-events: none; }
-.rw-toast { padding: calc(var(--u) * .9) calc(var(--u) * 2); font: 400 calc(var(--u) * 1.8) / 1.2 var(--rw-font-pixel); color: var(--rw-ink); background: var(--rw-paper); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); animation: rw-toast-in .26s steps(4) both; }
+.rw-toast { padding: calc(var(--u) * .9) calc(var(--u) * 2); font: 400 calc(var(--u) * 1.8) / 1.25 var(--rw-font-text); letter-spacing: 0; text-transform: none; color: var(--rw-ink); background: var(--rw-paper); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); animation: rw-toast-in .26s steps(4) both; }
 .rw-toast--good { background: var(--rw-green); } .rw-toast--bad { background: var(--rw-red-deep); color: var(--rw-white); }
 .rw-toast.is-out { animation: rw-toast-out .26s steps(4) both; }
 @keyframes rw-toast-in { from { transform: translateY(calc(var(--u) * -3)); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -66,3 +66,21 @@
 .rw-title-screen--large .rw-title-tag { font-size: calc(var(--u) * 1.8); }
 .rw-title-screen--large .rw-title-menu { gap: calc(var(--u) * 1.6); }
 .rw-title-screen--large .rw-btn--block { min-height: calc(var(--u) * 5); font-size: calc(var(--u) * 1.9); }
+
+/* cartes d'écran : liseré clair extérieur, pour qu'elles se détachent du fond sombre (contour noir + ombre pleine gardés) */
+.rw-pause, .rw-modal, .rw-over { outline: max(2px, calc(var(--u) * .2)) solid var(--rw-paper-deep); outline-offset: 0; }
+/* message d'erreur : titre rouge clair, liseré rouge en haut */
+.rw-modal--bad { box-shadow: var(--rw-shadow), inset 0 calc(var(--u) * .7) 0 var(--rw-red); }
+.rw-modal--bad .rw-title { color: var(--rw-red-light); text-shadow: 3px 3px 0 var(--rw-ink); display: flex; align-items: center; gap: calc(var(--u) * 1); }
+.rw-modal--bad .rw-title .rw-ico-lg svg { height: calc(var(--u) * 2.4); width: auto; display: block; fill: var(--rw-red-light); }
+
+/* boutique (shop.js) */
+.rw-shop-wrap { display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); }
+.rw-shop-cash { margin: 0; display: flex; justify-content: space-between; align-items: center; }
+.rw-shop { display: flex; flex-direction: column; gap: calc(var(--u) * 1); }
+.rw-shop-row { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: calc(var(--u) * 1.2); }
+.rw-shop-name { display: flex; flex-direction: column; gap: calc(var(--u) * .3); }
+.rw-shop-name small { font-size: calc(var(--u) * 1.1); }
+.rw-shop-row.is-owned { opacity: .75; }
+.rw-money { color: var(--rw-money); }
+.rw-bad { color: var(--rw-red-light); }

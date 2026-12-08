@@ -44,6 +44,25 @@ export function createWorld(ctx, opts = {}) {
   const hooks = opts.hooks || {};
 
   const world = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // détail du sol : une petite texture qui se répète, ajoutée à la couleur de chaque sommet (grain de l'herbe et de la terre, gravillons et fissures du bitume, taches de teinte). Le bitume est reconnu à sa couleur grise et sombre.
+  const grey = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, THREE.RGBAFormat); grey.needsUpdate = true;     // en attendant la vraie texture : gris neutre (rien ne change)
+  const detail = { value: grey };
+  world.onBeforeCompile = (sh) => {
+    sh.uniforms.uDetail = detail;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWxz;\nvarying float vDist;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWxz = (modelMatrix * vec4(position, 1.0)).xz; vDist = length((modelViewMatrix * vec4(position, 1.0)).xyz);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWxz;\nvarying float vDist;\nuniform sampler2D uDetail;').replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        float dist = vDist;
+        float near = 1.0 - smoothstep(15.0, 80.0, dist);
+        vec3 fine = texture2D(uDetail, vWxz * 0.55).rgb, mid = (texture2D(uDetail, vWxz * 0.031).rgb + texture2D(uDetail, vWxz * 0.0137 + 0.37).rgb) * 0.5;
+        float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+        float lum = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+        float asph = (1.0 - smoothstep(0.03, 0.10, (mx - mn) / max(mx, 0.001))) * (1.0 - smoothstep(0.07, 0.22, lum));
+        float grain = (fine.r - 0.5) * 0.55 * near, blotch = (mid.b - 0.5) * 0.6;
+        diffuseColor.rgb *= mix(1.0 + grain + blotch, 0.62 + 0.8 * mix(0.5, fine.g, near) + (mid.g - 0.5) * 0.3, asph);
+      }`);
+  };
+  world.customProgramCacheKey = () => 'world-detail';
   const windows = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const colliders = createColliders(CELL);
   const prebuilt = new Map(), farPre = new Map(), lastCam = { x: 1e9, z: 1e9, n: 0 };                                     // cellules construites d'avance (écran de chargement)
@@ -91,6 +110,11 @@ export function createWorld(ctx, opts = {}) {
     heightAt, biomeOf,
     /** Charge les modèles GLB (une seule fois, mis en cache) et les convertit. Un échec laisse les modèles de secours en code. À appeler avant prebuild. */
     async load(onProgress) {
+      try {                                                           // la texture de détail : un échec laisse simplement le sol uni
+        await ctx.loader.load(['textures/world-detail']);
+        const t = ctx.loader.get('textures/world-detail');
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; detail.value = t; world.needsUpdate = true;
+      } catch (e) { console.warn('[world] texture de détail :', e.message || e); }
       await models.load(onProgress);
       if (models.errors.length) console.warn('[world] modèles :', models.errors.join(' | '));
       if (models.ready) applyNature(templates, models);
