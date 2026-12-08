@@ -1,0 +1,19 @@
+# Travail des agents — un fichier par agent
+Noé dit seulement : **« Go, lis `docs/TRAVAIL/agent-N.md` »**. L'agent lit ce fichier, puis `AGENTS.md` et le `AGENT.md` de son dossier, et fait ce qui est écrit. Mis à jour par le chef (8 déc., d'après `docs/RETOURS-NOE-8DEC.md`).
+
+## Règles pour tous
+- Reste dans ton dossier (`OWNERS.md`). Pour toucher au dossier d'un autre : demande dans `docs/requests/`.
+- **Livre petit et souvent** : un zip dès qu'une étape marche (toutes les 1 à 2 heures de travail), jamais un gros paquet à la fin.
+- Dans ton `LIVRAISON.md`, la **première section** s'appelle `## MESSAGE POUR LE CHEF` : ce que tu as fait en 3 lignes, ce qui te bloque, les assets dont tu as besoin (nom exact du pack, lien, licence).
+- Teste avec de vraies captures d'écran ; aucune erreur console ; budget M1 (`docs/PERFORMANCE.md`) ; chargement ≤ 10 s.
+- Tout ce qui sert à Libre ET Goofy va dans `common/` (partagé), pas copié dans chaque jeu.
+- Pas de son. Pas de textes gênants ou longs dans les menus. Aucun « brain rot » nulle part.
+- Besoin d'assets (voitures, armes, maisons…) : demande-les au chef, qui les demande à Noé. Licences acceptées : CC0, CC-BY, MIT (usage gratuit autorisé). Écris la source dans `assets/licenses/SOURCES-ET-LICENCES.md`.
+- Tu n'as plus de tâche ? Ne t'arrête pas : prends des captures de ton jeu, cherche ce qui est moche ou bugué, corrige dans ton dossier ou fais une demande.
+
+## Décisions de Noé du 8 déc. (valables pour tous)
+- Voiture finale de Goofy : plus de « Léviathan » ; nom de voiture : **Bolide X** (provisoire). Disponible après ~5 h de jeu, à acheter, jamais donnée.
+- Goofy : armes sur la voiture, toutes achetables et améliorables : mitrailleuse, lance-roquettes, lames et pointes, canon actuel amélioré.
+- Libre : la carte (minimap/carte) est supprimée pour l'instant.
+- Échap = menu pause avec un onglet **Boutique** (améliorations, réparation, armes pour Goofy) ; plus d'overlays séparés (les deux overlays sont supprimés).
+- Icône d'onglet du navigateur : un **R** jaune sur fond bleu, plein (pas pointillé).
