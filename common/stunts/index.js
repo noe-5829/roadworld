@@ -4,6 +4,8 @@ export { createStuntTracker } from './tracker.js';
 export { createAirControl } from './air.js';
 export { createStuntHud } from './hud.js';
 export { STUNT_PRESETS, resolveConfig as resolveStuntConfig } from './config.js';
+export { planRamp, describePlan, trajectoryPoints, trickAirTime, needAirTime, runUpDistance, gravityOf, VY_MAX, GRAVITY, REACTION } from './ramps.js';
+export { createRampGuide } from './guide.js';
 export { jumpReward, trickReward, roadReward, comboMultiplier } from './money.js';
 
-export const STUNTS_VERSION = '1.0.0';
+export const STUNTS_VERSION = '1.1.0';

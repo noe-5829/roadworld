@@ -74,7 +74,7 @@ function exitCar() {
   GS.onFoot = true; footFalling = false; footJumpHeld = false;
   avatar.ph = 0; avatar.aim = 0; avatar.fall = 0; setPersonLOD(avatar, false);
   footGY = GS.P.y = Math.max(surfaceAt(GS.P.x, GS.P.z), WATER);
-  setR(4); engineMute(true); applyCamMode();
+  setR(GS.viewR()); engineMute(true); applyCamMode();
   showHint('<kbd>F</kbd> remonter · <kbd>C</kbd> rappeler la voiture', 3400);
 }
 // ---- remonter (force : on est mort à pied, on repart au volant) ----

@@ -1,10 +1,10 @@
 // Panneau de triche : par-dessus le jeu, ouvert par cheats.html (?triche) ou par l'entrée « Triche » des réglages.
 // Il n'agit que dans Goofy et passe uniquement par ctx.save et les systèmes du jeu.
 import { GS, host } from '../engine/shared.js';
-import { GOOFY } from '../config.js';
 import { GOOFY_STUFF } from '../fx/goofy-stuff.js';
 import { save } from '../player/30-state.js';
 import { paintCar } from '../player/64-survival.js';
+import { refreshOwn } from '../player/vehicle.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -12,10 +12,10 @@ const panel = $('cheats');
 let built = false;
 
 function persist() {
-  host.ctx.save.set('cheats', { vmax: GS.cheat.vmax, god: GS.cheat.god, nitro: GS.cheat.nitro, nopolice: GS.cheat.nopolice, lev: GS.cheat.lev });
+  host.ctx.save.set('cheats', { vmax: GS.cheat.vmax, god: GS.cheat.god, nitro: GS.cheat.nitro, nopolice: GS.cheat.nopolice });
 }
-function applyLevel() {                                    // Léviathan gratuit : on recalcule ce que la voiture a
-  GS.levOn = !!save.lev || GOOFY.ALWAYS_LEVIATHAN || GS.cheat.lev;
+function applyLevel() {                                    // après le retrait du Léviathan : on recalcule ce que la voiture a
+  GS.levOn = !!save.lev;
   GS.cannonOn = !!save.cannon || GS.levOn;
   GS.shopDirty = true; paintCar();
 }
@@ -24,7 +24,7 @@ function paint() { $('ch-moneyv').textContent = fmt($('ch-money').value) + ' $';
 
 function build() {
   built = true;
-  $('ch-vmax').value = GS.cheat.vmax; $('ch-lev').checked = GS.cheat.lev; $('ch-god').checked = GS.cheat.god;
+  $('ch-vmax').value = GS.cheat.vmax; $('ch-god').checked = GS.cheat.god;
   $('ch-nitro').checked = GS.cheat.nitro; $('ch-nopolice').checked = GS.cheat.nopolice; $('ch-money').value = Math.min(1e6, GS.money);
   for (const s of GOOFY_STUFF) {
     const b = document.createElement('button'); b.className = 'rw-btn rw-btn--small'; b.textContent = s.label;
@@ -37,12 +37,15 @@ function build() {
   $('ch-givemoney').onclick = () => { GS.money = Math.min(1e6, +$('ch-money').value); GS.setMoney(); GS.saveSoon(); say('Argent : ' + fmt(GS.money) + ' $'); };
   $('ch-vmax').addEventListener('input', () => { GS.cheat.vmax = +$('ch-vmax').value; persist(); paint(); });
   for (const [id, key] of [['ch-god', 'god'], ['ch-nitro', 'nitro'], ['ch-nopolice', 'nopolice']]) $(id).addEventListener('input', () => { GS.cheat[key] = $(id).checked; persist(); });
-  $('ch-lev').addEventListener('input', () => { GS.cheat.lev = $('ch-lev').checked; persist(); applyLevel(); say(GS.cheat.lev ? 'Léviathan offert.' : 'Léviathan gratuit retiré.'); });
   $('ch-remlev').onclick = () => {                         // retire le Léviathan (acheté ou offert) et le canon
-    save.lev = false; save.cannon = false; GS.cheat.lev = false; $('ch-lev').checked = false;
+    save.lev = false; save.cannon = false;
     host.ctx.save.set('progress', { ...save }); persist(); applyLevel();
     say('Léviathan et canon retirés.');
   };
+  panel.querySelectorAll('[data-evo]').forEach(b => b.onclick = () => {   // ma voiture : verte moche, rouge ou jaune
+    GS.evo = +b.dataset.evo; save.evo = GS.evo; GS.saveSoon(); refreshOwn(); say('Voiture : ' + b.textContent + '.');
+  });
+  $('ch-biomemon').onclick = () => { if (!GS.started) { say('Lance la partie d’abord (Jouer).'); return; } close(); GS.spawnBiomeMonster(); };
   $('ch-close').onclick = close;
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   paint();

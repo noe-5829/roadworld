@@ -56,6 +56,7 @@ function startGame() {
   if (GS.started) return;
   GS.started = true;
   scene.visible = true;
+  setR(GS.viewR());
   resetDamage();
   $('start').style.display = 'none'; document.body.classList.add('playing');
   setWorldVisible(true);

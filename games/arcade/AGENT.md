@@ -1,10 +1,19 @@
-# Arcade (mission 7) — état : livré (v3 : copie la plus proche possible de Smashy Road: Wanted 2 PC, sans rien reprendre du jeu d'origine)
+# Arcade (mission 7, « Agent 3 » dans les issues) — état : livré (v4 = v3.1 + issue #30 ; copie la plus proche possible de Smashy Road: Wanted 2 PC, sans rien reprendre du jeu d'origine)
 
 Jeu de destruction et de poursuites, vue isométrique, police à 6 niveaux, inspiré de *Smashy Road: Wanted 2* pour la DA, le HUD et le gameplay.
 **Aucun son. Aucune triche intégrée** (aucun code secret, aucune touche de debug, rien d'exposé sur `window`). **Hors connexion** : aucune ressource externe (modèles = `assets/models/`, déjà dans le dépôt). Détail du fait / pas fait : `LIVRAISON.md`. La mission d'origine est reprise en bas.
 
 ## Jouer
 **Z Q S D** ou **flèches** (au volant **comme à pied** : Z/↑ avancer, S/↓ frein puis marche arrière / reculer, Q/← et D/→ tourner : à pied le personnage avance dans le sens où il regarde) · **Espace** frein à main (dérapage ; à pied : saut) · **Maj** ou **1** nitro (à pied : courir) · **E** sortir / monter (vole n'importe quel véhicule proche) · **F** ou **Entrée** tirer — **seuls le Char (obus, appui) et le Camion Lance-Flammes (jet de feu, maintenu) sont armés** ; les autres véhicules affichent une explication · **R** (ou **2**) kit de réparation · **M** carte (cliquer pour poser une destination ; bouton Missions) · **C** zoom caméra · **Échap/P** pause. Le gros bouton rouge fait comme E (ou F si le véhicule est armé). Commandes réassignables dans Réglages. Les feux arrière (module véhicules) s'allument au freinage et en marche arrière.
+
+## Nouveautés de la v4 (issue #30)
+- **Cascades** : `common/stunts` (préréglage `arcade`) — un tracker par véhicule piloté (`onfoot/player.js: bindStunts`), aide en l'air, affichage des tricks et argent des sauts/tricks/route (`tracker.on('money')` → `S.econ.earn`). Mon ancien calcul de gain de saut est retiré ; `cars/track.js` ne sert plus qu'aux missions.
+- **Rampes sur les routes** (`world/gen.js: roadRamp`), plus dans des cours de maisons inaccessibles ; 3,4 m de haut, assez pour qu'un saut à vitesse normale soit payé.
+- **Accueil** : écran-titre commun (`createTitleScreen`, accent jaune du thème `arcade`), menu en grille de 2 colonnes ; tient dans 800 × 450 (véhicules et phrase masqués quand la fenêtre est basse).
+- **Défi Cible** (`eggs/target.js`) : détruire une voiture rouge marquée qui fuit sur les routes ; mission « Chasseur de primes » (31 types × 3 = 93 missions).
+
+## Nouveautés de la v3.1
+- **Défi Sauvetage** (`eggs/rescue.js`) : une personne attend au bord de la route (colonne verte) ; on s'arrête près d'elle, puis on l'emmène à l'hôpital (colonne rouge) avant la fin du chrono ; mission « Ange gardien » (30e type). Un défi sur trois ; primes réduites (450 + 8 $/s restante ; balise 400 + 10 $/s).
 
 ## Nouveautés de la v3
 - **Carte** (`screens/map.js`) : monde fixe nord en haut, ± 4,6 km, biomes + routes + « ? » pour chaque easter egg non trouvé (✓ une fois trouvé) ; clic = destination (colonne bleue + étiquette « DESTINATION n m », `screens/dest.js`) ; M ouvre/ferme, pause pendant l'affichage.
@@ -33,7 +42,7 @@ Jeu de destruction et de poursuites, vue isométrique, police à 6 niveaux, insp
 | `world/` | `layout.js` biomes + routes (pur) · `assets.js` charge et fusionne les GLB · `pool.js` **un InstancedMesh par modèle pour toute la scène** · `gen.js` cellule → instances + obstacles · `blocks.js` maisons / parcs / fermes / désert / neige · `port.js` · `props.js` décor brisable · `iface.js` le monde vu par le module véhicules (`groundAt`, `blocked`, `surface`) · `index.js` streamer + requêtes de collision |
 | `cars/` | `vehicle.js` enveloppe du véhicule du module (+ camp, rôle, IA, commandes) · `collide.js` véhicule↔véhicule et ↔ piétons · `track.js` sauts et dérapages (missions) |
 | `traffic/` `police/` `wanted/` `onfoot/` | trafic civil + passants + animaux · police (6 niveaux, barrages, herses, hélicos, chars) · chaleur 0-6 · joueur au volant / à pied |
-| `missions/` `eggs/` `economy/` `data/` | 29 types × 3 paliers · 24 cachettes + 14 exploits + ramassables et défis à balise · argent et sauvegarde · catalogues |
+| `missions/` `eggs/` `economy/` `data/` | 31 types × 3 paliers (93 missions) · 24 cachettes + 14 exploits + ramassables et défis en lieu (balise, livraison, **sauvetage** `eggs/rescue.js`, **cible** `eggs/target.js`) · argent et sauvegarde · catalogues |
 | `garage/` `screens/` `gfx/` `people/` | garage (`ui.garage`), fiches personnages, scène 3D à part · titre, missions, easter eggs, fin de partie · constructeur de blocs, adaptateur fx · personnage du joueur et animaux |
 
 ## Ville (modèles GLB)

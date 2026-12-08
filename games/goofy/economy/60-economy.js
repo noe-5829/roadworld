@@ -21,8 +21,7 @@ GS.saveSoon = saveSoon;
 function saveNow() {
   if (!saveDirty || GS.wiping) return;
   saveDirty = false;
-  const free = GOOFY.ALWAYS_LEVIATHAN || GS.cheat.lev;                  // Léviathan offert : on ne l'écrit pas dans la progression
-  Object.assign(save, { money: GS.money, armor: GS.armorOn, engine: GS.engineOn, cannon: free ? !!save.cannon : GS.cannonOn, lev: free ? !!save.lev : GS.levOn, a: GS.animalsKilled, c: GS.carsDestroyed, p: GS.CITY.pedKills(), o: GS.copsKilled });
+  Object.assign(save, { money: GS.money, armor: GS.armorOn, engine: GS.engineOn, cannon: GS.cannonOn, lev: GS.levOn, a: GS.animalsKilled, c: GS.carsDestroyed, p: GS.CITY.pedKills(), o: GS.copsKilled });
   host.ctx.save.set('progress', { ...save });
 }
 export const hasProgress = () => save.money > 100 || save.armor || save.engine || save.cannon || save.lev || save.a > 0 || save.c > 0 || save.p > 0 || save.o > 0;

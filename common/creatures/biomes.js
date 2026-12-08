@@ -23,6 +23,7 @@ export const TUNING = {
   difficultyGain: 0.8,     // +80 % à difficulté 1
   moneyGain: 0.25,         // +25 % à moneyRef (échelle logarithmique)
   moneyRef: 1e7,
+  extraThreats: 2,         // menaces en plus par unité de difficulté, si le jeu autorise maxThreats > 1
 };
 
 const ALIASES = {
@@ -30,6 +31,8 @@ const ALIASES = {
   desert: 'desert', plains: 'plains', plain: 'plains', plaine: 'plains', plaines: 'plains', grassland: 'plains',
   mountain: 'mountain', mountains: 'mountain', montagne: 'mountain', montagnes: 'mountain',
   city: 'city', ville: 'city', town: 'city', urban: 'city',
+  // biomes de common/world (shape.js) rattachés aux six biomes du module ; ocean, beach, jungle, swamp : pas de faune
+  snow: 'mountain', badlands: 'desert', forest: 'birch', savanna: 'plains',
 };
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 

@@ -1,14 +1,16 @@
-# Livraison — Libre : tâches de la liste (train, surface, animaux, cascades, boutique)
+# Livraison — Libre plus réaliste
 
-## Fait
-1. **Train = décor.** Plus de gares, plus de montée à bord. Il roule en navette sur la ligne à côté de la route et garde sa collision pour les voitures.
-2. **`world.surface(x, z)`** (dans `common/world/`) : renvoie `'road'` sur les routes et dans les villes, sinon `'water'`, `'snow'`, `'sand'` ou `'grass'`. Même réponse que `vehicleWorld().surface`.
-3. **Créatures.** Les animaux de `common/creatures/` remplacent mes animaux au sol (renards, lièvres, cerfs, vaches, chiens en ville…, choisis selon le biome). **Aucun monstre, aucune araignée.** Les oiseaux restent les miens.
-4. **Cascades.** `common/stunts/` est branché (argent de route, sauts, tricks, affichage). Réponse écrite dans `docs/requests/5-9-argent-et-sauts.md`.
-5. **Boutique (touche B)** : pneus neige, suspension, moteur, boost, 3 niveaux chacun (prix 100 à 1 100 $). Payée avec l'argent gagné en roulant et en sautant. Niveaux sauvegardés. Vérifié à l'écran : achats, solde et sauvegarde corrects.
+## Fait (vérifié à l'écran : pluie de jour, nuit, plein jour ; aucune erreur console)
+- **Conduite** (`games/libre/drive/realism.js`) : transfert de masse (le nez plonge au freinage, se relève à l'accélération, la caisse penche dans les virages, ressort amorti), cercle d'adhérence (freiner ou accélérer en virage use le grip), suspension qui suit les bosses et s'écrase aux réceptions (la suspension achetée amortit mieux).
+- **Sols** : asphalte sec/mouillé (jusqu'à −34 % d'adhérence, freinage allongé), herbe et terre qui deviennent de la **boue** sous la pluie, neige et sable (réglages de la physique commune, + pneus neige de la boutique).
+- **Sol mouillé** : `world.setWetness(w)` (nouveau, `common/world/`) assombrit terrain, routes et lointain ; Libre le branche sur `sky.weather.wetness`.
+- **Phares** : lumière plus large et plus longue, plus forte sous la pluie/le brouillard, plus **faisceaux visibles** (2 cônes, 2 appels de rendu) qui ressortent dans la pluie et la nuit.
+- **Eau** : vaguelettes (relief fabriqué en code) qui glissent et accrochent le soleil.
+- **Végétation** : densité +35 % au niveau `max` (le chargement par morceaux et la baisse automatique si < 30 i/s restent actifs).
+- **Caméra** : léger tremblement à grande vitesse (plus fort en boost), petit roulis en virage, champ de vision élargi en boost.
+- Pour vérifier : `?weather=rain|clear|fog|storm|snow` et `?hour=22` forcent la météo et l'heure.
 
 ## À savoir
-- Pas testé à l'écran : un vrai saut de rampe, et les animaux de près (je n'ai vu que des renards et des lièvres au loin, rendu logiciel).
-- Effets de la boutique réglés « au jugé » (ex. moteur +12 % d'accélération par niveau) : à ajuster en jouant.
-- Le train s'arrête brièvement aux bouts de son tronçon avant de repartir en sens inverse.
-- `tools/check-imports.mjs` : sans erreur.
+- Le moteur de physique reste celui du module véhicules (pas modifié) : la couche réaliste ajuste ses réglages à chaque image. Un vrai modèle de suspension/pneus par roue serait un travail de l'Agent 8.
+- Pas mesuré sur un vrai Mac M1 (rendu logiciel ici) : le budget d'appels de rendu ne change presque pas (+2 pour les faisceaux), mais la végétation `max` est à surveiller ; la baisse automatique la réduit si besoin.
+- Pas fait : ombres plus fines (réglées par le module ciel), reflets du ciel dans l'eau, marquages de route supplémentaires (il y a déjà ligne centrale et bords).

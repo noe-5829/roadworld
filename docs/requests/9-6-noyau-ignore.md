@@ -22,3 +22,6 @@ Toujours vrai. `games/goofy/manifest.js:2` · `games/goofy/config.js:8`. Le test
 
 ## Revue du 7 décembre 2026, lot 4 (`05e816e`)
 En partie faite (`START_MONEY` est lu : `games/goofy/config.js:9`). Reste : `games/goofy/manifest.js:2` (liste de scripts, le nom est réservé aux ressources) et la lecture de `ctx.perf.tier` (aucune dans `games/goofy/`).
+
+## Revue du 7 décembre 2026, lots 5 à 7 (`9260937`)
+Toujours vrai. `games/goofy/manifest.js:2` · aucune lecture de `ctx.perf` dans `games/goofy/`.

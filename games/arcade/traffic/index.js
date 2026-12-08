@@ -131,12 +131,14 @@ export function createTraffic(S) {
         if (v.team !== 'civil') continue;
         const d = Math.hypot(v.x - pp.x, v.z - pp.z);
         if (v.destroyed) { v.wreckT += dt; if (v.wreckT > 28 && d > 25 || d > 140) removeVehicle(S, v); continue; }
-        if (d > 135) { removeVehicle(S, v); continue; }
+        if (d > 135 && !v.keep) { removeVehicle(S, v); continue; }
         if (v.ai) driveCivil(v, dt);
       }
       for (const p of S.peds.slice()) if (p.ai && (p.kind === 'civil' || p.kind === 'animal' || p.state === 'fly')) updatePed(p, dt);
     },
     /** Un civil percuté : il s'étourdit un moment (puis repart, ou brûle). */
+    /** Met un véhicule du jeu sous contrôle du trafic (voie, croisements) : utilisé par le défi « Cible ». */
+    adopt(v, sp, cruise) { v.ai = { type: 'civil', dir: sp.dir, axis: sp.axis, line: sp.line, cruise, stun: 0, stuck: 0 }; v.ai.next = nextCross(v); },
     stun(v, s = 2.5) { if (v.ai && v.ai.type === 'civil') v.ai.stun = s; },
     clear() { for (const v of S.vehicles.slice()) if (v.team === 'civil') removeVehicle(S, v); for (const p of S.peds.slice()) if (p.kind !== 'player') removePed(S, p); },
   };

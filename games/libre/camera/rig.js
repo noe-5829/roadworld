@@ -5,6 +5,7 @@ export const MODES = ['back', 'interior', 'front'];
 export function createCameraRig(ctx, world) {
   const THREE = ctx.THREE, cam = ctx.camera;
   cam.near = 0.4; cam.far = 1800; cam.rotation.order = 'YXZ'; cam.updateProjectionMatrix();
+  let shakeT = 0;
   const s = { mode: 'back', yawOff: 0, pitchOff: 0, idle: 0, camYaw: 0, footYaw: 0, footElev: 0.3, fov: 62, cockRot: { x: 0, y: 0, z: 0 } };
   const photo = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, on: false };
   const look = new THREE.Vector3(), want = new THREE.Vector3(), eyeQ = new THREE.Quaternion(), headQ = new THREE.Quaternion(), headE = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -39,7 +40,11 @@ export function createCameraRig(ctx, world) {
         if (first) cam.position.copy(want); else cam.position.lerp(want, k);
         clampGround(1.0);
         look.set(t.x - Math.sin(s.camYaw) * 7, t.y + 1.5 + s.pitchOff * 4, t.z - Math.cos(s.camYaw) * 7);
-        cam.lookAt(look); setFov(62 + Math.min(20, sp * 0.3));
+        cam.lookAt(look); setFov(62 + Math.min(20, sp * 0.3) + (t.boost ? 6 : 0));
+        // vie de la caméra : tremblement léger à grande vitesse (plus fort en boost), petit roulis dans les virages
+        shakeT += dt * 38; const sh = Math.max(0, sp - 35) * 0.0009 * (t.boost ? 2 : 1);
+        cam.position.y += Math.sin(shakeT) * sh; cam.position.x += Math.cos(shakeT * 0.83) * sh * 0.6;
+        cam.rotateZ((t.roll || 0) * 0.35);
       } else if (s.mode === 'front') {
         want.set(t.x - Math.sin(s.camYaw) * 8.5, t.y + 2.6, t.z - Math.cos(s.camYaw) * 8.5);
         if (first) cam.position.copy(want); else cam.position.lerp(want, k);

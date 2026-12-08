@@ -1,12 +1,11 @@
 /* Écrans propres à Arcade (titre, fin de partie) — mêmes jetons que le reste de l'interface. */
-.ar-title { position: fixed; inset: 0; z-index: 40; background: var(--rw-yellow); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.1); }
-.ar-title canvas.ar-cars { width: 80%; height: 26%; image-rendering: pixelated; }
-.ar-logo { font-family: var(--rw-font-pixel); color: var(--rw-paper); font-size: calc(var(--u) * 7); line-height: 1; text-shadow: calc(var(--u) * .45) 0 0 var(--rw-ink), calc(var(--u) * -.45) 0 0 var(--rw-ink), 0 calc(var(--u) * .45) 0 var(--rw-ink), 0 calc(var(--u) * -.45) 0 var(--rw-ink), calc(var(--u) * .9) calc(var(--u) * .9) 0 var(--rw-ink); text-align: center; }
-.ar-logo small { display: block; font-size: .42em; color: var(--rw-red); margin-top: calc(var(--u) * .6); text-shadow: calc(var(--u) * .2) calc(var(--u) * .2) 0 var(--rw-ink); }
-.ar-menu { display: flex; flex-direction: column; gap: calc(var(--u) * .8); align-items: stretch; min-width: calc(var(--u) * 24); }
-.ar-row { display: flex; gap: calc(var(--u) * 1.2); }
-.ar-row .rw-btn { flex: 1; }
-.ar-stats { font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 1.5); color: var(--rw-ink); display: flex; gap: calc(var(--u) * 3); }
+/* accueil : écran-titre commun ; menu en grille de 2 colonnes, véhicules cachés quand la fenêtre est basse (800 × 450 tient) */
+.ar-title .rw-title-menu { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * .7); width: min(86vw, calc(var(--u) * 46)); }
+.ar-title .rw-title-menu > :first-child, .ar-title .rw-title-menu > :last-child { grid-column: 1 / -1; }
+.ar-title .rw-btn { padding-block: calc(var(--u) * .7); }
+.ar-title canvas.ar-cars { width: min(80vw, calc(var(--u) * 52)); height: auto; aspect-ratio: 3.2 / 1; image-rendering: auto; margin-bottom: calc(var(--u) * .4); }
+@media (max-height: 800px) { .ar-title canvas.ar-cars { display: none; } }
+@media (max-height: 560px) { .ar-title .rw-title-tag { display: none; } .ar-title .rw-btn { padding-block: calc(var(--u) * .35); } .ar-title .rw-title-menu { gap: calc(var(--u) * .45); } }
 .ar-board { display: flex; flex-direction: column; gap: calc(var(--u) * .8); max-height: 60vh; overflow-y: auto; overflow-x: hidden; width: min(62vw, calc(var(--u) * 48)); min-width: 0; box-sizing: border-box; padding-right: calc(var(--u) * .4); }
 .ar-mission { box-sizing: border-box; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * .3) calc(var(--u) * 1); background: var(--rw-night); border: calc(var(--u) * .3) solid var(--rw-ink); padding: calc(var(--u) * .8) calc(var(--u) * 1); color: var(--rw-paper); font-family: var(--rw-font-text); font-size: calc(var(--u) * 1.5); }
 .ar-mission b { font-family: var(--rw-font-pixel); font-weight: normal; }

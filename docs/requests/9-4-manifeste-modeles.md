@@ -22,3 +22,6 @@ Toujours vrai. `common/vehicles/manifest.js:1-4` · `common/vehicles/AGENT.md:87
 
 ## Revue du 7 décembre 2026, lot 4 (`05e816e`)
 Toujours vrai. `common/vehicles/manifest.js:2` · `common/vehicles/AGENT.md:87`.
+
+## Revue du 7 décembre 2026, lots 5 à 7 (`9260937`)
+Toujours vrai. `common/vehicles/manifest.js:2` · `common/vehicles/AGENT.md:87`.

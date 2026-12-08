@@ -34,6 +34,8 @@ export const MISSIONS = [
   T('collection', 'Collectionneur', (g) => `Possède ${g} véhicules`, 'max', [4, 8, 14], [1000, 4000, 12000], { tick: (S) => Object.keys(S.save.owned).length }),
   T('balises', 'Coursier', (g) => `Atteins ${g} balises à temps`, 'sum', [2, 8, 25], [500, 2000, 7000], { on: { 'arcade:beacon': () => 1 } }),
   T('livraisons', 'Livreur express', (g) => `Livre ${g} véhicules à bon port`, 'sum', [1, 5, 15], [700, 2800, 9000], { on: { 'arcade:delivery': () => 1 } }),
+  T('sauveteur', 'Ange gardien', (g) => `Sauve ${g} personnes (emmène-les à l'hôpital)`, 'sum', [1, 5, 15], [700, 2800, 9000], { on: { 'arcade:rescue': () => 1 } }),
+  T('cibles', 'Chasseur de primes', (g) => `Détruis ${g} voitures cibles marquées`, 'sum', [1, 5, 15], [800, 3000, 9500], { on: { 'arcade:target': () => 1 } }),
   T('agents', 'Maintien de l\'ordre inversé', (g) => `Mets ${g} agents hors d'état de nuire`, 'sum', [5, 25, 90], [500, 2000, 7000], { on: { 'arcade:ped': (e) => (e.kind === 'law' ? 1 : 0) } }),
 ];
 export const MISSION_TYPES = MISSIONS.length;

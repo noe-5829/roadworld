@@ -22,3 +22,6 @@ Toujours vrai. `games/libre/game.js:75`.
 
 ## Revue du 7 décembre 2026, lot 4 (`05e816e`)
 Toujours vrai. `games/libre/game.js:88`.
+
+## Revue du 7 décembre 2026, lots 5 à 7 (`9260937`)
+Toujours vrai. `games/libre/game.js:74` (`pause: ['Escape']`).

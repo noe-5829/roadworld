@@ -42,7 +42,7 @@ export function collidePeds(S, v) {
   const sp = Math.hypot(v.vx, v.vz);
   if (v.fly) return;
   S.pgrid.forEachInRadius(v.x, v.z, v.m.l * 0.7 + 1, (p) => {
-    if (p.state === 'dead' || p.state === 'fly' || Math.abs(p.y - v.y) > 1.6) return;
+    if (p.rescue || p.state === 'dead' || p.state === 'fly' || Math.abs(p.y - v.y) > 1.6) return;
     const S2 = spine(v);
     for (let k = 0; k < S2.length; k += 2) {
       const cx = S2[k], cz = S2[k + 1], dx = p.x - cx, dz = p.z - cz, rr = v.r + 0.45;

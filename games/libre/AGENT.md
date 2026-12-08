@@ -74,3 +74,4 @@ Un jeu de **liberté totale** : monde ouvert, réaliste et beau (esprit GTA / Mi
 
 ## Mises à jour (décembre)
 - Train : décor seulement (pas de gare, pas de montée). Argent : `common/stunts` (préréglage `libre`). Faune : `common/creatures` (animaux seuls). Boutique : touche B, `drive/upgrades.js` (4 pièces × 3 niveaux, clé de sauvegarde `upgrades`), effets appliqués par `drive/car.js` (`applyUpgrades`).
+- Réalisme : `drive/realism.js` (masse, adhérence, boue, suspension visuelle), faisceaux dans `drive/lights.js`, `world.setWetness()`, eau animée (`common/world/water.js`), caméra vivante (`camera/rig.js`). Paramètres de test : `?weather=` et `?hour=`.

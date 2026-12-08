@@ -40,13 +40,13 @@ const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 // Carte « Ta progression » : argent, record de saut, voitures débloquées, biomes visités, monstres vaincus. Sauvegarde vide : « Nouvelle partie ».
 export function refreshStartCard() {
   const s = save, card = $('pgcard');
-  const fresh = !s.points && !(s.cars && s.cars.length > 1) && !s.mk && !(s.biomes && s.biomes.length > 1) && (s.money === undefined || s.money <= GOOFY.START_MONEY) && !s.bestJump;
+  const fresh = !s.points && !(s.cars && s.cars.length > 0) && !s.mk && !(s.biomes && s.biomes.length > 1) && (s.money === undefined || s.money <= GOOFY.START_MONEY) && !s.bestJump;
   $('pgfresh').hidden = !fresh; $('pgrows').hidden = fresh; $('pgwipe').hidden = fresh;
   if (fresh) return;
   const total = listVehicles().length;
   $('pg-money').textContent = fmt(s.money === undefined ? GOOFY.START_MONEY : s.money) + ' $';
   $('pg-jump').textContent = fmt(s.bestJump || 0) + ' m';
-  $('pg-cars').textContent = (s.cars ? s.cars.length : 1) + ' / ' + total;
+  $('pg-cars').textContent = ((s.cars ? s.cars.length : 0) + 1) + ' / ' + (total + 1);
   $('pg-biomes').textContent = (s.biomes ? s.biomes.length : 0) + ' / ' + BIOME_NAMES.length;
   $('pg-monsters').textContent = fmt(s.mk || 0);
   $('pg-level').textContent = 'Niveau ' + GS.levelOf(s.points || 0) + ' · ' + fmt(s.points || 0) + ' pts';

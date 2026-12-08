@@ -2,10 +2,11 @@
 // fonctions de construction des modèles. Les noms français (sans accents) sont acceptés comme alias.
 import * as A from './animals.js';
 import * as M from './monsters.js';
+import * as AM from './ambient-models.js';
 import { spider } from './spider.js';
 
 const ALL = ['taiga', 'birch', 'desert', 'plains', 'mountain', 'city'];
-// id : [nom, genre, biomes, nb de variantes, échelle par défaut, fabrique]
+// id : [nom, genre, biomes, nb de variantes, échelle par défaut, fabrique, options { graze, habitat }]
 const TABLE = {
   // animaux
   deer: ['Cerf', 'animal', ['taiga'], 2, 1, A.deer], wolf: ['Loup', 'animal', ['taiga'], 3, 1, A.wolf],
@@ -20,25 +21,32 @@ const TABLE = {
   wendigo: ['Wendigo', 'monster', ['taiga'], 1, 1, M.wendigo], cursed_birch: ['Bouleau maudit', 'monster', ['birch'], 1, 1, M.cursedBirch],
   sand_colossus: ['Colosse de sable', 'monster', ['desert'], 1, 1, M.sandColossus], mutant_cow: ['Vache mutante', 'monster', ['plains'], 1, 1, M.mutantCow],
   rock_troll: ['Troll des roches', 'monster', ['mountain'], 1, 1, M.rockTroll], rat_king: ['Roi des rats', 'monster', ['city'], 1, 1, M.ratKing],
+  // faune d'ambiance (Libre) : pas rattachée à un biome du module (voir ambient.js) ; habitat 'air' ou 'water'
+  sparrow: ['Oiseau chanteur', 'ambient', [], 3, 1, AM.sparrow, { habitat: 'air' }], crow: ['Corbeau', 'ambient', [], 2, 1, AM.crow, { habitat: 'air' }],
+  gull: ['Mouette', 'ambient', [], 1, 1, AM.gull, { habitat: 'air' }], eagle: ['Aigle', 'ambient', [], 1, 1, AM.eagle, { habitat: 'air' }],
+  parrot: ['Perroquet', 'ambient', [], 3, 1, AM.parrot, { habitat: 'air' }],
+  fish_small: ['Poisson', 'ambient', [], 3, 1, AM.fishSmall, { habitat: 'water' }], fish_big: ['Grand poisson', 'ambient', [], 2, 1, AM.fishBig, { habitat: 'water' }],
 };
+const GRAZERS = ['deer', 'cow', 'sheep', 'ibex', 'dahu', 'hare'];             // brouttent au repos
 
 export const META = {};
 const ALIASES = {};
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 for (const id of Object.keys(TABLE)) {
-  const [name, kind, biomes, variants, scale, build] = TABLE[id];
-  META[id] = { id, name, kind, biomes, variants, scale, build };
+  const [name, kind, biomes, variants, scale, build, extra] = TABLE[id];
+  META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: (extra && extra.habitat) || 'ground' };
   ALIASES[id] = id; ALIASES[norm(name)] = id;
 }
 Object.assign(ALIASES, { cerf: 'deer', loup: 'wolf', lievre: 'hare', renard: 'fox', lezard: 'lizard', vache: 'cow', mouton: 'sheep', bouquetin: 'ibex', chien: 'dog', araignee: 'spider', giant_spider: 'spider',
+  oiseau: 'sparrow', moineau: 'sparrow', corbeau: 'crow', mouette: 'gull', aigle: 'eagle', perroquet: 'parrot', poisson: 'fish_small', grand_poisson: 'fish_big',
   bouleau: 'cursed_birch', colosse: 'sand_colossus', troll: 'rock_troll', roi_des_rats: 'rat_king', rat: 'rat_king' });
 
 /** Id canonique d'un type (id, nom français, alias) ou null. */
 export function resolveType(type) { return ALIASES[norm(type)] || null; }
 
-/** Fiches des créatures : { id, name, kind: 'animal'|'spider'|'monster', biomes, variants }. Filtres : { biome, kind }. */
+/** Fiches des créatures : { id, name, kind: 'animal'|'spider'|'monster'|'ambient', biomes, variants, habitat }. Filtres : { biome, kind, habitat }. */
 export function listCreatures(filter) {
   const f = filter || {};
-  return Object.values(META).filter((m) => (!f.kind || m.kind === f.kind) && (!f.biome || m.biomes.includes(f.biome)))
-    .map((m) => ({ id: m.id, name: m.name, kind: m.kind, biomes: m.biomes.slice(), variants: m.variants }));
+  return Object.values(META).filter((m) => (!f.kind || m.kind === f.kind) && (!f.biome || m.biomes.includes(f.biome)) && (!f.habitat || m.habitat === f.habitat))
+    .map((m) => ({ id: m.id, name: m.name, kind: m.kind, biomes: m.biomes.slice(), variants: m.variants, habitat: m.habitat }));
 }

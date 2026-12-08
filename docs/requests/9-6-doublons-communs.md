@@ -22,3 +22,6 @@ Toujours vrai (Goofy : seuls `config.js` et `index.html` ont changé depuis le 5
 
 ## Revue du 7 décembre 2026, lot 4 (`05e816e`)
 En grande partie faite : Goofy utilise maintenant `common/vehicles` (`player/vehicle.js:1`, `ui/81-menu.js:4`, `economy/progress.js:6`) et `common/fx`. Reste `games/goofy/people/43-people.js` (doublon de `common/people`) et le monde propre de Goofy (vague B : `common/world/`, `common/creatures/`, `common/stunts/`).
+
+## Revue du 7 décembre 2026, lots 5 à 7 (`9260937`)
+Toujours vrai (Goofy n'a pas changé depuis le lot 4). `games/goofy/people/43-people.js` ; le monde propre de Goofy ; vague B : `common/world/`, `common/creatures/`, `common/stunts/`.

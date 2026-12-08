@@ -1,13 +1,17 @@
 // API publique de common/creatures (mission 11). Les autres dossiers n'importent QUE ce fichier.
 //   createCreature(type, { style:'lowpoly'|'voxel', variant, scale })  → créature animée (group, play, update…)
 //   spawnForBiome(biome, context)                                       → ce qui apparaît dans le biome (créatures prêtes)
+//   createCrowdSet / createCrowd                                        → foules INSTANCIÉES (budget M1)
+//   createAmbientLife(...)                                              → oiseaux et poissons d'ambiance (Libre)
 // Module indépendant des jeux : aucune dépendance (ni core, ni vehicles, ni fx), pas de son, pas de réseau, pas de fichier à charger.
 // Voir AGENT.md pour les détails et la consommation attendue.
 import { listCreatures as listAll } from './registry.js';
 import { resolveBiome } from './biomes.js';
 
 export { createCreature, disposeCreatureCaches } from './creature.js';
-export { spawnForBiome, planSpawn, monsterChance, spiderChance, createBiomeTracker, createRng } from './spawn.js';
+export { spawnForBiome, planSpawn, monsterChance, spiderChance, explainChance, createBiomeTracker, createRng } from './spawn.js';
+export { createCrowd, createCrowdSet } from './crowd.js';
+export { createAmbientLife, AMBIENT_BIRDS } from './ambient.js';
 export { BIOMES, TUNING, resolveBiome, setBiomeAlias } from './biomes.js';
 export { resolveType } from './registry.js';
 

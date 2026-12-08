@@ -132,6 +132,7 @@ await world.prebuild(x, z, rayon, onProgress, budgetMs = 8000);   // derrière l
 world.update(camPos, forward, dt, time, daylight);   // à chaque pas
 world.groundAt(x, z, y?) · world.push(x, z, y, r) → { x, z, nx, nz, hit } · world.padAt(x, z) · world.heightAt · world.biomeOf · world.biomeName(x, z)
 world.vehicleWorld({ solid: true }) → { groundAt, blocked(x,z,r,alt) → {nx,nz}|false, surface(x,z) }   // pour createVehicle
+world.surface(x, z) → 'road' | 'water' | 'snow' | 'sand' | 'grass'   // 'road' sur les routes et dans les villes ; même réponse que vehicleWorld().surface
 world.setThin(k)                   // 0,25..1 : moins d'objets dans les nouvelles cellules si le jeu rame
 world.quality · world.config
 ```
@@ -144,11 +145,11 @@ Limites connues : `ctx.origin` n'est pas utilisé (coordonnées absolues : REVUE
 - **Noyau** : `createSave(gameId, schema?, migrations?, opts?)` et `createSettings(events)` sont exportés par `common/core/index.js`, pour le menu principal et les pages annexes (comme `games/goofy/cheats.html`). Un jeu n'en a pas besoin : il reçoit `ctx.save` et `ctx.settings`. Une page annexe passe par `common/core/index.js`, jamais par `common/core/save.js` (`check-imports` le vérifie, pages HTML comprises).
 - **Audio** : `ctx.audio.beep(freq?, dur?, opts?)` existe et renvoie `false` (§1).
 - **Interface** : `createPanelCycle({ first, second }, { initial?, onChange? })` (`common/ui`) fait tourner deux panneaux sur une même touche : `both → first → second → none`. `next()` passe à l'état suivant et le renvoie, `set(état)` l'impose, `state()` le lit, `PANEL_STATES` liste les états. Le composant ne lit aucune touche : le jeu déclare l'action et appelle `next()`. Première utilisation prévue : touche H de Goofy.
-- **Interface** (suite) : `createTitleScreen({ logo, tagline, buttons, footer })` (`common/ui/title.js`) : l'écran-titre commun ; `icon(nom)` et `iconNames` (pictogrammes) ; `PALETTE` (peintures du garage). Aucun jeu ne branche encore l'écran-titre commun. Détails : `common/ui/AGENT.md`.
+- **Interface** (suite) : `createTitleScreen({ logo, tagline, buttons, footer, size })` (`common/ui/title.js` ; `size: 'large'` pour un accueil plein écran) : l'écran-titre commun ; `icon(nom)` et `iconNames` (pictogrammes) ; `PALETTE` (peintures du garage). Aucun jeu ne branche encore l'écran-titre commun. Détails : `common/ui/AGENT.md`.
 - **Sauvegarde** : reprise d'anciennes clés clé par clé et « Effacer la partie » complet (§ Précisions, `legacySave`).
 
-## 10 quinquies. Créatures et cascades (modules ajoutés après la 1.2.0 : `API_VERSION` à décider par le chef)
-Deux modules indépendants des jeux, construits en code : **aucun son, aucun fichier à charger, aucun réseau**. Les jeux n'importent que leur `index.js`. Aucun jeu ne les branche encore (vague B : Libre les animaux, Goofy tout, Arcade les rampes). Détails, tableaux et réglages : `common/creatures/AGENT.md` et `common/stunts/AGENT.md`.
+## 10 quinquies. Créatures et cascades (ajoutées dans la 1.3.0)
+Deux modules indépendants des jeux, construits en code : **aucun son, aucun fichier à charger, aucun réseau**. Les jeux n'importent que leur `index.js`. Libre les branche : les animaux (`games/libre/wildlife/index.js`, jamais de monstres) et les cascades (`games/libre/drive/car.js`, préréglage `libre`, argent versé par l'événement `money`). Goofy et Arcade ne les branchent pas encore (vague B). Détails, tableaux et réglages : `common/creatures/AGENT.md` et `common/stunts/AGENT.md`.
 ```js
 // common/creatures (mission 11, Agent 7) : sans dépendance, pas même au noyau
 import { createCreature, listCreatures, spawnForBiome, planSpawn, createBiomeTracker, monsterChance, spiderChance, resolveBiome, resolveType } from '../../common/creatures/index.js';

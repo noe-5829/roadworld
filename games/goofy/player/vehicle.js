@@ -6,14 +6,23 @@
 import { GS, host } from '../engine/shared.js';
 import { createVehicle, makeFir, vehicleInfo } from '../../../common/vehicles/index.js';
 import { createFx } from '../../../common/fx/index.js';
+import { createStuntTracker, createAirControl, createStuntHud } from '../../../common/stunts/index.js';
 import { camera, scene } from '../render/10-rendering.js';
 import { CH, ROAD_HALF, WATER, clamp, roadOffset, ss, surfaceAt } from '../world/00-core.js';
 import { chunks } from '../world/22-chunks.js';
 import { keys, save } from './30-state.js';
 
 const ctx = host.ctx;
-export const PLAYER_MODEL = (save.car && vehicleInfoSafe(save.car)) || 'compact';
+// Ma voiture évolue : une verte moche au début, la rouge d'origine ensuite, la jaune après beaucoup d'heures de jeu et d'améliorations.
+export const OWN = [
+  { nom: 'Verte moche', model: 'compact', color: 0x6f8f3c },
+  { nom: 'Rouge', model: 'sport', color: 0xb91c1c },
+  { nom: 'Jaune', model: 'sport', color: 0xf2c21b },
+];
+GS.evo = Math.max(0, Math.min(2, save.evo || 0));
 function vehicleInfoSafe(id) { try { vehicleInfo(id); return id; } catch (e) { return null; } }
+export const PLAYER_MODEL = (save.car && (save.car === 'evo' || vehicleInfoSafe(save.car))) || 'evo';
+const realModel = id => (id === 'evo' ? OWN[GS.evo].model : id);
 export const RED = 0xb91c1c, GOLD = 0xffb340;
 
 let ORX = 0, ORZ = 0;                                   // origine courante : scène = monde − origine
@@ -57,11 +66,11 @@ fx.ground = world.groundAt;
 // ---- la voiture du joueur : n'importe quel modèle du catalogue (concession : touche K) ----
 export let veh = null, dims = null;
 let P0 = null, head = null, headTarget = null, cabinLight = null, boost = [], wingsRig = [], modelId = null;
-export const modelColor = id => vehicleInfo(id).color;
+export const modelColor = id => (id === 'evo' ? OWN[GS.evo].color : vehicleInfo(id).color);
 GS.carAttachments = [];                                  // objets accrochés à la voiture (canon, prise d'air) : f(véhicule) les repose sur le nouveau modèle
 
 function makeVehicle(id) {
-  const v = createVehicle(ctx, { model: id, style: 'lowpoly', physics: 'goofy', detail: 'high', halos: true, color: modelColor(id), world });
+  const v = createVehicle(ctx, { model: realModel(id), style: 'lowpoly', physics: 'goofy', detail: 'high', halos: true, color: modelColor(id), world });
   v.world = world;
   v.invulnerable = true;                                 // les points de vie sont ceux du jeu (GS.carHp) ; le module ne fait que la tôle et les flammes
   v.interior.hang(makeFir(ctx));                         // sapin au rétroviseur intérieur : le module le fait pendre et balancer
@@ -116,18 +125,31 @@ function placeExtras() {
     wingsRig.push({ pivot, tip, sx, wy });
   }
 }
+// cascades : longueur des sauts, figures en l'air, route parcourue (module common/stunts) ; l'argent passe par GS.stuntMoney (economy/progress.js)
+export const stunt = { tracker: null, air: null, hud: null };
+function bindStunts(v) {
+  for (const k of ['hud', 'air', 'tracker']) { const o = stunt[k]; if (o && o.dispose) o.dispose(); }
+  stunt.tracker = createStuntTracker(v, { config: 'goofy', events: ctx.events });
+  stunt.air = createAirControl(v, { config: 'goofy' });
+  stunt.hud = createStuntHud(ctx, stunt.tracker);
+  stunt.tracker.on('money', e => GS.stuntMoney && GS.stuntMoney(e.amount, e.source));
+  stunt.tracker.on('land', e => GS.stuntLand && GS.stuntLand(e));
+}
 function adopt(v, id) {
   veh = v; dims = v.dims; modelId = id; P0 = { ...v.P };
   GS.veh = v; GS.car = v.group;
-  GS.carModel = id; GS.carLife = vehicleInfo(id).stats.life || 3;
-  placeLights(); placeExtras();
+  GS.carModel = id; GS.carLife = vehicleInfo(realModel(id)).stats.life || 3;
+  placeLights(); placeExtras(); bindStunts(v);
   for (const f of GS.carAttachments) f(v);
 }
 adopt(makeVehicle(PLAYER_MODEL), PLAYER_MODEL);
 
+// « ma voiture » vient d'évoluer (ou de changer de couleur) : on la reconstruit si c'est elle qu'on conduit
+export function refreshOwn() { if (modelId === 'evo') swapModel('evo', true); }
+
 // changement de voiture : le nouveau modèle prend la place, la vitesse et le cap de l'ancien
-export function swapModel(id) {
-  if (id === modelId) return;
+export function swapModel(id, force) {
+  if (id === modelId && !force) return;
   const old = veh, s = old.state, inside = old.view === 'interior';
   const nv = makeVehicle(id);
   nv.reset({ x: s.x, y: s.y, z: s.z, yaw: s.yaw });
@@ -237,7 +259,8 @@ export function driveStep(dt) {
   const need = GS.dashing && !dead ? GS.obstacleClearance(fx_, fz_, surfaceAt(P.x, P.z)) : 0;
 
   P.px = P.x; P.pz = P.z;
-  veh.step(dt, ctl);
+  veh.step(dt, stunt.air.filter(ctl));
+  stunt.air.update(dt, ctl); stunt.tracker.update(dt);
   if (veh.view === 'interior') cabinShadows();
 
   if (need > s.alt && s.dashing) { s.y += (need - s.alt) * Math.min(1, dt * 6); s.alt = need; }
@@ -251,6 +274,7 @@ export function driveStep(dt) {
 // remise à neuf (nouvelle partie, remorquage) : tôle, vitres, peinture, flammes
 export function resetVehicle() {
   veh.reset({ x: GS.P.x - ORX, z: GS.P.z - ORZ, y: GS.P.y, yaw: GS.P.yaw });
+  stunt.tracker.reset();
   lastHp = 1;
 }
 

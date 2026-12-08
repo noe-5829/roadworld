@@ -71,7 +71,7 @@ export function quadruped(o) {
     if (front) parts.push(S(lw * 1.6, L * 0.36, lw * 1.8, col, 0, -L * 0.13, 0));
     else parts.push(S(lw * (o.thigh || 1.9), L * (o.thigh ? 0.6 : 0.46), lw * (o.thigh || 1.9) * 1.1, col, 0, -L * 0.17, 0.02));
     const ph = bound ? (front ? 0 : 0.9) : ((sx < 0) === front ? 0 : PI);   // trot : diagonales ; bond : paires
-    def.limbs.push({ pivot: [x, hipY, front ? -len * 0.3 : len * 0.3], parts, ph, ax: 'x', amp: bound ? (front ? 0.8 : 1.0) : 0.7, role: 'leg' });
+    def.limbs.push({ pivot: [x, hipY, front ? -len * 0.3 : len * 0.3], parts, ph, ax: 'x', amp: bound ? (front ? 0.8 : 1.0) : 0.7, role: 'leg', front });
     tipMin = Math.min(tipMin, x * Math.sin(roll) + (hipY - L) * Math.cos(roll));
   }
   def.baseY = roll ? -tipMin : 0;            // un animal incliné (dahu) pose ses pattes les plus basses au sol

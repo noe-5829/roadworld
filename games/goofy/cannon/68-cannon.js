@@ -15,7 +15,7 @@ import { clamp, normAngle, surfaceAt } from '../world/00-core.js';
 // même quand on est descendu de la voiture. Le Léviathan (1 000 000 $) y ajoute : quatre canons, cadence ×3, missiles à tête chercheuse,
 // carrosserie dorée, invulnérabilité, nitro infini, gains doublés. Rien de tout ça ne vise les bêtes, les passants ni le trafic.
 // Esprit Goofy : Léviathan dès le départ (config.js : ALWAYS_LEVIATHAN). La sauvegarde ne garde que l'achat réel.
-GS.levOn = !!save.lev || GOOFY.ALWAYS_LEVIATHAN || GS.cheat.lev;
+GS.levOn = !!save.lev;                                // le Léviathan s'achète 1 000 000 $ (boutique, touche 9) : il n'est jamais donné
 GS.cannonOn = !!save.cannon || GS.levOn;
 export const CN = { shots: 0, target: null, yaw: 0, pitch: 0, cd: 0, scan: 0, bar: 0, msl: 2, rec: [0, 0, 0, 0], idle: 0 };
 export const missiles = [];

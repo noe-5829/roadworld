@@ -22,3 +22,6 @@ Toujours vrai. `games/libre/hud/index.js:62, 63, 69, 76`. À faire avant d'y ajo
 
 ## Revue du 7 décembre 2026, lot 4 (`05e816e`)
 Toujours vrai : `games/libre/hud/index.js:62, 63, 69`. À faire avant d'y ajouter la boutique d'améliorations (`docs/CONSIGNES-VAGUE-B.md`) ; `ui.garage.show` existe (`CONTRACT.md:68`).
+
+## Revue du 7 décembre 2026, lots 5 à 7 (`9260937`)
+Toujours vrai, et la boutique du lot 6 ajoute des styles en ligne : `games/libre/hud/index.js:63, 66, 78, 90, 104` ; journal des œufs `games/libre/eggs/index.js:123, 126, 132` (`#5fc58a`, `#777`, `font-weight:700`) ; bandeau de touches `games/libre/game.js:20`. L'émoji 🔒 est parti. À faire avant d'étendre la boutique ; voir aussi `10-libre-design.md`.

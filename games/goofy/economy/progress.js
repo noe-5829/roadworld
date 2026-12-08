@@ -5,7 +5,7 @@ import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { listVehicles } from '../../../common/vehicles/index.js';
 import { $, save, showHint } from '../player/30-state.js';
-import { swapModel } from '../player/vehicle.js';
+import { OWN, refreshOwn, swapModel } from '../player/vehicle.js';
 
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
@@ -47,19 +47,19 @@ GS.buyUpgrade = () => {
 
 // ---------- concession : toutes les voitures du catalogue ----------
 const RAR = { common: { base: 600, lvl: 1, nom: 'Commune' }, rare: { base: 5000, lvl: 3, nom: 'Rare' }, epic: { base: 25000, lvl: 5, nom: 'Épique' }, legendary: { base: 100000, lvl: 7, nom: 'Légendaire' } };
-const cars = listVehicles();
+const cars = [{ id: 'evo', name: 'Ma voiture', rarity: 'common', stats: { engine: 2, protection: 2, life: 3 } }].concat(listVehicles());
 export const priceOf = f => Math.round(RAR[f.rarity].base * (0.6 + (f.stats.engine + f.stats.protection + f.stats.life) / 10) / 50) * 50;
 export const levelNeeded = f => RAR[f.rarity].lvl;
-if (!Array.isArray(save.cars) || !save.cars.length) save.cars = ['compact'];
-if (!save.car || !save.cars.includes(save.car)) save.car = save.cars[0];
+if (!Array.isArray(save.cars)) save.cars = [];                       // « ma voiture » (evo) est toujours à toi ; les autres s'achètent
+if (!save.car || (save.car !== 'evo' && !save.cars.includes(save.car))) save.car = 'evo';
 let cur = Math.max(0, cars.findIndex(f => f.id === save.car));
 const gar = $('garage'), list = $('gar-list');
 function rows() {
   list.textContent = '';
   cars.forEach((f, i) => {
-    const owned = save.cars.includes(f.id), here = save.car === f.id, locked = GS.level < levelNeeded(f);
+    const owned = f.id === 'evo' || save.cars.includes(f.id), here = save.car === f.id, locked = GS.level < levelNeeded(f);
     const li = document.createElement('li'); li.className = 'rw-row' + (i === cur ? ' cur' : '') + (locked && !owned ? ' lock' : '');
-    const n = document.createElement('span'); n.textContent = f.name;
+    const n = document.createElement('span'); n.textContent = f.id === 'evo' ? 'Ma voiture · ' + OWN[GS.evo].nom : f.name;
     const r = document.createElement('i'); r.textContent = RAR[f.rarity].nom;
     const p = document.createElement('b'); p.className = 'rw-val';
     p.textContent = here ? 'Choisie' : owned ? 'À toi' : locked ? 'Niveau ' + levelNeeded(f) : fmt(priceOf(f)) + ' $';
@@ -69,7 +69,7 @@ function rows() {
   $('gar-lead').textContent = cars[cur].name + ' · moteur ' + cars[cur].stats.engine + ' · blindage ' + cars[cur].stats.protection + ' · vie ' + cars[cur].stats.life + '   —   Argent : ' + fmt(GS.money) + ' $ · Niveau ' + GS.level;
 }
 function act() {
-  const f = cars[cur], owned = save.cars.includes(f.id);
+  const f = cars[cur], owned = f.id === 'evo' || save.cars.includes(f.id);
   if (!owned) {
     if (GS.level < levelNeeded(f)) { host.ctx.ui.toast('Niveau ' + levelNeeded(f) + ' requis', { kind: 'bad', duration: 1400 }); rows(); return; }
     const c = priceOf(f);
@@ -95,7 +95,7 @@ addEventListener('keydown', e => {                      // en capture : le garag
 // ---------- panneau « progression » sous la boutique ----------
 let lastPg = '';
 function paintProgress() {
-  const f = cars.find(x => x.id === save.car), t = 'Niveau ' + GS.level + ' · ' + fmt(GS.points) + ' pts|' + GS.carStep + '|' + (f ? f.name : '') + '|' + GS.money;
+  const f0 = cars.find(x => x.id === save.car), f = f0 && f0.id === 'evo' ? { name: 'Ma voiture (' + OWN[GS.evo].nom + ')' } : f0, t = 'Niveau ' + GS.level + ' · ' + fmt(GS.points) + ' pts|' + GS.carStep + '|' + (f ? f.name : '') + '|' + GS.money;
   if (t === lastPg) return; lastPg = t;
   const next = GS.carStep >= STEP_MAX ? 'maximum' : fmt(stepCost(GS.carStep)) + ' $';
   $('pgr').innerHTML = '<div><b>Niveau ' + GS.level + '</b> · ' + fmt(GS.points) + ' pts</div><div><kbd>U</kbd> Améliorer ' + GS.carStep + '/' + STEP_MAX + ' · ' + next + '</div><div><kbd>K</kbd> Voitures · ' + (f ? f.name : '') + '</div>';
@@ -103,28 +103,32 @@ function paintProgress() {
 }
 paintProgress();
 
-// ---------- argent de la route et des sauts, biomes visités ----------
-let payAt = 0, jump = null, spawnT = 0;
+// ---------- argent des cascades (common/stunts : sauts, figures, route), évolution de la voiture, biomes visités ----------
+let spawnT = 0, saveT = 0;
+GS.stuntMoney = (amount, source) => GS.addMoney(Math.round(amount), source === 'jump' ? 'Saut' : source === 'trick' ? 'Figure' : 'Route');
+GS.stuntLand = e => {
+  const len = Math.round(e.distance || 0);
+  if (e.counted && len > (save.bestJump || 0)) { save.bestJump = len; host.ctx.ui.toast('Record de saut : ' + len + ' m', { kind: 'good', duration: 2000 }); GS.saveSoon(); }
+};
+// Ma voiture évolue : verte moche → rouge (3 améliorations) → jaune (8 améliorations ET 2 heures de jeu)
+export const EVO_HOURS = 2;
+function checkEvolution() {
+  const want = GS.carStep >= STEP_MAX && (save.playT || 0) >= EVO_HOURS * 3600 ? 2 : GS.carStep >= 3 ? 1 : 0;
+  if (want <= GS.evo) return;
+  GS.evo = want; save.evo = want; GS.saveSoon();
+  host.ctx.ui.toast('Ta voiture évolue : ' + OWN[want].nom + ' !', { kind: 'good', duration: 3200 }); showHint('ÉVOLUTION · ' + OWN[want].nom, 3000);
+  refreshOwn();
+}
+GS.checkEvolution = checkEvolution;
 GS.tickProgress = dt => {
   if (!GS.started || GS.gameOver) return;
-  // la route paye : plus on roule, plus on gagne (un peu d'argent tous les 600 m)
-  if (!GS.onFoot && GS.traveled - payAt >= 600) { payAt = GS.traveled; GS.addMoney(Math.round((8 + 4 * GS.level)), 'Route'); }
-  // les sauts payent : la longueur compte
-  const P = GS.P, air = !GS.onFoot && !GS.flying && !GS.dashing && P.alt > 1.2;
-  if (air) { if (!jump) jump = { x: P.x, z: P.z, top: 0 }; jump.top = Math.max(jump.top, P.alt); }
-  else if (jump && P.alt < 0.5) {
-    const len = Math.hypot(P.x - jump.x, P.z - jump.z);
-    if (len >= 12) {
-      const pay = Math.round(len * (1 + 0.1 * GS.level) + jump.top * 2);
-      GS.addMoney(pay, 'Saut ' + Math.round(len) + ' m');
-      if (len > (save.bestJump || 0)) { save.bestJump = Math.round(len); host.ctx.ui.toast('Record de saut : ' + save.bestJump + ' m', { kind: 'good', duration: 2000 }); GS.saveSoon(); }
-    }
-    jump = null;
-  } else if (jump && (GS.flying || GS.dashing)) jump = null;
-  // biomes visités
+  save.playT = (save.playT || 0) + dt;                   // secondes de jeu : la voiture jaune se mérite
+  saveT += dt; if (saveT > 30) { saveT = 0; GS.saveSoon(); }
+  checkEvolution();
   const b = GS.curBiome;
   if (b >= 0 && b < 10) { save.biomes = save.biomes || []; if (!save.biomes.includes(b)) { save.biomes.push(b); GS.saveSoon(); } }
-  // la difficulté monte : des monstres arrivent tout seuls, de plus en plus souvent
+  if (GS.tickWildlife) GS.tickWildlife(dt);
+  // la difficulté monte : de petits monstres arrivent tout seuls, de plus en plus souvent (jamais de boss : seulement sur déclencheur du joueur)
   spawnT += dt;
   const every = Math.max(25, 95 - 8 * GS.level);
   if (GS.level >= 2 && spawnT > every) { spawnT = 0; GS.spawnWild(); }

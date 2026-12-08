@@ -142,14 +142,21 @@ function spawnPos(dmin, dmax, spread) {
   const d = dmin + Math.random() * (dmax - dmin), s = (Math.random() - 0.5) * spread;
   return { x: GS.P.x + fx * d + rx * s, z: GS.P.z + fz * d + rz * s };
 }
-// Au plus 9 monstres à la fois : chaque monstre est plusieurs maillages, et Goofy doit rester fluide sur un PC modeste.
-const MAX_ENTS = 9;
-const crowded = () => { if (ents.length < MAX_ENTS) return false; host.ctx.ui.toast('Assez de monstres comme ça !', { kind: 'bad', duration: 1400 }); return true; };
+// Au plus 5 à 9 monstres à la fois (selon le palier) : chaque monstre est plusieurs maillages, et Goofy doit rester fluide sur un PC modeste.
+const maxEnts = () => { const v = host.ctx.perf.tier ? host.ctx.perf.tier.maxCars : 14; return v <= 6 ? 5 : v <= 14 ? 7 : 9; };   // selon le palier de performance
+const monsters = () => ents.reduce((n, e) => n + (e.kind === 'wildani' ? 0 : 1), 0);            // les animaux ne comptent pas dans le plafond de monstres
+const crowded = () => { if (monsters() < maxEnts()) return false; host.ctx.ui.toast('Assez de monstres comme ça !', { kind: 'bad', duration: 1400 }); return true; };
 function pushEnt(kind, m, dmin, dmax, spread, props) {
   const p = spawnPos(dmin, dmax, spread);
   const E = Object.assign({ kind, g: m.g, legs: m.legs, arms: m.arms, label: m.label, x: p.x, z: p.z, y: Math.max(surfaceAt(p.x, p.z), WATER), yaw: 0, tyaw: 0, t: 0, hitCd: 0, ph: Math.random() * 6, hop: 0 }, props);
   E.maxhp = E.hp = Math.ceil(E.hp * (GS.diff || 1)); E.spd *= GS.speedK || 1; E.reward = Math.round(E.reward * (GS.rewardK || 1));   // la difficulté monte avec le niveau
   scene.add(m.g); ents.push(E); return E;
+}
+// Créature du module common/creatures (animal ou monstre de biome) : le module fabrique et anime, le jeu déplace, blesse et récompense.
+export function pushCreature(kind, cr, x, z, yaw, props) {
+  const E = Object.assign({ kind, g: cr.group, cr, legs: [], arms: [], label: null, x, z, y: Math.max(surfaceAt(x, z), WATER), yaw, tyaw: yaw, t: Math.random() * 2, hitCd: 0, ph: Math.random() * 6, hop: 0 }, props);
+  if (kind === 'wildmon') { E.maxhp = E.hp = Math.ceil(E.hp * (GS.diff || 1)); E.spd *= GS.speedK || 1; E.reward = Math.round(E.reward * (GS.rewardK || 1)); }
+  scene.add(cr.group); ents.push(E); return E;
 }
 export function spawnBoss() { if (crowded()) return; const m = makeBoss(); const E = pushEnt('boss', m, 90, 130, 60, { hp: 14, maxhp: 14, r: 4.2, spd: 9, reward: 800, name: 'Boss' }); m.label.userData.set('BOSS ' + E.hp + '/' + E.maxhp); }
 export function spawnGabriel() { if (crowded()) return; pushEnt('gab', makeGabriel(), 70, 110, 50, { hp: 3, maxhp: 3, r: 1.9, spd: 16, reward: 400, name: 'Gabriel Vatal' }); }
@@ -160,17 +167,17 @@ export function spawnSpider() {
 }
 GS.spawnSpider = spawnSpider;
 // monstres qui arrivent tout seuls quand la difficulté monte (appelé par economy/progress.js)
-GS.spawnWild = () => {
-  const L = GS.level, r = Math.random();
-  if (L >= 4 && r < 0.2) spawnBoss(); else if (L >= 3 && r < 0.5) spawnSpider(); else if (L >= 3 && r < 0.7) spawnGabriel(); else for (let i = 0; i < 2 + L; i++) spawnBrainrot();
-};
-function spawnBrainrot() { if (ents.length >= MAX_ENTS) return; pushEnt('brain', makeBrainrot(), 50, 130, 120, { hp: 1, maxhp: 1, r: 1.6, spd: 10, reward: 25 + Math.floor(Math.random() * 26), name: 'Brainrot' }); }
+// Décision de Noé : plus aucun boss qui apparaît tout seul. Le boss, Gabriel et l'araignée géante ne viennent que d'un déclencheur du joueur (boutique,
+// touche G, triche). Seuls les petits monstres « brainrot » arrivent seuls, de plus en plus nombreux avec le niveau.
+GS.spawnWild = () => { for (let i = 0; i < 2 + GS.level; i++) spawnBrainrot(); };
+function spawnBrainrot() { if (monsters() >= maxEnts()) return; pushEnt('brain', makeBrainrot(), 50, 130, 120, { hp: 1, maxhp: 1, r: 1.6, spd: 10, reward: 25 + Math.floor(Math.random() * 26), name: 'Brainrot' }); }
 
 function killEnt(E, i) {
   GS.createExplosion(E.x, E.y + 1.5, E.z, E.kind === 'boss' || E.kind === 'spider' ? 1.8 : 1.1, E.kind !== 'boss');
   bleed(E.x, E.y + 1.5, E.z, E.kind === 'boss' ? 2.5 : 0.8, 0, 0);
   scene.remove(E.g); ents.splice(i, 1);
-  save.mk = (save.mk || 0) + 1;                         // « monstres vaincus » (carte de progression)
+  if (E.cr) E.cr.dispose();
+  if (E.kind === 'wildani') GS.animalsKilled = (GS.animalsKilled || 0) + 1; else save.mk = (save.mk || 0) + 1;     // « monstres vaincus » (carte de progression)
   GS.addMoney(E.reward, E.name);
 }
 export function hurtEnt(E, i, dmg) {
@@ -185,10 +192,15 @@ export function updateEnts(dt) {
   for (let i = ents.length - 1; i >= 0; i--) {
     const E = ents[i];
     const dx = GS.P.x - E.x, dz = GS.P.z - E.z, d = Math.hypot(dx, dz) || 0.001;
-    if (d > 800) { scene.remove(E.g); ents.splice(i, 1); continue; }
+    if (d > 800 || (E.kind === 'wildani' && d > 300)) { scene.remove(E.g); if (E.cr) E.cr.dispose(); ents.splice(i, 1); continue; }
     E.t -= dt; E.hitCd -= dt; E.ph += dt;
     let spd;
-    if (E.kind === 'boss' || E.kind === 'gab' || E.kind === 'spider') { E.tyaw = Math.atan2(-dx, -dz); spd = E.spd * (d > 6 ? 1 : 0.2); }
+    if (E.kind === 'wildmon') { E.tyaw = Math.atan2(-dx, -dz); spd = d > 160 ? E.spd * 0.4 : E.spd * (d > 6 ? 1 : 0.2); }      // le monstre du biome fonce sur toi
+    else if (E.kind === 'wildani') {                                                                                    // l'animal broute, et fuit la voiture
+      if (d < 45) { E.tyaw = Math.atan2(dx, dz); spd = E.spd; }
+      else { if (E.t <= 0) { E.t = 2 + Math.random() * 4; E.tyaw = Math.random() * 6.283; E.walk = Math.random() < 0.6; } spd = E.walk ? E.spd * 0.18 : 0; }
+    }
+    else if (E.kind === 'boss' || E.kind === 'gab' || E.kind === 'spider') { E.tyaw = Math.atan2(-dx, -dz); spd = E.spd * (d > 6 ? 1 : 0.2); }
     else {
       if (E.t <= 0) { E.t = 0.8 + Math.random() * 1.8; E.tyaw = Math.random() < 0.25 ? Math.atan2(-dx, -dz) : Math.random() * 6.283; E.spd = 6 + Math.random() * 16; }
       spd = E.spd;
@@ -197,10 +209,11 @@ export function updateEnts(dt) {
     const nx_ = E.x - Math.sin(E.yaw) * spd * dt, nz_ = E.z - Math.cos(E.yaw) * spd * dt;
     if (surfaceAt(nx_, nz_) > WATER + 1) { E.x = nx_; E.z = nz_; } else { E.tyaw = Math.random() * 6.283; E.t = 0; }
     E.y = Math.max(surfaceAt(E.x, E.z), WATER);
+    if (E.cr) { E.cr.play(spd > E.spd * 0.6 ? 'run' : spd > 0.5 ? 'walk' : 'idle'); E.cr.update(dt); }
     const sw = Math.sin(E.ph * (E.kind === 'boss' ? 5 : E.kind === 'spider' ? 9 : 12));
     for (const l of E.legs) l.rotation.x = sw * 0.6 * (l.userData.s || 1);
     if (E.kind === 'boss') for (const a of E.arms) a.rotation.x = -sw * 0.5 * a.userData.s;
-    E.hop = E.kind === 'boss' ? 0 : E.kind === 'spider' ? Math.abs(Math.sin(E.ph * 2.2)) * 2.2 : Math.abs(Math.sin(E.ph * 6)) * 0.8;
+    E.hop = E.cr ? 0 : E.kind === 'boss' ? 0 : E.kind === 'spider' ? Math.abs(Math.sin(E.ph * 2.2)) * 2.2 : Math.abs(Math.sin(E.ph * 6)) * 0.8;
     const rr = E.r + 1.8;
     if (GS.P.alt < 5 && d < rr) {
       const ux = dx / d, uz = dz / d;

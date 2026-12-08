@@ -22,3 +22,6 @@ Toujours vrai. `games/arcade/gfx/models.js:1-4` (`buildModel` jamais appelé ; `
 
 ## Revue du 7 décembre 2026, lot 4 (`05e816e`)
 Toujours vrai. `games/arcade/gfx/models.js:178` (`buildModel` n'est appelé nulle part ; `precache.json:514`) · `gfx/people.js` · `people/ped.js`.
+
+## Revue du 7 décembre 2026, lots 5 à 7 (`9260937`)
+**Élargie** : un graphe des imports montre un second fichier mort. `games/arcade/world/city.js` (61 lignes) n'est importé par personne (les ids `'city'` des autres fichiers sont des chaînes) ; avec `games/arcade/gfx/models.js:178` (`buildModel` jamais appelé), les deux sont copiés hors connexion. Reste aussi `gfx/people.js` · `people/ped.js` (géométrie à côté de `createPerson`).

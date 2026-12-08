@@ -32,6 +32,8 @@ GS.nitK = 0;
 GS.prevSpdS = 0;
 GS.worldOn = true;
 P.alt = 0; P.vy = 0; P.ay = 0; P.px = 0; P.pz = 0; P.nitLock = false;
+// rayon des chunks selon le palier de performance du noyau (ctx.perf.tier) : 3 sur un PC modeste, 4 sinon
+GS.viewR = () => (host.ctx.perf.tier && host.ctx.perf.tier.viewDistance < 400 ? 3 : 4);
 export function setR(n) { if (GS.R !== n) { GS.R = n; refreshChunks(true); } }
 
 export const keys = {};
@@ -51,7 +53,7 @@ export function setMode(m) { // 0 conduite, 1 vol, 2 turbo
   if (nf === GS.flying && nd === GS.dashing) return;
   GS.flying = nf; GS.dashing = nd; P.vy = 0;
   if (GS.flying) P.ay = surfaceAt(P.x, P.z) + P.alt + 3;
-  setR(4);                                              // même rayon en vol et en turbo : le budget de rendu (350 appels) l'impose
+  setR(GS.viewR());                                     // même rayon en vol et en turbo : le budget de rendu (350 appels) l'impose
 }
 
 // ----- masquer / afficher le panneau : A, Z et E à peu près en même temps -----
@@ -116,3 +118,5 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; kk[(e.key || '').toLowerCase()] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in kk) kk[k] = false; });
 
+
+host.ctx.events.on('perf:quality', () => setR(GS.viewR()));
