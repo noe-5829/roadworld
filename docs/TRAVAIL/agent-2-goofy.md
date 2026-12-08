@@ -1,0 +1,19 @@
+# Agent 2 — Goofy (`games/goofy/`)
+Goofy = Libre + fun. Jeu à finir en premier. Thème violet.
+
+## À faire (par priorité)
+1. **Plus de « brain rot »** et de trucs aléatoires qui apparaissent : supprime-les tous. Seuls restent de vrais animaux, les monstres par biome (avec chance), les boss déclenchés par le joueur.
+2. **Billets sur la route** : trop nombreux, illisibles, cachent le jeu → supprime ou rends discrets (peu, petits, sur les côtés).
+3. **Bugs** : zéro bug. Passe à travers des endroits de la carte, vol incohérent (parfois collé au sol, parfois on s'envole, parfois ça ne marche pas) → reprends la physique de Libre (plus réaliste) et la même loi de vol/saut.
+4. **Monstres/boss** : ils infligent des **dégâts** à la voiture (araignée géante, tous) ; s'ils se poursuivent entre eux, ils se **séparent** (plus de monstres confondus qui se rentrent dedans) ; avec l'agent 7.
+5. **Armes sur la voiture** (achetables, améliorables) : **mitrailleuse, lance-roquettes, lames et pointes, canon actuel amélioré**. Tuer à distance demande un peu de skill (visée). Le début : le joueur **fuit** les boss et monstres, tue des voitures pour gagner de l'argent en évitant la police, s'améliore, puis tue des boss et gagne plus.
+6. **Sang et gore** réaliste sur les monstres touchés (éclaboussures, membres), avec l'agent 7.
+7. **Objectif final** : après ~5 h de jeu, la voiture **Bolide X** (ex-Léviathan, plus jamais ce nom). Voiture de départ moche → on explique comment l'améliorer (U / boutique).
+8. **HUD** (avec l'agent interface) : barre de **vie à gauche** du compteur, barre de **nitro à droite**, mêmes dimensions, mêmes cadres ; titres « VIE » et « NITRO » au-dessus ; vie en vert ; compteur de vitesse au centre **sans « km/h »** ; dollars gardés. **Barre de nitro bugguée** (elle ne descend pas quand on accélère) : corrige. **Étoiles de police** moches (carrés bleus/rouges) → de vraies étoiles.
+9. **Échap** : un seul menu pause avec onglet Boutique (réparer, améliorer, armes, acheter) ; supprime les deux overlays actuels. Remorquage : prix **proportionnel** à l'argent possédé, au coût de réparation et au niveau d'amélioration de la voiture ; pas de hasard.
+10. **Monde** : adopte `common/world/` (biomes réels, **maisons par biome**, plus de montagnes escarpées pour sauter plus facilement), palmiers droits, dunes.
+11. **Animaux** : plus faciles à tuer (ils esquivent trop). Marche des quatre pattes : alternée (priorité basse).
+12. **Voitures du trafic moches** : remplace par de beaux modèles (demande les assets au chef via `LIVRAISON.md`).
+13. Chargement ≤ 10 s (118 requêtes à réduire).
+14. Traces de drift moches : utilise la version commune de l'agent 1.
+15. Voiture jaune après 5 h + 8 améliorations (livre la version à jour).
