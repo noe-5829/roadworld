@@ -1,14 +1,12 @@
-# Livraison — textures, panneaux, villages vivants, reflets
+# Livraison — étapes 2 et 3 : relief des routes, fumée ; voiture garée de près
 
-## Fait (vérifié à l'écran ; `tools/check-imports.mjs` : OK)
-- **Textures et matériaux** : `assets/textures/world-detail.png` (256², fabriquée par `assets/textures/make-world-textures.py`, aucune source externe, ligne ajoutée dans `SOURCES-ET-LICENCES.md`). Le sol reçoit du **grain** (herbe, terre, sable), des **taches de teinte** (qui cassent les aplats) et le **bitume** des gravillons, des fissures et des réparations. Le détail fin s'efface avec la distance. Déclarée dans `common/world/manifest.js` ; si elle manque, le sol reste uni.
-- **Panneaux** (`common/world/signs.js`) : limites 30/50/70/90, virage, stop, flèche, entrée de village ; un tous les ~230 m à droite des grandes routes, lisibles dans les deux sens, hors villes. Construits en code.
-- **Villages vivants** (`games/libre/villagers.js`) : des habitants marchent (et s'arrêtent) sur les trottoirs des villages (5 à 8) et des villes (16 à 22) quand on approche ; foule instanciée (peu d'appels de rendu), nombre selon la machine.
-- **Reflets dans l'eau** (`common/world/water.js`, `water.setSky()`) : l'eau reflète le ciel (dégradé, soleil, nuages), plus fort de loin (Fresnel) ; Libre le repeint 2 fois par seconde selon l'heure et la météo. Vu au coucher du soleil : trace brillante du soleil.
+## Fait (vu à l'écran, aucune erreur console ; check-imports OK)
+- **Relief 3D des routes** (`common/world/cell.js`) : sur les grandes routes, bordures de 8 cm de chaque côté (face intérieure sombre, dessus clair, talus extérieur) : la chaussée se lit comme une dalle posée sur le sol.
+- **Fumée des cheminées** (`common/world/cities/index.js`) : une colonne de boules grises qui grossissent et s'éclaircissent, penchée par le vent, sur ~60 % des maisons des villages. Statique : aucun coût d'animation. Elle ne change pas la disposition des maisons.
+- **Voiture garée de près** : capture faite ; **la collision marche** (la voiture s'arrête net contre la voiture garée, 0 km/h). Les voitures garées sont maintenant **toujours au même endroit** (tirage fixé par village).
+- **Ombres plus fines** : demande écrite à l'Agent 5 dans `docs/requests/1-5-sky-ombres-fines.md` (je ne touche pas à `common/sky/`).
 
 ## À savoir
-- Le relief des routes vient de la texture (gravillons, fissures), pas d'un vrai relief 3D (pas de normales perturbées).
-- Pas de voitures garées dans les villages (travail à faire avec l'Agent 8) ; pas de reflet des arbres ni des montagnes dans l'eau (seulement le ciel).
-- Le panneau de village n'a pas de texte (pas de texture de texte) : une barre noire à la place du nom.
-- Vu une fois, à 140 km/h, une bande de sol rayée traversant la route (z-fighting entre vue lointaine et proche à un changement de cellule) ; à revoir sur un vrai GPU.
-- Pas mesuré sur un vrai Mac M1.
+- Les bordures sont visuelles : la physique ne les « sent » pas (pas de choc).
+- La fumée part parfois du bord du toit, pas pile de la cheminée (les maisons sont des modèles sans position de cheminée).
+- Les voitures garées occupent le bord de la chaussée (stationnement dans la rue) : un obstacle à éviter, surtout à grande vitesse.

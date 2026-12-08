@@ -25,6 +25,8 @@ const TABLE = {
   sparrow: ['Oiseau chanteur', 'ambient', [], 3, 1, AM.sparrow, { habitat: 'air' }], crow: ['Corbeau', 'ambient', [], 2, 1, AM.crow, { habitat: 'air' }],
   gull: ['Mouette', 'ambient', [], 1, 1, AM.gull, { habitat: 'air' }], eagle: ['Aigle', 'ambient', [], 1, 1, AM.eagle, { habitat: 'air' }],
   parrot: ['Perroquet', 'ambient', [], 3, 1, AM.parrot, { habitat: 'air' }],
+  butterfly: ['Papillon', 'ambient', [], 3, 1.2, AM.butterfly, { habitat: 'air', insect: true }], bee: ['Abeille', 'ambient', [], 1, 1.6, AM.bee, { habitat: 'air', insect: true }],
+  dragonfly: ['Libellule', 'ambient', [], 2, 1.2, AM.dragonfly, { habitat: 'air', insect: true }], firefly: ['Luciole', 'ambient', [], 1, 4, AM.firefly, { habitat: 'air', insect: true, unlit: true }],
   fish_small: ['Poisson', 'ambient', [], 3, 1, AM.fishSmall, { habitat: 'water' }], fish_big: ['Grand poisson', 'ambient', [], 2, 1, AM.fishBig, { habitat: 'water' }],
 };
 const GRAZERS = ['deer', 'cow', 'sheep', 'ibex', 'dahu', 'hare'];             // brouttent au repos
@@ -34,11 +36,11 @@ const ALIASES = {};
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 for (const id of Object.keys(TABLE)) {
   const [name, kind, biomes, variants, scale, build, extra] = TABLE[id];
-  META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: (extra && extra.habitat) || 'ground' };
+  META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: (extra && extra.habitat) || 'ground', insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit) };
   ALIASES[id] = id; ALIASES[norm(name)] = id;
 }
 Object.assign(ALIASES, { cerf: 'deer', loup: 'wolf', lievre: 'hare', renard: 'fox', lezard: 'lizard', vache: 'cow', mouton: 'sheep', bouquetin: 'ibex', chien: 'dog', araignee: 'spider', giant_spider: 'spider',
-  oiseau: 'sparrow', moineau: 'sparrow', corbeau: 'crow', mouette: 'gull', aigle: 'eagle', perroquet: 'parrot', poisson: 'fish_small', grand_poisson: 'fish_big',
+  oiseau: 'sparrow', moineau: 'sparrow', corbeau: 'crow', mouette: 'gull', aigle: 'eagle', perroquet: 'parrot', poisson: 'fish_small', papillon: 'butterfly', abeille: 'bee', libellule: 'dragonfly', luciole: 'firefly', grand_poisson: 'fish_big',
   bouleau: 'cursed_birch', colosse: 'sand_colossus', troll: 'rock_troll', roi_des_rats: 'rat_king', rat: 'rat_king' });
 
 /** Id canonique d'un type (id, nom français, alias) ou null. */
@@ -47,6 +49,6 @@ export function resolveType(type) { return ALIASES[norm(type)] || null; }
 /** Fiches des créatures : { id, name, kind: 'animal'|'spider'|'monster'|'ambient', biomes, variants, habitat }. Filtres : { biome, kind, habitat }. */
 export function listCreatures(filter) {
   const f = filter || {};
-  return Object.values(META).filter((m) => (!f.kind || m.kind === f.kind) && (!f.biome || m.biomes.includes(f.biome)) && (!f.habitat || m.habitat === f.habitat))
-    .map((m) => ({ id: m.id, name: m.name, kind: m.kind, biomes: m.biomes.slice(), variants: m.variants, habitat: m.habitat }));
+  return Object.values(META).filter((m) => (!f.kind || m.kind === f.kind) && (!f.biome || m.biomes.includes(f.biome)) && (!f.habitat || m.habitat === f.habitat) && (f.insect === undefined || m.insect === f.insect))
+    .map((m) => ({ id: m.id, name: m.name, kind: m.kind, biomes: m.biomes.slice(), variants: m.variants, habitat: m.habitat, insect: m.insect }));
 }

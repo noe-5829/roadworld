@@ -2,7 +2,9 @@
 // fuient et restent dans l'eau), autour du joueur, par biome. Tout est INSTANCIÉ (crowd.js) : quelques appels de rendu
 // pour des dizaines d'animaux. Le jeu fournit le monde sous forme de petites fonctions :
 //   createAmbientLife({ THREE, style, parent, biomeAt(x,z), groundAt(x,z), waterAt(x,z) → altitude de la surface ou null })
-//   life.update(dt, focus { x, y, z }, { density: 0–1 (ctx.perf.tier), hour | daylight })
+//   life.update(dt, focus { x, y, z, forward? }, { density: 0–1 (ctx.perf.tier), hour | daylight })
+// Insectes (papillons, abeilles, libellules au-dessus de l'eau le jour ; lucioles qui clignotent la nuit) dans un rayon plus court (`insectRadius`, 38 m).
+// Si tu passes `crowds` (ensemble partagé avec wildlife), c'est toi qui appelles crowds.update(dt, camera.position, forward).
 // Deux variantes de couleur par espèce au plus (moins de foules = moins d'appels de rendu).
 // Rien n'apparaît ni ne disparaît à l'écran : les animaux naissent et meurent entre 0,3 et 1,3 fois `radius` autour du focus.
 import { createCrowdSet } from './crowd.js';
@@ -21,6 +23,14 @@ export const AMBIENT_BIRDS = {
   badlands: [['eagle', 2], ['crow', 1]], swamp: [['crow', 3], ['sparrow', 1]], beach: [['gull', 1]], ocean: [['gull', 1]],
   mountain: [['eagle', 2], ['crow', 2]], city: [['sparrow', 3], ['crow', 1]],
 };
+/** Insectes par biome : [type, poids, moment] ; moment = 'day' (défaut), 'night' (lucioles), 'water' (libellules, au-dessus de l'eau). */
+export const AMBIENT_INSECTS = {
+  plains: [['butterfly', 3], ['bee', 3], ['firefly', 2, 'night']], forest: [['butterfly', 2], ['bee', 1], ['firefly', 3, 'night'], ['dragonfly', 2, 'water']],
+  birch: [['butterfly', 3], ['bee', 1], ['firefly', 2, 'night']], jungle: [['butterfly', 3], ['bee', 1], ['dragonfly', 3, 'water'], ['firefly', 3, 'night']],
+  savanna: [['bee', 2], ['butterfly', 1]], swamp: [['dragonfly', 4, 'water'], ['firefly', 4, 'night']], taiga: [['bee', 1], ['firefly', 1, 'night']],
+  mountain: [['butterfly', 1]], city: [['butterfly', 1], ['bee', 1]],
+};
+const LEASH = { butterfly: 20, bee: 26, dragonfly: 9, firefly: 7 };   // distance max au foyer (m) : ils flânent autour d'un point
 const GLIDE = { eagle: 0.75, gull: 0.55, crow: 0.3, parrot: 0.1, sparrow: 0.2 };   // part de vol plané
 
 function pick(list, rng) {
@@ -36,7 +46,8 @@ export function createAmbientLife(opts) {
   const R = o.radius || 120, maxBirds = o.maxBirds === undefined ? 24 : o.maxBirds, maxFish = o.maxFish === undefined ? 40 : o.maxFish;
   const crowds = o.crowds || createCrowdSet({ THREE, style: o.style, parent: o.parent, shadows: o.shadows === true, capacity: o.capacity || 48 });
   const ground = o.groundAt || (() => 0), water = o.waterAt || (() => null);
-  const birds = [], schools = [];
+  const birds = [], schools = [], insects = [], ownsCrowds = !o.crowds;
+  const maxInsects = o.maxInsects === undefined ? 40 : o.maxInsects, RI = o.insectRadius || 38;
   let t = 0;
 
   const surfaceAt = (x, z) => { const w = water(x, z); return w === null || w === undefined ? ground(x, z) : w; };
@@ -123,6 +134,36 @@ export function createAmbientLife(opts) {
       q.m.group.position.set(q.x, y, q.z); q.m.group.rotation.y = q.h; q.m.setSpeed(sp); q.m.bank = 0; q.m.pitch = 0;
     }
   }
+  // ---------- insectes : papillons, abeilles, libellules (de jour), lucioles (de nuit) ----------
+  function spawnInsect(f, c, n) {
+    const a = rng() * TAU, d = lerp(5, RI * 0.95, rng()), x = f.x + Math.cos(a) * d, z = f.z + Math.sin(a) * d;
+    const biome = o.biomeAt ? o.biomeAt(x, z) : c.biome, key = AMBIENT_INSECTS[biome] ? biome : resolveBiome(biome), list = AMBIENT_INSECTS[key];
+    if (!list) return;
+    const w = water(x, z), over = w !== null && w !== undefined;
+    let tot = 0; const ws = list.map((e) => { let q = e[1]; if (e[2] === 'night') q *= n; else q *= (1 - n); if (e[2] === 'water' ? !over : over) q = 0; tot += q; return q; });
+    if (tot <= 0) return;
+    let r = rng() * tot, type = list[0][0]; for (let i = 0; i < list.length; i++) { r -= ws[i]; if (r <= 0) { type = list[i][0]; break; } }
+    const m = crowds.acquire(type, Math.floor(rng() * 2)); if (!m) return;
+    const s = { m, type, x, z, hx: x, hz: z, h: rng() * TAU, y: surfaceAt(x, z) + 1, seed: rng() * 100, t: rng(), mode: rng() < 0.5, turnTarget: 0, sp: 1, leash: LEASH[type] || 15 };
+    m.play('walk', { speed: 1 }); m.group.position.set(s.x, s.y, s.z); insects.push(s);
+  }
+  function updateInsect(s, dt) {
+    const m = s.m, sin = Math.sin, tt = t + s.seed;
+    let sp, turn, alt;
+    if (s.type === 'butterfly') { turn = sin(tt * 1.3) * 1.4 + sin(tt * 0.41); sp = 1.6 + 0.5 * sin(tt * 0.9); alt = 0.8 + 0.9 * (0.5 + 0.5 * sin(tt * 1.9)); m.glide = Math.max(0, sin(tt * 0.8)) * 0.5; }
+    else if (s.type === 'bee') {
+      s.t -= dt; if (s.t <= 0) { s.mode = !s.mode; s.t = s.mode ? 1 + rng() * 1.5 : 0.3 + rng() * 0.5; s.turnTarget = (rng() - 0.5) * 3; }
+      sp = s.mode ? 3.5 : 0.3; turn = s.mode ? sin(tt * 3) * 0.4 : s.turnTarget; alt = 0.6 + 1.2 * (0.5 + 0.5 * sin(tt * 0.7));
+    } else if (s.type === 'dragonfly') {
+      s.t -= dt; if (s.t <= 0) { s.mode = !s.mode; s.t = s.mode ? 0.35 + rng() * 0.4 : 0.8 + rng() * 1.8; s.turnTarget = (rng() - 0.5) * 3.5; }
+      sp = s.mode ? 6 : 0.1; turn = s.mode ? 0 : s.turnTarget; alt = 0.7 + 0.5 * sin(tt * 0.5);
+    } else { turn = sin(tt * 0.8) * 0.9; sp = 0.5; alt = 0.9 + 0.8 * sin(tt * 0.6); const g = clamp(sin(tt * 2.2) * 1.6 - 0.2, 0, 1); m.group.scale.set(g, g, g); }   // la luciole clignote
+    const dx = s.hx - s.x, dz = s.hz - s.z;
+    if (Math.hypot(dx, dz) > s.leash) turn = clamp(wrap(headingTo(dx, dz) - s.h) * 2.5, -2, 2);
+    s.h += turn * dt; s.x += -Math.sin(s.h) * sp * dt; s.z += -Math.cos(s.h) * sp * dt;
+    s.y += (surfaceAt(s.x, s.z) + alt - s.y) * Math.min(1, dt * 3);
+    m.group.position.set(s.x, s.y, s.z); m.group.rotation.y = s.h; m.bank = clamp(turn * 0.25, -0.5, 0.5); m.speed = sp;
+  }
   function dropBird(i) { birds[i].dead = true; birds[i].m.dispose(); birds.splice(i, 1); }
 
   return {
@@ -145,10 +186,17 @@ export function createAmbientLife(opts) {
       if (nBirds() < tb) spawnFlock(f, c);
       else if (nBirds() > tb + 6) dropBird(birds.length - 1);       // la nuit, les oiseaux se posent (disparaissent loin de l'œil)
       if (o.waterAt && nFish() < tf) spawnSchool(f);
-      crowds.update(dt, f);
+      const nn = night(c), ti = Math.round(maxInsects * density * (nn > 0.7 ? 0.6 : 1));          // insectes : de jour papillons et abeilles, de nuit lucioles
+      for (let i = insects.length - 1; i >= 0; i--) {
+        const s = insects[i];
+        if (Math.hypot(s.x - f.x, s.z - f.z) > RI * 1.3 || (i === (insects.length * 7919 + (t * 10 | 0)) % insects.length && ((s.type === 'firefly' && nn < 0.35) || (s.type !== 'firefly' && nn > 0.8)))) { insects[i].m.dispose(); insects.splice(i, 1); continue; }
+        updateInsect(s, dt);
+      }
+      for (let k = 0; k < 2 && insects.length < ti; k++) spawnInsect(f, c, nn);
+      if (ownsCrowds) crowds.update(dt, f, f.forward);
     },
-    stats() { const s = crowds.stats(); return { birds: nBirds(), fish: nFish(), drawCalls: s.drawCalls, triangles: s.triangles }; },
-    rebase(dx, dz) { for (const b of birds) { b.x -= dx; b.z -= dz; } for (const s of schools) { s.x -= dx; s.z -= dz; for (const q of s.fish) { q.x -= dx; q.z -= dz; } } },
-    dispose() { crowds.dispose(); birds.length = 0; schools.length = 0; },
+    stats() { const s = crowds.stats(); return { birds: nBirds(), fish: nFish(), insects: insects.length, drawCalls: s.drawCalls, triangles: s.triangles, lod0: s.lod0, lod1: s.lod1 }; },
+    rebase(dx, dz) { for (const s of insects) { s.x -= dx; s.z -= dz; s.hx -= dx; s.hz -= dz; } for (const b of birds) { b.x -= dx; b.z -= dz; } for (const s of schools) { s.x -= dx; s.z -= dz; for (const q of s.fish) { q.x -= dx; q.z -= dz; } } },
+    dispose() { if (ownsCrowds) crowds.dispose(); birds.length = 0; schools.length = 0; insects.length = 0; },
   };
 }

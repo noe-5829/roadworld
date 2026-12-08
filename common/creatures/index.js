@@ -11,7 +11,8 @@ import { resolveBiome } from './biomes.js';
 export { createCreature, disposeCreatureCaches } from './creature.js';
 export { spawnForBiome, planSpawn, monsterChance, spiderChance, explainChance, createBiomeTracker, createRng } from './spawn.js';
 export { createCrowd, createCrowdSet } from './crowd.js';
-export { createAmbientLife, AMBIENT_BIRDS } from './ambient.js';
+export { createWildlife, BEHAVIOUR } from './wildlife.js';
+export { createAmbientLife, AMBIENT_BIRDS, AMBIENT_INSECTS } from './ambient.js';
 export { BIOMES, TUNING, resolveBiome, setBiomeAlias } from './biomes.js';
 export { resolveType } from './registry.js';
 

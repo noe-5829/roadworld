@@ -2,8 +2,9 @@
 // Adresse : ?biome=taiga|birch|desert|plains|mountain|city|all · ?style=lowpoly|voxel · ?anim=idle|walk|run
 //           ?focus=spider (une seule créature) · ?hour=0 · ?speed=30 · ?research=3 · ?difficulty=1 · ?mode=field&seed=5
 //           ?mode=crowd&n=80&instanced=1|0 (budget : 80 animaux instanciés ou non) · ?mode=ambient (oiseaux et poissons) · ?biome=ambient (galerie d'ambiance)
+//           ?mode=herd (troupeaux : alerte, fuite ; le curseur Vitesse règle celle du joueur)
 //           ?az=0.6&el=0.4&dist=20 (caméra) · ?ui=0 (sans panneau) · ?pause=1 (fige) · ?warm=3 (avance l'animation de 3 s)
-import { createCreature, listCreatures, spawnForBiome, monsterChance, spiderChance, explainChance, createRng, createCrowdSet, createAmbientLife, BIOMES, BIOME_IDS } from '../index.js';
+import { createCreature, listCreatures, spawnForBiome, monsterChance, spiderChance, explainChance, createRng, createCrowdSet, createAmbientLife, createWildlife, planSpawn, BIOMES, BIOME_IDS } from '../index.js';
 
 const THREE = window.THREE, Q = new URLSearchParams(location.search);
 const st = { n: 80, inst: true,
@@ -39,11 +40,11 @@ canvas.addEventListener('pointermove', (e) => { if (!drag) return; cam.az -= (e.
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.userDist = Math.max(3, (cam.userDist || cam.dist) * (1 + Math.sign(e.deltaY) * 0.1)); }, { passive: false });
 
 // ---------- galerie ----------
-let items = [], labels = [], fieldMode = false, crowdSet = null, life = null, runMode = 'gallery';
+let items = [], labels = [], fieldMode = false, crowdSet = null, life = null, wild = null, playerMesh = null, runMode = 'gallery';
 const focus = { x: 0, y: 6, z: 0 };
 function clearWorld() {
   for (const it of items) it.cr.dispose();
-  if (crowdSet) { crowdSet.dispose(); crowdSet = null; } if (life) { life.dispose(); life = null; }
+  if (crowdSet) { crowdSet.dispose(); crowdSet = null; } if (life) { life.dispose(); life = null; } if (wild) { wild.dispose(); wild = null; }
   items = []; world.clear(); $('labels').innerHTML = ''; labels = [];
 }
 function addLabel(it) {
@@ -135,15 +136,29 @@ function runAmbient() {
   land(30, 30, 60, 60, PAD.birch); land(30, -30, 60, 60, PAD.desert);
   const floor = new THREE.Mesh(new THREE.BoxGeometry(60, 0.4, 120), new THREE.MeshLambertMaterial({ color: srgb(0x9a8a62) })); floor.position.set(-30, -8.2, 0); world.add(floor);
   const sea = new THREE.Mesh(new THREE.BoxGeometry(60, 0.1, 120), new THREE.MeshLambertMaterial({ color: srgb(0x2f8fd0), transparent: true, opacity: 0.55 })); sea.position.set(-30, -0.05, 0); world.add(sea);
-  life = createAmbientLife({ THREE, style: st.style, parent: world, radius: 55, rng: createRng(+Q.get('seed') || 3),
-    biomeAt: (x, z) => (x < 0 ? 'ocean' : z >= 0 ? 'forest' : 'desert'), groundAt: (x) => (x < 0 ? -8 : 0), waterAt: (x) => (x < 0 ? 0 : null) });
-  cam.dist = 112; cam.el = 0.5; cam.target.set(0, 2, 0); cam.userDist = 0;
+  const inPond = (x, z) => Math.hypot(x - 22, z - 22) < 9;
+  const pond = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 0.06, 28), new THREE.MeshLambertMaterial({ color: srgb(0x2f8fd0), transparent: true, opacity: 0.6 })); pond.position.set(22, 0.03, 22); world.add(pond);
+  life = createAmbientLife({ THREE, style: st.style, parent: world, radius: 55, insectRadius: 36, maxInsects: 60, rng: createRng(+Q.get('seed') || 3),
+    biomeAt: (x, z) => (x < 0 ? 'ocean' : z >= 0 ? 'forest' : 'desert'), groundAt: (x, z) => (x < 0 ? -8 : inPond(x, z) ? -1.6 : 0), waterAt: (x, z) => (x < 0 || inPond(x, z) ? 0 : null) });
+  cam.dist = 66; cam.el = 0.45; cam.target.set(8, 2, 8); cam.userDist = 0;
+}
+function runHerd() {
+  fieldMode = true; runMode = 'herd'; clearWorld(); addPad(0, 0, 150, 150, PAD.plains);
+  playerMesh = new THREE.Group();
+  const mk = (w, h, d, hex, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: srgb(hex) })); m.position.set(0, y, z || 0); m.castShadow = true; playerMesh.add(m); };
+  mk(2, 0.8, 4.2, 0xe26858, 0.7); mk(1.7, 0.7, 2, 0x47d6fd, 1.4, 0.2); world.add(playerMesh);
+  wild = createWildlife({ THREE, style: st.style, parent: world, rng: createRng(+Q.get('seed') || 7), radius: 220 });
+  const rng = createRng(11);
+  for (const b of ['plains', 'taiga']) wild.addPlan(planSpawn(b, { rng, anchor: { x: 0, z: 0 }, animalRange: [14, 62], density: 1, maxAnimals: 14, threat: 'none' }));
+  player = { x: 0, z: 58, speed: 4 };
+  cam.dist = 100; cam.el = 0.85; cam.target.set(0, 0, 0); cam.userDist = 0;
 }
 let ms = 0, shown = 0, tick = 0;
 function budgetText() {
   const r = renderer.info.render;
   if (runMode === 'crowd') return '<b>' + items.length + ' animaux ' + (st.inst ? 'instanciés' : 'individuels') + '</b><br>' + r.calls + ' appels de rendu · ' + (r.triangles / 1000).toFixed(1) + ' k triangles<br>' + ms.toFixed(2) + ' ms CPU / image (JS + soumission)';
-  const k = life.stats(); return '<b>Ambiance : ' + k.birds + ' oiseaux, ' + k.fish + ' poissons</b><br>' + r.calls + ' appels de rendu · ' + (r.triangles / 1000).toFixed(1) + ' k triangles<br>' + ms.toFixed(2) + ' ms CPU / image';
+  if (runMode === 'herd') { const k = wild.stats(), c = wild.crowds.stats(); return '<b>' + k.animals + ' animaux en ' + k.herds + ' troupeaux</b><br>calmes ' + k.calm + ' · alertes ' + k.alert + ' · en fuite ' + k.flee + '<br>LOD : ' + c.lod0 + ' détaillés, ' + c.lod1 + ' fusionnés<br>' + r.calls + ' appels de rendu · ' + ms.toFixed(2) + ' ms CPU / image'; }
+  const k = life.stats(); return '<b>Ambiance : ' + k.birds + ' oiseaux, ' + k.fish + ' poissons, ' + k.insects + ' insectes</b><br>LOD : ' + k.lod0 + ' détaillés, ' + k.lod1 + ' fusionnés<br>' + r.calls + ' appels de rendu · ' + (r.triangles / 1000).toFixed(1) + ' k triangles<br>' + ms.toFixed(2) + ' ms CPU / image';
 }
 
 // ---------- interface ----------
@@ -155,7 +170,7 @@ function seg(host, entries, get, set) {
   }
 }
 seg($('biomes'), [['all', 'Tous'], ...BIOME_IDS.map((b) => [b, BIOMES[b].label]), ['ambient', 'Ambiance']], () => st.biome, (v) => { st.biome = v; st.focus = null; buildGallery(); refreshChance(); });
-seg($('styles'), [['lowpoly', 'Lowpoly'], ['voxel', 'Voxel']], () => st.style, (v) => { st.style = v; runMode === 'crowd' ? runCrowd(st.n, st.inst) : runMode === 'ambient' ? runAmbient() : fieldMode ? runField() : buildGallery(); });
+seg($('styles'), [['lowpoly', 'Lowpoly'], ['voxel', 'Voxel']], () => st.style, (v) => { st.style = v; runMode === 'herd' ? runHerd() : runMode === 'crowd' ? runCrowd(st.n, st.inst) : runMode === 'ambient' ? runAmbient() : fieldMode ? runField() : buildGallery(); });
 seg($('anims'), [['idle', 'Repos'], ['walk', 'Marche'], ['run', 'Course']], () => st.anim, (v) => { st.anim = v; applyAnim(); });
 const fmt = { hour: (v) => v + ' h', speed: (v) => v + ' m/s', research: (v) => v + ' / 6', difficulty: (v) => v };
 for (const k of ['hour', 'speed', 'research', 'difficulty']) {
@@ -174,6 +189,7 @@ $('cross').onclick = () => runField();
 $('crowdI').onclick = () => runCrowd(st.n, true);
 $('crowdS').onclick = () => runCrowd(st.n, false);
 $('amb').onclick = () => runAmbient();
+$('herd').onclick = () => runHerd();
 
 // ---------- boucle ----------
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
@@ -181,7 +197,8 @@ addEventListener('resize', () => { resize(); if (runMode === 'gallery') buildGal
 const v3 = new THREE.Vector3();
 function step(dt) {
   if (life) life.update(dt, focus, { hour: st.hour, density: 1 });
-  if (crowdSet) crowdSet.update(dt, camera.position);
+  if (wild) { const sp = Math.max(st.speed, 4); player.z -= sp * dt; if (player.z < -58) player.z = 58; player.speed = sp; playerMesh.position.set(0, 0, player.z); wild.update(dt, { x: 0, y: 0, z: player.z, speed: sp }, []); }
+  if (crowdSet) crowdSet.update(dt, camera.position, null);
   for (const it of items) {
     const cr = it.cr;
     if (it.wander) {
@@ -214,13 +231,14 @@ function frame() {
   for (const l of labels) { const o = l.it.cr.group.position; v3.set(o.x, o.y + l.it.cr.info.height + 0.4, o.z).project(camera); l.d.style.left = (v3.x * 0.5 + 0.5) * w + 'px'; l.d.style.top = (-v3.y * 0.5 + 0.5) * h + 'px'; }
   renderer.render(scene, camera);
   ms += (performance.now() - t0 - ms) * 0.1;
-  if ((runMode === 'crowd' || runMode === 'ambient') && ++tick % 15 === 0) $('report').innerHTML = budgetText();
+  if ((runMode === 'crowd' || runMode === 'ambient' || runMode === 'herd') && ++tick % 15 === 0) $('report').innerHTML = budgetText();
   requestAnimationFrame(frame);
 }
 resize(); refreshChance();
 if (st.mode === 'field') runField(+Q.get('seed') || 5);
 else if (st.mode === 'crowd') runCrowd(+(Q.get('n') || 80), Q.get('instanced') !== '0');
 else if (st.mode === 'ambient') runAmbient();
+else if (st.mode === 'herd') runHerd();
 else buildGallery();
 if (Q.get('az') !== null && !Q.get('dist')) cam.userDist = 0;
 for (let i = 0, n = +(Q.get('warm') || 0) * 60; i < n; i++) step(1 / 60);

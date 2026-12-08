@@ -3,7 +3,8 @@
 // Si les modèles ne sont pas disponibles, on retombe sur la ville construite en code (cities/code.js).
 import { S, settlementAt } from '../roads.js';
 import { rng } from '../noise.js';
-import { box, lin } from '../builder.js';
+import { box, lin, blob, template } from '../builder.js';
+import { hash2 } from '../noise.js';
 import { HOUSES, TILE } from '../models/catalog.js';
 import { buildCodeSettlements } from './code.js';
 import { goofyCity, picketFence } from './goofy.js';
@@ -30,6 +31,12 @@ const inCell = (env, x, z) => x >= env.x0 && x < env.x0 + env.cell && z >= env.z
 const pick = (r, list) => list[Math.floor(r() * list.length) % list.length];
 
 /** Pose un gabarit (coordonnées monde) s'il tombe dans la cellule ; renvoie vrai si posé. */
+// Fumée de cheminée : une colonne de boules grises qui grossissent et s'éclaircissent en montant, penchée par le vent (statique : aucun coût d'animation).
+let SMOKE = null;
+function smoke(env, x, y, z, sc) {
+  if (!SMOKE) SMOKE = template((b) => { for (let i = 0; i < 6; i++) blob(b, 0.35 * i * i * 0.35 + 0.15 * i, i * 1.15, 0.05 * i, 0.42 + 0.2 * i, 0.38 + 0.17 * i, 0.42 + 0.2 * i, lin(i < 2 ? 0xc9c9cc : i < 4 ? 0xdcdce0 : 0xeeeef2), i * 3 + 1, 0.22); });
+  env.b.add(SMOKE, x - env.x0, y, z - env.z0, 0, sc, sc);
+}
 function put(env, name, x, y, z, yaw = 0, sc = 1, tint = null) {
   const t = env.M.get(name);
   if (!t || !inCell(env, x, z)) return false;
@@ -110,6 +117,7 @@ function village(env, s) {
     const nm = pick(r, HOUSES), yaw = Math.round(Math.atan2(s.x - hx, s.z - hz) / (Math.PI / 2)) * (Math.PI / 2), sc = 0.85 + r() * 0.3;
     if (put(env, nm, hx, y, hz, yaw, sc)) {
       solid(env, nm, hx, hz, yaw, sc, y);
+      if (hash2(Math.round(hx), Math.round(hz), 41) < 0.6) smoke(env, hx + 1.2, y + 6.6 * sc, hz - 0.8, 0.8 * sc);   // cheminée
       if (r() < 0.7) tree(env, pick(r, ['gardenTree', 'oak', 'tree']), hx + (r() < 0.5 ? -9 : 9), y, hz + (r() - 0.5) * 8, r, 0.9);
       if (r() < 0.55) picketFence(env, hx, hz + 8.5, y, 12, 0);                          // clôture blanche de Goofy devant la maison
     }
