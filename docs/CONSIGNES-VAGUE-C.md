@@ -57,3 +57,11 @@ Textures et matériaux plus réalistes (`assets/textures/`), villages vivants, p
 
 ## Agent 1 — précision de Noé (8 déc., 9 h 46)
 Libre garde son monde (celui de Goofy, dans `common/world/`). Objectif : **le pousser encore plus loin en beauté**, avec le coucher de soleil de la capture du chef (`?hour=18`) comme référence de qualité pour tous les moments de la journée et toutes les météos. Pas de reprise de l'aspect, de la conduite ou des menus de Goofy.
+
+# Chargement ≤ 10 s — mesures de l'agent interface (8 déc.), serveur gzip, réseau lent 750 kb/s
+Menu 2,7 s · Goofy 11,8 s (118 requêtes dont ~100 petits modules JS) · Libre 29,7 s et Arcade 27,5 s (70 .glb chargés avant de jouer, chacun redemande `colormap.png`). Rapide (1,6 Mb/s) : 1,3 / 6,2 / 14,7 / 13,7 s. Limite : serveur local bridé, pas GitHub Pages (HTTP/2 + CDN) ; ne vaut que pour la première visite (ensuite le cache hors connexion).
+
+- Agent 6 (noyau) : le chargeur de modèles partage les textures identiques (une seule requête pour `colormap.png`), cache les modèles déjà chargés, expose un préchargement par priorité.
+- Agents 1 et 3 (Libre, Arcade) : écran jouable d'abord ; charger seulement les modèles de la zone de départ, le reste en arrière-plan par zone après « Jouer ».
+- Agent 2 (Goofy) : réduire les ~100 petits modules (regrouper les fichiers d'un même dossier en peu de modules, `modulepreload`), sans changer la structure des dossiers pour les autres.
+- Agent interface : refaire la mesure après ces corrections.
