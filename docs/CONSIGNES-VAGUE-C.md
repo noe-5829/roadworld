@@ -30,3 +30,27 @@ Réglage fin des sauts et tricks (Libre réaliste, Goofy fun), aide au placement
 
 ## Agent « Interface et menus » (mission 2, `common/ui/` + `menu/`)
 Les menus font une grande partie de l'expérience de jeu : ils doivent être **parfaits partout** (menu principal, accueils, pause, réglages, commandes, garage, boutique, fin de partie, messages d'erreur). Tu es libre d'être inventif, tant que la direction artistique (`docs/DESIGN.md`) est respectée : un accent par jeu (Libre vert, Goofy violet, Arcade jaune), pas de verre dépoli ni de dégradés néon, seulement des infos utiles. Fournis des composants prêts à l'emploi que les jeux n'ont qu'à brancher.
+
+
+# Vague D (8 déc.) — décisions de Noé
+- Voiture jaune de Goofy : après **5 heures** de jeu (et 8 améliorations).
+- Libre : **réalisme d'abord** ; les paliers automatiques baissent seulement si c'est vraiment lent.
+- Agents gardés tels quels : 4 Testeur, 8 Véhicules. Agents 5 et 9 changent de rôle (ci-dessous). Les autres : réalisme, graphismes, optimisation.
+
+## Agent 2 — Goofy
+Dans `games/goofy/economy/progress.js` : la voiture jaune demande 8 améliorations **et 5 heures** de jeu (au lieu de 2).
+
+## Agent 5 (ex-Relecteur) → Mission 3 « Ciel et lumière » : `common/sky/`
+Lis `common/sky/AGENT.md` et `docs/PERFORMANCE.md`. Objectif : ciel, soleil, ombres, brouillard, nuages, eau (reflets du ciel), pluie/neige, lever et coucher de soleil les plus beaux possible, pour Libre en premier puis Goofy. Pas de compromis graphique tant que le budget M1 est tenu. Demandes aux jeux via `docs/requests/`.
+
+## Agent 9 (Cascades) → garde `common/stunts/`, prend aussi `common/render/` + `docs/PERFORMANCE.md`
+Optimisation M1 : instanciation, fusion de maillages, LOD, chargement par morceaux, baisse de résolution adaptative, batterie. Mesure avec `tools/smoke.py` (appels, triangles), cible Libre max sans lag, Goofy ≤ 350 appels avec créatures. Propose aux jeux des correctifs via `docs/requests/`.
+
+## Agent 6 (Noyau)
+Chargement ≤ 10 s partout (mesure et optimise), robustesse des sauvegardes (export/import, effacer tout), plafond d'images, économie de batterie, gestion de la perte de contexte WebGL. Puis aide les agents interface/jeux sur les accueils.
+
+## Agent 7 (Créatures)
+Réalisme des animaux (marche, regard, fuite, troupeaux), faune d'ambiance de Libre (oiseaux, poissons, insectes), performance (instances, LOD).
+
+## Agent 1 (Libre + monde)
+Textures et matériaux plus réalistes (`assets/textures/`), villages vivants, panneaux, relief des routes, reflets dans l'eau avec l'Agent 5.
