@@ -52,19 +52,31 @@ export function buildSettings(ctx, onBack, openControls) {
 
   if (ctx.save) {
     const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+    // Import robuste : taille limitée, JSON valide, réponse de ctx.save vérifiée, confirmation avant de remplacer la partie.
+    const IMPORT_MAX = 2 * 1024 * 1024;
+    const fail = (body) => ctx.ui && ctx.ui.modal ? ctx.ui.modal({ tone: 'bad', title: 'Sauvegarde impossible', body, actions: [{ label: 'Fermer', kind: 'primary' }] }) : tell(body, 'bad');
     file.addEventListener('change', async () => {
-      const f = file.files && file.files[0]; if (!f) return;
-      try {
-        ctx.save.import(await f.text());
-        confirmModal(ctx, { title: 'Sauvegarde importée', body: 'Recharge la page pour reprendre avec cette sauvegarde.', actions: [{ label: 'Recharger', onPress: () => location.reload() }] });
-      } catch (e) { tell('Ce fichier n\'est pas une sauvegarde valide.', 'bad'); }
-      file.value = '';
+      const f = file.files && file.files[0]; file.value = ''; if (!f) return;
+      if (f.size > IMPORT_MAX) return fail('Ce fichier fait plus de 2 Mo : ce n’est pas une sauvegarde de Road World.');
+      let text, data;
+      try { text = await f.text(); data = JSON.parse(text); }
+      catch (e) { return fail('Ce fichier n’est pas un JSON lisible. Choisis le fichier exporté depuis les réglages.'); }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return fail('Ce fichier ne contient pas une sauvegarde de Road World.');
+      confirmModal(ctx, { title: 'Remplacer ta partie ?', body: 'La partie en cours sera remplacée par la sauvegarde importée.', actions: [
+        { label: 'Annuler', kind: 'secondary' },
+        { label: 'Importer', kind: 'danger', onPress: () => {
+          let ok = false;
+          try { ok = ctx.save.import(text) !== false; } catch (e) { ok = false; }
+          if (!ok) return fail('La sauvegarde n’a pas pu être importée. Ta partie actuelle n’a pas été modifiée.');
+          confirmModal(ctx, { title: 'Sauvegarde importée', body: 'Recharge la page pour reprendre avec cette sauvegarde.', actions: [{ label: 'Recharger', onPress: () => location.reload() }] });
+        } },
+      ] });
     });
     colB.append(h('h2', { class: 'rw-section', text: 'Sauvegarde' }),
       h('div', { class: 'rw-tabs' },
-        h('button', { class: 'rw-btn rw-btn--secondary rw-btn--small', attrs: { type: 'button' }, text: 'Exporter', on: { click: () => { ctx.save.flush && ctx.save.flush(); download('roadworld-' + ((ctx.game && ctx.game.id) || 'sauvegarde') + '.json', ctx.save.export()); } } }),
+        h('button', { class: 'rw-btn rw-btn--secondary rw-btn--small', attrs: { type: 'button' }, text: 'Exporter', on: { click: () => { try { ctx.save.flush && ctx.save.flush(); download('roadworld-' + ((ctx.game && ctx.game.id) || 'sauvegarde') + '.json', ctx.save.export()); tell('Sauvegarde exportée.', 'good'); } catch (e) { fail('L’export a échoué. Ta partie n’a pas été modifiée.'); } } } }),
         h('button', { class: 'rw-btn rw-btn--secondary rw-btn--small', attrs: { type: 'button' }, text: 'Importer', on: { click: () => file.click() } }),
-        h('button', { class: 'rw-btn rw-btn--danger rw-btn--small', attrs: { type: 'button' }, text: 'Effacer', on: { click: () => confirmModal(ctx, { title: 'Effacer la partie ?', body: 'Tout ton avancement dans ce jeu sera perdu.', actions: [{ label: 'Garder', kind: 'secondary' }, { label: 'Effacer', kind: 'danger', onPress: () => { ctx.save.clear(); location.reload(); } }] }) } })),
+        h('button', { class: 'rw-btn rw-btn--danger rw-btn--small', attrs: { type: 'button' }, text: 'Effacer', on: { click: () => confirmModal(ctx, { title: 'Effacer la partie ?', body: 'Tout ton avancement dans ce jeu sera perdu.', actions: [{ label: 'Garder', kind: 'secondary' }, { label: 'Effacer', kind: 'danger', onPress: () => { try { ctx.save.clear(); } catch (e) { return fail('L’effacement a échoué : le stockage du navigateur est indisponible. Ta partie n’a pas été effacée.'); } location.reload(); } }] }) } })),
       file);
   }
   const resetBtn = h('button', { class: 'rw-btn rw-btn--danger rw-btn--small', attrs: { type: 'button' }, text: 'Réinitialiser', on: { click: () => confirmModal(ctx, { title: 'Réinitialiser les réglages ?', body: 'Qualité, affichage et touches reviennent à leur valeur de départ.', actions: [{ label: 'Annuler', kind: 'secondary' }, { label: 'Réinitialiser', kind: 'danger', onPress: () => { S.reset(); applyMotion(S); if (ctx.input && ctx.input.resetBindings) ctx.input.resetBindings(); onBack && onBack(); } }] }) } });

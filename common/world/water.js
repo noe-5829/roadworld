@@ -17,13 +17,50 @@ export function createWater(ctx) {
     g.putImageData(im, 0, 0); }
   const nm = new THREE.CanvasTexture(cv); nm.wrapS = nm.wrapT = THREE.RepeatWrapping; nm.repeat.set(160, 160);
   const mat = new THREE.MeshPhongMaterial({ color: new THREE.Color(0x2f86b4).convertSRGBToLinear(), specular: 0xcfe0f0, shininess: 140, transparent: true, opacity: 0.84, depthWrite: false, normalMap: nm, normalScale: new THREE.Vector2(0.35, 0.35) });
+  // reflets : le ciel (dégradé, soleil, nuages) est peint dans une petite image 256×128 (aucun fichier) que l'eau reflète, plus fort quand on la regarde de loin (Fresnel)
+  const RW = 256, RH = 128, rc = document.createElement('canvas'); rc.width = RW; rc.height = RH;
+  const refl = new THREE.CanvasTexture(rc); refl.wrapS = THREE.RepeatWrapping; refl.minFilter = THREE.LinearFilter; refl.generateMipmaps = false;
+  const U = { uSky: { value: refl }, uAmount: { value: 0 } };
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uSky = U.uSky; sh.uniforms.uAmount = U.uAmount;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSky;\nuniform float uAmount;').replace('#include <envmap_fragment>', `
+      {
+        vec3 vd = normalize(vViewPosition);
+        vec3 wr = inverseTransformDirection(reflect(-vd, normal), viewMatrix);
+        vec2 suv = vec2(atan(wr.z, wr.x) * 0.15915 + 0.5, asin(clamp(wr.y, -1.0, 1.0)) * 0.31831 + 0.5);
+        vec3 sky = pow(texture2D(uSky, suv).rgb, vec3(2.2));
+        float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(vd, normal), 0.0, 1.0), 4.0);
+        outgoingLight = mix(outgoingLight, sky, clamp(fres * 1.1, 0.0, 0.85) * uAmount);
+      }`);
+  };
+  mat.customProgramCacheKey = () => 'water-refl';
+  const hexs = (c) => '#' + new THREE.Color(c).getHexString();
+  /** Peint le ciel reflété. o : { zenith, horizon (couleurs), sunDir (vers le soleil), sunColor, cover (0..1 nuages), amount (0..1 force du reflet : 0 la nuit sans lune) }. */
+  function setSky(o) {
+    const g = rc.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, RH);
+    gr.addColorStop(0, hexs(o.zenith)); gr.addColorStop(0.5, hexs(o.horizon)); gr.addColorStop(0.5001, hexs(new THREE.Color(o.horizon).multiplyScalar(0.55))); gr.addColorStop(1, hexs(new THREE.Color(o.horizon).multiplyScalar(0.4)));
+    g.fillStyle = gr; g.fillRect(0, 0, RW, RH);
+    const n = Math.round(10 + 30 * (o.cover || 0));
+    for (let i = 0; i < n; i++) {                                         // nuages : taches douces dans le ciel
+      const x = ((i * 97) % RW), y = 10 + ((i * 53) % 46), w = 14 + (i * 31) % 26, c = g.createRadialGradient(x, y, 1, x, y, w);
+      c.addColorStop(0, 'rgba(255,255,255,' + (0.1 + 0.35 * (o.cover || 0)) + ')'); c.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = c; g.fillRect(x - w, y - w, 2 * w, 2 * w);
+    }
+    const d = o.sunDir;
+    if (d && d.y > -0.1) {
+      const x = (Math.atan2(d.z, d.x) / (2 * Math.PI) + 0.5) * RW, y = (1 - (Math.asin(Math.max(-1, Math.min(1, d.y))) / Math.PI + 0.5)) * RH, r = 16;
+      const c = g.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, hexs(o.sunColor || 0xffffff)); c.addColorStop(0.18, hexs(o.sunColor || 0xffffff)); c.addColorStop(1, 'rgba(255,240,200,0)');
+      g.fillStyle = c; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    refl.needsUpdate = true; U.uAmount.value = o.amount === undefined ? 1 : o.amount;
+  }
+  setSky({ zenith: 0x4a86d4, horizon: 0xbcd6ee, sunDir: { x: 0.3, y: 0.7, z: 0.3 }, cover: 0.3, amount: 1 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.y = SEA - 0.05;
   mesh.renderOrder = 2;
   mesh.frustumCulled = false;
   const base = new THREE.Color(0x2f86b4).convertSRGBToLinear(), alt = new THREE.Color(0x3a97bd).convertSRGBToLinear();
   return {
-    mesh,
+    mesh, setSky,
     update(cam, t) {
       mesh.position.x = Math.round(cam.x / 64) * 64; mesh.position.z = Math.round(cam.z / 64) * 64;
       mesh.position.y = SEA - 0.05 + Math.sin(t * 0.8) * 0.04;

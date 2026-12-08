@@ -1,16 +1,14 @@
-# Livraison — Libre plus réaliste
+# Livraison — textures, panneaux, villages vivants, reflets
 
-## Fait (vérifié à l'écran : pluie de jour, nuit, plein jour ; aucune erreur console)
-- **Conduite** (`games/libre/drive/realism.js`) : transfert de masse (le nez plonge au freinage, se relève à l'accélération, la caisse penche dans les virages, ressort amorti), cercle d'adhérence (freiner ou accélérer en virage use le grip), suspension qui suit les bosses et s'écrase aux réceptions (la suspension achetée amortit mieux).
-- **Sols** : asphalte sec/mouillé (jusqu'à −34 % d'adhérence, freinage allongé), herbe et terre qui deviennent de la **boue** sous la pluie, neige et sable (réglages de la physique commune, + pneus neige de la boutique).
-- **Sol mouillé** : `world.setWetness(w)` (nouveau, `common/world/`) assombrit terrain, routes et lointain ; Libre le branche sur `sky.weather.wetness`.
-- **Phares** : lumière plus large et plus longue, plus forte sous la pluie/le brouillard, plus **faisceaux visibles** (2 cônes, 2 appels de rendu) qui ressortent dans la pluie et la nuit.
-- **Eau** : vaguelettes (relief fabriqué en code) qui glissent et accrochent le soleil.
-- **Végétation** : densité +35 % au niveau `max` (le chargement par morceaux et la baisse automatique si < 30 i/s restent actifs).
-- **Caméra** : léger tremblement à grande vitesse (plus fort en boost), petit roulis en virage, champ de vision élargi en boost.
-- Pour vérifier : `?weather=rain|clear|fog|storm|snow` et `?hour=22` forcent la météo et l'heure.
+## Fait (vérifié à l'écran ; `tools/check-imports.mjs` : OK)
+- **Textures et matériaux** : `assets/textures/world-detail.png` (256², fabriquée par `assets/textures/make-world-textures.py`, aucune source externe, ligne ajoutée dans `SOURCES-ET-LICENCES.md`). Le sol reçoit du **grain** (herbe, terre, sable), des **taches de teinte** (qui cassent les aplats) et le **bitume** des gravillons, des fissures et des réparations. Le détail fin s'efface avec la distance. Déclarée dans `common/world/manifest.js` ; si elle manque, le sol reste uni.
+- **Panneaux** (`common/world/signs.js`) : limites 30/50/70/90, virage, stop, flèche, entrée de village ; un tous les ~230 m à droite des grandes routes, lisibles dans les deux sens, hors villes. Construits en code.
+- **Villages vivants** (`games/libre/villagers.js`) : des habitants marchent (et s'arrêtent) sur les trottoirs des villages (5 à 8) et des villes (16 à 22) quand on approche ; foule instanciée (peu d'appels de rendu), nombre selon la machine.
+- **Reflets dans l'eau** (`common/world/water.js`, `water.setSky()`) : l'eau reflète le ciel (dégradé, soleil, nuages), plus fort de loin (Fresnel) ; Libre le repeint 2 fois par seconde selon l'heure et la météo. Vu au coucher du soleil : trace brillante du soleil.
 
 ## À savoir
-- Le moteur de physique reste celui du module véhicules (pas modifié) : la couche réaliste ajuste ses réglages à chaque image. Un vrai modèle de suspension/pneus par roue serait un travail de l'Agent 8.
-- Pas mesuré sur un vrai Mac M1 (rendu logiciel ici) : le budget d'appels de rendu ne change presque pas (+2 pour les faisceaux), mais la végétation `max` est à surveiller ; la baisse automatique la réduit si besoin.
-- Pas fait : ombres plus fines (réglées par le module ciel), reflets du ciel dans l'eau, marquages de route supplémentaires (il y a déjà ligne centrale et bords).
+- Le relief des routes vient de la texture (gravillons, fissures), pas d'un vrai relief 3D (pas de normales perturbées).
+- Pas de voitures garées dans les villages (travail à faire avec l'Agent 8) ; pas de reflet des arbres ni des montagnes dans l'eau (seulement le ciel).
+- Le panneau de village n'a pas de texte (pas de texture de texte) : une barre noire à la place du nom.
+- Vu une fois, à 140 km/h, une bande de sol rayée traversant la route (z-fighting entre vue lointaine et proche à un changement de cellule) ; à revoir sur un vrai GPU.
+- Pas mesuré sur un vrai Mac M1.

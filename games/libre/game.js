@@ -10,6 +10,7 @@ import { createCar } from './drive/car.js';
 import { createWalker } from './drive/walk.js';
 import { createCameraRig } from './camera/rig.js';
 import { createTraffic } from './traffic/index.js';
+import { createVillagers } from './villagers.js';
 import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
 import { loadUpgrades, nextPrice, ORDER } from './drive/upgrades.js';
@@ -18,7 +19,8 @@ import { createWorld, roadAllowed, roadX, settlementNear } from '../../common/wo
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
 const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage · B boutique';
-let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, lamp, traffic, trains;
+let skyT = 0;
+let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
 let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0;
 const cur = { vehicle: 'vieille', color: 'creme' };
@@ -96,6 +98,7 @@ export default defineGame({
     traffic = createTraffic(ctx, world);
     trains = createTrains(ctx, world);
     wild = createWildlife(ctx);
+    villagers = createVillagers(ctx);
     const un = eggs.unlocked();
     if (!un.vehicles.includes(cur.vehicle)) cur.vehicle = 'vieille';
     if (!un.colors.includes(cur.color)) cur.color = 'creme';
@@ -192,6 +195,12 @@ export default defineGame({
     rig.forward(fwd);
     world.update(cam.position, fwd, dt, ctx.time.now, sky.daylight);
     sky.update(dt); sky.follow(cam.position);
+    skyT -= dt;
+    if (skyT <= 0) {                                                // reflets de l'eau : on repeint le ciel reflété deux fois par seconde
+      skyT = 0.5; const day = sky.daylight, fog = ctx.scene.fog ? ctx.scene.fog.color : new THREE.Color(0xbcd6ee), cover = Math.max(typeof sky.cloudCover === 'number' ? sky.cloudCover : 0.3, sky.weather ? sky.weather.rain : 0);
+      const zen = new THREE.Color(0x061029).lerp(new THREE.Color(0x3f7fd0), Math.min(1, day * 1.3)).lerp(fog, 0.55 * cover);
+      world.water.setSky({ zenith: zen, horizon: fog, sunDir: sky.sunDir, sunColor: 0xfff2cc, cover, amount: 0.25 + 0.75 * Math.min(1, day * 1.4) });
+    }
     car.night = 1 - sky.daylight; car.wet = sky.weather.wetness; car.haze = Math.max(sky.weather.rain, sky.weather.snow, 1 - Math.min(1, sky.weather.fog)); world.setWetness(car.wet);
     traffic.update(dt, car.vehicle, car.night);
     { const wp = mode === 'foot' ? walker.s : vs; trains.update(dt, wp.x, wp.z, ctx.time.now); }
@@ -202,6 +211,7 @@ export default defineGame({
       world.setThin(thin); traffic.setThin(thin); wild.setThin && wild.setThin(thin);
     }
     const px = mode === 'car' || photoOn ? vs.x : walker.s.x, pz = mode === 'car' || photoOn ? vs.z : walker.s.z;
+    villagers.update(dt, px, pz);
     wild.update(dt, px, pz, mode === 'car' ? Math.abs(sp) : walker.s.speed);
     fx.update(dt);
     const fx_ = -Math.sin(vs.yaw), fz_ = -Math.cos(vs.yaw);

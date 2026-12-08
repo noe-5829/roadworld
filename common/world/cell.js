@@ -6,6 +6,7 @@ import { nearestRoad, roadX, roadZ, roadAllowed, roadFeatures, roadTangent, S, H
 import { hash2, noise2, fbm, ss } from './noise.js';
 import { buildSettlements } from './cities/index.js';
 import { makeSites } from './sites.js';
+import { roadsideSigns } from './signs.js';
 import { scatterGoofy } from './vegetation/goofy.js';
 
 export const CELL = 128;
@@ -63,6 +64,7 @@ export function createCellBuilder(ctx, deps) {
     yield;
     // 4) tremplins et plaques de vitesse
     if (F.ramps || F.pads) features(env, cx, cz, F);
+    if (F.signs !== false && !deps.far) roadsideSigns(env);
     // 5) villes, villages, sites, décor du jeu (hooks.decorate)
     if (F.villages) buildSettlements(env);
     yield;
