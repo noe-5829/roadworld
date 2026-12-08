@@ -17,3 +17,6 @@ Noé dit seulement : **« Go, lis `docs/TRAVAIL/agent-N.md` »**. L'agent lit ce
 - Libre : la carte (minimap/carte) est supprimée pour l'instant.
 - Échap = menu pause avec un onglet **Boutique** (améliorations, réparation, armes pour Goofy) ; plus d'overlays séparés (les deux overlays sont supprimés).
 - Icône d'onglet du navigateur : un **R** jaune sur fond bleu, plein (pas pointillé).
+- **Assets : style Quaternius** (CC0), pas Kenney (Noé n'aime pas). Les nouveaux packs arrivent dans `assets-a-trier/` ; le chef trie et range dans `assets/models/`. Besoin d'un asset : écris-le dans `MESSAGE POUR LE CHEF`. Pas d'asset qui ne ressemble pas aux autres : un seul style.
+- Le personnage à pied a **une seule arme** (un fusil basique) dont les dégâts s'améliorent.
+- Idées de Noé : dinosaures animés (Goofy), fermes et animaux de ferme dans un biome plaine, village médiéval, train et transports en commun de Quaternius.

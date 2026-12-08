@@ -14,7 +14,7 @@ assert 'offline-btn' in s and 'offline.js' in s, 'injection impossible : le menu
 (ROOT / 'index.html').write_text(s, encoding='utf-8')
 
 # écartés seulement s'ils sont À LA RACINE (games/arcade/missions et games/goofy/tools doivent partir hors connexion)
-SKIP_ROOT = {'.git', '.github', 'chef', 'docs', 'src', 'tools', 'missions', 'inputs', 'node_modules', 'legacy', 'tests'}
+SKIP_ROOT = {'.git', '.github', 'chef', 'docs', 'src', 'tools', 'missions', 'inputs', 'node_modules', 'legacy', 'tests', 'assets-a-trier'}
 SKIP_ANY = {'_template', 'demo', 'node_modules', '.git'}   # démos et gabarits n'ont rien à faire hors connexion
 SKIP_PATHS = {'assets/models/galerie.html'}
 SKIP_EXT = {'.md', '.py', '.mjs', '.command', '.bat', '.zip', '.icns'}
