@@ -53,7 +53,7 @@ Les agents peuvent **échantillonner** les captures pour affiner une valeur (pui
 | Jeu | Style | Notes |
 |---|---|---|
 | **Arcade** | Blocs / voxel, couleurs plates, **sans textures**, `MeshLambertMaterial` à aplats (ou couleurs de sommets), caméra **vue de dessus isométrique** (inclinaison ≈ 55°, FOV 30–35°, ~30 m visibles en largeur), **longues ombres plates** (lumière basse), débris en cubes, explosions en cubes orange/jaune puis cubes noirs | Villes en grille (blocs bas, toits à deux pentes ou plats, liserés blancs, touches orange), routes à tirets blancs, trottoirs beiges, passages piétons, stations, désert, eau turquoise |
-| **Libre** | Réaliste et **beau** (GTA/Minecraft dans l'esprit) : lumière douce, ciel magnifique, brume, ombres propres, végétation riche ; matériaux simples (pas de photoréalisme lourd) | Kenney Nature/Roads/Suburban comme base, complétés par du procédural |
+| **Libre** | Réaliste et **beau** (GTA/Minecraft dans l'esprit) : lumière douce, ciel magnifique, brume, ombres propres, végétation riche ; matériaux simples (pas de photoréalisme lourd) | Quaternius (style choisi par Noé le 8 déc.) comme base ; les modèles Kenney actuels sont remplacés peu à peu ; complété par du procédural |
 | **Goofy** | Look v17 conservé (voir `docs/LEGACY-V17.md`), menus/HUD refaits avec les briques communes | N'importe quoi permis : couleurs franches, humour |
 Le `style` des véhicules et personnages (`'lowpoly' | 'voxel'`) se choisit à la création : Arcade = `voxel`, Libre = `lowpoly`, Goofy = les deux selon le cas.
 
