@@ -12,7 +12,7 @@ import { heightAt, biomeOf } from './terrain.js';
 import { SEA, BIOME_FR } from './shape.js';
 import { createWater } from './water.js';
 import { setWorldSeed } from './noise.js';
-import { roadFeatures } from './roads.js';
+import { roadFeatures, settlementNear } from './roads.js';
 import { createVehicleWorld } from './vehicle-world.js';
 
 // Outils que les jeux utilisent pour lire la carte ou dessiner leurs propres monuments dans une cellule.
@@ -69,9 +69,10 @@ export function createWorld(ctx, opts = {}) {
   const templates = makeTemplates();
   const gtemplates = makeGoofyTemplates(THREE);
   const models = createModels(ctx);
+  const gen = { set: 0, nat: 0 };                                // versions des modèles : une cellule construite avant leur arrivée est refaite en jeu
   const state = { thin: 1 };                                      // 1 = tout ; plus bas = moins d'objets (végétation) quand le jeu rame
   const build = createCellBuilder(ctx, {
-    models, thin: () => state.thin, templates, gtemplates, profile, features, materials: { world, windows }, colliders, decorate: hooks.decorate,
+    models, gen: () => gen, thin: () => state.thin, templates, gtemplates, profile, features, materials: { world, windows }, colliders, decorate: hooks.decorate,
   });
   const vdist = () => (ctx.perf && ctx.perf.tier && ctx.perf.tier.viewDistance) || 600;
   const nearR = () => Math.max(140, Math.min(420, vdist() * 0.55 * profile.view));          // autour de la voiture : tout le détail (rayon réduit, chargement rapide)
@@ -103,21 +104,72 @@ export function createWorld(ctx, opts = {}) {
   water.mesh.visible = features.water;
   ctx.scene.add(water.mesh);
 
+  function finishModels(g) {
+    if (models.ready) applyNature(templates, models);
+    if (g === undefined || g === 'roads' || g === 'houses') gen.set++;
+    if (g === undefined || g === 'nature') gen.nat++;
+    if (g === undefined) { gen.set = 0; gen.nat = 0; }                // chargement complet avant le jeu : rien à refaire
+    if (models.errors.length && g === undefined) console.warn('[world] modèles :', models.errors.join(' | '));
+  }
+  // remplacement en douceur : une cellule construite avec des modèles de secours est refaite (≤ 3 ms par image) puis ses morceaux sont échangés en place
+  let job = null;
+  const hasSettlement = (cx, cz) => { const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL; for (const [a, b] of [[0, 0], [-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) if (settlementNear(x + a * CELL, z + b * CELL)) return true; return false; };
+  function restream(cam) {
+    if (!job) {
+      const g0 = gen.set, g1 = gen.nat;
+      let best = null, bd = 1e18;
+      streamer.forEachLoaded((obj, cx, cz) => {
+        const u = obj.userData, vs = u.genSet || 0, vn = u.genNat || 0;
+        if (vs >= g0 && vn >= g1) return;
+        if (vs < g0 && vn >= g1 && !hasSettlement(cx, cz)) { u.genSet = g0; return; }     // aucune route ni maison ici : rien à refaire
+        const d = Math.hypot((cx + 0.5) * CELL - cam.x, (cz + 0.5) * CELL - cam.z);
+        if (d < bd) { bd = d; best = { obj, cx, cz }; }
+      });
+      if (!best) return;
+      job = { ...best, it: build(best.cx, best.cz) };
+    }
+    const t0 = performance.now();
+    let r;
+    do { r = job.it.next(); } while (!r.done && performance.now() - t0 < 3);
+    if (!r.done) return;
+    const fresh = r.value, old = job.obj; job = null;
+    for (const c of [...old.children]) { old.remove(c); if (c.geometry) c.geometry.dispose(); }
+    for (const c of [...fresh.children]) { fresh.remove(c); old.add(c); }
+    Object.assign(old.userData, fresh.userData);
+  }
+
+  async function loadDetail() {
+    try {                                                           // la texture de détail : un échec laisse simplement le sol uni
+      await ctx.loader.load(['textures/world-detail']);
+      const t = ctx.loader.get('textures/world-detail');
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; detail.value = t; world.needsUpdate = true;
+    } catch (e) { console.warn('[world] texture de détail :', e.message || e); }
+  }
   let surf = null, wetK = 1;
   const api = {
     quality, config: { seed: opts.seed || 0, quality, features, profile },
     colliders, streamer, farStreamer, water, state, models, materials: { world, windows },
     heightAt, biomeOf,
-    /** Charge les modèles GLB (une seule fois, mis en cache) et les convertit. Un échec laisse les modèles de secours en code. À appeler avant prebuild. */
-    async load(onProgress) {
-      try {                                                           // la texture de détail : un échec laisse simplement le sol uni
-        await ctx.loader.load(['textures/world-detail']);
-        const t = ctx.loader.get('textures/world-detail');
-        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; detail.value = t; world.needsUpdate = true;
-      } catch (e) { console.warn('[world] texture de détail :', e.message || e); }
-      await models.load(onProgress);
+    /** Avant « Jouer » : la texture de détail + SEULEMENT les modèles de la zone de départ (zone = { x, z, r } ; un village dans le rayon → le minimum de routes et de maisons, sinon rien : le sol, l'eau et la nature en code suffisent).
+     *  Sans zone : tout est chargé (ancien comportement). Un échec laisse les modèles de secours en code. À appeler avant prebuild ; le reste : loadRest(). */
+    async load(onProgress, zone) {
+      if (!zone) await loadDetail();
+      if (!zone) { await models.load(onProgress); finishModels(); return; }
+      let village = false;
+      for (let dx = -zone.r; dx <= zone.r && !village; dx += 48) for (let dz = -zone.r; dz <= zone.r && !village; dz += 48) if (Math.hypot(dx, dz) <= zone.r + 48 && settlementNear(zone.x + dx, zone.z + dz)) village = true;
+      if (village) await models.load(onProgress, models.groups.start);
+      else if (onProgress) onProgress(1);
+      finishModels();
+    },
+    /** Après « Jouer » : charge le reste des modèles par familles (routes, maisons, nature), sans bloquer le jeu ; les cellules déjà construites sont refaites peu à peu (update). Rend la main à la fin. */
+    async loadRest() {
+      await loadDetail();                                                // le grain du sol arrive en jeu (le temps de charger, le sol est uni)
+      for (const g of ['roads', 'houses', 'nature']) {
+        await models.load(null, models.groups[g]);
+        finishModels(g);
+        await new Promise((r) => setTimeout(r, 50));
+      }
       if (models.errors.length) console.warn('[world] modèles :', models.errors.join(' | '));
-      if (models.ready) applyNature(templates, models);
     },
     /** Sol sous (x, z) pour un corps à l'altitude y : relief, toits, rampes. */
     groundAt(x, z, y = 1e9) { const g = heightAt(x, z), s = colliders.surface(x, z, y, g); return s > g ? s : g; },
@@ -172,6 +224,7 @@ export function createWorld(ctx, opts = {}) {
       lastCam.x = camPos.x; lastCam.z = camPos.z;
       if (lastCam.n > 0) { lastCam.n--; streamer.refresh(); farStreamer.refresh(); }                 // pendant 2 s les demandes sont réévaluées à chaque image
       streamer.update(camPos, forward);
+      if (gen.set || gen.nat) restream(camPos);
       farStreamer.update(camPos, forward);
       water.update(camPos, time);
       const k = 1 - daylight;                                       // fenêtres : sombres le jour, allumées la nuit

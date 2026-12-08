@@ -90,7 +90,10 @@ export default defineGame({
     world = createWorld(ctx, { quality: ['max', 'standard', 'light'].includes(qp) ? qp : tn >= 700 ? 'max' : tn >= 400 ? 'standard' : 'light', hooks: { decorate: (env, h) => eggs.draw(env, h) } });
     // les voitures du joueur butent sur le train (collision dynamique) ; la circulation, elle, l'ignore
     { const vwOrig = world.vehicleWorld; world.vehicleWorld = (o) => { const w = vwOrig(o); if (o && o.solid === false) return w; const b = w.blocked; w.blocked = (x, z, r, a) => b(x, z, r, a) || (trains ? trains.blocked(x, z, r) : false) || (villagers ? villagers.blocked(x, z, r) : false); return w; }; }
-    await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p));      // modèles GLB : chargés une fois ; en cas d'échec, modèles de secours en code
+    const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);          // ?at=x,z,yaw : départ forcé (vérifications)
+    const sp = at.length >= 2 && at.every(Number.isFinite) ? { x: at[0], z: at[1], yaw: at[2] || 0 } : ctx.save.get('pos', null) || findSpawn();
+    const tier = ctx.perf.tier, R = Math.min(420, tier.viewDistance * 0.85);
+    await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p), { x: sp.x, z: sp.z, r: R });      // seulement les modèles de la zone de départ (peut-être aucun) ; le reste arrive en jeu (world.loadRest)
     fx = createFx(ctx);
     car = createCar(ctx, world, fx);
     walker = createWalker(ctx, world);
@@ -110,8 +113,6 @@ export default defineGame({
     money.total = ctx.save.get('money', 0);
     Object.assign(car.upgrades, loadUpgrades(ctx.save)); car.applyUpgrades();
     car.onMoney(onMoney);
-    const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);          // ?at=x,z,yaw : départ forcé (vérifications)
-    const sp = at.length >= 2 && at.every(Number.isFinite) ? { x: at[0], z: at[1], yaw: at[2] || 0 } : ctx.save.get('pos', null) || findSpawn();
     respawnCar(sp.x, sp.z, sp.yaw, 0);
     walker.place(sp.x, sp.z, sp.yaw); walker.show(false);
 
@@ -121,7 +122,6 @@ export default defineGame({
     });
 
     // le monde autour du départ est construit derrière l'écran de chargement, puis tout est préchauffé (zéro pause en jeu)
-    const tier = ctx.perf.tier, R = Math.min(420, tier.viewDistance * 0.85);
     await world.prebuild(sp.x, sp.z, R, (p) => ctx.ui.loading.progress(0.1 + 0.8 * p));
     const dummies = [new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), world.materials.world), new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), world.materials.windows)];
     for (const d of dummies) d.position.set(sp.x, 0, sp.z);
@@ -136,6 +136,7 @@ export default defineGame({
   start() {
     hud.mount(); hud.cash(Math.floor(money.total));
     rig.snap();
+    world.loadRest().catch((e) => console.warn('[libre] modèles en arrière-plan :', e.message || e));        // routes, maisons, nature : chargés pendant qu'on roule
     ctx.ui.toast('Bonne balade ! Clique sur l’image pour regarder à la souris.', { kind: 'info', duration: 5000 });
     ctx.ui.toast('Il y a ' + eggs.total + ' secrets cachés. J : journal, B : boutique.', { kind: 'info', duration: 5000 });
     const v0 = car.vehicle.state;                                                       // la caméra n'est pas encore placée : on charge autour de la voiture

@@ -1,12 +1,14 @@
-# Livraison — étapes 2 et 3 : relief des routes, fumée ; voiture garée de près
+# Livraison — écran jouable d'abord (chargement par étapes)
 
 ## Fait (vu à l'écran, aucune erreur console ; check-imports OK)
-- **Relief 3D des routes** (`common/world/cell.js`) : sur les grandes routes, bordures de 8 cm de chaque côté (face intérieure sombre, dessus clair, talus extérieur) : la chaussée se lit comme une dalle posée sur le sol.
-- **Fumée des cheminées** (`common/world/cities/index.js`) : une colonne de boules grises qui grossissent et s'éclaircissent, penchée par le vent, sur ~60 % des maisons des villages. Statique : aucun coût d'animation. Elle ne change pas la disposition des maisons.
-- **Voiture garée de près** : capture faite ; **la collision marche** (la voiture s'arrête net contre la voiture garée, 0 km/h). Les voitures garées sont maintenant **toujours au même endroit** (tirage fixé par village).
-- **Ombres plus fines** : demande écrite à l'Agent 5 dans `docs/requests/1-5-sky-ombres-fines.md` (je ne touche pas à `common/sky/`).
+- **Avant « Jouer »** : seulement la zone de départ. Si un village est dans le rayon de départ → 3 modèles (route droite, carrefour, une maison, ≈ 0,2 Mo) ; sinon **aucun** modèle (sol, eau, arbres de secours en code).
+- **Après « Jouer »** (`world.loadRest()`, appelé dans `start()`) : grain du sol, puis routes, maisons, nature, par familles, en arrière-plan ; conversion en tranches pour ne pas saccader.
+- **Remplacement en douceur** : une cellule construite avant l'arrivée des modèles est refaite (≤ 3 ms par image, la plus proche d'abord) puis échangée en place ; les collisions sont mises à jour. Les cellules sans maison ne sont pas refaites pour les routes/maisons.
+- Mesuré (Chromium sans GPU, réseau bridé à 1,6 Mbps + 150 ms) : **jouable en ≈ 12 s** (≈ 6 s sans bridage). Avant : tous les modèles (≈ 100 fichiers, ≈ 6 Mo) bloquaient l'écran.
+- Fichiers : `common/world/index.js` (`load(onProgress, zone)`, `loadRest()`), `common/world/models/index.js` (groupes), `common/world/cell.js` (version des modèles par cellule), `games/libre/game.js`.
 
 ## À savoir
-- Les bordures sont visuelles : la physique ne les « sent » pas (pas de choc).
-- La fumée part parfois du bord du toit, pas pile de la cheminée (les maisons sont des modèles sans position de cheminée).
-- Les voitures garées occupent le bord de la chaussée (stationnement dans la rue) : un obstacle à éviter, surtout à grande vitesse.
+- Sur 1,6 Mbps il reste ≈ 2 Mo avant l'écran : `three.min.js` (0,6 Mo, non compressé par mon serveur de test ; un hébergeur qui compresse gagne ≈ 2 s) et le moteur. Pour aller sous 10 s, il faudrait alléger le moteur (hors de mon dossier).
+- Pendant les premières secondes de jeu, les arbres et maisons « de secours » sont remplacés par les vrais modèles : on peut voir un changement de forme.
+- Goofy : `world.load(onProgress)` sans zone charge tout comme avant, rien ne change pour lui.
+- Pas mesuré sur un vrai M1.

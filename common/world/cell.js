@@ -20,7 +20,7 @@ export function createCellBuilder(ctx, deps) {
   const mat = deps.materials, prof = deps.profile, F = deps.features;
   const N = prof.res, STEP = CELL / N, M = N + 3;                  // grille de hauteurs avec une marge d'un cran
   return function* build(cx, cz) {
-    const x0 = cx * CELL, z0 = cz * CELL;
+    const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;     // version des modèles au DÉBUT de la construction
     const b = new MeshBuilder(8192), win = new MeshBuilder(256);
     const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T, excl: [], G: deps.gtemplates, M: deps.models, N, STEP };
     // 1) hauteurs (grille avec marge, pour des normales sans couture entre cellules)
@@ -80,7 +80,7 @@ export function createCellBuilder(ctx, deps) {
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
     group.add(mesh);
     if (win.n) { const w = new THREE.Mesh(win.build(THREE), mat.windows); w.matrixAutoUpdate = false; group.add(w); }
-    group.userData.tris = b.n / 3 + win.n / 3;
+    group.userData.tris = b.n / 3 + win.n / 3; if (gv) { group.userData.genSet = gv.set; group.userData.genNat = gv.nat; }
     group.userData.colliders = { circles: env.circles, boxes: env.boxes, wedges: env.wedges };
     deps.colliders.set(cx, cz, group.userData.colliders);
     return group;

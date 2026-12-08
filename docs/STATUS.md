@@ -67,3 +67,6 @@ Fusionné : créatures v3 (`wildlife.js`), Libre : voitures garées (collision, 
 
 ## 8 déc. (15 h 30) — lot 12
 Fusionné : agent 6 (socle) : textures partagées dans `common/core/loader.js` (1 requête par image). Mesures gzip réseau lent : Arcade 27,5 → 21,3 s, Libre 29,4 → 25,5 s. **Encore au-dessus de 10 s** : reste à faire par les jeux (charger seulement la zone de départ, le reste après « Jouer ») et Goofy (118 requêtes). Menu, Libre, Goofy, Arcade : 0 erreur.
+
+## 8 déc. (21 h) — lot 13
+Fusionné : agent 1 (Libre : écran jouable d'abord, modèles de la zone de départ puis `world.loadRest()` en arrière-plan). Mesure agent 1 : jouable ≈ 12 s à 1,6 Mb/s bridé (≈ 6 s sans bridage). Reste > 10 s sur réseau lent ; poids restant : moteur `three.min.js`. Le zip était nommé « 06-chargement » mais c'est le travail de l'agent 1 (mission 5). Libre et Goofy : 0 erreur. Fichiers de travail par agent : `docs/TRAVAIL/`.
