@@ -110,6 +110,15 @@ export function genCell(cx, cz, opts = {}) {
 }
 
 /** Routes : le nœud (coin de la cellule) choisit sa tuile d'après ses bras ; 5 tuiles droites par tronçon ; lampadaires et plots. */
+/** Tremplin posé SUR la route (accessible, comme dans le jeu d'origine) : au milieu d'un tronçon, dans l'axe de la route. */
+const RAMP_P = { city: 0.1, suburb: 0.12, country: 0.22, desert: 0.3, snow: 0.2, port: 0.12 };
+function roadRamp(G, vertical, hw) {
+  if (hw || !G.chance(RAMP_P[G.biome.id] || 0)) return;
+  const { x0, z0 } = G, up = G.chance(0.5);
+  if (vertical) G.ramp(x0, z0 + 3.5 * TILE, up ? 0 : 2, 5.2, TILE * 0.85, 3.4);
+  else G.ramp(x0 + 3.5 * TILE, z0, up ? 1 : 3, 5.2, TILE * 0.85, 3.4);
+}
+
 function drawRoads(G, assets) {
   const { cx, cz, x0, z0, data, vb } = G, segV = hasV(cx, cz), segH = hasH(cx, cz);
   const arms = [hasV(cx, cz - 1), hasH(cx, cz), segV, hasH(cx - 1, cz)];     // N E S O au nœud (x0, z0)
@@ -132,11 +141,13 @@ function drawRoads(G, assets) {
     for (let k = 1; k < 6; k++) place('roads/road-straight' + (isHw(cx) ? '-barrier' : ''), x0, z0 + k * TILE, Math.PI / 2);
     flat(x0, z0 + CELL / 2, TILE, CELL);
     for (const k of [2, 5]) { const s = k === 2 ? 1 : -1; G.prop('lamp', x0 + s * TILE * 0.43, z0 + k * TILE, s > 0 ? Math.PI / 2 : -Math.PI / 2); }
+    roadRamp(G, true, isHw(cx));
   }
   if (segH) {
     data.roads.push({ axis: 'h', line: cz, x0, x1: x0 + CELL });
     for (let k = 1; k < 6; k++) place('roads/road-straight' + (isHw(cz) ? '-barrier' : ''), x0 + k * TILE, z0, 0);
     flat(x0 + CELL / 2, z0, CELL, TILE);
     for (const k of [3, 6]) { const s = k === 3 ? 1 : -1; G.prop('lamp', x0 + (k - 0.5) * TILE, z0 + s * TILE * 0.43, s > 0 ? 0 : Math.PI); }
+    roadRamp(G, false, isHw(cz));
   }
 }

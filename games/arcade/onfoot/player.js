@@ -1,12 +1,23 @@
 // Le joueur : au volant (conduite arcade, nitro, armes) ou à pied (même logique : Q/D tournent, Z avance dans le sens où l'on regarde).
 import { createVehicle, removeVehicle } from '../cars/vehicle.js';
 import { createPed, removePed, movePed } from '../people/ped.js';
+import { createStuntTracker, createAirControl, createStuntHud } from '../../../common/stunts/index.js';
 
 export const DURABILITY = 2.4;       // une voiture est plus solide que les PV bruts du module : ×2,4 pour le joueur
 export const PERF = 1.1;             // petite marge de vitesse : le module arcade est un peu mou en ville
 
 export function createPlayer(S) {
-  let warnT = -99, flameT = 0;
+  let warnT = -99, flameT = 0, stunt = null;
+  // Cascades (common/stunts, préréglage « arcade ») : argent des sauts de tremplin, tricks, aide en l'air — un tracker par véhicule piloté
+  const unbind = () => { if (!stunt) return; stunt.off(); stunt.hud.destroy(); stunt.tracker.dispose(); stunt = S.stunt = null; };
+  const bindStunts = (v) => {
+    unbind();
+    const tracker = createStuntTracker(v, { config: 'arcade', events: S.ctx.events, groundAt: (x, z) => S.world.groundAt(x, z, 0) });
+    const air = createAirControl(v, { config: 'arcade' });
+    const off = tracker.on('money', ({ amount, source }) => { if (S.mode === 'play' && source !== 'distance') S.econ.earn(amount, { x: v.x, y: v.y + 1.5, z: v.z }, { noMul: true }); else if (S.mode === 'play') S.econ.earn(amount, null, { noMul: true, silent: true }); });
+    const hud = createStuntHud(S.ctx, tracker, { position: 'top', banknotes: false });
+    stunt = { tracker, air, off, hud }; S.stunt = stunt;
+  };
   const P = {
     vehicle: null, person: null, hp: 30, maxHp: 30, fireCd: 0, lastVeh: null,
     pos() { const e = P.vehicle || P.person; return e ? { x: e.x, z: e.z, y: e.y } : S.camFocus; },
@@ -18,17 +29,17 @@ export function createPlayer(S) {
       const hp = Math.round((20 + 40 * def.stats.life) * DURABILITY * (1 + lvl * 0.12) * (S.perk.hpMul || 1));
       const v = createVehicle(S, { kind: 'player', team: 'player', model: def.model, paint, detail: 'high', halos: true, hp, x, z, yaw });
       v.isPlayer = true; v.nitro = 1; v.perfK = PERF * (1 + lvl * 0.05); v.reward = 0; v.invulnerable = !!S.save.spectator;
-      P.vehicle = v; P.person = null; P.hp = P.maxHp = Math.round(30 * (S.perk.hpMul || 1));
+      P.vehicle = v; P.person = null; P.hp = P.maxHp = Math.round(30 * (S.perk.hpMul || 1)); bindStunts(v);
       v.state.vx = -Math.sin(yaw) * 6; v.state.vz = -Math.cos(yaw) * 6;
       return v;
     },
-    cleanup() { if (P.vehicle) removeVehicle(S, P.vehicle); if (P.person) removePed(S, P.person); P.vehicle = P.person = null; },
+    cleanup() { unbind(); if (P.vehicle) removeVehicle(S, P.vehicle); if (P.person) removePed(S, P.person); P.vehicle = P.person = null; },
     nearestEnterable(x, z, r) { let best = null, bd = r; for (const v of S.vehicles) { if (v.fly || v.destroyed) continue; const d = Math.hypot(v.x - x, v.z - z) - v.m.w * 0.5; if (d < bd) { bd = d; best = v; } } return best; },
     exit() {
       const v = P.vehicle; if (!v || Math.abs(v.speed) > 14 || v.air) return false;
       const rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw), off = v.m.w * 0.5 + 1.0;
       const ped = createPed(S, { x: v.x + rx * off, z: v.z + rz * off, look: S.look(), kind: 'player', team: 'player', speed: 5.2 * (S.perk.footSpeed || 1) });
-      ped.y = v.y; ped.ai = null; ped.hp = P.hp; ped.yaw = v.yaw; P.person = ped; v.isPlayer = false; v.ctrl.throttle = 0; v.ctrl.steer = 0; v.ctrl.handbrake = true; P.lastVeh = v; P.vehicle = null;
+      ped.y = v.y; ped.ai = null; ped.hp = P.hp; ped.yaw = v.yaw; P.person = ped; v.isPlayer = false; unbind(); v.ctrl.throttle = 0; v.ctrl.steer = 0; v.ctrl.handbrake = true; P.lastVeh = v; P.vehicle = null;
       S.events.emit('arcade:exit', {}); return true;
     },
     enter(v) {
@@ -38,7 +49,7 @@ export function createPlayer(S) {
       v.team = 'player'; v.isPlayer = true; v.ai = null; v.role = 'player'; v.siren = false; v.hitCd = 0; v.invulnerable = !!S.save.spectator;
       if (stolen) { v.hp = Math.max(v.hp, v.maxHp * 0.7); v.reward = 0; v.perfK = PERF; v.setHeadlights(false); }
       if (P.person) { P.hp = P.person.hp; removePed(S, P.person); P.person = null; }
-      P.vehicle = v; S.events.emit('arcade:enter', { vehicle: v, stolen }); return true;
+      P.vehicle = v; bindStunts(v); S.events.emit('arcade:enter', { vehicle: v, stolen }); return true;
     },
     interact() {
       if (P.vehicle) return P.exit();

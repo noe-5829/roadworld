@@ -30,3 +30,31 @@ export function attachTaillights(ctx, group) {
     },
   };
 }
+
+// Faisceaux des phares : deux cônes lumineux transparents (additifs) qui se voient la nuit, et surtout dans la pluie ou le brouillard.
+// Pas de lumière dynamique ici (celle du jeu éclaire la route) : 2 appels de rendu seulement.
+let beamTex = null;
+export function attachBeams(ctx, group) {
+  const THREE = ctx.THREE;
+  if (!beamTex) {
+    const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64;
+    const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 64, 0, 0);       // v = 1 (pointe, au phare) en haut du canvas : clair → v = 0 (large bout) : transparent
+    gr.addColorStop(0, '#000'); gr.addColorStop(0.55, '#262626'); gr.addColorStop(1, '#fff');
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
+    beamTex = new THREE.CanvasTexture(cv);
+  }
+  group.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(group), size = box.getSize(new THREE.Vector3());
+  const L = 26, R = 4.2, mat = new THREE.MeshBasicMaterial({ color: 0xfff1cf, transparent: true, opacity: 0, alphaMap: beamTex, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: true });
+  const geo = new THREE.ConeGeometry(R, L, 14, 1, true); geo.translate(0, -L / 2, 0); geo.rotateX(Math.PI / 2);
+  const sx = Math.max(1.2, size.x) * 0.3, y = box.min.y + size.y * 0.42, z = box.min.z - 0.05;
+  const cones = [-1, 1].map((s) => { const m = new THREE.Mesh(geo, mat); m.position.set(s * sx, y, z); m.rotation.x = 0.04; m.renderOrder = 3; m.frustumCulled = false; group.add(m); return m; });
+  return {
+    /** night : 0..1 ; haze : 0..1 (pluie, brouillard). */
+    update(night, haze) {
+      const o = night > 0.4 ? Math.min(1, (night - 0.4) * 2) * (0.05 + 0.16 * haze) : 0;
+      mat.opacity = o; for (const c of cones) c.visible = o > 0.004;
+    },
+    dispose() { geo.dispose(); mat.dispose(); },
+  };
+}

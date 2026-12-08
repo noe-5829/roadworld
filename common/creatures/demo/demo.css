@@ -23,3 +23,4 @@ h2 { margin: 6px 0 0; font: 400 14px/1 var(--rw-font-pixel); color: var(--rw-pap
 .lbl i { display: block; font: 400 12px/1.2 var(--rw-font-text); font-style: normal; opacity: .9; }
 .lbl.monster { color: #ff8a8a; } .lbl.spider { color: #ffd34a; }
 body.many .lbl i { display: none; }
+#report small { display: block; opacity: .8; margin-top: 4px; font-size: 12px; }

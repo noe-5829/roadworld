@@ -80,7 +80,8 @@ export default defineGame({
     ctx.save.update('launches', (n) => n + 1, 0);
     cur.vehicle = ctx.save.get('vehicle', 'vieille'); cur.color = ctx.save.get('color', 'creme');
 
-    sky = createSky(ctx, { style: 'realistic', startHour: ctx.save.get('hour', 9), weather: 'partly', weatherAuto: true, stars: true, clouds: true, shadows: true });
+    const qs = new URLSearchParams(location.search);                                                    // ?weather=rain|fog|… et ?hour=22 : départ forcé (vérifications)
+    sky = createSky(ctx, { style: 'realistic', startHour: qs.has('hour') ? +qs.get('hour') : ctx.save.get('hour', 9), weather: qs.get('weather') || 'partly', weatherAuto: !qs.get('weather'), stars: true, clouds: true, shadows: true });
     eggs = createEggs(ctx);
     // le monde est commun à Libre et Goofy (common/world) : qualité maximale ici ; les easter eggs sont dessinés par notre crochet decorate
     const qp = new URLSearchParams(location.search).get('q'), tn = ctx.perf.tier.viewDistance;           // niveau de détail : choisi selon la machine (?q=max|standard|light pour forcer)
@@ -100,7 +101,7 @@ export default defineGame({
     if (!un.colors.includes(cur.color)) cur.color = 'creme';
 
     // phares : une seule lumière, toujours présente (intensité 0 le jour) pour ne rien recompiler la nuit
-    lamp = new THREE.SpotLight(0xfff0d0, 0, 90, 0.55, 0.6, 1);
+    lamp = new THREE.SpotLight(0xfff0d0, 0, 120, 0.62, 0.75, 1);
     ctx.scene.add(lamp, lamp.target);
 
     money.total = ctx.save.get('money', 0);
@@ -177,7 +178,7 @@ export default defineGame({
       }
       car.update(dt, { throttle, steer: dead ? 0 : i.axis('left', 'right'), brake, handbrake: !dead && i.down('handbrake'), nitro: !dead && i.down('nitro') }, true);
       car.setView(rig.s.mode === 'interior' ? 'interior' : 'exterior');
-      rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed }, mdx, mdy, (p, q) => car.eyePose(p, q));
+      rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed, boost: car.st.boost > 0, roll: car.realism.roll }, mdx, mdy, (p, q) => car.eyePose(p, q));
     } else {
       car.setView('exterior');
       car.update(dt, { throttle: 0, steer: 0, brake: 1, handbrake: true, nitro: false }, false);
@@ -191,7 +192,7 @@ export default defineGame({
     rig.forward(fwd);
     world.update(cam.position, fwd, dt, ctx.time.now, sky.daylight);
     sky.update(dt); sky.follow(cam.position);
-    car.night = 1 - sky.daylight;
+    car.night = 1 - sky.daylight; car.wet = sky.weather.wetness; car.haze = Math.max(sky.weather.rain, sky.weather.snow, 1 - Math.min(1, sky.weather.fog)); world.setWetness(car.wet);
     traffic.update(dt, car.vehicle, car.night);
     { const wp = mode === 'foot' ? walker.s : vs; trains.update(dt, wp.x, wp.z, ctx.time.now); }
     thinT -= dt;                                              // toutes les 3 s : on regarde les images par seconde
@@ -205,7 +206,7 @@ export default defineGame({
     fx.update(dt);
     const fx_ = -Math.sin(vs.yaw), fz_ = -Math.cos(vs.yaw);
     lamp.position.set(vs.x + fx_ * 2, vs.y + 1.0, vs.z + fz_ * 2); lamp.target.position.set(vs.x + fx_ * 28, vs.y + 0.2, vs.z + fz_ * 28);
-    lamp.intensity = mode === 'car' ? Math.max(0, 1 - sky.daylight * 1.4) * 2.2 : 0;
+    lamp.intensity = mode === 'car' ? Math.max(0, 1 - sky.daylight * 1.4) * (2.4 + 0.8 * car.haze) : 0;
 
     // ----- easter eggs -----
     const e = eggs.check(px, pz);

@@ -14,6 +14,12 @@
 .rw-stunt__dist { font-size: calc(var(--u) * 7); line-height: 1; }
 .rw-stunt__dist small { font-size: .42em; margin-left: .15em; }
 .rw-stunt[data-state="land"] .rw-stunt__dist { color: var(--rw-accent); }          /* figé : prend la couleur du jeu */
+.rw-stunt__est { font-size: calc(var(--u) * 2.2); line-height: 1; color: var(--rw-money); opacity: .8; }
+.rw-stunt__split { font-size: calc(var(--u) * 1.15); line-height: 1.2; color: var(--rw-paper); opacity: .85; text-align: center; }
+.rw-stunt__combo { box-shadow: calc(var(--rw-shadow-size) * .6) calc(var(--rw-shadow-size) * .6) 0 var(--rw-ink); font-size: calc(var(--u) * 1.5); animation: rw-pop .28s steps(4) both; }
+.rw-stunt__combo[hidden] { display: none; }
+.rw-stunt__combo.is-lost { background: var(--rw-red-deep); color: var(--rw-white); }
+.rw-stunt__est[hidden], .rw-stunt__gain[hidden], .rw-stunt__split[hidden] { display: none; }
 .rw-stunt__gain { font-size: calc(var(--u) * 2.8); line-height: 1; color: var(--rw-money); animation: rw-pop .28s steps(4) both; }
 .rw-stunt__feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .7); }
 .rw-stunt__trick { display: flex; align-items: center; padding: .35em .8em .4em; font-size: calc(var(--u) * 1.7); line-height: 1; background: var(--rw-accent); color: var(--rw-accent-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); animation: rw-pop .28s steps(4) both; }
@@ -22,4 +28,4 @@
 .rw-stunt__trick.is-lost { background: var(--rw-red-deep); color: var(--rw-white); }
 .rw-stunt__trick.is-lost b { text-decoration: line-through; }
 @keyframes rw-stunt-pop2 { from { transform: translateY(calc(var(--u) * 2)) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
-.rw-reduced .rw-stunt__trick, .rw-reduced .rw-stunt__gain { animation: none; }
+.rw-reduced .rw-stunt__trick, .rw-reduced .rw-stunt__gain, .rw-reduced .rw-stunt__combo { animation: none; }

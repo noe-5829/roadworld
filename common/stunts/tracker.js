@@ -3,7 +3,7 @@
 // Utilisation : appeler tracker.update(dt) à chaque pas, APRÈS vehicle.step (et après l'aide de pilotage en l'air si on s'en sert).
 import { resolveConfig } from './config.js';
 import * as Q from './quat.js';
-import { jumpReward, trickReward, roadReward, comboMultiplier } from './money.js';
+import { jumpRewardRaw, trickReward, roadReward, comboMultiplier } from './money.js';
 
 const TAU = Math.PI * 2, DEG = 180 / Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -47,7 +47,7 @@ export function createStuntTracker(vehicle, opts = {}) {
   };
   const q = Q.identity(), qPrev = Q.identity(), dq = Q.identity(), rv = { x: 0, y: 0, z: 0 }, ax = { upY: 1, rightY: 0, fwdY: 0 };
   // Instantané lu par l'affichage (même objet à chaque fois : aucune allocation par image).
-  const snap = { airborne: false, confirmed: false, airTime: 0, distance: 0, height: 0, maxHeight: 0, tilt: 0, rotation: { pitch: 0, roll: 0, yaw: 0 }, dt: 0, clock: 0 };
+  const snap = { airborne: false, confirmed: false, airTime: 0, distance: 0, height: 0, maxHeight: 0, tilt: 0, estimate: 0, trickPoints: 0, combo: 0, comboMult: 1, farm: 1, rotation: { pitch: 0, roll: 0, yaw: 0 }, dt: 0, clock: 0 };
 
   function readAttitude(out) {
     const g = vehicle.group, gq = g && g.quaternion;
@@ -105,8 +105,8 @@ export function createStuntTracker(vehicle, opts = {}) {
     t.degrees = type === 'spin' ? count * 180 : count * 360;
     t.name = LABELS[type];
     t.label = type === 'spin' ? `${LABELS[type]} ${t.degrees}°` : (count > 1 ? `${LABELS[type]} ×${count}` : LABELS[type]);
-    stats.tricks++;
-    const distinct = ROTATION_TRICKS.filter((k) => air.tricks[k]).length;
+    stats.tricks++; air.raw += points;
+    const distinct = air.combo = ROTATION_TRICKS.filter((k) => air.tricks[k]).length;
     emit('trick', { type, name: t.name, label: t.label, count, degrees: t.degrees, dir, points, total: t.points, combo: distinct, pending });
   }
   function bump(type, value, unit, tol, dir) {
@@ -142,7 +142,8 @@ export function createStuntTracker(vehicle, opts = {}) {
   // ---- saut ----
   function takeoff(s) {
     Q.copy(q, qPrev);                                                   // la rotation sur la rampe ne compte pas
-    air = { t: 0, clock0: clock, x0: s.x, z0: s.z, y0: s.y, maxAlt: 0, lastVy: s.vy || 0, confirmed: false, acc: { x: 0, y: 0, z: 0 }, counts: { barrelRoll: 0, backflip: 0, frontflip: 0, spin: 0 }, tricks: {} };
+    const J = cfg.jump, chainNow = clock - lastLand < J.farmWindow ? chain + 1 : 0;   // anti-bourrinage : connu dès le décollage
+    air = { chain: chainNow, farm: Math.max(J.farmFloor, Math.pow(J.farmDecay, chainNow)), raw: 0, combo: 0, t: 0, clock0: clock, x0: s.x, z0: s.z, y0: s.y, maxAlt: 0, lastVy: s.vy || 0, confirmed: false, acc: { x: 0, y: 0, z: 0 }, counts: { barrelRoll: 0, backflip: 0, frontflip: 0, spin: 0 }, tricks: {} };
   }
   function airStep(dt, s) {
     air.t += dt;
@@ -170,9 +171,8 @@ export function createStuntTracker(vehicle, opts = {}) {
     const combo = ROTATION_TRICKS.filter((k) => a.tricks[k]).length, comboMult = comboMultiplier(cfg, combo);
     const trickPoints = Math.round(rawPoints * (bail ? L.bailKeep : 1));
     // anti-bourrinage : enchaîner des sauts à la suite rapporte de moins en moins
-    chain = a.clock0 - lastLand < J.farmWindow ? chain + 1 : 0;
-    const farm = Math.max(J.farmFloor, Math.pow(J.farmDecay, chain));
-    const jumpMoney = counted ? Math.round(jumpReward(cfg, { distance, airTime: a.t, height: a.maxAlt }) * farm * scale()) : 0;
+    chain = a.chain; const farm = a.farm;
+    const jumpMoney = counted ? Math.round(jumpRewardRaw(cfg, distance, a.t, a.maxAlt) * farm * scale()) : 0;
     const trickMoney = Math.round(trickReward(cfg, trickPoints, comboMult) * scale());
     const money = jumpMoney + trickMoney;
     const record = { distance: counted && distance > stats.bestJump, airTime: counted && a.t > stats.bestAirTime, height: counted && a.maxAlt > stats.bestHeight, trickScore: trickPoints > stats.bestTrickScore };
@@ -192,7 +192,11 @@ export function createStuntTracker(vehicle, opts = {}) {
       const s = vehicle.state;
       snap.airTime = air.t; snap.distance = Math.hypot(s.x - air.x0, s.z - air.z0); snap.height = heightAbove(s); snap.maxHeight = air.maxAlt;
       snap.rotation.pitch = air.acc.x * DEG; snap.rotation.roll = air.acc.z * DEG; snap.rotation.yaw = air.acc.y * DEG;
-    } else { snap.airTime = 0; snap.height = 0; snap.rotation.pitch = snap.rotation.roll = snap.rotation.yaw = 0; }
+      // gain si l'on se posait maintenant, proprement (sert à l'affichage en direct)
+      const J = cfg.jump, counted = snap.distance >= J.minDistance && air.t >= J.minAirTime;
+      snap.combo = air.combo; snap.comboMult = comboMultiplier(cfg, air.combo); snap.trickPoints = air.raw; snap.farm = air.farm;
+      snap.estimate = Math.round((counted ? jumpRewardRaw(cfg, snap.distance, air.t, air.maxAlt) * air.farm : 0) * scale() + trickReward(cfg, air.raw, snap.comboMult) * scale());
+    } else { snap.estimate = 0; snap.trickPoints = 0; snap.combo = 0; snap.comboMult = 1; snap.farm = 1; snap.airTime = 0; snap.height = 0; snap.rotation.pitch = snap.rotation.roll = snap.rotation.yaw = 0; }
     snap.tilt = Math.acos(clamp(ax.upY, -1, 1)) * DEG;
     for (const fn of observers) fn(snap);
   }

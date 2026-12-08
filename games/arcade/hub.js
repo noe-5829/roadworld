@@ -118,13 +118,7 @@ export function createHub(ctx) {
       const c = S.chains.get(cid) || { n: 0, t: S.run.time }; c.n++; c.t = S.run.time; S.chains.set(cid, c); S.events.emit('arcade:chain', { count: c.n });
     }
   });
-  // Sauts : seuls les tremplins rapportent un peu d'argent (selon la distance et la hauteur).
-  S.events.on('arcade:jump', (e) => {
-    if (S.mode !== 'play' || !e.vehicle.isPlayer || !e.ramp || e.dist < 6) return;
-    const pm = Math.max(0.5, Math.min(1, 1 / (0.55 + 0.45 * e.vehicle.mass)));
-    const gain = Math.min(160, Math.round((8 + e.dist * 1.3 + e.height * 6) * pm));
-    S.econ.earn(gain, { x: e.vehicle.x, y: e.vehicle.y + 1.5, z: e.vehicle.z }); S.ctx.ui.toast(`Saut de ${Math.round(e.dist)} m  +${gain} $`, { kind: 'good', duration: 1600 });
-  });
+  // L'argent des sauts, tricks et de la route vient de common/stunts (onfoot/player.js : tracker.on('money')).
   return S;
 }
 

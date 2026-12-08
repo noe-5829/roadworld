@@ -25,7 +25,7 @@ export { CELL, SEA, BIOME_FR };
 
 /** Niveaux de qualité : résolution du relief (mailles par côté de cellule), part de végétation, part de la distance de vue. */
 export const QUALITY = {
-  max: { res: 32, vegetation: 1, view: 1 },
+  max: { res: 32, vegetation: 1.35, view: 1 },
   standard: { res: 16, vegetation: 0.7, view: 0.8 },
   light: { res: 12, vegetation: 0.4, view: 0.6 },
 };
@@ -84,7 +84,7 @@ export function createWorld(ctx, opts = {}) {
   water.mesh.visible = features.water;
   ctx.scene.add(water.mesh);
 
-  let surf = null;
+  let surf = null, wetK = 1;
   const api = {
     quality, config: { seed: opts.seed || 0, quality, features, profile },
     colliders, streamer, farStreamer, water, state, models, materials: { world, windows },
@@ -113,6 +113,8 @@ export function createWorld(ctx, opts = {}) {
     },
     /** Le monde tel que le voient les véhicules (createVehicle) : { groundAt, blocked, surface }. solid:false = pas de collisions (trafic). */
     vehicleWorld: (o) => createVehicleWorld(api, o),
+    /** Sol mouillé (0..1, donné par le ciel : sky.weather.wetness) : assombrit la terre, les routes et le lointain. */
+    setWetness(w) { const k = 1 - 0.32 * Math.max(0, Math.min(1, w)); if (Math.abs(k - wetK) > 0.004) { wetK = k; world.color.setScalar(k); farMat.color.setScalar(k); } },
     /** Matière du sol en (x, z) : 'road' | 'water' | 'snow' | 'sand' | 'grass' (les routes et les villes donnent 'road'). */
     surface: (x, z) => (surf || (surf = createVehicleWorld(api, { solid: false }))).surface(x, z),
     /** 0.25..1 : moins d'objets dans les NOUVELLES cellules si le jeu rame (jamais moins de qualité). */

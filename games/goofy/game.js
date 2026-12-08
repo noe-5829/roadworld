@@ -13,6 +13,11 @@ export default defineGame({
   bindings: { pause: ['Escape', 'p'] },         // les touches de conduite sont lues au clavier brut (player/30-state.js) : dette, voir AGENT.md
   async init(ctx) {
     host.ctx = ctx;
+    // « Effacer la partie » des réglages du noyau appelle save.clear() puis recharge la page : entre les deux, le jeu continue de tourner et
+    // réécrivait sa progression (voiture comprise). Dès l'effacement, plus aucune écriture ne passe.
+    { const sv = ctx.save, clear = sv.clear.bind(sv), set = sv.set.bind(sv);
+      sv.clear = () => { GS.wiping = true; clear(); };
+      sv.set = (k, v) => { if (!GS.wiping) set(k, v); }; }
     // Entrée discrète des réglages (carré dans un coin) vers la page de triche, en plus du carré de l'accueil.
     ctx.ui.settings.addHiddenEntry?.({ label: 'Triche', onOpen: () => GS.openCheats() });
     M = await import('./engine/modules.js');    // charge tous les systèmes (ils ont besoin de host.ctx)

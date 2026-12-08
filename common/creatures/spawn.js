@@ -58,6 +58,19 @@ export function spiderChance(biome, context) {
   return Object.assign({ biome: id, monster: 'spider' }, chanceOf(B.spiderBase, 0.6, context || {}));
 }
 
+/**
+ * La règle d'apparition d'un monstre, en une phrase lisible (journal, interface de debug). Elle est toujours la même :
+ * UN tirage par traversée de biome, réussi si tirage < chance ; chance = base du biome × heure × vitesse × recherche × difficulté × argent.
+ */
+export function explainChance(biome, context) {
+  const m = monsterChance(biome, context), s = spiderChance(biome, context);
+  if (!m.biome) return 'Pas de monstre : biome « ' + biome + ' » non géré.';
+  const f = m.factors, pc = (v) => Math.round(v * 100) + ' %';
+  return BIOMES[m.biome].label + ' : ' + META[m.monster].name + ' ' + pc(m.chance) + ' = base ' + pc(m.base) + ' × heure ' + f.time.toFixed(2) + ' × vitesse ' + f.speed.toFixed(2) +
+    ' × recherche ' + f.research.toFixed(2) + ' × difficulté ' + f.difficulty.toFixed(2) + ' × argent ' + f.money.toFixed(2) + ' (plafond ' + pc(Object.assign({}, TUNING, (context || {}).tuning).maxChance) +
+    '). Sinon araignée géante ' + pc(s.chance) + '. Un tirage par traversée du biome.';
+}
+
 function weightedPick(list, rng) {
   let sum = 0; for (const e of list) sum += e[1];
   let r = rng() * sum;
@@ -70,12 +83,14 @@ function weightedPick(list, rng) {
  *   anchor {x,z} (le joueur) · heading (yaw du joueur, comme group.rotation.y) ou forward {x,z} · rng · groundAt(x,z) · accept(x,z)
  *   hour|daylight · speed · research · money · difficulty (facteurs de la chance) · tuning
  *   density 0–1 (nombre d'animaux ; défaut 0,5) · maxAnimals · animals:false · threat:'auto'|'none'|'monster'|'spider'
+ *   maxThreats (défaut 1) : nombre maximal de menaces simultanées ; avec difficulty, 1 + ⌊difficulty × TUNING.extraThreats⌋ sans dépasser maxThreats (plan.threats ; plan.threat = la première)
+ *   monsters:false (Libre : jamais de menace) · force:true (debug : impose threat:'monster'|'spider', marqué « forcé »)
  *   animalRange [45,110] · threatRange [70,120] : distances d'apparition autour du joueur (m)
  * @returns {{ biome, label, entries, animals, threat, chances }}
  */
 export function planSpawn(biome, context) {
   const c = context || {}, id = resolveBiome(biome), B = id && BIOMES[id];
-  const plan = { biome: id, label: B ? B.label : null, entries: [], animals: [], threat: null, chances: { monster: null, spider: null } };
+  const plan = { biome: id, label: B ? B.label : null, entries: [], animals: [], threat: null, threats: [], chances: { monster: null, spider: null } };
   if (!B) return plan;
   const rng = c.rng || Math.random, ax = c.anchor ? c.anchor.x : 0, az = c.anchor ? c.anchor.z : 0;
   let fwd = null;                                                   // angle « devant le joueur » (repère mathématique x,z)
@@ -110,7 +125,10 @@ export function planSpawn(biome, context) {
   }
 
   // menace : le monstre du biome, sinon l'araignée géante (jamais les deux)
-  const mode = c.threat || 'auto';
+  // RÈGLE : une menace n'apparaît que par un tirage réussi (tirage < chance). Forcer exige `force: true` (outil de debug, marqué « forcé »)
+  // ou la décision déjà prise par le tracker. `monsters: false` (Libre) coupe toute menace.
+  let mode = c.monsters === false ? 'none' : (c.threat || 'auto');
+  if ((mode === 'monster' || mode === 'spider') && !c.force && !c.decided) mode = 'auto';
   if (mode !== 'none') {
     const m = monsterChance(id, c), s = spiderChance(id, c);
     plan.chances.monster = m; plan.chances.spider = s;
@@ -118,21 +136,25 @@ export function planSpawn(biome, context) {
     if (mode === 'monster' || mode === 'spider') kind = mode;
     else if (roll < m.chance) kind = 'monster';
     else if (rng() < s.chance) kind = 'spider';
-    if (kind) {
-      const at = place(tr[0], tr[1], 1.4);
-      if (at) {
+    if (kind) {                                                   // plusieurs menaces si le jeu l'autorise (maxThreats) et selon la difficulté
+      const extra = Object.assign({}, TUNING, c.tuning).extraThreats;
+      const n = Math.max(1, Math.min(num(c.maxThreats, 1), 1 + Math.floor(Math.max(0, num(c.difficulty, 0)) * extra)));
+      for (let k = 0; k < n; k++) {
+        const at = place(tr[0], tr[1], 1.4); if (!at) break;
         const type = kind === 'monster' ? B.monster : 'spider';
-        plan.threat = { role: kind, type, variant: Math.floor(rng() * META[type].variants), x: at.x, y: ground(at.x, at.z), z: at.z, yaw: faceYaw(ax - at.x, az - at.z), anim: 'walk', chance: kind === 'monster' ? m.chance : s.chance, roll };
+        const t = { role: kind, type, variant: Math.floor(rng() * META[type].variants), x: at.x, y: ground(at.x, at.z), z: at.z, yaw: faceYaw(ax - at.x, az - at.z), anim: 'walk', chance: kind === 'monster' ? m.chance : s.chance, roll, reason: c.force ? 'forcé' : c.decided ? 'tracker' : 'tirage', rule: explainChance(id, c) };
+        plan.threats.push(t); if (!plan.threat) plan.threat = t;
       }
     }
   }
-  plan.entries = plan.threat ? plan.animals.concat([plan.threat]) : plan.animals.slice();
+  plan.entries = plan.animals.concat(plan.threats);
   return plan;
 }
 
 /**
  * planSpawn + construction des créatures. Chaque entrée reçoit `.creature` ; `plan.creatures` liste tout.
- * Options en plus : style ('lowpoly'|'voxel') · THREE (ou ctx.THREE) · parent (Object3D où ajouter les groupes) · scale · shadows.
+ * Options en plus : style ('lowpoly'|'voxel') · THREE (ou ctx.THREE) · parent (Object3D où ajouter les groupes) · scale · shadows ·
+ * crowds (createCrowdSet : les animaux deviennent des instances, quelques appels de rendu pour tous ; le jeu appelle crowds.update).
  */
 export function spawnForBiome(biome, context) {
   const c = context || {}, plan = planSpawn(biome, c);
@@ -140,10 +162,15 @@ export function spawnForBiome(biome, context) {
   if (!plan.entries.length) return plan;
   const THREE = c.THREE || (c.ctx && c.ctx.THREE);
   for (const e of plan.entries) {
-    const cr = createCreature(e.type, { THREE, style: c.style, variant: e.variant, scale: c.scale, shadows: c.shadows });
+    // animaux : en foule instanciée si le jeu fournit `crowds` (createCrowdSet), sinon créatures individuelles ; menaces : toujours individuelles
+    let cr = e.role === 'animal' && c.crowds ? c.crowds.acquire(e.type, e.variant) : null;
+    if (!cr) {
+      if (e.role === 'animal' && c.crowds) continue;                 // foule pleine : on n'en rajoute pas
+      cr = createCreature(e.type, { THREE, style: c.style, variant: e.variant, scale: c.scale, shadows: c.shadows });
+      if (c.parent) c.parent.add(cr.group);
+    }
     cr.group.position.set(e.x, e.y, e.z); cr.group.rotation.y = e.yaw;
     cr.play(e.anim);
-    if (c.parent) c.parent.add(cr.group);
     e.creature = cr; plan.creatures.push(cr);
   }
   return plan;
@@ -178,7 +205,7 @@ export function createBiomeTracker(options) {
       if (pending) {
         pending.due -= dt;
         if (pending.due <= 0) {
-          events.push({ type: 'threat', biome: id, kind: pending.kind, plan: planSpawn(id, Object.assign({}, c, { animals: false, threat: pending.kind })) });
+          events.push({ type: 'threat', biome: id, kind: pending.kind, plan: planSpawn(id, Object.assign({}, c, { animals: false, threat: pending.kind, decided: true })) });
           since = 0; pending = null;
         }
       }

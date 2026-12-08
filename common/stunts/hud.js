@@ -1,4 +1,4 @@
-// Affichage des cascades : compteur de longueur de saut (en direct en l'air, figé à l'atterrissage), tricks, gain.
+// Affichage des cascades : compteur de longueur de saut (en direct en l'air, figé à l'atterrissage), gain estimé puis réel, combo, tricks.
 // Briques de common/ui : classes rw-num / rw-tag / rw-pop, jetons --rw-*, pictogrammes icon(), billets ui.banknote (facultatif).
 // Les durées sont comptées en temps de jeu (instantané du tracker) : rien ne tourne en pause, aucun minuteur réel.
 import { icon } from '../ui/index.js';
@@ -13,6 +13,8 @@ function ensureCss() {
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function setText(node, t) { t = String(t); if (node.textContent !== t) node.textContent = t; }
+const money = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');       // 12 345
+const dec = (x) => (Math.round(x * 100) / 100).toString().replace('.', ',');             // 1,75
 const ICONS = { barrelRoll: 'bolt', backflip: 'jump', frontflip: 'jump', spin: 'star', twoWheels: 'car', perfectLanding: 'check' };
 
 /**
@@ -34,20 +36,23 @@ export function createStuntHud(ctx, tracker, opts = {}) {
   tags.append(tagMain, tagTier, tagNote);
   const distBox = el('div', 'rw-stunt__dist rw-num'), distNum = document.createTextNode('0'), distUnit = el('small', null, unit);
   distBox.append(distNum, distUnit);
-  const gain = el('div', 'rw-stunt__gain rw-num'); gain.hidden = true;
-  const main = el('div', 'rw-stunt__main'); main.append(tags, distBox, gain);
+  const est = el('div', 'rw-stunt__est rw-num'), gain = el('div', 'rw-stunt__gain rw-num'), split = el('div', 'rw-stunt__split');
+  est.hidden = gain.hidden = split.hidden = true;
+  const combo = el('div', 'rw-stunt__combo rw-tag rw-tag--epic'); combo.hidden = true;
+  const main = el('div', 'rw-stunt__main'); main.append(tags, distBox, est, gain, split, combo);
   const feed = el('ul', 'rw-stunt__feed');
   root.append(main, feed);
   parent.appendChild(root);
 
   let state = 'idle', until = 0, clock = 0, jumpId = 0, best = 0, visible = true, lastDist = '', tierKey = '', noteKey = '', pops = 0;
+  let countT0 = -1, countTarget = 0, comboKey = '', comboFlip = false;
   const items = [];            // { key, li, label, pts, expire, flip }
   const byKey = new Map();
 
   function show(s) {
     if (state === s) return;
     state = s; root.dataset.state = s; root.hidden = !visible || s === 'idle';
-    if (s === 'idle') { while (items.length) dropItem(0); }
+    if (s === 'idle') { while (items.length) dropItem(0); countT0 = -1; }
   }
   function dropItem(i) { const it = items.splice(i, 1)[0]; it.li.remove(); byKey.delete(it.key); }
   function setTier(distance) {
@@ -60,6 +65,15 @@ export function createStuntHud(ctx, tracker, opts = {}) {
     tagNote.hidden = !kind; if (kind) { tagNote.className = 'rw-tag rw-tag--' + kind; tagNote.textContent = text; }
   }
   function setDist(d) { const t = String(Math.max(0, Math.floor(d))); if (t !== lastDist) { lastDist = t; distNum.nodeValue = t; } }
+  // combo : visible dès deux types de tricks différents dans le même saut ; la pastille « rebondit » à chaque palier
+  function setCombo(n, mult, pts, lost) {
+    if (n < 2) { if (!combo.hidden) { combo.hidden = true; comboKey = ''; } return; }
+    const k = `${n}|${mult}|${pts}|${lost}`; if (k === comboKey) return;
+    const up = comboKey && !lost && mult !== +comboKey.split('|')[1]; comboKey = k;
+    combo.hidden = false; combo.classList.toggle('is-lost', !!lost);
+    combo.textContent = lost ? 'Combo perdu' : `Combo ×${dec(mult)} · +${money(pts)} pts`;
+    if (up) { comboFlip = !comboFlip; combo.style.animationName = comboFlip ? 'rw-stunt-pop2' : 'rw-pop'; }
+  }
 
   // un trick = une pastille ; un trick qui progresse (vrille 180° → 360°) met à jour sa pastille au lieu d'en ajouter
   function pushTrick(e) {
@@ -77,13 +91,20 @@ export function createStuntHud(ctx, tracker, opts = {}) {
   }
 
   const offs = [
-    tracker.on('jump', () => { jumpId++; setNote(null); gain.hidden = true; tierKey = '\0'; setDist(0); show('air'); }),
+    tracker.on('jump', () => { jumpId++; setNote(null); gain.hidden = split.hidden = true; est.hidden = true; setCombo(0); tierKey = '\0'; countT0 = -1; setDist(0); show('air'); }),
     tracker.on('trick', pushTrick),
     tracker.on('land', (e) => {
       const hadTricks = e.tricks.length > 0;
+      est.hidden = true;
       if (!e.counted && !hadTricks && e.money === 0) { show('idle'); return; }
       setDist(e.distance); setTier(e.counted ? e.distance : 0);
-      gain.hidden = e.money <= 0; if (e.money > 0) setText(gain, '+$' + e.money);
+      gain.hidden = e.money <= 0;
+      if (e.money > 0) { countTarget = e.money; countT0 = clock; setText(gain, '+$0'); }       // le gain monte jusqu'à sa valeur (voir l'observateur)
+      const parts = [];
+      if (e.jumpMoney > 0 && e.trickMoney > 0) parts.push(`saut $${money(e.jumpMoney)}`, `tricks $${money(e.trickMoney)}`);
+      if (e.farm < 1 && e.counted) parts.push(`enchaîné ×${dec(e.farm)}`);          // dit pourquoi le saut rapporte moins
+      split.hidden = !parts.length; if (parts.length) setText(split, parts.join(' · '));
+      setCombo(e.combo, e.comboMult, e.trickPoints, e.bail && e.combo >= 2);
       if (e.bail) { setNote('bad', 'Raté'); for (const it of items) it.li.classList.add('is-lost'); }
       else if (e.record.distance && best > 0) setNote('legendary', 'Record');
       else if (e.perfect) setNote('good', 'Parfait');
@@ -96,7 +117,17 @@ export function createStuntHud(ctx, tracker, opts = {}) {
   ];
   const unobserve = tracker.observe((snap) => {
     clock = snap.clock;
-    if (state === 'air') { if (!snap.confirmed) { show('idle'); } else { setDist(snap.distance); setTier(snap.distance); } }
+    if (state === 'air') {
+      if (!snap.confirmed) show('idle');
+      else {
+        setDist(snap.distance); setTier(snap.distance); setCombo(snap.combo, snap.comboMult, snap.trickPoints, false);
+        const showEst = H.estimate && snap.estimate > 0; est.hidden = !showEst; if (showEst) setText(est, '≈ +$' + money(snap.estimate));
+      }
+    } else if (countT0 >= 0) {                                              // décompte du gain (par paliers, courbe de ralentissement)
+      const p = Math.min(1, (clock - countT0) / H.countTime);
+      setText(gain, '+$' + money(countTarget * (1 - (1 - p) * (1 - p))));
+      if (p >= 1) countT0 = -1;
+    }
     for (let i = items.length - 1; i >= 0; i--) if (clock >= items[i].expire) dropItem(i);
     if ((state === 'land' || state === 'tricks') && clock >= until) show('idle');
   });

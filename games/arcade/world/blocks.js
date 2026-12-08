@@ -71,7 +71,6 @@ function buildBlock0(G, id) {
       G.prop('barrel', ix1 - 3, iz1 - 3); G.prop('barrel', ix1 - 4.2, iz1 - 3.2); G.scatter('cone', 4, 2);
     } else {
       ring(G, { sc: [1.1, 1.45], gap: 2.5, skip: 0.06 });           // maisons hautes et serrées
-      if (G.chance(0.4)) { G.ramp(mx - 6, mz, 0, 7, 10, 3.1); G.ramp(mx + 8, mz + 2, 2, 7, 10, 3.1); }
       G.quad(mx, mz, G.S - 30, G.S - 30, 0.06, 0xcfc8b6);
       G.scatter('tree', 3, 2); G.scatter('bin', 2, 2); G.scatter('cone', 3, 2);
     }
@@ -82,7 +81,6 @@ function buildBlock0(G, id) {
     G.quad(mx, mz, G.S - 24, G.S - 24, 0.06, 0x7fcb68);
     G.scatter('tree', 7, 2); G.scatter('bush', 4, 2); G.scatter('mailbox', 2, 2);
     if (G.chance(0.4)) { vb.top(mx, mz, 8, 5, 0.1, 0x47d6fd); G.use(mx, mz, 8, 5); }
-    if (G.chance(0.35)) G.ramp(mx, mz - 8, G.chance(0.5) ? 0 : 1, 6, 9, 2.0);
     return;
   }
   if (id === 'country') {

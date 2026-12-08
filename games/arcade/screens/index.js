@@ -1,34 +1,36 @@
 // Écrans d'Arcade : titre (jaune, logo, véhicules en blocs), tableau des missions, livre des easter eggs, fin de partie.
 import { VEHICLES } from '../data/vehicles.js';
 import { EGG_TOTAL } from '../eggs/defs.js';
+import { createTitleScreen } from '../../../common/ui/index.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 export function createScreens(S, stage) {
   const ui = S.ctx.ui;
-  let titleEl = null;
+  let title = null;
   const ctx_toast = (t) => ui.toast(t, { kind: 'info', duration: 3000 });
   const api = {
     showTitle(h) {
       api.hideTitle();
-      titleEl = el('div', 'ar-title');
-      const logo = el('div', 'ar-logo', 'ARCADE'); logo.append(el('small', '', 'Road World'));
+      const spec = S.save.spectator;
+      // écran-titre commun (accent jaune du thème) ; boutons en grille de 2 colonnes pour tenir dans 800 × 450 (docs/requests/8-7)
+      const mk = (label, kind, fn) => ({ label, kind, onPress: fn });
+      title = createTitleScreen({
+        logo: 'ARCADE', tagline: 'Détruis tout, sème la police.',
+        buttons: [mk('Jouer', 'primary', h.play), mk('Garage', 'secondary', h.garage), mk('Personnage', 'secondary', h.chars), mk('Missions', 'secondary', h.missions),
+          mk('Secrets', 'secondary', h.eggs), mk('Réglages', 'secondary', h.settings), mk('Menu', 'secondary', h.quit), mk(spec ? 'Spectateur : oui' : 'Spectateur : non', spec ? 'good' : 'secondary', null)],
+        footer: `${fmt(S.save.cash)} $   ·   Record ${fmt(S.save.best)}   ·   Missions ${S.missions.completed()}/${S.missions.total}`,
+      });
+      title.el.classList.add('ar-title');
+      const sp = title.buttons[7];
+      sp.addEventListener('click', () => { S.save.spectator = !S.save.spectator; S.ctx.save.set('p', S.save); sp.textContent = S.save.spectator ? 'Spectateur : oui' : 'Spectateur : non'; sp.classList.toggle('rw-btn--good', S.save.spectator); sp.classList.toggle('rw-btn--secondary', !S.save.spectator); ctx_toast(S.save.spectator ? 'Mode spectateur : ta voiture ne prend aucun dégât (pour tester).' : 'Mode spectateur désactivé.'); });
       const cars = el('canvas', 'ar-cars'); cars.width = 640; cars.height = 200;
-      const menu = el('div', 'ar-menu');
-      const btn = (label, kind, fn) => { const b = el('button', 'rw-btn ' + (kind || '')); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); return b; };
-      menu.append(btn('Jouer', 'rw-btn--good', h.play));
-      const r1 = el('div', 'ar-row'); r1.append(btn('Garage', 'rw-btn--secondary', h.garage), btn('Personnage', 'rw-btn--secondary', h.chars)); menu.append(r1);
-      const r2 = el('div', 'ar-row'); r2.append(btn('Missions', 'rw-btn--secondary', h.missions), btn('Easter eggs', 'rw-btn--secondary', h.eggs)); menu.append(r2);
-      const spec = btn(S.save.spectator ? 'Spectateur : oui' : 'Spectateur : non', S.save.spectator ? 'rw-btn--good' : 'rw-btn--dark', () => { S.save.spectator = !S.save.spectator; S.ctx.save.set('p', S.save); spec.textContent = S.save.spectator ? 'Spectateur : oui' : 'Spectateur : non'; spec.className = 'rw-btn ' + (S.save.spectator ? 'rw-btn--good' : 'rw-btn--dark'); ctx_toast(S.save.spectator ? 'Mode spectateur : ta voiture ne prend aucun dégât (pour tester).' : 'Mode spectateur désactivé.'); });
-      const r3 = el('div', 'ar-row'); r3.append(btn('Réglages', 'rw-btn--dark', h.settings), btn('Menu', 'rw-btn--dark', h.quit)); menu.append(spec, r3);
-      const stats = el('div', 'ar-stats'); stats.append(el('span', '', `${fmt(S.save.cash)} $`), el('span', '', `Record ${fmt(S.save.best)}`), el('span', '', `Missions ${S.missions.completed()}/${S.missions.total}`));
-      titleEl.append(logo, cars, menu, stats);
-      document.getElementById('rw-ui').append(titleEl);
+      title.el.querySelector('.rw-title-box').insertBefore(cars, title.el.querySelector('.rw-title-menu'));
       const pick = ['compact', 'taxi', 'buggy', 'suv', 'sport', 'bus', 'bolide'].map((id) => VEHICLES.find((v) => v.id === id));
       setTimeout(() => { if (stage.ensure()) { stage.row(cars, pick); } stage.release(); }, 30);
     },
-    hideTitle() { if (titleEl) { titleEl.remove(); titleEl = null; } },
+    hideTitle() { if (title) { title.remove(); title = null; } },
     showMissions(onClose) {
       const body = el('div', 'ar-board');
       for (const m of S.missions.view()) {

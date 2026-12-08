@@ -21,7 +21,7 @@ roadworld/
 │  ├─ people/      mission 4   personnages
 │  ├─ fx/          mission 4   particules : flammes, explosions, débris
 │  ├─ creatures/   mission 11   animaux, monstres et araignée géante par biome (modèles en code, `demo/` non précachée)
-│  └─ stunts/      mission 12   cascades : sauts, tricks, argent (aucun jeu ne les branche encore ; `CONTRACT.md` § 10 quinquies)
+│  └─ stunts/      mission 12   cascades : sauts, tricks, argent (branchées dans Libre ; Goofy et Arcade à venir ; `CONTRACT.md` § 10 quinquies)
 ├─ menu/                      mission 2   source du menu, icône
 ├─ games/
 │  ├─ _template/              jeu d'exemple (copie-le)

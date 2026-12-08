@@ -54,3 +54,6 @@ Fusionné : agent 1 (train décor, `world.surface()`, créatures animaux, cascad
 
 ## 7 déc. (15 h) — lot 7
 Fusionné : rapport du testeur (agent 4) : 0 erreur sur toutes les pages, chargement ≤ 3,4 s, Goofy 241 appels / 478 k triangles (budget OK). Demande précache : déjà corrigée. Reste ouvert : Arcade, le bas du hub dépasse à 800×450 (agent 3).
+
+## 8 déc. (7 h 30) — lot 9
+Fusionné : créatures v2 (+ ambiance, foule), Goofy évolution de la voiture (verte → rouge → jaune, améliorer U), revue 5, Libre réalisme (agent 1), Arcade (issue #30), cascades v1.1 (repères de rampe). Menu/Libre/Goofy/Arcade/démos créatures et cascades : 0 erreur. Racine : 636 fichiers, 16,5 Mo ; check-imports et check-licenses OK.

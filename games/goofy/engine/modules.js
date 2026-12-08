@@ -30,6 +30,7 @@ import '../cannon/68-cannon.js';
 import '../economy/69-easter-eggs.js';
 import '../fx/goofy-stuff.js';
 import '../economy/progress.js';
+import '../economy/wildlife.js';
 import '../ui/cheats-ui.js';
 import '../player/70-simulation.js';
 import '../ui/80-display.js';

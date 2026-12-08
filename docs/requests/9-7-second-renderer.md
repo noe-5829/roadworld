@@ -22,3 +22,6 @@ Toujours vrai. `games/arcade/garage/stage.js:10` · `games/arcade/garage/index.j
 
 ## Revue du 7 décembre 2026, lot 4 (`05e816e`)
 En partie faite : la boucle propre est partie de `games/arcade/garage/index.js`. Reste le second `WebGLRenderer` : `games/arcade/garage/stage.js:29`.
+
+## Revue du 7 décembre 2026, lots 5 à 7 (`9260937`)
+Toujours vrai. `games/arcade/garage/stage.js:29`.

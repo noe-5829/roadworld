@@ -3,6 +3,10 @@
 
 /** Argent d'un saut : longueur (courbe croissante : un saut deux fois plus long rapporte plus du double), temps en l'air, hauteur. */
 export function jumpReward(cfg, { distance = 0, airTime = 0, height = 0 }) {
+  return jumpRewardRaw(cfg, distance, airTime, height);
+}
+/** Même calcul sans objet en argument (le tracker l'appelle à chaque image : aucune allocation). */
+export function jumpRewardRaw(cfg, distance, airTime, height) {
   const m = cfg.money;
   return Math.pow(Math.max(0, distance), m.jumpExponent) * m.jumpPerMeter + Math.max(0, airTime) * m.airPerSecond + Math.max(0, height) * m.heightPerMeter;
 }

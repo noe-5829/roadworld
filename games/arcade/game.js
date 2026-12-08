@@ -20,6 +20,8 @@ import { createPlayer } from './onfoot/player.js';
 import { createMissions } from './missions/index.js';
 import { createEggs } from './eggs/index.js';
 import { createPickups } from './eggs/pickups.js';
+import { createRescue } from './eggs/rescue.js';
+import { createTarget } from './eggs/target.js';
 import { createEconomy, DEFAULT_SAVE } from './economy/index.js';
 import { createStage } from './garage/stage.js';
 import { createGarage } from './garage/index.js';
@@ -55,6 +57,7 @@ export default defineGame({
     S.traffic = createTraffic(S);
     S.missions = createMissions(S);
     S.eggs = createEggs(S);
+    S.rescue = createRescue(S); S.target = createTarget(S);
     S.pick = createPickups(S);
     let assets = null;                                       // la ville est faite de modèles GLB ; sans eux : routes plates, pas de maisons (le jeu reste jouable)
     try { await ctx.loader.load(ALL_IDS, (p) => ctx.ui.loading.progress(p)); assets = buildAssets(ctx); } catch (e) { ctx.log('modèles de ville indisponibles :', e.message); }
@@ -105,7 +108,9 @@ export default defineGame({
       v.hitCd -= dt; if (v.hitCd < 0) v.hitCd = 0;
       if (v.slipT > 0) { v.slipT -= dt; if (v.slipT <= 0) v.perfK = v.isPlayer ? 1 + ((S.save.owned[S.save.selVeh] || {}).lvl || 0) * 0.05 : 1; }
       const c = v.ctrl; if (v.destroyed) { c.throttle = 0; c.steer = 0; c.handbrake = false; c.nitro = false; }
-      S.wif.cur = v; v.step(dt, c); S.wif.cur = null;
+      S.wif.cur = v; const st = v.isPlayer && S.stunt;
+      v.step(dt, st ? st.air.filter(c) : c); S.wif.cur = null;
+      if (st) { st.air.update(dt, c); st.tracker.update(dt); }
       if (v.isPlayer) track(S, v, dt);
       if (!v.fly && !v.destroyed && v.state.onGround && S.wif.surface(v.x, v.z) === 'water') S.hurt(v, 22 * dt, null);
       S.grid.update(v, v.x, v.z);
@@ -118,7 +123,7 @@ export default defineGame({
     // ---- systèmes ----
     S.fx.update(dt); S.econ.update(dt);
     if (playing) {
-      S.pick.update(dt, T); S.destMark.update(); S.eggs.update(dt, T); S.eggs.tick(dt); S.missions.tick(dt);
+      S.pick.update(dt, T); S.rescue.update(dt); S.target.update(dt); S.destMark.update(); S.eggs.update(dt, T); S.eggs.tick(dt); S.missions.tick(dt);
       secT += dt; if (secT >= 1) { secT = 0; const f = S.camFocus; S.run.biomes.add(biomeOf(Math.floor(f.x / CELL), Math.floor(f.z / CELL)).id); S.run.maxWanted = Math.max(S.run.maxWanted, S.wanted.level); }
       // fin de séquence « chaînes » trop vieilles
       if (S.chains.size > 40) for (const [k, c] of S.chains) if (S.run.time - c.t > 6) S.chains.delete(k);
@@ -166,7 +171,7 @@ function clearAll() {
 }
 
 function startRun() {
-  clearAll(); S.destMark.clear(); S.mode = 'loading'; S.run = S.newRun(); S.items.repair = Math.max(1, Math.min(3, S.save.repairKits || 1));
+  clearAll(); S.destMark.clear(); S.rescue.clear(); S.target.clear(); S.mode = 'loading'; S.run = S.newRun(); S.items.repair = Math.max(1, Math.min(3, S.save.repairKits || 1));
   S.camFocus.x = START.x; S.camFocus.z = START.z; S.missions.resetRun(); secT = 0; lastAct = lastSlots = '';
   ctx.ui.loading.show('Chargement du monde…');
 }
@@ -226,6 +231,8 @@ function minimap(g, w, h) {
   };
   for (const v of S.vehicles) if (v.team === 'law' && !v.destroyed) dot(v.x, v.z, ((T * 4) | 0) % 2 ? '#e24b4b' : '#4a6cf0', 4);
   const b = S.pick.beacon(); if (b) dot(b.x, b.z, '#fad24c', 6);
+  const tg = S.target.target(); if (tg) dot(tg.x, tg.z, '#f08a2b', 6);
+  const rs = S.rescue.target(); if (rs) dot(rs.x, rs.z, rs.kind === 'fetch' ? '#65d69a' : '#e24b4b', 6);
   if (S.dest) { const dx = S.dest.x - p.x, dz = S.dest.z - p.z, mx = (c * dx - sn * dz) / s, my = (sn * dx + c * dz) / s, m = Math.max(Math.abs(mx), Math.abs(my), 1), k = Math.min(1, (w / 2 - 6) / m); g.fillStyle = '#e24b4b'; g.fillRect(w / 2 + mx * k - 4, h / 2 + my * k - 4, 8, 8); }
   g.fillStyle = '#fff'; g.fillRect(w / 2 - 2.5, h / 2 - 2.5, 5, 5);
 }
