@@ -67,18 +67,33 @@ export function createModels(ctx) {
     return { name, n, pos: new Float32Array(P), nor: new Float32Array(Nn), col: new Float32Array(C), w: x1 - x0, h: y1 - y0, d: z1 - z0, r: Math.max(x1 - x0, z1 - z0) / 2, tris: n / 3 };
   }
 
-  /** Charge tous les modèles (4 à la fois), puis les convertit. Les échecs sont listés dans api.errors ; les modèles qui ont réussi restent utilisables. */
-  api.load = async (onProgress) => {
-    const ids = Object.values(MODELS).map(([p, f]) => p + '/' + f);
-    try { await loader.load(ids, onProgress); } catch (e) { api.errors.push(String(e.message || e)); }
+  /** Groupes de chargement : « start » = le strict minimum d'un village (zone de départ), puis le reste par familles, en arrière-plan. */
+  const names = Object.keys(MODELS), fam = (f) => names.filter((n) => MODELS[n][0] === f);
+  const START = ['straight', 'crossroad', 'house_a'];
+  api.groups = {
+    start: START,
+    roads: fam('roads').filter((n) => !START.includes(n)),
+    houses: fam('buildings').filter((n) => !START.includes(n)),
+    nature: fam('nature'),
+  };
+  const pending = new Set();
+
+  /** Charge (4 à la fois) puis convertit les modèles demandés (tous par défaut) ; ceux déjà prêts sont ignorés. Les échecs sont listés dans api.errors. */
+  api.load = async (onProgress, only) => {
+    const list = (only || names).filter((n) => MODELS[n] && !templates.has(n) && !pending.has(n));
+    list.forEach((n) => pending.add(n));
+    const ids = list.map((n) => MODELS[n][0] + '/' + MODELS[n][1]);
+    try { if (ids.length) await loader.load(ids, onProgress); } catch (e) { api.errors.push(String(e.message || e)); }
     let n = 0;
-    for (const [name, [pack, file, scale]] of Object.entries(MODELS)) {
+    for (const name of list) {
+      const [pack, file, scale] = MODELS[name];
       const v = loader.get(pack + '/' + file);
+      pending.delete(name);
       if (!v || !v.scene) continue;
       try { const t = bake(name, v.scene, scale); if (t) { templates.set(name, t); n++; } } catch (e) { api.errors.push(name + ' : ' + (e.message || e)); }
-      if ((n & 15) === 15) await new Promise((r) => setTimeout(r, 0));
+      if ((n & 3) === 3) await new Promise((r) => setTimeout(r, 0));          // rend la main : le jeu continue de tourner pendant la conversion
     }
-    api.loaded = n; api.ready = n > 0;
+    api.loaded = templates.size; api.ready = templates.size > 0;
   };
   return api;
 }
