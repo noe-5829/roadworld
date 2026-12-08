@@ -54,3 +54,6 @@ Réalisme des animaux (marche, regard, fuite, troupeaux), faune d'ambiance de Li
 
 ## Agent 1 (Libre + monde)
 Textures et matériaux plus réalistes (`assets/textures/`), villages vivants, panneaux, relief des routes, reflets dans l'eau avec l'Agent 5.
+
+## Agent 1 — précision de Noé (8 déc., 9 h 46)
+Libre garde son monde (celui de Goofy, dans `common/world/`). Objectif : **le pousser encore plus loin en beauté**, avec le coucher de soleil de la capture du chef (`?hour=18`) comme référence de qualité pour tous les moments de la journée et toutes les météos. Pas de reprise de l'aspect, de la conduite ou des menus de Goofy.
