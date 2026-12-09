@@ -50,7 +50,7 @@
   --rw-neutral: #cccccc;      /* couleur de repli d'un véhicule sans couleur */
   --rw-bar-track: #3a3a2c;    /* fond de la barre d'amélioration */
   --rw-tile-goofy: #f2a1c7;   /* tuiles du menu : une couleur par jeu */
-  --rw-tile-arcade: #7a5ac7;
+  --rw-tile-arcade: #2f8f86;   /* teinte d'Arcade : sarcelle, distincte du violet de Goofy et du jaune du bouton */
   --rw-tile-libre: #47d6fd;
   --rw-upgrade: #7d59da;      /* bouton « caddie », relevé #7d59da */
   --rw-select: #7dff3a;       /* liseré vert vif de la sélection */

@@ -2,7 +2,8 @@
 // Cosmétique d'abord : la déformation n'altère PAS la conduite ; seuls les points de vie (et une roue perdue) la dégradent un peu.
 // RÈGLE ABSOLUE : jamais de fumée vers la caméra. Capot abîmé = flammes sur le capot (fx.flame) ; voir common/fx.
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const GLASS_COL = { ok: 0x0f1b28, cracked: 0x7d8e9b, burnt: 0x070707 };
+const GLASS_COL = { ok: 0x0f1b28, cracked: 0xa9b8c4, burnt: 0x070707 };
+import { DEBRIS_FOR, bakedDebris } from './glb.js';
 const DETACH = ['hood', 'door_l', 'door_r', 'bumper_f', 'bumper_r', 'mirror_l', 'mirror_r'];
 
 export function installDamage(R) {
@@ -11,9 +12,11 @@ export function installDamage(R) {
   const sizeK = clamp(Math.sqrt(tpl.dims.length / 4.2), 0.7, 1.5), W = tpl.dims.width;
   const center = new THREE.Vector3(0, tpl.dims.height * 0.45, (tpl.dims.zFront + tpl.dims.zBack) / 2);
 
-  /** Position locale du centre d'un élément détachable (moyenne de ses sommets au repos). */
+  /** Position locale du centre d'un élément détachable (moyenne de ses sommets au repos ; pour un modèle .glb : points d'ancrage). */
   const partCenters = {};
+  if (tpl.glb) for (const tag of DETACH) if (tpl.anchors[tag]) partCenters[tag] = new THREE.Vector3(...tpl.anchors[tag]);
   for (const tag of DETACH) {
+    if (tpl.glb) break;
     for (const [li, name] of R.layerNames.entries()) {
       for (const r of tpl.layers[name].regions.get(tag) || []) {
         const it = R.deformer.items[li]; let x = 0, y = 0, z = 0;
@@ -25,12 +28,41 @@ export function installDamage(R) {
 
   function setGlass(state) {
     R.glassState = state;
-    const L = tpl.layers.fixed, it = R.deformer.items[1], c = new THREE.Color().set(GLASS_COL[state]).convertSRGBToLinear();
-    for (const r of L.regions.get('glass') || []) { const col = R.meshes.fixed.geometry.attributes.color; for (let i = r.start; i < r.start + r.count; i++) col.setXYZ(i, c.r, c.g, c.b); col.needsUpdate = true; }
+    const L = tpl.layers.fixed, it = R.deformer.items[1], c = new THREE.Color().set(state === 'ok' && tpl.glassHex !== undefined ? tpl.glassHex : GLASS_COL[state]).convertSRGBToLinear();
+    for (const r of L.regions.get('glass') || []) {
+      const col = R.meshes.fixed.geometry.attributes.color;
+      for (let i = r.start; i < r.start + r.count; i++) {
+        // fêlé : mosaïque de facettes claires et sombres (visible de loin), pas une teinte uniforme
+        const t = (i / 3) | 0, h = Math.sin(t * 12.9898 + 4.1414) * 43758.5453, f = state === 'cracked' ? 0.55 + 0.9 * (h - Math.floor(h)) : 1;
+        col.setXYZ(i, Math.min(1, c.r * f), Math.min(1, c.g * f), Math.min(1, c.b * f));
+      }
+      col.needsUpdate = true;
+    }
   }
 
   /** Extrait un élément de la carrosserie (plages de sommets) et le lance en l'air sous forme d'objet libre. */
+  /** Modèle .glb : la carrosserie est d'un seul bloc, alors la pièce « part » sous forme de débris Kenney (porte, pare-chocs, plaque…). */
+  function detachGlb(tag, push, power) {
+    const name = DEBRIS_FOR[tag], bank = bakedDebris(THREE).get(name);
+    if (!bank || v.parts[tag] === false) return false;
+    const P = [], N = [], C = [], c = new THREE.Color(), pc = new THREE.Color().set(v.color).convertSRGBToLinear();
+    for (const p of bank) {
+      if (p.paint && tpl.paintable) c.copy(pc); else c.set(p.hex).convertSRGBToLinear();
+      for (let i = 0; i < p.pos.length; i += 3) { P.push(p.pos[i], p.pos[i + 1], p.pos[i + 2]); N.push(p.nor[i], p.nor[i + 1], p.nor[i + 2]); C.push(c.r, c.g, c.b); }
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    geo.computeBoundingSphere();
+    const g = new THREE.Group(), m = new THREE.Mesh(geo, R.mats.fixed); m.castShadow = true; g.add(m);
+    const a = tpl.anchors[tag]; v.group.updateMatrixWorld(true);
+    g.position.copy(v.group.localToWorld(tmpC.set(a[0], a[1], a[2]))); g.quaternion.copy(v.group.getWorldQuaternion(tmpQ)); if (tag.endsWith('_l')) g.rotateY(Math.PI);
+    ctx.scene.add(g);
+    tmpB.set(a[0], a[1], a[2]).sub(center).normalize().applyQuaternion(v.group.getWorldQuaternion(tmpQ));
+    const s = v.state, k = (push || 4) * (0.7 + Math.random() * 0.6);
+    R.bits.push({ obj: g, geos: [geo], vel: new THREE.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
+    trimBits(); v.parts[tag] = false; return true;
+  }
   function detach(tag, push, power) {
+    if (tpl.glb) return detachGlb(tag, push, power);
     const parts = [];
     for (const [li, name] of R.layerNames.entries()) {
       const meshes = R.meshes[name], it = R.deformer.items[li];
@@ -49,7 +81,7 @@ export function installDamage(R) {
       for (let i = 0; i < r.count; i++) { P[i * 3] = it.pos[(r.start + i) * 3] - cx; P[i * 3 + 1] = it.pos[(r.start + i) * 3 + 1] - cy; P[i * 3 + 2] = it.pos[(r.start + i) * 3 + 2] - cz; }
       N.set(it.nor.subarray(r.start * 3, (r.start + r.count) * 3));
       geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
-      if (name !== 'paint') geo.setAttribute('color', new THREE.BufferAttribute(R.meshes[name].geometry.attributes.color.array.slice(r.start * 3, (r.start + r.count) * 3), 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(R.meshes[name].geometry.attributes.color.array.slice(r.start * 3, (r.start + r.count) * 3), 3));
       geo.computeBoundingSphere(); geos.push(geo);
       const m = new THREE.Mesh(geo, R.meshes[name].material); m.castShadow = name === 'paint'; g.add(m);
     }
@@ -69,7 +101,8 @@ export function installDamage(R) {
 
   function loseWheel(i, push) {
     const w = R.wheels[i]; if (!w || w.lost) return false;
-    w.lost = true; w.pivot.visible = false; v.wheelsLost++; v.pull = (v.pull || 0) + (w.x < 0 ? 0.28 : -0.28) * (w.front ? 1 : 0.5);
+    w.lost = true; w.pivot.visible = false; v.wheelsLost++;
+    { const sg = R.sag; sg.tr += (w.x < 0 ? 1 : -1) * 0.06; sg.tp += (w.front ? -0.045 : 0.035); sg.ty -= 0.07; }                // la caisse s'affaisse v.pull = (v.pull || 0) + (w.x < 0 ? 0.28 : -0.28) * (w.front ? 1 : 0.5);
     const g = new THREE.Group(), m = new THREE.Mesh(w.mesh.geometry, w.mesh.material); g.add(m);
     v.group.updateMatrixWorld(true);
     g.position.copy(v.group.localToWorld(tmpC.set(w.x, w.r, w.z))); g.quaternion.copy(v.group.getWorldQuaternion(tmpQ)); ctx.scene.add(g);
@@ -85,6 +118,12 @@ export function installDamage(R) {
   function setBurn(level) {
     if (R.burn === level) return; R.burn = level;
     R.meshes.paint.material = R.mats.paint(v.color, level);
+    if (tpl.glb) {                                                    // livrée d'origine (peinture non repeignable) et reste de la carrosserie : on noircit les couleurs
+      const col = R.meshes.fixed.geometry.attributes.color, src = tpl.layers.fixed.col, k = level === 0 ? 1 : level === 1 ? 0.6 : 0.28, glass = tpl.layers.fixed.regions.get('glass') || [];
+      const isGlass = (i) => glass.some((r) => i >= r.start && i < r.start + r.count);
+      for (let i = 0; i < src.length / 3; i++) if (!isGlass(i)) col.setXYZ(i, src[i * 3] * k, src[i * 3 + 1] * k, src[i * 3 + 2] * k);
+      col.needsUpdate = true;
+    }
   }
   function lampsOff() { R.lampsForced = true; }
 
@@ -122,7 +161,7 @@ export function installDamage(R) {
     if (impulse > 22) for (let i = 0; i < R.wheels.length; i++) { const w = R.wheels[i]; if (Math.hypot(w.x - tmpP.x, w.z - tmpP.z) < 1.4 && Math.random() < 0.45) { loseWheel(i, 2 + impulse * 0.1); break; } }
     // points de vie
     if (info.hp !== false && !v.invulnerable && !v.destroyed) {
-      const loss = Math.max(0, impulse - 3.5) * 1.7 * v.damageScale * (1.3 - 0.14 * v.stats.protection);
+      const loss = Math.max(0, impulse - 3.5) * 1.7 * v.damageScale * (v.P.dmgMul ?? 1) * (1.3 - 0.14 * v.stats.protection);
       if (loss > 0) { v.hp = Math.max(0, v.hp - loss); refreshHealth(); if (v.hp <= 0) v.explode(info.power); }
     }
   };
@@ -165,6 +204,7 @@ export function installDamage(R) {
     R.deformer.relax(1);
     for (const b of R.bits) freeBit(b); R.bits.length = 0;
     for (const w of R.wheels) { w.lost = false; w.pivot.visible = true; }
+    Object.assign(R.sag, { tp: 0, tr: 0, ty: 0 });
     v.wheelsLost = 0; v.pull = 0; v.destroyed = false; v.perfK = 1; v.dent = 0; R.lampsForced = false; R.exploded = false;
     for (const tag of DETACH) v.parts[tag] = true;
     setGlass('ok'); setBurn(0);
@@ -179,8 +219,13 @@ export function installDamage(R) {
   };
 
   /** Appelé à chaque pas : objets détachés, brûlure, extinction progressive de l'épave. */
+  R.sparkT = 0;
   R.updateDamage = function (dt) {
     R.crashCd -= dt;
+    if (!v.destroyed && v.hp / v.maxHp < 0.3 && Math.abs(v.state.speed) > 6 && v.state.onGround) {      // voiture à bout : des étincelles jaillissent du dessous
+      R.sparkT -= dt;
+      if (R.sparkT <= 0) { R.sparkT = 0.25 + Math.random() * 0.35; v.group.updateMatrixWorld(true); const w = v.group.localToWorld(tmpC.set((Math.random() - 0.5) * W * 0.8, 0.15, tpl.dims.zBack - 0.4)); fx.sparks(w, { x: -Math.sin(v.state.yaw) * -0.3, y: 0, z: -Math.cos(v.state.yaw) * -0.3 }, 5); }
+    }
     const G = v.world && v.world.groundAt ? v.world.groundAt : fx.ground;
     for (let i = R.bits.length - 1; i >= 0; i--) {
       const b = R.bits[i]; b.age += dt;

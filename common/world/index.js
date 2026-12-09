@@ -97,7 +97,7 @@ export function createWorld(ctx, opts = {}) {
     get unloadRadius() { return farR() * 1.4; },
     backFactor: 0.7,
     build(cx, cz) { const k = cx + ',' + cz, p = farPre.get(k); if (p) { farPre.delete(k); return p; } return farBuild(cx, cz); },
-    onLoad(obj) { obj.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); },
+    onLoad(obj, cx, cz) { obj.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); farFix(obj, cx, cz); },
     maxQueue: 4,
   });
   const water = createWater(ctx);
@@ -145,6 +145,27 @@ export function createWorld(ctx, opts = {}) {
       t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; detail.value = t; world.needsUpdate = true;
     } catch (e) { console.warn('[world] texture de détail :', e.message || e); }
   }
+  // Sol de la physique = EXACTEMENT le sol dessiné : le relief d'une cellule est une grille de triangles (res × res) ; la hauteur analytique
+  // (heightAt) s'en écarte de 0,2 à 1 m selon la qualité, et la voiture « traversait le sol » là où le dessin est plus haut. On interpole donc les mêmes triangles.
+  const nodeH = new Map();
+  function meshHeight(x, z) {
+    const S = CELL / profile.res, gx = x / S, gz = z / S, i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j;
+    const H = (a, b) => { const k = a * 100003 + b; let v = nodeH.get(k); if (v === undefined) { if (nodeH.size > 80000) nodeH.clear(); v = heightAt(a * S, b * S); nodeH.set(k, v); } return v; };
+    const A = H(i, j), B = H(i + 1, j), C = H(i + 1, j + 1), D = H(i, j + 1);
+    if (((i + j) & 1) === 0) return fx >= fz ? A + (B - A) * fx + (C - B) * fz : A + (D - A) * fz + (C - D) * fx;       // diagonale A–C
+    return fx + fz <= 1 ? A + (B - A) * fx + (D - A) * fz : C + (D - C) * (1 - fx) + (B - C) * (1 - fz);               // diagonale B–D
+  }
+  // Le relief lointain (8×8) et le relief détaillé se recouvrent : leurs triangles à peu près à la même hauteur « tremblent » (z-fighting).
+  // Sous un anneau de cellules détaillées affichées, la cellule lointaine est cachée ; sur le bord de l'anneau elle est abaissée de 1,4 m (écart max entre les deux maillages ≈ 1,2 m).
+  const nearShown = (cx, cz) => { const o = streamer.cellAt((cx + 0.5) * CELL, (cz + 0.5) * CELL); return !!(o && o.parent); };
+  function farFix(obj, cx, cz) {
+    const own = nearShown(cx, cz);
+    let all = own;
+    for (let a = -1; a <= 1 && all; a++) for (let b = -1; b <= 1; b++) if (!nearShown(cx + a, cz + b)) { all = false; break; }
+    obj.visible = !all;
+    obj.position.y = own ? -1.4 : 0;
+  }
+  let farT = 0;
   let surf = null, wetK = 1;
   const api = {
     quality, config: { seed: opts.seed || 0, quality, features, profile },
@@ -172,7 +193,9 @@ export function createWorld(ctx, opts = {}) {
       if (models.errors.length) console.warn('[world] modèles :', models.errors.join(' | '));
     },
     /** Sol sous (x, z) pour un corps à l'altitude y : relief, toits, rampes. */
-    groundAt(x, z, y = 1e9) { const g = heightAt(x, z), s = colliders.surface(x, z, y, g); return s > g ? s : g; },
+    /** Relief tel qu'il est DESSINÉ (triangles de la cellule), sans toits ni rampes : la base du sol de la physique. */
+    terrainAt: (x, z) => meshHeight(x, z),
+    groundAt(x, z, y = 1e9) { const g = meshHeight(x, z), s = colliders.surface(x, z, y, g); return s > g ? s : g; },
     /** Repousse un disque hors des obstacles : { x, z, nx, nz, hit } (normale de l'obstacle vers le corps). */
     push: (x, z, y, r) => colliders.push(x, z, y, r),
     /** Vrai si (x, z) est sur une plaque de vitesse dessinée par le monde (l'effet est une règle du jeu). */
@@ -225,6 +248,7 @@ export function createWorld(ctx, opts = {}) {
       if (lastCam.n > 0) { lastCam.n--; streamer.refresh(); farStreamer.refresh(); }                 // pendant 2 s les demandes sont réévaluées à chaque image
       streamer.update(camPos, forward);
       if (gen.set || gen.nat) restream(camPos);
+      if ((farT -= dt) <= 0) { farT = 0.35; farStreamer.forEachLoaded((obj, cx, cz) => farFix(obj, cx, cz)); }
       farStreamer.update(camPos, forward);
       water.update(camPos, time);
       const k = 1 - daylight;                                       // fenêtres : sombres le jour, allumées la nuit

@@ -102,3 +102,52 @@ export function assemble(parts, THREE) {
   }
   return { pos, nor, col, regions, count: n };
 }
+
+/** detail : 'high' (joueur : tôle très fine, creux nets) · 'normal' · 'low' (trafic lointain, peu de triangles). */
+export const DETAIL = { high: 0.17, normal: 0.26, low: 0.42 };
+// plafond de triangles par niveau de détail : si un modèle le dépasse, les mailles grossissent jusqu'à y rentrer
+export const BUDGET = { 0.17: 18000, 0.26: 9500, 0.42: 4500 };
+
+/** Subdivise les pièces (sauf les feux) pour que la tôle puisse se froisser, sous le plafond de triangles, puis les assemble en trois couches. */
+export function refineAssemble(THREE, parts, maxLen0, budget, fixedLen) {
+  let maxLen = maxLen0;
+  for (const p of parts) { if (!p.raw) p.raw = [p.pos, p.nor]; }
+  for (let k = 0; k < 8; k++) {
+    let tris = 0;
+    for (const p of parts) { p.pos = p.raw[0]; p.nor = p.raw[1]; if (p.layer !== 'lamp') refine(p, maxLen); tris += p.pos.length / 9; }
+    if (tris <= budget || fixedLen) break;
+    maxLen *= 1.14;
+  }
+  const layers = {};
+  for (const name of ['paint', 'fixed', 'lamp']) layers[name] = assemble(parts.filter((p) => p.layer === name), THREE);
+  return layers;
+}
+
+/**
+ * Écarte les faces confondues : deux pavés dont des faces de même sens sont dans le même plan se disputent le pixel (scintillement,
+ * « bug » visible sur les camions). Le plus petit est repoussé de 1,2 cm vers l'extérieur. Ne touche que les pavés alignés sur les axes.
+ */
+export function separateCoplanar(parts) {
+  const box = (p) => {
+    if (p.pos.length !== 108) return null;
+    const mn = [9, 9, 9], mx = [-9, -9, -9];
+    for (let i = 0; i < 108; i += 3) for (let k = 0; k < 3; k++) { const v = p.pos[i + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+    for (let i = 0; i < 108; i += 3) for (let k = 0; k < 3; k++) { const v = p.pos[i + k]; if (Math.abs(v - mn[k]) > 1e-4 && Math.abs(v - mx[k]) > 1e-4) return null; }    // pas aligné sur les axes
+    return { mn, mx, vol: (mx[0] - mn[0]) * (mx[1] - mn[1]) * (mx[2] - mn[2]) };
+  };
+  const bx = parts.map((p) => ({ p, b: p.layer === 'lamp' ? null : box(p) })).filter((e) => e.b);
+  for (let pass = 0; pass < 3; pass++) {
+    let moved = false;
+    for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) for (let ax = 0; ax < 3; ax++) for (const hi of [0, 1]) {
+      const A = bx[i], B = bx[j], pa = hi ? A.b.mx[ax] : A.b.mn[ax], pb = hi ? B.b.mx[ax] : B.b.mn[ax];
+      if (Math.abs(pa - pb) > 0.005) continue;
+      let ov = 1; for (let k = 0; k < 3; k++) if (k !== ax) { const o = Math.min(A.b.mx[k], B.b.mx[k]) - Math.max(A.b.mn[k], B.b.mn[k]); if (o <= 0.01) { ov = 0; break; } ov *= o; }
+      if (ov <= 0.003) continue;
+      const small = A.b.vol <= B.b.vol ? A : B, d = hi ? 0.012 : -0.012;
+      for (let v = ax; v < 108; v += 3) small.p.pos[v] += d;
+      small.b.mn[ax] += d; small.b.mx[ax] += d; moved = true;
+    }
+    if (!moved) break;
+  }
+  return parts;
+}

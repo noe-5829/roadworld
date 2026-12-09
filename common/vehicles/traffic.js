@@ -1,11 +1,14 @@
 // Variété du trafic : les véhicules croisés ne doivent JAMAIS ressembler à celui du joueur (modèle ET couleur différents)
 // et ne doivent pas se répéter à la suite. Le jeu appelle picker.next() à chaque apparition d'un véhicule de trafic.
 import { ALL } from './build.js';
+import { hasGlb } from './glb.js';
 
 /** Peintures de trafic (couleurs d'écran) : assez variées pour que deux voisins se distinguent de loin. */
 export const TRAFFIC_COLORS = [0xc0392b, 0x2980b9, 0xf1c40f, 0x27ae60, 0xecf0f1, 0x34495e, 0xe67e22, 0x8e44ad, 0x16a085, 0xe26858, 0x7f8c8d, 0x1abc9c, 0xd35400, 0x2c3e50, 0xf5cba7, 0x9b2335];
 // modèles de trafic : poids (plus c'est courant, plus c'est fréquent)
 const ROAD = { compact: 5, sedan: 6, taxi: 2, suv: 3, pickup: 3, van: 3, sport: 1.5, truck: 1.5, bus: 1, ambulance: 0.4 };
+// modèles qui n'existent qu'avec les packs Kenney / Quaternius : proposés seulement s'ils sont chargés (opts.ctx)
+const GLB_EXTRA = { berline_b: 3, berline_c: 3, suv_luxe: 1.5, livraison: 2, plateau: 1.5, camion_ordures: 0.6, coupe: 1, sport_b: 1 };
 const QUIRKY = { tracteur: 1, moto: 1.5, glacier: 0.7, limousine: 0.6, citerne: 0.8, camion_pompiers: 0.4, kart: 0.5, buggy: 0.5 };
 
 function hsl(hex) {
@@ -23,12 +26,14 @@ export function similarColor(a, b) {
 
 /**
  * @param {{player?:{model:string,color?:number}, rng?:()=>number, originals?:boolean, include?:string[], exclude?:string[], memory?:number}} opts
+ *   ctx : si fourni, les modèles Kenney/Quaternius supplémentaires déjà chargés entrent dans le tirage (plus de variété) ;
  *   player : le véhicule du joueur (jamais le même modèle, jamais une peinture voisine) ; include : modèles en plus (ex. 'police_patrol') ;
  *   originals : autorise les silhouettes originales de trafic (tracteur, moto, glacier…) ; memory : combien de tirages récents à éviter.
  */
 export function createTrafficPicker(opts = {}) {
   const rng = opts.rng || Math.random, recentM = [], recentC = [], mem = opts.memory ?? 4, pl = opts.player || {};
   const pool = { ...ROAD, ...(opts.originals ? QUIRKY : {}) };
+  if (opts.ctx) for (const [m, w] of Object.entries(GLB_EXTRA)) if (hasGlb(opts.ctx.THREE, m)) pool[m] = w;
   for (const m of opts.include || []) pool[m] = pool[m] || 1;
   for (const m of opts.exclude || []) delete pool[m];
   delete pool[pl.model];

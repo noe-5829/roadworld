@@ -1,7 +1,7 @@
-/* Menu principal : fond jaune uni (comme l'écran-titre de référence), logo pixel à gros contour, trois tuiles de même grille.
+/* Menu principal : fond bleu nuit (le jaune d'Arcade reste distinct du bouton « Jouer » jaune), logo pixel à gros contour, trois cartes de même grille.
    Tient sans défilement à 1280×720 ; passe en colonne sur petit écran. */
-body { background: var(--rw-menu-bg); overflow: auto; touch-action: auto; color: var(--rw-ink); }
-html { overflow: auto; }
+body { background: var(--rw-night); overflow: auto; touch-action: auto; overscroll-behavior: auto; color: var(--rw-paper); }
+html { overflow: auto; touch-action: auto; overscroll-behavior: auto; }   /* base.css bloque le défilement (touch-action: none) : le menu doit défiler au trackpad et au doigt */
 html, body { height: auto; min-height: 100%; }
 .m-root { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 2) calc(var(--u) * 3); overflow: hidden; }
 /* ombres plates au sol, comme sur l'écran-titre : parallélogrammes unis, aucun flou */
@@ -15,17 +15,21 @@ html, body { height: auto; min-height: 100%; }
 .m-logo { display: block; height: calc(var(--u) * 11); width: auto; image-rendering: pixelated; }
 .m-intro { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * .6); }
 .m-tag { margin: 0; font: 400 calc(var(--u) * 2.1) / 1.2 var(--rw-font-text); }
-.m-note { margin: 0; font: 400 calc(var(--u) * 1.3) / 1.6 var(--rw-font-text); opacity: .85; }
+.m-note { margin: 0; font: 400 calc(var(--u) * 1.3) / 1.6 var(--rw-font-text); opacity: .85; color: var(--rw-paper); }
+.m-note kbd { color: var(--rw-ink); }
 
 /* tuiles */
-.m-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2.4); width: 100%; max-width: calc(var(--u) * 100); }
+.m-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2); width: 100%; max-width: calc(var(--u) * 90); }
+.m-tile { cursor: pointer; }
+/* cadre intérieur de la couleur du jeu : format « carte à collectionner », discret */
+.m-tile::after { content: ''; position: absolute; inset: calc(var(--u) * .45); border: 2px solid var(--tile); pointer-events: none; }
 .m-tile { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); padding: calc(var(--u) * 1.3); background: var(--rw-paper); color: var(--rw-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); transition: transform .15s steps(3); }
 .m-tile:hover, .m-tile:focus-within { transform: translate(-3px, -3px); }
-.m-art { position: relative; aspect-ratio: 640 / 370; background: var(--tile); border: var(--rw-outline) solid var(--rw-ink); overflow: hidden; }
+.m-art { position: relative; aspect-ratio: 640 / 330; background: var(--tile); border: var(--rw-outline) solid var(--rw-ink); overflow: hidden; }
 .m-art img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .3s steps(4); }
 .m-tile:hover .m-art img, .m-tile:focus-within .m-art img { transform: translateY(-4px) scale(1.04); }
 .m-name { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3em .6em; font: 400 calc(var(--u) * 3.4) / 1 var(--rw-font-pixel); color: var(--rw-ink); }
-.m-desc { margin: 0; flex: 1; font: 400 calc(var(--u) * 1.5) / 1.3 var(--rw-font-text); }
+.m-desc { margin: 0; flex: 1; font: 400 calc(var(--u) * 1.3) / 1.3 var(--rw-font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-tile .rw-btn { font-size: calc(var(--u) * 2.2); }
 .m-tag-old { position: absolute; left: calc(var(--u) * .8); top: calc(var(--u) * .8); font-size: calc(var(--u) * 1.1); white-space: nowrap; box-shadow: 3px 3px 0 rgba(18,18,14,.35); }
 
@@ -38,3 +42,11 @@ html, body { height: auto; min-height: 100%; }
 
 /* bouton « jouer hors connexion » : sous les tuiles, discret */
 .m-offline { margin: calc(var(--u) * 1.6) 0 0; text-align: center; }
+
+/* bouton Réglages : gros, carré, avec l'icône cubique */
+.m-settings { width: calc(var(--u) * 13); height: calc(var(--u) * 13); padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .6); }
+.m-settings .m-cube { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); display: block; color: var(--rw-ink); }
+.m-settings span { font-size: calc(var(--u) * 1.6); }
+
+/* barre « Télécharger pour jouer hors connexion » : longue, sous les touches */
+.m-offline-bar { width: min(100%, calc(var(--u) * 60)); font-size: calc(var(--u) * 1.8); }

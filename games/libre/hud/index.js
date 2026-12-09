@@ -29,7 +29,8 @@ export function createHud(ctx, eggs, hooks) {
   return {
     mount() {
       hud.mount('libre');
-      hud.set('minimap', minimap);
+      const tl = document.querySelector('.l-tl'); if (tl) tl.style.display = 'none';        // le cadre de la carte (common/ui) est caché : pas de carte dans Libre
+      // carte supprimée (décision de Noé, 8 déc.) : plus de mini-carte, plus de calcul de grille
       hud.set('cash', null);
     },
     /** Montre l'argent (nombre) dans le compteur. */
@@ -37,11 +38,6 @@ export function createHud(ctx, eggs, hooks) {
     /** info : { x, z, yaw, speedKmh|null, hour, hintText } */
     update(dt, info) {
       me = info; // la mini-carte lit me.x, me.z, me.yaw
-      if (Math.hypot(info.x - ax, info.z - az) > 130 || ax > 1e8) { ax = Math.round(info.x / 60) * 60; az = Math.round(info.z / 60) * 60; fill = 0; }
-      for (let n = 0; n < 40 && fill < GN * GN; n++, fill++) {          // remplissage progressif (40 cases par image)
-        const i = fill % GN, j = (fill / GN) | 0, wx = ax + (i - GN / 2 + 0.5) * GS, wz = az + (j - GN / 2 + 0.5) * GS;
-        grid[fill] = settlementNear(wx, wz) && settlementNear(wx, wz).kind === 'city' ? MAP.city : MAP[biomeOf(wx, wz)] || MAP.plains;
-      }
       hud.set('speed', info.speedKmh === null ? null : Math.round(info.speedKmh));
       hud.set('timer', hhmm(info.hour));
       if (info.hintText !== hint) { hint = info.hintText; hud.set('hint', hint || null); }

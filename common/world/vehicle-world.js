@@ -9,7 +9,7 @@ export function createVehicleWorld(world, { solid = true } = {}) {
     groundAt: (x, z) => {
       const g = world.groundAt(x, z);
       if (g < SEA - 0.4) return SEA - 0.4;
-      if (g !== world.heightAt(x, z)) return g;                          // toit, rampe : déjà la bonne hauteur
+      if (g !== world.terrainAt(x, z)) return g;                          // toit, rampe : déjà la bonne hauteur
       const c = settlementNear(x, z);
       if (c && c.kind === 'city' && Math.abs(x - c.x) < 3 * P && Math.abs(z - c.z) < 3 * P) {    // rues de ville : tuiles posées 0,14 m au-dessus du sol aplati
         const dx = (((x - c.x) % P) + P) % P, dz = (((z - c.z) % P) + P) % P;
