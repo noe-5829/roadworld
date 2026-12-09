@@ -1,0 +1,28 @@
+--- a/common/creatures/creature.js
++++ b/common/creatures/creature.js
+@@ -6,6 +6,7 @@
+ // `parts` (objet + géométrie partagée) pour dessiner des centaines d'instances en quelques appels de rendu.
+ import { bakeParts, mergeBaked, TAU } from './geo.js';
+ import { resolveType, META } from './registry.js';
++import { batchRigidMeshes } from '../render/index.js';
+ 
+ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+ const wrapA = (a) => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+@@ -88,6 +89,8 @@
+     baked.lod1Tris = baked.lod1.attributes.position.count / 3;
+   }
+   model.updateMatrix();
++  // une créature = 1 appel de rendu au lieu de 7 : les pièces rigides deviennent un SkinnedMesh (animation inchangée)
++  const batch = !noMesh && opts.batch !== false ? batchRigidMeshes(THREE, group, { name: 'creature-skin', cacheKey: `${id}|${style}|${variant}|${scale.toFixed(3)}` }) : null;
+   const headY = def.head ? def.head.pivot[1] : 0, headZ = def.head ? def.head.pivot[2] : 0;
+   const drop = headY * 0.42;                                      // de combien la tête descend pour brouter
+ 
+@@ -186,7 +189,7 @@
+         }
+       }
+     },
+-    dispose() { if (group.parent) group.parent.remove(group); },
++    dispose() { if (batch) batch.dispose(); if (group.parent) group.parent.remove(group); },
+   };
+   C.update(0);
+   return C;

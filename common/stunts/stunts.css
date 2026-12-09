@@ -29,3 +29,16 @@
 .rw-stunt__trick.is-lost b { text-decoration: line-through; }
 @keyframes rw-stunt-pop2 { from { transform: translateY(calc(var(--u) * 2)) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
 .rw-reduced .rw-stunt__trick, .rw-reduced .rw-stunt__gain, .rw-reduced .rw-stunt__combo { animation: none; }
+
+/* Défaut « corner » : petit bloc compact en haut à droite, sous le compteur d'argent du jeu (décision de Noé : jamais plein écran). Tout est plus petit que « top ». */
+.rw-stunt[data-pos="corner"] { left: auto; right: calc(var(--u) * 1.4); top: calc(var(--u) * 10); width: calc(var(--u) * 17); transform: none; align-items: flex-end; gap: calc(var(--u) * .45); }
+.rw-stunt[data-pos="corner"] .rw-stunt__main { align-items: flex-end; gap: calc(var(--u) * .35); }
+.rw-stunt[data-pos="corner"] .rw-stunt__tags { justify-content: flex-end; flex-wrap: wrap; gap: calc(var(--u) * .4); }
+.rw-stunt[data-pos="corner"] .rw-tag { font-size: calc(var(--u) * .85); }
+.rw-stunt[data-pos="corner"] .rw-stunt__dist { font-size: calc(var(--u) * 3.4); }
+.rw-stunt[data-pos="corner"] .rw-stunt__est { font-size: calc(var(--u) * 1.5); }
+.rw-stunt[data-pos="corner"] .rw-stunt__gain { font-size: calc(var(--u) * 1.9); }
+.rw-stunt[data-pos="corner"] .rw-stunt__split { font-size: calc(var(--u) * .95); text-align: right; }
+.rw-stunt[data-pos="corner"] .rw-stunt__combo { font-size: calc(var(--u) * 1.05); }
+.rw-stunt[data-pos="corner"] .rw-stunt__feed { align-items: flex-end; gap: calc(var(--u) * .4); }
+.rw-stunt[data-pos="corner"] .rw-stunt__trick { font-size: calc(var(--u) * 1.05); box-shadow: calc(var(--rw-shadow-size) * .6) calc(var(--rw-shadow-size) * .6) 0 var(--rw-ink); }

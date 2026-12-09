@@ -21,7 +21,7 @@ const ICONS = { barrelRoll: 'bolt', backflip: 'jump', frontflip: 'jump', spin: '
  * @param {object} ctx  contexte du jeu (ctx.ui.banknote est utilisé si banknotes: true)
  * @param {object} tracker  résultat de createStuntTracker (le HUD s'y abonne : le jeu n'appelle rien d'autre que tracker.update)
  * @param {object} [opts]
- * @param {'top'|'left'|'right'} [opts.position='top']  emplacement (haut-centre par défaut, sous les lampes de recherche)
+ * @param {'corner'|'top'|'left'|'right'} [opts.position='corner']  emplacement : 'corner' = petit bloc en haut à droite sous le compteur d'argent (défaut, jamais plein écran) ; 'top' = grand, au centre
  * @param {boolean} [opts.banknotes=false]  lancer des billets vers le compteur d'argent à l'atterrissage (si le jeu n'en lance pas déjà)
  * @param {Element} [opts.parent]  où l'insérer (défaut : #rw-ui)
  */
@@ -29,7 +29,7 @@ export function createStuntHud(ctx, tracker, opts = {}) {
   ensureCss();
   const H = tracker.config.hud, unit = H.unit || 'm';
   const parent = opts.parent || document.getElementById('rw-ui') || document.body;
-  const root = el('div', 'rw-stunt'); root.dataset.state = 'idle'; root.dataset.pos = opts.position || 'top'; root.hidden = true;
+  const root = el('div', 'rw-stunt'); root.dataset.state = 'idle'; root.dataset.pos = opts.position || 'corner'; root.hidden = true;
   root.setAttribute('aria-live', 'off');
   const tags = el('div', 'rw-stunt__tags'), tagMain = el('span', 'rw-tag rw-stunt__tag'), tagTier = el('span', 'rw-tag'), tagNote = el('span', 'rw-tag');
   tagMain.innerHTML = icon('jump') + '<span>Saut</span>'; tagTier.hidden = tagNote.hidden = true;
