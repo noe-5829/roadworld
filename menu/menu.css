@@ -3,7 +3,7 @@
 body { background: #0b0b0d; overflow: auto; touch-action: auto; overscroll-behavior: auto; color: var(--rw-paper); }
 html { overflow: auto; touch-action: auto; overscroll-behavior: auto; }   /* base.css bloque le défilement (touch-action: none) : le menu doit défiler au trackpad et au doigt */
 html, body { height: auto; min-height: 100%; }
-.m-root { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 2) calc(var(--u) * 3); overflow: hidden; }
+.m-root { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 1.2) calc(var(--u) * 3); overflow: hidden; }
 /* ombres plates au sol, comme sur l'écran-titre : parallélogrammes unis, aucun flou */
 .m-root::before, .m-root::after { content: none; position: absolute; z-index: 0; background: rgba(18,18,14,.12); transform: skewX(-50deg); pointer-events: none; }
 .m-root::before { left: -4%; bottom: 8%; width: 34%; height: 6%; }
@@ -21,9 +21,9 @@ html, body { height: auto; min-height: 100%; }
 /* tuiles */
 .m-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2); width: 100%; max-width: calc(var(--u) * 90); }
 .m-tile { cursor: pointer; }
-.m-tile { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); padding: calc(var(--u) * 1.5); background: var(--rw-paper); color: var(--rw-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); transition: transform .15s steps(3); }
+.m-tile { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * .9); padding: calc(var(--u) * 1.4); background: var(--rw-paper); color: var(--rw-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); transition: transform .15s steps(3); }
 .m-tile:hover, .m-tile:focus-within { transform: translate(-3px, -3px); }
-.m-art { position: relative; aspect-ratio: 640 / 330; background: var(--tile); border: var(--rw-outline) solid var(--rw-ink); overflow: hidden; }
+.m-art { position: relative; aspect-ratio: 640 / 285; background: var(--tile); border: var(--rw-outline) solid var(--rw-ink); overflow: hidden; }
 .m-art img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .3s steps(4); }
 .m-tile:hover .m-art img, .m-tile:focus-within .m-art img { transform: translateY(-4px) scale(1.04); }
 .m-name { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3em .6em; font: 400 calc(var(--u) * 3.4) / 1 var(--rw-font-pixel); color: var(--rw-ink); }
@@ -42,9 +42,16 @@ html, body { height: auto; min-height: 100%; }
 .m-offline { margin: calc(var(--u) * -.8) 0 0; width: 100%; max-width: calc(var(--u) * 90); }
 
 /* bouton Réglages : gros, carré, avec l'icône cubique */
-.m-settings { flex: none; width: calc(var(--u) * 11); height: calc(var(--u) * 11); padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .6); }
-.m-settings .m-cube { width: calc(var(--u) * 5); height: calc(var(--u) * 5); display: block; color: var(--rw-ink); }
-.m-settings span { font-size: calc(var(--u) * 1.4); }
+/* ancré sur l'encre du logo (traits de 12 à 289 sur 300) : même hauteur et même ligne haute que ROAD WORLD */
+.m-settings { flex: none; align-self: flex-start; margin-top: calc(var(--u) * 11 * .04); width: calc(var(--u) * 11 * .923); height: calc(var(--u) * 11 * .923); padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1); }
+.m-settings .m-cube { width: calc(var(--u) * 6.6); height: auto; display: block; color: var(--rw-ink); }
+.m-settings span { font-size: calc(var(--u) * 1.5); }
 
 /* barre « Télécharger pour jouer hors connexion » : longue, sous les touches */
 .m-offline-bar { display: block; width: 100%; font-size: calc(var(--u) * 1.8); }
+
+/* bouton zip + annuler : petite ligne sous la grande barre */
+.m-zip { display: flex; gap: calc(var(--u) * 1); margin-top: calc(var(--u) * -1.2); }
+.m-zip .rw-btn { flex: 1; }
+.m-zip #cancel-btn { flex: none; }
+.m-zip #cancel-btn[hidden], .m-zip[hidden] { display: none; }

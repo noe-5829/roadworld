@@ -38,6 +38,7 @@ for f in files:
     q = ROOT / f
     if q.is_file(): h.update(q.read_bytes())
 import json
-(ROOT / 'precache.json').write_text(json.dumps({'version': h.hexdigest()[:12], 'files': files}, indent=1), encoding='utf-8')
+zip_extra = [f for f in ('lancer.bat', 'LANCER.command', 'LICENSE') if (ROOT / f).is_file()]
+(ROOT / 'precache.json').write_text(json.dumps({'version': h.hexdigest()[:12], 'files': files, 'zipExtra': zip_extra}, indent=1), encoding='utf-8')
 total = sum((ROOT / f).stat().st_size for f in files if (ROOT / f).is_file())
 print(f'racine prête : {len(files)} fichiers hors connexion, {total/1e6:.1f} Mo')
