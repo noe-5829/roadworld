@@ -74,7 +74,11 @@ self.addEventListener('fetch', (e) => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });
     const refresh = fetch(req).then((r) => { if (r.ok && r.type === 'basic') cache.put(req, r.clone()); return r; });
-    if (hit) { refresh.catch(() => {}); return hit; }
+    if (hit) {
+      /* En ligne : la version à jour d'abord (on attend au plus 2,5 s) ; hors connexion ou réseau lent : la copie gardée. */
+      const wait = new Promise((res) => setTimeout(() => res(hit), 2500));
+      return Promise.race([refresh.then((r) => (r.ok ? r : hit), () => hit), wait]);
+    }
     try { return await refresh; } catch (err) {
       if (req.mode === 'navigate') { const home = await cache.match(url('index.html')); if (home) return home; }
       return new Response('Hors connexion : ce fichier n\'a pas été téléchargé.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
