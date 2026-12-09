@@ -20,3 +20,11 @@ Objectif : Libre, le plus beau jeu possible. Chaque avancée utile à Goofy va d
 
 ## Ajout 9 déc. (Noé) — Libre = voyage libre
 Noé veut **son mode vol dans Libre** (bouton de vol, déjà demandé). Libre doit être **à peu près le même jeu que Goofy, mais sans police ni monstres** : voyage libre, avec **voiture améliorable** (boutique Échap, mêmes valeurs vitesse/puissance/vie/nitro). Collines : sauts plus faciles (voir correctif de l'agent 9 pour l'agent 8).
+
+## Retours 9 déc. (Noé, après test de Libre)
+- Très content : drifts beaux, coucher de soleil beau, chargement rapide, jeu bien plus beau.
+- **Mode vol** : toujours pas là → priorité. **Changement de vue** impossible : à rétablir.
+- **Routes** : continuité encore cassée (la route s'arrête, raccords), **panneaux à des endroits aléatoires**, **voies ferrées qui s'arrêtent**. **Train** horrible : refaire avec de vrais assets ; il s'arrête, repart dans l'autre sens et change de couleur → corriger.
+- Voiture totalement cassée : on ne peut plus rien faire → réparation/remorquage possible.
+- Le monde apparaît devant la caméra (pop-in) : gênant mais passable ; lisser.
+- Libre sert de **terrain d'expérimentation des assets** (arbres, etc.) ; Goofy reste le jeu principal.
