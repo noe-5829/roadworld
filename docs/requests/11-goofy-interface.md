@@ -13,4 +13,12 @@ Urgence : haute (décisions de Noé du 8 déc.)
 ## Attendu de l'interface
 `ctx.getShop` est lu à chaque ouverture de l'onglet Boutique. Rien d'autre à brancher.
 
-RÉPONSE (mission 2, 9 déc.) : l'accueil de Goofy est déjà un grand écran violet cohérent (logo, Jouer, Réglages, Ta progression) mais construit en HTML (`#start`, `#cmds`, `pgcard`…) avec des identifiants partagés entre plusieurs fichiers. Je ne l'ai pas migré vers `createTitleScreen` pour ne pas casser la carte de progression : à décider avec la mission 6 (migration complète, ou garder l'accueil actuel et supprimer seulement la colonne Commandes).
+## Mise à jour mission 2 (9 déc.) : pourquoi l'accueil de Goofy n'est pas migré
+J'ai étudié la migration vers `createTitleScreen`. Elle est bloquée par une dette du jeu, pas par l'interface :
+- `games/goofy/game.js` déclare seulement `bindings: { pause: [...] }` ; toutes les touches de conduite sont lues au clavier brut (`player/30-state.js`). L'écran Commandes commun (`ctx.input.describe()`) n'afficherait donc que « Pause », et la réassignation n'aurait aucun effet.
+- La colonne « Commandes » de l'accueil est aujourd'hui le seul endroit où le joueur voit les touches de Goofy. La supprimer sans autre solution ferait perdre cette information.
+- Éléments à préserver dans une migration : `#start`, `#play` (désactivé et « Chargement… » avant `prepareMenu()`), `#settingsbtn`, `#pgcard` et ses `#pg-*`, `#pgwipe`, `#gabrow` (clic = choisir l'image) et `#gabfile`.
+
+**Ordre proposé** (mission 6) : 1) déclarer toutes les touches dans `bindings` et les lire via `ctx.input` (suppression de la dette) ; 2) ensuite, migrer l'accueil : `createTitleScreen` pour logo, Jouer, Réglages, Commandes ; déplacer `#pgcard`/`#pgwipe`/`#gabrow` dans la boîte de l'accueil ; ajouter `GS.title.hide()` dans `startGame()` ; 3) supprimer `#cmds` et son CSS. Je peux faire l'étape 2 dès que l'étape 1 est fusionnée.
+
+RÉPONSE :

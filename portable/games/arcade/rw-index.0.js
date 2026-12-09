@@ -5354,19 +5354,246 @@ void main() {
     if (biomeOf(cx, cz).id !== "sea") return false;
     return !roadAt(x, z);
   }
-  var CELL, TILE, SEED, cacheB, ROAD_P, isHw, roadHalf, GROUND, ROAD_COL;
+  var CELL, ROAD_W, HW_W, SIDEWALK, SEED, cacheB, ROAD_P, isHw, roadHalf, GROUND, ROAD_COL;
   var init_layout = __esm({
     "games/arcade/world/layout.js"() {
       init_noise();
       CELL = 64;
-      TILE = CELL / 6;
+      ROAD_W = 12;
+      HW_W = 18;
+      SIDEWALK = 2.6;
       SEED = 1337;
       cacheB = /* @__PURE__ */ new Map();
       ROAD_P = { city: 0.97, suburb: 0.88, country: 0.5, desert: 0.36, snow: 0.45, port: 0.9, sea: 0 };
       isHw = (i) => (i % 8 + 8) % 8 === 0;
-      roadHalf = () => TILE / 2;
+      roadHalf = (i) => (isHw(i) ? HW_W : ROAD_W) / 2;
       GROUND = { city: 14274488, suburb: 8832111, country: 7518556, desert: 12754024, snow: 15857144, port: 10923696, sea: 4702166 };
       ROAD_COL = 8285278;
+    }
+  });
+
+  // games/arcade/world/city.js
+  function buildCity(G3) {
+    const { ix0, iz0, ix1, iz1, S: S2, vb } = G3;
+    const mx = (ix0 + ix1) / 2, mz = (iz0 + iz1) / 2;
+    const r = G3.rnd();
+    const kind = r < 0.3 ? 0 : r < 0.42 ? 1 : r < 0.6 ? 2 : r < 0.7 ? 3 : r < 0.82 ? 4 : 5;
+    const tall = Math.min(1, Math.hypot(G3.cx, G3.cz) / 6 + 0.4);
+    if (kind === 0) {
+      const q = S2 / 4;
+      for (const a of [-1, 1]) for (const b of [-1, 1]) {
+        const w = G3.range(15, 20), d = G3.range(15, 20);
+        G3.tower(mx + a * q * 1.02, mz + b * q * 1.02, w, d, G3.range(6, 15) * (0.8 + tall * 0.2), G3.pick(G3.WALL));
+      }
+    } else if (kind === 1) {
+      vb.box(mx, 0, mz, S2 - 4, 0.5, S2 - 4, 13617334);
+      G3.tower(mx, mz, 24, 24, G3.range(22, 34), G3.pick(G3.WALL));
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) G3.prop("lamp", mx + a * 20, mz + b * 20);
+    } else if (kind === 2) {
+      const sw = S2 / 3 - 1.6, vertical2 = G3.chance(0.5);
+      for (let i = -1; i <= 1; i++) {
+        const h2 = G3.range(6, 14), x = vertical2 ? mx + i * (sw + 1.8) : mx, z = vertical2 ? mz : mz + i * (sw + 1.8);
+        G3.tower(x, z, vertical2 ? sw : S2 - 4, vertical2 ? S2 - 4 : sw, h2, G3.pick(G3.WALL));
+      }
+    } else if (kind === 3) {
+      G3.quad(mx, mz, S2, S2, 0.06, 7518556);
+      G3.quad(mx + 8, mz - 6, 14, 10, 0.1, 4708093);
+      G3.use(mx + 8, mz - 6, 14, 10);
+      G3.scatter("tree", 12, 2);
+      G3.scatter("bush", 5, 2);
+      G3.scatter("bench", 4, 2);
+      G3.scatter("bin", 3, 2);
+      for (let i = -2; i <= 2; i++) vb.top(mx - 8 + i * 0.01, mz + i * 4 - 4, 1.6, 3.6, 0.08, 15129794);
+      G3.solid(mx - 10, mz + 8, 3, 3, 1.4, 13225684);
+      vb.box(mx - 10, 1.4, mz + 8, 1.2, 2.6, 1.2, 16437836);
+    } else if (kind === 4) {
+      vb.top(mx, mz, S2, S2, 0.06, 5988198);
+      const cw = 16, cd = 9, cz = mz + 4;
+      for (const a of [-1, 1]) for (const b of [-1, 1]) G3.solid(mx + a * (cw / 2 - 0.5), cz + b * (cd / 2 - 0.5), 0.5, 0.5, 4.6, 15262936, { free: true });
+      vb.box(mx, 4.6, cz, cw + 1, 0.5, cd + 1, 14837848);
+      vb.box(mx, 5.1, cz, cw + 1.2, 0.2, cd + 1.2, 16052969);
+      G3.use(mx, cz, cw, cd);
+      for (const a of [-1, 1]) {
+        G3.prop("pump", mx + a * 3.5, cz - 1.2, 0);
+        G3.prop("pump", mx + a * 3.5, cz + 1.2, Math.PI);
+      }
+      G3.solid(mx, iz0 + 5, 18, 7, 3.6, 16052969);
+      vb.box(mx, 3.6, iz0 + 5, 19, 0.4, 8, 14837848);
+      vb.box(mx, 1.4, iz0 + 8.6, 12, 1.2, 0.1, 10217727);
+      G3.prop("barrel", ix1 - 3, iz1 - 3);
+      G3.prop("barrel", ix1 - 4.2, iz1 - 3.2);
+      G3.scatter("cone", 4, 2);
+      G3.prop("sign", ix0 + 2, iz1 - 2);
+    } else {
+      const h2 = 3;
+      for (const s of [-1, 1]) {
+        let x = ix0 + 3;
+        while (x < ix1 - 6) {
+          const w = G3.range(6, 10), col = G3.pick(SHOP);
+          G3.solid(x + w / 2, mz + s * 15.5, w - 0.3, 9, h2, col);
+          vb.box(x + w / 2, 2.1, mz + s * (15.5 - 4.55 * 1), w - 0.2, 0.28, 0.5, 16777215);
+          vb.box(x + w / 2, h2, mz + s * 15.5, w - 0.3 + 0.4, 0.3, 9.4, 16052969);
+          x += w;
+        }
+      }
+      G3.ramp(mx - 12, mz - 4, 0, 7, 10, 3.1);
+      G3.ramp(mx + 12, mz + 4, 2, 7, 10, 3.1);
+      G3.scatter("cone", 5, 2);
+      G3.scatter("lamp", 2, 3);
+    }
+    const n = Math.round(4 * (kind === 3 ? 0.5 : 1));
+    for (let i = 0; i < n; i++) {
+      const t = G3.range(ix0 + 4, ix1 - 4), side = i & 3;
+      const x = side === 0 ? t : side === 1 ? t : side === 2 ? ix0 - 1.7 : ix1 + 1.7, z = side === 0 ? iz0 - 1.7 : side === 1 ? iz1 + 1.7 : t;
+      G3.prop(i % 3 ? "lamp" : "hydrant", x, z, side * 1.57);
+    }
+  }
+  var SHOP;
+  var init_city = __esm({
+    "games/arcade/world/city.js"() {
+      SHOP = [14837848, 16437836, 5748981, 6674074, 15764011];
+    }
+  });
+
+  // games/arcade/world/rural.js
+  function buildRural(G3, id) {
+    const { ix0, iz0, ix1, iz1, vb, S: S2 } = G3;
+    const mx = (ix0 + ix1) / 2, mz = (iz0 + iz1) / 2;
+    if (id === "suburb") {
+      const q = S2 / 4;
+      for (const a of [-1, 1]) for (const b of [-1, 1]) {
+        const x = mx + a * q * 1.05, z = mz + b * q * 1.05;
+        vb.top(x, z, S2 / 2 - 2, S2 / 2 - 2, 0.06, 8375144);
+        if (G3.chance(0.9)) {
+          const w = G3.range(8, 11), d = G3.range(6.5, 8.5), h2 = G3.range(3, 4);
+          G3.solid(x, z, w, d, h2, G3.pick(G3.WALL));
+          vb.gable(x, h2, z, w + 0.8, G3.range(1.6, 2.4), d + 0.8, G3.pick(ROOFS));
+          vb.box(x + w / 4, h2, z, 0.9, 2.4, 0.9, 10134944);
+          vb.box(x, 0, z - d / 2 - 0.02, 1.2, 2.1, 0.1, 8014378);
+          for (const s of [-1, 1]) vb.box(x + s * w / 4, 1.4, z - d / 2 - 0.03, 1.4, 1.1, 0.08, 10217727);
+          if (G3.chance(0.4)) {
+            vb.top(x + 7 * -a * 0.3, z + 7 * b * 0.5, 6, 4, 0.1, 4708093);
+            G3.use(x - a * 2, z + b * 4, 6, 4);
+          }
+        }
+        G3.prop("fence", x - 4, z + b * 8.6, 0);
+        G3.prop("fence", x + 0, z + b * 8.6, 0);
+        G3.prop("fence", x + 4, z + b * 8.6, 0);
+        G3.prop("tree", x + a * 8, z - b * 8);
+        G3.prop("mailbox", x - a * 8, z + b * 9);
+      }
+      G3.scatter("bush", 4, 2);
+      G3.scatter("lamp", 2, 3);
+      return;
+    }
+    if (id === "country") {
+      const farm = G3.chance(0.4), crops = G3.chance(0.6);
+      if (crops) for (let i = 0; i < 5; i++) vb.top(mx, iz0 + 4 + i * 8.5, S2, 4.2, 0.08, i & 1 ? 14727498 : 9228122);
+      if (farm) {
+        G3.solid(mx - 8, mz - 6, 16, 11, 5, BARN);
+        vb.gable(mx - 8, 5, mz - 6, 17, 3, 12, 16052969, { hex2: 14274488 });
+        vb.box(mx - 8, 0, mz - 0.4, 6, 3.6, 0.1, 16052969);
+        G3.solid(mx + 10, mz - 8, 3.4, 3.4, 11, 14274756);
+        vb.box(mx + 10, 11, mz - 8, 3.8, 1, 3.8, 10134944);
+        for (let i = 0; i < 4; i++) G3.prop("hay", G3.range(mx - 6, mx + 14), G3.range(mz + 6, iz1 - 3));
+        for (let i = 0; i < 3; i++) G3.data.animals.push({ x: G3.range(ix0 + 4, ix1 - 4), z: G3.range(mz + 4, iz1 - 3), kind: "cow" });
+      } else if (G3.chance(0.3)) {
+        G3.solid(mx, mz, 3, 3, 12, 16052969);
+        vb.box(mx, 12, mz, 0.8, 0.8, 1.6, 2303018);
+        vb.box(mx, 12.2, mz - 1.2, 11, 0.6, 0.2, 14837848);
+        vb.box(mx, 12.2, mz - 1.2, 0.6, 11, 0.2, 14837848);
+      }
+      G3.scatter("tree", 9, 2);
+      G3.scatter("bush", 4, 2);
+      G3.scatter("rock", 2, 2);
+      if (G3.chance(0.4)) for (let i = 0; i < 3; i++) G3.data.animals.push({ x: G3.range(ix0, ix1), z: G3.range(iz0, iz1), kind: "sheep" });
+      if (G3.chance(0.45)) G3.ramp(G3.range(ix0 + 8, ix1 - 8), G3.range(iz0 + 8, iz1 - 8), G3.rnd() * 4 | 0, 6, 9, 2);
+      return;
+    }
+    if (id === "desert") {
+      const r = G3.rnd();
+      if (r < 0.28) {
+        for (let i = 0; i < 3; i++) G3.ramp(ix0 + 8 + i * 15, mz + (i - 1) * 6, 1, 8, 12, 2.6, 13937002);
+      } else if (r < 0.42) {
+        vb.top(mx, mz, S2, 12, 0.07, 4869973);
+        for (let x = ix0 + 2; x < ix1 - 4; x += 6) vb.top(x + 1.5, mz, 3, 0.4, 0.11, 16052969);
+        G3.use(mx, mz, S2, 12);
+        G3.solid(ix0 + 8, iz0 + 6, 14, 9, 5, 10134944);
+        vb.gable(ix0 + 8, 5, iz0 + 6, 15, 2, 9, 14837848);
+        G3.prop("barrel", ix1 - 4, iz0 + 5);
+        G3.prop("barrel", ix1 - 5.2, iz0 + 5.4);
+      } else if (r < 0.54) {
+        vb.top(mx, mz, 16, 12, 0.1, 4708093);
+        G3.use(mx, mz, 16, 12);
+        for (let i = 0; i < 6; i++) {
+          const a = i * 1.05;
+          G3.prop("palm", mx + Math.cos(a) * 10, mz + Math.sin(a) * 8);
+        }
+      } else if (r < 0.66) {
+        G3.solid(mx, mz, 2, 2, 14, 2303018);
+        vb.box(mx, 14, mz, 5, 0.6, 1, 2303018);
+        vb.box(mx + 2.4, 8, mz, 0.4, 6, 0.4, 14837848);
+        for (let i = 0; i < 5; i++) G3.prop("barrel", mx + G3.range(-8, 8), mz + G3.range(6, 14));
+      } else if (r < 0.78) {
+        for (let i = 0; i < 4; i++) G3.solid(G3.range(ix0 + 6, ix1 - 6), G3.range(iz0 + 6, iz1 - 6), G3.range(6, 12), G3.range(5, 9), G3.range(4, 9), G3.pick([12159566, 12754024, 10778684]));
+      }
+      G3.scatter("cactus", 8, 2);
+      G3.scatter("rock", 3, 2);
+      G3.scatter("boulder", 1, 4);
+      return;
+    }
+    if (G3.chance(0.35)) {
+      G3.solid(mx, mz, 9, 7, 3.2, 10250810);
+      vb.gable(mx, 3.2, mz, 10, 2.2, 8, 16052969, { hex2: 15134194 });
+      vb.box(mx + 2.5, 3.2, mz, 1, 2.4, 1, 7039851);
+      vb.box(mx, 0, mz - 3.55, 1.3, 2.1, 0.1, 4860949);
+      G3.prop("snowman", mx + 8, mz + 4);
+    }
+    if (G3.chance(0.18)) {
+      vb.top(mx + 6, mz + 8, 22, 14, 0.09, 13625844);
+      G3.use(mx + 6, mz + 8, 22, 14);
+    }
+    G3.scatter("pine", 14, 2);
+    G3.scatter("rock", 3, 2);
+    G3.scatter("snowman", 1, 3);
+    if (G3.chance(0.4)) G3.ramp(G3.range(ix0 + 8, ix1 - 8), G3.range(iz0 + 8, iz1 - 8), G3.rnd() * 4 | 0, 7, 10, 2.4, 13625844);
+  }
+  var ROOFS, BARN;
+  var init_rural = __esm({
+    "games/arcade/world/rural.js"() {
+      ROOFS = [11280157, 8014378, 3820122, 10172974];
+      BARN = 14837848;
+    }
+  });
+
+  // games/arcade/world/blocks.js
+  function fringe(G3, id) {
+    const { x0, z0, x1, z1 } = G3, cx = G3.cx, cz = G3.cz, R3 = G3.rnd;
+    for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const nb = G3.neighbor(cx + dx, cz + dz);
+      if (!nb || nb === id || !(FRINGE[nb] || []).length) continue;
+      for (let i = 0; i < 6; i++) {
+        const t = R3(), d = 4 + R3() * 16;
+        const x = dx ? dx < 0 ? x0 + d : x1 - d : x0 + 8 + t * (x1 - x0 - 16), z = dz ? dz < 0 ? z0 + d : z1 - d : z0 + 8 + t * (z1 - z0 - 16);
+        if (R3() < d / 22) continue;
+        if (G3.free(x, z, 2)) G3.prop(FRINGE[nb][R3() * FRINGE[nb].length | 0], x, z, R3() * 6.28, 0.9 + R3() * 0.3);
+      }
+    }
+  }
+  function buildBlock(G3, id) {
+    if (id === "city") buildCity(G3);
+    else buildRural(G3, id);
+    if (id !== "city") fringe(G3, id);
+    if (id === "country") G3.deco(16);
+    else if (id === "suburb") G3.deco(10);
+    else if (id === "city") G3.deco(2);
+  }
+  var FRINGE;
+  var init_blocks = __esm({
+    "games/arcade/world/blocks.js"() {
+      init_city();
+      init_rural();
+      FRINGE = { country: ["tree", "bush"], suburb: ["tree", "bush"], desert: ["cactus", "rock"], snow: ["pine", "pine", "rock"], city: [], port: [] };
     }
   });
 
@@ -5382,12 +5609,10 @@ void main() {
     }
     return g;
   }
-  var NS, G2, G22, DG, BR, GREY, DK, RED, YEL, WH, OR, PROPS, geos;
+  var G2, G22, DG, BR, GREY, DK, RED, YEL, WH, OR, PROPS, geos;
   var init_props = __esm({
     "games/arcade/world/props.js"() {
       init_voxel();
-      init_layout();
-      NS = 3.2;
       G2 = 6402395;
       G22 = 5024131;
       DG = 4164170;
@@ -5399,14 +5624,52 @@ void main() {
       WH = 16052969;
       OR = 15764011;
       PROPS = {
-        tree: { models: ["nature/tree_default", "nature/tree_oak", "nature/tree_detailed", "nature/tree_fat", "nature/tree_simple"], sc: NS, r: 0.8, top: 5, tough: 0.09, debris: [G2, DG, BR] },
-        pine: { models: ["nature/tree_pineTallA", "nature/tree_pineTallB", "nature/tree_pineRoundA", "nature/tree_pineRoundB"], sc: NS * 1.1, r: 0.7, top: 5.4, tough: 0.09, debris: [DG, 2976325, WH] },
-        palm: { models: ["nature/tree_palm", "nature/tree_palmTall", "nature/tree_palmBend"], sc: NS, r: 0.5, top: 4.8, tough: 0.05, debris: [G22, 12159566] },
-        cactus: { models: ["nature/cactus_tall", "nature/cactus_short"], sc: NS * 0.95, r: 0.5, top: 2.4, tough: 0.04, debris: [G22, DG] },
-        lamp: { models: ["roads/light-square"], sc: TILE, r: 0.35, top: 6.2, tough: 0.06, debris: [GREY, YEL], spark: true },
-        fence: { models: ["nature/fence_simple"], sc: NS, r: 1.3, top: 1.2, tough: 0.02, debris: [WH, GREY, BR] },
-        cone: { models: ["roads/construction-cone"], sc: TILE * 1.5, r: 0.5, top: 1.3, tough: 0.01, debris: [OR, WH] },
-        bin: { models: ["roads/dumpster"], sc: TILE * 0.5, r: 1, top: 1.2, tough: 0.04, debris: [G22, GREY] },
+        tree: { r: 0.65, top: 4, tough: 0.09, debris: [G2, DG, BR], make: (v) => {
+          v.box(0, 0, 0, 0.5, 1.5, 0.5, BR);
+          v.box(0, 1.4, 0, 2.3, 1.6, 2.3, G2);
+          v.box(0, 2.9, 0, 1.5, 1.2, 1.5, DG);
+        } },
+        pine: { r: 0.6, top: 5.4, tough: 0.09, debris: [DG, 2976325, WH], make: (v) => {
+          v.box(0, 0, 0, 0.4, 1, 0.4, BR);
+          v.box(0, 0.9, 0, 2.2, 1.2, 2.2, 2976325);
+          v.box(0, 2, 0, 1.6, 1.2, 1.6, DG);
+          v.box(0, 3.1, 0, 1, 1.2, 1, 2976325);
+          v.box(0, 4.2, 0, 0.5, 1, 0.5, WH);
+          v.box(0, 3.95, 0, 1.1, 0.14, 1.1, WH);
+        } },
+        palm: { r: 0.4, top: 4.2, tough: 0.05, debris: [G22, 12159566], make: (v) => {
+          v.box(0, 0, 0, 0.36, 3.2, 0.36, 12159566);
+          v.box(0, 3.1, 0, 2.8, 0.18, 0.5, G22);
+          v.box(0, 3.15, 0, 0.5, 0.18, 2.8, G22);
+          v.box(0, 3.3, 0, 0.7, 0.4, 0.7, 8018480);
+        } },
+        cactus: { r: 0.45, top: 2.6, tough: 0.04, debris: [G22, DG], make: (v) => {
+          v.box(0, 0, 0, 0.7, 2.4, 0.7, G22);
+          v.box(-0.6, 1, 0, 0.5, 0.4, 0.4, G22);
+          v.box(-0.8, 1, 0, 0.3, 1, 0.4, G22);
+          v.box(0.6, 1.3, 0, 0.5, 0.4, 0.4, G22);
+          v.box(0.78, 1.3, 0, 0.3, 0.8, 0.4, G22);
+        } },
+        lamp: { r: 0.3, top: 4.6, tough: 0.06, debris: [GREY, YEL], spark: true, make: (v) => {
+          v.box(0, 0, 0, 0.2, 4.4, 0.2, DK);
+          v.box(0.35, 4.3, 0, 1, 0.18, 0.3, DK);
+          v.box(0.7, 4.14, 0, 0.4, 0.14, 0.3, YEL);
+        } },
+        fence: { r: 0.95, top: 1.1, tough: 0.02, debris: [WH, GREY], make: (v) => {
+          v.box(0, 0.15, 0, 3, 0.2, 0.14, WH);
+          v.box(0, 0.65, 0, 3, 0.2, 0.14, WH);
+          for (const x of [-1.4, 0, 1.4]) v.box(x, 0, 0, 0.18, 1.1, 0.18, WH);
+        } },
+        cone: { r: 0.3, top: 0.7, tough: 0.01, debris: [OR, WH], make: (v) => {
+          v.box(0, 0, 0, 0.6, 0.1, 0.6, DK);
+          v.box(0, 0.1, 0, 0.4, 0.3, 0.4, OR);
+          v.box(0, 0.4, 0, 0.22, 0.28, 0.22, OR);
+          v.box(0, 0.3, 0, 0.42, 0.08, 0.42, WH);
+        } },
+        bin: { r: 0.4, top: 1, tough: 0.02, debris: [G22, GREY], make: (v) => {
+          v.box(0, 0, 0, 0.7, 0.95, 0.7, G22);
+          v.box(0, 0.95, 0, 0.8, 0.12, 0.8, DK);
+        } },
         hydrant: { r: 0.3, top: 0.8, tough: 0.03, debris: [RED, GREY], make: (v) => {
           v.box(0, 0, 0, 0.4, 0.7, 0.4, RED);
           v.box(0, 0.7, 0, 0.5, 0.12, 0.5, RED);
@@ -5455,325 +5718,20 @@ void main() {
           v.box(0, 2, 0, 1, 1, 0.1, 4877552);
           v.box(0, 2.3, 0.06, 0.6, 0.3, 0.04, WH);
         } },
-        bush: { models: ["nature/plant_bush", "nature/plant_bushLarge"], sc: NS, r: 0.8, top: 1.2, tough: 0.04, debris: [G2, DG] },
-        rock: { models: ["nature/rock_largeA", "nature/rock_largeB"], sc: NS, r: 1.5, top: 0.9, solid: true, debris: [GREY] },
-        boulder: { models: ["nature/rock_tallA", "nature/rock_tallB"], sc: NS * 1.3, r: 2, top: 4, solid: true, debris: [GREY] }
+        bush: { r: 0.7, top: 1.2, tough: 0.04, debris: [G2, DG], make: (v) => {
+          v.box(0, 0, 0, 1.4, 1, 1.4, G2);
+          v.box(0, 0.8, 0, 0.9, 0.5, 0.9, DG);
+        } },
+        rock: { r: 1.1, top: 1.6, solid: true, debris: [GREY], make: (v) => {
+          v.box(0, 0, 0, 2, 1.2, 1.7, 9080716);
+          v.box(0.2, 1.1, 0, 1.2, 0.6, 1, 10133661);
+        } },
+        boulder: { r: 2.3, top: 3.4, solid: true, debris: [GREY], make: (v) => {
+          v.box(0, 0, 0, 4.2, 2.2, 3.6, 8287596);
+          v.box(0.3, 2, 0, 2.8, 1.4, 2.4, 9274233);
+        } }
       };
       geos = /* @__PURE__ */ new Map();
-    }
-  });
-
-  // games/arcade/world/assets.js
-  function paletteFor(id, name) {
-    if (/rock|stone/.test(id) && name === "grass") return 11119007;
-    return PAL[name];
-  }
-  function mergeScene(THREE, scene, id) {
-    scene.updateMatrixWorld(true);
-    const pos = [], nor = [], uv = [], col = [], idx = [];
-    let mat = null, off = 0;
-    scene.traverse((o) => {
-      if (!o.isMesh || !o.geometry.attributes.position) return;
-      const g = o.geometry.clone();
-      g.applyMatrix4(o.matrixWorld);
-      const p = g.attributes.position, n = g.attributes.normal, t = g.attributes.uv;
-      for (let i = 0; i < p.count; i++) {
-        pos.push(p.getX(i), p.getY(i), p.getZ(i));
-        if (n) nor.push(n.getX(i), n.getY(i), n.getZ(i));
-        else nor.push(0, 1, 0);
-        if (t) uv.push(t.getX(i), t.getY(i));
-        else uv.push(0, 0);
-      }
-      if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + off);
-      else for (let i = 0; i < p.count; i++) idx.push(i + off);
-      const mc = o.material && o.material.color ? o.material.color.clone() : new THREE.Color(1, 1, 1), vc = g.attributes.color;
-      if (o.material && !o.material.map) {
-        const h2 = paletteFor(id, o.material.name);
-        if (h2 !== void 0) mc.set(h2);
-        mc.convertSRGBToLinear();
-      }
-      for (let i = 0; i < p.count; i++) col.push(mc.r * (vc ? vc.getX(i) : 1), mc.g * (vc ? vc.getY(i) : 1), mc.b * (vc ? vc.getZ(i) : 1));
-      off += p.count;
-      if (!mat || !mat.map && o.material && o.material.map) mat = o.material;
-      g.dispose();
-    });
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-    geo.setIndex(idx);
-    geo.computeBoundingBox();
-    geo.computeBoundingSphere();
-    return { geo, mat };
-  }
-  function buildAssets(ctx2) {
-    const THREE = ctx2.THREE, table = /* @__PURE__ */ new Map(), mats3 = /* @__PURE__ */ new Map();
-    let ok = 0;
-    for (const id of ALL_IDS) {
-      const v = ctx2.loader.get(id);
-      if (!v) continue;
-      const { geo, mat } = mergeScene(THREE, v.scene, id);
-      const map = mat && mat.map ? mat.map : null;
-      let m = mats3.get(map);
-      if (!m) {
-        m = new THREE.MeshLambertMaterial({ map, vertexColors: true });
-        mats3.set(map, m);
-      }
-      const b = geo.boundingBox;
-      table.set(id, { id, geo, mat: m, w: b.max.x - b.min.x, h: b.max.y - b.min.y, d: b.max.z - b.min.z, cx: (b.max.x + b.min.x) / 2, cz: (b.max.z + b.min.z) / 2, tris: geo.index.count / 3 });
-      ok++;
-    }
-    return { ok, total: ALL_IDS.length, get: (id) => table.get(id) || null, has: (id) => table.has(id) };
-  }
-  var BASE, HOUSE, IDS, ALL_IDS, MANIFEST, PAL;
-  var init_assets = __esm({
-    "games/arcade/world/assets.js"() {
-      BASE = "../../assets/models/";
-      HOUSE = "abcdefghijklmnopqrstu".split("").map((c) => "buildings/building-type-" + c);
-      IDS = {
-        roads: [
-          "roads/road-straight",
-          "roads/road-bend",
-          "roads/road-crossroad",
-          "roads/road-intersection",
-          "roads/road-end",
-          "roads/road-straight-barrier",
-          "roads/road-bend-barrier",
-          "roads/road-crossroad-barrier",
-          "roads/road-intersection-barrier",
-          "roads/road-end-barrier",
-          "roads/light-square",
-          "roads/construction-cone",
-          "roads/dumpster",
-          "roads/road-crossing",
-          "roads/traffic-light",
-          "roads/road-sign-stop",
-          "roads/road-sign-street"
-        ],
-        houses: HOUSE,
-        extras: ["buildings/fence-low", "buildings/planter", "buildings/tree-large"],
-        nature: [
-          "nature/tree_default",
-          "nature/tree_oak",
-          "nature/tree_detailed",
-          "nature/tree_fat",
-          "nature/tree_simple",
-          "nature/tree_pineTallA",
-          "nature/tree_pineTallB",
-          "nature/tree_pineRoundA",
-          "nature/tree_pineRoundB",
-          "nature/tree_palm",
-          "nature/tree_palmTall",
-          "nature/tree_palmBend",
-          "nature/cactus_tall",
-          "nature/cactus_short",
-          "nature/plant_bush",
-          "nature/plant_bushLarge",
-          "nature/rock_largeA",
-          "nature/rock_largeB",
-          "nature/rock_tallA",
-          "nature/rock_tallB",
-          "nature/fence_simple",
-          "nature/log_stack",
-          "nature/flower_redA",
-          "nature/flower_yellowA",
-          "nature/flower_purpleA",
-          "nature/grass_large",
-          "nature/stump_round",
-          "nature/log",
-          "nature/mushroom_redGroup"
-        ]
-      };
-      ALL_IDS = [].concat(IDS.roads, IDS.houses, IDS.extras, IDS.nature);
-      MANIFEST = Object.fromEntries(ALL_IDS.map((id) => [id, { type: "gltf", url: BASE + id + ".glb" }]));
-      PAL = { leafsGreen: 6273114, leafsDark: 3115602, grass: 7518556, dirt: 9209209, woodBark: 9067066, woodBarkDark: 7030576, wood: 12159566, woodDark: 9071164, woodInner: 15124890, _defaultMat: 16052969 };
-    }
-  });
-
-  // games/arcade/world/blocks.js
-  function ring(G3, o) {
-    const { ix0, iz0, ix1, iz1 } = G3, gap = o.gap ?? 2, keys = o.keys || HOUSE;
-    const draw = () => {
-      const key4 = G3.pick(keys), inf = G3.asset(key4);
-      if (!inf) return null;
-      const sc = G3.range(o.sc[0], o.sc[1]) * TILE;
-      return { key: key4, inf, sc, w: inf.w * sc, d: inf.d * sc };
-    };
-    let dN = 0, dS = 0, n = 0;
-    for (const side of ["N", "S"]) {
-      let x = ix0 + gap / 2;
-      for (let i = 0; i < 6; i++) {
-        const h2 = draw();
-        if (!h2 || x + h2.w > ix1 - gap / 2 + 0.01) break;
-        if (!G3.chance(o.skip || 0)) {
-          G3.solidModel(h2.key, x + h2.w / 2, side === "N" ? iz0 + h2.d / 2 : iz1 - h2.d / 2, FRONT[side], h2.sc);
-          if (side === "N") dN = Math.max(dN, h2.d);
-          else dS = Math.max(dS, h2.d);
-          n++;
-        }
-        x += h2.w + gap;
-      }
-    }
-    for (const side of ["W", "E"]) {
-      let z = iz0 + dN + gap;
-      for (let i = 0; i < 4; i++) {
-        const h2 = draw();
-        if (!h2 || z + h2.w > iz1 - dS - gap + 0.01) break;
-        if (!G3.chance(o.skip || 0)) {
-          G3.solidModel(h2.key, side === "W" ? ix0 + h2.d / 2 : ix1 - h2.d / 2, z + h2.w / 2, FRONT[side], h2.sc);
-          n++;
-        }
-        z += h2.w + gap;
-      }
-    }
-    return n;
-  }
-  function fringe(G3, id) {
-    const { x0, z0, x1, z1 } = G3, cx = G3.cx, cz = G3.cz, R3 = G3.rnd;
-    for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-      const nb = G3.neighbor(cx + dx, cz + dz);
-      if (!nb || nb === id || !(FRINGE[nb] || []).length) continue;
-      for (let i = 0; i < 6; i++) {
-        const t = R3(), d = 4 + R3() * 16;
-        const x = dx ? dx < 0 ? x0 + d : x1 - d : x0 + 8 + t * (x1 - x0 - 16), z = dz ? dz < 0 ? z0 + d : z1 - d : z0 + 8 + t * (z1 - z0 - 16);
-        if (R3() < d / 22) continue;
-        if (G3.free(x, z, 2)) G3.prop(FRINGE[nb][R3() * FRINGE[nb].length | 0], x, z, R3() * 6.28, 0.9 + R3() * 0.3);
-      }
-    }
-  }
-  function buildBlock(G3, id) {
-    buildBlock0(G3, id);
-    if (id !== "city") fringe(G3, id);
-    if (id === "country") {
-      G3.deco(FLOWERS, 14, 3.2);
-      G3.deco(TUFTS, 22, 3.2);
-      G3.deco(["nature/stump_round", "nature/log", "nature/mushroom_redGroup"], 2, 3.2);
-    } else if (id === "suburb") {
-      G3.deco(FLOWERS, 10, 3.2);
-      G3.deco(TUFTS, 10, 3.2);
-    } else if (id === "city") G3.deco(FLOWERS, 3, 3.2);
-    else if (id === "snow") G3.deco(["nature/stump_round", "nature/log"], 2, 3.2);
-    else if (id === "desert") G3.deco(["nature/stump_round"], 1, 3);
-  }
-  function buildBlock0(G3, id) {
-    const { ix0, iz0, ix1, iz1, vb } = G3, mx = (ix0 + ix1) / 2, mz = (iz0 + iz1) / 2;
-    if (id === "city") {
-      const r = G3.rnd();
-      if (r < 0.14) {
-        G3.quad(mx, mz, G3.S, G3.S, 0.06, 7518556);
-        G3.quad(mx + 8, mz - 6, 14, 10, 0.1, 4708093);
-        G3.use(mx + 8, mz - 6, 14, 10);
-        G3.scatter("tree", 12, 2);
-        G3.scatter("bush", 5, 2);
-        G3.scatter("bench", 4, 2);
-        G3.scatter("bin", 2, 2);
-      } else if (r < 0.28) {
-        vb.top(mx, mz, G3.S, G3.S, 0.06, 5988198);
-        const cw = 16, cd = 9, cz = mz + 4;
-        for (const a of [-1, 1]) for (const b of [-1, 1]) G3.solid(mx + a * (cw / 2 - 0.5), cz + b * (cd / 2 - 0.5), 0.5, 0.5, 4.6, 15262936, { free: true });
-        vb.box(mx, 4.6, cz, cw + 1, 0.5, cd + 1, 14837848);
-        vb.box(mx, 5.1, cz, cw + 1.2, 0.2, cd + 1.2, 16052969);
-        G3.use(mx, cz, cw, cd);
-        for (const a of [-1, 1]) {
-          G3.prop("pump", mx + a * 3.5, cz - 1.2, 0);
-          G3.prop("pump", mx + a * 3.5, cz + 1.2, Math.PI);
-        }
-        G3.solid(mx, iz0 + 5, 18, 7, 3.6, 16052969);
-        vb.box(mx, 3.6, iz0 + 5, 19, 0.4, 8, 14837848);
-        G3.prop("barrel", ix1 - 3, iz1 - 3);
-        G3.prop("barrel", ix1 - 4.2, iz1 - 3.2);
-        G3.scatter("cone", 4, 2);
-      } else {
-        ring(G3, { sc: [1.1, 1.45], gap: 2.5, skip: 0.06 });
-        G3.quad(mx, mz, G3.S - 30, G3.S - 30, 0.06, 13617334);
-        G3.scatter("tree", 3, 2);
-        G3.scatter("bin", 2, 2);
-        G3.scatter("cone", 3, 2);
-      }
-      return;
-    }
-    if (id === "suburb") {
-      ring(G3, { sc: [0.85, 1.05], gap: 3.5, skip: 0.12 });
-      G3.quad(mx, mz, G3.S - 24, G3.S - 24, 0.06, 8375144);
-      G3.scatter("tree", 7, 2);
-      G3.scatter("bush", 4, 2);
-      G3.scatter("mailbox", 2, 2);
-      if (G3.chance(0.4)) {
-        vb.top(mx, mz, 8, 5, 0.1, 4708093);
-        G3.use(mx, mz, 8, 5);
-      }
-      return;
-    }
-    if (id === "country") {
-      if (G3.chance(0.6)) for (let i = 0; i < 4; i++) vb.top(mx, iz0 + 6 + i * 12, G3.S, 6, 0.08, i & 1 ? 14727498 : 9228122);
-      const n = G3.chance(0.5) ? 1 + (G3.chance(0.3) ? 1 : 0) : 0;
-      for (let i = 0; i < n; i++) {
-        const inf = G3.asset(G3.pick(HOUSE));
-        if (inf) {
-          const sc = G3.range(0.9, 1.1) * TILE, side = G3.pick(["N", "S"]);
-          G3.solidModel(inf.id, G3.range(ix0 + 12, ix1 - 12), side === "N" ? iz0 + inf.d * sc / 2 : iz1 - inf.d * sc / 2, FRONT[side], sc);
-        }
-      }
-      for (let i = 0; i < 4; i++) G3.prop("hay", G3.range(ix0 + 4, ix1 - 4), G3.range(iz0 + 18, iz1 - 6));
-      for (let i = 0; i < 3; i++) G3.data.animals.push({ x: G3.range(ix0 + 4, ix1 - 4), z: G3.range(mz, iz1 - 4), kind: i % 3 ? "sheep" : "cow" });
-      G3.scatter("tree", 9, 2);
-      G3.scatter("bush", 4, 2);
-      G3.scatter("rock", 2, 2);
-      G3.scatter("fence", 3, 2);
-      if (G3.chance(0.4)) G3.ramp(G3.range(ix0 + 8, ix1 - 8), G3.range(iz0 + 8, iz1 - 8), G3.rnd() * 4 | 0, 6, 9, 2);
-      return;
-    }
-    if (id === "desert") {
-      const r = G3.rnd();
-      if (r < 0.28) for (let i = 0; i < 3; i++) G3.ramp(ix0 + 8 + i * 15, mz + (i - 1) * 6, 1, 8, 12, 2.6, 13937002);
-      else if (r < 0.42) {
-        vb.top(mx, mz, G3.S, 12, 0.07, 4869973);
-        for (let x = ix0 + 2; x < ix1 - 4; x += 6) vb.top(x + 1.5, mz, 3, 0.4, 0.11, 16052969);
-        G3.use(mx, mz, G3.S, 12);
-        G3.prop("barrel", ix1 - 4, iz0 + 5);
-        G3.prop("barrel", ix1 - 5.2, iz0 + 5.4);
-      } else if (r < 0.54) {
-        vb.top(mx, mz, 16, 12, 0.1, 4708093);
-        G3.use(mx, mz, 16, 12);
-        for (let i = 0; i < 6; i++) G3.prop("palm", mx + Math.cos(i * 1.05) * 10, mz + Math.sin(i * 1.05) * 8);
-      } else if (r < 0.66) {
-        G3.solid(mx, mz, 2, 2, 14, 2303018);
-        vb.box(mx, 14, mz, 5, 0.6, 1, 2303018);
-        for (let i = 0; i < 5; i++) G3.prop("barrel", mx + G3.range(-8, 8), mz + G3.range(6, 14));
-      } else if (r < 0.78) {
-        const inf = G3.asset(G3.pick(HOUSE));
-        if (inf) G3.solidModel(inf.id, mx, mz, FRONT.S, 0.9 * TILE);
-      }
-      G3.scatter("cactus", 8, 2);
-      G3.scatter("rock", 3, 2);
-      G3.scatter("boulder", 1, 4);
-      return;
-    }
-    if (G3.chance(0.45)) {
-      const inf = G3.asset(G3.pick(HOUSE));
-      if (inf) G3.solidModel(inf.id, mx, mz, FRONT[G3.pick(["N", "S", "E", "W"])], 0.85 * TILE);
-      G3.prop("snowman", mx + 10, mz + 6);
-    }
-    if (G3.chance(0.18)) {
-      vb.top(mx + 6, mz + 8, 22, 14, 0.09, 13625844);
-      G3.use(mx + 6, mz + 8, 22, 14);
-    }
-    G3.scatter("pine", 14, 2);
-    G3.scatter("rock", 3, 2);
-    G3.scatter("snowman", 1, 3);
-    if (G3.chance(0.4)) G3.ramp(G3.range(ix0 + 8, ix1 - 8), G3.range(iz0 + 8, iz1 - 8), G3.rnd() * 4 | 0, 7, 10, 2.4, 13625844);
-  }
-  var Q, FRONT, FRINGE, FLOWERS, TUFTS;
-  var init_blocks = __esm({
-    "games/arcade/world/blocks.js"() {
-      init_layout();
-      init_assets();
-      Q = Math.PI / 2;
-      FRONT = { N: Math.PI, S: 0, W: -Q, E: Q };
-      FRINGE = { country: ["tree", "bush"], suburb: ["tree", "bush"], desert: ["cactus", "rock"], snow: ["pine", "pine", "rock"], city: [], port: [] };
-      FLOWERS = ["nature/flower_redA", "nature/flower_yellowA", "nature/flower_purpleA"];
-      TUFTS = ["nature/grass_large", "nature/grass_large", "nature/flower_yellowA"];
     }
   });
 
@@ -5814,23 +5772,13 @@ void main() {
   });
 
   // games/arcade/world/gen.js
-  function tileFor(arms, barrier) {
-    const set = arms.map((a, d) => a ? d : -1).filter((d) => d >= 0), n = set.length;
-    if (n === 0) return null;
-    const same2 = (b, k2) => b.length === set.length && b.every((d) => set.includes((d - k2 + 4) % 4));
-    let kind = n === 4 ? "crossroad" : n === 3 ? "intersection" : n === 1 ? "end" : set[0] % 2 === set[1] % 2 ? "straight" : "bend";
-    const base2 = kind === "crossroad" ? [0, 1, 2, 3] : BASE2[kind === "intersection" ? "T" : kind];
-    let k = 0;
-    while (k < 4 && !same2(base2, k)) k++;
-    return { key: "roads/road-" + kind + (barrier ? kind === "straight" ? "-barrier" : "-barrier" : ""), yaw: k * Math.PI / 2 };
-  }
   function genCell(cx, cz, opts = {}) {
-    const assets = opts.assets, biome = biomeOf(cx, cz), id = biome.id;
+    const biome = biomeOf(cx, cz), id = biome.id;
     const x0 = cx * CELL, z0 = cz * CELL, x1 = x0 + CELL, z1 = z0 + CELL;
     const rnd = rng(hash2(cx, cz, 777) * 4294967296);
     const vb = new VB();
-    const half = TILE / 2, inset = half + 1.2;
-    const data = { cx, cz, x0, z0, x1, z1, biome, boxes: [], props: [], inst: [], ramps: [], animals: [], eggSpot: null, vb, roads: [] };
+    const inset = ROAD_W / 2 + SIDEWALK;
+    const data = { cx, cz, x0, z0, x1, z1, biome, boxes: [], props: [], ramps: [], animals: [], eggSpot: null, vb, roads: [], rails: [] };
     const used = [];
     const G3 = {
       cx,
@@ -5848,12 +5796,11 @@ void main() {
       biome,
       rnd,
       data,
-      assets,
+      WALL,
+      GLASSC,
       pick: (a) => a[rnd() * a.length | 0],
       chance: (p) => rnd() < p,
       range: (a, b) => a + rnd() * (b - a),
-      asset: (key4) => assets ? assets.get(key4) : null,
-      neighbor: (i, j) => biomeOf(i, j).id,
       quad: (x, z, w, d, y, col) => vb.top(x, z, w, d, y, col),
       use(x, z, w, d) {
         used.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
@@ -5862,61 +5809,62 @@ void main() {
         for (const u of used) if (x + r > u[0] && x - r < u[2] && z + r > u[1] && z - r < u[3]) return false;
         return true;
       },
-      /** Petits détails sans obstacle ni destruction (fleurs, herbes, souches) : n éléments au hasard dans le bloc. */
-      deco(models, n, sc, margin = 2) {
-        for (let i = 0; i < n; i++) {
-          const x = G3.range(G3.ix0 + margin, G3.ix1 - margin), z = G3.range(G3.iz0 + margin, G3.iz1 - margin);
-          if (G3.free(x, z, 1.2)) G3.model(models[rnd() * models.length | 0], x, z, rnd() * 6.28, sc * (0.8 + rnd() * 0.5));
-        }
-      },
-      /** Instance d'un modèle GLB (sans obstacle). sc = échelle uniforme. */
-      model(key4, x, z, yaw = 0, sc = 1, y = 0) {
-        if (assets && assets.has(key4)) data.inst.push({ key: key4, x, y, z, yaw, sc });
-      },
-      /** Bâtiment GLB avec obstacle rectangulaire (yaw en quarts de tour). */
-      solidModel(key4, x, z, yaw, sc, o) {
-        const inf = assets && assets.get(key4);
-        if (!inf) return null;
-        const swap = Math.abs(Math.sin(yaw)) > 0.5, w = (swap ? inf.d : inf.w) * sc, d = (swap ? inf.w : inf.d) * sc, h2 = inf.h * sc;
-        data.inst.push({ key: key4, x, y: 0, z, yaw, sc });
-        data.boxes.push({ x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: h2, roof: false });
-        if (!o || !o.free) used.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
-        return { w, d, h: h2 };
-      },
-      /** Bloc en couleurs unies avec obstacle (plateformes d'easter eggs, port, station-service). */
+      /** Bâtiment plein (collision) : boîte simple. */
       solid(x, z, w, d, h2, col, o) {
         vb.box(x, 0, z, w, h2, d, col);
-        data.boxes.push({ x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: h2, roof: true });
+        data.boxes.push({ x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: h2 });
         if (!o || !o.free) G3.use(x, z, w, d);
       },
-      wall(x, z, w, d, h2, col) {
-        vb.box(x, 0, z, w, h2, d, col);
-        data.boxes.push({ x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: h2, roof: true });
+      /** Immeuble : étages alternés mur / bandeau de fenêtres, retrait, toit à rebord blanc, antennes. */
+      tower(x, z, w, d, h2, col) {
+        const floors = Math.max(1, Math.round(h2 / 3.2)), fh = h2 / floors;
+        for (let f = 0; f < floors; f++) {
+          const t = f === floors - 1 && h2 > 12 ? 0.9 : 1, ww = w * t, dd = d * t;
+          vb.box(x, f * fh, z, ww, fh, dd, col);
+          if (f > 0 || h2 > 5) vb.box(x, f * fh + fh * 0.4, z, ww + 0.1, fh * 0.45, dd + 0.1, GLASSC);
+        }
+        vb.box(x, h2, z, w * 0.9 + 0.5, 0.35, d * 0.9 + 0.5, 16777215);
+        const rw = w * 0.9, rd = d * 0.9;
+        if (G3.chance(0.7)) vb.box(x + G3.range(-rw / 4, rw / 4), h2 + 0.35, z + G3.range(-rd / 4, rd / 4), 1.6, 1, 1.6, 10134944);
+        if (G3.chance(0.45)) vb.box(x + G3.range(-rw / 3, rw / 3), h2 + 0.35, z + G3.range(-rd / 3, rd / 3), 1, 2.4, 1, 15764011);
+        if (h2 > 22 && G3.chance(0.6)) vb.box(x, h2 + 0.35, z, 0.2, 5, 0.2, 14830411);
+        data.boxes.push({ x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: h2 + 0.35 });
+        G3.use(x, z, w, d);
       },
-      /** Décor destructible : un modèle GLB (ou une silhouette en code) choisi au hasard dans la définition du type. */
       prop(type, x, z, yaw = 0, scale = 1) {
-        const def = PROPS[type];
-        if (!def) return;
-        const key4 = def.models ? def.models[rnd() * def.models.length | 0] : "vb:" + type;
-        if (def.models && !(assets && assets.has(key4))) return;
-        data.props.push({ type, key: key4, x, z, yaw, scale, sc: (def.sc || 1) * scale });
+        if (PROPS[type]) data.props.push({ type, key: "vb:" + type, x, z, yaw, scale, sc: scale });
       },
       scatter(type, n, margin = 1.5) {
         for (let i = 0; i < n; i++) {
           const x = G3.range(G3.ix0 + margin, G3.ix1 - margin), z = G3.range(G3.iz0 + margin, G3.iz1 - margin);
-          if (G3.free(x, z, 1.8)) G3.prop(type, x, z, rnd() * 6.28, 0.9 + rnd() * 0.3);
+          if (G3.free(x, z, 1.5)) G3.prop(type, x, z, rnd() * 6.28, 0.9 + rnd() * 0.3);
         }
       },
       /** Rampe : (x, z) centre ; dir 0–3 = direction de montée (N, E, S, O). */
       ramp(x, z, dir, w, len, h2, col = 16437836) {
         const [dx, dz] = DIRS[dir];
         vb.wedge(x, 0, z, w, h2, len, col, { yaw: Math.atan2(dx, dz) });
-        for (const s of [-1, 1]) vb.box(x - dz * s * (w / 2 + 0.1), 0, z + dx * s * (w / 2 + 0.1), Math.abs(dz) ? 0.2 : len, h2 * 0.9 + 0.1, Math.abs(dz) ? len : 0.2, 14837848);
+        for (const s of [-1, 1]) vb.box(x - dz * s * (w / 2 + 0.1), 0, z + dx * s * (w / 2 + 0.1), Math.abs(dz) ? 0.2 : len, h2 * 0.9 + 0.1, Math.abs(dz) ? len : 0.2, 14830411);
         data.ramps.push({ x, z, dx, dz, w, len, h: h2 });
         G3.use(x, z, Math.abs(dx) ? len : w, Math.abs(dx) ? w : len);
+      },
+      neighbor: (i, j) => biomeOf(i, j).id,
+      /** Petites fleurs en blocs (aucun obstacle). */
+      deco(n) {
+        const FL = [14830411, 16437836, 13074416, 16052969];
+        for (let i = 0; i < n; i++) {
+          const x = G3.range(G3.ix0 + 2, G3.ix1 - 2), z = G3.range(G3.iz0 + 2, G3.iz1 - 2);
+          if (!G3.free(x, z, 1.2)) continue;
+          vb.box(x, 0, z, 0.16, 0.45, 0.16, 4164170);
+          vb.box(x, 0.45, z, 0.5, 0.32, 0.5, FL[rnd() * 4 | 0]);
+        }
+      },
+      wall(x, z, w, d, h2, col) {
+        vb.box(x, 0, z, w, h2, d, col);
+        data.boxes.push({ x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: h2 });
       }
     };
-    const sea = id === "sea", gy = sea ? -0.35 : -0.06;
+    const sea = id === "sea", gy = sea ? -0.35 : 0;
     const NB = {};
     const colOf = (i, j, from) => {
       const k = i * 7919 + j;
@@ -5931,12 +5879,12 @@ void main() {
     const sm2 = (t) => t * t * (3 - 2 * t), edge = (u) => 0.5 * sm2(Math.max(0, Math.min(1, (Math.abs(u) - 0.1) / 0.4)));
     const N = 8, q = CELL / N;
     for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
-      const u = (a + 0.5) / N - 0.5, v = (b + 0.5) / N - 0.5, su = u < 0 ? -1 : 1, sv = v < 0 ? -1 : 1, wu = edge(u), wv = edge(v);
+      const u = (a + 0.5) / N - 0.5, v = (b + 0.5) / N - 0.5, su = u < 0 ? -1 : 1, sv = v < 0 ? -1 : 1, wu = edge(u);
       const c0 = colOf(cx, cz, null), cu = colOf(cx + su, cz, id), cv = colOf(cx, cz + sv, id), cd = colOf(cx + su, cz + sv, id);
-      const top2 = lerpC(c0, cu, wu), bot = lerpC(cv, cd, wu), col = lerpC(top2, bot, wv), k = a + b + cx + cz & 1, f = k ? 1 : 0.972, c = (n) => Math.round((col >> n & 255) * f);
+      const col = lerpC(lerpC(c0, cu, wu), lerpC(cv, cd, wu), edge(v)), k = a + b + cx + cz & 1, f = k ? 1 : 0.972, c = (n) => Math.round((col >> n & 255) * f);
       vb.top(x0 + (a + 0.5) * q, z0 + (b + 0.5) * q, q + 0.02, q + 0.02, gy, c(16) << 16 | c(8) << 8 | c(0));
     }
-    drawRoads(G3, assets);
+    drawRoads(G3, sea);
     if (opts.egg) {
       data.eggSpot = { def: opts.egg, x: x0 + CELL / 2, z: z0 + CELL / 2 };
       opts.egg.build(G3, x0 + CELL / 2, z0 + CELL / 2);
@@ -5945,70 +5893,106 @@ void main() {
     else if (id !== "sea") buildBlock(G3, id);
     return data;
   }
-  function roadRamp(G3, vertical2, hw) {
-    if (hw || !G3.chance(RAMP_P[G3.biome.id] || 0)) return;
-    const { x0, z0 } = G3, up = G3.chance(0.5);
-    if (vertical2) G3.ramp(x0, z0 + 3.5 * TILE, up ? 0 : 2, 5.2, TILE * 0.85, 3.4);
-    else G3.ramp(x0 + 3.5 * TILE, z0, up ? 1 : 3, 5.2, TILE * 0.85, 3.4);
+  function roadRamp(G3, vertical2, hwy) {
+    if (hwy || !G3.chance(RAMP_P[G3.biome.id] || 0)) return;
+    const up = G3.chance(0.5);
+    if (vertical2) G3.ramp(G3.x0, G3.z0 + CELL / 2, up ? 0 : 2, 6, 9, 3.4);
+    else G3.ramp(G3.x0 + CELL / 2, G3.z0, up ? 1 : 3, 6, 9, 3.4);
   }
-  function drawRoads(G3, assets) {
-    const { cx, cz, x0, z0, data, vb } = G3, segV = hasV(cx, cz), segH = hasH(cx, cz);
-    const arms = [hasV(cx, cz - 1), hasH(cx, cz), segV, hasH(cx - 1, cz)];
-    const have = !!(assets && assets.has("roads/road-straight"));
-    const place = (key4, x, z, yaw) => {
-      if (have) data.inst.push({ key: key4, x, y: ROAD_Y, z, yaw, sc: TILE });
+  function drawRoads(G3, sea) {
+    const { cx, cz, x0, z0, x1, z1, vb, data } = G3, y = 0.05;
+    const segV = hasV(cx, cz), segH = hasH(cx, cz);
+    const city = G3.biome.id === "city" || G3.biome.id === "suburb" || G3.biome.id === "port";
+    const road = (x, z, w, d, hw) => {
+      if (sea) {
+        vb.box(x, -0.3, z, w, 0.35, d, 7170666);
+      } else vb.top(x, z, w, d, y, hw ? 7233881 : ROAD_COL);
     };
-    const flat = (x, z, w, d) => {
-      if (!have) vb.top(x, z, w, d, 0.05, ROAD_COL);
+    const rails = (x, z, w, d) => {
+      vb.box(x, 0, z, w, 0.9, d, 15262936);
+      data.boxes.push({ x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: 0.9 });
     };
-    const nodeBarrier = (arms[0] || arms[2] ? isHw(cx) : true) && (arms[1] || arms[3] ? isHw(cz) : true);
-    const t = tileFor(arms, nodeBarrier);
-    if (t) {
-      place(t.key, x0, z0, t.yaw);
-      flat(x0, z0, TILE, TILE);
-      const n = arms.filter(Boolean).length;
-      if (n >= 3 && !nodeBarrier) {
-        const o = TILE * 0.47;
-        G3.model("roads/traffic-light", x0 + o, z0 + o, Math.PI * 0.75, TILE * 0.9);
-        G3.model("roads/traffic-light", x0 - o, z0 - o, -Math.PI * 0.25, TILE * 0.9);
-        if (G3.chance(0.6)) G3.model("roads/road-sign-stop", x0 - o, z0 + o, Math.PI * 0.25, TILE * 0.8);
-      } else if (n === 1) G3.model("roads/road-sign-street", x0 + TILE * 0.45, z0 + TILE * 0.45, 0, TILE * 0.8);
-    }
     if (segV) {
-      data.roads.push({ axis: "v", line: cx, z0, z1: z0 + CELL });
-      for (let k = 1; k < 6; k++) place("roads/road-straight" + (isHw(cx) ? "-barrier" : ""), x0, z0 + k * TILE, Math.PI / 2);
-      flat(x0, z0 + CELL / 2, TILE, CELL);
-      for (const k of [2, 5]) {
-        const s = k === 2 ? 1 : -1;
-        G3.prop("lamp", x0 + s * TILE * 0.43, z0 + k * TILE, s > 0 ? Math.PI / 2 : -Math.PI / 2);
+      const hwy = isHw(cx), w = hwy ? HW_W : ROAD_W, X = x0;
+      road(X, (z0 + z1) / 2, w, CELL, hwy);
+      data.roads.push({ axis: "v", line: cx, z0, z1 });
+      if (!sea) roadRamp(G3, true, hwy);
+      markV(G3, X, z0, z1, hwy, y, hasH(cx - 1, cz) || hasH(cx, cz), hasH(cx - 1, cz + 1) || hasH(cx, cz + 1), city);
+      if (sea) {
+        rails(X - w / 2 + 0.15, (z0 + z1) / 2, 0.3, CELL);
+        rails(X + w / 2 - 0.15, (z0 + z1) / 2, 0.3, CELL);
       }
-      roadRamp(G3, true, isHw(cx));
     }
     if (segH) {
-      data.roads.push({ axis: "h", line: cz, x0, x1: x0 + CELL });
-      for (let k = 1; k < 6; k++) place("roads/road-straight" + (isHw(cz) ? "-barrier" : ""), x0 + k * TILE, z0, 0);
-      flat(x0 + CELL / 2, z0, CELL, TILE);
-      for (const k of [3, 6]) {
-        const s = k === 3 ? 1 : -1;
-        G3.prop("lamp", x0 + (k - 0.5) * TILE, z0 + s * TILE * 0.43, s > 0 ? 0 : Math.PI);
+      const hwy = isHw(cz), d = hwy ? HW_W : ROAD_W, Z = z0;
+      road((x0 + x1) / 2, Z, CELL, d, hwy);
+      data.roads.push({ axis: "h", line: cz, x0, x1 });
+      if (!sea) roadRamp(G3, false, hwy);
+      markH(G3, Z, x0, x1, hwy, y, hasV(cx, cz - 1) || hasV(cx, cz), hasV(cx + 1, cz - 1) || hasV(cx + 1, cz), city);
+      if (sea) {
+        rails((x0 + x1) / 2, Z - d / 2 + 0.15, CELL, 0.3);
+        rails((x0 + x1) / 2, Z + d / 2 - 0.15, CELL, 0.3);
       }
-      roadRamp(G3, false, isHw(cz));
+    }
+    if (city && G3.biome.id !== "sea") {
+      const sw = SIDEWALK, inner = ROAD_W / 2;
+      const sc = G3.biome.id === "port" ? 12041404 : 15129794;
+      if (hasV(cx, cz)) vb.box(x0 + inner + sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - 2 * inner, sc);
+      if (hasV(cx + 1, cz)) vb.box(x1 - inner - sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - 2 * inner, sc);
+      if (hasH(cx, cz)) vb.box((x0 + x1) / 2, 0, z0 + inner + sw / 2, CELL - 2 * inner, 0.14, sw, sc);
+      if (hasH(cx, cz + 1)) vb.box((x0 + x1) / 2, 0, z1 - inner - sw / 2, CELL - 2 * inner, 0.14, sw, sc);
     }
   }
-  var DIRS, SAND, ROAD_Y, BASE2, RAMP_P;
+  function markV(G3, X, z0, z1, hwy, y, endA, endB, city) {
+    const { vb } = G3, hw = (hwy ? HW_W : ROAD_W) / 2, m = y + 0.04, a = z0 + hw + 3, b = z1 - hw - 3;
+    if (hwy) {
+      vb.top(X - 0.3, (z0 + z1) / 2, 0.18, CELL, m, 16437836);
+      vb.top(X + 0.3, (z0 + z1) / 2, 0.18, CELL, m, 16437836);
+      for (const s of [-1, 1]) {
+        vb.top(X + s * (hw - 0.6), (z0 + z1) / 2, 0.22, CELL, m, 16052969);
+        for (let z = a; z < b; z += 7) vb.top(X + s * hw / 2, z + 1.5, 0.2, 3, m, 16052969);
+      }
+    } else for (let z = a; z < b; z += 6) vb.top(X, z + 1.5, 0.22, 3, m, 16052969);
+    if (city && !hwy) {
+      if (endA) zebraV(vb, X, z0 + hw + 2.2, hw, m);
+      if (endB) zebraV(vb, X, z1 - hw - 2.2, hw, m);
+    }
+  }
+  function markH(G3, Z, x0, x1, hwy, y, endA, endB, city) {
+    const { vb } = G3, hw = (hwy ? HW_W : ROAD_W) / 2, m = y + 0.04, a = x0 + hw + 3, b = x1 - hw - 3;
+    if (hwy) {
+      vb.top((x0 + x1) / 2, Z - 0.3, CELL, 0.18, m, 16437836);
+      vb.top((x0 + x1) / 2, Z + 0.3, CELL, 0.18, m, 16437836);
+      for (const s of [-1, 1]) {
+        vb.top((x0 + x1) / 2, Z + s * (hw - 0.6), CELL, 0.22, m, 16052969);
+        for (let x = a; x < b; x += 7) vb.top(x + 1.5, Z + s * hw / 2, 3, 0.2, m, 16052969);
+      }
+    } else for (let x = a; x < b; x += 6) vb.top(x + 1.5, Z, 3, 0.22, m, 16052969);
+    if (city && !hwy) {
+      if (endA) zebraH(vb, x0 + hw + 2.2, Z, hw, m);
+      if (endB) zebraH(vb, x1 - hw - 2.2, Z, hw, m);
+    }
+  }
+  var DIRS, WALL, GLASSC, SAND, RAMP_P, zebraV, zebraH;
   var init_gen = __esm({
     "games/arcade/world/gen.js"() {
       init_voxel();
       init_noise();
       init_layout();
-      init_props();
       init_blocks();
+      init_props();
       init_port();
       DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      WALL = [16052969, 15260085, 14205861, 13621468, 15120546, 12178370, 11125984, 14995326, 14274756];
+      GLASSC = 7244448;
       SAND = 14930848;
-      ROAD_Y = 0;
-      BASE2 = { straight: [1, 3], bend: [3, 2], T: [3, 1, 2], end: [1] };
       RAMP_P = { city: 0.1, suburb: 0.12, country: 0.22, desert: 0.3, snow: 0.2, port: 0.12 };
+      zebraV = (vb, X, z, hw, m) => {
+        for (let i = -3; i <= 3; i++) vb.top(X + i * 1.55, z, 0.8, 2.2, m, 16052969);
+      };
+      zebraH = (vb, x, Z, hw, m) => {
+        for (let i = -3; i <= 3; i++) vb.top(x, Z + i * 1.55, 2.2, 0.8, m, 16052969);
+      };
     }
   });
 
@@ -6080,18 +6064,14 @@ void main() {
 
   // games/arcade/world/index.js
   function createWorld(ctx2, opts = {}) {
-    const THREE = ctx2.THREE, mats3 = materials(), assets = opts.assets || null;
+    const THREE = ctx2.THREE, mats3 = materials();
     const cells = /* @__PURE__ */ new Map();
     const pool = createPool(ctx2);
-    if (assets) for (const id of opts.modelIds || []) {
-      const a = assets.get(id);
-      if (a) pool.register(id, a.geo, a.mat, /road-/.test(id) ? 520 : /tree|palm|pine|cactus|bush|rock|fence|lamp|light|cone|dumpster|flower|grass/.test(id) ? 420 : 160);
-    }
     for (const t of Object.keys(PROPS)) if (PROPS[t].make) pool.register("vb:" + t, propGeo(t), mats3.solid, 120);
     const density = () => ctx2.perf.tier.density;
     function* build(cx, cz) {
       const egg = opts.eggAt ? opts.eggAt(cx, cz) : null;
-      const data = genCell(cx, cz, { egg, assets });
+      const data = genCell(cx, cz, { egg });
       yield;
       const g = new THREE.Group();
       const mesh = new THREE.Mesh(data.vb.geometry(), mats3.solid);
@@ -6103,10 +6083,6 @@ void main() {
       const d = density();
       data.props = data.props.filter((p, i) => !(SOFT.has(p.type) && i * 0.618034 % 1 > d + 0.25));
       data.slots = [];
-      for (const it of data.inst) {
-        const i = pool.add(it.key, it.x, it.y, it.z, it.yaw, it.sc);
-        if (i >= 0) data.slots.push([it.key, i]);
-      }
       for (const p of data.props) {
         p.def = PROPS[p.type];
         p.r = p.def.r * p.scale;
@@ -6207,8 +6183,7 @@ void main() {
         }
         return null;
       },
-      laneOffset: () => TILE * 0.15,
-      // milieu d'une voie : l'asphalte fait 0,6 tuile de large
+      laneOffset: (line, rnd = Math.random) => isHw(line) ? rnd() < 0.5 ? 2.5 : 6.5 : 3,
       dispose() {
         streamer.dispose();
         pool.dispose();
@@ -12068,12 +12043,13 @@ void main() {
           const a = Math.random() * 6.28;
           sp = { x: p.x + Math.cos(a) * 90, z: p.z + Math.sin(a) * 90, yaw: 0 };
         } else {
-          sp = S2.world.roadSpawn(p.x, p.z, 70, 115);
+          sp = S2.world.roadSpawn(p.x, p.z, 55, 95);
           if (!sp) return null;
         }
       }
       for (const o of S2.vehicles) if (!o.fly && Math.abs(o.x - sp.x) < 7 && Math.abs(o.z - sp.z) < 7) return null;
       const v = createVehicle2(S2, { kind: "cop", team: "law", model, siren: true, hpMul: 1.7, x: sp.x, z: sp.z, yaw: sp.yaw || 0 });
+      v.perfK = model === "police_interceptor" ? 0.6 : model === "heli_police" ? 1 : 0.52;
       v.siren = true;
       v.ai = { type: "cop", role: model, t: 0, stuck: 0, rev: 0, deployed: false, fire: 1 + Math.random() * 2, leave: false };
       if (v.fly) {
@@ -12252,8 +12228,8 @@ void main() {
         const lv = S2.wanted.level;
         spawnT -= dt;
         if (lv > 0 && spawnT <= 0) {
-          spawnT = 1.3 - lv * 0.1;
-          const cap = Math.max(5, Math.round(S2.ctx.perf.tier.maxCars * 0.6));
+          spawnT = 0.9 - lv * 0.06;
+          const cap = Math.max(8, Math.round(S2.ctx.perf.tier.maxCars * 0.9));
           if (cops().filter((v) => !v.destroyed).length < cap) {
             const plan = PLAN[lv];
             for (let k = 0; k < 7; k++) if (countModel(MODELS[k]) < plan[k]) {
@@ -12308,12 +12284,12 @@ void main() {
       wrap2 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
       PLAN = [
         [0, 0, 0, 0, 0, 0, 0],
-        [2, 0, 0, 0, 0, 0, 0],
-        [3, 1, 0, 0, 0, 0, 0],
-        [2, 2, 1, 0, 0, 0, 0],
-        [1, 3, 2, 0, 0, 0, 1],
-        [1, 2, 2, 2, 0, 0, 2],
-        [0, 1, 1, 2, 2, 2, 3]
+        [4, 0, 0, 0, 0, 0, 0],
+        [4, 2, 0, 0, 0, 0, 0],
+        [3, 3, 2, 0, 0, 0, 0],
+        [2, 3, 3, 0, 0, 0, 1],
+        [2, 3, 3, 2, 0, 0, 2],
+        [0, 2, 2, 3, 2, 2, 3]
       ];
       MODELS = ["police_patrol", "police_interceptor", "police_swat", "blinde", "camion_militaire", "char", "heli_police"];
     }
@@ -12347,11 +12323,16 @@ void main() {
       },
       update(dt) {
         w.sinceCrime += dt;
+        const floorLv = S2.run.time > 5 ? Math.min(3, 1 + Math.floor(S2.run.time / 80)) : 0;
+        if (floorLv && w.heat < LEVELS[floorLv] + 1) {
+          w.heat = LEVELS[floorLv] + 1;
+          w.refresh();
+        }
         if (w.heat <= 0) return;
         const perk = S2.perk.heatDecay || 1;
         if (w.sinceCrime > 6) {
           const near = S2.police.nearestDist() < 38;
-          w.heat = Math.max(0, w.heat - dt * (near ? 1.2 : 7 + w.level * 1.5) * perk);
+          w.heat = Math.max(floorLv ? LEVELS[floorLv] + 1 : 0, w.heat - dt * (near ? 1.2 : 5 + w.level * 1.2) * perk);
           w.refresh();
         }
       },
@@ -12386,15 +12367,15 @@ void main() {
       over = input;
     }
     if (!STUNT_PRESETS[name]) throw new Error(`stunts : pr\xE9r\xE9glage inconnu \xAB ${name} \xBB (libre, goofy, arcade)`);
-    let cfg = deepMerge(deepMerge(BASE3, STUNT_PRESETS[name]), over);
+    let cfg = deepMerge(deepMerge(BASE, STUNT_PRESETS[name]), over);
     cfg.preset = name;
     delete cfg.game;
     return cfg;
   }
-  var BASE3, STUNT_PRESETS, isObj;
+  var BASE, STUNT_PRESETS, isObj;
   var init_config = __esm({
     "common/stunts/config.js"() {
-      BASE3 = {
+      BASE = {
         // Un saut est « confirmé » après `confirmTime` s en l'air (une bosse ne compte pas) ; il rapporte s'il atteint `minAirTime` ET `minDistance`.
         // Anti-bourrinage : un saut qui suit un autre de moins de `farmWindow` s rapporte ×`farmDecay` de plus à chaque fois (plancher `farmFloor`).
         jump: { confirmTime: 0.18, minAirTime: 0.7, minDistance: 6, farmWindow: 3, farmDecay: 0.7, farmFloor: 0.25 },
@@ -13343,7 +13324,7 @@ void main() {
     };
     const bindStunts = (v) => {
       unbind();
-      const tracker = createStuntTracker(v, { config: "arcade", events: S2.ctx.events, groundAt: (x, z) => S2.world.groundAt(x, z, 0) });
+      const tracker = createStuntTracker(v, { config: { preset: "arcade", money: { roadPerMeter: 8e-3, jumpPerMeter: 0.55, heightPerMeter: 0.5, airPerSecond: 1.5, trickPerPoint: 0.18 }, distance: { step: 30, capPerMinute: 30 } }, events: S2.ctx.events, groundAt: (x, z) => S2.world.groundAt(x, z, 0) });
       const air = createAirControl(v, { config: "arcade" });
       const off = tracker.on("money", ({ amount, source }) => {
         if (S2.mode === "play" && source !== "distance") S2.econ.earn(amount, { x: v.x, y: v.y + 1.5, z: v.z }, { noMul: true });
@@ -13570,7 +13551,7 @@ void main() {
       init_ped();
       init_stunts();
       DURABILITY = 2.4;
-      PERF = 1.1;
+      PERF = 0.55;
     }
   });
 
@@ -13599,7 +13580,7 @@ void main() {
         T("routard", "Routard", (g) => `Parcours ${g} km au total`, "sum", [3, 15, 60], [400, 1800, 6e3], { tick: (S2, M) => S2.player.vehicle ? Math.hypot(S2.player.vehicle.vx, S2.player.vehicle.vz) / 1e3 : 0, fractional: true }),
         T("nitro", "Accro au nitro", (g) => `Utilise le nitro pendant ${g} s au total`, "sum", [20, 90, 300], [300, 1200, 4e3], { tick: (S2) => S2.player.vehicle && S2.player.vehicle.boosting ? 1 : 0 }),
         T("chaine", "R\xE9action en cha\xEEne", (g) => `D\xE9truis ${g} v\xE9hicules d'une seule explosion`, "max", [2, 4, 6], [700, 3e3, 9e3], { on: { "arcade:chain": (e2) => e2.count } }),
-        T("helico", "Chasseur d'h\xE9licos", (g) => `Abats ${g} h\xE9licopt\xE8res`, "sum", [1, 5, 20], [900, 3500, 11e3], { on: { "arcade:destroyed": (e2) => byP(e2) && e2.model === "helico" ? 1 : 0 } }),
+        T("helico", "Chasseur d'h\xE9licos", (g) => `Abats ${g} h\xE9licopt\xE8res`, "sum", [1, 5, 20], [900, 3500, 11e3], { on: { "arcade:destroyed": (e2) => byP(e2) && e2.model === "heli_police" ? 1 : 0 } }),
         T("char", "Briseur de chars", (g) => `D\xE9truis ${g} chars de l'arm\xE9e`, "sum", [1, 4, 15], [1200, 4500, 14e3], { on: { "arcade:destroyed": (e2) => byP(e2) && e2.model === "char" && e2.kind === "cop" ? 1 : 0 } }),
         T("voleur", "Voleur de voitures", (g) => `Vole ${g} v\xE9hicules`, "sum", [3, 15, 50], [400, 1600, 5e3], { on: { "arcade:steal": () => 1 } }),
         T("passants", "Pi\xE9ton press\xE9", (g) => `Bouscule ${g} passants`, "sum", [10, 50, 200], [300, 1200, 4e3], { on: { "arcade:ped": (e2) => e2.kind === "civil" ? 1 : 0 } }),
@@ -13621,9 +13602,21 @@ void main() {
   // games/arcade/missions/index.js
   function createMissions(S2) {
     const M = { defs: MISSIONS, runVal: {}, acc: 0, fracAcc: {} };
+    const q = [];
+    let qT = 0;
+    const queueToast = (t) => {
+      q.push(t);
+    };
+    const pump = (dt) => {
+      qT -= dt;
+      if (qT <= 0 && q.length) {
+        S2.ctx.ui.toast(q.shift(), { kind: "good", duration: 2400 });
+        qT = 2.5;
+      }
+    };
     const rec = (id) => S2.save.missions[id] = S2.save.missions[id] || { tier: 0, prog: 0 };
     const goalOf = (d, r) => d.goals[Math.min(r.tier, 2)];
-    const REWARD_K = 0.5;
+    const REWARD_K = 0.4;
     const rewardOf = (d, t) => Math.round(d.rewards[Math.min(t, 2)] * REWARD_K);
     const done = (d, r) => r.tier >= 3;
     function progress(d, value) {
@@ -13643,7 +13636,7 @@ void main() {
         r.tier++;
         if (d.kind === "sum") r.prog = 0;
         S2.econ.earn(reward, null, { silent: false, noMul: true });
-        S2.ctx.ui.toast(`Mission r\xE9ussie : ${d.title} \u2014 +${reward} $`, { kind: "good", duration: 3500 });
+        queueToast(`Mission r\xE9ussie : ${d.title} \u2014 +${reward} $`);
         S2.events.emit("arcade:mission", { id: d.id, tier: r.tier });
       }
     }
@@ -13651,6 +13644,7 @@ void main() {
       if (S2.mode === "play" || ev === "arcade:egg") progress(d, d.on[ev](e2, S2));
     });
     M.tick = (dt) => {
+      pump(dt);
       M.acc += dt;
       if (M.acc < 1) return;
       M.acc -= 1;
@@ -14026,13 +14020,14 @@ void main() {
       S2.ctx.ui.hud.set("timer", null);
       if (label) label.style.display = "none";
     }
-    function startChallenge() {
+    function startChallenge(force) {
       const p = S2.player.pos();
       if (!S2.player.vehicle) return;
-      const r0 = Math.random();
+      const r0 = force ? 1 : Math.random();
       if (r0 < 0.2 && S2.target.start()) return;
       if (r0 >= 0.2 && r0 < 0.45 && S2.rescue.start()) return;
-      const delivery = Math.random() < 0.3 && S2.vehicles.some((v) => v.team === "civil" && !v.destroyed && Math.hypot(v.x - p.x, v.z - p.z) < 70);
+      const cand = S2.vehicles.find((v) => v.team === "civil" && !v.destroyed && !v.keep && Math.hypot(v.x - p.x, v.z - p.z) < 70);
+      const delivery = !!cand && (force ? force === "delivery" : Math.random() < 0.3);
       const r = S2.world.roadSpawn(p.x, p.z, 120, 190);
       if (!r) return;
       const dist = Math.hypot(r.x - p.x, r.z - p.z), time = Math.round(dist / 15 + 22);
@@ -14041,7 +14036,6 @@ void main() {
       S2.scene.add(m);
       beacon = { m, x: r.x, z: r.z, time, left: time, kind: delivery ? "delivery" : "reach" };
       if (delivery) {
-        const cand = S2.vehicles.find((v) => v.team === "civil" && !v.destroyed && Math.hypot(v.x - p.x, v.z - p.z) < 70);
         beacon.target = cand;
         beacon.picked = false;
         beacon.left = time + 20;
@@ -14057,6 +14051,7 @@ void main() {
     } else label = document.querySelector(".ar-beacon-label");
     const v3 = new THREE.Vector3();
     return Object.assign(P2, {
+      start: (k) => startChallenge(k),
       update(dt, t) {
         const pp = S2.player.pos(), e2 = S2.player.vehicle || S2.player.person;
         spawnT -= dt;
@@ -15151,7 +15146,7 @@ void main() {
     ctx.ui.hud.set("score", 0);
     ctx.ui.hud.set("wanted", 0);
     ctx.ui.hud.set("minimap", minimap);
-    ctx.ui.hud.set("hint", "Z/S acc\xE9l\xE9rer \xB7 Q/D tourner \xB7 Espace d\xE9rapage \xB7 Maj nitro \xB7 E sortir/monter \xB7 F tirer (Char, Lance-Flammes) \xB7 M carte");
+    ctx.ui.hud.set("hint", "Z/S gaz \xB7 Q/D virage \xB7 Espace frein \xE0 main \xB7 Maj nitro \xB7 E sortir \xB7 F tirer \xB7 M carte");
     setTimeout(() => ctx.ui.hud.set("hint", ""), 7e3);
   }
   function endRun() {
@@ -15253,7 +15248,6 @@ void main() {
       init_core();
       init_sky();
       init_world();
-      init_assets();
       init_layout();
       init_fx2();
       init_hub();
@@ -15303,9 +15297,6 @@ void main() {
           repair: ["r", "2"],
           pause: ["Escape", "p"]
         },
-        register(c) {
-          c.loader.register(MANIFEST, window.__RW_BASE + "games/arcade/game.js");
-        },
         async init(c) {
           ctx = c;
           S = createHub(ctx);
@@ -15316,6 +15307,7 @@ void main() {
           sky = createSky(ctx, { style: "flat", startHour: 14, weather: "clear", dayLengthSec: 1800 });
           ctx.camera.fov = 32;
           ctx.camera.updateProjectionMatrix();
+          ctx.renderer.domElement.style.filter = "saturate(1.12) contrast(1.04)";
           S.fx = createFx2(ctx);
           S.crowd = createCrowd(ctx, { max: Math.max(12, ctx.perf.tier.maxPeople), style: "voxel" });
           S.econ = createEconomy(S);
@@ -15328,17 +15320,7 @@ void main() {
           S.rescue = createRescue(S);
           S.target = createTarget(S);
           S.pick = createPickups(S);
-          let assets = null;
-          try {
-            await ctx.loader.load(ALL_IDS, (p) => ctx.ui.loading.progress(p));
-            assets = buildAssets(ctx);
-          } catch (e2) {
-            ctx.log("mod\xE8les de ville indisponibles :", e2.message);
-          }
-          S.assets = assets;
           S.world = world = createWorld(ctx, {
-            assets,
-            modelIds: ALL_IDS,
             eggAt: (cx, cz) => S.eggs.eggAt(cx, cz),
             onCell: (cx, cz, d) => {
               S.eggs.onCell(cx, cz, d);

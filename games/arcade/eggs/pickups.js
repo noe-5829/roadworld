@@ -15,17 +15,18 @@ export function createPickups(S) {
   }
   function clearBeacon() { if (beacon) { S.scene.remove(beacon.m); if (beacon.m2) S.scene.remove(beacon.m2); beacon = null; } S.ctx.ui.hud.set('timer', null); if (label) label.style.display = 'none'; }
 
-  function startChallenge() {
+  function startChallenge(force) {                                                      // force : 'reach' | 'delivery' (sert aux essais)
     const p = S.player.pos(); if (!S.player.vehicle) return;
-    const r0 = Math.random();
+    const r0 = force ? 1 : Math.random();
     if (r0 < 0.2 && S.target.start()) return;                                              // « Cible » : détruire un véhicule marqué (eggs/target.js)
     if (r0 >= 0.2 && r0 < 0.45 && S.rescue.start()) return;                                  // un défi sur trois : sauvetage (eggs/rescue.js)
-    const delivery = Math.random() < 0.3 && S.vehicles.some((v) => v.team === 'civil' && !v.destroyed && Math.hypot(v.x - p.x, v.z - p.z) < 70);
+    const cand = S.vehicles.find((v) => v.team === 'civil' && !v.destroyed && !v.keep && Math.hypot(v.x - p.x, v.z - p.z) < 70);
+    const delivery = !!cand && (force ? force === 'delivery' : Math.random() < 0.3);
     const r = S.world.roadSpawn(p.x, p.z, 120, 190); if (!r) return;
     const dist = Math.hypot(r.x - p.x, r.z - p.z), time = Math.round(dist / 15 + 22);
     const m = new THREE.Mesh(new THREE.BoxGeometry(5, 60, 5), beaconMat); m.position.set(r.x, 30, r.z); S.scene.add(m);
     beacon = { m, x: r.x, z: r.z, time, left: time, kind: delivery ? 'delivery' : 'reach' };
-    if (delivery) { const cand = S.vehicles.find((v) => v.team === 'civil' && !v.destroyed && Math.hypot(v.x - p.x, v.z - p.z) < 70); beacon.target = cand; beacon.picked = false; beacon.left = time + 20; beacon.pick = { x: cand.x, z: cand.z }; }
+    if (delivery) { beacon.target = cand; beacon.picked = false; beacon.left = time + 20; beacon.pick = { x: cand.x, z: cand.z }; }
     S.ctx.ui.toast(delivery ? 'Livraison : vole la voiture marquée puis apporte-la à la balise !' : `Balise : rejoins-la en ${time} s !`, { kind: 'info', duration: 4000 });
   }
 
@@ -33,6 +34,7 @@ export function createPickups(S) {
   const v3 = new THREE.Vector3();
 
   return Object.assign(P, {
+    start: (k) => startChallenge(k),
     update(dt, t) {
       const pp = S.player.pos(), e = S.player.vehicle || S.player.person;
       spawnT -= dt;

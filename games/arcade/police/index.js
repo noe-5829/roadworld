@@ -9,12 +9,12 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // effectif visé par niveau : [patrol, interceptor, swat, blinde, camion armée, char, hélico]
 const PLAN = [
   [0, 0, 0, 0, 0, 0, 0],
-  [2, 0, 0, 0, 0, 0, 0],
-  [3, 1, 0, 0, 0, 0, 0],
-  [2, 2, 1, 0, 0, 0, 0],
-  [1, 3, 2, 0, 0, 0, 1],
-  [1, 2, 2, 2, 0, 0, 2],
-  [0, 1, 1, 2, 2, 2, 3],
+  [4, 0, 0, 0, 0, 0, 0],
+  [4, 2, 0, 0, 0, 0, 0],
+  [3, 3, 2, 0, 0, 0, 0],
+  [2, 3, 3, 0, 0, 0, 1],
+  [2, 3, 3, 2, 0, 0, 2],
+  [0, 2, 2, 3, 2, 2, 3],
 ];
 const MODELS = ['police_patrol', 'police_interceptor', 'police_swat', 'blinde', 'camion_militaire', 'char', 'heli_police'];
 
@@ -48,11 +48,11 @@ export function createPolice(S) {
     let sp = at;
     if (!sp) {
       if (model === 'heli_police') { const a = Math.random() * 6.28; sp = { x: p.x + Math.cos(a) * 90, z: p.z + Math.sin(a) * 90, yaw: 0 }; }
-      else { sp = S.world.roadSpawn(p.x, p.z, 70, 115); if (!sp) return null; }
+      else { sp = S.world.roadSpawn(p.x, p.z, 55, 95); if (!sp) return null; }
     }
     for (const o of S.vehicles) if (!o.fly && Math.abs(o.x - sp.x) < 7 && Math.abs(o.z - sp.z) < 7) return null;
     const v = createVehicle(S, { kind: 'cop', team: 'law', model, siren: true, hpMul: 1.7, x: sp.x, z: sp.z, yaw: sp.yaw || 0 });
-    v.siren = true; v.ai = { type: 'cop', role: model, t: 0, stuck: 0, rev: 0, deployed: false, fire: 1 + Math.random() * 2, leave: false };
+    v.perfK = model === 'police_interceptor' ? 0.6 : model === 'heli_police' ? 1 : 0.52; v.siren = true; v.ai = { type: 'cop', role: model, t: 0, stuck: 0, rev: 0, deployed: false, fire: 1 + Math.random() * 2, leave: false };
     if (v.fly) { v.place(sp.x, sp.z, sp.yaw || 0, 10); v.state.targetAlt = 10; }
     else { v.state.vx = -Math.sin(v.yaw) * 12; v.state.vz = -Math.cos(v.yaw) * 12; }
     return v;
@@ -158,8 +158,8 @@ export function createPolice(S) {
       const lv = S.wanted.level;
       spawnT -= dt;
       if (lv > 0 && spawnT <= 0) {
-        spawnT = 1.3 - lv * 0.1;
-        const cap = Math.max(5, Math.round(S.ctx.perf.tier.maxCars * 0.6));
+        spawnT = 0.9 - lv * 0.06;
+        const cap = Math.max(8, Math.round(S.ctx.perf.tier.maxCars * 0.9));
         if (cops().filter((v) => !v.destroyed).length < cap) {
           const plan = PLAN[lv];
           for (let k = 0; k < 7; k++) if (countModel(MODELS[k]) < plan[k]) { spawn(MODELS[k]); break; }

@@ -3,9 +3,13 @@ import { MISSIONS } from './defs.js';
 
 export function createMissions(S) {
   const M = { defs: MISSIONS, runVal: {}, acc: 0, fracAcc: {} };
+  // Les missions réussies s'affichent une par une (2,4 s chacune) au lieu de s'empiler.
+  const q = []; let qT = 0;
+  const queueToast = (t) => { q.push(t); };
+  const pump = (dt) => { qT -= dt; if (qT <= 0 && q.length) { S.ctx.ui.toast(q.shift(), { kind: 'good', duration: 2400 }); qT = 2.5; } };
   const rec = (id) => (S.save.missions[id] = S.save.missions[id] || { tier: 0, prog: 0 });
   const goalOf = (d, r) => d.goals[Math.min(r.tier, 2)];
-  const REWARD_K = 0.5;                                        // récompenses de missions réduites de moitié : l'argent ne doit pas être trop facile
+  const REWARD_K = 0.4;                                        // récompenses de missions réduites de moitié : l'argent ne doit pas être trop facile
   const rewardOf = (d, t) => Math.round(d.rewards[Math.min(t, 2)] * REWARD_K);
   const done = (d, r) => r.tier >= 3;
 
@@ -23,13 +27,14 @@ export function createMissions(S) {
       r.tier++;
       if (d.kind === 'sum') r.prog = 0;
       S.econ.earn(reward, null, { silent: false, noMul: true });
-      S.ctx.ui.toast(`Mission réussie : ${d.title} — +${reward} $`, { kind: 'good', duration: 3500 });
+      queueToast(`Mission réussie : ${d.title} — +${reward} $`);
       S.events.emit('arcade:mission', { id: d.id, tier: r.tier });
     }
   }
   for (const d of MISSIONS) if (d.on) for (const ev in d.on) S.events.on(ev, (e) => { if (S.mode === 'play' || ev === 'arcade:egg') progress(d, d.on[ev](e, S)); });
 
   M.tick = (dt) => {                                           // une fois par seconde
+    pump(dt);
     M.acc += dt; if (M.acc < 1) return; M.acc -= 1;
     for (const d of MISSIONS) {
       if (!d.tick || rec(d.id).tier >= 3) continue;

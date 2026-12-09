@@ -1,5 +1,5 @@
 {
- "version": "b81d6417ebdc",
+ "version": "abddb9ff72fe",
  "files": [
   "./",
   "LICENSE",
@@ -533,7 +533,6 @@
   "games/arcade/garage/index.js",
   "games/arcade/garage/stage.js",
   "games/arcade/gfx/fx.js",
-  "games/arcade/gfx/models.js",
   "games/arcade/gfx/people.js",
   "games/arcade/gfx/voxel.js",
   "games/arcade/hub.js",
@@ -551,7 +550,6 @@
   "games/arcade/screens/map.js",
   "games/arcade/traffic/index.js",
   "games/arcade/wanted/index.js",
-  "games/arcade/world/assets.js",
   "games/arcade/world/blocks.js",
   "games/arcade/world/city.js",
   "games/arcade/world/gen.js",
@@ -562,6 +560,7 @@
   "games/arcade/world/pool.js",
   "games/arcade/world/port.js",
   "games/arcade/world/props.js",
+  "games/arcade/world/rural.js",
   "games/goofy/",
   "games/goofy/animals/animals.js",
   "games/goofy/audio/audio.js",

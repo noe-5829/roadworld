@@ -2,7 +2,7 @@
 // Coordonnées : celles de la scène = celles du monde (pas d'origine flottante dans Arcade : le noyau ne reçoit jamais update()).
 import { createStreamer } from '../../../common/render/index.js';
 import { materials } from '../gfx/voxel.js';
-import { CELL, TILE, biomeOf, hasV, hasH, isHw, roadHalf, roadAt, isWater } from './layout.js';
+import { CELL, biomeOf, hasV, hasH, isHw, roadHalf, roadAt, isWater } from './layout.js';
 import { genCell, DIRS } from './gen.js';
 import { PROPS, propGeo } from './props.js';
 import { createPool } from './pool.js';
@@ -12,16 +12,15 @@ const key = (cx, cz) => cx * 100003 + cz;
 const SOFT = new Set(['tree', 'pine', 'palm', 'cactus', 'bush', 'bin', 'cone', 'bench', 'fence', 'hydrant', 'mailbox', 'sign', 'snowman']);
 
 export function createWorld(ctx, opts = {}) {
-  const THREE = ctx.THREE, mats = materials(), assets = opts.assets || null;
+  const THREE = ctx.THREE, mats = materials();
   const cells = new Map();
   const pool = createPool(ctx);
-  if (assets) for (const id of opts.modelIds || []) { const a = assets.get(id); if (a) pool.register(id, a.geo, a.mat, /road-/.test(id) ? 520 : /tree|palm|pine|cactus|bush|rock|fence|lamp|light|cone|dumpster|flower|grass/.test(id) ? 420 : 160); }
   for (const t of Object.keys(PROPS)) if (PROPS[t].make) pool.register('vb:' + t, propGeo(t), mats.solid, 120);
   const density = () => ctx.perf.tier.density;
 
   function* build(cx, cz) {
     const egg = opts.eggAt ? opts.eggAt(cx, cz) : null;
-    const data = genCell(cx, cz, { egg, assets });
+    const data = genCell(cx, cz, { egg });
     yield;
     const g = new THREE.Group();
     const mesh = new THREE.Mesh(data.vb.geometry(), mats.solid);
@@ -33,7 +32,6 @@ export function createWorld(ctx, opts = {}) {
     const d = density();
     data.props = data.props.filter((p, i) => !(SOFT.has(p.type) && (i * 0.618034) % 1 > d + 0.25));
     data.slots = [];
-    for (const it of data.inst) { const i = pool.add(it.key, it.x, it.y, it.z, it.yaw, it.sc); if (i >= 0) data.slots.push([it.key, i]); }
     for (const p of data.props) {
       p.def = PROPS[p.type]; p.r = p.def.r * p.scale; p.slot = pool.add(p.key, p.x, 0, p.z, p.yaw, p.sc);
       if (p.slot < 0) p.dead = true;                       // pool plein : l'objet n'existe pas (et n'a pas d'obstacle)
@@ -99,7 +97,7 @@ export function createWorld(ctx, opts = {}) {
       }
       return null;
     },
-    laneOffset: () => TILE * 0.15,                       // milieu d'une voie : l'asphalte fait 0,6 tuile de large
+    laneOffset: (line, rnd = Math.random) => (isHw(line) ? (rnd() < 0.5 ? 2.5 : 6.5) : 3),
     dispose() { streamer.dispose(); pool.dispose(); },
   };
   function lane(rnd, axis, line, along, dir) {

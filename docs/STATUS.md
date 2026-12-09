@@ -82,3 +82,7 @@ Reste : Libre et Goofy doivent appeler `preloadVehicles` (`docs/requests/8-jeux-
 
 ## 9 déc. (soir) — nouveau chef, vague D
 Passation reprise. Décisions déléguées par Noé : gravité Libre 16, étoiles de police gardées (vraies étoiles), zips supprimés après 72 h par Noé Project Manager, JSON du gestionnaire validé (`chef/project.json`). Ordre de priorité et consignes : `docs/CONSIGNES-VAGUE-D.md`.
+
+## 9 déc. (soir) — lot 18
+Fusionné : **Arcade v5** (agent 3 : monde en blocs voxel construit en code, plus aucun modèle `assets/models/`, accueil 800×450, police d'office, 31 types de missions essayés, 2 bugs corrigés), **Libre nuits** (agent 1 : cycle de 10 min, tombée de la nuit ≈ 1 min, météo qui change toutes les 100–280 s), analyse de l'accueil de Goofy (agent interface : migration bloquée tant que Goofy ne déclare pas ses touches dans `bindings` → à faire par l'agent 2 d'abord). Déjà dans `main` (rien à refaire) : Libre commandes A/Tab/E (agent 1), cascades et rendu lot 1 (agent 9). Passation 1 : liste maîtresse `docs/DEMANDES-NOE.md` + dictées brutes `docs/DICTEES-NOE/`. Racine : 650 fichiers, 17,0 Mo ; check-imports et check-licenses OK ; Arcade et Libre : 0 erreur (captures vues).
+Reste pour Arcade : `repair` sans libellé propre (noyau), dérogation « origine flottante » à confirmer.
