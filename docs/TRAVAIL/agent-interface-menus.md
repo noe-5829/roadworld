@@ -19,3 +19,6 @@ Les menus sont une grande partie de l'expérience : parfaits partout, **cohéren
 
 ## Fait par le chef le 9 déc. (pour ne pas le refaire)
 Menu : une seule barre « Télécharger pour jouer hors connexion », longue, collée sous les cartes ; bouton Réglages carré de la même hauteur que le logo, aligné à droite sur la dernière carte (le logo l'est à gauche sur la première), icône engrenage en pixels. `chef/build_root.py` n'ajoute plus de second bouton. Si tu retouches `menu/index.html`, garde ces points.
+
+## Fait par le chef le 9 déc. (suite)
+Cartes sans cadre intérieur coloré, marge de papier blanche identique partout ; fond du menu noir (#0b0b0d) ; icône d'onglet = vrai R jaune plein (SVG, plus de police pixel) sur fond bleu ; Réglages avec un vrai engrenage (SVG). Le service worker (`sw.js`) sert maintenant la version à jour quand on est en ligne (copie gardée seulement hors connexion ou réseau lent) : plus besoin de recharger deux fois.

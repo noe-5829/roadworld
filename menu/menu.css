@@ -1,11 +1,11 @@
 /* Menu principal : fond bleu nuit (le jaune d'Arcade reste distinct du bouton « Jouer » jaune), logo pixel à gros contour, trois cartes de même grille.
    Tient sans défilement à 1280×720 ; passe en colonne sur petit écran. */
-body { background: var(--rw-night); overflow: auto; touch-action: auto; overscroll-behavior: auto; color: var(--rw-paper); }
+body { background: #0b0b0d; overflow: auto; touch-action: auto; overscroll-behavior: auto; color: var(--rw-paper); }
 html { overflow: auto; touch-action: auto; overscroll-behavior: auto; }   /* base.css bloque le défilement (touch-action: none) : le menu doit défiler au trackpad et au doigt */
 html, body { height: auto; min-height: 100%; }
 .m-root { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 2) calc(var(--u) * 3); overflow: hidden; }
 /* ombres plates au sol, comme sur l'écran-titre : parallélogrammes unis, aucun flou */
-.m-root::before, .m-root::after { content: ''; position: absolute; z-index: 0; background: rgba(18,18,14,.12); transform: skewX(-50deg); pointer-events: none; }
+.m-root::before, .m-root::after { content: none; position: absolute; z-index: 0; background: rgba(18,18,14,.12); transform: skewX(-50deg); pointer-events: none; }
 .m-root::before { left: -4%; bottom: 8%; width: 34%; height: 6%; }
 .m-root::after { right: 4%; top: 3%; width: 20%; height: 4%; }
 .m-root > * { position: relative; z-index: 1; }
@@ -21,9 +21,7 @@ html, body { height: auto; min-height: 100%; }
 /* tuiles */
 .m-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2); width: 100%; max-width: calc(var(--u) * 90); }
 .m-tile { cursor: pointer; }
-/* cadre intérieur de la couleur du jeu : format « carte à collectionner », discret */
-.m-tile::after { content: ''; position: absolute; inset: calc(var(--u) * .45); border: 2px solid var(--tile); pointer-events: none; }
-.m-tile { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); padding: calc(var(--u) * 1.3); background: var(--rw-paper); color: var(--rw-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); transition: transform .15s steps(3); }
+.m-tile { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); padding: calc(var(--u) * 1.5); background: var(--rw-paper); color: var(--rw-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); transition: transform .15s steps(3); }
 .m-tile:hover, .m-tile:focus-within { transform: translate(-3px, -3px); }
 .m-art { position: relative; aspect-ratio: 640 / 330; background: var(--tile); border: var(--rw-outline) solid var(--rw-ink); overflow: hidden; }
 .m-art img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .3s steps(4); }
