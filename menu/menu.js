@@ -24,6 +24,19 @@ for (const t of tiles) {
   });
 }
 
+// Inclinaison 3D très légère qui suit la souris ; retour lent au repos quand elle quitte la carte.
+const MAX_TILT = 4;   // degrés
+for (const t of tiles) {
+  t.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    t.classList.add('is-tilting');
+    t.style.setProperty('--ry', (x * 2 * MAX_TILT).toFixed(2) + 'deg');
+    t.style.setProperty('--rx', (-y * 2 * MAX_TILT).toFixed(2) + 'deg');
+  });
+  t.addEventListener('pointerleave', () => { t.classList.remove('is-tilting'); t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); });
+}
+
 // Réglages : même écran que dans le jeu, avec un contexte réduit (réglages communs seulement).
 let ui = null;
 async function openSettings() {

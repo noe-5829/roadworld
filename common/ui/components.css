@@ -73,15 +73,15 @@ kbd.is-listening { background: var(--rw-yellow); animation: rw-blink .6s steps(1
 
 /* ---------- curseur (input[type=range].rw-range) ---------- */
 .rw-range { appearance: none; -webkit-appearance: none; flex: 1; min-width: 0; height: calc(var(--u) * 3); margin: 0; background: transparent; cursor: pointer; }
-.rw-range::-webkit-slider-runnable-track { height: calc(var(--u) * 1.2); background: var(--rw-switch); border: var(--rw-outline) solid var(--rw-ink); }
-.rw-range::-moz-range-track { height: calc(var(--u) * 1.2); background: var(--rw-switch); border: var(--rw-outline) solid var(--rw-ink); border-radius: 0; }
-.rw-range::-webkit-slider-thumb { -webkit-appearance: none; width: calc(var(--u) * 1.8); height: calc(var(--u) * 3); margin-top: calc(var(--u) * -1.1); background: var(--rw-accent); border: var(--rw-outline) solid var(--rw-ink); border-radius: 0; box-shadow: inset 2px 2px 0 rgba(255,255,255,.5); }
-.rw-range::-moz-range-thumb { width: calc(var(--u) * 1.4); height: calc(var(--u) * 2.6); background: var(--rw-accent); border: var(--rw-outline) solid var(--rw-ink); border-radius: 0; }
+.rw-range::-webkit-slider-runnable-track { height: calc(var(--u) * .9); background: var(--rw-switch); border: var(--rw-outline) solid var(--rw-ink); }
+.rw-range::-moz-range-track { height: calc(var(--u) * .9); background: var(--rw-switch); border: var(--rw-outline) solid var(--rw-ink); border-radius: 0; }
+.rw-range::-webkit-slider-thumb { -webkit-appearance: none; width: calc(var(--u) * 1.2); height: calc(var(--u) * 2.2); margin-top: calc(var(--u) * -.8); background: var(--rw-accent); border: var(--rw-outline) solid var(--rw-ink); border-radius: 0; box-shadow: inset 2px 2px 0 rgba(255,255,255,.5); }
+.rw-range::-moz-range-thumb { width: calc(var(--u) * 1); height: calc(var(--u) * 2); background: var(--rw-accent); border: var(--rw-outline) solid var(--rw-ink); border-radius: 0; }
 .rw-range:focus-visible { outline: 3px dashed var(--rw-white); outline-offset: 4px; }
 
 /* ---------- liste et ligne de réglage ---------- */
 .rw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--u) * .7); }
-.rw-row { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 1.6); min-height: calc(var(--u) * 3.6); padding: calc(var(--u) * .6) calc(var(--u) * 1.2);
+.rw-row { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 1.6); min-height: calc(var(--u) * 4.2); padding: calc(var(--u) * .8) calc(var(--u) * 1.4);
   background: var(--rw-surface-2); border: 3px solid var(--rw-ink); font: 400 calc(var(--u) * 1.7) / 1.2 var(--rw-font-text); }
 .rw-row > label, .rw-row > span:first-child { flex: 0 1 38%; min-width: 0; }
 .rw-row > .rw-tabs { flex-wrap: wrap; justify-content: flex-end; }

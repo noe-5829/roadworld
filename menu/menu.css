@@ -21,8 +21,9 @@ html, body { height: auto; min-height: 100%; }
 /* tuiles */
 .m-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2); width: 100%; max-width: calc(var(--u) * 90); }
 .m-tile { cursor: pointer; }
-.m-tile { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * .9); padding: calc(var(--u) * 1.4); background: var(--rw-paper); color: var(--rw-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); transition: transform .15s steps(3); }
-.m-tile:hover, .m-tile:focus-within { transform: translate(-3px, -3px); }
+.m-tile { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * .9); padding: calc(var(--u) * 1.4); background: var(--rw-paper); color: var(--rw-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); --rx: 0deg; --ry: 0deg; transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 1.1s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.m-tile.is-tilting { transition: transform .12s linear; }
+.m-tile:hover, .m-tile:focus-within { transform: perspective(1100px) translate(-3px, -3px) rotateX(var(--rx)) rotateY(var(--ry)); }
 .m-art { position: relative; aspect-ratio: 640 / 285; background: var(--tile); border: var(--rw-outline) solid var(--rw-ink); overflow: hidden; }
 .m-art img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .3s steps(4); }
 .m-tile:hover .m-art img, .m-tile:focus-within .m-art img { transform: translateY(-4px) scale(1.04); }
@@ -64,3 +65,6 @@ html, body { height: auto; min-height: 100%; }
 .rw-pause:has(.m-pause-tabs:empty) .rw-cols { gap: calc(var(--u) * .8); }
 .rw-pause:has(.m-pause-tabs:empty) .rw-col { gap: calc(var(--u) * .6); }
 .rw-pause:has(.m-pause-tabs:empty) { gap: calc(var(--u) * .8); padding: calc(var(--u) * 2) calc(var(--u) * 2.6); }
+
+.rw-reduced .m-tile, .rw-reduced .m-tile.is-tilting { --rx: 0deg !important; --ry: 0deg !important; }
+@media (prefers-reduced-motion: reduce) { .m-tile { --rx: 0deg !important; --ry: 0deg !important; } }
