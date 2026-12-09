@@ -1,17 +1,17 @@
 {
  "page": "ciel",
  "url": "common/sky/demo/",
- "date": "2026-12-07T18:55:27",
+ "date": "2026-12-09T11:32:09",
  "title": "Road World · Démo ciel et chargement par zones",
  "idle": {
-  "seconds": 6.2,
-  "rafFrames": 269,
-  "renderFrames": 258,
-  "fps": 41.6,
-  "rafFps": 43.4,
+  "seconds": 6.22,
+  "rafFrames": 287,
+  "renderFrames": 275,
+  "fps": 44.2,
+  "rafFps": 46.2,
   "msP50": 16.7,
   "msP95": 33.4,
-  "msMax": 233,
+  "msMax": 167,
   "calls": {
    "p50": 82,
    "p95": 82,
@@ -36,11 +36,11 @@
   "audio": 0
  },
  "timing": {
-  "dom": 185,
-  "load": 205,
-  "first": 296,
+  "dom": 193,
+  "load": 219,
+  "first": 285,
   "title": null,
-  "ready_ms": 296
+  "ready_ms": 285
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
@@ -48,33 +48,33 @@
  "started_via": null,
  "keys": {
   "seconds": 30.03,
-  "rafFrames": 1480,
-  "renderFrames": 1480,
-  "fps": 49.3,
-  "rafFps": 49.3,
+  "rafFrames": 1532,
+  "renderFrames": 1532,
+  "fps": 51,
+  "rafFps": 51,
   "msP50": 16.7,
   "msP95": 33.4,
-  "msMax": 100,
+  "msMax": 83,
   "calls": {
-   "p50": 86,
-   "p95": 96,
-   "max": 105
+   "p50": 85,
+   "p95": 98,
+   "max": 103
   },
   "tris": {
-   "p50": 4205,
-   "p95": 4799,
-   "max": 5231
+   "p50": 4129,
+   "p95": 4809,
+   "max": 5145
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 278,
+  "geometries": 273,
   "textures": 1,
   "programs": 5,
-  "pixelRatio": 0.7000000000000001,
+  "pixelRatio": 0.8,
   "size": [
-   560,
-   315
+   640,
+   360
   ],
   "audio": 0
  },
@@ -138,6 +138,7 @@
   "common/ui/pause.js",
   "common/ui/screens.css",
   "common/ui/settings.js",
+  "common/ui/shop.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
   "vendor/three/three.min.js"

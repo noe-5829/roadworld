@@ -3,7 +3,7 @@
 // RÈGLE ABSOLUE : jamais de fumée vers la caméra. Capot abîmé = flammes sur le capot (fx.flame) ; voir common/fx.
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const GLASS_COL = { ok: 0x0f1b28, cracked: 0xa9b8c4, burnt: 0x070707 };
-import { DEBRIS_FOR, bakedDebris } from './glb.js';
+import { boxPart, assemble } from './geo.js';
 const DETACH = ['hood', 'door_l', 'door_r', 'bumper_f', 'bumper_r', 'mirror_l', 'mirror_r'];
 
 export function installDamage(R) {
@@ -41,16 +41,18 @@ export function installDamage(R) {
   }
 
   /** Extrait un élément de la carrosserie (plages de sommets) et le lance en l'air sous forme d'objet libre. */
-  /** Modèle .glb : la carrosserie est d'un seul bloc, alors la pièce « part » sous forme de débris Kenney (porte, pare-chocs, plaque…). */
+  /** Modèle .glb : la carrosserie est d'un seul bloc, alors la pièce « part » sous forme de débris construits en code (plaque de capot, porte, pare-chocs, rétroviseur). */
+  function debrisParts(tag) {
+    const d = tpl.dims, W2 = d.width, paintHex = tpl.paintable ? v.color : 0xcfd3d8, B = (c, sz, hex) => boxPart(THREE, c, sz, hex, '', 'fixed');
+    if (tag === 'hood') return [B([0, 0, 0], [W2 * 0.62, 0.05, 0.95], paintHex), B([0, 0.04, 0], [W2 * 0.3, 0.03, 0.4], 0x2a2c31)];
+    if (tag.startsWith('door')) return [B([0, 0, 0], [0.06, 0.62, 1.0], paintHex), B([0, 0.26, 0], [0.07, 0.24, 0.8], 0x0f1b28)];
+    if (tag.startsWith('bumper')) return [B([0, 0, 0], [W2 * 0.8, 0.2, 0.18], 0x15171a), B([0, 0.02, 0.05], [W2 * 0.7, 0.08, 0.1], 0x8d9499)];
+    return [B([0, 0, 0], [0.16, 0.12, 0.08], 0x15171a)];                                   // rétroviseur
+  }
   function detachGlb(tag, push, power) {
-    const name = DEBRIS_FOR[tag], bank = bakedDebris(THREE).get(name);
-    if (!bank || v.parts[tag] === false) return false;
-    const P = [], N = [], C = [], c = new THREE.Color(), pc = new THREE.Color().set(v.color).convertSRGBToLinear();
-    for (const p of bank) {
-      if (p.paint && tpl.paintable) c.copy(pc); else c.set(p.hex).convertSRGBToLinear();
-      for (let i = 0; i < p.pos.length; i += 3) { P.push(p.pos[i], p.pos[i + 1], p.pos[i + 2]); N.push(p.nor[i], p.nor[i + 1], p.nor[i + 2]); C.push(c.r, c.g, c.b); }
-    }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    if (v.parts[tag] === false || !tpl.anchors[tag]) return false;
+    const a2 = assemble(debrisParts(tag), THREE), geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(a2.pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(a2.nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(a2.col, 3));
     geo.computeBoundingSphere();
     const g = new THREE.Group(), m = new THREE.Mesh(geo, R.mats.fixed); m.castShadow = true; g.add(m);
     const a = tpl.anchors[tag]; v.group.updateMatrixWorld(true);

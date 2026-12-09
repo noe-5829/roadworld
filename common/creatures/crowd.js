@@ -79,6 +79,7 @@ export function createCrowd(type, opts) {
         if (d2 > (cur === -1 ? frIn2 : fr2)) lod = -1;
         else if (d2 < (cur === 0 ? nrOut2 : nr2)) lod = 0;
         else lod = 1;
+        if (m.dead && lod === 1) lod = 0;                           // un cadavre garde son modèle complet (chute animée, membres arrachés)
         m._lod = lod;
         m._acc += dt;
         if (lod === 0) {

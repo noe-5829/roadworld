@@ -31,12 +31,34 @@ const TABLE = {
 };
 const GRAZERS = ['deer', 'cow', 'sheep', 'ibex', 'dahu', 'hare'];             // brouttent au repos
 
+
+// Combat : points de vie, couleur du sang/de la matière, résistances par type de coup (bullet, rocket, blade, ram), masse (choc),
+// hit = agrandissement des zones de touche (les animaux sont plus faciles à toucher que les monstres), corpse = secondes avant disparition.
+const RED = 0xa01818;
+const COMBAT = {
+  deer: { hp: 45, mass: 90 }, wolf: { hp: 50, mass: 45 }, hare: { hp: 8, mass: 4 }, fox: { hp: 16, mass: 9 }, lizard: { hp: 5, mass: 1 }, scorpion: { hp: 6, mass: 1, blood: 0xc8d83a },
+  cow: { hp: 110, mass: 600 }, sheep: { hp: 55, mass: 70 }, ibex: { hp: 60, mass: 80 }, dahu: { hp: 55, mass: 70 }, dog: { hp: 45, mass: 25 }, pigeon: { hp: 3, mass: 0.4 },
+  sparrow: { hp: 2, mass: 0.05 }, crow: { hp: 4, mass: 0.5 }, gull: { hp: 4, mass: 0.8 }, eagle: { hp: 12, mass: 4 }, parrot: { hp: 3, mass: 0.4 },
+  fish_small: { hp: 2, mass: 0.3, blood: 0xb02020 }, fish_big: { hp: 8, mass: 6 }, butterfly: { hp: 1, mass: 0, blood: 0xd8d84a }, bee: { hp: 1, mass: 0, blood: 0xd8d84a },
+  dragonfly: { hp: 1, mass: 0, blood: 0xd8d84a }, firefly: { hp: 1, mass: 0, blood: 0xd8f040 },
+  // boss et monstres : plus résistants, matière propre, zones de touche à taille réelle
+  spider: { hp: 320, mass: 300, blood: 0xb8d030, hit: 1, corpse: 12, resist: { bullet: 0.8 } },
+  wendigo: { hp: 140, mass: 120, blood: 0x4a0f12, hit: 1, corpse: 10, resist: {} },
+  cursed_birch: { hp: 220, mass: 350, blood: 0xd99a2a, hit: 1, corpse: 10, resist: { bullet: 0.8, rocket: 1.3, blade: 1.2, ram: 0.8 } },
+  sand_colossus: { hp: 420, mass: 900, blood: 0xe0b060, hit: 1, corpse: 10, resist: { bullet: 0.35, rocket: 1.1, blade: 0.6, ram: 0.5 } },
+  mutant_cow: { hp: 260, mass: 800, blood: 0x7bd13a, hit: 1, corpse: 10, resist: { bullet: 0.9 } },
+  rock_troll: { hp: 360, mass: 700, blood: 0x7a8a78, hit: 1, corpse: 10, resist: { bullet: 0.5, rocket: 1, blade: 0.7, ram: 0.6 } },
+  rat_king: { hp: 95, mass: 60, blood: RED, hit: 1, corpse: 10, resist: {} },
+};
+
 export const META = {};
 const ALIASES = {};
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 for (const id of Object.keys(TABLE)) {
   const [name, kind, biomes, variants, scale, build, extra] = TABLE[id];
   META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: (extra && extra.habitat) || 'ground', insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit) };
+  const cb = COMBAT[id] || {}, monster = kind === 'monster' || kind === 'spider';
+  Object.assign(META[id], { hp: cb.hp || 10, mass: cb.mass === undefined ? 10 : cb.mass, blood: cb.blood || RED, resist: cb.resist || null, hit: cb.hit || (kind === 'animal' ? 1.4 : kind === 'ambient' ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
   ALIASES[id] = id; ALIASES[norm(name)] = id;
 }
 Object.assign(ALIASES, { cerf: 'deer', loup: 'wolf', lievre: 'hare', renard: 'fox', lezard: 'lizard', vache: 'cow', mouton: 'sheep', bouquetin: 'ibex', chien: 'dog', araignee: 'spider', giant_spider: 'spider',

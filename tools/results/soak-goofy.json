@@ -1,0 +1,2418 @@
+{
+ "game": "goofy",
+ "date": "2026-12-08T08:41:17",
+ "minutes_voulues": 30.0,
+ "interval_s": 30,
+ "browser": "158.0.8127.88",
+ "viewport": {
+  "width": 800,
+  "height": 450
+ },
+ "sauvegarde_de_depart": "riche (GOOFY_SEED)",
+ "timing": {
+  "dom": 492,
+  "load": 495,
+  "first": 2628,
+  "title": 6795,
+  "ready_ms": 6795
+ },
+ "title_screen": "Jouer",
+ "cycles": 59,
+ "effacer": {
+  "avant": "{\"v\":1,\"data\":{\"progress\":{\"money\":1291448,\"armor\":true,\"cannon\":true,\"lev\":true,\"a\":59,\"c\":49,\"p\":32,\"o\":34,\"eggs\":[],\"cars\":[\"compact\",\"sport\",\"sedan\"],\"car\":\"compact\",\"biomes\":[1,2,3,9,8,0,4,5],\"points\":569148,\"step\":8,\"engine\":true,\"mk\":171,\"bestJump\":99}}}",
+  "boutons_pause": [
+   "1—Réparer",
+   "2300 $Gabriel Vatal",
+   "3400 $Pluie de météores",
+   "4500 $Boss",
+   "5600 $Chaos total",
+   "6✓Blindage",
+   "7✓Moteur renforcé",
+   "8✓Canon automatique",
+   "9✓Léviathan",
+   "0800 $Araignée géante"
+  ],
+  "boutons_reglages": [
+   "1—Réparer",
+   "2300 $Gabriel Vatal",
+   "3400 $Pluie de météores",
+   "4500 $Boss",
+   "5600 $Chaos total",
+   "6✓Blindage",
+   "7✓Moteur renforcé",
+   "8✓Canon automatique",
+   "9✓Léviathan",
+   "0800 $Araignée géante",
+   "★Niveau 10 · 569 148 pts",
+   "ZQSDConduire",
+   "ACroisière",
+   "TabNitro",
+   "EspaceDrift · monter",
+   "FCDescendre · rappeler",
+   "ERXVol · turbo · normal",
+   "KVoitures",
+   "UAméliorer",
+   "GUn truc goofy"
+  ],
+  "bouton_effacer": true,
+  "confirmation_vue": true,
+  "confirmation_cliquee": true,
+  "page_rechargee_par_le_jeu": true,
+  "apres_10s": "{\"v\":1,\"data\":{}}",
+  "apres_rechargement": "{\"v\":1,\"data\":{}}",
+  "apres_relance": "{\"v\":1,\"data\":{\"progress\":{\"money\":100,\"armor\":false,\"cannon\":false,\"lev\":false,\"a\":0,\"c\":0,\"p\":0,\"o\":0,\"eggs\":[],\"cars\":[\"compact\"],\"car\":\"compact\",\"biomes\":[1],\"engine\":false}}}",
+  "ecarts_avec_partie_neuve": [],
+  "verdict": "efface"
+ },
+ "crashed": false,
+ "rows": [
+  {
+   "t": 0,
+   "phase": "démarrage",
+   "errors": 0,
+   "heap_mb": 9.0,
+   "nodes": 644,
+   "listeners": 44,
+   "documents": 1,
+   "fps": 0,
+   "raf_fps": 0,
+   "ms_p95": 0,
+   "ms_max": 0,
+   "frames": 0,
+   "calls_p95": 0,
+   "calls_max": 0,
+   "tris_p95": 0,
+   "tris_max": 0,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 183,
+    "textures": 4,
+    "programs": 28
+   },
+   "scene": {
+    "objects": 868,
+    "meshes": 701,
+    "names": {}
+   },
+   "save": {
+    "money": 2000000,
+    "points": 20000,
+    "step": 2,
+    "car": "sport"
+   },
+   "rss_mb": 629,
+   "rss_gpu_mb": 219,
+   "rss_renderer_mb": 168
+  },
+  {
+   "t": 1,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 9.0,
+   "nodes": 644,
+   "listeners": 44,
+   "documents": 1,
+   "fps": 0.8,
+   "raf_fps": 0.8,
+   "ms_p95": 1333.3,
+   "ms_max": 1333,
+   "frames": 1,
+   "calls_p95": 222,
+   "calls_max": 222,
+   "tris_p95": 464820,
+   "tris_max": 464820,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 185,
+    "textures": 5,
+    "programs": 28
+   },
+   "scene": {
+    "objects": 879,
+    "meshes": 707,
+    "names": {}
+   },
+   "save": {
+    "money": 2000000,
+    "points": 20000,
+    "step": 2,
+    "car": "sport"
+   },
+   "rss_mb": 629,
+   "rss_gpu_mb": 218,
+   "rss_renderer_mb": 168
+  },
+  {
+   "t": 31,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 11.1,
+   "nodes": 849,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 0.9,
+   "raf_fps": 0.9,
+   "ms_p95": 2133.2,
+   "ms_max": 3017,
+   "frames": 27,
+   "calls_p95": 344,
+   "calls_max": 345,
+   "tris_p95": 511422,
+   "tris_max": 516554,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 242,
+    "textures": 6,
+    "programs": 28
+   },
+   "scene": {
+    "objects": 1273,
+    "meshes": 961,
+    "names": {}
+   },
+   "save": {
+    "money": 870404,
+    "points": 21404,
+    "step": 3,
+    "car": "sport"
+   },
+   "rss_mb": 662,
+   "rss_gpu_mb": 237,
+   "rss_renderer_mb": 184
+  },
+  {
+   "t": 62,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 12.4,
+   "nodes": 934,
+   "listeners": 78,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 2016.5,
+   "ms_max": 2167,
+   "frames": 29,
+   "calls_p95": 330,
+   "calls_max": 331,
+   "tris_p95": 591528,
+   "tris_max": 592230,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 257,
+    "textures": 9,
+    "programs": 29
+   },
+   "scene": {
+    "objects": 1338,
+    "meshes": 983,
+    "names": {}
+   },
+   "save": {
+    "money": 872314,
+    "points": 25714,
+    "step": 4,
+    "car": "compact"
+   },
+   "rss_mb": 700,
+   "rss_gpu_mb": 276,
+   "rss_renderer_mb": 182
+  },
+  {
+   "t": 92,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 13.3,
+   "nodes": 849,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 1883.3,
+   "ms_max": 1933,
+   "frames": 34,
+   "calls_p95": 403,
+   "calls_max": 406,
+   "tris_p95": 527750,
+   "tris_max": 531915,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 301,
+    "textures": 19,
+    "programs": 29
+   },
+   "scene": {
+    "objects": 1542,
+    "meshes": 1120,
+    "names": {}
+   },
+   "save": {
+    "money": 871448,
+    "points": 31548,
+    "step": 5,
+    "car": "compact"
+   },
+   "rss_mb": 706,
+   "rss_gpu_mb": 281,
+   "rss_renderer_mb": 184
+  },
+  {
+   "t": 122,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 13.6,
+   "nodes": 876,
+   "listeners": 74,
+   "documents": 1,
+   "fps": 1.5,
+   "raf_fps": 1.5,
+   "ms_p95": 1466.6,
+   "ms_max": 2200,
+   "frames": 47,
+   "calls_p95": 387,
+   "calls_max": 389,
+   "tris_p95": 643849,
+   "tris_max": 648291,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 302,
+    "textures": 19,
+    "programs": 29
+   },
+   "scene": {
+    "objects": 1495,
+    "meshes": 1089,
+    "names": {}
+   },
+   "save": {
+    "money": 888300,
+    "points": 58000,
+    "step": 6,
+    "car": "compact"
+   },
+   "rss_mb": 706,
+   "rss_gpu_mb": 280,
+   "rss_renderer_mb": 185
+  },
+  {
+   "t": 152,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 14.1,
+   "nodes": 895,
+   "listeners": 75,
+   "documents": 1,
+   "fps": 1.2,
+   "raf_fps": 1.2,
+   "ms_p95": 1533.3,
+   "ms_max": 3267,
+   "frames": 37,
+   "calls_p95": 456,
+   "calls_max": 479,
+   "tris_p95": 682765,
+   "tris_max": 683437,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 358,
+    "textures": 27,
+    "programs": 29
+   },
+   "scene": {
+    "objects": 1635,
+    "meshes": 1187,
+    "names": {}
+   },
+   "save": {
+    "money": 871744,
+    "points": 62444,
+    "step": 7,
+    "car": "compact"
+   },
+   "rss_mb": 711,
+   "rss_gpu_mb": 282,
+   "rss_renderer_mb": 188
+  },
+  {
+   "t": 183,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 14.0,
+   "nodes": 847,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.4,
+   "raf_fps": 1.4,
+   "ms_p95": 2083.3,
+   "ms_max": 2850,
+   "frames": 41,
+   "calls_p95": 385,
+   "calls_max": 390,
+   "tris_p95": 645204,
+   "tris_max": 666566,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 356,
+    "textures": 27,
+    "programs": 29
+   },
+   "scene": {
+    "objects": 1513,
+    "meshes": 1109,
+    "names": {}
+   },
+   "save": {
+    "money": 839770,
+    "points": 68870,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 711,
+   "rss_gpu_mb": 284,
+   "rss_renderer_mb": 186
+  },
+  {
+   "t": 214,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 14.2,
+   "nodes": 956,
+   "listeners": 79,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 3516.5,
+   "ms_max": 4333,
+   "frames": 35,
+   "calls_p95": 479,
+   "calls_max": 492,
+   "tris_p95": 1010202,
+   "tris_max": 1010402,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 393,
+    "textures": 33,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1425,
+    "meshes": 1066,
+    "names": {}
+   },
+   "save": {
+    "money": 843850,
+    "points": 74750,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 724,
+   "rss_gpu_mb": 291,
+   "rss_renderer_mb": 191
+  },
+  {
+   "t": 245,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 14.2,
+   "nodes": 893,
+   "listeners": 75,
+   "documents": 1,
+   "fps": 0.7,
+   "raf_fps": 0.7,
+   "ms_p95": 2316.6,
+   "ms_max": 2917,
+   "frames": 23,
+   "calls_p95": 431,
+   "calls_max": 432,
+   "tris_p95": 957884,
+   "tris_max": 959576,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 405,
+    "textures": 34,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1419,
+    "meshes": 1040,
+    "names": {}
+   },
+   "save": {
+    "money": 867052,
+    "points": 97952,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 725,
+   "rss_gpu_mb": 293,
+   "rss_renderer_mb": 191
+  },
+  {
+   "t": 276,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 14.6,
+   "nodes": 912,
+   "listeners": 76,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 1883.4,
+   "ms_max": 2267,
+   "frames": 32,
+   "calls_p95": 426,
+   "calls_max": 428,
+   "tris_p95": 737587,
+   "tris_max": 738198,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 446,
+    "textures": 42,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1603,
+    "meshes": 1174,
+    "names": {}
+   },
+   "save": {
+    "money": 869788,
+    "points": 102488,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 735,
+   "rss_gpu_mb": 302,
+   "rss_renderer_mb": 192
+  },
+  {
+   "t": 322,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 15.6,
+   "nodes": 852,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 2033.3,
+   "ms_max": 2717,
+   "frames": 51,
+   "calls_p95": 445,
+   "calls_max": 450,
+   "tris_p95": 805687,
+   "tris_max": 806655,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 477,
+    "textures": 42,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1900,
+    "meshes": 1301,
+    "names": {}
+   },
+   "save": {
+    "money": 873820,
+    "points": 106520,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 743,
+   "rss_gpu_mb": 307,
+   "rss_renderer_mb": 193
+  },
+  {
+   "t": 353,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 15.7,
+   "nodes": 919,
+   "listeners": 76,
+   "documents": 1,
+   "fps": 1.3,
+   "raf_fps": 1.3,
+   "ms_p95": 1733.2,
+   "ms_max": 1833,
+   "frames": 40,
+   "calls_p95": 468,
+   "calls_max": 479,
+   "tris_p95": 657087,
+   "tris_max": 662515,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 564,
+    "textures": 50,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1967,
+    "meshes": 1343,
+    "names": {}
+   },
+   "save": {
+    "money": 894662,
+    "points": 129162,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 749,
+   "rss_gpu_mb": 310,
+   "rss_renderer_mb": 197
+  },
+  {
+   "t": 383,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.0,
+   "nodes": 856,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.7,
+   "raf_fps": 1.7,
+   "ms_p95": 1250,
+   "ms_max": 1467,
+   "frames": 53,
+   "calls_p95": 283,
+   "calls_max": 299,
+   "tris_p95": 454325,
+   "tris_max": 468765,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 601,
+    "textures": 50,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1838,
+    "meshes": 1258,
+    "names": {}
+   },
+   "save": {
+    "money": 928642,
+    "points": 163142,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 751,
+   "rss_gpu_mb": 311,
+   "rss_renderer_mb": 197
+  },
+  {
+   "t": 413,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.1,
+   "nodes": 892,
+   "listeners": 74,
+   "documents": 1,
+   "fps": 1.5,
+   "raf_fps": 1.5,
+   "ms_p95": 1449.9,
+   "ms_max": 2333,
+   "frames": 46,
+   "calls_p95": 446,
+   "calls_max": 453,
+   "tris_p95": 578001,
+   "tris_max": 579091,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 666,
+    "textures": 51,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1759,
+    "meshes": 1197,
+    "names": {}
+   },
+   "save": {
+    "money": 930550,
+    "points": 166850,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 757,
+   "rss_gpu_mb": 314,
+   "rss_renderer_mb": 200
+  },
+  {
+   "t": 444,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 15.6,
+   "nodes": 857,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.3,
+   "raf_fps": 1.3,
+   "ms_p95": 1783.2,
+   "ms_max": 1800,
+   "frames": 40,
+   "calls_p95": 451,
+   "calls_max": 453,
+   "tris_p95": 706353,
+   "tris_max": 708979,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 690,
+    "textures": 53,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1335,
+    "meshes": 944,
+    "names": {}
+   },
+   "save": {
+    "money": 939552,
+    "points": 175852,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 757,
+   "rss_gpu_mb": 314,
+   "rss_renderer_mb": 200
+  },
+  {
+   "t": 475,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 15.9,
+   "nodes": 893,
+   "listeners": 74,
+   "documents": 1,
+   "fps": 1.2,
+   "raf_fps": 1.2,
+   "ms_p95": 1750,
+   "ms_max": 1833,
+   "frames": 36,
+   "calls_p95": 441,
+   "calls_max": 444,
+   "tris_p95": 779486,
+   "tris_max": 786278,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 726,
+    "textures": 60,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1442,
+    "meshes": 1026,
+    "names": {}
+   },
+   "save": {
+    "money": 943170,
+    "points": 181270,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 760,
+   "rss_gpu_mb": 314,
+   "rss_renderer_mb": 202
+  },
+  {
+   "t": 505,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.0,
+   "nodes": 950,
+   "listeners": 78,
+   "documents": 1,
+   "fps": 1.2,
+   "raf_fps": 1.2,
+   "ms_p95": 2983.2,
+   "ms_max": 4333,
+   "frames": 34,
+   "calls_p95": 452,
+   "calls_max": 452,
+   "tris_p95": 796141,
+   "tris_max": 797895,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 718,
+    "textures": 60,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1392,
+    "meshes": 993,
+    "names": {}
+   },
+   "save": {
+    "money": 945770,
+    "points": 183870,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 765,
+   "rss_gpu_mb": 321,
+   "rss_renderer_mb": 202
+  },
+  {
+   "t": 536,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.2,
+   "nodes": 864,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 1799.9,
+   "ms_max": 1817,
+   "frames": 30,
+   "calls_p95": 433,
+   "calls_max": 437,
+   "tris_p95": 755638,
+   "tris_max": 764488,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 754,
+    "textures": 66,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1447,
+    "meshes": 1010,
+    "names": {}
+   },
+   "save": {
+    "money": 947744,
+    "points": 187644,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 771,
+   "rss_gpu_mb": 326,
+   "rss_renderer_mb": 202
+  },
+  {
+   "t": 567,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.2,
+   "nodes": 905,
+   "listeners": 75,
+   "documents": 1,
+   "fps": 1.6,
+   "raf_fps": 1.6,
+   "ms_p95": 1549.9,
+   "ms_max": 1633,
+   "frames": 52,
+   "calls_p95": 315,
+   "calls_max": 348,
+   "tris_p95": 538904,
+   "tris_max": 622114,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 769,
+    "textures": 66,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1308,
+    "meshes": 930,
+    "names": {}
+   },
+   "save": {
+    "money": 974636,
+    "points": 214536,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 771,
+   "rss_gpu_mb": 324,
+   "rss_renderer_mb": 204
+  },
+  {
+   "t": 598,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.5,
+   "nodes": 942,
+   "listeners": 77,
+   "documents": 1,
+   "fps": 1.6,
+   "raf_fps": 1.6,
+   "ms_p95": 1366.6,
+   "ms_max": 1500,
+   "frames": 49,
+   "calls_p95": 438,
+   "calls_max": 441,
+   "tris_p95": 783630,
+   "tris_max": 786702,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 789,
+    "textures": 68,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1477,
+    "meshes": 996,
+    "names": {}
+   },
+   "save": {
+    "money": 983706,
+    "points": 225406,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 776,
+   "rss_gpu_mb": 327,
+   "rss_renderer_mb": 206
+  },
+  {
+   "t": 640,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.7,
+   "nodes": 865,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 2366.6,
+   "ms_max": 2483,
+   "frames": 46,
+   "calls_p95": 446,
+   "calls_max": 455,
+   "tris_p95": 794466,
+   "tris_max": 799500,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 806,
+    "textures": 70,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1410,
+    "meshes": 961,
+    "names": {}
+   },
+   "save": {
+    "money": 992586,
+    "points": 234286,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 774,
+   "rss_gpu_mb": 325,
+   "rss_renderer_mb": 206
+  },
+  {
+   "t": 670,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.8,
+   "nodes": 928,
+   "listeners": 76,
+   "documents": 1,
+   "fps": 1.2,
+   "raf_fps": 1.2,
+   "ms_p95": 1983.2,
+   "ms_max": 2067,
+   "frames": 36,
+   "calls_p95": 349,
+   "calls_max": 372,
+   "tris_p95": 760107,
+   "tris_max": 762617,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 834,
+    "textures": 75,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1483,
+    "meshes": 1013,
+    "names": {}
+   },
+   "save": {
+    "money": 993922,
+    "points": 237422,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 776,
+   "rss_gpu_mb": 326,
+   "rss_renderer_mb": 207
+  },
+  {
+   "t": 701,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.7,
+   "nodes": 867,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 1916.6,
+   "ms_max": 2600,
+   "frames": 34,
+   "calls_p95": 415,
+   "calls_max": 417,
+   "tris_p95": 745204,
+   "tris_max": 746690,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 813,
+    "textures": 75,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1446,
+    "meshes": 1003,
+    "names": {}
+   },
+   "save": {
+    "money": 996362,
+    "points": 239862,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 773,
+   "rss_gpu_mb": 326,
+   "rss_renderer_mb": 204
+  },
+  {
+   "t": 732,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 17.2,
+   "nodes": 873,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.3,
+   "raf_fps": 1.3,
+   "ms_p95": 1450,
+   "ms_max": 1567,
+   "frames": 39,
+   "calls_p95": 364,
+   "calls_max": 413,
+   "tris_p95": 685805,
+   "tris_max": 692529,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 850,
+    "textures": 79,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1564,
+    "meshes": 1080,
+    "names": {}
+   },
+   "save": {
+    "money": 1002964,
+    "points": 248264,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 776,
+   "rss_gpu_mb": 328,
+   "rss_renderer_mb": 205
+  },
+  {
+   "t": 763,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 17.1,
+   "nodes": 872,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 2083.2,
+   "ms_max": 2300,
+   "frames": 34,
+   "calls_p95": 299,
+   "calls_max": 300,
+   "tris_p95": 746296,
+   "tris_max": 746666,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 851,
+    "textures": 79,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1517,
+    "meshes": 1054,
+    "names": {}
+   },
+   "save": {
+    "money": 1006308,
+    "points": 251608,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 775,
+   "rss_gpu_mb": 327,
+   "rss_renderer_mb": 205
+  },
+  {
+   "t": 794,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 17.3,
+   "nodes": 934,
+   "listeners": 76,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 1933.2,
+   "ms_max": 2083,
+   "frames": 33,
+   "calls_p95": 468,
+   "calls_max": 472,
+   "tris_p95": 929176,
+   "tris_max": 931634,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 862,
+    "textures": 79,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1563,
+    "meshes": 1079,
+    "names": {}
+   },
+   "save": {
+    "money": 1010780,
+    "points": 257880,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 779,
+   "rss_gpu_mb": 329,
+   "rss_renderer_mb": 207
+  },
+  {
+   "t": 825,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 17.0,
+   "nodes": 883,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 1950,
+   "ms_max": 1950,
+   "frames": 30,
+   "calls_p95": 487,
+   "calls_max": 488,
+   "tris_p95": 1034412,
+   "tris_max": 1035510,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 873,
+    "textures": 79,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1363,
+    "meshes": 950,
+    "names": {}
+   },
+   "save": {
+    "money": 1014326,
+    "points": 261426,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 776,
+   "rss_gpu_mb": 328,
+   "rss_renderer_mb": 205
+  },
+  {
+   "t": 855,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 16.8,
+   "nodes": 876,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 0.8,
+   "raf_fps": 0.8,
+   "ms_p95": 1983.2,
+   "ms_max": 2200,
+   "frames": 26,
+   "calls_p95": 345,
+   "calls_max": 367,
+   "tris_p95": 768088,
+   "tris_max": 782410,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 890,
+    "textures": 85,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1336,
+    "meshes": 915,
+    "names": {}
+   },
+   "save": {
+    "money": 1018886,
+    "points": 267786,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 777,
+   "rss_gpu_mb": 328,
+   "rss_renderer_mb": 206
+  },
+  {
+   "t": 885,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 17.1,
+   "nodes": 932,
+   "listeners": 75,
+   "documents": 1,
+   "fps": 1.4,
+   "raf_fps": 1.4,
+   "ms_p95": 1783.3,
+   "ms_max": 1917,
+   "frames": 43,
+   "calls_p95": 393,
+   "calls_max": 400,
+   "tris_p95": 837450,
+   "tris_max": 846602,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 935,
+    "textures": 93,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1430,
+    "meshes": 961,
+    "names": {}
+   },
+   "save": {
+    "money": 1023728,
+    "points": 274428,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 780,
+   "rss_gpu_mb": 329,
+   "rss_renderer_mb": 208
+  },
+  {
+   "t": 916,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 17.3,
+   "nodes": 878,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 1816.6,
+   "ms_max": 1967,
+   "frames": 34,
+   "calls_p95": 295,
+   "calls_max": 303,
+   "tris_p95": 592813,
+   "tris_max": 614031,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 951,
+    "textures": 93,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1474,
+    "meshes": 960,
+    "names": {}
+   },
+   "save": {
+    "money": 1030184,
+    "points": 280884,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 780,
+   "rss_gpu_mb": 330,
+   "rss_renderer_mb": 207
+  },
+  {
+   "t": 953,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 17.5,
+   "nodes": 878,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.6,
+   "raf_fps": 1.6,
+   "ms_p95": 1300,
+   "ms_max": 1800,
+   "frames": 62,
+   "calls_p95": 315,
+   "calls_max": 316,
+   "tris_p95": 520812,
+   "tris_max": 522544,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 997,
+    "textures": 93,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1455,
+    "meshes": 932,
+    "names": {}
+   },
+   "save": {
+    "money": 1033884,
+    "points": 284584,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 781,
+   "rss_gpu_mb": 330,
+   "rss_renderer_mb": 207
+  },
+  {
+   "t": 984,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.0,
+   "nodes": 881,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.7,
+   "raf_fps": 1.7,
+   "ms_p95": 1049.9,
+   "ms_max": 1400,
+   "frames": 50,
+   "calls_p95": 381,
+   "calls_max": 382,
+   "tris_p95": 555794,
+   "tris_max": 555874,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1053,
+    "textures": 95,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1645,
+    "meshes": 1029,
+    "names": {}
+   },
+   "save": {
+    "money": 1036358,
+    "points": 288858,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 790,
+   "rss_gpu_mb": 335,
+   "rss_renderer_mb": 212
+  },
+  {
+   "t": 1014,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.1,
+   "nodes": 888,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.7,
+   "raf_fps": 1.7,
+   "ms_p95": 1200,
+   "ms_max": 2467,
+   "frames": 56,
+   "calls_p95": 362,
+   "calls_max": 395,
+   "tris_p95": 529176,
+   "tris_max": 533691,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1123,
+    "textures": 99,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1516,
+    "meshes": 961,
+    "names": {}
+   },
+   "save": {
+    "money": 1043630,
+    "points": 296130,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 790,
+   "rss_gpu_mb": 333,
+   "rss_renderer_mb": 214
+  },
+  {
+   "t": 1045,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.0,
+   "nodes": 971,
+   "listeners": 78,
+   "documents": 1,
+   "fps": 1.6,
+   "raf_fps": 1.6,
+   "ms_p95": 1566.6,
+   "ms_max": 1600,
+   "frames": 50,
+   "calls_p95": 402,
+   "calls_max": 404,
+   "tris_p95": 662455,
+   "tris_max": 665693,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1177,
+    "textures": 103,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1343,
+    "meshes": 867,
+    "names": {}
+   },
+   "save": {
+    "money": 1046036,
+    "points": 300336,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 793,
+   "rss_gpu_mb": 335,
+   "rss_renderer_mb": 215
+  },
+  {
+   "t": 1076,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 17.9,
+   "nodes": 890,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.5,
+   "raf_fps": 1.5,
+   "ms_p95": 1766.6,
+   "ms_max": 2950,
+   "frames": 47,
+   "calls_p95": 388,
+   "calls_max": 393,
+   "tris_p95": 799224,
+   "tris_max": 805001,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1217,
+    "textures": 109,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1179,
+    "meshes": 814,
+    "names": {}
+   },
+   "save": {
+    "money": 1053172,
+    "points": 309272,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 796,
+   "rss_gpu_mb": 336,
+   "rss_renderer_mb": 216
+  },
+  {
+   "t": 1106,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.0,
+   "nodes": 950,
+   "listeners": 76,
+   "documents": 1,
+   "fps": 0.8,
+   "raf_fps": 0.8,
+   "ms_p95": 2183.3,
+   "ms_max": 3250,
+   "frames": 25,
+   "calls_p95": 413,
+   "calls_max": 429,
+   "tris_p95": 862271,
+   "tris_max": 863734,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1223,
+    "textures": 110,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1221,
+    "meshes": 838,
+    "names": {}
+   },
+   "save": {
+    "money": 1059564,
+    "points": 315664,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 797,
+   "rss_gpu_mb": 337,
+   "rss_renderer_mb": 217
+  },
+  {
+   "t": 1137,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.4,
+   "nodes": 947,
+   "listeners": 76,
+   "documents": 1,
+   "fps": 1.3,
+   "raf_fps": 1.3,
+   "ms_p95": 1666.6,
+   "ms_max": 2383,
+   "frames": 39,
+   "calls_p95": 417,
+   "calls_max": 419,
+   "tris_p95": 852933,
+   "tris_max": 854791,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1255,
+    "textures": 110,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1462,
+    "meshes": 981,
+    "names": {}
+   },
+   "save": {
+    "money": 1067436,
+    "points": 325336,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 808,
+   "rss_gpu_mb": 346,
+   "rss_renderer_mb": 219
+  },
+  {
+   "t": 1168,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.4,
+   "nodes": 886,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 0.8,
+   "raf_fps": 0.8,
+   "ms_p95": 2066.6,
+   "ms_max": 3033,
+   "frames": 25,
+   "calls_p95": 414,
+   "calls_max": 414,
+   "tris_p95": 852898,
+   "tris_max": 862838,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1256,
+    "textures": 112,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1421,
+    "meshes": 960,
+    "names": {}
+   },
+   "save": {
+    "money": 1095052,
+    "points": 352952,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 810,
+   "rss_gpu_mb": 348,
+   "rss_renderer_mb": 219
+  },
+  {
+   "t": 1198,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.6,
+   "nodes": 890,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 2033.3,
+   "ms_max": 2283,
+   "frames": 32,
+   "calls_p95": 421,
+   "calls_max": 421,
+   "tris_p95": 831906,
+   "tris_max": 832014,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1286,
+    "textures": 118,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1411,
+    "meshes": 975,
+    "names": {}
+   },
+   "save": {
+    "money": 1102660,
+    "points": 362360,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 818,
+   "rss_gpu_mb": 356,
+   "rss_renderer_mb": 220
+  },
+  {
+   "t": 1229,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.5,
+   "nodes": 948,
+   "listeners": 76,
+   "documents": 1,
+   "fps": 0.8,
+   "raf_fps": 0.8,
+   "ms_p95": 3049.9,
+   "ms_max": 3700,
+   "frames": 24,
+   "calls_p95": 415,
+   "calls_max": 417,
+   "tris_p95": 879084,
+   "tris_max": 879634,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1282,
+    "textures": 118,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1348,
+    "meshes": 946,
+    "names": {}
+   },
+   "save": {
+    "money": 1106694,
+    "points": 366394,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 819,
+   "rss_gpu_mb": 355,
+   "rss_renderer_mb": 221
+  },
+  {
+   "t": 1278,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.6,
+   "nodes": 893,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 0.9,
+   "raf_fps": 0.9,
+   "ms_p95": 2833.3,
+   "ms_max": 4317,
+   "frames": 44,
+   "calls_p95": 447,
+   "calls_max": 449,
+   "tris_p95": 864460,
+   "tris_max": 881576,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1322,
+    "textures": 126,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1327,
+    "meshes": 957,
+    "names": {}
+   },
+   "save": {
+    "money": 1111908,
+    "points": 373408,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 820,
+   "rss_gpu_mb": 356,
+   "rss_renderer_mb": 221
+  },
+  {
+   "t": 1309,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 18.8,
+   "nodes": 887,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.3,
+   "raf_fps": 1.3,
+   "ms_p95": 2249.9,
+   "ms_max": 2983,
+   "frames": 40,
+   "calls_p95": 377,
+   "calls_max": 378,
+   "tris_p95": 842193,
+   "tris_max": 842611,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1325,
+    "textures": 126,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1359,
+    "meshes": 987,
+    "names": {}
+   },
+   "save": {
+    "money": 1119390,
+    "points": 380890,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 829,
+   "rss_gpu_mb": 365,
+   "rss_renderer_mb": 221
+  },
+  {
+   "t": 1339,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.2,
+   "nodes": 894,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 1916.6,
+   "ms_max": 2133,
+   "frames": 32,
+   "calls_p95": 425,
+   "calls_max": 426,
+   "tris_p95": 906308,
+   "tris_max": 906652,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1352,
+    "textures": 126,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1562,
+    "meshes": 1124,
+    "names": {}
+   },
+   "save": {
+    "money": 1117890,
+    "points": 381190,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 832,
+   "rss_gpu_mb": 366,
+   "rss_renderer_mb": 223
+  },
+  {
+   "t": 1370,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.2,
+   "nodes": 897,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 2016.5,
+   "ms_max": 2017,
+   "frames": 31,
+   "calls_p95": 394,
+   "calls_max": 398,
+   "tris_p95": 947986,
+   "tris_max": 949944,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1365,
+    "textures": 126,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1533,
+    "meshes": 1096,
+    "names": {}
+   },
+   "save": {
+    "money": 1125434,
+    "points": 388734,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 830,
+   "rss_gpu_mb": 366,
+   "rss_renderer_mb": 221
+  },
+  {
+   "t": 1400,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.3,
+   "nodes": 896,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 2049.9,
+   "ms_max": 2367,
+   "frames": 30,
+   "calls_p95": 447,
+   "calls_max": 447,
+   "tris_p95": 796111,
+   "tris_max": 803439,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1379,
+    "textures": 133,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1561,
+    "meshes": 1113,
+    "names": {}
+   },
+   "save": {
+    "money": 1127896,
+    "points": 392996,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 834,
+   "rss_gpu_mb": 372,
+   "rss_renderer_mb": 218
+  },
+  {
+   "t": 1431,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.6,
+   "nodes": 941,
+   "listeners": 75,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 1900,
+   "ms_max": 1933,
+   "frames": 32,
+   "calls_p95": 500,
+   "calls_max": 501,
+   "tris_p95": 853756,
+   "tris_max": 854414,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1396,
+    "textures": 135,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1704,
+    "meshes": 1209,
+    "names": {}
+   },
+   "save": {
+    "money": 1148996,
+    "points": 414096,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 837,
+   "rss_gpu_mb": 373,
+   "rss_renderer_mb": 221
+  },
+  {
+   "t": 1462,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.7,
+   "nodes": 944,
+   "listeners": 75,
+   "documents": 1,
+   "fps": 0.9,
+   "raf_fps": 0.9,
+   "ms_p95": 2266.6,
+   "ms_max": 4200,
+   "frames": 29,
+   "calls_p95": 497,
+   "calls_max": 498,
+   "tris_p95": 809004,
+   "tris_max": 810826,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1418,
+    "textures": 140,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1620,
+    "meshes": 1179,
+    "names": {}
+   },
+   "save": {
+    "money": 1162080,
+    "points": 428980,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 839,
+   "rss_gpu_mb": 376,
+   "rss_renderer_mb": 221
+  },
+  {
+   "t": 1492,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.7,
+   "nodes": 897,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.2,
+   "raf_fps": 1.2,
+   "ms_p95": 1866.6,
+   "ms_max": 2050,
+   "frames": 36,
+   "calls_p95": 346,
+   "calls_max": 351,
+   "tris_p95": 775787,
+   "tris_max": 789022,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1418,
+    "textures": 140,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1631,
+    "meshes": 1171,
+    "names": {}
+   },
+   "save": {
+    "money": 1167284,
+    "points": 434184,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 840,
+   "rss_gpu_mb": 376,
+   "rss_renderer_mb": 220
+  },
+  {
+   "t": 1523,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.9,
+   "nodes": 901,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 1983.3,
+   "ms_max": 2333,
+   "frames": 30,
+   "calls_p95": 521,
+   "calls_max": 521,
+   "tris_p95": 872790,
+   "tris_max": 873058,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1440,
+    "textures": 140,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1734,
+    "meshes": 1237,
+    "names": {}
+   },
+   "save": {
+    "money": 1167148,
+    "points": 435848,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 842,
+   "rss_gpu_mb": 378,
+   "rss_renderer_mb": 221
+  },
+  {
+   "t": 1554,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.5,
+   "nodes": 931,
+   "listeners": 74,
+   "documents": 1,
+   "fps": 0.9,
+   "raf_fps": 0.9,
+   "ms_p95": 2299.9,
+   "ms_max": 2300,
+   "frames": 29,
+   "calls_p95": 528,
+   "calls_max": 530,
+   "tris_p95": 840102,
+   "tris_max": 844096,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1435,
+    "textures": 143,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1529,
+    "meshes": 1103,
+    "names": {}
+   },
+   "save": {
+    "money": 1189048,
+    "points": 457748,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 841,
+   "rss_gpu_mb": 377,
+   "rss_renderer_mb": 220
+  },
+  {
+   "t": 1596,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.7,
+   "nodes": 961,
+   "listeners": 76,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 2266.5,
+   "ms_max": 2500,
+   "frames": 41,
+   "calls_p95": 348,
+   "calls_max": 361,
+   "tris_p95": 639404,
+   "tris_max": 644336,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1461,
+    "textures": 147,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1687,
+    "meshes": 1206,
+    "names": {}
+   },
+   "save": {
+    "money": 1216272,
+    "points": 486772,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 842,
+   "rss_gpu_mb": 377,
+   "rss_renderer_mb": 222
+  },
+  {
+   "t": 1627,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.7,
+   "nodes": 899,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.5,
+   "raf_fps": 1.5,
+   "ms_p95": 1599.9,
+   "ms_max": 1650,
+   "frames": 47,
+   "calls_p95": 417,
+   "calls_max": 428,
+   "tris_p95": 663050,
+   "tris_max": 668540,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1468,
+    "textures": 147,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1593,
+    "meshes": 1142,
+    "names": {}
+   },
+   "save": {
+    "money": 1228594,
+    "points": 499094,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 842,
+   "rss_gpu_mb": 377,
+   "rss_renderer_mb": 222
+  },
+  {
+   "t": 1657,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.8,
+   "nodes": 903,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.1,
+   "raf_fps": 1.1,
+   "ms_p95": 1966.6,
+   "ms_max": 2033,
+   "frames": 34,
+   "calls_p95": 438,
+   "calls_max": 441,
+   "tris_p95": 632798,
+   "tris_max": 639542,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1498,
+    "textures": 154,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1661,
+    "meshes": 1195,
+    "names": {}
+   },
+   "save": {
+    "money": 1230924,
+    "points": 503224,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 844,
+   "rss_gpu_mb": 379,
+   "rss_renderer_mb": 222
+  },
+  {
+   "t": 1688,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.7,
+   "nodes": 899,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.8,
+   "raf_fps": 1.8,
+   "ms_p95": 1083.3,
+   "ms_max": 1317,
+   "frames": 54,
+   "calls_p95": 337,
+   "calls_max": 341,
+   "tris_p95": 464578,
+   "tris_max": 466218,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1506,
+    "textures": 155,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1593,
+    "meshes": 1165,
+    "names": {}
+   },
+   "save": {
+    "money": 1246036,
+    "points": 518336,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 843,
+   "rss_gpu_mb": 379,
+   "rss_renderer_mb": 222
+  },
+  {
+   "t": 1719,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.8,
+   "nodes": 964,
+   "listeners": 76,
+   "documents": 1,
+   "fps": 1.7,
+   "raf_fps": 1.7,
+   "ms_p95": 1333.3,
+   "ms_max": 1367,
+   "frames": 53,
+   "calls_p95": 390,
+   "calls_max": 396,
+   "tris_p95": 541246,
+   "tris_max": 543442,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1533,
+    "textures": 155,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1692,
+    "meshes": 1216,
+    "names": {}
+   },
+   "save": {
+    "money": 1254426,
+    "points": 528526,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 845,
+   "rss_gpu_mb": 380,
+   "rss_renderer_mb": 222
+  },
+  {
+   "t": 1750,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 19.8,
+   "nodes": 903,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.5,
+   "raf_fps": 1.5,
+   "ms_p95": 1316.6,
+   "ms_max": 2133,
+   "frames": 48,
+   "calls_p95": 397,
+   "calls_max": 398,
+   "tris_p95": 519708,
+   "tris_max": 526062,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1543,
+    "textures": 155,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1638,
+    "meshes": 1199,
+    "names": {}
+   },
+   "save": {
+    "money": 1284134,
+    "points": 558234,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 847,
+   "rss_gpu_mb": 380,
+   "rss_renderer_mb": 224
+  },
+  {
+   "t": 1780,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 20.2,
+   "nodes": 998,
+   "listeners": 78,
+   "documents": 1,
+   "fps": 1.8,
+   "raf_fps": 1.8,
+   "ms_p95": 1250,
+   "ms_max": 1417,
+   "frames": 55,
+   "calls_p95": 435,
+   "calls_max": 442,
+   "tris_p95": 414392,
+   "tris_max": 489964,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1563,
+    "textures": 161,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1756,
+    "meshes": 1285,
+    "names": {}
+   },
+   "save": {
+    "money": 1291990,
+    "points": 567890,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 848,
+   "rss_gpu_mb": 381,
+   "rss_renderer_mb": 224
+  },
+  {
+   "t": 1801,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 20.4,
+   "nodes": 935,
+   "listeners": 72,
+   "documents": 1,
+   "fps": 1.9,
+   "raf_fps": 1.9,
+   "ms_p95": 1050,
+   "ms_max": 1167,
+   "frames": 37,
+   "calls_p95": 478,
+   "calls_max": 478,
+   "tris_p95": 484719,
+   "tris_max": 487942,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1557,
+    "textures": 164,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1819,
+    "meshes": 1317,
+    "names": {}
+   },
+   "save": {
+    "money": 1293188,
+    "points": 569088,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 848,
+   "rss_gpu_mb": 381,
+   "rss_renderer_mb": 224
+  },
+  {
+   "t": 1816,
+   "phase": "fin",
+   "errors": 0,
+   "heap_mb": 20.5,
+   "nodes": 931,
+   "listeners": 77,
+   "documents": 1,
+   "fps": 1,
+   "raf_fps": 1,
+   "ms_p95": 2133.2,
+   "ms_max": 2133,
+   "frames": 15,
+   "calls_p95": 420,
+   "calls_max": 420,
+   "tris_p95": 463021,
+   "tris_max": 463021,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 1580,
+    "textures": 167,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 1843,
+    "meshes": 1345,
+    "names": {}
+   },
+   "save": {
+    "money": 1291448,
+    "points": 569148,
+    "step": 8,
+    "car": "compact"
+   },
+   "rss_mb": 847,
+   "rss_gpu_mb": 381,
+   "rss_renderer_mb": 223
+  },
+  {
+   "t": 1847,
+   "phase": "fin",
+   "errors": 0,
+   "heap_mb": 9.1,
+   "nodes": 634,
+   "listeners": 44,
+   "documents": 1,
+   "fps": 2.7,
+   "raf_fps": 25.6,
+   "ms_p95": 16.8,
+   "ms_max": 3233,
+   "frames": 28,
+   "calls_p95": 214,
+   "calls_max": 986,
+   "tris_p95": 664844,
+   "tris_max": 2478560,
+   "gpu": {
+    "renderers": 1,
+    "geometries": 181,
+    "textures": 4,
+    "programs": 28
+   },
+   "scene": {
+    "objects": 876,
+    "meshes": 704,
+    "names": {}
+   },
+   "save": {
+    "money": 100,
+    "car": "compact"
+   },
+   "rss_mb": 682,
+   "rss_gpu_mb": 262,
+   "rss_renderer_mb": 176
+  }
+ ],
+ "ui": {
+  "concession (K)": {
+   "ouvertures": 20,
+   "boutons_vus": [
+    "CitadineCommuneÀ toi",
+    "BerlineCommuneÀ toi",
+    "TaxiCommune850 $",
+    "SportiveRareChoisie",
+    "SUVRare8 500 $",
+    "Pick-upCommune900 $",
+    "FourgonnetteCommune800 $",
+    "AmbulanceRare8 000 $",
+    "CamionRare8 500 $",
+    "BusÉpique42 500 $",
+    "PatrouilleCommune900 $",
+    "IntercepteurÉpique40 000 $"
+   ],
+   "boutons_cliques": 25
+  }
+ },
+ "extra": {},
+ "screenshots": [
+  "tools/results/soak/goofy-05min.jpg",
+  "tools/results/soak/goofy-10min.jpg",
+  "tools/results/soak/goofy-16min.jpg",
+  "tools/results/soak/goofy-21min.jpg",
+  "tools/results/soak/goofy-26min.jpg",
+  "tools/results/soak/goofy-fin.jpg"
+ ],
+ "errors": [],
+ "warnings": {},
+ "duree_reelle_s": 1853
+}

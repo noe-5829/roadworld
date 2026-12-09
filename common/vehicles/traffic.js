@@ -8,7 +8,7 @@ export const TRAFFIC_COLORS = [0xc0392b, 0x2980b9, 0xf1c40f, 0x27ae60, 0xecf0f1,
 // modèles de trafic : poids (plus c'est courant, plus c'est fréquent)
 const ROAD = { compact: 5, sedan: 6, taxi: 2, suv: 3, pickup: 3, van: 3, sport: 1.5, truck: 1.5, bus: 1, ambulance: 0.4 };
 // modèles qui n'existent qu'avec les packs Kenney / Quaternius : proposés seulement s'ils sont chargés (opts.ctx)
-const GLB_EXTRA = { berline_b: 3, berline_c: 3, suv_luxe: 1.5, livraison: 2, plateau: 1.5, camion_ordures: 0.6, coupe: 1, sport_b: 1 };
+const GLB_EXTRA = { berline_b: 3, coupe: 1.2 };
 const QUIRKY = { tracteur: 1, moto: 1.5, glacier: 0.7, limousine: 0.6, citerne: 0.8, camion_pompiers: 0.4, kart: 0.5, buggy: 0.5 };
 
 function hsl(hex) {
@@ -26,6 +26,7 @@ export function similarColor(a, b) {
 
 /**
  * @param {{player?:{model:string,color?:number}, rng?:()=>number, originals?:boolean, include?:string[], exclude?:string[], memory?:number}} opts
+ *   style : 'lowpoly' réduit la part des modèles en boîtes (camion, bus, fourgon, pick-up) ;
  *   ctx : si fourni, les modèles Kenney/Quaternius supplémentaires déjà chargés entrent dans le tirage (plus de variété) ;
  *   player : le véhicule du joueur (jamais le même modèle, jamais une peinture voisine) ; include : modèles en plus (ex. 'police_patrol') ;
  *   originals : autorise les silhouettes originales de trafic (tracteur, moto, glacier…) ; memory : combien de tirages récents à éviter.
@@ -33,6 +34,8 @@ export function similarColor(a, b) {
 export function createTrafficPicker(opts = {}) {
   const rng = opts.rng || Math.random, recentM = [], recentC = [], mem = opts.memory ?? 4, pl = opts.player || {};
   const pool = { ...ROAD, ...(opts.originals ? QUIRKY : {}) };
+  // style lowpoly : les modèles en code les moins jolis (boîtes) sont rares, les voitures Quaternius sont favorisées quand elles sont chargées
+  if (opts.style === 'lowpoly') Object.assign(pool, { pickup: 1.2, van: 1.2, truck: 0.5, bus: 0.4, ambulance: 0.3, compact: 2 });
   if (opts.ctx) for (const [m, w] of Object.entries(GLB_EXTRA)) if (hasGlb(opts.ctx.THREE, m)) pool[m] = w;
   for (const m of opts.include || []) pool[m] = pool[m] || 1;
   for (const m of opts.exclude || []) delete pool[m];

@@ -1,17 +1,17 @@
 {
  "page": "menu",
  "url": "index.html",
- "date": "2026-12-07T18:51:30",
+ "date": "2026-12-09T11:28:13",
  "title": "Road World",
  "idle": {
-  "seconds": 6.1,
-  "rafFrames": 361,
+  "seconds": 6.07,
+  "rafFrames": 364,
   "renderFrames": 0,
   "fps": 0,
-  "rafFps": 59.2,
+  "rafFps": 60,
   "msP50": 16.7,
-  "msP95": 16.8,
-  "msMax": 67,
+  "msP95": 16.7,
+  "msMax": 17,
   "calls": {
    "p50": 0,
    "p95": 0,
@@ -28,23 +28,23 @@
   "audio": 0
  },
  "timing": {
-  "dom": 213,
-  "load": 214,
+  "dom": 169,
+  "load": 170,
   "first": null,
-  "title": 132,
-  "ready_ms": 214
+  "title": 115,
+  "ready_ms": 170
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "keys": {
-  "seconds": 30,
-  "rafFrames": 1800,
+  "seconds": 30.02,
+  "rafFrames": 1801,
   "renderFrames": 0,
   "fps": 0,
   "rafFps": 60,
   "msP50": 16.7,
-  "msP95": 16.7,
+  "msP95": 16.8,
   "msMax": 17,
   "calls": {
    "p50": 0,
@@ -85,6 +85,7 @@
   "common/ui/pause.js",
   "common/ui/screens.css",
   "common/ui/settings.js",
+  "common/ui/shop.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
   "index.html",

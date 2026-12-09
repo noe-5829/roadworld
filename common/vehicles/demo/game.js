@@ -13,7 +13,7 @@ const CARS = listVehicles();
 const PHYS = ['arcade', 'realistic', 'goofy'];
 let ctx, sky, fx, crowd, world, v, ui, info, picker;
 let idx = Math.max(0, CARS.findIndex((c) => c.id === Q.get('model'))), style = Q.get('style') || null, phys = Q.get('physics') || 'arcade';
-let view = 0, fir = null, firOn = false, cop = null, copTimer = 0, srcMode = Q.get('source') || 'auto', glbMsg = 'modèles Kenney/Quaternius : chargement…';
+let view = 0, fir = null, firOn = false, cop = null, copTimer = 0, srcMode = Q.get('source') || 'auto', glbMsg = 'modèles Quaternius : chargement…';
 const walls = [], statics = [], parked = [], walkers = [];
 const cam = { x: 0, y: 4, z: 8 };
 
@@ -78,7 +78,7 @@ export default defineGame({
     crowd = createCrowd(ctx, { max: 12 });
     for (let i = 0; i < 10; i++) { const side = i % 2 ? 1 : -1; walkers.push({ id: crowd.add({ x: side * 9, z: -10 - i * 6, speed: 1.4 }), x: side * 9, z: -10 - i * 6, dir: i % 3 ? 1 : -1 }); }
     for (const [i, look] of ['cop', 'swat', 'civil', 'player'].entries()) { const p = createPerson(ctx, { look, variant: i + 2 }); p.group.position.set(-8 + i * 1.6, 0, 14); ctx.scene.add(p.group); walkers.push({ person: p }); if (look === 'cop') cop = p; }
-    preloadVehicles(ctx, 'all').then((r) => { glbMsg = r.loaded.length + ' modèles Kenney/Quaternius chargés' + (r.failed.length ? ' (' + r.failed.length + ' en secours)' : ''); if (style === 'lowpoly' && srcMode !== 'code') spawn(true); });
+    preloadVehicles(ctx, 'all').then((r) => { glbMsg = r.loaded.length + ' modèles Quaternius chargés' + (r.failed.length ? ' (' + r.failed.length + ' en secours)' : ''); if (style === 'lowpoly' && srcMode !== 'code') spawn(true); });
     spawn(false);
     picker = createTrafficPicker({ player: { model: CARS[idx].id, color: CARS[idx].color }, originals: true });
     for (let i = 0; i < 6; i++) {                                   // voitures garées : jamais le modèle ni la peinture du joueur

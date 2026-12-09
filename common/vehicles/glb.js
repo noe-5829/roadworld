@@ -3,32 +3,24 @@
 // échelle du jeu), on classe chaque triangle (peinture repeignable / vitres / feux / reste) d'après la couleur de la palette Kenney
 // (ou le nom du matériau Quaternius) et on fabrique les mêmes trois couches que les modèles en code. Résultat : aucune texture ni
 // matériau propre au modèle à l'exécution (un matériau par couleur de carrosserie, comme avant), déformation, dégâts, feux,
-// vue intérieure et flammes identiques. Les roues du Kenney deviennent de vraies roues qui tournent ; les pièces `debris-*` servent de débris.
+// vue intérieure et flammes identiques. Les roues Quaternius, soudées au corps dans le .glb, en sont séparées au chargement (pneu noir + jante grise)
+// pour tourner et braquer comme celles des modèles en code.
 // Tant qu'un modèle n'est pas chargé (ou s'il échoue), le modèle en code reste utilisé : le jeu n'est jamais bloqué.
 import { boxPart, assemble, refineAssemble } from './geo.js';
 
-const BASE = (p) => '../../assets/models/' + p + '.glb';
-/** modèle du catalogue → fichier. repaint:false = livrée d'origine gardée (police, ambulance, pompiers…). */
+import { manifest } from './manifest.js';
+/** modèle du catalogue → fichier (Quaternius uniquement). repaint:false = livrée d'origine gardée (taxi, police). */
 export const GLB_ENTRIES = {
-  sedan: { src: 'vehicles/sedan' }, compact: { src: 'vehicles/hatchback-sports' }, taxi: { src: 'vehicles/taxi' }, sport: { src: 'vehicles/sedan-sports' },
-  suv: { src: 'vehicles/suv' }, van: { src: 'vehicles/van' }, ambulance: { src: 'vehicles/ambulance', repaint: false }, truck: { src: 'vehicles/truck' },
-  police_patrol: { src: 'vehicles/police', repaint: false }, police_interceptor: { src: 'vehicles-quaternius/Cop', pack: 'quaternius', repaint: false },
-  tracteur: { src: 'vehicles/tractor' }, bulldozer: { src: 'vehicles/tractor-shovel' }, camion_pompiers: { src: 'vehicles/firetruck', repaint: false },
-  kart: { src: 'vehicles/kart-ooli' }, bolide: { src: 'vehicles/race' }, glacier: { src: 'vehicles/delivery' },
-  suv_luxe: { src: 'vehicles/suv-luxury' }, livraison: { src: 'vehicles/delivery-flat' }, plateau: { src: 'vehicles/truck-flat' }, camion_ordures: { src: 'vehicles/garbage-truck', repaint: false },
-  bolide_futur: { src: 'vehicles/race-future' }, tracteur_police: { src: 'vehicles/tractor-police', repaint: false },
-  berline_b: { src: 'vehicles-quaternius/NormalCar1', pack: 'quaternius' }, berline_c: { src: 'vehicles-quaternius/NormalCar2', pack: 'quaternius' },
-  coupe: { src: 'vehicles-quaternius/SportsCar2', pack: 'quaternius' }, sport_b: { src: 'vehicles-quaternius/SportsCar', pack: 'quaternius' },
+  sedan: { src: 'vehicles-quaternius/NormalCar1', pack: 'quaternius' }, berline_b: { src: 'vehicles-quaternius/NormalCar2', pack: 'quaternius' },
+  sport: { src: 'vehicles-quaternius/SportsCar', pack: 'quaternius' }, coupe: { src: 'vehicles-quaternius/SportsCar2', pack: 'quaternius' },
+  suv: { src: 'vehicles-quaternius/SUV', pack: 'quaternius' }, taxi: { src: 'vehicles-quaternius/Taxi', pack: 'quaternius', repaint: false },
+  police_patrol: { src: 'vehicles-quaternius/Cop', pack: 'quaternius', repaint: false },
 };
-/** pièce détachable → débris Kenney utilisé quand elle « part » (la carrosserie du .glb est d'un seul bloc) */
-export const DEBRIS_FOR = { hood: 'debris-plate-a', door_l: 'debris-door', door_r: 'debris-door-window', bumper_f: 'debris-bumper', bumper_r: 'debris-bumper', mirror_l: 'debris-plate-small-a', mirror_r: 'debris-plate-small-b' };
-const DEBRIS_IDS = [...new Set(Object.values(DEBRIS_FOR))];
 const SCALE = { kenney: 1.5, quaternius: 1.05 };
 
-const bakedStore = new WeakMap(), debrisStore = new WeakMap(), registered = new WeakSet();
+const bakedStore = new WeakMap(), registered = new WeakSet();
 const mapOf = (store, THREE) => { let m = store.get(THREE); if (!m) store.set(THREE, (m = new Map())); return m; };
 export const hasGlb = (THREE, id) => mapOf(bakedStore, THREE).has(id);
-export const bakedDebris = (THREE) => mapOf(debrisStore, THREE);
 
 // ---------- couleurs ----------
 function hsl(hex) {
@@ -89,13 +81,35 @@ export function bakeScene(THREE, scene, entry) {
     for (let i = 0; i < 9; i += 3) { P.push(X(t.P[i]) - cx, t.P[i + 1] * s - cy, Z(t.P[i + 2]) - cz); N.push(flip ? -t.N[i] : t.N[i], t.N[i + 1], flip ? -t.N[i + 2] : t.N[i + 2]); }
     return { P, N, hex: t.hex, mat: t.mat };
   };
+  const cen = (t) => [(t.P[0] + t.P[3] + t.P[6]) / 3, (t.P[1] + t.P[4] + t.P[7]) / 3, (t.P[2] + t.P[5] + t.P[8]) / 3];
   let T = tris.map((t) => conv(t));
   let minY = 9; for (const t of T) for (let i = 1; i < 9; i += 3) minY = Math.min(minY, t.P[i]);
   const lift = quat && minY < 0 ? -minY : 0; if (lift) for (const t of T) for (let i = 1; i < 9; i += 3) t.P[i] += lift;
+  // ---- Quaternius : les 4 roues sont des morceaux connexes de matériau « Black » (pneu) + « Grey » (jante) ; on les sépare du corps ----
+  const quatWheels = [];
+  if (quat) {
+    const key = (x, y, z) => Math.round(x * 200) + ',' + Math.round(y * 200) + ',' + Math.round(z * 200), parent = new Map();
+    const find = (a) => { let r = a; while (parent.get(r) !== r) r = parent.get(r); while (parent.get(a) !== r) { const n = parent.get(a); parent.set(a, r); a = n; } return r; };
+    const blk = []; T.forEach((t, i) => { if (/^black$/i.test(t.mat)) blk.push(i); });
+    for (const i of blk) for (let k = 0; k < 9; k += 3) { const kk = key(T[i].P[k], T[i].P[k + 1], T[i].P[k + 2]); if (!parent.has(kk)) parent.set(kk, kk); }
+    for (const i of blk) { const t = T[i], k0 = key(t.P[0], t.P[1], t.P[2]); for (const k of [3, 6]) { const a = find(k0), b = find(key(t.P[k], t.P[k + 1], t.P[k + 2])); if (a !== b) parent.set(b, a); } }
+    const comps = new Map(); for (const i of blk) { const r = find(key(T[i].P[0], T[i].P[1], T[i].P[2])); let c = comps.get(r); if (!c) comps.set(r, (c = { ids: [], mn: [9, 9, 9], mx: [-9, -9, -9] })); c.ids.push(i); for (let k = 0; k < 9; k += 3) for (let a = 0; a < 3; a++) { c.mn[a] = Math.min(c.mn[a], T[i].P[k + a]); c.mx[a] = Math.max(c.mx[a], T[i].P[k + a]); } }
+    const wh = [...comps.values()].filter((c) => { const dx = c.mx[0] - c.mn[0], dy = c.mx[1] - c.mn[1], dz = c.mx[2] - c.mn[2], cx = (c.mx[0] + c.mn[0]) / 2; return dy > 0.35 && dy < 0.9 && Math.abs(dz - dy) < 0.25 * dy && dx < 0.45 && c.mn[1] < 0.15 && Math.abs(cx) > 0.4; });
+    if (wh.length === 4) {
+      const drop = new Set(), zc = wh.reduce((a, c) => a + (c.mx[2] + c.mn[2]) / 2, 0) / 4;
+      for (const c of wh) {
+        const cx = (c.mx[0] + c.mn[0]) / 2, cy = (c.mx[1] + c.mn[1]) / 2, cz = (c.mx[2] + c.mn[2]) / 2, ids = [...c.ids];
+        T.forEach((t, i) => { if (/^grey$/i.test(t.mat)) { const m = cen(t); if (m[0] > c.mn[0] - 0.05 && m[0] < c.mx[0] + 0.05 && m[1] > c.mn[1] - 0.02 && m[1] < c.mx[1] + 0.02 && m[2] > c.mn[2] - 0.02 && m[2] < c.mx[2] + 0.02) ids.push(i); } });
+        const g = new Map();
+        for (const i of ids) { drop.add(i); const t = T[i], P = [], N = t.N; for (let k = 0; k < 9; k += 3) P.push(t.P[k] - cx, t.P[k + 1] - cy, t.P[k + 2] - cz); let e = g.get(t.hex); if (!e) g.set(t.hex, (e = { pos: [], nor: [] })); e.pos.push(...P); e.nor.push(...N); }
+        quatWheels.push({ x: cx, y: cy, z: cz, front: cz < zc, r: (c.mx[1] - c.mn[1]) / 2, parts: [...g.entries()].map(([hex, e]) => ({ pos: Float32Array.from(e.pos), nor: Float32Array.from(e.nor), hex, tag: '', layer: 'fixed' })) });
+      }
+      T = T.filter((_, i) => !drop.has(i));
+    }
+  }
   const bb = { x: 0, y: 0, zmin: 9, zmax: -9 };
   for (const t of T) for (let i = 0; i < 9; i += 3) { bb.x = Math.max(bb.x, Math.abs(t.P[i])); bb.y = Math.max(bb.y, t.P[i + 1]); bb.zmin = Math.min(bb.zmin, t.P[i + 2]); bb.zmax = Math.max(bb.zmax, t.P[i + 2]); }
   const L = bb.zmax - bb.zmin, H = bb.y;
-  const cen = (t) => [(t.P[0] + t.P[3] + t.P[6]) / 3, (t.P[1] + t.P[4] + t.P[7]) / 3, (t.P[2] + t.P[5] + t.P[8]) / 3];
   const area = (t) => { const a = t.P, ux = a[3] - a[0], uy = a[4] - a[1], uz = a[5] - a[2], vx = a[6] - a[0], vy = a[7] - a[1], vz = a[8] - a[2]; return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2; };
 
   // ---- classes ----
@@ -177,7 +191,7 @@ export function bakeScene(THREE, scene, entry) {
     let ymax = -9; for (const t of wt) for (let i = 1; i < 9; i += 3) ymax = Math.max(ymax, t.P[i]);
     wheels.push({ x: cx, y: cy, z: cz, front: /front/.test(w.name), r: ymax, parts: wp });
   }
-  for (const w of wheels) for (const t of [w]) { /* rayon = demi-hauteur mesurée */ }
+  for (const w of quatWheels) wheels.push(w);
 
   // ---- mesures, intérieur, ancrages ----
   for (const w of wheels) bb.x = Math.max(bb.x, Math.abs(w.x) + 0.15 * s);
@@ -199,28 +213,6 @@ export function bakeScene(THREE, scene, entry) {
   const anchors = { hood: [0, hoodY + 0.05, hoodZ], door_l: [-bb.x, beltY - 0.15 * s, midZ], door_r: [bb.x, beltY - 0.15 * s, midZ], bumper_f: [0, 0.25 * H, bb.zmin], bumper_r: [0, 0.25 * H, bb.zmax], mirror_l: [-bb.x, beltY + 0.1 * s, hasGlass ? gz0 + 0.2 * s : midZ], mirror_r: [bb.x, beltY + 0.1 * s, hasGlass ? gz0 + 0.2 * s : midZ] };
   const glassHex = glassIdx.length ? T[glassIdx[0]].hex : 0x0f1b28;
   return { id: entry.id, parts, wheels, dims, interior, lamps: { lx: rv.lx, ly: rv.ly, hz: bb.zmin - 0.02, tz: bb.zmax + 0.02 }, anchors, hoodAnchor: anchors.hood, hoodExtent: [Math.max(0.6, 0.55 * bb.x * 2), Math.max(0.6, hasGlass ? gz0 - bb.zmin - 0.3 : 0.25 * L)], glassHex, paintable: parts.some((p) => p.layer === 'paint'), scale: s };
-}
-
-/** Débris Kenney : pièces centrées sur leur origine, repère du jeu ; les couleurs vives (teinte de carrosserie) sont marquées `paint`. */
-export function bakeDebris(THREE, scene, scale = SCALE.kenney) {
-  scene.updateMatrixWorld(true);
-  const groups = new Map(), v3 = new THREE.Vector3(), nm = new THREE.Matrix3();
-  scene.traverse((o) => {
-    if (!o.isMesh) return;
-    const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, UV = g.attributes.uv, idx = g.index, M = o.matrixWorld, mat = o.material, pal = mat && mat.map ? paletteOf(mat.map) : null;
-    nm.getNormalMatrix(M); const n = idx ? idx.count : P.count, get = (i) => (idx ? idx.getX(i) : i);
-    for (let t = 0; t < n; t += 3) {
-      const ids = [get(t), get(t + 1), get(t + 2)], pp = [], nn = [];
-      for (const i of ids) { v3.fromBufferAttribute(P, i).applyMatrix4(M); pp.push(-v3.x * scale, v3.y * scale, -v3.z * scale); v3.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nn.push(-v3.x, v3.y, -v3.z); }
-      const hex = pal && UV ? pal((UV.getX(ids[0]) + UV.getX(ids[1]) + UV.getX(ids[2])) / 3, (UV.getY(ids[0]) + UV.getY(ids[1]) + UV.getY(ids[2])) / 3) : 0xaaaaaa;
-      const c = hsl(hex), paint = c.s > 0.35 && c.l > 0.25 && c.l < 0.92, key = hex + '|' + paint;
-      let e = groups.get(key); if (!e) groups.set(key, (e = { pos: [], nor: [], hex, paint })); e.pos.push(...pp); e.nor.push(...nn);
-    }
-  });
-  let cx = 0, cy = 0, cz = 0, k = 0;
-  for (const e of groups.values()) for (let i = 0; i < e.pos.length; i += 3) { cx += e.pos[i]; cy += e.pos[i + 1]; cz += e.pos[i + 2]; k++; }
-  cx /= k; cy /= k; cz /= k;                                   // pièce recentrée sur son milieu
-  return [...groups.values()].map((e) => { for (let i = 0; i < e.pos.length; i += 3) { e.pos[i] -= cx; e.pos[i + 1] -= cy; e.pos[i + 2] -= cz; } return { pos: Float32Array.from(e.pos), nor: Float32Array.from(e.nor), hex: e.hex, paint: e.paint }; });
 }
 
 // ---------- gabarit ----------
@@ -245,12 +237,6 @@ export function glbTemplateFor(THREE, id, spec, detailLen, budget) {
 }
 
 // ---------- chargement ----------
-function manifest() {
-  const m = {};
-  for (const e of Object.values(GLB_ENTRIES)) m[e.src] = { type: 'gltf', url: BASE(e.src) };
-  for (const d of DEBRIS_IDS) m['vehicles/' + d] = { type: 'gltf', url: BASE('vehicles/' + d) };
-  return m;
-}
 /**
  * Charge (une seule fois) les modèles Kenney / Quaternius demandés et les convertit. À appeler au chargement du jeu :
  *   await preloadVehicles(ctx, ['sedan', 'taxi', 'police_patrol'], (p) => …);   // ou 'all'
@@ -259,9 +245,8 @@ function manifest() {
 export async function preloadVehicles(ctx, models = 'all', onProgress) {
   const THREE = ctx.THREE, ids = (models === 'all' ? Object.keys(GLB_ENTRIES) : models).filter((id) => GLB_ENTRIES[id]);
   if (!ctx.loader || !ctx.loader.register || !ctx.loader.load) return { loaded: ids.filter((id) => hasGlb(THREE, id)), failed: ids.filter((id) => !hasGlb(THREE, id)).map((id) => ({ id, reason: 'pas de chargeur (ctx.loader)' })) };
-  if (!registered.has(ctx.loader)) { ctx.loader.register(manifest(), import.meta.url); registered.add(ctx.loader); }
+  if (!registered.has(ctx.loader)) { ctx.loader.register(manifest, import.meta.url); registered.add(ctx.loader); }
   const keys = [...new Set(ids.map((id) => GLB_ENTRIES[id].src))], failed = [];
-  if (ids.length) keys.push(...DEBRIS_IDS.map((d) => 'vehicles/' + d));
   let loadErr = null;
   try { await ctx.loader.load(keys, onProgress); } catch (e) { loadErr = e.message; }
   const loaded = [];
@@ -271,12 +256,10 @@ export async function preloadVehicles(ctx, models = 'all', onProgress) {
     if (!v) { failed.push({ id, reason: loadErr || 'modèle non chargé' }); continue; }
     try { storeBaked(THREE, id, v.scene); loaded.push(id); } catch (e) { failed.push({ id, reason: e.message }); }
   }
-  for (const d of DEBRIS_IDS) { const v = ctx.loader.get('vehicles/' + d); if (v && !bakedDebris(THREE).has(d)) try { bakedDebris(THREE).set(d, bakeDebris(THREE, v.scene)); } catch (e) { /* débris facultatif */ } }
   return { loaded, failed };
 }
 /** Cuit une scène déjà chargée (utilisé par preloadVehicles ; sert aussi aux essais hors navigateur). */
 export function storeBaked(THREE, id, scene) { const baked = bakeScene(THREE, scene, { ...GLB_ENTRIES[id], id }); mapOf(bakedStore, THREE).set(id, baked); return baked; }
-export function storeDebris(THREE, name, scene) { bakedDebris(THREE).set(name, bakeDebris(THREE, scene)); }
 
 const pending = new WeakMap();
 /**

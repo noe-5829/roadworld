@@ -127,11 +127,13 @@ export function createAmbientLife(opts) {
     const surf = water(sc.x, sc.z);
     if (surf === null || surf === undefined) return;
     const ch = cos(sc.h), sh = sin(sc.h), depth = Math.max(0.4, surf - ground(sc.x, sc.z));
+    for (let k = sc.fish.length - 1; k >= 0; k--) { const q = sc.fish[k]; if (q.m.dead && q.m.removable) { q.m.dispose(); sc.fish.splice(k, 1); } }
     for (const q of sc.fish) {
+      if (q.m.dead) { q.y = Math.min(surf - 0.05, (q.y === undefined ? surf - 1 : q.y) + 0.6 * dt); q.m.group.position.set(q.x, q.y, q.z); continue; }   // un poisson mort remonte à la surface
       const tx = sc.x + (q.ox * ch + q.oz * sh), tz = sc.z + (-q.ox * sh + q.oz * ch), e = Math.min(1, dt * 3);
       q.x += (tx - q.x) * e; q.z += (tz - q.z) * e; q.h += wrap(sc.h - q.h) * e;
       const y = surf - clamp(depth * q.df, 0.35, Math.max(0.4, depth - 0.3));
-      q.m.group.position.set(q.x, y, q.z); q.m.group.rotation.y = q.h; q.m.setSpeed(sp); q.m.bank = 0; q.m.pitch = 0;
+      q.y = y; q.m.group.position.set(q.x, y, q.z); q.m.group.rotation.y = q.h; q.m.setSpeed(sp); q.m.bank = 0; q.m.pitch = 0;
     }
   }
   // ---------- insectes : papillons, abeilles, libellules (de jour), lucioles (de nuit) ----------
@@ -149,6 +151,7 @@ export function createAmbientLife(opts) {
   }
   function updateInsect(s, dt) {
     const m = s.m, sin = Math.sin, tt = t + s.seed;
+    if (m.dead) { s.y = Math.max(surfaceAt(s.x, s.z) + 0.05, s.y - 6 * dt); m.group.position.set(s.x, s.y, s.z); return; }
     let sp, turn, alt;
     if (s.type === 'butterfly') { turn = sin(tt * 1.3) * 1.4 + sin(tt * 0.41); sp = 1.6 + 0.5 * sin(tt * 0.9); alt = 0.8 + 0.9 * (0.5 + 0.5 * sin(tt * 1.9)); m.glide = Math.max(0, sin(tt * 0.8)) * 0.5; }
     else if (s.type === 'bee') {
@@ -176,10 +179,12 @@ export function createAmbientLife(opts) {
       for (let i = birds.length - 1; i >= 0; i--) {
         const b = birds[i];
         if (Math.hypot(b.x - f.x, b.z - f.z) > R * 1.3) { dropBird(i); continue; }
+        if (b.m.dead) { b.y = Math.max(surfaceAt(b.x, b.z) + 0.1, b.y - 10 * dt); b.m.group.position.set(b.x, b.y, b.z); if (b.m.removable) dropBird(i); continue; }   // un oiseau abattu tombe
         updateBird(b, dt, f);
       }
       for (let i = schools.length - 1; i >= 0; i--) {
         const sc = schools[i];
+        if (!sc.fish.length) { schools.splice(i, 1); continue; }
         if (Math.hypot(sc.x - f.x, sc.z - f.z) > R * 1.3) { for (const q of sc.fish) q.m.dispose(); schools.splice(i, 1); continue; }
         updateSchool(sc, dt, f);
       }
@@ -191,10 +196,13 @@ export function createAmbientLife(opts) {
         const s = insects[i];
         if (Math.hypot(s.x - f.x, s.z - f.z) > RI * 1.3 || (i === (insects.length * 7919 + (t * 10 | 0)) % insects.length && ((s.type === 'firefly' && nn < 0.35) || (s.type !== 'firefly' && nn > 0.8)))) { insects[i].m.dispose(); insects.splice(i, 1); continue; }
         updateInsect(s, dt);
+        if (s.m.dead && s.m.removable) { s.m.dispose(); insects.splice(i, 1); }
       }
       for (let k = 0; k < 2 && insects.length < ti; k++) spawnInsect(f, c, nn);
       if (ownsCrowds) crowds.update(dt, f, f.forward);
     },
+    /** Les bêtes vivantes d'ambiance (oiseaux, poissons, insectes) : pour combat.shoot / explode. */
+    targets() { const t = []; for (const b of birds) if (!b.m.dead) t.push(b.m); for (const sc of schools) for (const q of sc.fish) if (!q.m.dead) t.push(q.m); for (const s of insects) if (!s.m.dead) t.push(s.m); return t; },
     stats() { const s = crowds.stats(); return { birds: nBirds(), fish: nFish(), insects: insects.length, drawCalls: s.drawCalls, triangles: s.triangles, lod0: s.lod0, lod1: s.lod1 }; },
     rebase(dx, dz) { for (const s of insects) { s.x -= dx; s.z -= dz; s.hx -= dx; s.hz -= dz; } for (const b of birds) { b.x -= dx; b.z -= dz; } for (const s of schools) { s.x -= dx; s.z -= dz; for (const q of s.fish) { q.x -= dx; q.z -= dz; } } },
     dispose() { if (ownsCrowds) crowds.dispose(); birds.length = 0; schools.length = 0; insects.length = 0; },

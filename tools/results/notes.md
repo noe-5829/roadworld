@@ -1,29 +1,37 @@
-### Verdict de cette passe (dépôt `main`, commit `05e816e`, 7 décembre : lot 4 et consignes de la vague B)
-- **Zéro erreur** (`pageerror`, `console.error`, `requestfailed`, HTTP ≥ 400) sur les **11 pages** testées : menu, Libre, Goofy, Arcade, garage des véhicules, démos créatures / ciel / cascades, vitrine, galerie des modèles et page des triches de Goofy. Pour chaque jeu : 6 s d'attente, lancement de la partie depuis l'écran-titre, 30 s de touches. Aucun plantage d'onglet, aucune requête hors du dépôt, aucune tentative de son.
-- **Chargement : tous les jeux sont prêts en moins de 10 s** (Libre 3,4 s, Goofy 2,8 s, Arcade 1,9 s, garage 1,3 s), malgré le rendu logiciel. Blocage au clic sur « Jouer » : 1,4 s (Goofy), 1,7 s (Arcade).
-- **Rendu : les trois jeux sont dans les budgets** de `docs/PERFORMANCE.md` (350 appels, 1,2 M de triangles) : Libre 70 appels / 105 k triangles, Goofy 241 / 478 k, Arcade 145 / 321 k. Goofy, qui dépassait le budget d'appels depuis le 5 décembre (401 à 437), est redescendu à 241 avec le lot 4.
-- **Hors connexion** : menu, Libre, Goofy, Arcade et la page des triches (qui redirige vers Goofy) démarrent réseau coupé, sans erreur ; précache `6cbe6450a698`, 626 fichiers, aucun absent du cache, aucun fichier chargé par un jeu qui n'y soit pas. Les démos, la vitrine et la galerie sont exclues du précache par choix du chef (`chef/build_root.py`) : non évaluées.
-- **365 modèles GLB** : tous se chargent, se dessinent et leurs textures sont lues. Aucun véhicule au-dessus de 20 000 triangles (max 3 294).
+### Commits testés
+- Séances de 30 minutes (Libre, Goofy, Arcade) : commit `e516cac` (8 décembre).
+- Vérifications ciblées sur le dernier `main` de l'époque, commit `48192ec` (9 décembre) : fuite de Goofy (diagnostic « orphelins »), hub d'Arcade, chargement réseau, saccades.
+- Hors connexion et pages : commits `e516cac` et antérieurs ; **à refaire** : le service worker est passé à « réseau d'abord » depuis (`28aaa7d`).
+
+### Ce qui va bien
+- Aucune erreur (`pageerror`, `console.error`, `requestfailed`, HTTP ≥ 400) ni plantage pendant les trois séances de 30 minutes.
+- **Libre : pas de fuite démontrée.** Tas JavaScript stable (≈ 10 Mo), nœuds DOM stables, mémoire du navigateur +70 Mo. Les géométries GPU montent de 64 à ≈ 190 parce que three n'envoie une géométrie au GPU qu'à son premier affichage : le compteur rejoint le nombre d'objets de la scène (≈ 190). Le diagnostic « orphelins » ne trouve que quelques géométries (la plupart marquées `shared`, donc conservées volontairement), en nombre stable.
+- **Effacer la partie** : fonctionne dans les trois jeux (la sauvegarde redevient identique à une partie neuve, y compris la voiture).
+- **Boutique B de Libre** : les achats passent ; **créatures** présentes dans la scène de Libre. Le **train** n'est pas identifiable (ses objets ne sont pas nommés).
+- **Gzip** : divise par 2,5 à 3 les octets transférés de Libre et Goofy (1,8 → 0,7 Mo, 1,6 → 0,5 Mo).
 
 ### Défauts (demandes `docs/requests/8-*`)
 | Défaut | Demande | Destinataire | État |
 |---|---|---|---|
-| Arcade : le bas du hub dépasse de 45 px à 800×450 (10 px le 6 déc.) ; tient à 1280×720 (12 px de marge) et au-delà | `8-7-arcade-hub-petite-fenetre` | mission 7 | **ouverte**, mineur |
-| Goofy : Q et D ne tournaient pas | `8-6-goofy-touches-qd` | mission 6 | **résolue** (code relu : Q/D tournent, modes sur E/R/X) |
-| Goofy : 401 à 437 appels de rendu (budget 350) | `8-6-goofy-poids-rendu` | mission 6 | **résolue** (241 appels, 478 k triangles) |
-| Précache sans `games/goofy/tools/` ni `games/arcade/missions/` | `8-chef-precache-dossiers-exclus` | chef | **résolue** (vérifiée hors connexion depuis le 6 déc.) |
+| Goofy : les entités (monstres, boss, météores) retirées de la scène ne libèrent ni géométries, ni matières, ni étiquettes : 307 géométries et 19 textures orphelines en 6 min ; 405 → 1 580 géométries en 30 min | `8-6-goofy-fuite-entites` | mission 6 | **ouverte**, importante, confirmée le 9 déc. |
+| Arcade (via `ui.garage` / `ui.card` de `common/ui/`) : +234 nœuds DOM et +130 écouteurs par ouverture du garage, +328 nœuds par ouverture de « personnage » | `8-10-ui-garage-card-dom-detache` | mission 10 (copie 7) | **ouverte**, mineure |
+| Arcade : 21,7 s pour être prêt à 1,6 Mbit/s (60 bâtiments chargés avant le hub), budget 10 s | `8-7-arcade-chargement-reseau-lent` | mission 7 | **ouverte**, confort |
+| Goofy : Q et D ne tournaient pas | `8-6-goofy-touches-qd` | mission 6 | résolue |
+| Goofy : 401 à 437 appels de rendu | `8-6-goofy-poids-rendu` | mission 6 | résolue pour le jeu normal (241 appels) |
+| Précache sans les dossiers `tools/` et `missions/` | `8-chef-precache-dossiers-exclus` | chef | résolue |
+| Arcade : bas du hub coupé à 800×450 | `8-7-arcade-hub-petite-fenetre` | mission 7 | ouverte, mineure ; **pas revérifiée** depuis le 7 déc. |
 
-Aucun défaut nouveau cette fois-ci. Les demandes résolues sont à clore par leurs destinataires.
+**Rectification** : j'avais écrit que le garage d'Arcade « créait 2 renderers par ouverture sans les libérer ». C'est faux : ils sont créés mais libérés (`stage.js`, `release()`), et le nombre de renderers **vivants** reste à 1. Seuls le DOM détaché et les écouteurs fuient.
 
-### À surveiller (pas de défaut)
-- **Créatures** : la démo par défaut (« Tous », catalogue entier) coûte 277 appels / 50 k triangles ; une vue par biome (animaux + une menace) coûte 59 à 73 appels et 10 à 15 k triangles. À surveiller lors du branchement dans Libre et Goofy (budget : 350 appels pour tout le jeu).
-- **Modèles Quaternius** : 7 voitures à 6-8 matériaux chacune ; aucune page ne les charge encore (règle d'`OWNERS.md` : 2 matériaux maximum avant usage).
-- **Goofy** : `bindings` ne déclare toujours que la pause (dette notée dans `games/goofy/AGENT.md`) : les touches de conduite ne figurent donc pas dans le menu « Commandes » commun.
+### Saccades (chantier 2) : non concluant
+En rendu logiciel, les arrêts longs (jusqu'à 8,8 s) apparaissent **aussi voiture arrêtée** (Libre 6 en 45 s, Arcade 8, Goofy 4) : on ne peut pas les attribuer à la conduite ; ils viennent très probablement du rendu logiciel sur un seul processeur. Le critère de la fiche (images > 50 ms) n'est pas évaluable ici. À mesurer sur le MacBook M1 (F3).
+
+### Pas encore fait (fiche du testeur)
+Trous dans le sol, essais de saut, z-fighting avant/après, anomalies de Goofy (monstres qui fusionnent, billets, nitro, étoiles de police).
 
 ### Limites de ces mesures
-- Rendu logiciel (SwiftShader, 1 CPU) : les images/s et les temps de chargement ne sont pas ceux d'un MacBook M1 ; seuls les appels de rendu et les triangles sont indépendants du GPU. Le niveau de qualité du jeu s'adapte à ce GPU lent (canvas réduit).
-- Le clic sur le canvas n'est pas simulé : il verrouille le pointeur et fait planter Chromium sans écran (option `--click`). Je n'ai pas pu établir si c'est le jeu ou l'environnement.
-- Les touches sont envoyées sans lire l'état du jeu : on sait que le jeu ne plante pas, pas qu'il réagit bien à chaque touche. Les captures (`tools/results/screens/`) ont été relues à l'œil pour Libre, Goofy et Arcade ; le virage de Goofy n'a pas été mesuré (vérifié par le code).
-- « Prêt à jouer » = le dernier de deux instants (premier rendu 3D, bouton « Jouer » actif) ; le temps de génération du monde après « Jouer » n'est mesuré que par son blocage maximal.
-- `menu/index-racine.html` est le gabarit du menu racine (chemins relatifs à la racine) : non testé en tant que page.
-- Hors connexion testé en http sur `localhost`, pas en https sur GitHub Pages.
+- Rendu logiciel (SwiftShader, 1 CPU) : les images/s et les temps de chargement ne sont pas ceux d'un MacBook M1 ; seuls les appels de rendu, les triangles et les comptes d'objets sont indépendants du GPU.
+- La séance de Goofy utilise une sauvegarde riche (2 M$) et rachète toute la boutique à chaque cycle : c'est un cas extrême, pas une partie typique.
+- Les 30 minutes représentent peu d'images en rendu logiciel (quelques images/s) : une fuite **par image** serait sous-estimée, une fuite par événement (ouverture d'un écran, apparition d'un monstre) est bien mesurée.
+- Le comptage des géométries d'Arcade de la séance de 30 minutes additionne des renderers déjà libérés (corrigé depuis dans le script, séance non refaite) : ne pas s'y fier pour Arcade.
+- Le clic sur le canvas n'est pas simulé (il plante Chromium sans écran) ; les touches ne vérifient pas la réaction du jeu.

@@ -1,52 +1,53 @@
-# Livraison de la mission 8 (Agent 4, testeur) : ticket #31, passe du 7 décembre 2026
+# Livraison de l'Agent 4 (testeur, ancienne mission 8) : zip 1
 
-Testé sur `main` au commit `05e816e` (lot 4 : Goofy progression, Arcade v3, monde commun, cascades, créatures ; consignes de la vague B). Précache `6cbe6450a698`, 626 fichiers. Chromium 158, rendu logiciel SwiftShader, fenêtre 800×450.
+## MESSAGE POUR LE CHEF
+**Trois défauts à traiter, dans cet ordre :**
+1. **Goofy fuit de la mémoire GPU quand on joue avec les monstres de la boutique** (boss, Gabriel Vatal, araignée, météores). Les entités retirées de la scène ne libèrent ni géométries ni étiquettes : 307 géométries et 19 textures orphelines en 6 minutes ; sur 30 minutes les géométries passent de 405 à 1 580 et la mémoire du navigateur de 725 à 847 Mo. Cause lue dans `games/goofy/bosses/61-entities.js` (lignes 14-16, 178, 195, 263). Demande `8-6-goofy-fuite-entites` (mission 6). Confirmé sur le dernier `main` testé (`48192ec`). Cas extrême (sauvegarde à 2 M$ qui rachète tout), mais un joueur qui achète les monstres le provoque.
+2. **Arcade met plus de 10 s à être prêt sur un réseau lent** (21,7 s à 1,6 Mbit/s, même avec gzip) : 60 bâtiments `.glb` (2,9 Mo) sont chargés avant le hub. Demande `8-7-arcade-chargement-reseau-lent` (mission 7). Sur un réseau correct : 4 s, aucun problème.
+3. **Petite fuite de DOM dans `ui.garage` / `ui.card`** : +234 nœuds par ouverture du garage, +328 par « personnage » (le DOM visible ne grandit pas). Demande `8-10-ui-garage-card-dom-detache` (mission 10, copie 7). Mineur.
 
-## Tâches du ticket #31
-- [x] **Rejouer `tools/smoke.py` sur tout le site, hors connexion aussi** : 11 pages (menu, Libre, Goofy, Arcade, garage des véhicules, démos créatures / ciel / cascades, vitrine, galerie, triches de Goofy), hors connexion, 365 modèles GLB. `tools/smoke.py` étendu à ces pages.
-- [x] **Tester chaque jeu avec captures** : captures au titre, après lancement de la partie et après 30 s de touches dans `tools/results/screens/` (Libre, Goofy et Arcade relues à l'œil : HUD, décor, commandes cohérents).
-- [x] **Signaler dans `docs/requests/8-*`** : aucun défaut nouveau ; trois demandes mises à jour (deux résolues, une ouverte), voir ci-dessous.
-- [x] **Zip + `LIVRAISON.md`** : ce fichier.
+**Bonnes nouvelles :** Libre ne fuit pas (30 minutes, boutique B, journal, garage, créatures présentes) ; « Effacer la partie » fonctionne dans les trois jeux (la voiture revient aussi à celle de départ) ; aucune erreur ni plantage en 3 × 30 minutes ; Goofy a une vraie progression (2 M$ → 1,29 M$, 20 000 → 569 088 points, étape 2 → 8) ; le gzip divise par 2,5 à 3 les octets de Libre et Goofy.
 
-## Résultats
-| | Erreurs | Appels p95 (budget 350) | Triangles p95 (budget 1,2 M) | Prêt à jouer (max 10 s) |
-|---|---|---|---|---|
-| Libre | 0 | 70 | 105 k | 3,4 s |
-| Goofy | 0 | 241 | 478 k | 2,8 s |
-| Arcade | 0 | 145 | 321 k | 1,9 s |
-| Garage des véhicules | 0 | 105 | 76 k | 1,3 s |
-| Créatures (démo, catalogue entier) | 0 | 277 | 50 k | 1,1 s |
-| Ciel / Cascades (démos) | 0 / 0 | 94 / 20 | 5 k / 20 k | 0,3 s / 1,2 s |
-| Menu, vitrine, galerie, triches | 0 | — | — | ≤ 2,2 s |
+**Ce que je n'ai pas pu faire** (voir le tableau ci-dessous) : trous dans le sol, sauts, z-fighting, anomalies de Goofy ; saccades non concluantes en rendu logiciel. **Noé : une mesure sur le MacBook M1 (F3) est nécessaire pour trancher les saccades.**
 
-- Aucun plantage, aucune requête hors du dépôt, aucun son.
-- **Hors connexion** : menu, Libre, Goofy, Arcade et triches démarrent réseau coupé, sans erreur ; précache complet. Démos, vitrine et galerie sont exclues du précache par le chef : non évaluées.
-- **Modèles** : 365 GLB chargés et dessinés, 0 échec, 0 défaut de texture (185 avertissements du chargeur sur `KHR_texture_transform`, sans effet).
+**Rectification d'une erreur de ma part :** j'avais annoncé que le garage d'Arcade « créait 2 renderers par ouverture sans les libérer ». C'est faux : ils sont libérés (`stage.js`), le nombre de renderers vivants reste à 1.
 
-## Demandes (`docs/requests/8-*`)
-- `8-6-goofy-touches-qd` : **résolue** (Q/D tournent ; modes sur E/R/X). Vérifié par lecture du code.
-- `8-6-goofy-poids-rendu` : **résolue** (401 à 437 appels → 241 ; 1,17 M → 478 k triangles).
-- `8-chef-precache-dossiers-exclus` : résolue depuis le 6 décembre (inchangée).
-- `8-7-arcade-hub-petite-fenetre` (mission 7) : **ouverte, mineur**. À 800×450 le bas du hub dépasse de 45 px (10 px le 6 déc.) ; à 1280×720 il reste 12 px de marge ; à 1440×900 tout tient.
-Les demandes résolues sont à clore par leurs destinataires.
+## Fiche `docs/TRAVAIL/agent-4-testeur.md` : état des 7 chantiers
+| # | Chantier | État |
+|---|---|---|
+| 1 | Trous dans le sol | **pas fait** (piste : la voiture s'appelle `vehicle:<modèle>` dans la scène et `heightAt` de `common/world/terrain.js` est importable depuis la page ; non vérifiée) |
+| 2 | Saccades de chargement | **fait, non concluant** : les arrêts longs apparaissent aussi voiture arrêtée (Libre 6 en 45 s jusqu'à 8,8 s ; Arcade 8 ; Goofy 4) → rendu logiciel, pas la conduite ; critère « > 50 ms » non évaluable ici |
+| 3 | Z-fighting avant/après | **pas fait** |
+| 4 | Goofy : monstres, billets, nitro, étoiles de police | **pas fait** (seule la progression et l'effacement sont testés) |
+| 5 | Saut / vol : 20 essais | **pas fait** |
+| 6 | Séance de 30 minutes par jeu : fuites, appels de rendu, chargement (gzip, réseau lent), hors connexion | **fait** (hors connexion : à refaire, voir ci-dessous) |
+| 7 | Une demande par défaut, avec capture et étapes | **fait** pour les défauts trouvés ; les captures montrent le contexte (Goofy niveau 9 en séance) mais pas les fuites elles-mêmes, qui se lisent dans les chiffres |
 
-## Points d'attention (pas des défauts)
-- Créatures : 277 appels pour le catalogue entier, mais 59 à 73 appels par biome ; à surveiller au branchement dans Libre et Goofy.
-- Modèles Quaternius (6 à 8 matériaux chacun, aucune page ne les charge) : la règle des 2 matériaux jouera au premier usage.
-- Goofy : `bindings` ne déclare toujours que la pause (dette connue).
+## Commits testés
+- Séances de 30 minutes : `e516cac`. Vérifications ciblées (Goofy orphelins, hub d'Arcade, réseau, saccades) : `48192ec`.
+- **Hors connexion et pages à refaire sur le dernier `main`** : le service worker est passé à « réseau d'abord » (`5128ea8`, `28aaa7d`) après mes mesures.
 
-## Ce que j'ai dû interpréter
-- L'adresse du ticket donnée dans la consigne contenait « NN » : j'ai retrouvé le ticket dans la liste des tickets ouverts (**#31, « Agent 4 — Testeur »**). Aucun `AGENT.md` n'existe pour le testeur ; j'ai suivi `AGENTS.md`, `OWNERS.md`, `docs/AGENTS-NOMS.md`, `docs/CONSIGNES-VAGUE-B.md` et le ticket.
-- Écrit uniquement dans `tools/smoke.py`, `tools/results/`, `docs/TESTS.md` et `docs/requests/8-*` (périmètre d'`OWNERS.md` pour la mission 8). La règle « pas de campagne de tests » d'`AGENTS.md` vise les autres agents ; elle ne s'applique pas à ce rôle.
+## Contenu du zip
+- `tools/smoke.py` : nouveaux modes `soak` (séance longue), `orphans` (géométries/textures sorties de la scène), `network` (gzip, réseau lent), `hitches` (saccades) ; `report` génère toutes les sections.
+- `tools/results/` : résultats bruts (JSON), captures (`screens/`, `soak/`), `notes.md`.
+- `docs/TESTS.md` : rapport complet (sections 1 à 5).
+- `docs/requests/8-*` : 3 demandes nouvelles ; `8-6-goofy-touches-qd`, `8-6-goofy-poids-rendu` et `8-chef-precache-dossiers-exclus` passées en « résolue » (à clore par leurs destinataires) ; `8-7-arcade-hub-petite-fenetre` non revérifiée.
 
 ## Limites
-- Images/s et temps de chargement d'un rendu logiciel, pas d'un M1 : seuls les appels et triangles sont indépendants du GPU. Noé doit confirmer sur le MacBook (F3).
-- Le clic sur le canvas n'est pas simulé (il plante Chromium sans écran) ; les touches ne vérifient pas la réaction du jeu (le virage de Goofy est vérifié par le code, pas mesuré).
-- Temps de génération du monde après « Jouer » mesuré seulement par son blocage maximal (1,4 s Goofy, 1,7 s Arcade).
-- Hors connexion testé en http sur `localhost`, pas en https sur GitHub Pages.
+- Rendu logiciel (SwiftShader, 1 CPU) : images/s et temps de chargement d'un M1 non représentés ; seuls appels de rendu, triangles et comptes d'objets sont fiables.
+- Les 30 minutes représentent peu d'images en rendu logiciel : une fuite par image serait sous-estimée.
+- La séance de Goofy est un cas extrême (sauvegarde riche, boutique rachetée à chaque cycle).
+- Le comptage des géométries de la séance d'Arcade additionne des renderers libérés (corrigé dans le script, séance non refaite).
+- Le train n'est pas identifiable (objets non nommés) ; aucune mesure n'a pu confirmer sa présence.
 
 ## Rejouer
 ```
 pip install playwright && playwright install chromium
-python3 tools/smoke.py all      # ~8 min (11 pages)
+python3 tools/smoke.py all                          # pages, hors connexion, modèles, rapport (~15 min)
+python3 tools/smoke.py soak --game goofy --minutes 30
+python3 tools/smoke.py orphans --game goofy --minutes 6
+python3 tools/smoke.py network
+python3 tools/smoke.py hitches --phase 45
+python3 tools/smoke.py report
 ```
+Un processus de mesure doit rester dans un même terminal jusqu'à sa fin.

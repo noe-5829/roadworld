@@ -1,26 +1,26 @@
 {
  "page": "arcade",
  "url": "games/arcade/",
- "date": "2026-12-07T18:57:34",
+ "date": "2026-12-09T11:30:11",
  "title": "Road World · Arcade",
  "idle": {
-  "seconds": 6.3,
-  "rafFrames": 149,
-  "renderFrames": 84,
-  "fps": 13.3,
-  "rafFps": 23.7,
-  "msP50": 33.3,
-  "msP95": 66.7,
-  "msMax": 733,
+  "seconds": 6.23,
+  "rafFrames": 150,
+  "renderFrames": 103,
+  "fps": 16.5,
+  "rafFps": 24.1,
+  "msP50": 33.4,
+  "msP95": 50.1,
+  "msMax": 550,
   "calls": {
-   "p50": 117,
-   "p95": 120,
-   "max": 121
+   "p50": 113,
+   "p95": 114,
+   "max": 117
   },
   "tris": {
-   "p50": 245617,
-   "p95": 246191,
-   "max": 246321
+   "p50": 279427,
+   "p95": 279557,
+   "max": 279973
   },
   "points": 0,
   "lines": 0,
@@ -36,41 +36,41 @@
   "audio": 0
  },
  "timing": {
-  "dom": 259,
-  "load": 260,
-  "first": 1236,
-  "title": 1584,
-  "ready_ms": 1584
+  "dom": 204,
+  "load": 205,
+  "first": 897,
+  "title": 892,
+  "ready_ms": 897
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.43,
-  "rafFrames": 117,
-  "renderFrames": 117,
-  "fps": 18.2,
-  "rafFps": 18.2,
-  "msP50": 50,
-  "msP95": 83.4,
-  "msMax": 283,
+  "seconds": 6.45,
+  "rafFrames": 146,
+  "renderFrames": 146,
+  "fps": 22.6,
+  "rafFps": 22.6,
+  "msP50": 49.9,
+  "msP95": 66.6,
+  "msMax": 167,
   "calls": {
    "p50": 141,
-   "p95": 152,
+   "p95": 151,
    "max": 152
   },
   "tris": {
-   "p50": 287309,
-   "p95": 292471,
-   "max": 292471
+   "p50": 314911,
+   "p95": 319293,
+   "max": 319537
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 126,
+  "geometries": 128,
   "textures": 44,
-  "programs": 13,
+  "programs": 12,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -80,28 +80,28 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.08,
-  "rafFrames": 556,
-  "renderFrames": 556,
-  "fps": 18.5,
-  "rafFps": 18.5,
+  "seconds": 30.07,
+  "rafFrames": 639,
+  "renderFrames": 639,
+  "fps": 21.3,
+  "rafFps": 21.3,
   "msP50": 50,
-  "msP95": 83.2,
-  "msMax": 100,
+  "msP95": 66.7,
+  "msMax": 183,
   "calls": {
-   "p50": 143,
-   "p95": 150,
-   "max": 155
+   "p50": 141,
+   "p95": 144,
+   "max": 151
   },
   "tris": {
-   "p50": 373705,
-   "p95": 387123,
-   "max": 390027
+   "p50": 392067,
+   "p95": 409709,
+   "max": 414503
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 140,
+  "geometries": 138,
   "textures": 44,
   "programs": 13,
   "pixelRatio": 0.6000000000000001,
@@ -115,8 +115,7 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 41,
-  "[.WebGL-0x2c04003b8800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3
+  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 41
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -235,6 +234,16 @@
   "common/sky/shadows.js",
   "common/sky/stars.js",
   "common/sky/weather.js",
+  "common/stunts/air.js",
+  "common/stunts/config.js",
+  "common/stunts/guide.js",
+  "common/stunts/hud.js",
+  "common/stunts/index.js",
+  "common/stunts/money.js",
+  "common/stunts/quat.js",
+  "common/stunts/ramps.js",
+  "common/stunts/stunts.css",
+  "common/stunts/tracker.js",
   "common/ui/base.css",
   "common/ui/card.js",
   "common/ui/components.css",
@@ -252,14 +261,18 @@
   "common/ui/pause.js",
   "common/ui/screens.css",
   "common/ui/settings.js",
+  "common/ui/shop.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
   "common/vehicles/build.js",
+  "common/vehicles/catalog-evo.js",
+  "common/vehicles/catalog-glb.js",
   "common/vehicles/catalog-voxel.js",
   "common/vehicles/catalog.js",
   "common/vehicles/damage.js",
   "common/vehicles/deform.js",
   "common/vehicles/geo.js",
+  "common/vehicles/glb.js",
   "common/vehicles/index.js",
   "common/vehicles/interior.js",
   "common/vehicles/manifest.js",
@@ -277,6 +290,8 @@
   "games/arcade/eggs/defs.js",
   "games/arcade/eggs/index.js",
   "games/arcade/eggs/pickups.js",
+  "games/arcade/eggs/rescue.js",
+  "games/arcade/eggs/target.js",
   "games/arcade/game.js",
   "games/arcade/garage/index.js",
   "games/arcade/garage/stage.js",
@@ -309,6 +324,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 43.9,
+ "seconds": 43.6,
  "browser": "158.0.8127.88"
 }

@@ -48,8 +48,10 @@ export function quadruped(o) {
   }
   if (o.headExtra) head.push(...o.headExtra);
 
+  const hz = Math.max(hw, hh) * 0.75, bz = Math.max(wid, hgt) * 0.62;
   const def = {
     rig: 'quad', body, upper: null,
+    zones: [{ n: 'body', x: 0, y: by, z: -len * 0.18, r: bz, m: 1 }, { n: 'body', x: 0, y: by, z: len * 0.22, r: bz * 0.97, m: 1 }, { n: 'head', x: 0, y: hpy, z: hpz - hl * 0.3, r: hz, m: 2 }],
     head: { pivot: [0, hpy, hpz], parts: head, base: { x: o.headPitch || 0, y: 0, z: o.headRoll || 0 } },
     tail: o.tailParts ? { pivot: [0, by + hgt * 0.18, len * 0.5 - 0.04], parts: o.tailParts } : null,
     limbs: [], roll, baseY: 0,
@@ -71,7 +73,8 @@ export function quadruped(o) {
     if (front) parts.push(S(lw * 1.6, L * 0.36, lw * 1.8, col, 0, -L * 0.13, 0));
     else parts.push(S(lw * (o.thigh || 1.9), L * (o.thigh ? 0.6 : 0.46), lw * (o.thigh || 1.9) * 1.1, col, 0, -L * 0.17, 0.02));
     const ph = bound ? (front ? 0 : 0.9) : ((sx < 0) === front ? 0 : PI);   // trot : diagonales ; bond : paires
-    def.limbs.push({ pivot: [x, hipY, front ? -len * 0.3 : len * 0.3], parts, ph, ax: 'x', amp: bound ? (front ? 0.8 : 1.0) : 0.7, role: 'leg', front });
+    const wph = (sx < 0 ? (front ? 0.25 : 0) : (front ? 0.75 : 0.5)) * 2 * PI;   // pas : gauche arrière, gauche avant, droite arrière, droite avant, un quart de cycle chacun
+    def.limbs.push({ pivot: [x, hipY, front ? -len * 0.3 : len * 0.3], parts, ph, wph, ax: 'x', amp: bound ? (front ? 0.8 : 1.0) : 0.7, role: 'leg', front });
     tipMin = Math.min(tipMin, x * Math.sin(roll) + (hipY - L) * Math.cos(roll));
   }
   def.baseY = roll ? -tipMin : 0;            // un animal incliné (dahu) pose ses pattes les plus basses au sol
@@ -81,7 +84,7 @@ export function quadruped(o) {
 /**
  * Bipède (monstres, silhouette humanoïde). Les pièces du haut du corps sont données par rapport à la HANCHE
  * (y=0) : le pivot « upper » les penche vers l'avant (stoop). Mesures : legL legW hipW · torso [tw,th,td] ·
- * armL armW hand · head [hw,hh,hd] neck · blocky (membres en boîtes) · torsoParts (remplace le torse) · couleurs col legCol armCol headCol foot.
+ * armL armW hand · head [hw,hh,hd] neck · blocky (membres en boîtes) · torsoParts (remplace le torse) · couleurs col legCol armCol headCol foot · zonesExtra (points faibles en plus).
  */
 export function biped(o) {
   const [tw, th, td] = o.torso, [hw, hh, hd] = o.head;
@@ -105,6 +108,9 @@ export function biped(o) {
     length: Math.max(td, 0.5) + (o.reach || 0.4), radius: Math.max(tw, 0.6) * 0.5 + 0.2,
     gait: { kind: 'biped', stride: o.stride === undefined ? legL * 1.7 : o.stride, walk: o.walk === undefined ? 1.2 : o.walk, run: o.run === undefined ? 4.5 : o.run, bob: o.bob === undefined ? 0.04 : o.bob },
   };
+  const cs = Math.cos(stoop), sn = Math.sin(stoop), hdz = -(th + neck) * sn - td * 0.18 - (o.headFwd || 0) - hd * 0.2;
+  def.zones = [{ n: 'body', x: 0, y: legL + th * 0.5 * cs, z: -th * 0.5 * sn, r: Math.max(tw, td) * 0.7, m: 1 }, { n: 'legs', x: 0, y: legL * 0.5, z: 0, r: Math.max(legW * 3, o.hipW * 1.4), m: 0.7 },
+    { n: 'head', x: 0, y: legL + (th + neck) * cs, z: hdz, r: Math.max(hw, hh, hd) * 0.75, m: 2 }, ...(o.zonesExtra || [])];
   const legPart = (L) => (blocky
     ? [B(legW * 2, L, legW * 2, legCol, 0, -L / 2, 0), B(legW * 2.3, 0.14, legW * 3.2, foot, 0, -L + 0.07, -legW * 0.6)]
     : [T([[0, 0, 0], [0, -L * 0.5, -0.04], [0, -L + 0.08, 0]], legW, legW * 0.7, legCol), B(legW * 2.2, 0.1, legW * 3.4, foot, 0, -L + 0.05, -legW * 0.8)]);

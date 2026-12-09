@@ -1,0 +1,685 @@
+{
+ "game": "arcade",
+ "date": "2026-12-09T00:03:01",
+ "minutes_voulues": 4.0,
+ "interval_s": 20,
+ "browser": "158.0.8127.88",
+ "viewport": {
+  "width": 800,
+  "height": 450
+ },
+ "sauvegarde_de_depart": "neuve",
+ "timing": {
+  "dom": 364,
+  "load": 366,
+  "first": 1654,
+  "title": 1867,
+  "ready_ms": 1867
+ },
+ "title_screen": null,
+ "cycles": 1,
+ "effacer": {
+  "avant": "{\"v\":1,\"data\":{\"p\":{\"cash\":1477,\"best\":0,\"selVeh\":\"compact\",\"spectator\":false,\"selChar\":\"max\",\"owned\":{\"compact\":{\"lvl\":0,\"paint\":null}},\"chars\":{\"max\":1},\"eggs\":{},\"missions\":{\"demo\":{\"tier\":0,\"prog\":0},\"antipolice\":{\"tier\":0,\"prog\":0},\"casse\":{\"tier\":0,\"prog\":1},\"arbres\":{\"tier\":0,\"prog\":0},\"pompiste\":{\"tier\":0,\"prog\":0},\"caisses\":{\"tier\":0,\"prog\":0},\"cascadeur\":{\"tier\":0,\"prog\":10},\"altitude\":{",
+  "boutons_pause": [
+   "Reprendre",
+   "Réglages",
+   "Commandes",
+   "Quitter"
+  ],
+  "boutons_reglages": [
+   "Auto",
+   "Bas",
+   "Moyen",
+   "Élevé",
+   "30",
+   "60",
+   "Libre",
+   "Exporter",
+   "Importer",
+   "Effacer",
+   "Touches",
+   "Réinitialiser",
+   "Retour"
+  ],
+  "bouton_effacer": true,
+  "confirmation_vue": true,
+  "confirmation_cliquee": true,
+  "page_rechargee_par_le_jeu": true,
+  "apres_10s": "{\"v\":1,\"data\":{\"p\":{\"cash\":0,\"best\":0,\"selVeh\":\"compact\",\"spectator\":false,\"selChar\":\"max\",\"owned\":{\"compact\":{\"lvl\":0,\"paint\":null}},\"chars\":{\"max\":1},\"eggs\":{},\"missions\":{\"demo\":{\"tier\":0,\"prog\":0},\"antipolice\":{\"tier\":0,\"prog\":0},\"casse\":{\"tier\":0,\"prog\":0},\"arbres\":{\"tier\":0,\"prog\":0},\"pompiste\":{\"tier\":0,\"prog\":0},\"caisses\":{\"tier\":0,\"prog\":0},\"cascadeur\":{\"tier\":0,\"prog\":0},\"altitude\":{\"tie",
+  "apres_rechargement": "{\"v\":1,\"data\":{\"p\":{\"cash\":0,\"best\":0,\"selVeh\":\"compact\",\"spectator\":false,\"selChar\":\"max\",\"owned\":{\"compact\":{\"lvl\":0,\"paint\":null}},\"chars\":{\"max\":1},\"eggs\":{},\"missions\":{\"demo\":{\"tier\":0,\"prog\":0},\"antipolice\":{\"tier\":0,\"prog\":0},\"casse\":{\"tier\":0,\"prog\":0},\"arbres\":{\"tier\":0,\"prog\":0},\"pompiste\":{\"tier\":0,\"prog\":0},\"caisses\":{\"tier\":0,\"prog\":0},\"cascadeur\":{\"tier\":0,\"prog\":0},\"altitude\":{\"tie",
+  "apres_relance": "{\"v\":1,\"data\":{\"p\":{\"cash\":0,\"best\":0,\"selVeh\":\"compact\",\"spectator\":false,\"selChar\":\"max\",\"owned\":{\"compact\":{\"lvl\":0,\"paint\":null}},\"chars\":{\"max\":1},\"eggs\":{},\"missions\":{\"demo\":{\"tier\":0,\"prog\":0},\"antipolice\":{\"tier\":0,\"prog\":0},\"casse\":{\"tier\":0,\"prog\":0},\"arbres\":{\"tier\":0,\"prog\":0},\"pompiste\":{\"tier\":0,\"prog\":0},\"caisses\":{\"tier\":0,\"prog\":0},\"cascadeur\":{\"tier\":0,\"prog\":0},\"altitude\":{\"tie",
+  "ecarts_avec_partie_neuve": [],
+  "verdict": "efface"
+ },
+ "crashed": false,
+ "rows": [
+  {
+   "t": 0,
+   "phase": "démarrage",
+   "errors": 0,
+   "heap_mb": 7.0,
+   "nodes": 73,
+   "listeners": 37,
+   "documents": 1,
+   "fps": 0,
+   "raf_fps": 0,
+   "ms_p95": 0,
+   "ms_max": 0,
+   "frames": 0,
+   "calls_p95": 0,
+   "calls_max": 0,
+   "tris_p95": 0,
+   "tris_max": 0,
+   "gpu": {
+    "renderers": 2,
+    "alive": 1,
+    "geometries": 109,
+    "textures": 44,
+    "programs": 13
+   },
+   "scene": {
+    "objects": 167,
+    "meshes": 133,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 640,
+   "rss_gpu_mb": 236,
+   "rss_renderer_mb": 163
+  },
+  {
+   "t": 11,
+   "phase": "hub",
+   "errors": 0,
+   "heap_mb": 7.5,
+   "nodes": 301,
+   "listeners": 160,
+   "documents": 1,
+   "fps": 1.6,
+   "raf_fps": 1.6,
+   "ms_p95": 8599.6,
+   "ms_max": 8600,
+   "frames": 19,
+   "calls_p95": 114,
+   "calls_max": 114,
+   "tris_p95": 279545,
+   "tris_max": 279545,
+   "gpu": {
+    "renderers": 3,
+    "alive": 2,
+    "geometries": 127,
+    "textures": 44,
+    "programs": 16
+   },
+   "scene": {
+    "objects": 167,
+    "meshes": 133,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 718,
+   "rss_gpu_mb": 301,
+   "rss_renderer_mb": 176
+  },
+  {
+   "t": 33,
+   "phase": "hub",
+   "errors": 0,
+   "heap_mb": 7.9,
+   "nodes": 785,
+   "listeners": 427,
+   "documents": 1,
+   "fps": 4.4,
+   "raf_fps": 4.4,
+   "ms_p95": 833.3,
+   "ms_max": 3833,
+   "frames": 95,
+   "calls_p95": 114,
+   "calls_max": 114,
+   "tris_p95": 279545,
+   "tris_max": 279545,
+   "gpu": {
+    "renderers": 8,
+    "alive": 1,
+    "geometries": 144,
+    "textures": 44,
+    "programs": 31
+   },
+   "scene": {
+    "objects": 167,
+    "meshes": 133,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 696,
+   "rss_gpu_mb": 280,
+   "rss_renderer_mb": 176
+  },
+  {
+   "t": 55,
+   "phase": "hub",
+   "errors": 0,
+   "heap_mb": 8.5,
+   "nodes": 1475,
+   "listeners": 817,
+   "documents": 1,
+   "fps": 4.7,
+   "raf_fps": 4.7,
+   "ms_p95": 699.9,
+   "ms_max": 3816,
+   "frames": 106,
+   "calls_p95": 114,
+   "calls_max": 114,
+   "tris_p95": 279545,
+   "tris_max": 279545,
+   "gpu": {
+    "renderers": 14,
+    "alive": 1,
+    "geometries": 165,
+    "textures": 44,
+    "programs": 49
+   },
+   "scene": {
+    "objects": 167,
+    "meshes": 133,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 695,
+   "rss_gpu_mb": 281,
+   "rss_renderer_mb": 174
+  },
+  {
+   "t": 76,
+   "phase": "hub",
+   "errors": 0,
+   "heap_mb": 8.9,
+   "nodes": 2434,
+   "listeners": 849,
+   "documents": 1,
+   "fps": 7.7,
+   "raf_fps": 7.7,
+   "ms_p95": 266.6,
+   "ms_max": 5550,
+   "frames": 159,
+   "calls_p95": 115,
+   "calls_max": 115,
+   "tris_p95": 290665,
+   "tris_max": 290665,
+   "gpu": {
+    "renderers": 19,
+    "alive": 2,
+    "geometries": 184,
+    "textures": 44,
+    "programs": 58
+   },
+   "scene": {
+    "objects": 167,
+    "meshes": 133,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 701,
+   "rss_gpu_mb": 284,
+   "rss_renderer_mb": 177
+  },
+  {
+   "t": 101,
+   "phase": "hub",
+   "errors": 0,
+   "heap_mb": 9.1,
+   "nodes": 3115,
+   "listeners": 882,
+   "documents": 1,
+   "fps": 5.8,
+   "raf_fps": 5.8,
+   "ms_p95": 433.3,
+   "ms_max": 5366,
+   "frames": 149,
+   "calls_p95": 117,
+   "calls_max": 118,
+   "tris_p95": 290897,
+   "tris_max": 291027,
+   "gpu": {
+    "renderers": 24,
+    "alive": 1,
+    "geometries": 207,
+    "textures": 44,
+    "programs": 69
+   },
+   "scene": {
+    "objects": 165,
+    "meshes": 132,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 701,
+   "rss_gpu_mb": 283,
+   "rss_renderer_mb": 177
+  },
+  {
+   "t": 122,
+   "phase": "hub",
+   "errors": 0,
+   "heap_mb": 9.3,
+   "nodes": 3443,
+   "listeners": 895,
+   "documents": 1,
+   "fps": 8.4,
+   "raf_fps": 8.4,
+   "ms_p95": 383.3,
+   "ms_max": 4967,
+   "frames": 159,
+   "calls_p95": 118,
+   "calls_max": 118,
+   "tris_p95": 309355,
+   "tris_max": 309355,
+   "gpu": {
+    "renderers": 26,
+    "alive": 1,
+    "geometries": 215,
+    "textures": 44,
+    "programs": 73
+   },
+   "scene": {
+    "objects": 169,
+    "meshes": 134,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 709,
+   "rss_gpu_mb": 292,
+   "rss_renderer_mb": 177
+  },
+  {
+   "t": 146,
+   "phase": "hub",
+   "errors": 0,
+   "heap_mb": 9.4,
+   "nodes": 3673,
+   "listeners": 1025,
+   "documents": 1,
+   "fps": 4.2,
+   "raf_fps": 4.2,
+   "ms_p95": 1199.8,
+   "ms_max": 5967,
+   "frames": 110,
+   "calls_p95": 118,
+   "calls_max": 118,
+   "tris_p95": 309355,
+   "tris_max": 309355,
+   "gpu": {
+    "renderers": 28,
+    "alive": 1,
+    "geometries": 220,
+    "textures": 44,
+    "programs": 79
+   },
+   "scene": {
+    "objects": 165,
+    "meshes": 132,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 711,
+   "rss_gpu_mb": 290,
+   "rss_renderer_mb": 181
+  },
+  {
+   "t": 172,
+   "phase": "hub",
+   "errors": 0,
+   "heap_mb": 9.6,
+   "nodes": 4231,
+   "listeners": 1168,
+   "documents": 1,
+   "fps": 5.4,
+   "raf_fps": 5.4,
+   "ms_p95": 650,
+   "ms_max": 5700,
+   "frames": 141,
+   "calls_p95": 117,
+   "calls_max": 117,
+   "tris_p95": 317877,
+   "tris_max": 317877,
+   "gpu": {
+    "renderers": 32,
+    "alive": 1,
+    "geometries": 235,
+    "textures": 44,
+    "programs": 89
+   },
+   "scene": {
+    "objects": 169,
+    "meshes": 134,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 712,
+   "rss_gpu_mb": 291,
+   "rss_renderer_mb": 181
+  },
+  {
+   "t": 196,
+   "phase": "hub",
+   "errors": 0,
+   "heap_mb": 9.8,
+   "nodes": 4789,
+   "listeners": 1311,
+   "documents": 1,
+   "fps": 5.5,
+   "raf_fps": 5.5,
+   "ms_p95": 483.4,
+   "ms_max": 5900,
+   "frames": 133,
+   "calls_p95": 117,
+   "calls_max": 118,
+   "tris_p95": 317905,
+   "tris_max": 318013,
+   "gpu": {
+    "renderers": 36,
+    "alive": 1,
+    "geometries": 251,
+    "textures": 44,
+    "programs": 99
+   },
+   "scene": {
+    "objects": 167,
+    "meshes": 133,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 714,
+   "rss_gpu_mb": 292,
+   "rss_renderer_mb": 182
+  },
+  {
+   "t": 219,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 10.6,
+   "nodes": 5165,
+   "listeners": 1318,
+   "documents": 1,
+   "fps": 6.8,
+   "raf_fps": 6.8,
+   "ms_p95": 250,
+   "ms_max": 6700,
+   "frames": 156,
+   "calls_p95": 129,
+   "calls_max": 131,
+   "tris_p95": 345221,
+   "tris_max": 345605,
+   "gpu": {
+    "renderers": 38,
+    "alive": 1,
+    "geometries": 270,
+    "textures": 44,
+    "programs": 106
+   },
+   "scene": {
+    "objects": 233,
+    "meshes": 165,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 726,
+   "rss_gpu_mb": 295,
+   "rss_renderer_mb": 191
+  },
+  {
+   "t": 239,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 11.9,
+   "nodes": 5179,
+   "listeners": 1318,
+   "documents": 1,
+   "fps": 4,
+   "raf_fps": 4,
+   "ms_p95": 866.7,
+   "ms_max": 4583,
+   "frames": 89,
+   "calls_p95": 147,
+   "calls_max": 148,
+   "tris_p95": 352429,
+   "tris_max": 361759,
+   "gpu": {
+    "renderers": 38,
+    "alive": 1,
+    "geometries": 280,
+    "textures": 44,
+    "programs": 106
+   },
+   "scene": {
+    "objects": 270,
+    "meshes": 186,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 741,
+   "rss_gpu_mb": 299,
+   "rss_renderer_mb": 202
+  },
+  {
+   "t": 241,
+   "phase": "jeu",
+   "errors": 0,
+   "heap_mb": 12.0,
+   "nodes": 5179,
+   "listeners": 1318,
+   "documents": 1,
+   "fps": 28,
+   "raf_fps": 28,
+   "ms_p95": 100.1,
+   "ms_max": 100,
+   "frames": 7,
+   "calls_p95": 147,
+   "calls_max": 147,
+   "tris_p95": 361669,
+   "tris_max": 361669,
+   "gpu": {
+    "renderers": 38,
+    "alive": 1,
+    "geometries": 280,
+    "textures": 44,
+    "programs": 106
+   },
+   "scene": {
+    "objects": 270,
+    "meshes": 186,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 737,
+   "rss_gpu_mb": 300,
+   "rss_renderer_mb": 197
+  },
+  {
+   "t": 262,
+   "phase": "fin",
+   "errors": 0,
+   "heap_mb": 7.1,
+   "nodes": 73,
+   "listeners": 37,
+   "documents": 1,
+   "fps": 9.3,
+   "raf_fps": 15.8,
+   "ms_p95": 366.6,
+   "ms_max": 1033,
+   "frames": 90,
+   "calls_p95": 117,
+   "calls_max": 117,
+   "tris_p95": 279961,
+   "tris_max": 279961,
+   "gpu": {
+    "renderers": 2,
+    "alive": 1,
+    "geometries": 108,
+    "textures": 44,
+    "programs": 13
+   },
+   "scene": {
+    "objects": 167,
+    "meshes": 133,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 662,
+   "rss_gpu_mb": 253,
+   "rss_renderer_mb": 166
+  },
+  {
+   "t": 282,
+   "phase": "fin",
+   "errors": 0,
+   "heap_mb": 7.7,
+   "nodes": 123,
+   "listeners": 31,
+   "documents": 1,
+   "fps": 8,
+   "raf_fps": 15.9,
+   "ms_p95": 233.3,
+   "ms_max": 1517,
+   "frames": 79,
+   "calls_p95": 117,
+   "calls_max": 124,
+   "tris_p95": 279973,
+   "tris_max": 306555,
+   "gpu": {
+    "renderers": 2,
+    "alive": 1,
+    "geometries": 115,
+    "textures": 44,
+    "programs": 16
+   },
+   "scene": {
+    "objects": 201,
+    "meshes": 148,
+    "names": {}
+   },
+   "save": {},
+   "rss_mb": 672,
+   "rss_gpu_mb": 256,
+   "rss_renderer_mb": 173
+  }
+ ],
+ "ui": {
+  "hub : garage": {
+   "ouvertures": 9
+  },
+  "hub : personnage": {
+   "ouvertures": 9
+  },
+  "hub : missions": {
+   "ouvertures": 9
+  },
+  "hub : easter": {
+   "ouvertures": 0
+  }
+ },
+ "extra": {
+  "hub_par_ecran": {
+   "garage": {
+    "ouvertures": 6,
+    "avant": {
+     "noeuds_cdp": 73,
+     "ecouteurs": 37,
+     "noeuds_attaches": 40,
+     "renderers": 2,
+     "alive": 1,
+     "geometries": 109,
+     "textures": 44,
+     "programs": 13
+    },
+    "apres": {
+     "noeuds_cdp": 1475,
+     "ecouteurs": 817,
+     "noeuds_attaches": 40,
+     "renderers": 14,
+     "alive": 1,
+     "geometries": 165,
+     "textures": 44,
+     "programs": 49
+    }
+   },
+   "personnage": {
+    "ouvertures": 6,
+    "avant": {
+     "noeuds_cdp": 1475,
+     "ecouteurs": 817,
+     "noeuds_attaches": 40,
+     "renderers": 14,
+     "alive": 1,
+     "geometries": 165,
+     "textures": 44,
+     "programs": 49
+    },
+    "apres": {
+     "noeuds_cdp": 3443,
+     "ecouteurs": 895,
+     "noeuds_attaches": 40,
+     "renderers": 26,
+     "alive": 1,
+     "geometries": 215,
+     "textures": 44,
+     "programs": 73
+    }
+   },
+   "missions": {
+    "ouvertures": 6,
+    "avant": {
+     "noeuds_cdp": 3443,
+     "ecouteurs": 895,
+     "noeuds_attaches": 40,
+     "renderers": 26,
+     "alive": 1,
+     "geometries": 215,
+     "textures": 44,
+     "programs": 73
+    },
+    "apres": {
+     "noeuds_cdp": 3443,
+     "ecouteurs": 895,
+     "noeuds_attaches": 40,
+     "renderers": 26,
+     "alive": 1,
+     "geometries": 213,
+     "textures": 44,
+     "programs": 73
+    }
+   },
+   "easter": {
+    "ouvertures": 0,
+    "avant": {
+     "noeuds_cdp": 3443,
+     "ecouteurs": 895,
+     "noeuds_attaches": 40,
+     "renderers": 26,
+     "alive": 1,
+     "geometries": 213,
+     "textures": 44,
+     "programs": 73
+    },
+    "apres": {
+     "noeuds_cdp": 3443,
+     "ecouteurs": 895,
+     "noeuds_attaches": 40,
+     "renderers": 26,
+     "alive": 1,
+     "geometries": 213,
+     "textures": 44,
+     "programs": 73
+    }
+   }
+  }
+ },
+ "screenshots": [
+  "tools/results/soak/arcade-fin.jpg"
+ ],
+ "errors": [],
+ "warnings": {
+  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 123
+ },
+ "duree_reelle_s": 291
+}

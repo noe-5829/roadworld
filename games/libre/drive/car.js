@@ -2,6 +2,7 @@
 // dégâts nets, feux arrière toujours allumés (plus vifs au freinage), vue intérieure avec pavillon. On ajoute seulement :
 // les plaques de vitesse, le turbo, les phares de nuit, la réparation automatique (les dégâts restent cosmétiques).
 // Aucun son dans Libre (demande de Noé).
+import { createSkids } from './skids.js';
 import { createVehicle, makeFir } from '../../../common/vehicles/index.js';
 import { attachBeams } from './lights.js';
 import { createRealism } from './realism.js';
@@ -15,10 +16,12 @@ export function createCar(ctx, world, fx) {
   const real = createRealism();
   const vworld = world.vehicleWorld();
   fx.ground = (x, z) => world.groundAt(x, z);
+  fx.tireMark = () => {};                                             // les tampons plats de common/fx sont remplacés par les rubans de skids.js
+  const skids = createSkids(ctx, (x, z) => world.terrainAt(x, z), (x, z) => world.heightAt(x, z));
   const st = { pitch: 0, roll: 0, air: false, airTime: 0, boost: 0, onPad: false };
 
   const api = {
-    st, night: 0,
+    st, night: 0, skids,
     get stunts() { return tracker; },
     get realism() { return real; },
     /** Mouillé du sol, 0..1 (donné par le ciel). */
@@ -85,6 +88,7 @@ export function createCar(ctx, world, fx) {
       const gy = vworld.groundAt(s.x, s.z);                              // contrôle de sécurité : jamais sous le sol
       if (s.y < gy - 0.25) { s.y = gy; if (s.vy < 0) s.vy = 0; veh.group.position.y = gy; }
       real.visual(dt, veh, up.susp);
+      skids.update(dt, veh, api.wet, api.night);
       veh.setHeadlights(api.night > 0.45);
       if (beams) beams.update(api.night, api.haze);
       st.onPad = s.onGround && world.padAt(s.x, s.z);
@@ -95,7 +99,7 @@ export function createCar(ctx, world, fx) {
       st.air = !s.onGround; st.airTime = st.air ? st.airTime + dt : 0; st.pitch = s.pitch; st.roll = s.roll;
       return s;
     },
-    dispose() { if (veh) { ctx.scene.remove(veh.group); veh.dispose && veh.dispose(); } },
+    dispose() { skids.dispose(); if (veh) { ctx.scene.remove(veh.group); veh.dispose && veh.dispose(); } },
   };
   return api;
 }
