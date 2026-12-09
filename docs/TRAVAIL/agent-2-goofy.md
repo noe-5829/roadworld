@@ -17,3 +17,11 @@ Goofy = Libre + fun. Jeu à finir en premier. Thème violet.
 13. Chargement ≤ 10 s (118 requêtes à réduire).
 14. Traces de drift moches : utilise la version commune de l'agent 1.
 15. Voiture jaune après 5 h + 8 améliorations (livre la version à jour).
+
+## Ajout 9 déc. (Noé) — Boutique de Goofy
+Noé aime la direction de Goofy. Il veut une **boutique inspirée de celle de Smashy Road (garage), un peu plus petite et adaptée à Goofy** (copie indépendante, aucun asset ni nom d'origine) :
+- plusieurs véhicules à acheter ; **chaque véhicule s'améliore** ;
+- des **équipements** (armes, etc.) qu'on **achète, équipe et déséquipe** ;
+- les **valeurs** (vitesse, puissance, vie, nitro…) **changent selon le véhicule et les équipements**, de façon lisible (barres/chiffres avant/après) ;
+- accessible depuis Échap (onglet Boutique) ; l'interface commune `common/ui/shop.js` sert de base (demande à l'agent Interface si besoin).
+Rappels : pas de brain rot, Bolide X seulement en fin de progression (vert moche → rouge → jaune après 5 h), gore violent/réaliste, optimiser sans retirer de graphismes.

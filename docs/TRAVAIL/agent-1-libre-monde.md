@@ -17,3 +17,6 @@ Objectif : Libre, le plus beau jeu possible. Chaque avancée utile à Goofy va d
 13. **Sauts** : sauter plus facilement des collines ; certains sauts ne marchent pas, comprends pourquoi (avec l'agent 9). Pas de montants d'argent qui couvrent l'écran (compact, avec l'agent interface).
 14. Route : certaines routes ne sont toujours pas finies (raccords).
 15. Reste de la liste de beauté : voitures garées, miroir, relief, fumée (fait) ; ombres fines (agent 5).
+
+## Ajout 9 déc. (Noé) — Libre = voyage libre
+Noé veut **son mode vol dans Libre** (bouton de vol, déjà demandé). Libre doit être **à peu près le même jeu que Goofy, mais sans police ni monstres** : voyage libre, avec **voiture améliorable** (boutique Échap, mêmes valeurs vitesse/puissance/vie/nitro). Collines : sauts plus faciles (voir correctif de l'agent 9 pour l'agent 8).
