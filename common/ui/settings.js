@@ -47,6 +47,7 @@ export function buildSettings(ctx, onBack, openControls) {
     row('Images / s max', segment(FPSCAP, S.get('fpsCap') == null ? 60 : S.get('fpsCap'), (v) => S.set('fpsCap', v))),
     row('Résolution', ...slider(0.5, 1, 0.05, S.get('resolutionScale') || 1, (v) => S.set('resolutionScale', v), pct)),
     row('Compteur d\'images/s', toggle(S.get('showFps'), (v) => S.set('showFps', v), 'Afficher les images par seconde')),
+    row('Plein écran', h('button', { class: 'rw-btn rw-btn--secondary rw-btn--small', attrs: { type: 'button' }, text: 'Plein écran', on: { click: () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { /* refusé par le navigateur */ } } } })),
     row('Mouvement réduit', toggle(S.get('reducedMotion'), (v) => { S.set('reducedMotion', v); applyMotion(S); }, 'Mouvement réduit')));
   const colB = h('div', { class: 'rw-col' });
 
@@ -81,12 +82,13 @@ export function buildSettings(ctx, onBack, openControls) {
   }
   const resetBtn = h('button', { class: 'rw-btn rw-btn--danger rw-btn--small', attrs: { type: 'button' }, text: 'Réinitialiser', on: { click: () => confirmModal(ctx, { title: 'Réinitialiser les réglages ?', body: 'Qualité, affichage et touches reviennent à leur valeur de départ.', actions: [{ label: 'Annuler', kind: 'secondary' }, { label: 'Réinitialiser', kind: 'danger', onPress: () => { S.reset(); applyMotion(S); if (ctx.input && ctx.input.resetBindings) ctx.input.resetBindings(); onBack && onBack(); } }] }) } });
   const keysBtn = openControls && ctx.input && h('button', { class: 'rw-btn rw-btn--secondary rw-btn--small', attrs: { type: 'button' }, text: 'Touches', on: { click: openControls } });
-  colB.append(h('div', { class: 'rw-tabs rw-tabs--gap' }, keysBtn, resetBtn));
+  if (keysBtn) colB.append(h('div', { class: 'rw-tabs rw-tabs--gap' }, keysBtn));
   const list = h('div', { class: 'rw-scroll rw-cols' }, colA, colB);
 
   return h('div', { class: 'rw-settings', style: { display: 'contents' } },
     h('h1', { class: 'rw-title', text: 'Réglages' }), list,
     h('div', { class: 'rw-foot' }, h('button', { class: 'rw-btn rw-btn--secondary', attrs: { type: 'button' }, html: icon('back'), on: { click: onBack } }, 'Retour'),
+      resetBtn,
       ...(ctx.hiddenSettingsEntries || []).map((e) => h('button', { class: 'rw-hidden-entry', attrs: { type: 'button', 'aria-label': e.label || 'Entrée discrète' }, on: { click: () => e.onOpen && e.onOpen() } }))));
 }
 

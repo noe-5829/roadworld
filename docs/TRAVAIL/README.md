@@ -20,3 +20,7 @@ Noé dit seulement : **« Go, lis `docs/TRAVAIL/agent-N.md` »**. L'agent lit ce
 - **Assets : style Quaternius** (CC0), pas Kenney (Noé n'aime pas). Les nouveaux packs arrivent dans `assets-a-trier/` ; le chef trie et range dans `assets/models/`. Besoin d'un asset : écris-le dans `MESSAGE POUR LE CHEF`. Pas d'asset qui ne ressemble pas aux autres : un seul style.
 - Le personnage à pied a **une seule arme** (un fusil basique) dont les dégâts s'améliorent.
 - Idées de Noé : dinosaures animés (Goofy), fermes et animaux de ferme dans un biome plaine, village médiéval, train et transports en commun de Quaternius.
+
+## Règles ajoutées le 9 déc. (Noé)
+- **Gore de Goofy** (agents 7 et 2) : violent, réaliste, « un peu horrible ». Pas de censure douce ; reste dans Goofy uniquement.
+- **Légèreté** (agents 6, 9, 7, 1) : on **optimise, on ne retire pas** de graphismes, d'effets ni d'animaux. Pas de chargement de tous les animaux d'un coup : chargement paresseux, instanciation, niveaux de détail (LOD).
