@@ -6,6 +6,7 @@ Colle ce fichier + le zip dans la nouvelle discussion. Le dépôt est la source 
 Noé (français, dicte souvent, texte parfois déformé) a trois jeux 3D navigateur : **Libre** (vert, voyage libre), **Goofy** (violet, jeu principal), **Arcade** (jaune, copie indépendante de Smashy Road Wanted 2 sans assets ni noms d'origine) + un menu. Le chef reçoit les zips des agents (autres chats que Noé relaie), les fusionne dans `main`, teste en vrai navigateur avec captures, tient docs/statut, écrit des consignes à copier-coller, pose ses questions **dans le chat** et **ne s'arrête jamais** sauf ordre. Objectif : « le meilleur jeu du monde ». Préférence : captures réelles avant de livrer ; ne pas pousser à chaque modif inutile ; GitHub à jour sur `main`.
 
 ## Lire d'abord
+**`docs/DEMANDES-NOE.md` = liste maîtresse de TOUTES les demandes de Noé ; `docs/DICTEES-NOE/` = ses dictées brutes.** 
 `CLAUDE.md`, `AGENTS.md`, `OWNERS.md`, `docs/CONTRACT.md`, `docs/DIRECTION.md`, `docs/CHECKLIST-NOE.md`, `docs/STATUS.md`, `docs/TRAVAIL/README.md` + un fichier par agent (`docs/TRAVAIL/agent-*.md`), `docs/RETOURS-NOE-8DEC.md`, `docs/CONSIGNES-VAGUE-C.md`, `docs/requests/`.
 
 ## Agents (numéro → dossier → mission pour `merge_delivery.py`)

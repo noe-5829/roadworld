@@ -33,3 +33,6 @@ Rappels : pas de brain rot, Bolide X seulement en fin de progression (vert moche
 - **Plus d'overlay** : Échap = menu unique (Boutique, Commandes, etc.).
 - **Cascades** : rendre les tricks plus évidents et logiques ; ajouter une **moto** (backflips) ; décider des touches pour les flips avec l'agent 9.
 - Les maisons de la ville : revoir (agent 1/monde commun).
+
+## Précisions 9 déc. (début de partie)
+Au début le joueur est **contraint de fuir** les boss/monstres, gagne de l'argent en tuant des voitures en évitant la police, s'améliore, puis tue les boss pour plus d'argent ; objectif final après ≈ 5 h : le Bolide X. Pas de nom « IA » gênant. Voir `docs/DEMANDES-NOE.md`.
