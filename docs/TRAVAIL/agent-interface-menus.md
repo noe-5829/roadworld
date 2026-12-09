@@ -16,3 +16,6 @@ Les menus sont une grande partie de l'expérience : parfaits partout, **cohéren
 3. **Gains d'argent compacts** : pas de montants géants qui couvrent l'écran (file de petits messages en coin).
 4. Écran « voiture détruite » : garder (il est beau) ; le **prix du remorquage dépend de l'argent, du coût de réparation et du niveau de la voiture**, jamais au hasard.
 5. Grands accueils des trois jeux avec `createTitleScreen`.
+
+## Fait par le chef le 9 déc. (pour ne pas le refaire)
+Menu : une seule barre « Télécharger pour jouer hors connexion », longue, collée sous les cartes ; bouton Réglages carré de la même hauteur que le logo, aligné à droite sur la dernière carte (le logo l'est à gauche sur la première), icône engrenage en pixels. `chef/build_root.py` n'ajoute plus de second bouton. Si tu retouches `menu/index.html`, garde ces points.
