@@ -19,3 +19,8 @@ Imite au maximum Smashy Road (copie indépendante : cherche/génère des assets 
 6. **Score** : monte avec le temps et avec les explosions (comme le jeu de base).
 7. **Police** : peut entrer dans ton véhicule et t'emmener (arrestation). Percussions/casse : très bien, garde.
 8. **Maisons** : sans rapport avec le jeu, à changer. **Carte** : ouvrable, points posables. HUD : mêmes règles que les autres jeux (agent 6). Bouton « sortie » et bouton « Tir » : voir agent 6.
+
+## Vague D — nouveau travail (répartition du 9 déc. soir ; priorité = ordre de la liste ; lis aussi `docs/CONSIGNES-VAGUE-D.md`)
+1. **Arcade (ta liste ci-dessus)** : vérifie dans la v5 les points encore ouverts : tremplins dans le bon sens seulement, boosts largués par hélicoptères avec raretés, score (temps + explosions), police qui arrête, carte avec points, bus. Ce qui est fait : note-le dans `AGENT.md`, ne le refais pas.
+2. **Police de Goofy** : tu possèdes `games/goofy/police/`. La police de Goofy ne poursuit que si on fait trop de dégâts (tuer des animaux, exploser des voitures) ; étoiles 0–5 avec le composant de l'agent 6 ; policiers qui sortent/montent dans leurs voitures ; voitures de police qui font mal ; **policiers à tuer** ; difficulté qui monte avec le niveau (plus de police). Code indépendant d'Arcade (aucun import entre jeux) mais ton expérience s'y applique.
+3. Garde Arcade **sans aucun modèle de `assets/models/`** (décision déjà prise) ; accueil 800×450 : OK, à ne pas casser.

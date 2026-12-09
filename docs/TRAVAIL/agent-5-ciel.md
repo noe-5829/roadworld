@@ -6,3 +6,10 @@
 4. Ombres plus fines (`docs/requests/1-5-sky-ombres-fines.md`).
 5. Les mêmes avancées pour Goofy (`common/sky/` est partagé).
 6. Budget M1 tenu ; captures à toutes les heures et météos.
+
+## Vague D — nouveau travail (répartition du 9 déc. soir ; priorité = ordre de la liste ; lis aussi `docs/CONSIGNES-VAGUE-D.md`)
+Tu as peu de charge : on te confie plus.
+1. **Ciel commun dans Goofy** : tu possèdes un nouveau dossier `games/goofy/sky/` : remplace le ciel de la v17 par `createSky` (soleil, nuages, lune détachée corrigée, jour court, nuit rapide), mêmes réglages que Libre, accent violet du thème Goofy conservé pour l'interface seulement.
+2. **Nuit des villes et phares** : fenêtres allumées, lampadaires, phares des voitures du trafic, reflets de neige corrigés (agent 1).
+3. **Météo par biome** (pluie, brouillard, neige légère) légère pour le M1 ; brume lointaine par biome pour cacher le pop-in avec l'agent 9.
+4. Ombres plus fines ; captures à toutes les heures et météos pour Libre **et** Goofy.

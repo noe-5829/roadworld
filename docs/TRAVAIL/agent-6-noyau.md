@@ -25,3 +25,10 @@ Priorité 3 — Menu d'accueil (voir agent interface) : le bouton Réglages doit
 
 ## Précision 9 déc. (étoiles)
 `createStars({ max: 5 | 6, level })` dans `common/ui` : étoile pleine à 5 branches (SVG), jaune si acquise, contour vide sinon, clignote quand la police cherche. Goofy 0–5, Arcade 0–6, Libre aucune. Aucun carré. Démo + une ligne dans `AGENT.md`.
+
+## Vague D — nouveau travail (répartition du 9 déc. soir ; priorité = ordre de la liste ; lis aussi `docs/CONSIGNES-VAGUE-D.md`)
+Tu possèdes aussi `games/goofy/ui/`, `games/goofy/cheats.html` et un nouveau `games/goofy/shop/`.
+1. Ta liste d'avant (HUD identique, étoiles `createStars`, Échap menu unique, commandes modifiables, nitro, boutique commune `shop.js`) **reste la priorité**.
+2. **Interface de Goofy** : refais `games/goofy/ui/` dans le style du menu commun (thème violet), boutique façon garage (véhicules, améliorations, équipements équiper/déséquiper, valeurs avant/après), page de triche (1 million, vitesse…), « Effacer la partie ». L'agent 2 te donne les données (prix, niveaux) via `docs/requests/`.
+3. **Chargement ≤ 10 s** pour les trois jeux : préchargement par priorité, aide aux jeux.
+4. Quand l'agent 2 aura déclaré ses touches dans `bindings`, migre l'accueil de Goofy vers `createTitleScreen` (analyse déjà faite : `docs/requests/11-goofy-interface.md`).

@@ -8,3 +8,10 @@
 6. **Aucun brain rot**. Monstres seulement par règles claires.
 7. Boss des biomes, araignée géante : plus intelligents que « foncent tout droit ».
 8. Budget M1 : instances, niveaux de détail.
+
+## Vague D — nouveau travail (répartition du 9 déc. soir ; priorité = ordre de la liste ; lis aussi `docs/CONSIGNES-VAGUE-D.md`)
+Tu possèdes aussi `games/goofy/animals/`, `bosses/`, `gabriel/` et `economy/wildlife.js` : les monstres de Goofy sont chez toi. **Utilise les packs** (Dinosaur Animated, Farm Animals, Ultimate Animated Animals) dès qu'ils sont triés : aucun animal codé à la main.
+1. Goofy : branche tes créatures (`common/creatures/`) à la place des monstres de la v17 ; **plus aucun brain rot** ; monstres par biome avec une chance variable, araignée géante, boss déclenchés par le joueur ; Gabriel Vatal (avec l'image sur la tête) conservé.
+2. Dégâts sur la voiture, séparation des monstres, gore réaliste (Goofy seulement), zones de touche pour les armes de l'agent 8.
+3. **Dinosaures animés** (monstres de biome de Goofy), **animaux de ferme** (plaine), animaux sauvages animés : chargement paresseux, instanciation, LOD ; marche des pattes alternée.
+4. Applique `creatures-pieces-rigides.patch` (agent 9) pour tenir ≤ 350 appels de rendu.
