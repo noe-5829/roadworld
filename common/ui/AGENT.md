@@ -161,3 +161,10 @@ Donner à Road World une identité visuelle forte, **au plus près de la directi
 
 ## Fini quand
 `menu/index.html` s'ouvre (via `tools/serve.py`), les trois tuiles fonctionnent, `games/_template` montre pause/réglages/chargement avec le nouveau style, les HUD `arcade`/`libre`/`goofy` s'affichent avec des valeurs de test, l'icône est livrée ; `AGENT.md` et `LIVRAISON.md` à jour.
+
+## Passe « menus et HUD » (issue docs/TRAVAIL/agent-interface-menus.md)
+- **Menu pause** (`pause.js`) : un seul écran à onglets. « Reprendre » est une action (ferme la pause) ; les onglets à contenu sont **Boutique** et **Réglages** (les commandes s'ouvrent depuis les réglages) ; « Quitter » en bas (confirmation). `ctx.getShop()` (fourni par le jeu) renvoie `{ title, cash, items, onBuy }` pour l'onglet Boutique. Pas d'overlay séparé.
+- **Boutique** (`shop.js`) : `buildShopNode(o)` (contenu, utilisé par la pause) et `ui.shop.show(o)` (fenêtre). `onBuy(item)` renvoie `true` si l'achat est fait.
+- **HUD** (`hud.js`) : titres « VIE » et « NITRO » ; vitesse sans « km/h » ; étoiles de police en icônes (`icon('star')`) ; Goofy : rangée basse symétrique (vie à gauche, vitesse au centre, nitro à droite).
+- **Gains** (`money.js`) : les montants s'empilent en petites lignes dans le coin haut droite (4 au plus, ~1,8 s) ; les billets volent toujours vers le compteur.
+- **Menu principal** (`menu/`) : toute la carte ouvre le jeu ; fond bleu nuit ; une ligne de description ; cadre intérieur de la couleur du jeu ; bouton Réglages carré avec icône cubique ; défilement molette corrigé (`touch-action` et `overscroll-behavior` de `base.css` surchargés pour le menu uniquement).

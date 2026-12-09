@@ -1,14 +1,18 @@
-# Livraison — écran jouable d'abord (chargement par étapes)
+# Livraison — Agent 1 : maisons par biome (+ sol, tremblements, carte de la livraison 07)
 
-## Fait (vu à l'écran, aucune erreur console ; check-imports OK)
-- **Avant « Jouer »** : seulement la zone de départ. Si un village est dans le rayon de départ → 3 modèles (route droite, carrefour, une maison, ≈ 0,2 Mo) ; sinon **aucun** modèle (sol, eau, arbres de secours en code).
-- **Après « Jouer »** (`world.loadRest()`, appelé dans `start()`) : grain du sol, puis routes, maisons, nature, par familles, en arrière-plan ; conversion en tranches pour ne pas saccader.
-- **Remplacement en douceur** : une cellule construite avant l'arrivée des modèles est refaite (≤ 3 ms par image, la plus proche d'abord) puis échangée en place ; les collisions sont mises à jour. Les cellules sans maison ne sont pas refaites pour les routes/maisons.
-- Mesuré (Chromium sans GPU, réseau bridé à 1,6 Mbps + 150 ms) : **jouable en ≈ 12 s** (≈ 6 s sans bridage). Avant : tous les modèles (≈ 100 fichiers, ≈ 6 Mo) bloquaient l'écran.
-- Fichiers : `common/world/index.js` (`load(onProgress, zone)`, `loadRest()`), `common/world/models/index.js` (groupes), `common/world/cell.js` (version des modèles par cellule), `games/libre/game.js`.
+## MESSAGE POUR LE CHEF
+- Fait : (4-5) maisons typiques par biome le long des routes, style v17 ; rappel de la livraison 07 (sol de la physique = sol dessiné, fin des tremblements relief lointain/détaillé, carte retirée) — cette livraison contient aussi tout le 07.
+- Blocage : aucun. Demande légère à l'agent interface : un vrai « pas de carte » dans `common/ui/hud.js`.
+- Assets : aucun besoin (tout est construit en code, couleurs de sommets, même DA).
+
+## Maisons par biome (`common/world/houses.js`, branché dans `cell.js`)
+- Plaine : maison (1 ou 2 étages, cheminée, auvent) et grange rouge avec silo et balles de foin. Forêt/bouleaux : cabane en rondins, maison. Taïga/neige : cabane au toit enneigé, igloo. Désert : maison d'adobe (toit-terrasse, poutres, piments). Savane : hutte au toit de chaume, adobe. Jungle : hutte sur pilotis. Badlands : façade de far west avec véranda. Marais : cabane sur pilotis.
+- Elles arrivent par petits hameaux (bruit lent le long de la route), à 16–34 m du bord, façade tournée vers la route, jamais dans une ville ou un village, jamais sur une pente forte ou dans l'eau. 3–4 variantes de taille/couleur par type.
+- Solides : colliders posés (boîtes alignées sur les axes, ronds pour huttes/igloos/silo) ; la végétation est écartée autour.
+- Vu à l'écran : 8 biomes (jungle, désert, badlands, forêt, taïga, bouleaux, plaine, savane), aucune erreur console, check-imports OK.
 
 ## À savoir
-- Sur 1,6 Mbps il reste ≈ 2 Mo avant l'écran : `three.min.js` (0,6 Mo, non compressé par mon serveur de test ; un hébergeur qui compresse gagne ≈ 2 s) et le moteur. Pour aller sous 10 s, il faudrait alléger le moteur (hors de mon dossier).
-- Pendant les premières secondes de jeu, les arbres et maisons « de secours » sont remplacés par les vrais modèles : on peut voir un changement de forme.
-- Goofy : `world.load(onProgress)` sans zone charge tout comme avant, rien ne change pour lui.
-- Pas mesuré sur un vrai M1.
+- Marais et neige haute : pas vus à l'écran (très peu de routes dedans).
+- Les fenêtres ne s'allument pas la nuit (à faire si tu veux).
+- Densité volontairement modeste (≈ 1 maison / 500 m en moyenne, plus en hameau) ; je la règle si Noé en veut plus.
+- Pas mesuré sur un vrai M1 ; le coût est petit (quelques centaines de triangles par maison, fondus dans la géométrie de la cellule).

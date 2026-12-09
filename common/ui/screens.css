@@ -84,3 +84,14 @@
 .rw-shop-row.is-owned { opacity: .75; }
 .rw-money { color: var(--rw-money); }
 .rw-bad { color: var(--rw-red-light); }
+
+/* menu pause à onglets (pause.js) : le contenu défile dans le cadre ; le titre du sous-écran n'est pas répété */
+.m-pause-tabs { display: flex; flex-wrap: nowrap; gap: calc(var(--u) * .8); justify-content: center; }
+.m-pause-tabs .rw-btn { flex: 1 1 0; min-width: 0; padding-left: calc(var(--u) * 1); padding-right: calc(var(--u) * 1); }
+.m-pause-tabs .rw-btn.is-current { outline: 3px solid var(--rw-ink); outline-offset: 2px; }
+.m-pause-body { max-height: calc(100vh - calc(var(--u) * 30)); overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); padding-right: calc(var(--u) * .4); }
+.m-pause-body .rw-title { display: none; }
+.m-pause-hint { margin: 0; text-align: center; }
+.m-pause-quit { align-self: center; }
+.m-pause-tabs .rw-btn { font-size: calc(var(--u) * 1.6); letter-spacing: .04em; }
+@media (max-width: 720px) { .m-pause-tabs .rw-btn { font-size: calc(var(--u) * 1.3); } .m-pause-body { max-height: calc(100vh - calc(var(--u) * 24)); } }

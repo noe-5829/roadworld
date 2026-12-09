@@ -47,6 +47,19 @@ const BILL = (() => {
     + r(1, 1, 22, 1, 'var(--rw-money-pale)') + '</svg>';
 })();
 
+
+/** File de petits montants en coin (haut droite) : 4 au plus, chacun disparaît après ~1,8 s. */
+function gainLine(amount) {
+  const root = document.getElementById('rw-ui') || document.body;
+  let feed = root.querySelector('.rw-gains');
+  if (!feed) { feed = h('div', { class: 'rw-gains', attrs: { 'aria-live': 'off' } }); root.appendChild(feed); }
+  const line = h('div', { class: 'rw-gain rw-num', text: '+' + (Math.round(Number(amount) || 0)) + ' $' });
+  feed.appendChild(line);
+  while (feed.children.length > 4) feed.firstChild.remove();
+  setTimeout(() => line.classList.add('is-out'), 1400);
+  setTimeout(() => line.remove(), 1800);
+}
+
 export function createBanknotes(ctx) {
   let active = 0;
   const reduced = () => !!(ctx.settings && ctx.settings.get && ctx.settings.get('reducedMotion'));
@@ -64,10 +77,7 @@ export function createBanknotes(ctx) {
     const w = Math.max(48, innerWidth * 0.042);
     const layer = h('div', { class: 'rw-bills' });
     document.getElementById('rw-ui')?.appendChild(layer) || document.body.appendChild(layer);
-    const plus = h('div', { class: 'rw-plus rw-num', text: '+' + (amount || 0) });
-    plus.style.left = from.x + 'px'; plus.style.top = from.y + 'px';
-    layer.appendChild(plus);
-    plus.animate([{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,-' + w * 1.6 + 'px)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-' + w * 1.9 + 'px)', opacity: 0 }], { duration: 900, easing: 'steps(6)', fill: 'forwards' });
+    gainLine(amount);                                     // montant compact dans le coin (pas de chiffre géant sur l'écran)
     let left = n;
     for (let i = 0; i < n; i++) {
       const b = h('div', { class: 'rw-bill', html: BILL });

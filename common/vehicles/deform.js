@@ -14,8 +14,10 @@ const hash3 = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7
 export function createDeformer(meshes, lim) {
   const items = meshes.map((m) => {
     const g = m.geometry, pos = g.attributes.position.array, nor = g.attributes.normal.array;
-    return { g, pos, nor, rest: Float32Array.from(pos), restNor: Float32Array.from(nor), dead: new Uint8Array(pos.length / 3), flag: new Uint8Array(pos.length / 9), hit: [], fn: null, gid: null, groups: null };
+    return { g, pos, nor, rest: Float32Array.from(pos), restNor: Float32Array.from(nor), dead: new Uint8Array(pos.length / 3), flag: new Uint8Array(pos.length / 9), hit: [], fn: null, gid: null, groups: null, col: g.attributes.color ? g.attributes.color.array : null, colRest: g.attributes.color ? Float32Array.from(g.attributes.color.array) : null, scuff: false, noScuff: null };
   });
+  (lim.scuff || [0]).forEach((i) => { if (items[i] && items[i].col) items[i].scuff = true; });
+  if (lim.glass && items[1] && items[1].scuff) { const m = new Uint8Array(items[1].pos.length / 3); for (const r of lim.glass) m.fill(1, r.start, r.start + r.count); items[1].noScuff = m; }
   const queue = [];
   let total = 0;
   const D = {
@@ -34,8 +36,8 @@ export function createDeformer(meshes, lim) {
     /** Remet la tôle en forme : k = 1 → neuve. */
     relax(k) {
       for (const it of items) {
-        if (k >= 0.999) { for (let i = 0; i < it.pos.length; i++) if (!it.dead[(i / 3) | 0]) { it.pos[i] = it.rest[i]; it.nor[i] = it.restNor[i]; } it.fn = null; }
-        else { for (let i = 0; i < it.pos.length; i++) if (!it.dead[(i / 3) | 0]) it.pos[i] += (it.rest[i] - it.pos[i]) * k; prepare(it); for (let t = 0; t < it.pos.length / 9; t++) faceNormal(it, t, true); smoothGroups(it, it.groups.keys()); }
+        if (k >= 0.999) { for (let i = 0; i < it.pos.length; i++) if (!it.dead[(i / 3) | 0]) { it.pos[i] = it.rest[i]; it.nor[i] = it.restNor[i]; } it.fn = null; if (it.scuff) { it.col.set(it.colRest); it.g.attributes.color.needsUpdate = true; } }
+        else { if (it.scuff) { for (let i = 0; i < it.col.length; i++) it.col[i] += (it.colRest[i] - it.col[i]) * k; it.g.attributes.color.needsUpdate = true; } for (let i = 0; i < it.pos.length; i++) if (!it.dead[(i / 3) | 0]) it.pos[i] += (it.rest[i] - it.pos[i]) * k; prepare(it); for (let t = 0; t < it.pos.length / 9; t++) faceNormal(it, t, true); smoothGroups(it, it.groups.keys()); }
         it.g.attributes.position.needsUpdate = true; it.g.attributes.normal.needsUpdate = true;
       }
       total *= 1 - Math.min(1, k);
@@ -93,6 +95,10 @@ export function createDeformer(meshes, lim) {
         if (t >= 1.25) continue;
         const aw = 1 - sstep(0.45, 1.0, Math.abs(al) / r);                         // ne traverse pas la caisse : seules les tôles proches du choc
         if (aw <= 0) continue;
+        if (it.scuff && t < 1.25 && !(it.noScuff && it.noScuff[i])) {                // éraflures : la peinture s'assombrit et rougit autour du creux (visible, plus large que le creux)
+          const sc = (1 - sstep(0.75, 1.25, t)) * aw * Math.min(1, 0.45 + depth / 0.1), f = 1 - 0.5 * sc, o = i * 3, c = it.col;
+          c[o] = Math.max(it.colRest[o] * 0.3, c[o] * f); c[o + 1] = Math.max(it.colRest[o + 1] * 0.3, c[o + 1] * f * 0.96); c[o + 2] = Math.max(it.colRest[o + 2] * 0.3, c[o + 2] * f * 0.92); it.colDirty = true;
+        }
         // fond plat (t < 0,55), bord franc jusqu'à 0,95, puis plus rien
         let amt = depth * (1 - sstep(0.55, 0.95, t)) * aw;
         // trois plis rectilignes très légers qui partent du bord (jamais un relief aléatoire)
@@ -105,6 +111,7 @@ export function createDeformer(meshes, lim) {
         p[i * 3] = Math.min(lim.hi[0], Math.max(lim.lo[0], nx)); p[i * 3 + 1] = Math.min(lim.hi[1], Math.max(lim.lo[1], ny)); p[i * 3 + 2] = Math.min(lim.hi[2], Math.max(lim.lo[2], nz));
         const tri = (i / 3) | 0; if (!it.flag[tri]) { it.flag[tri] = 1; it.hit.push(tri); }
       }
+      if (it.colDirty) { it.g.attributes.color.needsUpdate = true; it.colDirty = false; }
       if (it.hit.length) {
         const touched = new Set();
         for (const tri of it.hit) { faceNormal(it, tri); it.flag[tri] = 0; touched.add(it.gid[tri * 3]); touched.add(it.gid[tri * 3 + 1]); touched.add(it.gid[tri * 3 + 2]); }

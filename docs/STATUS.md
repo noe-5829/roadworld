@@ -70,3 +70,7 @@ Fusionné : agent 6 (socle) : textures partagées dans `common/core/loader.js` (
 
 ## 8 déc. (21 h) — lot 13
 Fusionné : agent 1 (Libre : écran jouable d'abord, modèles de la zone de départ puis `world.loadRest()` en arrière-plan). Mesure agent 1 : jouable ≈ 12 s à 1,6 Mb/s bridé (≈ 6 s sans bridage). Reste > 10 s sur réseau lent ; poids restant : moteur `three.min.js`. Le zip était nommé « 06-chargement » mais c'est le travail de l'agent 1 (mission 5). Libre et Goofy : 0 erreur. Fichiers de travail par agent : `docs/TRAVAIL/`.
+
+## 9 déc. (8 h) — lot 14
+Fusionné : agent 8 (véhicules : plus solides, terrain qui compte, pas de freinage en l'air, cascades en l'air, rotor, 3 looks de la voiture de Goofy, dégâts visibles, 10 nouveaux modèles), agent interface (menu : carte cliquable, bouton Réglages cubique, barre hors connexion, favicon R jaune sur bleu ; HUD VIE/NITRO, pause à onglets, boutique, gains compacts), agent 1 (maisons par biome, sol de la physique = sol dessiné, carte retirée). Menu, Libre, Goofy, Arcade, démo véhicules : 0 erreur. Racine : 645 fichiers, 16,8 Mo.
+Reste : Libre et Goofy doivent appeler `preloadVehicles` (`docs/requests/8-jeux-preload-modeles-glb.md`) ; Goofy affiche encore « Léviathan » dans la boutique (agent 2) ; accueils, boutique réelle, remorquage dépendent des agents 1, 2 et 3.

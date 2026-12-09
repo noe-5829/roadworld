@@ -21,7 +21,7 @@ export function createHud(ctx) {
   const handlers = { action: null };
 
   // ---- fabrique des morceaux ----
-  const mkLamps = () => h('div', { class: 'h-lamps is-off', attrs: { 'aria-label': 'Niveau de recherche' } }, Array.from({ length: 6 }, () => h('i', { class: 'h-lamp' })));
+  const mkLamps = () => h('div', { class: 'h-lamps is-off', attrs: { 'aria-label': 'Niveau de recherche' } }, Array.from({ length: 6 }, () => h('i', { class: 'h-lamp', html: icon('star') })));
   const mkMap = () => h('div', { class: 'h-map' });
   const mkSlots = () => h('div', { class: 'h-slots' });
   const mkAction = () => {
@@ -34,10 +34,10 @@ export function createHud(ctx) {
   const mkScore = () => h('div', { class: 'h-score rw-num', text: '0' });
   const mkCash = () => { const od = createOdometer(); refs.odometer = od; return h('div', { class: 'h-cash', data: { hudCash: '1' } }, od.el); };
   const mkTimer = () => h('div', { class: 'h-timer rw-num', hidden: true });
-  const mkHealth = () => h('div', { class: 'h-health is-full', hidden: true }, h('div', { class: 'rw-bar rw-bar--ticks' }, h('i')));
+  const mkHealth = () => h('div', { class: 'h-health is-full', hidden: true }, h('span', { class: 'h-tt', text: 'VIE' }), h('div', { class: 'rw-bar rw-bar--ticks' }, h('i')));
   const mkSpeed = () => h('div', { class: 'h-speed rw-num', hidden: true });
   const mkAmmo = () => h('div', { class: 'h-ammo rw-num', hidden: true });
-  const mkNitro = () => h('div', { class: 'g-bar', hidden: true }, h('span', { class: 'rw-num', text: 'Nitro' }), h('div', { class: 'rw-bar', style: { '--c': 'var(--rw-sky)' } }, h('i')));
+  const mkNitro = () => h('div', { class: 'g-bar', hidden: true }, h('span', { class: 'h-tt', text: 'NITRO' }), h('div', { class: 'rw-bar', style: { '--c': 'var(--rw-sky)' } }, h('i')));
   const mkHint = () => h('div', { class: 'h-hint', hidden: true });
 
   const BUILD = {
@@ -71,7 +71,7 @@ export function createHud(ctx) {
         panel,
         h('div', { class: 'g-tc' }, lamps),
         h('div', { class: 'g-top' }, cash, timer),
-        h('div', { class: 'g-bc' }, h('div', { class: 'h-vital' }, health, speed, ammo), nitro),
+        h('div', { class: 'g-bc' }, health, h('div', { class: 'g-mid' }, speed, ammo), nitro),
         h('div', { class: 'g-br' }, act), hint,
       ];
     },
@@ -108,8 +108,9 @@ export function createHud(ctx) {
       const p = clamp(Number(v), 0, 1);
       hb.hidden = !(v != null);
       setClass(hb, 'is-full', p >= 1);
-      setVar(hb.firstChild.firstChild, '--v', p.toFixed(3));
-      setClass(hb.firstChild, 'is-low', p < 0.3);
+      const bar = hb.querySelector('.rw-bar');             // la barre suit le titre VIE
+      setVar(bar.firstChild, '--v', p.toFixed(3));
+      setClass(bar, 'is-low', p < 0.3);
     },
     speed(v) {
       const s = refs.speed; if (!s) return;
@@ -117,7 +118,7 @@ export function createHud(ctx) {
       if (v == null) return;
       const n = String(Math.round(Number(v) || 0));
       if (s.dataset.v === n) return;
-      s.dataset.v = n; s.textContent = ''; s.append(n, h('small', { text: 'km/h' }));
+      s.dataset.v = n; s.textContent = ''; s.append(n);
     },
     ammo(v) { const a = refs.ammo; if (!a) return; a.hidden = v == null; if (v != null) setText(a, typeof v === 'object' ? `${v.mag} / ${v.total}` : v); },
     nitro(v) { const n = refs.nitro; if (!n) return; n.hidden = v == null; if (v != null) setVar(n.lastChild.firstChild, '--v', clamp(Number(v), 0, 1).toFixed(3)); },

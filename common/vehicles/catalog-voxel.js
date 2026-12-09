@@ -7,6 +7,7 @@ export const ORIGINALS = {
   heli_police: {
     eye: [-0.4, 1.8, -1.0],
     name: 'Hélico Faucon', rarity: 'legendary', kind: 'heli', color: 0x1d3a8a, w: 1.9, len: [-2.2, 4.8], wheels: [], hood: false, door: false, bumper: false, flyHeight: 11,
+    lights: { hz: -2.2, tz: 4.86, y: 1.6, x: 0.16, w: 0.14 },                           // feux au bout de la queue et au nez (plus de feux qui flottent sous la poutre)
     parts(add, S) {
       add(0, 1.4, -0.1, 1.8, 1.2, 3.2, S.hex, '', 'paint');                    // cabine
       add(0, 1.3, -2.0, 1.4, 0.9, 0.9, GLASS, 'glass'); add(0, 1.55, -1.7, 1.6, 0.7, 0.5, GLASS, 'glass');
@@ -18,8 +19,11 @@ export const ORIGINALS = {
       add(-0.5, 1.0, 1.0, 0.04, 0.5, 0.9, WHITE); add(0.5, 1.0, 1.0, 0.04, 0.5, 0.9, WHITE);
     },
     pieces: [
-      { name: 'rotor', pivot: [0, 2.3, -0.1], spin: 'y', rate: 38, parts(add) { add(0, 0.1, 0, 0.3, 0.2, 0.3, DARK); add(0, 0.1, 0, 7.6, 0.05, 0.3, 0x3a3d42); add(0, 0.1, 0, 0.3, 0.05, 7.6, 0x3a3d42); } },
-      { name: 'rotor_tail', pivot: [0.1, 2.35, 4.7], spin: 'x', rate: 45, parts(add) { add(0.05, 0, 0, 0.05, 1.5, 0.12, 0x3a3d42); add(0.05, 0, 0, 0.05, 0.12, 1.5, 0x3a3d42); } },
+      { name: 'rotor', pivot: [0, 2.3, -0.1], spin: 'y', rate: 38, disc: 3.85, parts(add) {                      // rotor principal : moyeu, mât, 4 pales effilées (deux paires croisées) ; le disque flou apparaît à vitesse de vol
+        add(0, 0.0, 0, 0.14, 0.22, 0.14, DARK); add(0, 0.12, 0, 0.42, 0.14, 0.42, DARK); add(0, 0.2, 0, 0.2, 0.08, 0.2, 0x6b7078);
+        for (const [w, d] of [[3.7, 0.34], [0.34, 3.7]]) for (const sg of [-1, 1]) { add(sg * (w > d ? 2.05 : 0) , 0.12, sg * (w > d ? 0 : 2.05), w, 0.05, d, 0x3a3d42); add(sg * (w > d ? 3.7 : 0), 0.12, sg * (w > d ? 0 : 3.7), w > d ? 0.5 : 0.3, 0.05, w > d ? 0.2 : 0.5, 0xd6231b); }   // pointes rouges
+      } },
+      { name: 'rotor_tail', pivot: [0.12, 2.35, 4.7], spin: 'x', rate: 45, disc: 0.78, parts(add) { add(0.04, 0, 0, 0.1, 0.16, 0.16, DARK); add(0.07, 0, 0, 0.04, 1.5, 0.12, 0x3a3d42); add(0.07, 0, 0, 0.04, 0.12, 1.5, 0x3a3d42); } },
     ],
     stats: { engine: 5, protection: 2, life: 3 }, handling: { speed: 1, accel: 1, steer: 1, grip: 1, mass: 2 },
   },
@@ -61,9 +65,11 @@ export const ORIGINALS = {
     eye: [0, 2.0, 0.05],
     name: 'Moto Furtive', rarity: 'common', kind: 'car', bike: true, color: 0xe26858, w: 0.55, sill: 0.45, wheelR: 0.4, wheelW: 0.2, track: 0, axles: [-0.95, 0.95], len: [-1.5, 1.5], hood: false, door: false, bumper: false,
     parts(add, S) {
-      add(0, 0.7, 0, 0.35, 0.3, 1.5, DARK); add(0, 0.95, -0.3, 0.38, 0.32, 0.7, S.hex, '', 'paint'); add(0, 0.9, 0.5, 0.32, 0.12, 0.7, 0x2c3038);
-      add(0, 1.2, -0.75, 0.9, 0.08, 0.08, TRIM); add(0, 1.0, -0.85, 0.12, 0.5, 0.1, STEEL);
-      add(0, 1.55, 0.2, 0.34, 0.55, 0.25, 0x1d3a8a); add(0, 1.95, 0.2, 0.3, 0.3, 0.3, 0xe0ac69); add(0, 2.1, 0.2, 0.34, 0.2, 0.34, 0xc0392b);
+      add(0, 0.7, 0.05, 0.26, 0.2, 1.4, DARK); add(0, 0.62, 0.0, 0.4, 0.42, 0.5, 0x4a4e57); add(0.2, 0.36, 0.8, 0.1, 0.1, 0.9, STEEL);        // cadre, moteur, échappement
+      add(0, 1.0, -0.4, 0.4, 0.3, 0.62, S.hex, '', 'paint'); add(0, 0.92, 0.5, 0.34, 0.12, 0.8, 0x2c3038); add(0, 0.86, 1.02, 0.3, 0.06, 0.5, S.hex, '', 'paint');   // réservoir, selle, garde-boue
+      add(0, 0.75, -0.95, 0.1, 0.9, 0.12, STEEL); add(0, 1.22, -0.85, 0.9, 0.07, 0.07, TRIM); add(0, 1.08, -1.05, 0.3, 0.3, 0.2, 0xd5d9de);        // fourche, guidon, phare
+      for (const sx of [-1, 1]) { add(sx * 0.15, 1.0, 0.25, 0.14, 0.5, 0.34, 0x1d3a8a); add(sx * 0.3, 1.36, -0.4, 0.1, 0.12, 0.85, 0xc0392b); }     // jambes et bras du pilote
+      add(0, 1.52, 0.1, 0.4, 0.6, 0.3, 0xc0392b); add(0, 2.0, 0.0, 0.36, 0.36, 0.36, 0x23262b); add(0, 1.98, -0.19, 0.3, 0.12, 0.04, GLASS);        // buste, casque, visière
     },
     lights: { hz: -1.0, tz: 1.3, y: 0.9, x: 0.0, w: 0.2 }, stats: { engine: 4, protection: 1, life: 1 }, handling: { speed: 1.12, accel: 1.2, steer: 1.4, grip: 1.0, mass: 0.35 },
   },
@@ -92,7 +98,7 @@ export const ORIGINALS = {
     eye: [-0.55, 2.45, -3.5],
     name: 'Camion Lance-Flammes', rarity: 'epic', kind: 'car', color: 0xd6231b, w: 2.4, sill: 0.55, wheelR: 0.52, track: 1.05, axles: [-2.9, 0.4, 2.2], len: [-4.2, 4.2], hood: false, door: false, siren: true,
     parts(add, S) {
-      add(0, 1.55, -3.2, 2.3, 1.9, 1.9, S.hex, '', 'paint'); add(0, 1.95, -3.7, 2.0, 0.8, 0.9, GLASS, 'glass'); add(0, 1.5, 0.8, 2.4, 1.5, 6.4, S.hex, '', 'paint');
+      add(0, 1.55, -3.2, 2.3, 1.9, 1.9, S.hex, '', 'paint'); add(0, 1.95, -3.73, 2.0, 0.8, 0.96, GLASS, 'glass'); add(0, 1.5, 0.8, 2.4, 1.5, 6.4, S.hex, '', 'paint');
       add(0, 0.8, 0.4, 2.2, 0.4, 8.2, TRIM); for (const sx of [-1, 1]) { add(sx * 1.21, 1.5, 0.8, 0.05, 0.3, 6.2, WHITE); add(sx * 1.21, 0.95, -3.2, 0.05, 0.25, 1.8, WHITE); }
       add(0, 2.45, 1.2, 0.5, 0.18, 5.6, STEEL); for (let i = 0; i < 7; i++) add(0, 2.6, -1.4 + i * 0.8, 0.9, 0.06, 0.08, STEEL);
       add(0, 2.55, -3.1, 1.6, 0.08, 0.3, TRIM); add(-0.4, 2.65, -3.1, 0.6, 0.1, 0.24, 0xff2a2a, 'siren_a', 'lamp'); add(0.4, 2.65, -3.1, 0.6, 0.1, 0.24, 0x2a4aff, 'siren_b', 'lamp');
@@ -103,7 +109,7 @@ export const ORIGINALS = {
     eye: [-0.55, 2.35, -3.7],
     name: 'Citerne Bonbonne', rarity: 'rare', kind: 'car', color: 0x57b8f5, w: 2.4, sill: 0.55, wheelR: 0.5, track: 1.05, axles: [-3.4, 0.9, 2.7], len: [-4.6, 4.2], hood: false, door: false,
     parts(add, S) {
-      add(0, 1.55, -3.6, 2.2, 1.7, 1.7, S.hex, '', 'paint'); add(0, 1.9, -4.25, 1.9, 0.7, 0.2, GLASS, 'glass');
+      add(0, 1.55, -3.6, 2.2, 1.7, 1.7, S.hex, '', 'paint'); add(0, 1.9, -4.5, 1.9, 0.7, 0.12, GLASS, 'glass');
       add(0, 0.8, 0.4, 2.0, 0.4, 8.4, TRIM);
       add(0, 1.55, 1.0, 1.7, 1.9, 6.2, STEEL); add(0, 2.2, 1.0, 1.3, 1.3, 6.2, 0xb4bcc2); add(0, 1.0, 1.0, 1.9, 0.4, 6.0, 0x6b7378);
       add(0, 2.95, 0.4, 0.5, 0.25, 0.6, TRIM); add(0, 2.2, 4.15, 0.7, 0.7, 0.1, 0xe2461a);
@@ -129,13 +135,19 @@ export const ORIGINALS = {
   },
   kart: {
     eye: [0, 1.1, 0.3],
-    name: 'Kart Moustique', rarity: 'common', kind: 'car', color: 0xfad24c, w: 1.1, sill: 0.2, wheelR: 0.24, wheelW: 0.22, track: 0.58, axles: [-0.65, 0.65], len: [-1.1, 1.2], hood: false, door: false,
+    name: 'Kart Moustique', rarity: 'common', kind: 'car', color: 0xfad24c, w: 1.1, sill: 0.2, wheelR: 0.26, wheelW: 0.24, track: 0.6, axles: [-0.7, 0.7], len: [-1.35, 1.3], hood: false, door: false,
     parts(add, S) {
-      add(0, 0.38, 0, 0.9, 0.16, 2.0, S.hex, '', 'paint'); add(0, 0.5, -0.8, 0.6, 0.2, 0.6, S.hex, 'hood', 'paint'); add(0, 0.65, 0.35, 0.5, 0.45, 0.14, 0x2c3038); add(0, 0.5, 0.15, 0.5, 0.12, 0.5, 0x2c3038);
-      add(0, 0.85, -0.25, 0.4, 0.04, 0.04, TRIM); add(0, 0.6, -0.2, 0.06, 0.4, 0.06, TRIM); add(0, 0.55, 0.95, 0.4, 0.22, 0.2, DARK);
-      add(0, 0.95, 0.3, 0.3, 0.45, 0.2, 0xc0392b); add(0, 1.3, 0.3, 0.3, 0.3, 0.3, 0xe0ac69); add(0, 1.48, 0.3, 0.34, 0.16, 0.34, 0x16181b);
+      add(0, 0.3, 0.05, 1.0, 0.12, 2.2, S.hex, '', 'paint');                                   // plancher
+      add(0, 0.44, -0.85, 0.66, 0.22, 0.8, S.hex, 'hood', 'paint'); add(0, 0.36, -1.22, 0.9, 0.12, 0.3, S.hex, '', 'paint');   // museau et aileron avant
+      add(0, 0.5, -1.2, 0.36, 0.2, 0.05, WHITE); add(0, 0.5, -1.23, 0.12, 0.12, 0.03, 0x15161a);        // plaque de numéro
+      for (const sx of [-1, 1]) { add(sx * 0.55, 0.44, 0.05, 0.22, 0.3, 1.1, S.hex, '', 'paint'); add(sx * 0.55, 0.44, 0.05, 0.24, 0.08, 1.12, DARK); }   // pontons
+      add(0, 0.32, -1.38, 1.14, 0.14, 0.1, DARK, 'bumper_f'); add(0, 0.34, 1.22, 1.1, 0.16, 0.12, DARK, 'bumper_r');
+      add(0, 0.6, 0.85, 0.56, 0.4, 0.5, 0x3a3d44); add(0.2, 0.84, 0.95, 0.1, 0.22, 0.1, STEEL);         // moteur + échappement
+      add(0, 0.5, 0.3, 0.5, 0.1, 0.5, 0x2c3038); add(0, 0.82, 0.58, 0.5, 0.5, 0.1, 0x2c3038);           // siège
+      add(0, 0.7, -0.35, 0.06, 0.36, 0.06, TRIM); add(0, 0.9, -0.42, 0.36, 0.05, 0.05, TRIM); add(0, 0.9, -0.42, 0.05, 0.05, 0.3, TRIM);   // volant
+      add(0, 0.98, 0.34, 0.34, 0.4, 0.22, 0xc0392b); add(0, 1.34, 0.34, 0.3, 0.3, 0.3, 0xe0ac69); add(0, 1.56, 0.34, 0.36, 0.2, 0.36, 0x16181b); add(0, 1.4, 0.14, 0.26, 0.1, 0.04, GLASS);   // pilote casqué
     },
-    lights: { hz: -1.1, tz: 1.2, y: 0.5, x: 0.28, w: 0.18 }, stats: { engine: 2, protection: 1, life: 1 }, handling: { speed: 0.8, accel: 1.1, steer: 1.3, grip: 1.2, mass: 0.3 },
+    lights: { hz: -1.3, tz: 1.3, y: 0.46, x: 0.28, w: 0.2 }, stats: { engine: 2, protection: 1, life: 1 }, handling: { speed: 0.8, accel: 1.1, steer: 1.3, grip: 1.2, mass: 0.3 },
   },
   blinde: {
     eye: [-0.5, 2.5, -3.0],

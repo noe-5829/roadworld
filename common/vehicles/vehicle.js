@@ -10,20 +10,22 @@ import { createDeformer } from './deform.js';
 import { initState, resolvePreset, stepGround, stepHeli } from './physics.js';
 import { installDamage } from './damage.js';
 import { buildInterior } from './interior.js';
+import { GLB_ENTRIES, hasGlb, requestGlb } from './glb.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const LAMP = { headOn: 0xfff6d5, headOff: 0xb9b39a, tailOn: 0xd61a1a, tailBrake: 0xff5a44, revOff: 0x35302c, revOn: 0xffffff, sirenA: [0xff3030, 0x5a1414], sirenB: [0x3a5aff, 0x141c5a], dead: 0x181818 };
 
 /**
  * @param {object} ctx
- * @param {{model?:string, style?:'lowpoly'|'voxel', color?:number, physics?:'arcade'|'realistic'|'goofy', hp?:number, detail?:'high'|'normal'|'low', halos?:boolean, world?:object, fx?:object}} spec
+ * @param {{model?:string, style?:'lowpoly'|'voxel', source?:'auto'|'code', color?:number, physics?:'arcade'|'realistic'|'goofy', hp?:number, detail?:'high'|'normal'|'low', halos?:boolean, world?:object, fx?:object}} spec
  *  model : identifiant du catalogue (voir listVehicles) ; detail : 'high' pour le véhicule du joueur (creux plus nets), 'low' pour le trafic.
  */
 export function createVehicle(ctx, spec = {}) {
-  const THREE = ctx.THREE, model = spec.model || 'sedan', rs = resolveSpec(model);
+  const THREE = ctx.THREE, model = spec.model || 'sedan', tier = spec.tier | 0, rs = resolveSpec(model, tier);
   const style = spec.style || (ORIGINALS[model] ? 'voxel' : 'lowpoly');
-  const tpl = getTemplate(THREE, model, style, spec.detail || 'normal'), mats = sharedMaterials(THREE, style), fx = spec.fx || createFx(ctx);
-  const hex = spec.color !== undefined ? spec.color : (rs.color ?? 0xcccccc);
+  if (style === 'lowpoly' && spec.source !== 'code' && GLB_ENTRIES[model] && !hasGlb(THREE, model)) requestGlb(ctx, model);   // les prochains véhicules de ce modèle auront le .glb
+  const tpl = getTemplate(THREE, model, style, spec.detail || 'normal', spec.source || 'auto', tier), mats = sharedMaterials(THREE, style), fx = spec.fx || createFx(ctx);
+  const hex = spec.color != null ? spec.color : (rs.color ?? 0xcccccc);
   const stats = { ...(rs.stats || { engine: 3, protection: 3, life: 3 }) };
   const R = { ctx, THREE, tpl, fx, mats, style, layerNames: ['paint', 'fixed', 'lamp'], meshes: {}, wheels: [], pieces: [], pieceGeos: [], bits: [], burn: 0, burnT: 0, crashCd: 0, glassState: 'ok', lampCol: {}, lampsForced: false, flame: null, disposed: false, now: 0, turret: 0, interior: null };
   const group = new THREE.Group(); group.name = 'vehicle:' + model; group.rotation.order = 'YXZ';
@@ -33,26 +35,28 @@ export function createVehicle(ctx, spec = {}) {
   for (const name of R.layerNames) {
     const L = tpl.layers[name], g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(L.pos.slice(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(L.nor.slice(), 3));
-    if (name !== 'paint') g.setAttribute('color', new THREE.BufferAttribute(L.col.slice(), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(name === 'paint' ? new Float32Array(L.count * 3).fill(1) : L.col.slice(), 3));   // la peinture a des couleurs de sommets (blanc) : elles servent aux éraflures
     g.computeBoundingSphere(); g.boundingSphere.radius += 0.6;
     const m = new THREE.Mesh(g, name === 'paint' ? mats.paint(hex, 0) : mats[name]);
     m.castShadow = name === 'paint'; group.add(m); R.meshes[name] = m;
     for (let i = 0; i < L.pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], L.pos[i + k]); hi[k] = Math.max(hi[k], L.pos[i + k]); }
   }
   R.maxDepth = clamp(tpl.dims.width * 0.12, 0.1, 0.24);
-  R.deformer = createDeformer(R.layerNames.map((n) => R.meshes[n]), { maxDepth: R.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
+  R.deformer = createDeformer(R.layerNames.map((n) => R.meshes[n]), { scuff: tpl.glb && !tpl.paintable ? [0, 1] : [0], glass: tpl.layers.fixed.regions.get('glass') || [], maxDepth: R.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
 
   // --- roues ---
   const ww = rs.wheelW ?? (style === 'voxel' ? 0.34 : 0.3);
-  for (const [x, z, front, r] of tpl.wheels) {
-    const pivot = new THREE.Group(); pivot.position.set(x, r, z);
-    const mesh = new THREE.Mesh(wheelGeometry(THREE, r, ww, style), mats.wheel); pivot.add(mesh); group.add(pivot);
+  tpl.wheels.forEach(([x, z, front, r], wi) => {
+    const pivot = new THREE.Group(); pivot.position.set(x, tpl.wheelY ? tpl.wheelY[wi] : r, z);
+    const mesh = new THREE.Mesh(tpl.wheelGeos ? tpl.wheelGeos[wi] : wheelGeometry(THREE, r, ww, style), mats.wheel); pivot.add(mesh); group.add(pivot);
     R.wheels.push({ x, z, r, front: !!front, pivot, mesh, lost: false });
-  }
+  });
   // --- pièces mobiles (rotor, tourelle…) ---
   for (const p of rs.pieces || []) {
     const g = pieceGeometry(THREE, p), pivot = new THREE.Group(); pivot.position.set(...p.pivot); pivot.add(new THREE.Mesh(g, mats.fixed)); group.add(pivot);
-    R.pieces.push({ name: p.name, spin: p.spin, pivot }); R.pieceGeos.push(g);
+    let disc = null;
+    if (p.disc) { const dg = new THREE.CircleGeometry(p.disc, 24); if (p.spin === 'y') dg.rotateX(-Math.PI / 2); else dg.rotateY(Math.PI / 2); disc = new THREE.Mesh(dg, mats.disc); disc.visible = false; disc.renderOrder = 4; pivot.add(disc); R.pieceGeos.push(dg); }
+    R.pieces.push({ name: p.name, spin: p.spin, pivot, disc }); R.pieceGeos.push(g);
   }
   // --- ancrage des flammes (sur le capot) ---
   R.hoodAnchor = new THREE.Group(); R.hoodAnchor.position.set(...tpl.hoodAnchor); group.add(R.hoodAnchor); R.hoodExtent = tpl.hoodExtent;
@@ -82,10 +86,10 @@ export function createVehicle(ctx, spec = {}) {
   // --- l'objet véhicule ---
   const P = resolvePreset(spec.physics || 'arcade', rs.handling, stats);
   const v = {
-    group, ctx, model, name: rs.name, rarity: rs.rarity || 'common', kind: rs.kind || 'car', style, spec: rs, stats, color: hex, P, dims: tpl.dims, wheelsInfo: R.wheels,
-    state: initState({}), world: spec.world || null, maxHp: spec.hp ?? (20 + 40 * stats.life), hp: 0, destroyed: false, invulnerable: false, damageScale: 1,
-    headlights: false, siren: false, wheelsLost: 0, pull: 0, perfK: 1, dent: 0, gx: 0, gz: 0, view: 'exterior', parts: { hood: true, door_l: true, door_r: true, bumper_f: true, bumper_r: true, mirror_l: true, mirror_r: true },
-    triangles: tpl.triangles, mass: P.mass,
+    group, ctx, model, tier: rs.tier ?? 0, name: rs.tierName ? rs.name + ' · ' + rs.tierName : rs.name, rarity: rs.rarity || 'common', kind: rs.kind || 'car', style, spec: rs, stats, color: hex, P, dims: tpl.dims, wheelsInfo: R.wheels,
+    state: initState({}), world: spec.world || null, maxHp: spec.hp ?? Math.round((20 + 40 * stats.life) * (P.hpMul || 1) * (spec.durability ?? 1)), hp: 0, destroyed: false, invulnerable: false, damageScale: 1,
+    _sx: 1e9, _sz: 1e9, _sn: 99, headlights: false, siren: false, wheelsLost: 0, pull: 0, perfK: 1, dent: 0, gx: 0, gz: 0, view: 'exterior', parts: { hood: true, door_l: true, door_r: true, bumper_f: true, bumper_r: true, mirror_l: true, mirror_r: true },
+    triangles: tpl.triangles, mass: P.mass, source: tpl.glb ? 'glb' : 'code', paintable: tpl.glb ? tpl.paintable : true,
   };
   v.hp = v.maxHp;
   R.v = v; installDamage(R);
@@ -96,6 +100,14 @@ export function createVehicle(ctx, spec = {}) {
   v.ram = (other, point, normal, relSpeed) => {
     const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot, b = relSpeed * 2 * v.mass / tot;
     v.damage({ point, normal, impulse: a }); other.damage({ point, normal: { x: -normal.x, y: -normal.y, z: -normal.z }, impulse: b });
+  };
+  /** Évolution : renvoie un NOUVEAU véhicule au look `tier` (même état, même monde, même proportion de PV, même vue) ; l'ancien est supprimé. */
+  v.evolve = (t) => {
+    const nv = createVehicle(ctx, { ...spec, tier: t, color: undefined, world: v.world, parent: spec.parent });
+    Object.assign(nv.state, v.state, { surface: v.state.surface }); nv.place(v.state.x, v.state.z, v.state.yaw, v.state.y);
+    nv.hp = Math.max(1, nv.maxHp * (v.hp / v.maxHp)); nv.invulnerable = v.invulnerable; nv.damageScale = v.damageScale; nv.setHeadlights(v.headlights); nv.siren = v.siren;
+    const view = v.view; v.dispose(); if (view === 'interior') nv.setView('interior');
+    return nv;
   };
   v.setColor = (h) => { v.color = h; R.meshes.paint.material = mats.paint(h, R.burn); };
   v.setHeadlights = (on) => { v.headlights = !!on; };
@@ -117,6 +129,38 @@ export function createVehicle(ctx, spec = {}) {
     group.updateMatrixWorld(true); const a = v.interior.eyeAnchor; a.getWorldPosition(outPos); group.getWorldQuaternion(outQuat); return outPos;
   };
 
+  // ---- rotation en l'air (cascades) : quaternion libre pendant le saut, réalignement à l'atterrissage ----
+  // Commandes en l'air (après 0,22 s de vol) : pitch (+1 = cabré, par défaut −throttle : Z pique du nez, S se cabre), roll (+1 = roulis à droite,
+  // par défaut steer), yaw (+1 = vrille à droite). Événement 'vehicle:stunt' { vehicle, flips, rolls, spins, airTime, success } à l'atterrissage.
+  const aq = new THREE.Quaternion(), dq = new THREE.Quaternion(), eul = new THREE.Euler(0, 0, 0, 'YXZ'), de = new THREE.Euler(0, 0, 0, 'XYZ');
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  R.air = null; R.sag = { p: 0, r: 0, y: 0, tp: 0, tr: 0, ty: 0 };
+  function airAttitude(dt, c) {
+    const s = v.state, P = v.P;
+    if (!R.air) { R.air = { w: { x: 0, y: 0, z: 0 }, ap: 0, ar: 0, ay: 0 }; aq.setFromEuler(eul.set(s.pitch, s.yaw, s.roll, 'YXZ')); }
+    const stunt = s.airTime > 0.22 && !v.destroyed, a = R.air;
+    const pin = stunt ? (c.pitch !== undefined ? c.pitch : -(c.throttle || 0)) : 0, rin = stunt ? (c.roll !== undefined ? c.roll : (c.steer || 0)) : 0, yin = stunt ? (c.yaw || 0) : 0;
+    const k = Math.min(1, dt * (pin || rin || yin ? 6 : 2.2));
+    a.w.x += (pin * P.airPitch - a.w.x) * k; a.w.z += (-rin * P.airRoll - a.w.z) * k; a.w.y += (-yin * P.airYaw - a.w.y) * k;
+    dq.setFromEuler(de.set(a.w.x * dt, a.w.y * dt, a.w.z * dt, 'XYZ')); aq.multiply(dq).normalize();
+    a.ap += a.w.x * dt; a.ar += a.w.z * dt; a.ay += a.w.y * dt;
+    eul.setFromQuaternion(aq, 'YXZ'); s.pitch = eul.x; s.yaw = eul.y; s.roll = eul.z;
+    group.quaternion.copy(aq);
+  }
+  function landAttitude() {
+    const s = v.state, a = R.air; R.air = null;
+    eul.setFromQuaternion(aq, 'YXZ');
+    const pitch = wrap(eul.x), roll = wrap(eul.z), upright = Math.cos(pitch) * Math.cos(roll);
+    const flips = Math.floor(Math.abs(a.ap) / 6.283 + 0.35), rolls = Math.floor(Math.abs(a.ar) / 6.283 + 0.35), spins = Math.floor(Math.abs(a.ay) / 6.283 + 0.35);
+    s.yaw = eul.y;
+    const ok = upright > 0.3;
+    if (ok) { s.pitch = clamp(pitch, -1.2, 1.2); s.roll = clamp(roll, -1.2, 1.2); }
+    else { s.pitch = 0; s.roll = 0; v.damage({ point: { x: s.x, y: s.y + 0.4, z: s.z }, normal: { x: 0, y: 1, z: 0 }, impulse: 14, force: true }); }     // retombé sur le toit : la voiture se remet sur ses roues, avec des dégâts
+    const info = { vehicle: v, flips, rolls, spins, airTime: s.airTime, success: ok };
+    s.stunt = info;
+    if ((flips || rolls || spins || !ok) && s.airTime > 0.5 && ctx.events) ctx.events.emit('vehicle:stunt', info);
+  }
+
   let pvx = 0, pvz = 0;
   const tp = new THREE.Vector3();
   let markDist = 0;
@@ -127,7 +171,15 @@ export function createVehicle(ctx, spec = {}) {
     pvx = s.vx; pvz = s.vz;
     const hit = v.kind === 'heli' ? stepHeli(v, dt, c) : stepGround(v, dt, c);
     const hitCopy = hit ? { ...hit } : null;
-    group.position.set(s.x, s.y, s.z); group.rotation.set(s.pitch, s.yaw, s.roll);
+    const inAir = !s.onGround && !s.flying && v.kind !== 'heli' && P.airSpin && !v.destroyed && !s.dashing;
+    group.position.set(s.x, s.y, s.z);
+    if (inAir) airAttitude(dt, c);
+    else {
+      if (R.air) landAttitude();
+      const sg = R.sag, k = Math.min(1, dt * 5);                       // roue perdue : la caisse s'affaisse du côté de la roue (dégât bien visible)
+      sg.p += (sg.tp - sg.p) * k; sg.r += (sg.tr - sg.r) * k; sg.y += (sg.ty - sg.y) * k;
+      group.rotation.set(s.pitch + sg.p, s.yaw, s.roll + sg.r); group.position.y = s.y + sg.y;
+    }
     group.updateMatrixWorld(true);
     if (hitCopy) v.damage({ point: { x: hitCopy.px, y: hitCopy.py, z: hitCopy.pz }, normal: { x: hitCopy.nx, y: 0, z: hitCopy.nz }, impulse: hitCopy.sev });
     if (s.landed > 8 && v.kind !== 'heli') v.damage({ point: { x: s.x, y: s.y + 0.2, z: s.z }, normal: { x: 0, y: 1, z: 0 }, impulse: 2 + (s.landed - 8) * 0.8 });
@@ -142,6 +194,7 @@ export function createVehicle(ctx, spec = {}) {
     }
     R.meshes.paint.castShadow = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
     for (const p of R.pieces) {
+      if (p.disc) p.disc.visible = s.rotorSpeed > 16;                                    // disque flou quand le rotor tourne vite
       if (p.spin === 'y') p.pivot.rotation.y = s.rotor; else if (p.spin === 'x') p.pivot.rotation.x = s.rotor * 1.2;
       else if (p.spin === 'aim') {
         const want = c.aim !== undefined ? c.aim - s.yaw : 0; let d = want - R.turret; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -155,6 +208,7 @@ export function createVehicle(ctx, spec = {}) {
       if (markDist > 0.55) {
         markDist = 0; const sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
         for (const w of R.wheels) if (!w.front && !w.lost) fx.tireMark(s.x + cs * w.x + sn * w.z, s.y, s.z - sn * w.x + cs * w.z, s.yaw, 0.24, 0.75);
+        if (!R.wheels.length && tpl.rearMarks) for (const [mx, mz] of tpl.rearMarks) fx.tireMark(s.x + cs * mx + sn * mz, s.y, s.z - sn * mx + cs * mz, s.yaw, 0.24, 0.75);   // modèles sans roues séparées
       }
     }
     if (R.deformer.process(2)) v.dent = R.deformer.total;

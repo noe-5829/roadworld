@@ -18,10 +18,11 @@ export function sharedMaterials(THREE, style) {
     paint(hex, burn = 0) {
       const key = hex + ':' + burn; let p = paints.get(key); if (p) return p;
       const col = burn === 0 ? hex : burn === 1 ? mix(hex, 0x3a3532, 0.55) : 0x1d1b1a;
-      p = style === 'voxel' ? new THREE.MeshLambertMaterial({ color: color(col) })
-        : new THREE.MeshPhongMaterial({ color: color(col), specular: new THREE.Color(burn ? 0x050505 : 0x2a2a2a), shininess: burn ? 6 : 55 });
+      p = style === 'voxel' ? new THREE.MeshLambertMaterial({ color: color(col), vertexColors: true })
+        : new THREE.MeshPhongMaterial({ color: color(col), vertexColors: true, specular: new THREE.Color(burn ? 0x050505 : 0x2a2a2a), shininess: burn ? 6 : 55 });
       paints.set(key, p); return p;
     },
+    disc: new THREE.MeshBasicMaterial({ color: 0xd5d9de, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),   // disque flou des rotors
     halo: new Map(),
   };
   m[style] = shared; return shared;

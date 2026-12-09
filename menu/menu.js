@@ -16,6 +16,14 @@ if (location.protocol.startsWith('http')) {
   }).catch(() => { /* liens de la page conservés */ });
 }
 
+// Toute la carte est cliquable (pas seulement « Jouer ») : un clic sur la carte ouvre le jeu.
+for (const t of tiles) {
+  t.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;   // le lien et les boutons gardent leur comportement
+    const a = t.querySelector('a.rw-btn'); if (a) a.click();
+  });
+}
+
 // Réglages : même écran que dans le jeu, avec un contexte réduit (réglages communs seulement).
 let ui = null;
 async function openSettings() {

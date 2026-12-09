@@ -14,9 +14,10 @@ function toGeo(THREE, parts) {
 
 export function buildInterior(THREE, tpl, style) {
   const I = tpl.interior, w = tpl.spec.w, [ex, ey, ez] = I.eye, B = (c, s, hex, rot) => boxPart(THREE, c, s, hex, '', 'fixed', rot);
-  const parts = [], sideX = Math.abs(ex) < 0.05 ? 0.5 : -ex;
+  const GLB = !!tpl.glb, parts = [], sideX = Math.abs(ex) < 0.05 ? 0.5 : -ex;
   const cabW = I.cabW, dashW = I.hasCabin ? cabW * 0.96 : Math.min(w * 0.8, 1.6);
   const dashZ = I.hasCabin ? I.zmin + 0.3 : ez - 0.95, dashY = I.hasCabin ? I.belt + 0.1 - 0.05 : ey - 0.5;
+  if (!GLB) {
   // tableau de bord bas : le pare-brise reste dégagé et la route se voit par-dessus le capot
   parts.push(B([0, dashY, dashZ], [dashW, 0.16, 0.45], DASH), B([0, dashY + 0.09, dashZ + 0.08], [dashW * 0.96, 0.04, 0.26], DASH2), B([ex, dashY + 0.13, dashZ + 0.05], [0.5, 0.06, 0.26], MIRROR), B([ex, dashY + 0.05, dashZ + 0.24], [0.46, 0.14, 0.04], DASH2));
   parts.push(B([0, dashY - 0.12, dashZ + 0.35], [0.28, 0.35, 0.3], DASH2));                         // console centrale
@@ -27,11 +28,12 @@ export function buildInterior(THREE, tpl, style) {
     const bz = ez + 1.15;
     parts.push(B([0, ey - 0.64, bz], [cabW * 0.82, 0.16, 0.55], SEAT), B([0, ey - 0.3, bz + 0.32], [cabW * 0.82, 0.66, 0.13], SEAT));
   }
+  }
   let mirrorPos;
   if (I.hasCabin) {
     const x = cabW / 2 - 0.045, dy = I.top - I.belt, dz = I.roofZ0 - I.zmin, L = Math.hypot(dy, dz), ang = -Math.atan2(dy, dz);
-    for (const s of [-1, 1]) parts.push(B([s * x, (I.belt + I.top) / 2, (I.zmin + I.roofZ0) / 2], [0.07, 0.07, L], PILLAR, [ang, 0, 0]));    // montants de pare-brise, fins
-    parts.push(B([0, I.top - 0.06, I.roofZ0 - 0.03], [cabW - 0.02, 0.17, 0.2], PILLAR));        // bandeau de pavillon : cache le bord de la tôle peinte, le ciel de pavillon se prolonge derrière
+    if (!GLB) for (const s of [-1, 1]) parts.push(B([s * x, (I.belt + I.top) / 2, (I.zmin + I.roofZ0) / 2], [0.07, 0.07, L], PILLAR, [ang, 0, 0]));    // montants de pare-brise, fins (le .glb a les siens, vus de l'extérieur seulement)
+    if (!GLB) parts.push(B([0, I.top - 0.06, I.roofZ0 - 0.03], [cabW - 0.02, 0.17, 0.2], PILLAR));        // bandeau de pavillon : cache le bord de la tôle peinte, le ciel de pavillon se prolonge derrière
     parts.push(B([0, I.top - 0.102, (I.roofZ0 - 0.12 + I.zmax - 0.1) / 2], [cabW - 0.04, 0.024, I.zmax - I.roofZ0 - 0.1 + 0.12], SEAT2));         // ciel de pavillon gris : cache l'envers de la tôle peinte
     mirrorPos = [0, I.top - 0.2, I.roofZ0 + 0.16];
   } else mirrorPos = [0, ey + 0.3, ez - 0.7];

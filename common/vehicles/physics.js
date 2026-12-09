@@ -5,12 +5,18 @@
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export const PRESETS = {
-  arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4 },
-  realistic: { maxRoad: 58, maxOff: 32, accel: 17, nitroAccel: 17, nitroMax: 1, revMax: 9, brake: 38, steerRate: 1.75, steerFalloff: 22, yawTau: 0.2, latRoad: 6.5, latOff: 3.2, latDrift: 0.9, drag: 0.03, driftYaw: 1.5, restitution: 0.12, jumpV: 0, gravity: 24, nitro: false, slope: 6, speedGripLoss: 0.45, inertia: true },
-  goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, fly: true, dash: true },
+  // durability : { hp : multiplicateur de points de vie, dmg : multiplicateur des pertes } ; terrain : force de l'effet du sol (0 = aucun, 1 = plein)
+  arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4, hpMul: 1.8, dmgMul: 0.6, terrain: 0.6, airSpin: true, airPitch: 4.8, airRoll: 5.6, airYaw: 2.6 },
+  realistic: { maxRoad: 76, maxOff: 44, accel: 11, accelTaper: 0.8, nitroAccel: 11, nitroMax: 1, revMax: 11, brake: 17, steerRate: 1.8, steerFalloff: 32, yawTau: 0.18, latRoad: 6.8, latOff: 3.4, latDrift: 0.9, drag: 0.028, driftYaw: 1.5, restitution: 0.12, jumpV: 0, gravity: 24, nitro: false, slope: 6, speedGripLoss: 0.35, inertia: true, hpMul: 2.0, dmgMul: 0.55, terrain: 1, airSpin: false },
+  goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, fly: true, dash: true, hpMul: 2.4, dmgMul: 0.5, terrain: 0.35, airSpin: true, airPitch: 5.4, airRoll: 6.6, airYaw: 3.0 },
 };
-// adhérence, vitesse maximale et traînée selon le sol
-const SURF = { road: [1, 1, 1], dirt: [0.8, 0.85, 4], grass: [0.7, 0.75, 6], sand: [0.6, 0.65, 8], snow: [0.5, 0.7, 5], ice: [0.2, 0.9, 1.2], water: [0.35, 0.3, 24] };
+// Sols : [adhérence latérale, adhérence de traction (accélération et freinage), vitesse maximale, traînée]. Valeurs « pleines » (préréglage realistic) ;
+// les autres préréglages les atténuent (arcade 0,6 ; goofy 0,35). Le monde fournit world.surface(x, z) → 'road' | 'dirt' | 'grass' | 'sand' | 'snow' | 'ice' | 'water'.
+const SURF = {
+  road: [1, 1, 1, 1], dirt: [0.8, 0.88, 0.9, 3], grass: [0.7, 0.8, 0.8, 4.5], sand: [0.55, 0.62, 0.66, 7], snow: [0.38, 0.45, 0.74, 4.2], ice: [0.16, 0.2, 0.9, 1.2], water: [0.3, 0.3, 0.3, 24],
+};
+const ALIAS = { rock: 'dirt', gravel: 'dirt', mud: 'dirt', beach: 'sand', desert: 'sand', savanna: 'dirt', asphalt: 'road', concrete: 'road', city: 'road' };
+const mixTo = (v, k) => 1 + (v - 1) * k;      // k = force du terrain du préréglage
 
 /** Réglages effectifs : préréglage × facteurs du modèle × fiche (moteur). */
 export function resolvePreset(name, handling, stats) {
@@ -20,7 +26,7 @@ export function resolvePreset(name, handling, stats) {
 
 export function initState(s) {
   Object.assign(s, { x: 0, z: 0, y: 0, yaw: 0, speed: 0, vx: 0, vz: 0, vy: 0, steer: 0, yawVel: 0, pitch: 0, roll: 0, alt: 0, nitro: 100, nitroLock: false, nitroOn: false, onGround: true, flying: false, dashing: false,
-    braking: false, reversing: false, drifting: false, slip: 0, wheelAng: 0, rotor: 0, targetAlt: 10, hF: 0, hR: 0, hL: 0, hRt: 0, landed: 0, surface: 'road' });
+    braking: false, reversing: false, drifting: false, slip: 0, wheelAng: 0, rotor: 0, targetAlt: 10, hF: 0, hR: 0, hL: 0, hRt: 0, landed: 0, surface: 'road', grip: 1, airTime: 0, rotorSpeed: 0 });
   return s;
 }
 
@@ -29,15 +35,23 @@ const tmpHit = { sev: 0, nx: 0, nz: 0, px: 0, py: 0, pz: 0 };
 /** Un pas de conduite d'une voiture / moto / blindé. Renvoie un éventuel choc { sev, nx, nz, px, py, pz } (ou null). */
 export function stepGround(v, dt, c) {
   const s = v.state, P = v.P, W = v.world, d = v.dims, dead = v.destroyed, tank = v.spec.kind === 'tank';
-  const thrIn = dead ? 0 : clamp(c.throttle || 0, -1, 1), brk = dead ? 0.35 : clamp(c.brake || 0, 0, 1), st = dead ? 0 : clamp(c.steer || 0, -1, 1);
-  const hb = !dead && !!c.handbrake && s.onGround && !tank;
+  const thrIn = dead ? 0 : clamp(c.throttle || 0, -1, 1), brk0 = dead ? 0.35 : clamp(c.brake || 0, 0, 1), st = dead ? 0 : clamp(c.steer || 0, -1, 1);
+  const grounded = s.onGround && !s.flying;                                  // en l'air : ni frein, ni frein à main, ni marche arrière, ni poussée des roues
+  const hb = !dead && !!c.handbrake && grounded && !tank;
+  const brk = (s.onGround && !s.flying) || dead ? brk0 : 0;                   // pas de freinage en l'air
   s.steer += (st - s.steer) * Math.min(1, dt * 7);
   if (!dead && c.fly !== undefined && P.fly) s.flying = !!c.fly;
   if (!P.fly) s.flying = false;
   s.dashing = !dead && P.dash && !!c.dash;
-  const surf = SURF[(W && W.surface && s.onGround && W.surface(s.x, s.z)) || 'road'] || SURF.road;
-  s.surface = surf === SURF.road ? 'road' : s.surface;
-  const road = surf === SURF.road, air = !s.onGround || s.flying;
+  // sol sous le véhicule : relu au plus tous les 1,2 m (world.surface peut coûter cher), en l'air on garde le dernier
+  if (W && W.surface && s.onGround && !s.flying) {
+    const dx = s.x - v._sx, dz = s.z - v._sz;
+    if (!(dx * dx + dz * dz < 1.44) || v._sn++ > 12) { v._sx = s.x; v._sz = s.z; v._sn = 0; let nm = W.surface(s.x, s.z); nm = ALIAS[nm] || nm; s.surface = SURF[nm] ? nm : 'road'; }
+  } else if (!W || !W.surface) s.surface = 'road';
+  const base = SURF[s.surface] || SURF.road, K = P.terrain ?? 1, steep = clamp(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K;
+  const surf = [mixTo(base[0], K) * (1 - steep * 0.6), mixTo(base[1], K) * (1 - steep), mixTo(base[2], K), 1 + (base[3] - 1) * K];
+  s.grip = surf[0];
+  const road = s.surface === 'road', air = !s.onGround || s.flying;
   const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
   let rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw);
   let vf = s.vx * fx + s.vz * fz, vl = s.vx * rx + s.vz * rz;
@@ -45,7 +59,7 @@ export function stepGround(v, dt, c) {
 
   // --- nitro ---
   if (s.nitroLock && s.nitro >= 25) s.nitroLock = false;
-  const wantNit = !dead && !!c.nitro && P.nitro && !s.nitroLock && s.nitro > 0 && surf !== SURF.water && thrIn >= 0;
+  const wantNit = !dead && !!c.nitro && P.nitro && !s.nitroLock && s.nitro > 0 && s.surface !== 'water' && thrIn >= 0;
   let thr = thrIn; if (wantNit && thr === 0) thr = 1;
   if (wantNit) { s.nitro = Math.max(0, s.nitro - 26 * dt); if (s.nitro <= 0) s.nitroLock = true; } else s.nitro = Math.min(100, s.nitro + (c.nitro ? 5 : 14) * dt);
   s.nitroOn = wantNit;
@@ -56,7 +70,7 @@ export function stepGround(v, dt, c) {
   if (tank) target = -s.steer * 1.05 * (1 - 0.35 * Math.min(1, Math.abs(vf) / 12));
   else {
     const fall = P.inertia ? 1 / (1 + Math.abs(vf) / P.steerFalloff) : 1 / (1 + Math.abs(vf) / (s.dashing ? 160 : P.steerFalloff));
-    target = -s.steer * P.steerRate * P.kSteer * sf * fall * (drift ? P.driftYaw : 1) / (P.inertia ? Math.sqrt(P.mass) : 1);
+    target = -s.steer * P.steerRate * P.kSteer * sf * fall * (drift ? P.driftYaw : 1) * (0.55 + 0.45 * surf[0]) / (P.inertia ? Math.sqrt(P.mass) : 1);   // moins de prise = moins de braquage utile
   }
   target += v.pull * clamp(vf / 20, -1, 1);                                  // roue perdue : la voiture tire d'un côté
   s.yawVel += (target - s.yawVel) * Math.min(1, dt / P.yawTau);
@@ -65,22 +79,24 @@ export function stepGround(v, dt, c) {
   vf = s.vx * fx2 + s.vz * fz2; vl = s.vx * rx + s.vz * rz;
 
   // --- moteur, freins, résistances ---
-  let maxV = (road ? P.maxRoad : Math.min(P.maxRoad, P.maxOff) * surf[1]) * P.kSpeed * perf * (wantNit ? P.nitroMax : 1);
-  let acc = (wantNit ? P.nitroAccel : P.accel) * P.kAccel * perf / (P.inertia ? Math.sqrt(P.mass) : 1);
+  let maxV = (road ? P.maxRoad : Math.min(P.maxRoad, Math.max(P.maxOff, P.maxRoad * 0.8)) * surf[2]) * P.kSpeed * perf * (wantNit ? P.nitroMax : 1);
+  let acc = (wantNit ? P.nitroAccel : P.accel) * P.kAccel * perf * (0.3 + 0.7 * surf[1]) / (P.inertia ? Math.sqrt(P.mass) : 1);   // traction : la roue patine sur la neige et le sable
   if (s.flying) { maxV = wantNit ? 260 : 120; acc = wantNit ? 90 : 50; }
   if (s.dashing) { maxV = 190; acc = 160; thr = 1; }
-  if (surf === SURF.water) maxV = Math.min(maxV, 14);
-  s.braking = thr < 0 && vf > 0.5; s.reversing = thr < 0 && vf < -0.5;
-  if (thr > 0) vf += acc * Math.max(0, 1 - vf / maxV) * dt;
+  if (s.surface === 'water') maxV = Math.min(maxV, 14);
+  const onWheels = !air;
+  s.braking = onWheels && thr < 0 && vf > 0.5; s.reversing = onWheels && thr < 0 && vf < -0.5;
+  if (air && !wantNit && !s.dashing && !s.flying) thr = 0;                 // roues dans le vide : aucune poussée, aucun freinage
+  if (thr > 0) vf += acc * Math.pow(Math.max(0, 1 - vf / maxV), P.accelTaper || 1) * dt;
   else if (thr < 0) {
-    if (vf > 0.5) vf -= P.brake * dt;
+    if (vf > 0.5) vf -= P.brake * (0.35 + 0.65 * surf[1]) * dt;
     else vf = Math.max(-P.revMax, vf - 24 * Math.max(0.15, 1 + vf / P.revMax) * dt * perf);
   }
-  if (brk > 0) { vf -= Math.sign(vf) * Math.min(Math.abs(vf), P.brake * brk * dt); s.braking = s.braking || (brk > 0.2 && vf > 0.5); }
-  vf -= vf * (air ? 0.03 : P.drag * surf[2]) * dt;
-  if (thr === 0 && !brk) { const roll = (air ? 0.3 : road ? 1.2 : 4) * dt; vf = Math.abs(vf) < roll ? 0 : vf - Math.sign(vf) * roll; }
+  if (brk > 0) { vf -= Math.sign(vf) * Math.min(Math.abs(vf), P.brake * (0.35 + 0.65 * surf[1]) * brk * dt); s.braking = s.braking || (brk > 0.2 && vf > 0.5); }
+  vf -= vf * (air ? 0.03 : P.drag * surf[3]) * dt;
+  if (thr === 0 && !brk) { const roll = (air ? 0.3 : 1.2 * surf[3]) * dt; vf = Math.abs(vf) < roll ? 0 : vf - Math.sign(vf) * roll; }
   if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (drift ? 5 : 18) * dt);
-  let grip = hb ? P.latDrift : air ? 1.5 : (road ? P.latRoad : P.latOff) * surf[0];
+  let grip = hb ? P.latDrift * (0.5 + 0.5 * surf[0]) : air ? 1.5 : (road ? P.latRoad : Math.min(P.latRoad, P.latOff + (P.latRoad - P.latOff) * 0.35)) * surf[0];
   grip *= P.kGrip * (tank ? 1.8 : 1);
   if (P.speedGripLoss && !hb) grip *= 1 - P.speedGripLoss * clamp(Math.abs(vf) / 55, 0, 1);
   vl *= Math.exp(-grip * dt);
@@ -144,6 +160,7 @@ function vertical(v, dt, c, fx, fz, rx, rz, vf) {
   v.gx = ((hF - hR) / Math.max(1, d.wheelBase)) * fx + ((hRt - hL) / Math.max(1, hw * 2)) * rx;
   v.gz = ((hF - hR) / Math.max(1, d.wheelBase)) * fz + ((hRt - hL) / Math.max(1, hw * 2)) * rz;
   s.landed = 0;
+  if (!s.onGround && !s.flying) s.airTime += dt; else if (s.onGround) s.airTime = 0;
   if (s.flying) {
     const lift = (c.lift !== undefined ? c.lift : (c.jump ? 1 : 0) - (c.throttle < 0 && c.down ? 1 : 0));
     s.vy += (lift * 55 - s.vy) * Math.min(1, dt * 3); s.y = Math.max(s.y + s.vy * dt, gh + 1.5); s.onGround = false;
@@ -196,6 +213,6 @@ export function stepHeli(v, dt, c) {
   s.alt = s.y - gh; s.onGround = s.alt < 1.1; s.speed = vf;
   const k = Math.min(1, dt * 4);
   s.pitch += (-thr * 0.22 - clamp(vf / 200, -0.2, 0.2) - s.pitch) * k; s.roll += (-s.steer * 0.4 - s.roll) * k;
-  s.rotor += dt * (dead ? 4 : 38) * (1 - (dead && s.onGround ? 0.8 : 0));
+  s.rotorSpeed = (dead ? 4 : 38) * (1 - (dead && s.onGround ? 0.8 : 0)); s.rotor += dt * s.rotorSpeed;
   return hit;
 }
