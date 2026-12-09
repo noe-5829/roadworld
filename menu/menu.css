@@ -11,7 +11,7 @@ html, body { height: auto; min-height: 100%; }
 .m-root > * { position: relative; z-index: 1; }
 
 /* en-tête : logo à gauche, phrase au centre, réglages à droite */
-.m-head { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 4); width: 100%; max-width: calc(var(--u) * 100); }
+.m-head { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 4); width: 100%; max-width: calc(var(--u) * 90); }
 .m-logo { display: block; height: calc(var(--u) * 11); width: auto; image-rendering: pixelated; }
 .m-intro { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * .6); }
 .m-tag { margin: 0; font: 400 calc(var(--u) * 2.1) / 1.2 var(--rw-font-text); }
@@ -41,12 +41,12 @@ html, body { height: auto; min-height: 100%; }
 }
 
 /* bouton « jouer hors connexion » : sous les tuiles, discret */
-.m-offline { margin: calc(var(--u) * 1.6) 0 0; text-align: center; }
+.m-offline { margin: calc(var(--u) * -.8) 0 0; width: 100%; max-width: calc(var(--u) * 90); }
 
 /* bouton Réglages : gros, carré, avec l'icône cubique */
-.m-settings { width: calc(var(--u) * 13); height: calc(var(--u) * 13); padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .6); }
-.m-settings .m-cube { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); display: block; color: var(--rw-ink); }
-.m-settings span { font-size: calc(var(--u) * 1.6); }
+.m-settings { flex: none; width: calc(var(--u) * 11); height: calc(var(--u) * 11); padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .6); }
+.m-settings .m-cube { width: calc(var(--u) * 5); height: calc(var(--u) * 5); display: block; color: var(--rw-ink); }
+.m-settings span { font-size: calc(var(--u) * 1.4); }
 
 /* barre « Télécharger pour jouer hors connexion » : longue, sous les touches */
-.m-offline-bar { width: min(100%, calc(var(--u) * 60)); font-size: calc(var(--u) * 1.8); }
+.m-offline-bar { display: block; width: 100%; font-size: calc(var(--u) * 1.8); }

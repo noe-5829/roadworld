@@ -8,8 +8,10 @@ subprocess.check_call([sys.executable, str(ROOT / 'menu' / 'make_racine.py')])
 s = (ROOT / 'menu' / 'index-racine.html').read_text(encoding='utf-8')
 s = s.replace('<meta name="theme-color"', '<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color"', 1)
 btn = '<p class="m-offline"><button class="rw-btn rw-btn--secondary rw-btn--small" id="offline-btn" type="button">Télécharger pour jouer hors connexion</button></p>\n'
-s = s.replace('  </nav>\n', '  </nav>\n' + btn, 1)
-s = s.replace('<script type="module" src="menu/menu.js"></script>', '<script type="module" src="menu/menu.js"></script>\n<script src="offline.js" defer></script>', 1)
+if 'offline-btn' not in s:
+    s = s.replace('  </nav>\n', '  </nav>\n' + btn, 1)
+if 'offline.js' not in s:
+    s = s.replace('<script type="module" src="menu/menu.js"></script>', '<script type="module" src="menu/menu.js"></script>\n<script src="offline.js" defer></script>', 1)
 assert 'offline-btn' in s and 'offline.js' in s, 'injection impossible : le menu a changé'
 (ROOT / 'index.html').write_text(s, encoding='utf-8')
 
