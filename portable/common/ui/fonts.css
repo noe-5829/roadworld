@@ -1,0 +1,14 @@
+/* Polices de Road World (licence OFL, voir assets/fonts/*-OFL.txt), au format WOFF2.
+   RW Pixel = Silkscreen : pixel épais, la plus proche des captures (titres, chiffres, boutons, noms).
+   RW Text  = Pixelify Sans (Medium) : pixel plus lisible pour les textes un peu longs.
+   Fredoka (OFL), prévue pour le texte long, n'a pas pu être téléchargée (pas de réseau) : voir docs/requests/2-chef-police-fredoka.md. */
+@font-face {
+  font-family: 'RW Pixel';
+  src: url('../../assets/fonts/Silkscreen-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'RW Text';
+  src: url('../../assets/fonts/PixelifySans-Medium.woff2') format('woff2');
+  font-weight: 400 700; font-style: normal; font-display: swap;
+}

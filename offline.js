@@ -1,5 +1,5 @@
 /* Bouton « jouer hors connexion » du menu. Propriétaire : le chef. Script classique, sans import.
-   Ne s'active qu'en https (GitHub Pages), ou en local avec `?sw` dans l'adresse (pour tester) : en local (lancer.bat / LANCER.command) le jeu est déjà sur le disque. */
+   Ne s'active qu'en https (GitHub Pages), ou en local avec `?sw` dans l'adresse (pour tester) : en local (zip portable) le jeu est déjà sur le disque. */
 (function () {
   var btn = document.getElementById('offline-btn');
   var zipBtn = document.getElementById('zip-btn'), cancelBtn = document.getElementById('cancel-btn');
@@ -59,17 +59,16 @@
   if (zipBtn) zipBtn.addEventListener('click', function () {
     if (zipping) return;
     zipping = true; zipStop = false; zipBtn.disabled = true; if (cancelBtn) cancelBtn.hidden = false; zipBtn.textContent = 'Préparation du zip 0 %';
-    fetch('precache.json', { cache: 'reload' }).then(function (r) { return r.json(); }).then(function (list) {
-      var files = list.files.filter(function (f) { return f !== './' && f.slice(-1) !== '/'; });
-      var extra = list.zipExtra || [];
-      var all = files.map(function (f) { return { name: f }; }).concat(extra.map(function (f) { return { name: f, exec: /\.command$/.test(f) }; }));
+    fetch('portable/files.json', { cache: 'reload' }).then(function (r) { return r.json(); }).then(function (files) {
+      // version « double-clic » (dossier portable/) : marche sur n'importe quel PC en ouvrant index.html, sans serveur ni internet
+      var all = files.map(function (f) { return { name: f, url: 'portable/' + f }; });
       var done = 0, entries = [], i = 0;
       function next() {
         if (zipStop) throw new Error('annulé');
         var batch = all.slice(i, i + 6); i += 6;
         if (!batch.length) return Promise.resolve();
         return Promise.all(batch.map(function (en) {
-          return fetch(en.name).then(function (r) { if (!r.ok) throw new Error(en.name + ' : ' + r.status); return r.arrayBuffer(); })
+          return fetch(en.url).then(function (r) { if (!r.ok) throw new Error(en.name + ' : ' + r.status); return r.arrayBuffer(); })
             .then(function (b) { en.data = new Uint8Array(b); entries.push(en); done++; zipBtn.textContent = 'Préparation du zip ' + Math.round(done / all.length * 100) + ' %'; });
         })).then(next);
       }
@@ -78,7 +77,7 @@
         var url = URL.createObjectURL(buildZip(entries)), a = document.createElement('a');
         a.href = url; a.download = 'roadworld.zip'; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-        zipDone('Zip téléchargé : dézippe, puis ouvre lancer.bat (Windows) ou LANCER.command (Mac)');
+        zipDone('Zip téléchargé : dézippe, puis double-clique sur index.html');
         setTimeout(function () { if (!zipping) zipBtn.textContent = zipLabel; }, 12000);
       });
     }).catch(function (e) { zipDone(String(e && e.message) === 'annulé' ? zipLabel : 'Échec du zip : réessayer'); });

@@ -23,3 +23,9 @@ Budget : 350 appels de rendu, ~1 M de triangles. Mesure du testeur (`tools/smoke
 3. PV : `veh.invulnerable = true` + miroir `GS.carHp → veh.hp` ; flammes via `veh._R.refreshHealth()` (interne au module : demander `v.setHp()` à l'agent 4). Le module n'éclaire pas la cabine : lumière de cabine et couleurs éclaircies dans `vehicle.js`.
 4. Trafic, piétons, animaux, monstres : modèles en code (la v17), pas `common/people`/`common/fx` (demande 9-6-doublons-communs ouverte). Pas de GLB.
 5. `common/world/` non adopté. Ciel : celui de la v17 (à remplacer avec le monde commun). `ctx.perf.tier` non utilisé pour régler les densités.
+
+
+## Chargement (requêtes)
+- Les modules de Goofy sont **regroupés par dossier** (un fichier par groupe, ≤ 600 lignes, en-tête « Groupe de modules (…) » qui liste les anciens fichiers) : ex. `player/player-1.js` = état + voiture. Édite ces fichiers directement ; chaque section est séparée par `// ======== ancien/chemin.js ========`. L'ordre d'exécution est celui de `engine/modules.js`.
+- `index.html` contient une liste `<link rel="modulepreload">` de tous les modules chargés (99, dont ceux de `common/`). Quand tu ajoutes ou renommes un module : `python3 games/goofy/make-preload.py .` depuis la racine du dépôt.
+- Mesure : 112 requêtes jusqu'à « Jouer » (100 modules JS), toutes lancées en parallèle grâce à `modulepreload`.

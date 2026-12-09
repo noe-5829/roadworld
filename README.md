@@ -9,7 +9,7 @@ Jeux de conduite 3D jouables dans le navigateur (PC), open source et gratuits. T
 **Jouer en ligne : https://noe-5829.github.io/roadworld/**
 
 ## Jouer en local
-Les modules JavaScript demandent un petit serveur : `python3 tools/serve.py` (Mac : double-clic sur `LANCER.command` ; PC : `lancer.bat`), puis http://localhost:8000/.
+Pour jouer sans serveur ni internet : télécharge le zip depuis le menu, dézippe, double-clique sur `index.html` (le dossier `portable/` est fabriqué par `node chef/build_portable.mjs`, après `python3 chef/build_root.py`). Pour développer : `python3 tools/serve.py`.
 
 ## Hors connexion
 Sur la version en ligne, le bouton « Télécharger pour jouer hors connexion » du menu copie tout le jeu sur l'appareil.

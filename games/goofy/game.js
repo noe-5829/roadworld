@@ -1,4 +1,4 @@
-// Goofy — jeu pour le fun : on fait n'importe quoi, comme si on avait le Léviathan tout le temps.
+// Goofy — jeu pour le fun : on fait n'importe quoi, comme si on avait le Bolide X tout le temps.
 // Le noyau (common/core) fournit la boucle, le rendu, la pause, la sauvegarde, les réglages et l'interface ; ici : le jeu.
 import { defineGame } from '../../common/core/index.js';
 import { GS, host } from './engine/shared.js';

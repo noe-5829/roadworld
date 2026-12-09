@@ -1,0 +1,57 @@
+/* Garage (capture 07) et fiches. Fond = couleur de rareté de l'élu ; panneau droit sombre bleuté ; boutons carrés gris à contour blanc. */
+.rw-garage { --g-bg: var(--rw-garage-bg); background: var(--g-bg); z-index: 55; justify-content: flex-start; align-items: flex-start; }
+.rw-garage > * { position: absolute; }
+.g-head { top: calc(var(--u) * 1.4); left: calc(var(--u) * 1.8); width: calc(var(--u) * 17); display: flex; flex-direction: column; gap: calc(var(--u) * .9); }
+.g-name { font-size: calc(var(--u) * 3.6); } .g-rar { font-size: calc(var(--u) * 2.8); }
+.rw-stats { display: flex; flex-direction: column; gap: calc(var(--u) * .7); margin-top: calc(var(--u) * .3); }
+.rw-stat { display: flex; align-items: center; gap: calc(var(--u) * .9); }
+.rw-stat-ico { width: calc(var(--u) * 2.4); color: var(--rw-white); flex: none; display: flex; justify-content: center; } .rw-stat-ico svg { height: calc(var(--u) * 1.8); width: auto; display: block; fill: currentColor; }
+.rw-stat .rw-bar { flex: 1; height: calc(var(--u) * .9); min-height: 7px; border: 0; background: rgba(0,0,0,.4); }
+.g-total { top: calc(var(--u) * 1.4); left: calc(var(--u) * 50); font-size: calc(var(--u) * 3.6); }
+/* scène centrale : le canvas du jeu */
+.g-stage { left: calc(var(--u) * 14); top: calc(var(--u) * 14); width: calc(var(--u) * 34); height: calc(var(--u) * 22); }
+.g-stage canvas { display: block; width: 100%; height: 100%; }
+/* carrousel vertical : l'élu au centre, voisins petits au-dessus/dessous */
+.g-carousel { left: calc(var(--u) * 14); top: 0; width: calc(var(--u) * 34); height: 100%; pointer-events: none; }
+.g-car { --o: 0; position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 15); height: calc(var(--u) * 7.5); margin: calc(var(--u) * -3.75) 0 0 calc(var(--u) * -7.5); padding: 0; background: none; border: 0; cursor: pointer; pointer-events: auto;
+  transform: translateY(calc(var(--o) * var(--u) * 15.5)) scale(.9); transition: transform .22s steps(4), opacity .22s steps(2); will-change: transform; }
+.g-car.is-sel { transform: translateY(0) scale(2); }                 /* sans canvas central : l'élu reste visible, en grand */
+.rw-garage.has-stage .g-car.is-sel { opacity: 0; pointer-events: none; }   /* avec canvas central : c'est lui qui montre l'élu */
+.g-car.is-far { display: none; }
+.g-thumb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.g-thumb img, .g-thumb canvas { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+.g-ph svg { height: calc(var(--u) * 5); width: auto; fill: currentColor; filter: drop-shadow(3px 3px 0 var(--rw-ink)); }
+.g-car:not(.is-sel):hover { transform: translateY(calc(var(--o) * var(--u) * 15.5)) scale(1.05); }
+.g-car:focus-visible { outline: 3px dashed var(--rw-white); outline-offset: 4px; }
+/* panneau droit */
+.g-side { top: calc(var(--u) * 1); right: calc(var(--u) * 1); bottom: calc(var(--u) * 1); width: calc(var(--u) * 35.5); display: flex; flex-direction: column; gap: calc(var(--u) * 1); }
+.g-box { background: var(--rw-panel); border: 3px solid var(--rw-panel-line); box-shadow: inset 0 0 0 3px var(--rw-ink); padding: calc(var(--u) * 1.2); }
+.g-counts { display: flex; justify-content: space-around; }
+.g-chip { display: flex; align-items: center; gap: calc(var(--u) * .5); font-size: calc(var(--u) * 2.6); }
+.g-chip svg { height: calc(var(--u) * 2.6); width: auto; fill: currentColor; }
+.g-up { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); padding-bottom: calc(var(--u) * 1.8); }
+.g-up h2 { margin: 0; font-size: calc(var(--u) * 2.8); }
+.g-uprow { display: flex; align-items: center; gap: calc(var(--u) * 1); width: 100%; }
+.rw-ico-lg svg { height: calc(var(--u) * 2.6); width: auto; display: block; fill: currentColor; }
+.g-upbar { flex: 1; height: calc(var(--u) * 2); background: var(--rw-bar-track); border-color: var(--rw-white); }
+.g-buy { width: calc(var(--u) * 13); height: calc(var(--u) * 6.6); min-height: 0; padding: 0; box-shadow: inset 3px 3px 0 rgba(255,255,255,.3), inset -3px -3px 0 var(--rw-violet-deep); }
+.g-buy svg { height: calc(var(--u) * 3.4); width: auto; } .g-buy b { font-size: calc(var(--u) * 1.8); }
+.g-pal { display: grid; grid-template-columns: repeat(13, 1fr); gap: calc(var(--u) * .4); padding: calc(var(--u) * .8); background: var(--rw-white); }
+.g-sw { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(0,0,0,.18); }
+.g-sw:hover { transform: scale(1.12); }
+.g-sw.is-sel { outline: calc(var(--u) * .3) solid var(--rw-select); outline-offset: 1px; z-index: 1; position: relative; }
+.g-play { left: calc(var(--u) * 1.2); bottom: calc(var(--u) * 1.2); }
+.g-back { left: calc(var(--u) * 49); bottom: calc(var(--u) * 1.2); }
+
+/* fiches (colonnes pleine hauteur) */
+.rw-fiches { display: flex; align-items: stretch; z-index: 55; background: var(--rw-ink); gap: 0; }
+.rw-fiche { --rar: var(--rw-rarity-common); position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 3) calc(var(--u) * 2);
+  background: var(--rar); border: 0; border-right: var(--rw-outline) solid var(--rw-ink); color: var(--rw-white); cursor: pointer; text-align: center; transition: transform .15s steps(3); }
+.rw-fiche-name { font-size: calc(var(--u) * 3.4); line-height: 1.05; overflow-wrap: anywhere; max-width: 100%; }
+.rw-fiche-rar { font: 400 calc(var(--u) * 2.2) / 1 var(--rw-font-pixel); color: var(--rw-white); text-shadow: 2px 2px 0 rgba(0,0,0,.35); }
+.rw-fiche-stage { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.rw-fiche-stage canvas { max-width: 100%; max-height: 100%; }
+.rw-fiche .rw-stats { width: min(100%, calc(var(--u) * 22)); padding: calc(var(--u) * 1.2); background: rgba(23,29,38,.85); border: 3px solid var(--rw-ink); }
+.rw-fiche:not(.is-selected) .rw-fiche-stage { opacity: .75; }
+.rw-fiche.is-selected { box-shadow: inset 0 0 0 calc(var(--u) * .5) var(--rw-white); }
+.rw-fiche:focus-visible { outline: 4px dashed var(--rw-white); outline-offset: -10px; }

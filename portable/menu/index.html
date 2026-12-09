@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<script>window.__RW_BASE=new URL("../",location.href).href;</script>
+<script src="../rw-shim.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World</title>
+<meta name="description" content="Road World : trois jeux de conduite 3D à jouer dans le navigateur. Libre, Goofy, Arcade.">
+<meta name="theme-color" content="#fad24c">
+<!-- Chemins écrits pour menu/index.html. Le chef qui copie cette page à la racine remplace « ../ » par « ./ » (voir LIVRAISON.md). -->
+<link rel="icon" href="icon/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="icon/icon-180.png">
+<link rel="stylesheet" href="../common/ui/base.css">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<main class="m-root">
+  <header class="m-head">
+    <img class="m-logo" src="icon/logo.svg" alt="Road World" width="640" height="300">
+    <div class="m-intro">
+      <p class="m-note">Touches <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> ou <kbd>Gauche</kbd> <kbd>Droite</kbd>, puis <kbd>Entrée</kbd></p>
+    </div>
+    <button class="rw-btn rw-btn--secondary m-settings" id="open-settings" type="button"><svg class="m-cube" viewBox="0 -3 30 26" aria-hidden="true" shape-rendering="crispEdges"><g fill="currentColor"><rect x="0" y="3" width="17" height="3"/><rect x="27" y="3" width="3" height="3"/><rect x="19" y="0.0" width="6" height="9"/><rect x="0" y="10" width="4" height="3"/><rect x="14" y="10" width="16" height="3"/><rect x="6" y="7.0" width="6" height="9"/><rect x="0" y="17" width="11" height="3"/><rect x="21" y="17" width="9" height="3"/><rect x="13" y="14.0" width="6" height="9"/></g></svg><span>Réglages</span></button>
+  </header>
+
+  <nav class="m-tiles" aria-label="Choisis ton jeu">
+    <article class="m-tile" data-game="libre" data-theme="libre" style="--tile:var(--rw-tile-libre)">
+      <div class="m-art"><img src="icon/tile-libre.svg" alt="" width="640" height="420"></div>
+      <h2 class="m-name">Libre</h2>
+      <p class="m-desc">Un monde ouvert à parcourir.</p>
+      <a class="rw-btn rw-btn--block" href="../games/libre/index.html" data-key="1">Jouer</a>
+    </article>
+    <article class="m-tile" data-game="goofy" data-theme="goofy" style="--tile:var(--rw-tile-goofy)">
+      <div class="m-art"><img src="icon/tile-goofy.svg" alt="" width="640" height="420"></div>
+      <h2 class="m-name">Goofy</h2>
+      <p class="m-desc">La Route Infinie : n'importe quoi permis.</p>
+      <a class="rw-btn rw-btn--block" href="../games/goofy/index.html" data-key="2">Jouer</a>
+    </article>
+    <article class="m-tile" data-game="arcade" data-theme="arcade" style="--tile:var(--rw-tile-arcade)">
+      <div class="m-art"><img src="icon/tile-arcade.svg" alt="" width="640" height="420"></div>
+      <h2 class="m-name">Arcade</h2>
+      <p class="m-desc">Fais des dégâts, la police arrive.</p>
+      <a class="rw-btn rw-btn--block" href="../games/arcade/index.html" data-key="3">Jouer</a>
+    </article>
+  </nav>
+  </main>
+<script src="rw-index.4.js"></script>
+</body>
+</html>
