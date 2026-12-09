@@ -1,40 +1,42 @@
-# Livraison — Mission 12 · Cascades v1.1 (vague C)
+# Livraison — Agent 9 (cascades + rendu), vague C, lot 1
 
-Base : `main` au commit `e516cac` (fusion de la vague C) ; tâche de l'Agent 9 : « réglage fin des sauts et tricks (Libre réaliste, Goofy fun), aide au placement de rampes, affichage argent/combo, tests de la démo ». **Écrit : seulement `common/stunts/`.** L'API existante est inchangée (Libre l'utilise déjà et modifie `tracker.config.landing` à l'exécution : ces champs sont conservés).
+Base : `main` au commit `48192ec`. Écrit : `common/stunts/`, `common/render/`, `docs/PERFORMANCE.md` (seuls dossiers de la fiche `docs/TRAVAIL/agent-9-cascades-rendu.md`).
 
-## 1. Réglages fins (`config.js`)
-Tableau complet dans `AGENT.md` § Tricks. L'idée :
-- **Libre (réaliste)** : voiture lourde, rotation lente à s'établir (réactivité 7), tolérances serrées, combo +35 %, raté sévère (10 % des points gardés). Il faut ≈ 1,7 s en l'air pour un salto, 1,6 s pour un tonneau, 1,1 s pour une vrille 180° (+0,3 s de réaction du joueur). Argent inchangé (1 $ / 30 m, ≈ 0,6 $/m de saut) : un saut de 175 m rapporte 117 $.
-- **Goofy (fun)** : rotation vive (réactivité 14), tolérances larges, combo +75 %, on pardonne presque tout (raté seulement au-delà de 100°, 60 % des points gardés), deux roues faciles (25–88°, 0,35 s). Un salto passe en ≈ 0,8 s en l'air.
-- **Arcade** : entre les deux ; **tarifs de saut baissés** (0,8 $/m, exposant 1,05, tricks 0,25 $/pt) car 144 m rapportait 303 $, plus que Libre, à l'encontre du retour « un peu d'argent ».
-`bailTilt` 80 / `perfectTilt` 10 / `perfectImpact` 8 restent les bases de Libre (il les relève avec les amortisseurs).
-⚠ **Effet visible dans Libre** : la caisse y tourne maintenant plus lentement en l'air et les tricks y sont plus difficiles et moins payés. Agent 1 / Noé doivent le savoir et valider la sensation.
+## MESSAGE POUR LE CHEF
+1. **Régénérer le précache** (`python3 chef/build_root.py`) : `common/render/index.js` importe maintenant `inspect.js` et `rig.js` (vérifié sur une copie : ce sont les deux seuls fichiers à ajouter, rien à retirer). Sans cela le rendu ne charge pas hors connexion.
+2. **Trois changements qui ne sont pas dans mes dossiers** (correctifs prêts et testés, dans `common/stunts/demo/patches/`, exclus du précache) :
+   - **Agent 8 (véhicules)** : `loi-de-vol-physics.patch` + `DEMANDE-9-8-loi-de-vol.md` (copie 1 et 2). C'est la cause des collines « collées au sol » (voir plus bas).
+   - **Agent 7 (créatures)** : `creatures-pieces-rigides.patch` + `DEMANDE-9-7-…md`. **Blocage d'architecture : `OWNERS.md` n'autorise pas `render` aux créatures** ; il faut soit ajouter `render` à leurs dépendances (une ligne), soit que chaque jeu appelle `batchRigidMeshes`. **C'est la condition pour tenir « Goofy ≤ 350 appels avec les créatures ».**
+   - **Agent 2 (Goofy)** : ≈ 150 des 224 appels de Goofy viennent de `games/goofy/world/22-chunks.js` (un mesh instancié par chunk et par type d'objet). Pistes dans `docs/PERFORMANCE.md`.
+3. **Décisions de gameplay à prendre** (je ne les prends pas) : la **gravité** (24 aujourd'hui : une colline ne décolle guère qu'au-dessus de 140 km/h ; 14 : la moitié des trajets décolle à 108 km/h ; elle allonge aussi toutes les rampes), le débattement de suspension, le seuil des dégâts d'atterrissage. Tableau dans `common/stunts/AGENT.md`.
+4. **Exception à valider** : le banc `demo/patches/banc/banc.mjs` lit des fichiers internes de `vehicles` et `world` (imports dynamiques, script de développement hors précache). `tools/check-imports.mjs` ne signale rien dans mes dossiers.
+5. **Batterie / palier d'économie** : le noyau plafonne déjà à 60 i/s, suspend le rendu onglet caché et baisse la résolution au-delà de 20 ms ; il manque un palier « économie » quand l'ordinateur sur batterie est faible (`navigator.getBattery`, absent de Safari et Firefox). Demande pour `common/core/perf.js` : non écrite en fichier de demande (hors de mes dossiers), à créer si vous la voulez.
 
-## 2. Aide au placement des rampes (`ramps.js`, `guide.js`, exportées par `index.js`)
-- `planRamp({ speed, distance | airTime | trick(s) | slope, vehicle, config, length, landingRise })` : pente, hauteur, temps en l'air, distance, sommet, vitesse d'impact, **tricks possibles** (avec le temps de réaction du joueur), élan nécessaire, avertissements (pente plafonnée par la physique à vy 40 m/s, véhicule qui ne décolle pas, vitesse inaccessible…). `describePlan`, `trajectoryPoints`, `trickAirTime`, `runUpDistance`.
-- `createRampGuide(ctx)` : repère 3D (trajectoire prévue, case d'atterrissage, contour de la rampe), lignes seulement.
-- **Vérifié sur la vraie physique** : 24 sauts automatiques (8 scénarios × Libre/Goofy/Arcade) : distance mesurée à **1–4 %** de la prévision (au début l'écart était de 5 % : la traînée de l'air n'était pas modélisée, corrigé).
-- Limite : la gravité de chaque physique est une **copie** de `physics.js` (arcade 30, realistic 24, goofy 32), à resynchroniser si l'Agent 8 les change.
+## Fiche de travail : état
+| # | Tâche | État |
+|---|---|---|
+| 1 | Sauter plus facilement des collines ; sauts qui ne marchent pas : trouver pourquoi | **Cause trouvée et mesurée, correctif prêt, non appliqué** (fichier de l'Agent 8) |
+| 2 | Une seule loi de vol/adhérence (avec agents 1, 2) | **Loi définie et validée** (`AGENT.md` § Loi de vol), à adopter par l'Agent 8 ; les agents 1 et 2 n'ont rien à changer chez eux |
+| 3 | Argent des sauts petit, en coin, jamais plein écran | **Fait** : `createStuntHud` affiche par défaut un petit bloc en haut à droite sous le compteur d'argent (Libre en profite sans rien changer). Non coordonné avec l'agent interface |
+| 4 | Optimisation M1 | **Partiel** : outils de diagnostic et de fusion livrés et mesurés ; Goofy/Libre dépendent des correctifs ci-dessus ; **aucune mesure sur M1** |
+| 5 | Aide au placement de rampes | **Déjà livrée et fusionnée** (v1.1 : `planRamp`, `createRampGuide`, vue de profil) |
 
-## 3. Affichage de l'argent et du combo (`hud.js`, `stunts.css`)
-Gain **estimé en vol** (« ≈ +$1 411 »), gain réel qui **monte** jusqu'à sa valeur à l'atterrissage, détail « saut $… · tricks $… », note « enchaîné ×0,7 » quand l'anti-bourrinage réduit le gain, **pastille de combo** (« Combo ×1,75 · +450 pts », rebondit à chaque palier, « Combo perdu » sur un raté), montants avec espaces (« 12 345 »), décimales avec virgule. Ajouts au tracker (sans allocation par image) : `tracker.state.estimate / trickPoints / combo / comboMult / farm`. Captures : `demo/screens/` (8).
+## 1 et 2 · Pourquoi les collines ne décollaient jamais
+La voiture quittait le sol seulement si `vy > 2` **et** si la trajectoire balistique dépassait le sol de 0,08 m **en un seul pas de 1/60 s** ; `vy` étant recalé sur la pente à chaque pas, l'écart ne s'accumule jamais (il faudrait ≈ 10 g). Mesuré sur le **vrai terrain** (30 trajets de 700 m, `banc.mjs reel`) : **0 décollage à 90, 144 et 198 km/h** ; rampes douces sans décollage à 20–35 m/s ; 21 à 28 sautillements sur des bosses de 4 cm (« envolé sans raison ») ; choc d'atterrissage mesuré en absolu.
+**Loi proposée** : carrosserie balistique + roues sur le sol + débattement de suspension `travel` (0,12 m) qui s'accumule ; vitesse du sol sur ±0,4 m ; choc relatif au sol. **Avec le correctif** : rampes inchangées (mêmes distances dans le vrai moteur : Goofy 47/137/99 m et combo ×1,75, Libre 60 m, Arcade 144 m ; le jeu Libre charge sans erreur) ; rampes douces qui décollent ; sur terrain réel 1,0 vol/km à 144 km/h et 5,2 vols/km à 198 km/h (jusqu'à 67 m). Deux défauts de ma première version trouvés par le banc et corrigés : décollage *avant* une rupture de pente (regard trop loin devant → sautillement) et vitesse du sol estimée sur une fenêtre de temps qui englobait la falaise (−37 m/s à l'arête d'une rampe).
 
-## 4. Test de la démo (`demo/`)
-Nouveautés de la démo : placement interactif (`+` / `−` hauteur de la rampe, `G` repère, `?view=side` profil), panneau « prévu / mesuré », `?panel=0`, antirebond des touches.
-Ce qui a été fait (Chromium sans GPU, vrai module véhicules) :
-- 8 scénarios automatiques × 3 jeux : tous produisent le résultat attendu (saut, deux roues, salto arrière/avant, combo salto + vrille, tonneau, vrille, raté) ; aucune erreur dans la console.
-- **Au vrai clavier** (touches envoyées par le navigateur) : rien en l'air → atterrissage parfait ; S → salto ; D → tonneau ; Espace + D → vrille ; Z seul ne déclenche rien. En Libre le salto exige la grosse rampe et un maintien d'environ 2,4 s ; un tonneau tenu trop longtemps (1,4 tour) finit en raté, comme voulu.
-- Vrai jeu **Libre** chargé (35 s) : HUD des cascades monté, aucune erreur.
-- Coût mesuré sous Node : 0,5 µs par pas pour `air.update + tracker.update`, aucune croissance mémoire.
-- `node tools/check-imports.mjs` : rien dans `common/stunts/`.
-- Défauts trouvés et corrigés pendant ces tests : rampe qui changeait plusieurs fois par appui de touche à faible fréquence d'images (démo), planificateur trop optimiste de 5 % (traînée) et qui annonçait possibles des tricks irréalisables en Libre (temps de réaction).
+## 3 · Affichage de l'argent
+`position: 'corner'` par défaut (petit : compteur de saut, gain, combo, pastilles de tricks, alignés à droite) ; `position: 'top'` garde l'ancienne présentation. Captures régénérées (8) dans `common/stunts/demo/screens/`. Mon panneau de démo a été déplacé en bas à droite.
+
+## 4 · Optimisation : ce qui est livré et mesuré (`tools/smoke.py`, navigateur sans GPU)
+- `common/render/inspect.js` : **profileur d'appels** par groupe, passes principale et ombres (estimation = `renderer.info` ; avec ombres = p95 de `smoke.py`).
+- `common/render/rig.js` : `batchRigidMeshes`, **fusion des pièces rigides animées en un SkinnedMesh** (1 appel au lieu de 7, ombres comprises). Exactitude : erreur de position ≤ 2,3·10⁻⁷ m sur 19 créatures animées. **Démo des créatures 277 → 45 appels** ; avec le correctif des créatures appliqué sur une copie : Libre 73 → 60, Goofy 223 → 191 (un seul loup à l'écran), triangles identiques, 0 erreur.
+- Mesure finale de **mon livrable seul** (sans les correctifs proposés) : Libre 65 appels, Goofy 221, Arcade 142, **0 erreur** sur les trois.
+- **Non atteint / non démontré** : « Goofy ≤ 350 avec les créatures » est atteignable mais **uniquement si le correctif des créatures est adopté** ; je n'ai pas pu faire apparaître 14 créatures dans Goofy, le chiffre (≈ 210 avec fusion contre ≈ 350+ sans) est une estimation à partir des coûts mesurés (12 appels par créature, 42 pour un loup). « Libre au maximum sans lag » : au palier maximal Libre fait 160–186 appels et **1,3 à 1,5 M de triangles en roulant (budget 1,2 M)** ; `smoke.py` ne rend que 10 à 17 images par phase sans GPU, donc indicatif ; sur M1 le goulot est plutôt le temps CPU que les triangles, **à mesurer sur le Mac de Noé** avant de modifier quoi que ce soit.
+- Non fait : niveaux de détail et chargement par morceaux supplémentaires (le streamer en fait déjà), instanciation du monde de Goofy (fichiers de l'Agent 2).
+
+## Vérifications
+Simulations Node sur le vrai `physics.js` et le vrai terrain ; navigateur sans GPU pour la démo, `smoke.py`, et le chargement du vrai jeu Libre avec le correctif ; `check-imports` (rien dans mes dossiers) ; `git apply --check` des deux correctifs sur `main`.
 
 ## Pas vérifié
-- Sensation de jeu avec de vraies mains sur le Mac de Noé, rendu sur vraie carte graphique (je n'ai testé que sans GPU, à ≈ 13 images/s).
-- Goofy et Arcade n'utilisent pas encore `stunts` : leurs réglages n'ont été essayés que sur la démo. Montants de Goofy et d'Arcade : première passe.
-
-## À faire par d'autres
-- **Chef : régénérer le précache** (`python3 chef/build_root.py`). `index.js` importe maintenant `ramps.js` et `guide.js` qui ne sont pas encore dans `precache.json` (vérifié sur une copie : ce sont les deux seuls fichiers à ajouter, rien à retirer). Sans cela, `common/stunts/index.js` ne chargerait pas hors connexion.
-- **Chef** : le § 10 quinquies du contrat peut mentionner `planRamp` / `createRampGuide` (hors événements, pas obligatoire).
-- **Agent 8 (véhicules)** : toujours pas de rotation en l'air native ni de fin du freinage en l'air (demandes `12→4`) : `createAirControl` et `air.filter` restent nécessaires.
-- **Agents 2 et 3** : brancher `createStuntTracker` (6 lignes dans `AGENT.md`) ; un éditeur de monde peut appeler `planRamp` pour placer les rampes.
+Sensation de jeu, fps et batterie sur M1 (aucune mesure de temps fiable ici), jeux Goofy/Arcade avec le correctif de physique (seules les démos et Libre l'ont reçu), accord de l'agent interface pour l'affichage.

@@ -1,5 +1,5 @@
 {
- "version": "706d6757b7d2",
+ "version": "161efe4e6d1c",
  "files": [
   "./",
   "LICENSE",
@@ -429,9 +429,11 @@
   "common/render/dispose.js",
   "common/render/grid.js",
   "common/render/index.js",
+  "common/render/inspect.js",
   "common/render/lod.js",
   "common/render/pool.js",
   "common/render/relevance.js",
+  "common/render/rig.js",
   "common/render/streamer.js",
   "common/render/warm.js",
   "common/sky/debug.js",

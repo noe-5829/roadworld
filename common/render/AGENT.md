@@ -30,3 +30,16 @@ Cône du champ de la caméra **active** + marge latérale (12 m) + rayon de séc
 - `createObjectPool(factory, size, { onGet, onRelease, max, track })` : `get, release, prewarm, releaseAll, forEachActive`.
 - `createSpatialGrid(cell)` : `insert, update, remove, query(x,z,r,out), forEachInRadius, nearest` (vérifié = force brute sous Node).
 - `disposeObject(obj, { materials })`.
+
+## Diagnostic : `inspectScene(THREE, scene, camera, { depth?, light? })` · `formatInspect(rapport, top?)` (v1.1)
+D'où viennent les « appels » de `renderer.info` ? Compte, par groupe d'objets (enfants directs de la scène ; `depth: 2` pour descendre), ce que Three dessinerait dans la passe **principale** et dans la passe **d'ombres** (un caster visible dans le cadre de la lumière coûte un appel de plus), les triangles, les matériaux, et les meshes **instanciables** (même géométrie + même matériau, non instanciés). Outil de diagnostic, jamais appelé par les jeux. Vérifié : l'estimation de la passe principale égale `renderer.info.render.calls` ; avec ombres elle égale le p95 de `tools/smoke.py` (Libre 73, Goofy 224 contre 223 mesurés).
+```js
+import { inspectScene, formatInspect } from '../../common/render/index.js';
+console.log(formatInspect(inspectScene(THREE, ctx.scene, ctx.camera, { depth: 1 })));   // ex. « 224 appels (principale 179 + ombres 45) · 302 k triangles … »
+```
+
+## `batchRigidMeshes(THREE, root, { cacheKey?, name?, minParts?, inflate?, filter? })` → `{ skinned[], stats {meshes, skinned}, restore(), dispose() }` (v1.1)
+Fusionne les pièces **rigides animées** d'une hiérarchie (pattes, tête, queue d'un animal…) qui partagent un matériau en **un SkinnedMesh** : 1 appel de rendu (et 1 dans les ombres) au lieu de N, mêmes triangles. Les pièces d'origine restent dans la scène, **masquées**, et servent d'os : le code d'animation (position/rotation/échelle des pièces) ne change pas. À appeler après la construction, avant le premier rendu. `dispose()` libère les squelettes (une petite texture par lot) ; la géométrie fusionnée est partagée entre instances de même `cacheKey` (par défaut : mêmes géométries et poses de repos) et marquée `shared`.
+- Convient : créatures, personnages, objets articulés. **Ne convient pas** : pièces qui se détachent ou se cachent une à une (dégâts de véhicule), pièces de matériaux différents animés séparément (un lot par matériau est créé, mais un matériau qui change à l'exécution n'est pas répercuté sur la variante `skinning`).
+- Vérifié (Three r128, navigateur sans GPU) : 19 créatures en pleine animation, 75 510 sommets : **erreur de position maximale 2,3·10⁻⁷ m** avant et après animation (habillage CPU comparé aux transformations des pièces) ; appels réels 142 → 26 ; démo des créatures `smoke.py` **277 → 45 appels (p95)**, triangles inchangés (50 424), aucune erreur. Fusion de 19 créatures : 68 ms une seule fois.
+- Les créatures n'ont pas le droit d'importer `render` (`OWNERS.md` : core, vehicles, fx) : l'appel doit venir du jeu, ou le chef ajoute `render` aux dépendances de `common/creatures/` (correctif prêt : `common/stunts/demo/patches/creatures-pieces-rigides.patch`).

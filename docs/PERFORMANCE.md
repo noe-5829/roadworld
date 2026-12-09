@@ -63,3 +63,15 @@ await warmCameraModes(ctx, [camBack, { camera: camInterior, enter: () => cockpit
 **Ciel/ombres économes** : `createSky(ctx, { shadowsHalfRate: true })` sur machine faible ; `sky.follow(player)` chaque pas.
 **Régler le ciel** : `attachSkyDebug(ctx, sky)` sous `?debug` ; démo `common/sky/demo/index.html?hour=18&az=-90&weather=storm`.
 **Météo** : `sky.weather.set('rain', { duration: 20 })` ou `sky.weather.auto(true)` ; lire `sky.weather.rain / wetness / wind` et `sky.brightness` (phares). Sur machine faible : `createSky(ctx, { precipitation: false })` ou palier `low` (2 500 gouttes).
+
+## Mesures de la vague C (Agent 9) — appels de rendu, `tools/smoke.py` (navigateur sans GPU)
+Le navigateur sans GPU donne des appels et des triangles **fiables** (indépendants du GPU) mais des fps sans valeur : rien ci-dessous n'a été mesuré sur un M1.
+| Page | Avant | Après `batchRigidMeshes` sur les créatures | Budget |
+|---|---|---|---|
+| Libre (palier auto) | 73 appels · 106 k tri | 60 appels · 95 k tri | ≤ 350 · ≤ 1,2 M |
+| Goofy (1 loup à l'écran) | 223 appels · 405 k tri | 191 appels · 409 k tri | ≤ 350 · ≤ 1,2 M |
+| Démo créatures (19 animaux) | 277 appels · 50 k tri | **45 appels** · 50 k tri | |
+**Goofy avec les créatures.** Une créature non fusionnée coûte ≈ 12 appels (7 pièces, ×2 avec les ombres) et un loup de Goofy 42. Goofy peut afficher 8 animaux sauvages + des monstres : 14 créatures donnent environ 180 + 14 × 12 ≈ 350 appels et plus si les 14 sont proches. Avec la fusion : 180 + 14 × 2 ≈ 210. **Le budget de 350 n'est tenable avec des créatures qu'avec `batchRigidMeshes`.**
+**Où vont les appels de Goofy** (`inspectScene`, depth 3) : ≈ 150 sur 224 viennent du monde, un `InstancedMesh` par **chunk et par type d'objet** (pins, pins enneigés, buissons, roches, herbe…), soit « chunks visibles × types » ; la passe d'ombres en ajoute ≈ 45. Les leviers sont dans `games/goofy/world/22-chunks.js` (Agent 2) : réunir les types qui partagent un matériau et la même règle d'ombre dans un seul mesh par chunk (6 types → 2 ou 3), ou n'ombrer que les arbres proches.
+**Libre au palier maximal** (`?quality=high`) : 160–186 appels, triangles 0,6 M à l'arrêt mais 1,3 à 1,5 M (p95) en roulant, **au-dessus du budget de 1,2 M** ; l'instantané de `smoke.py` ne compte que 10 à 17 images rendues sans GPU, c'est indicatif. Un M1 pousse sans problème 1,5 M de triangles par image ; le risque de lag vient plutôt du temps CPU (appels, construction des cellules) que des triangles. À mesurer sur le Mac de Noé avant de toucher au palier.
+Outils : `inspectScene` / `formatInspect` (diagnostic par groupe), `batchRigidMeshes` (fusion de pièces rigides). Batterie et résolution adaptative sont dans `common/core/perf.js` (hors de mes dossiers) : le noyau plafonne déjà à 60 i/s, suspend le rendu onglet caché et baisse la résolution quand l'image dépasse 20 ms ; ce qui manque, c'est un palier « économie » quand l'ordinateur sur batterie est faible (`navigator.getBattery`, absent de Safari et Firefox) : demande au noyau dans `LIVRAISON.md`.

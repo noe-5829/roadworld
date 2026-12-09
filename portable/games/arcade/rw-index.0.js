@@ -5127,6 +5127,18 @@ void main() {
     }
   });
 
+  // common/render/inspect.js
+  var init_inspect = __esm({
+    "common/render/inspect.js"() {
+    }
+  });
+
+  // common/render/rig.js
+  var init_rig = __esm({
+    "common/render/rig.js"() {
+    }
+  });
+
   // common/render/index.js
   var init_render = __esm({
     "common/render/index.js"() {
@@ -5138,6 +5150,8 @@ void main() {
       init_lod();
       init_grid();
       init_dispose();
+      init_inspect();
+      init_rig();
     }
   });
 
@@ -12890,7 +12904,7 @@ void main() {
     const parent = opts.parent || document.getElementById("rw-ui") || document.body;
     const root2 = el("div", "rw-stunt");
     root2.dataset.state = "idle";
-    root2.dataset.pos = opts.position || "top";
+    root2.dataset.pos = opts.position || "corner";
     root2.hidden = true;
     root2.setAttribute("aria-live", "off");
     const tags = el("div", "rw-stunt__tags"), tagMain = el("span", "rw-tag rw-stunt__tag"), tagTier = el("span", "rw-tag"), tagNote = el("span", "rw-tag");

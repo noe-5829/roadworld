@@ -1,39 +1,42 @@
-# Livraison 03CL — ciel, météo et optimisation invisible (mission 3)
+# Livraison — Agent 9 (cascades + rendu), vague C, lot 1
 
-## En clair (pour Noé)
-**Ce que tu reçois**
-- Un **ciel réaliste** : soleil avec son halo, lune qui change de forme, étoiles, nuages qui bougent, aube et crépuscule orangés et rose poudré (jamais de violet), nuit toujours lisible.
-- Un **système de météo** : dégagé, éclaircies, nuageux, couvert, brouillard, pluie, orage (avec éclairs et tonnerre en retard, comme dans la vraie vie) et neige. La météo change en douceur, et elle peut changer toute seule (mode automatique).
-- Un **style plat pour Arcade** : aplats de couleur, longues ombres plates comme dans ta référence.
-- Les **outils pour que le jeu consomme moins** sans rien perdre : ne charger que ce qu’on voit autour du joueur, aucune pause quand on change de caméra, répéter un objet sans le recréer, etc.
+Base : `main` au commit `48192ec`. Écrit : `common/stunts/`, `common/render/`, `docs/PERFORMANCE.md` (seuls dossiers de la fiche `docs/TRAVAIL/agent-9-cascades-rendu.md`).
 
-**Comment l’essayer, sans rien installer** : la page d’aperçu (heure, météo, éclair, style réaliste ou plat) et l’image `apercu-meteo.png`.
+## MESSAGE POUR LE CHEF
+1. **Régénérer le précache** (`python3 chef/build_root.py`) : `common/render/index.js` importe maintenant `inspect.js` et `rig.js` (vérifié sur une copie : ce sont les deux seuls fichiers à ajouter, rien à retirer). Sans cela le rendu ne charge pas hors connexion.
+2. **Trois changements qui ne sont pas dans mes dossiers** (correctifs prêts et testés, dans `common/stunts/demo/patches/`, exclus du précache) :
+   - **Agent 8 (véhicules)** : `loi-de-vol-physics.patch` + `DEMANDE-9-8-loi-de-vol.md` (copie 1 et 2). C'est la cause des collines « collées au sol » (voir plus bas).
+   - **Agent 7 (créatures)** : `creatures-pieces-rigides.patch` + `DEMANDE-9-7-…md`. **Blocage d'architecture : `OWNERS.md` n'autorise pas `render` aux créatures** ; il faut soit ajouter `render` à leurs dépendances (une ligne), soit que chaque jeu appelle `batchRigidMeshes`. **C'est la condition pour tenir « Goofy ≤ 350 appels avec les créatures ».**
+   - **Agent 2 (Goofy)** : ≈ 150 des 224 appels de Goofy viennent de `games/goofy/world/22-chunks.js` (un mesh instancié par chunk et par type d'objet). Pistes dans `docs/PERFORMANCE.md`.
+3. **Décisions de gameplay à prendre** (je ne les prends pas) : la **gravité** (24 aujourd'hui : une colline ne décolle guère qu'au-dessus de 140 km/h ; 14 : la moitié des trajets décolle à 108 km/h ; elle allonge aussi toutes les rampes), le débattement de suspension, le seuil des dégâts d'atterrissage. Tableau dans `common/stunts/AGENT.md`.
+4. **Exception à valider** : le banc `demo/patches/banc/banc.mjs` lit des fichiers internes de `vehicles` et `world` (imports dynamiques, script de développement hors précache). `tools/check-imports.mjs` ne signale rien dans mes dossiers.
+5. **Batterie / palier d'économie** : le noyau plafonne déjà à 60 i/s, suspend le rendu onglet caché et baisse la résolution au-delà de 20 ms ; il manque un palier « économie » quand l'ordinateur sur batterie est faible (`navigator.getBattery`, absent de Safari et Firefox). Demande pour `common/core/perf.js` : non écrite en fichier de demande (hors de mes dossiers), à créer si vous la voulez.
 
-**Ce que tu as à faire** : donner ce zip tel quel à l’IA « chef », qui l’intègre au jeu. Rien d’autre. Les trois fichiers dans `docs/requests/` sont des **notes pour d’autres IA** (le chef, le noyau) ; tu n’as pas à y répondre.
+## Fiche de travail : état
+| # | Tâche | État |
+|---|---|---|
+| 1 | Sauter plus facilement des collines ; sauts qui ne marchent pas : trouver pourquoi | **Cause trouvée et mesurée, correctif prêt, non appliqué** (fichier de l'Agent 8) |
+| 2 | Une seule loi de vol/adhérence (avec agents 1, 2) | **Loi définie et validée** (`AGENT.md` § Loi de vol), à adopter par l'Agent 8 ; les agents 1 et 2 n'ont rien à changer chez eux |
+| 3 | Argent des sauts petit, en coin, jamais plein écran | **Fait** : `createStuntHud` affiche par défaut un petit bloc en haut à droite sous le compteur d'argent (Libre en profite sans rien changer). Non coordonné avec l'agent interface |
+| 4 | Optimisation M1 | **Partiel** : outils de diagnostic et de fusion livrés et mesurés ; Goofy/Libre dépendent des correctifs ci-dessus ; **aucune mesure sur M1** |
+| 5 | Aide au placement de rampes | **Déjà livrée et fusionnée** (v1.1 : `planRamp`, `createRampGuide`, vue de profil) |
 
-**Ce qui n’est pas fait** : je n’ai pas pu mesurer la fluidité sur ton vrai Mac ; les tests ont tourné sur un navigateur sans carte graphique. Les nombres d’appels de rendu sont mesurés, pas le temps réel. Si ça saccade chez toi, dis-le-moi et j’ajuste. Les photos de référence du ciel prévues par la mission n’étaient pas dans le zip.
+## 1 et 2 · Pourquoi les collines ne décollaient jamais
+La voiture quittait le sol seulement si `vy > 2` **et** si la trajectoire balistique dépassait le sol de 0,08 m **en un seul pas de 1/60 s** ; `vy` étant recalé sur la pente à chaque pas, l'écart ne s'accumule jamais (il faudrait ≈ 10 g). Mesuré sur le **vrai terrain** (30 trajets de 700 m, `banc.mjs reel`) : **0 décollage à 90, 144 et 198 km/h** ; rampes douces sans décollage à 20–35 m/s ; 21 à 28 sautillements sur des bosses de 4 cm (« envolé sans raison ») ; choc d'atterrissage mesuré en absolu.
+**Loi proposée** : carrosserie balistique + roues sur le sol + débattement de suspension `travel` (0,12 m) qui s'accumule ; vitesse du sol sur ±0,4 m ; choc relatif au sol. **Avec le correctif** : rampes inchangées (mêmes distances dans le vrai moteur : Goofy 47/137/99 m et combo ×1,75, Libre 60 m, Arcade 144 m ; le jeu Libre charge sans erreur) ; rampes douces qui décollent ; sur terrain réel 1,0 vol/km à 144 km/h et 5,2 vols/km à 198 km/h (jusqu'à 67 m). Deux défauts de ma première version trouvés par le banc et corrigés : décollage *avant* une rupture de pente (regard trop loin devant → sautillement) et vitesse du sol estimée sur une fenêtre de temps qui englobait la falaise (−37 m/s à l'arête d'une rampe).
 
-## Fait (technique)
-- **Ciel** (`common/sky/`) : `createSky`, styles `realistic` et `flat` ; dégradé atmosphérique, soleil (disque, couronne, halo), lune avec phase, étoiles, nuages (3 niveaux selon le palier), aube/crépuscule, brouillard et fond qui suivent l’heure, une seule lumière qui ombre (soleil le jour, lune la nuit), cycle réglable par `plan` (défaut : journée courte, crépuscule de 230 s sur 1000 s), `daylight`, `sky:phase`. Ciel identique en sortie linéaire et en sRGB.
-- **Météo** (`sky.weather`) : 8 états, transitions douces, mode automatique (graine réglable), lectures pour les jeux (`rain`, `snow`, `wind`, `wetness`, `snowCover`, `sky.brightness` pour les phares), événements `sky:weather`, `sky:lightning`, `sky:thunder` (en retard de distance/343 s, avec la direction) pour le son. Pluie et neige = un objet chacun, calculés dans le shader.
-- **Rendu** (`common/render/`) : `createStreamer`, `createRelevance`, `warmCameraModes`, `createInstanceBatch`, `mergeStatic`, `createLod`, `createObjectPool`, `createSpatialGrid`, `disposeObject`.
-- **Réglage** : `attachSkyDebug` (panneau heure, vitesse, météo, éclair, ombres) et démo `common/sky/demo/index.html` (`?weather=storm`, `?hour=`, `?az=`, `?style=flat`, `?auto=1`, `?nowarm=1`…).
-- **Jeu modèle prêt à copier** : `docs/requests/3-chef-template-ciel/game.js` (ciel réaliste, ombres, touche M = météo, T = +2 h, `?debug`) — testé dans une copie du modèle ; le dossier du modèle appartient au chef.
-- `docs/PERFORMANCE.md` : mesures et recettes ; `AGENT.md` du ciel et du rendu à jour.
+## 3 · Affichage de l'argent
+`position: 'corner'` par défaut (petit : compteur de saut, gain, combo, pastilles de tricks, alignés à droite) ; `position: 'top'` garde l'ancienne présentation. Captures régénérées (8) dans `common/stunts/demo/screens/`. Mon panneau de démo a été déplacé en bas à droite.
 
-## Mesuré (navigateur sans GPU, `renderer.info`)
-- Ciel réaliste : **2 appels de rendu, 1 triangle** ; 1 appel sous un ciel couvert ; **pire cas 3 appels** (orage avec éclair, ou pluie→neige). Style plat : 2 à 4. Cible ≤ 6 tenue.
-- Préchauffage : passage en vue intérieure **+0 programme, 8 ms** au pire ; sans préchauffage **+2 programmes, un rendu de 882 ms** (la pause de la v17).
-- Streamer : ~2 000 m de conduite, géométries stables (pas de fuite), aucun programme compilé en route.
+## 4 · Optimisation : ce qui est livré et mesuré (`tools/smoke.py`, navigateur sans GPU)
+- `common/render/inspect.js` : **profileur d'appels** par groupe, passes principale et ombres (estimation = `renderer.info` ; avec ombres = p95 de `smoke.py`).
+- `common/render/rig.js` : `batchRigidMeshes`, **fusion des pièces rigides animées en un SkinnedMesh** (1 appel au lieu de 7, ombres comprises). Exactitude : erreur de position ≤ 2,3·10⁻⁷ m sur 19 créatures animées. **Démo des créatures 277 → 45 appels** ; avec le correctif des créatures appliqué sur une copie : Libre 73 → 60, Goofy 223 → 191 (un seul loup à l'écran), triangles identiques, 0 erreur.
+- Mesure finale de **mon livrable seul** (sans les correctifs proposés) : Libre 65 appels, Goofy 221, Arcade 142, **0 erreur** sur les trois.
+- **Non atteint / non démontré** : « Goofy ≤ 350 avec les créatures » est atteignable mais **uniquement si le correctif des créatures est adopté** ; je n'ai pas pu faire apparaître 14 créatures dans Goofy, le chiffre (≈ 210 avec fusion contre ≈ 350+ sans) est une estimation à partir des coûts mesurés (12 appels par créature, 42 pour un loup). « Libre au maximum sans lag » : au palier maximal Libre fait 160–186 appels et **1,3 à 1,5 M de triangles en roulant (budget 1,2 M)** ; `smoke.py` ne rend que 10 à 17 images par phase sans GPU, donc indicatif ; sur M1 le goulot est plutôt le temps CPU que les triangles, **à mesurer sur le Mac de Noé** avant de modifier quoi que ce soit.
+- Non fait : niveaux de détail et chargement par morceaux supplémentaires (le streamer en fait déjà), instanciation du monde de Goofy (fichiers de l'Agent 2).
 
-## Contrôles faits
-Démo, jeu modèle amélioré et page d’aperçu chargés sans erreur console ; captures relues pour les huit états météo, le crépuscule, la nuit, la lune, l’éclair figé à l’instant du flash (tracé visible, tonnerre reçu avec le bon retard et le bon azimut), le style plat en vue de dessus, les sorties linéaire / sRGB / sRGB+ACES, le changement de palier en cours de partie. Vrai Three r128 sous Node : lots d’instances, fusion, LOD, pertinence, calage des ombres, machine à états de la météo (transitions, sol mouillé/sec, mode auto sur 4 h de jeu, même graine = même météo).
-**Bogues trouvés par ces tests et corrigés** : couleurs par instance perdues (tampon à taille nulle avec Three r128) ; ciel mauve en sortie sRGB ; décor coupé net à l’horizon ; pluie invisible (directive de shader mal placée) ; éclair qui tombait derrière la caméra ; nuit sous les nuages quasi noire ; brouillard et pluie mal placés en vue de dessus.
+## Vérifications
+Simulations Node sur le vrai `physics.js` et le vrai terrain ; navigateur sans GPU pour la démo, `smoke.py`, et le chargement du vrai jeu Libre avec le correctif ; `check-imports` (rien dans mes dossiers) ; `git apply --check` des deux correctifs sur `main`.
 
-## Demandes ouvertes (`docs/requests/`, pour d’autres IA)
-- `3-chef-template-ciel.md` : remplacer `games/_template/game.js` par la version fournie.
-- `3-1-couleurs-origine.md` (vers le noyau) : confirmer `ctx.origin.toWorld(0,0)` ; prévenir si un tone mapping est activé.
-- `3-chef-contrat-ajouts.md` : inscrire les ajouts rétro-compatibles (dont la météo) au contrat, version mineure.
-
-## Écart à la mission
-Le disque et le halo du soleil sont dessinés dans le shader du ciel et non avec un « sprite » : même rendu, sans grand additif plein écran et sans appel de rendu en plus.
+## Pas vérifié
+Sensation de jeu, fps et batterie sur M1 (aucune mesure de temps fiable ici), jeux Goofy/Arcade avec le correctif de physique (seules les démos et Libre l'ont reçu), accord de l'agent interface pour l'affichage.

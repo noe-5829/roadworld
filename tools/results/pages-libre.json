@@ -1,74 +1,74 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-09T11:35:40",
+ "date": "2026-12-09T17:05:30",
  "title": "Road World · Libre",
  "idle": {
-  "seconds": 6.32,
-  "rafFrames": 103,
-  "renderFrames": 60,
-  "fps": 9.5,
-  "rafFps": 16.3,
-  "msP50": 66.6,
-  "msP95": 133.3,
-  "msMax": 467,
+  "seconds": 6.72,
+  "rafFrames": 92,
+  "renderFrames": 31,
+  "fps": 4.6,
+  "rafFps": 13.7,
+  "msP50": 16.7,
+  "msP95": 199.9,
+  "msMax": 733,
   "calls": {
-   "p50": 74,
-   "p95": 84,
-   "max": 87
+   "p50": 67,
+   "p95": 70,
+   "max": 70
   },
   "tris": {
-   "p50": 107405,
-   "p95": 112925,
-   "max": 112925
+   "p50": 106105,
+   "p95": 106453,
+   "max": 106453
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 80,
+  "geometries": 67,
   "textures": 8,
-  "programs": 20,
-  "pixelRatio": 0.8,
+  "programs": 18,
+  "pixelRatio": 0.9,
   "size": [
-   640,
-   360
+   720,
+   405
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 268,
-  "load": 269,
-  "first": 1042,
-  "title": 1823,
-  "ready_ms": 1823
+  "dom": 499,
+  "load": 507,
+  "first": 1643,
+  "title": 2804,
+  "ready_ms": 2804
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.55,
-  "rafFrames": 141,
-  "renderFrames": 141,
-  "fps": 21.5,
-  "rafFps": 21.5,
-  "msP50": 50,
-  "msP95": 66.7,
-  "msMax": 100,
+  "seconds": 7.23,
+  "rafFrames": 81,
+  "renderFrames": 81,
+  "fps": 11.2,
+  "rafFps": 11.2,
+  "msP50": 83.3,
+  "msP95": 133.3,
+  "msMax": 150,
   "calls": {
-   "p50": 91,
-   "p95": 100,
-   "max": 100
+   "p50": 88,
+   "p95": 93,
+   "max": 93
   },
   "tris": {
-   "p50": 108937,
-   "p95": 109057,
-   "max": 109057
+   "p50": 106225,
+   "p95": 114225,
+   "max": 114225
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 86,
+  "geometries": 82,
   "textures": 8,
   "programs": 20,
   "pixelRatio": 0.6000000000000001,
@@ -80,28 +80,28 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.07,
-  "rafFrames": 911,
-  "renderFrames": 911,
-  "fps": 30.3,
-  "rafFps": 30.3,
-  "msP50": 33.3,
-  "msP95": 50,
-  "msMax": 67,
+  "seconds": 30.17,
+  "rafFrames": 579,
+  "renderFrames": 579,
+  "fps": 19.2,
+  "rafFps": 19.2,
+  "msP50": 50,
+  "msP95": 83.3,
+  "msMax": 167,
   "calls": {
-   "p50": 57,
-   "p95": 83,
-   "max": 92
+   "p50": 58,
+   "p95": 85,
+   "max": 89
   },
   "tris": {
-   "p50": 103817,
-   "p95": 117501,
-   "max": 140624
+   "p50": 111185,
+   "p95": 120749,
+   "max": 147992
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 116,
+  "geometries": 110,
   "textures": 8,
   "programs": 20,
   "pixelRatio": 0.6000000000000001,
@@ -116,8 +116,8 @@
  "errors": [],
  "warnings": {
   "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 40,
-  "[.WebGL-0x14cc0038ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x14cc0038ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x2cec003ace00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x2cec003ace00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -207,6 +207,7 @@
   "assets/models/vehicles-quaternius/NormalCar1.glb",
   "assets/models/vehicles-quaternius/SUV.glb",
   "assets/models/vehicles-quaternius/SportsCar.glb",
+  "assets/models/vehicles-quaternius/Taxi.glb",
   "assets/textures/world-detail.png",
   "common/core/api-version.js",
   "common/core/audio.js",
@@ -357,6 +358,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 43.7,
+ "seconds": 45.8,
  "browser": "158.0.8127.88"
 }
