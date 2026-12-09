@@ -79,3 +79,6 @@ Reste : Libre et Goofy doivent appeler `preloadVehicles` (`docs/requests/8-jeux-
 - `portable/` (généré par `chef/build_portable.mjs`) : les 3 jeux et le menu marchent en ouvrant `index.html` depuis le disque (file://), sans serveur ni internet. Pages empaquetées en scripts classiques, modèles/textures embarqués (`rw-pack.js`) et servis par `rw-shim.js`. Le bouton « Télécharger le jeu en .zip » du menu télécharge ce dossier.
 - **À relancer à chaque changement de jeu** : `python3 chef/build_root.py && node chef/build_portable.mjs`.
 - Goofy : livraison regroupée (modules `economy-1..3`…), anciens fichiers numérotés retirés.
+
+## 9 déc. (soir) — nouveau chef, vague D
+Passation reprise. Décisions déléguées par Noé : gravité Libre 16, étoiles de police gardées (vraies étoiles), zips supprimés après 72 h par Noé Project Manager, JSON du gestionnaire validé (`chef/project.json`). Ordre de priorité et consignes : `docs/CONSIGNES-VAGUE-D.md`.

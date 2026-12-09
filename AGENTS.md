@@ -40,3 +40,6 @@ Road World doit rester jouable sans réseau. Un jeu ne charge **que des fichiers
 
 ## Touches classiques (décision de Noé, 4 décembre)
 Se déplacer et conduire avec **Z Q S D** (clavier français) **et** les flèches, dans tous les jeux, à pied comme en voiture. Pas de commandes exotiques pour les actions de base. Le noyau mémorise les réassignations ; déclare tes actions dans `bindings`.
+
+## Livraisons (zips) — suppression automatique après 72 h
+Le gestionnaire local « Noé Project Manager » supprime chaque zip reçu **72 heures après sa réception**. Un zip est donc complet et autonome (dossier entier + `LIVRAISON.md`, `## MESSAGE POUR LE CHEF` en tête) ; ce qui doit durer est dans le dépôt, jamais seulement dans un ancien zip. Reclone `main` avant chaque étape.

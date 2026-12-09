@@ -16,3 +16,6 @@ Chaque ligne a un responsable ; la source est `docs/RETOURS-NOE-8DEC.md` et `doc
 
 ## Transverse
 ✅ un fichier par agent (`docs/TRAVAIL/`) · ✅ section MESSAGE POUR LE CHEF · ✅ style Quaternius · ⏳ packs d'assets dans `assets-a-trier/` (rien reçu : GitHub Desktop « Push origin ? ») · ✅ véhicules (agent 8) · ✅ créatures v1–v3 (agent 7 : à brancher dans les jeux).
+
+## Ajouts du 9 déc. au soir
+⏳ vraies étoiles de police (agent 6, Goofy + Arcade) · ⏳ gravité Libre 16 + loi de vol (agent 8, puis agent 9) · ✅ règle « zip supprimé après 72 h » diffusée (message dans `docs/CONSIGNES-VAGUE-D.md`) · ✅ JSON Noé Project Manager validé.
