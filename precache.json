@@ -1,5 +1,5 @@
 {
- "version": "5b513ee525c5",
+ "version": "acbb29da8b09",
  "files": [
   "./",
   "LICENSE",
@@ -646,5 +646,10 @@
   "offline.js",
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
+ ],
+ "zipExtra": [
+  "lancer.bat",
+  "LANCER.command",
+  "LICENSE"
  ]
 }

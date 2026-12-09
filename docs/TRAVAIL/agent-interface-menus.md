@@ -22,3 +22,6 @@ Menu : une seule barre « Télécharger pour jouer hors connexion », longue, co
 
 ## Fait par le chef le 9 déc. (suite)
 Cartes sans cadre intérieur coloré, marge de papier blanche identique partout ; fond du menu noir (#0b0b0d) ; icône d'onglet = vrai R jaune plein (SVG, plus de police pixel) sur fond bleu ; Réglages avec un vrai engrenage (SVG). Le service worker (`sw.js`) sert maintenant la version à jour quand on est en ligne (copie gardée seulement hors connexion ou réseau lent) : plus besoin de recharger deux fois.
+
+## Fait par le chef le 9 déc. (3) — décisions de Noé
+Icône Réglages = curseurs (option A), larges et épais, de la largeur du mot ; bouton calé sur l'encre du logo (même hauteur, même ligne haute). Sous la grande barre : « Télécharger le jeu en .zip » (écrit dans Téléchargements, avec lancer.bat et LANCER.command) et « Annuler » (copie navigateur et zip). Le menu tient sans défilement à 1280×720.

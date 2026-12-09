@@ -23,11 +23,12 @@ async function broadcast(msg) {
   for (const c of await self.clients.matchAll()) c.postMessage(msg);
 }
 
-let busy = false;
+let busy = false, cancelled = false;
 async function download() {
   if (busy) return;
   busy = true;
   try {
+    cancelled = false;
     const list = await listing(true);
     const cache = await caches.open(CACHE);
     const files = list.files;
@@ -35,6 +36,7 @@ async function download() {
     const queue = files.slice();
     const worker = async () => {
       while (queue.length) {
+        if (cancelled) throw new Error('annulé');
         const f = queue.shift();
         const r = await fetch(url(f), { cache: 'reload' });
         if (!r.ok) throw new Error(f + ' : ' + r.status);
@@ -49,7 +51,7 @@ async function download() {
     await cache.put(url('__version'), new Response(list.version));
     broadcast({ type: 'ready', version: list.version, total: files.length });
   } catch (e) {
-    broadcast({ type: 'error', message: String(e && e.message || e) });
+    if (cancelled) broadcast({ type: 'cancelled' }); else broadcast({ type: 'error', message: String(e && e.message || e) });
   } finally { busy = false; }
 }
 const isRuntime = () => false;
@@ -57,6 +59,7 @@ const isRuntime = () => false;
 self.addEventListener('message', async (e) => {
   const d = e.data || {};
   if (d.type === 'download') e.waitUntil(download());
+  if (d.type === 'cancel') cancelled = true;
   if (d.type === 'status') {
     e.waitUntil((async () => {
       const mine = await savedVersion();
