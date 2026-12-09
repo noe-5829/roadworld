@@ -20,6 +20,18 @@ import { createWorld, heightAt, SEA, roadAllowed, roadX, settlementNear } from '
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
 const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj ou Tab turbo · A avancer sans arrêt · E voler (Espace monter, X descendre) · C caméra · F descendre · P photo · J journal · G garage · B boutique';
+// Jour et nuit de Libre (demande de Noé) : cycle de 10 min ; le jour dure moins longtemps, la tombée de la nuit est rapide (≈ 1 min),
+// la nuit noire passe vite (≈ 2 min) puis l'aube revient ; le ciel et la météo changent souvent (100 à 280 s).
+const NIGHT_CYCLE = 600;
+const NIGHT_PLAN = [
+  { at: 0.00, hour: 5.6 },    // aube
+  { at: 0.06, hour: 7.3 },    // le jour est levé
+  { at: 0.52, hour: 16.8 },   // le soleil descend
+  { at: 0.60, hour: 18.4 },   // crépuscule rapide
+  { at: 0.66, hour: 21 },     // nuit noire
+  { at: 0.88, hour: 28.2 },   // la nuit file jusqu'à l'avant-aube
+  { at: 1.00, hour: 29.6 },   // = 5,6 h le lendemain
+];
 let skyT = 0, mirT = 0;
 let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
@@ -84,7 +96,7 @@ export default defineGame({
     cur.vehicle = ctx.save.get('vehicle', 'vieille'); cur.color = ctx.save.get('color', 'creme');
 
     const qs = new URLSearchParams(location.search);                                                    // ?weather=rain|fog|… et ?hour=22 : départ forcé (vérifications)
-    sky = createSky(ctx, { style: 'realistic', startHour: qs.has('hour') ? +qs.get('hour') : ctx.save.get('hour', 9), weather: qs.get('weather') || 'partly', weatherAuto: !qs.get('weather'), stars: true, clouds: true, shadows: true });
+    sky = createSky(ctx, { style: 'realistic', dayLengthSec: NIGHT_CYCLE, plan: NIGHT_PLAN, startHour: qs.has('hour') ? +qs.get('hour') : ctx.save.get('hour', 9), weather: qs.get('weather') || 'partly', weatherAuto: qs.get('weather') ? false : { minSec: 100, maxSec: 280 }, stars: true, clouds: true, shadows: true });
     eggs = createEggs(ctx);
     // le monde est commun à Libre et Goofy (common/world) : qualité maximale ici ; les easter eggs sont dessinés par notre crochet decorate
     const qp = new URLSearchParams(location.search).get('q'), tn = ctx.perf.tier.viewDistance;           // niveau de détail : choisi selon la machine (?q=max|standard|light pour forcer)

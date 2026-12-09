@@ -17852,7 +17852,7 @@ void main() {
     ctx.save.set("vehicle", cur.vehicle);
     ctx.save.set("color", cur.color);
   }
-  var MODE_FR, HELP, skyT, mirT, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, thin, thinT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, game_default;
+  var MODE_FR, HELP, NIGHT_CYCLE, NIGHT_PLAN, skyT, mirT, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, thin, thinT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, game_default;
   var init_game = __esm({
     "games/libre/game.js"() {
       init_core();
@@ -17873,6 +17873,23 @@ void main() {
       init_world();
       MODE_FR = { back: "Vue arri\xE8re", interior: "Vue int\xE9rieure", front: "Vue avant" };
       HELP = "Z/S (ou \u2191/\u2193) avancer, reculer \xB7 Q/D (ou \u2190/\u2192) tourner \xB7 Espace frein \xE0 main \xB7 Maj ou Tab turbo \xB7 A avancer sans arr\xEAt \xB7 E voler (Espace monter, X descendre) \xB7 C cam\xE9ra \xB7 F descendre \xB7 P photo \xB7 J journal \xB7 G garage \xB7 B boutique";
+      NIGHT_CYCLE = 600;
+      NIGHT_PLAN = [
+        { at: 0, hour: 5.6 },
+        // aube
+        { at: 0.06, hour: 7.3 },
+        // le jour est levé
+        { at: 0.52, hour: 16.8 },
+        // le soleil descend
+        { at: 0.6, hour: 18.4 },
+        // crépuscule rapide
+        { at: 0.66, hour: 21 },
+        // nuit noire
+        { at: 0.88, hour: 28.2 },
+        // la nuit file jusqu'à l'avant-aube
+        { at: 1, hour: 29.6 }
+        // = 5,6 h le lendemain
+      ];
       skyT = 0;
       mirT = 0;
       thin = 1;
@@ -17941,7 +17958,7 @@ void main() {
           cur.vehicle = ctx.save.get("vehicle", "vieille");
           cur.color = ctx.save.get("color", "creme");
           const qs = new URLSearchParams(location.search);
-          sky = createSky(ctx, { style: "realistic", startHour: qs.has("hour") ? +qs.get("hour") : ctx.save.get("hour", 9), weather: qs.get("weather") || "partly", weatherAuto: !qs.get("weather"), stars: true, clouds: true, shadows: true });
+          sky = createSky(ctx, { style: "realistic", dayLengthSec: NIGHT_CYCLE, plan: NIGHT_PLAN, startHour: qs.has("hour") ? +qs.get("hour") : ctx.save.get("hour", 9), weather: qs.get("weather") || "partly", weatherAuto: qs.get("weather") ? false : { minSec: 100, maxSec: 280 }, stars: true, clouds: true, shadows: true });
           eggs = createEggs(ctx);
           const qp = new URLSearchParams(location.search).get("q"), tn = ctx.perf.tier.viewDistance;
           world = createWorld(ctx, { quality: ["max", "standard", "light"].includes(qp) ? qp : tn >= 700 ? "max" : tn >= 400 ? "standard" : "light", hooks: { decorate: (env2, h2) => eggs.draw(env2, h2) } });

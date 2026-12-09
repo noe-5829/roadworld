@@ -23,7 +23,7 @@ export const MISSIONS = [
   T('routard', 'Routard', (g) => `Parcours ${g} km au total`, 'sum', [3, 15, 60], [400, 1800, 6000], { tick: (S, M) => (S.player.vehicle ? Math.hypot(S.player.vehicle.vx, S.player.vehicle.vz) / 1000 : 0), fractional: true }),
   T('nitro', 'Accro au nitro', (g) => `Utilise le nitro pendant ${g} s au total`, 'sum', [20, 90, 300], [300, 1200, 4000], { tick: (S) => (S.player.vehicle && S.player.vehicle.boosting ? 1 : 0) }),
   T('chaine', 'Réaction en chaîne', (g) => `Détruis ${g} véhicules d'une seule explosion`, 'max', [2, 4, 6], [700, 3000, 9000], { on: { 'arcade:chain': (e) => e.count } }),
-  T('helico', 'Chasseur d\'hélicos', (g) => `Abats ${g} hélicoptères`, 'sum', [1, 5, 20], [900, 3500, 11000], { on: { 'arcade:destroyed': (e) => (byP(e) && e.model === 'helico' ? 1 : 0) } }),
+  T('helico', 'Chasseur d\'hélicos', (g) => `Abats ${g} hélicoptères`, 'sum', [1, 5, 20], [900, 3500, 11000], { on: { 'arcade:destroyed': (e) => (byP(e) && e.model === 'heli_police' ? 1 : 0) } }),
   T('char', 'Briseur de chars', (g) => `Détruis ${g} chars de l'armée`, 'sum', [1, 4, 15], [1200, 4500, 14000], { on: { 'arcade:destroyed': (e) => (byP(e) && e.model === 'char' && e.kind === 'cop' ? 1 : 0) } }),
   T('voleur', 'Voleur de voitures', (g) => `Vole ${g} véhicules`, 'sum', [3, 15, 50], [400, 1600, 5000], { on: { 'arcade:steal': () => 1 } }),
   T('passants', 'Piéton pressé', (g) => `Bouscule ${g} passants`, 'sum', [10, 50, 200], [300, 1200, 4000], { on: { 'arcade:ped': (e) => (e.kind === 'civil' ? 1 : 0) } }),

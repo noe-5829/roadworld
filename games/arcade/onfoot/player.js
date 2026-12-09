@@ -4,7 +4,7 @@ import { createPed, removePed, movePed } from '../people/ped.js';
 import { createStuntTracker, createAirControl, createStuntHud } from '../../../common/stunts/index.js';
 
 export const DURABILITY = 2.4;       // une voiture est plus solide que les PV bruts du module : ×2,4 pour le joueur
-export const PERF = 1.1;             // petite marge de vitesse : le module arcade est un peu mou en ville
+export const PERF = 0.55;            // le module arcade est très rapide pour une vue du dessus : ≈ 110-120 km/h au plus pour une citadine
 
 export function createPlayer(S) {
   let warnT = -99, flameT = 0, stunt = null;
@@ -12,7 +12,7 @@ export function createPlayer(S) {
   const unbind = () => { if (!stunt) return; stunt.off(); stunt.hud.destroy(); stunt.tracker.dispose(); stunt = S.stunt = null; };
   const bindStunts = (v) => {
     unbind();
-    const tracker = createStuntTracker(v, { config: 'arcade', events: S.ctx.events, groundAt: (x, z) => S.world.groundAt(x, z, 0) });
+    const tracker = createStuntTracker(v, { config: { preset: 'arcade', money: { roadPerMeter: 0.008, jumpPerMeter: 0.55, heightPerMeter: 0.5, airPerSecond: 1.5, trickPerPoint: 0.18 }, distance: { step: 30, capPerMinute: 30 } }, events: S.ctx.events, groundAt: (x, z) => S.world.groundAt(x, z, 0) });
     const air = createAirControl(v, { config: 'arcade' });
     const off = tracker.on('money', ({ amount, source }) => { if (S.mode === 'play' && source !== 'distance') S.econ.earn(amount, { x: v.x, y: v.y + 1.5, z: v.z }, { noMul: true }); else if (S.mode === 'play') S.econ.earn(amount, null, { noMul: true, silent: true }); });
     const hud = createStuntHud(S.ctx, tracker, { position: 'top', banknotes: false });

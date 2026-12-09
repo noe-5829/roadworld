@@ -19,11 +19,14 @@ export function createWanted(S) {
     },
     update(dt) {
       w.sinceCrime += dt;
+      // Plancher : après quelques secondes de partie la police est déjà sur toi, et la pression monte avec le temps (1 → 3 étoiles minimum)
+      const floorLv = S.run.time > 5 ? Math.min(3, 1 + Math.floor(S.run.time / 80)) : 0;
+      if (floorLv && w.heat < LEVELS[floorLv] + 1) { w.heat = LEVELS[floorLv] + 1; w.refresh(); }
       if (w.heat <= 0) return;
       const perk = S.perk.heatDecay || 1;
       if (w.sinceCrime > 6) {
         const near = S.police.nearestDist() < 38;
-        w.heat = Math.max(0, w.heat - dt * (near ? 1.2 : 7 + w.level * 1.5) * perk);
+        w.heat = Math.max(floorLv ? LEVELS[floorLv] + 1 : 0, w.heat - dt * (near ? 1.2 : 5 + w.level * 1.2) * perk);
         w.refresh();
       }
     },

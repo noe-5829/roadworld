@@ -4,7 +4,6 @@
 import { defineGame } from '../../common/core/index.js';
 import { createSky } from '../../common/sky/index.js';
 import { createWorld } from './world/index.js';
-import { MANIFEST, ALL_IDS, buildAssets } from './world/assets.js';
 import { biomeOf, CELL, roadAt, isWater } from './world/layout.js';
 import { createFx } from './gfx/fx.js';
 import { createHub } from './hub.js';
@@ -38,7 +37,6 @@ export default defineGame({
     accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],
     handbrake: [' '], jump: [' '], nitro: ['Shift', '1'], fire: ['f', 'Enter'], interact: ['e'], map: ['m'], camera: ['c'], repair: ['r', '2'], pause: ['Escape', 'p'],
   },
-  register(c) { c.loader.register(MANIFEST, import.meta.url); },
   async init(c) {
     ctx = c;
     S = createHub(ctx);
@@ -48,6 +46,7 @@ export default defineGame({
     ctx.save.set('p', S.save);                               // la sauvegarde existe dès le chargement (puis après chaque gain, voir economy/ missions/)
     sky = createSky(ctx, { style: 'flat', startHour: 14, weather: 'clear', dayLengthSec: 1800 });
     ctx.camera.fov = 32; ctx.camera.updateProjectionMatrix();
+    ctx.renderer.domElement.style.filter = 'saturate(1.12) contrast(1.04)';      // couleurs vives et aplats nets, comme le jeu d'origine
     S.fx = createFx(ctx);
     S.crowd = createCrowd(ctx, { max: Math.max(12, ctx.perf.tier.maxPeople), style: 'voxel' });
     S.econ = createEconomy(S);
@@ -59,11 +58,7 @@ export default defineGame({
     S.eggs = createEggs(S);
     S.rescue = createRescue(S); S.target = createTarget(S);
     S.pick = createPickups(S);
-    let assets = null;                                       // la ville est faite de modèles GLB ; sans eux : routes plates, pas de maisons (le jeu reste jouable)
-    try { await ctx.loader.load(ALL_IDS, (p) => ctx.ui.loading.progress(p)); assets = buildAssets(ctx); } catch (e) { ctx.log('modèles de ville indisponibles :', e.message); }
-    S.assets = assets;
     S.world = world = createWorld(ctx, {
-      assets, modelIds: ALL_IDS,
       eggAt: (cx, cz) => S.eggs.eggAt(cx, cz),
       onCell: (cx, cz, d) => { S.eggs.onCell(cx, cz, d); S.traffic.onCell(cx, cz, d); },
       onCellFree: (cx, cz, d) => S.eggs.onCellFree(cx, cz, d),
@@ -183,7 +178,7 @@ function beginPlay() {
   S.mode = 'play'; S.save.stats.runs++;
   ctx.ui.hud.mount('arcade'); ctx.ui.hud.set('cash', S.save.cash); ctx.ui.hud.set('score', 0); ctx.ui.hud.set('wanted', 0);
   ctx.ui.hud.set('minimap', minimap);
-  ctx.ui.hud.set('hint', 'Z/S accélérer · Q/D tourner · Espace dérapage · Maj nitro · E sortir/monter · F tirer (Char, Lance-Flammes) · M carte');
+  ctx.ui.hud.set('hint', 'Z/S gaz · Q/D virage · Espace frein à main · Maj nitro · E sortir · F tirer · M carte');
   setTimeout(() => ctx.ui.hud.set('hint', ''), 7000);
 }
 
