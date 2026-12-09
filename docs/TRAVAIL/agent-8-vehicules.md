@@ -9,3 +9,10 @@
 4. **Collisions** : choc voiture/voiture = dégâts pour les deux ; destruction = explosion ; casse de la voiture du joueur (réparation par le joueur).
 5. Pas de freinage en l'air, rotation en l'air, rotor.
 6. Tout le reste de `docs/requests/4-*` et `9-4-manifeste-modeles.md`.
+
+## Vague D — nouveau travail (répartition du 9 déc. soir ; priorité = ordre de la liste ; lis aussi `docs/CONSIGNES-VAGUE-D.md`)
+Tu possèdes aussi `games/goofy/cannon/`, `traffic/`, `people/`, `foot/`. **Utilise le Realistic Car Pack et le Public Transport Pack** dès qu'ils sont triés : aucun véhicule codé à la main.
+1. Le point 0 ci-dessus (loi de vol + gravité 16) d'abord.
+2. **Armes de Goofy** : tu les fais vivre dans `games/goofy/cannon/` : mitrailleuse, lance-roquettes, lames/pointes, canon amélioré, plusieurs montables, équipables/déséquipables (l'interface vient de l'agent 6), tir à distance avec visée ; le personnage à pied (`foot/`) a un seul fusil dont les dégâts s'améliorent (`assets/models/weapons/fusil-assaut.glb`).
+3. **Trafic de Goofy** (`traffic/`) : remplace les voitures moches par les modèles du Realistic Car Pack et du Public Transport Pack ; plus de variété (pas la même voiture que le joueur).
+4. Moto et backflips : avec l'agent 9 (cascades).

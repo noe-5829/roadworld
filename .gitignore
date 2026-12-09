@@ -5,3 +5,9 @@ __pycache__/
 node_modules/
 # captures de référence d'un jeu commercial : étude seulement, jamais publiées
 docs/reference/
+# les packs d'assets de Noé doivent être poussés (mais pas ce qui n'est pas des assets)
+!assets-a-trier/*.zip
+assets-a-trier/nas-dashboard*.zip
+assets-a-trier/RoadWorld-*.zip
+assets-a-trier/kenney_*.zip
+

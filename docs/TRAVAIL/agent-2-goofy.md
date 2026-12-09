@@ -36,3 +36,13 @@ Rappels : pas de brain rot, Bolide X seulement en fin de progression (vert moche
 
 ## Précisions 9 déc. (début de partie)
 Au début le joueur est **contraint de fuir** les boss/monstres, gagne de l'argent en tuant des voitures en évitant la police, s'améliore, puis tue les boss pour plus d'argent ; objectif final après ≈ 5 h : le Bolide X. Pas de nom « IA » gênant. Voir `docs/DEMANDES-NOE.md`.
+
+## Vague D — nouveau travail (répartition du 9 déc. soir ; priorité = ordre de la liste ; lis aussi `docs/CONSIGNES-VAGUE-D.md`)
+**Ta charge est réduite** : monde, monstres/boss, armes, trafic, police, interface/boutique, rendu et ciel de Goofy passent à d'autres agents (`OWNERS.md`). Tu gardes : `game.js`, `config.js`, `engine/`, `boot/`, `player/`, `economy/` (sauf `wildlife.js`), `save/`. Liste réduite, dans cet ordre :
+1. **Touches dans `bindings`** (Z Q S D + flèches, lues via `ctx.input`, plus de clavier brut) : cela débloque la migration de l'accueil (agent interface) et les commandes modifiables.
+2. **Nitro qui ne descend pas** (avec l'agent 6) ; plus de brain rot ni de boss automatique ; billets discrets.
+3. **Léviathan → Bolide X** partout (fin de partie, ≈ 5 h, achetable seulement) ; voiture verte moche → rouge → jaune ; reset remet la voiture initiale.
+4. **Progression et début de partie** : fuir les boss au début, gagner de l'argent en tuant des voitures en évitant la police, s'améliorer, puis tuer les boss ; difficulté croissante (plus de police et de monstres), points cumulés.
+5. **Échap = menu unique** : branche le composant de l'agent 6 ; remorquage proportionnel (argent, réparation, niveau).
+6. Branche les modules livrés par les autres (armes de l'agent 8, monstres de l'agent 7, police de l'agent 3, monde de l'agent 1) ; les appels se font par leurs `index.js`.
+Tout ce qui était dans ta liste précédente et qui est maintenant chez un autre agent : **ne le fais pas**, écris une demande si tu as besoin d'une API.

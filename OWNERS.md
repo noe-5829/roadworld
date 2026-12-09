@@ -20,3 +20,17 @@ Un dossier = un propriétaire. On n'écrit que chez soi. Le chef (Claude) fusion
 Dossiers partagés en écriture contrôlée : `assets/licenses/SOURCES-ET-LICENCES.md` (ajoute une ligne par ressource, ne réécris pas les autres), `docs/requests/` (une demande = un fichier à ton nom).
 
 Ajout d'un dossier ou d'un agent : le chef met à jour ce fichier.
+
+## Goofy partagé par sous-dossier (décision du chef, 9 déc. soir)
+`games/goofy/` n'a plus un seul propriétaire : l'agent 2 était surchargé. Chacun n'écrit que dans ses sous-dossiers ; pour le reste, demande dans `docs/requests/`.
+| Sous-dossier de `games/goofy/` | Propriétaire |
+|---|---|
+| `game.js`, `config.js`, `index.html`, `manifest.js`, `engine/`, `boot/`, `player/`, `economy/` (sauf `wildlife.js`), `save/`, `tools/`, `AGENT.md`, `LIVRAISON.md` | **Agent 2** (cœur, progression, boucle) |
+| `world/` (adoption de `common/world/`, villes, biomes) | **Agent 1** |
+| `animals/`, `bosses/`, `gabriel/`, `economy/wildlife.js` (monstres, boss, araignée, gore) | **Agent 7** |
+| `cannon/`, `traffic/`, `people/`, `foot/` (armes, trafic, piétons, personnage à pied) | **Agent 8** |
+| `police/` (police, étoiles, poursuite, policiers à tuer) | **Agent 3** |
+| `ui/`, `cheats.html` (menus, boutique, HUD de Goofy) + nouveau `shop/` | **Agent 6** |
+| `render/`, `fx/`, `make-preload.py` (rendu, appels, chargement ≤ 10 s) | **Agent 9** |
+| nouveau `sky/` (ciel commun à la place de celui de la v17) | **Agent 5** |
+

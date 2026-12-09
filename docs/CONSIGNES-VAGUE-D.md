@@ -25,3 +25,29 @@ Noé m'a donné carte blanche sur l'ordre et sur les détails (« tu te démerde
 - **Agent 6** : composant `createStars` (décision 2) avec démo ; nitro de Goofy (aide l'agent 2).
 - **Agent 2** : commence par le point 1 puis 2 de `agent-2-goofy.md` ; ne livre pas tout d'un coup.
 - **Agent 4 (testeur)** : captures ciblées sur le sol traversé en ville et la gravité de Libre après l'agent 8.
+
+## Packs d'assets : qui les utilise (Noé a téléchargé ces zips ; ils arrivent dans `assets-a-trier/`, le chef les trie dans `assets/models/` dès qu'ils sont poussés)
+| Pack (Quaternius, CC0) | Utilisateur | Pour quoi |
+|---|---|---|
+| Dinosaur Animated Pack | Agent 7 (`common/creatures/`) | dinosaures animés de Goofy (monstres de biome) |
+| Farm Animals · Ultimate Animated Animals | Agent 7 | animaux de ferme (plaine), animaux sauvages animés (Libre et Goofy) |
+| Farm Buildings · Medieval Village | Agent 1 (`common/world/`) | maisons par biome, fermes, village médiéval |
+| Ultimate Nature · Simple Nature · Textured Stylized Trees | Agent 1 | arbres, rochers, plantes des biomes réels |
+| Train Pack · Public Transport Pack | Agent 1 (train décor de Libre, rails) puis agent 8 (bus et transports comme trafic) | train refait, bus |
+| Realistic Car Pack | Agent 8 (`common/vehicles/`) | trafic plus beau, voitures achetables de Goofy |
+| Kenney (car kit, racing kit) | personne | Noé n'aime pas Kenney : on ne les utilise pas |
+**Tant qu'un pack n'est pas trié, ne code pas à la main un modèle qu'il remplacera** : travaille sur le reste de ta liste.
+
+## Répartition équitable du 9 déc. soir (Noé : agent 2 surchargé, agents 1, 3, 9 presque libres)
+Principe : on découpe `games/goofy/` par sous-dossier (voir `OWNERS.md`), chacun reçoit sa part dans son fichier `docs/TRAVAIL/agent-N.md`, section « Vague D ». L'agent 2 garde le cœur (boucle, progression, touches, sauvegarde) et **n'a plus à toucher** au monde, aux monstres, aux armes, à la police, à l'interface ni au rendu de Goofy.
+| Agent | Garde | Reçoit en plus |
+|---|---|---|
+| 1 | Libre | adopter `common/world/` dans Goofy (`games/goofy/world/` : sol traversé en ville, villes, maisons par biome, montagnes) ; tous les packs nature/bâtiments/train |
+| 2 | cœur de Goofy | touches dans `bindings` (débloque l'accueil), nitro, Léviathan → Bolide X, brain rot, billets |
+| 3 | Arcade | police de Goofy (`games/goofy/police/`) : étoiles, poursuite, policiers à tuer, arrestation évitée |
+| 4 | tests | tests ciblés sur les nouveaux dossiers (voir sa fiche) |
+| 5 | ciel | ciel commun dans Goofy (`games/goofy/sky/`), nuit des villes et phares |
+| 6 | noyau et interface | interface de Goofy (`games/goofy/ui/`, boutique `shop/`, triche), étoiles, HUD |
+| 7 | créatures | monstres, boss, araignée, gore de Goofy (`animals/`, `bosses/`, `gabriel/`), dinosaures et animaux de ferme |
+| 8 | véhicules | armes de Goofy (`cannon/`), trafic, piétons, personnage à pied (`traffic/`, `people/`, `foot/`) |
+| 9 | cascades et rendu | rendu de Goofy (`render/`, `fx/`) : appels, chargement ≤ 10 s, pop-in, z-fighting ; moto et backflips |

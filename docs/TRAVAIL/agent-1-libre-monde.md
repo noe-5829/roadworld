@@ -28,3 +28,11 @@ Noé veut **son mode vol dans Libre** (bouton de vol, déjà demandé). Libre do
 - Voiture totalement cassée : on ne peut plus rien faire → réparation/remorquage possible.
 - Le monde apparaît devant la caméra (pop-in) : gênant mais passable ; lisser.
 - Libre sert de **terrain d'expérimentation des assets** (arbres, etc.) ; Goofy reste le jeu principal.
+
+## Vague D — nouveau travail (répartition du 9 déc. soir ; priorité = ordre de la liste ; lis aussi `docs/CONSIGNES-VAGUE-D.md`)
+Ton dossier s'agrandit : tu possèdes aussi `games/goofy/world/` (voir `OWNERS.md`). **Utilise les packs Quaternius** (nature, fermes, village médiéval, train) dès qu'ils sont triés dans `assets/models/` : aucun arbre ni maison codé à la main.
+1. **Goofy : adopte `common/world/`** (la carte de Goofy est la plus belle : le monde commun en part). Règle en premier **« on passe à travers le sol dans la ville »**, puis les villes, maisons par biome, montagnes, palmiers droits, dunes. Libre et Goofy doivent partager carte, routes et bâtiments.
+2. Libre : vol et changement de vue (déjà A/Tab/E livrés : vérifie le bouton de vol), routes continues (raccords), panneaux bien placés, voies ferrées complètes, **train refait avec le Train Pack** (décor seulement, ne change ni de sens ni de couleur).
+3. Biomes réels (forêt, taïga, désert, savane, plaine, montagne, neige, marécage, plage) avec les packs nature ; fermes et animaux de ferme en plaine (en accord avec l'agent 7).
+4. Libre : boutique Échap (aéroglisseur, roues neige, réparation par le joueur) avec l'agent 6 ; réparation/remorquage si voiture cassée.
+5. Chargement ≤ 10 s en réseau lent (12 s mesurés) : écran jouable d'abord.
