@@ -24,3 +24,7 @@ Noé dit seulement : **« Go, lis `docs/TRAVAIL/agent-N.md` »**. L'agent lit ce
 ## Règles ajoutées le 9 déc. (Noé)
 - **Gore de Goofy** (agents 7 et 2) : violent, réaliste, « un peu horrible ». Pas de censure douce ; reste dans Goofy uniquement.
 - **Légèreté** (agents 6, 9, 7, 1) : on **optimise, on ne retire pas** de graphismes, d'effets ni d'animaux. Pas de chargement de tous les animaux d'un coup : chargement paresseux, instanciation, niveaux de détail (LOD).
+
+## Passation (9 déc.)
+Noé veut changer de discussion (mémoire du chef saturée) : un gros zip de passation est préparé (`docs/PASSATION.md` + docs). Les agents inutiles sont remplacés par de nouveaux ; équipe « en perpétuel mouvement ».
+Gravité des sauts : décision en attente (24 actuel / 14 plus de sauts).

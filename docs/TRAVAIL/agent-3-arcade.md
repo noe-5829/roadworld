@@ -8,3 +8,14 @@
 4. Boutons de l'accueil : couleurs différentes de celles de Goofy (jamais le même violet ; le jaune d'Arcade ne doit pas être celui du bouton « Jouer » de l'enfant/menu) ; voir l'agent interface.
 5. Chargement ≤ 10 s : zone de départ d'abord, le reste après « Jouer ».
 6. Messages de bugs et besoins d'assets : section `MESSAGE POUR LE CHEF`.
+
+## Ajout 9 déc. (Noé, après test) — Arcade
+Imite au maximum Smashy Road (copie indépendante : cherche/génère des assets équivalents, sans noms ni assets d'origine ; pas de pillage de sites).
+1. **Le sol d'abord** (priorité absolue) : on passe encore à travers des choses ; fausses routes ; collisions à corriger.
+2. **Tremplins** : ce sont des **camions/canons tremplins** (comme Smashy Road), pas de simples rampes ; on ne les prend **que dans le bon sens** (aujourd'hui : on passe à travers dans un sens et on saute dans l'autre — inversé/mauvais). Idem pour les véhicules PNJ.
+3. **Début de partie** : voiture quasi incassable au début, pouvoir foncer dans les gens jusqu'à l'arrivée de la police. Étoiles = vraies étoiles (agent 6 fournit le composant).
+4. **Voiture qui se répare toute seule** : à supprimer. Bus qui bugge : à corriger.
+5. **Boosts** largués par hélicoptères, avec **raretés** (commun, rare, épique, légendaire), comme les véhicules. Expliquer à l'écran les deux icônes casque sous la carte.
+6. **Score** : monte avec le temps et avec les explosions (comme le jeu de base).
+7. **Police** : peut entrer dans ton véhicule et t'emmener (arrestation). Percussions/casse : très bien, garde.
+8. **Maisons** : sans rapport avec le jeu, à changer. **Carte** : ouvrable, points posables. HUD : mêmes règles que les autres jeux (agent 6). Bouton « sortie » et bouton « Tir » : voir agent 6.

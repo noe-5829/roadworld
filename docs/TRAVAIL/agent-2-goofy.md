@@ -25,3 +25,11 @@ Noé aime la direction de Goofy. Il veut une **boutique inspirée de celle de Sm
 - les **valeurs** (vitesse, puissance, vie, nitro…) **changent selon le véhicule et les équipements**, de façon lisible (barres/chiffres avant/après) ;
 - accessible depuis Échap (onglet Boutique) ; l'interface commune `common/ui/shop.js` sert de base (demande à l'agent Interface si besoin).
 Rappels : pas de brain rot, Bolide X seulement en fin de progression (vert moche → rouge → jaune après 5 h), gore violent/réaliste, optimiser sans retirer de graphismes.
+
+## Retours 9 déc. (Noé, après test de Goofy)
+- Adore la direction : sauts meilleurs et à droite, explosions plus réalistes, voitures amusantes.
+- **Collé au sol** en descendant très vite une pente raide **en tournant** (en ligne droite ça saute) : à corriger avec la loi de vol (agents 8/9). On est aussi passé **à travers le sol dans la ville** : à corriger.
+- **Barre de nitro** : bug pas résolu (agent 6 s'en occupe, aide-le).
+- **Plus d'overlay** : Échap = menu unique (Boutique, Commandes, etc.).
+- **Cascades** : rendre les tricks plus évidents et logiques ; ajouter une **moto** (backflips) ; décider des touches pour les flips avec l'agent 9.
+- Les maisons de la ville : revoir (agent 1/monde commun).
