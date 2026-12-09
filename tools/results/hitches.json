@@ -1,0 +1,371 @@
+{
+ "date": "2026-12-09T05:31:28",
+ "phase_s": 45,
+ "games": {
+  "libre": {
+   "phases": {
+    "arrêt": {
+     "images": 120,
+     "duree_s": 47,
+     "mediane_ms": 16.7,
+     "p95_ms": 1283.4,
+     "pire_ms": 8816.3,
+     "seuil_saccade_ms": 950,
+     "saccades": 6,
+     "saccades_par_min": 7.7,
+     "plus_de_50ms": 17,
+     "part_plus_de_50ms": 14,
+     "pires": [
+      [
+       10.7,
+       8816.3
+      ],
+      [
+       38.9,
+       8616.3
+      ],
+      [
+       29.2,
+       8283
+      ],
+      [
+       19.4,
+       7849.7
+      ],
+      [
+       46.8,
+       7133
+      ]
+     ]
+    },
+    "lent": {
+     "images": 169,
+     "duree_s": 51,
+     "mediane_ms": 16.7,
+     "p95_ms": 716.7,
+     "pire_ms": 8399.6,
+     "seuil_saccade_ms": 950,
+     "saccades": 7,
+     "saccades_par_min": 8.2,
+     "plus_de_50ms": 18,
+     "part_plus_de_50ms": 11,
+     "pires": [
+      [
+       33.5,
+       8399.6
+      ],
+      [
+       42.6,
+       8149.6
+      ],
+      [
+       24.2,
+       8032.9
+      ],
+      [
+       15.1,
+       7433.1
+      ],
+      [
+       50.5,
+       6099.7
+      ]
+     ]
+    },
+    "normal": {
+     "images": 171,
+     "duree_s": 47,
+     "mediane_ms": 16.7,
+     "p95_ms": 316.6,
+     "pire_ms": 7583,
+     "seuil_saccade_ms": 950,
+     "saccades": 6,
+     "saccades_par_min": 7.7,
+     "plus_de_50ms": 16,
+     "part_plus_de_50ms": 9,
+     "pires": [
+      [
+       8.0,
+       7583
+      ],
+      [
+       32.6,
+       7349.6
+      ],
+      [
+       24.3,
+       7233
+      ],
+      [
+       16.1,
+       6866.4
+      ],
+      [
+       46.3,
+       6183
+      ]
+     ]
+    },
+    "turbo": {
+     "images": 208,
+     "duree_s": 48,
+     "mediane_ms": 16.7,
+     "p95_ms": 483.4,
+     "pire_ms": 6349.7,
+     "seuil_saccade_ms": 950,
+     "saccades": 8,
+     "saccades_par_min": 9.9,
+     "plus_de_50ms": 28,
+     "part_plus_de_50ms": 13,
+     "pires": [
+      [
+       6.6,
+       6349.7
+      ],
+      [
+       13.8,
+       6316.4
+      ],
+      [
+       30.8,
+       5499.8
+      ],
+      [
+       24.6,
+       4816.4
+      ],
+      [
+       43.1,
+       4599.7
+      ]
+     ]
+    }
+   },
+   "erreurs": 0,
+   "plantage": false,
+   "image_mediane_ms": 16.7,
+   "image_lente_typique_ms": 316.8
+  },
+  "goofy": {
+   "phases": {
+    "arrêt": {
+     "images": 63,
+     "duree_s": 45,
+     "mediane_ms": 649.9,
+     "p95_ms": 1933.3,
+     "pire_ms": 2900,
+     "seuil_saccade_ms": 1650,
+     "saccades": 4,
+     "saccades_par_min": 5.3,
+     "plus_de_50ms": 58,
+     "part_plus_de_50ms": 92,
+     "pires": [
+      [
+       34.2,
+       2900
+      ],
+      [
+       20.4,
+       2049.9
+      ],
+      [
+       6.5,
+       1983.2
+      ],
+      [
+       45.3,
+       1933.3
+      ]
+     ]
+    },
+    "lent": {
+     "images": 88,
+     "duree_s": 47,
+     "mediane_ms": 516.7,
+     "p95_ms": 1166.6,
+     "pire_ms": 1350,
+     "seuil_saccade_ms": 1650,
+     "saccades": 0,
+     "saccades_par_min": 0.0,
+     "plus_de_50ms": 85,
+     "part_plus_de_50ms": 97,
+     "pires": []
+    },
+    "normal": {
+     "images": 94,
+     "duree_s": 46,
+     "mediane_ms": 466.6,
+     "p95_ms": 999.9,
+     "pire_ms": 1633.2,
+     "seuil_saccade_ms": 1650,
+     "saccades": 0,
+     "saccades_par_min": 0.0,
+     "plus_de_50ms": 84,
+     "part_plus_de_50ms": 89,
+     "pires": []
+    },
+    "turbo": {
+     "images": 87,
+     "duree_s": 46,
+     "mediane_ms": 516.7,
+     "p95_ms": 1033.3,
+     "pire_ms": 1333.2,
+     "seuil_saccade_ms": 1650,
+     "saccades": 0,
+     "saccades_par_min": 0.0,
+     "plus_de_50ms": 80,
+     "part_plus_de_50ms": 92,
+     "pires": []
+    }
+   },
+   "erreurs": 0,
+   "plantage": false,
+   "image_mediane_ms": 483.2,
+   "image_lente_typique_ms": 549.9
+  },
+  "arcade": {
+   "phases": {
+    "arrêt": {
+     "images": 168,
+     "duree_s": 46,
+     "mediane_ms": 16.7,
+     "p95_ms": 766.6,
+     "pire_ms": 7299.7,
+     "seuil_saccade_ms": 900,
+     "saccades": 8,
+     "saccades_par_min": 10.4,
+     "plus_de_50ms": 25,
+     "part_plus_de_50ms": 15,
+     "pires": [
+      [
+       17.3,
+       7299.7
+      ],
+      [
+       8.8,
+       6933
+      ],
+      [
+       31.8,
+       6283.1
+      ],
+      [
+       46.1,
+       5799.8
+      ],
+      [
+       24.1,
+       5683.2
+      ]
+     ]
+    },
+    "lent": {
+     "images": 221,
+     "duree_s": 58,
+     "mediane_ms": 16.7,
+     "p95_ms": 433.3,
+     "pire_ms": 8499.8,
+     "seuil_saccade_ms": 900,
+     "saccades": 10,
+     "saccades_par_min": 10.4,
+     "plus_de_50ms": 26,
+     "part_plus_de_50ms": 12,
+     "pires": [
+      [
+       15.6,
+       8499.8
+      ],
+      [
+       23.3,
+       6199.7
+      ],
+      [
+       42.9,
+       6083.1
+      ],
+      [
+       57.7,
+       5883.1
+      ],
+      [
+       49.7,
+       5799.8
+      ]
+     ]
+    },
+    "normal": {
+     "images": 205,
+     "duree_s": 47,
+     "mediane_ms": 16.7,
+     "p95_ms": 433.3,
+     "pire_ms": 6683.1,
+     "seuil_saccade_ms": 900,
+     "saccades": 7,
+     "saccades_par_min": 8.9,
+     "plus_de_50ms": 25,
+     "part_plus_de_50ms": 12,
+     "pires": [
+      [
+       23.6,
+       6683.1
+      ],
+      [
+       7.8,
+       6566.4
+      ],
+      [
+       39.2,
+       6449.8
+      ],
+      [
+       46.6,
+       6199.7
+      ],
+      [
+       15.4,
+       6133.1
+      ]
+     ]
+    },
+    "turbo": {
+     "images": 212,
+     "duree_s": 50,
+     "mediane_ms": 16.7,
+     "p95_ms": 500,
+     "pire_ms": 6716.4,
+     "seuil_saccade_ms": 900,
+     "saccades": 8,
+     "saccades_par_min": 9.7,
+     "plus_de_50ms": 27,
+     "part_plus_de_50ms": 13,
+     "pires": [
+      [
+       6.8,
+       6716.4
+      ],
+      [
+       21.3,
+       5799.8
+      ],
+      [
+       48.9,
+       5766.4
+      ],
+      [
+       14.5,
+       5733
+      ],
+      [
+       28.4,
+       5716.4
+      ]
+     ]
+    }
+   },
+   "erreurs": 0,
+   "plantage": false,
+   "image_mediane_ms": 16.7,
+   "image_lente_typique_ms": 300.1
+  }
+ }
+}

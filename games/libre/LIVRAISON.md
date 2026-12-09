@@ -1,18 +1,17 @@
-# Livraison — Agent 1 : maisons par biome (+ sol, tremblements, carte de la livraison 07)
+# Livraison — Agent 1 : traces de freinage et de drift
 
 ## MESSAGE POUR LE CHEF
-- Fait : (4-5) maisons typiques par biome le long des routes, style v17 ; rappel de la livraison 07 (sol de la physique = sol dessiné, fin des tremblements relief lointain/détaillé, carte retirée) — cette livraison contient aussi tout le 07.
-- Blocage : aucun. Demande légère à l'agent interface : un vrai « pas de carte » dans `common/ui/hud.js`.
-- Assets : aucun besoin (tout est construit en code, couleurs de sommets, même DA).
+- Fait : traces de pneus refaites pour Libre (`games/libre/drive/skids.js`, branché dans `drive/car.js`).
+- Blocage : aucun. Assets : aucun besoin.
 
-## Maisons par biome (`common/world/houses.js`, branché dans `cell.js`)
-- Plaine : maison (1 ou 2 étages, cheminée, auvent) et grange rouge avec silo et balles de foin. Forêt/bouleaux : cabane en rondins, maison. Taïga/neige : cabane au toit enneigé, igloo. Désert : maison d'adobe (toit-terrasse, poutres, piments). Savane : hutte au toit de chaume, adobe. Jungle : hutte sur pilotis. Badlands : façade de far west avec véranda. Marais : cabane sur pilotis.
-- Elles arrivent par petits hameaux (bruit lent le long de la route), à 16–34 m du bord, façade tournée vers la route, jamais dans une ville ou un village, jamais sur une pente forte ou dans l'eau. 3–4 variantes de taille/couleur par type.
-- Solides : colliders posés (boîtes alignées sur les axes, ronds pour huttes/igloos/silo) ; la végétation est écartée autour.
-- Vu à l'écran : 8 biomes (jungle, désert, badlands, forêt, taïga, bouleaux, plaine, savane), aucune erreur console, check-imports OK.
+## Fait
+- Rubans fins et continus, un par roue : en dérapage ou drift, les roues arrière ; au freinage fort, les quatre. Intensité selon le glissement et la vitesse ; début de trace progressif, bord fondu.
+- Posés sur le sol : hauteur relue tous les 0,4 m (relief dessiné, ou dessus de la chaussée sur route), donc ils suivent les bosses au lieu de flotter à plat comme les anciens tampons de `common/fx` (désactivés pour Libre).
+- Teinte selon le sol : gomme noire sur route, sillon sombre herbe/terre/sable, trace bleutée sur neige, rayure claire sur glace ; rien sur l'eau ni en l'air. Plus marquées sur sol mouillé, plus sombres la nuit.
+- Disparaissent peu à peu (route 50 s, terre 25 s). Un seul maillage, un seul appel de dessin, tampon circulaire de 2 600 segments (≈ 1 km de trace) : aucun objet créé en jeu.
+- Vu à l'écran (dérapage simulé sur la route), aucune erreur console ; check-imports OK.
 
 ## À savoir
-- Marais et neige haute : pas vus à l'écran (très peu de routes dedans).
-- Les fenêtres ne s'allument pas la nuit (à faire si tu veux).
-- Densité volontairement modeste (≈ 1 maison / 500 m en moyenne, plus en hameau) ; je la règle si Noé en veut plus.
-- Pas mesuré sur un vrai M1 ; le coût est petit (quelques centaines de triangles par maison, fondus dans la géométrie de la cellule).
+- Test fait avec un dérapage simulé : Chromium sans GPU est trop lent pour conduire pour de vrai. À regarder sur ton Mac en vrai drift (Espace + Q/D).
+- Les traces sont discrètes de loin (fines) : dis-moi si tu les veux plus marquées.
+- Pas mesuré sur un vrai M1.

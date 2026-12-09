@@ -46,7 +46,8 @@ export function sandColossus() {
   const head = [B(0.7, 0.14, 0.3, 0x8f6e3e, 0, 0.22, -0.2), B(0.5, 0.08, 0.04, 0xffe27a, 0, 0.06, -0.33)];
   for (const sx of [-1, 1]) head.push(C(0.15, 0.32, 0.15, deep, sx * 0.22, 0.43, 0));
   return biped({ legL: 1.4, legW: 0.35, hipW: 0.5, torso: [1.7, 1.6, 1.0], blocky: true, armL: 1.7, armW: 0.28, hand: 0.65, head: [0.7, 0.55, 0.6], neck: 0.05, stoop: 0.08, col: sand, legCol: 0xb89460, armCol: sand, headCol: sand, foot: 0x8f6e3e,
-    bodyExtra: body, headExtra: head, height: 3.9, walk: 1.0, run: 3, bob: 0.06 });
+    bodyExtra: body, headExtra: head, height: 3.9, walk: 1.0, run: 3, bob: 0.06,
+    zonesExtra: [{ n: 'core', x: 0, y: 1.4 + 1.6 * 0.5 + 0.05, z: -0.55, r: 0.45, m: 2.4 }] });   // le cristal du plastron : point faible
 }
 
 /** Vache mutante : verte, tachetée de magenta, trois yeux rouges, cornes géantes, piques dorsales, crocs. */

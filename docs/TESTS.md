@@ -1,6 +1,6 @@
 # Résultats des tests automatiques (mission 8, testeur)
 
-Généré par `python3 tools/smoke.py report` le 2026-12-07. Navigateur : 158.0.8127.88 sur Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39, rendu **logiciel** (SwiftShader), fenêtre 800x450.
+Généré par `python3 tools/smoke.py report` le 2026-12-09. Navigateur : 158.0.8127.88 sur Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39, rendu **logiciel** (SwiftShader), fenêtre 800x450.
 
 > **Lire les fps avec prudence** : SwiftShader dessine avec le processeur, pas avec un GPU. Les « images/s » ci-dessous servent à comparer les jeux entre eux et à repérer les blocages, pas à prédire le MacBook M1. Les **appels de rendu** et les **triangles** (`renderer.info`) ne dépendent pas du GPU : c'est la mesure fiable. Budgets de `docs/PERFORMANCE.md` (palier high) : ≤ 350 appels, ≤ 1 200 000 triangles par image.
 
@@ -9,7 +9,7 @@ Généré par `python3 tools/smoke.py report` le 2026-12-07. Navigateur : 158.0.
 | Page | Erreurs (titre / en jeu) | Images/s (titre / en jeu) | Appels p95 (max) | Triangles p95 (max) | Poids pour un M1 | Notes |
 |---|---|---|---|---|---|---|
 | menu (`index.html`) | 0 / 0 | 0 / 0 | 0 (0) | 0 (0) | — | — |
-| libre (`games/libre/`) | 0 / 0 | 2.4 / 4.7 | 70 (73) | 104 699 (104 735) | ok | pas d'écran-titre |
+| libre (`games/libre/`) | 0 / 0 | 2.4 / 4 | 70 (70) | 127 925 (127 937) | ok | pas d'écran-titre |
 | goofy (`games/goofy/`) | 0 / 0 | 0.2 / 1.7 | 241 (242) | 477 658 (505 314) | limite | partie lancée par « Jouer » |
 | arcade (`games/arcade/`) | 0 / 0 | 8.4 / 5.1 | 145 (146) | 321 105 (321 149) | ok | partie lancée par « Jouer » |
 | demo (`common/vehicles/demo/`) | 0 / 0 | 8.1 / 14.2 | 105 (111) | 75 829 (78 725) | ok | pas d'écran-titre |
@@ -26,8 +26,8 @@ Mesuré depuis le début de la navigation, serveur local (réseau négligeable).
 
 | Page | Page chargée (s) | Premier rendu 3D (s) | Bouton « Jouer » actif (s) | **Prêt à jouer (s)** | Blocage max au lancement de la partie (s) | ≤ 10 s |
 |---|---|---|---|---|---|---|
-| menu | 0.3 | — | 0.2 | **0.3** | — | oui |
-| libre | 0.6 | 3.4 | — | **3.4** | — | oui |
+| menu | 0.3 | — | 0.1 | **0.3** | — | oui |
+| libre | 0.3 | 2.8 | — | **2.8** | — | oui |
 | goofy | 0.7 | 2.5 | 2.8 | **2.8** | 1.4 | oui |
 | arcade | 0.4 | 1.7 | 1.9 | **1.9** | 1.7 | oui |
 | demo | 0.4 | 1.3 | — | **1.3** | — | oui |
@@ -46,7 +46,7 @@ Aucune erreur sur aucune page.
 
 | Page | Géométries | Textures | Programmes | Taille du canvas |
 |---|---|---|---|---|
-| libre | 67 | 3 | 13 | 640x360 |
+| libre | 73 | 7 | 17 | 640x360 |
 | goofy | 206 | 5 | 28 | 480x270 |
 | arcade | 118 | 44 | 13 | 480x270 |
 | demo | 78 | 3 | 12 | 480x270 |
@@ -62,30 +62,179 @@ Aucun.
 
 ## 2. Hors connexion
 
-- `precache.json` : version `6cbe6450a698`, 626 fichiers ; **introuvables sur le serveur** : aucun
-- Bouton visible avec `?sw` : True ; avant : « Télécharger pour jouer hors connexion » ; après : « Prêt hors connexion » ; durée du téléchargement : 4.3 s
-- Service worker aux commandes après rechargement : True ; entrées en cache : 628 ; fichiers de la liste absents du cache : 0
+- `precache.json` : version `4ca01a179182`, 627 fichiers ; **introuvables sur le serveur** : aucun
+- Bouton visible avec `?sw` : True ; avant : « Télécharger pour jouer hors connexion » ; après : « Prêt hors connexion » ; durée du téléchargement : 3.2 s
+- Service worker aux commandes après rechargement : True ; entrées en cache : 629 ; fichiers de la liste absents du cache : 0
 - Test fait avec le réseau coupé (serveur arrêté **et** Chromium en mode hors ligne).
 
-| Page | Bonne page affichée | Titre obtenu | Rendu 3D | Erreurs | Notes |
-|---|---|---|---|---|---|
-| menu | oui | Road World | — | 0 | — |
-| libre | oui | Road World · Libre | oui, 2.6 i/s | 0 | — |
-| goofy | oui | Road World · Goofy | oui, 0.1 i/s | 0 | — |
-| arcade | oui | Road World · Arcade | oui, 0.4 i/s | 0 | — |
-| demo | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | non évaluée |
-| creatures | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | non évaluée |
-| ciel | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | non évaluée |
-| cascades | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | non évaluée |
-| vitrine | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | non évaluée |
-| galerie | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | non évaluée |
-| cheats | oui | Road World · Goofy | oui, 0.2 i/s | 0 | — |
+| Page | Bonne page affichée | Titre obtenu | Rendu 3D | 20 s de jeu hors ligne (appels p95, i/s) | Erreurs | Notes |
+|---|---|---|---|---|---|---|
+| menu | oui | Road World | — | — | 0 | — |
+| libre | oui | Road World · Libre | oui, 3.3 i/s | 79 appels, 4.8 i/s | 0 | — |
+| goofy | oui | Road World · Goofy | oui, 0.2 i/s | 230 appels, 1.1 i/s | 0 | — |
+| arcade | oui | Road World · Arcade | oui, 8.5 i/s | 147 appels, 3.9 i/s | 0 | — |
+| demo | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
+| creatures | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
+| ciel | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
+| cascades | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
+| vitrine | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
+| galerie | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
+| cheats | oui | Road World · Goofy | oui, 0.2 i/s | — | 0 | — |
 
 Erreurs hors connexion :
 
 Aucune.
 
-## 3. Modèles 3D (`assets/models/`)
+## 3. Séances de 30 minutes (fuites mémoire, rendu, effacement)
+
+Une séance par jeu : 30 min de jeu piloté au clavier, un relevé toutes les 30 s (tas JavaScript **après ramasse-miettes**, nœuds DOM détachés compris, écouteurs, mémoire résidente du navigateur dont le processus GPU, ressources des `WebGLRenderer`, objets de la scène, appels de rendu, triangles). Verdict : on compare la médiane de la fin à celle des minutes 5 à 9 (mise en route passée) ; « fuite probable » = croissance supérieure à 25 % et à un seuil absolu, pente positive et droite bien ajustée (R² ≥ 0,5).
+
+> En rendu logiciel le jeu avance à quelques images par seconde : 30 minutes représentent donc bien moins d'images (voir « Images dessinées ») que sur un M1 à 60 i/s. Une fuite **par image** serait sous-estimée ; une fuite **par événement** (ouverture d'un écran, apparition d'un monstre, nouveau morceau de monde) est bien mesurée.
+
+| Jeu | Durée réelle | Relevés / cycles | Images dessinées | Plantage | Erreurs | Chargement (prêt) | Appels p95 (médiane / max) | Triangles p95 (médiane / max) | Pire image |
+|---|---|---|---|---|---|---|---|---|---|
+| Libre | 30 min 51 s | 61 / 37 | 13 758 | non | 0 | 2.4 s | 67 / 91 | 65 569 / 122 557 | 7.3 s |
+| Goofy | 30 min 53 s | 61 / 59 | 2 247 | non | 0 | 6.8 s | 415 / 528 | 746 296 / 1 034 412 | 4.3 s |
+| Arcade | 30 min 48 s | 61 / 47 | 11 314 | non | 0 | 1.5 s | 139 / 166 | 341 617 / 368 571 | 7.1 s |
+
+### Libre
+
+| Mesure | Référence (min 5-9) | Fin | Pente (/min) | R² | Verdict |
+|---|---|---|---|---|---|
+| Tas JavaScript | 9.5 Mo | 10.5 Mo | +0.01 | 0.00 | stable |
+| Mémoire du navigateur (tous processus) | 657 Mo | 703 Mo | +1.34 | 0.14 | stable |
+| dont processus GPU (SwiftShader) | 162 Mo | 188 Mo | +1.00 | 0.45 | stable |
+| Nœuds DOM (détachés compris) | 145  | 149  | -0.26 | 0.01 | stable |
+| Écouteurs d'événements | 39  | 58  | +0.68 | 0.20 | stable |
+| Géométries GPU | 88  | 194  | +3.50 | 0.38 | plafonne (les géométries rattrapent les 187 objets de la scène : three n'envoie une géométrie au GPU qu'à son premier affichage) |
+| Textures GPU | 3  | 3  | -0.01 | 0.05 | stable |
+| Programmes de shader | 13  | 13  | -0.06 | 0.05 | stable |
+| WebGLRenderer créés (même libérés) | 1  | 1  | +0.00 | 0.00 | stable |
+| Objets de la scène 3D | 207  | 187  | -0.68 | 0.16 | stable |
+
+Progression (sauvegarde) : début {"money": 20000, "car": "vieille"} → fin de séance, avant l'effacement {"money": 14889, "car": "berline"} ; sauvegarde de départ : avec argent (LIBRE_SEED).
+Objets nommés repérés dans la scène (maximum vu) : creature ×4.
+Écrans exercés : boutique (B) ×19 (boutons vus : 120 $, 150 $, 200 $, 100 $, Fermer ; cliqués : 8); journal (J) ×12 (boutons vus : Fermer ; cliqués : 0); garage (G) ×12 (boutons vus : Vieille citadine, Berline, 🔒 Sportive, 🔒 4×4, 🔒 Pick-up, 🔒 Fourgonnette ; cliqués : 6).
+
+« Effacer la partie » : OK. Bouton trouvé : True ; confirmation affichée : True ; confirmée : True ; le jeu recharge la page lui-même : True. Écarts de la sauvegarde avec une partie neuve après relance : aucun.
+Contenu juste après confirmation + 10 s : `{"v":1,"data":{"launches":1,"vehicle":"vieille","color":"creme"}}`
+
+Avertissements de la console : `THREE.GLTFLoader: Custom UV sets in "KHR_texture_transform" extension not yet supported.` ×120
+
+Captures : `tools/results/soak/libre-05min.jpg`, `tools/results/soak/libre-10min.jpg`, `tools/results/soak/libre-15min.jpg`, `tools/results/soak/libre-20min.jpg`, `tools/results/soak/libre-25min.jpg`, `tools/results/soak/libre-fin.jpg`, `tools/results/soak/libre-30min.jpg`
+
+### Goofy
+
+| Mesure | Référence (min 5-9) | Fin | Pente (/min) | R² | Verdict |
+|---|---|---|---|---|---|
+| Tas JavaScript | 16 Mo | 20.2 Mo | +0.15 | 0.34 | stable |
+| Mémoire du navigateur (tous processus) | 757 Mo | 847 Mo | +3.61 | 0.55 | stable |
+| dont processus GPU (SwiftShader) | 314 Mo | 381 Mo | +2.68 | 0.56 | stable |
+| Nœuds DOM (détachés compris) | 892  | 931  | +0.72 | 0.01 | stable |
+| Écouteurs d'événements | 74  | 72  | -0.13 | 0.04 | stable |
+| Géométries GPU | 690  | 1 557  | +36.02 | 0.64 | **FUITE PROBABLE** (confirmée par le diagnostic « orphelins » : 165 géométries non partagées sorties de la scène sur 492 suivies) |
+| Textures GPU | 53  | 161  | +4.10 | 0.66 | **FUITE PROBABLE** |
+| Programmes de shader | 31  | 31  | -0.01 | 0.06 | stable |
+| WebGLRenderer créés (même libérés) | 1  | 1  | +0.00 | 0.00 | stable |
+| Objets de la scène 3D | 1 759  | 1 756  | +1.69 | 0.00 | stable |
+
+Progression (sauvegarde) : début {"money": 2000000, "points": 20000, "step": 2, "car": "sport"} → fin de séance, avant l'effacement {"money": 1293188, "points": 569088, "step": 8, "car": "compact"} ; sauvegarde de départ : riche (GOOFY_SEED).
+Objets nommés repérés dans la scène (maximum vu) : aucun (objets non nommés : le train et les rampes ne sont pas identifiables par le nom).
+Écrans exercés : concession (K) ×20 (boutons vus : CitadineCommuneÀ toi, BerlineCommuneÀ toi, TaxiCommune850 $, SportiveRareChoisie, SUVRare8 500 $, Pick-upCommune900 $ ; cliqués : 25).
+
+« Effacer la partie » : OK. Bouton trouvé : True ; confirmation affichée : True ; confirmée : True ; le jeu recharge la page lui-même : True. Écarts de la sauvegarde avec une partie neuve après relance : aucun.
+Contenu juste après confirmation + 10 s : `{"v":1,"data":{}}`
+
+Captures : `tools/results/soak/goofy-05min.jpg`, `tools/results/soak/goofy-10min.jpg`, `tools/results/soak/goofy-16min.jpg`, `tools/results/soak/goofy-21min.jpg`, `tools/results/soak/goofy-26min.jpg`, `tools/results/soak/goofy-fin.jpg`
+
+### Arcade
+
+| Mesure | Référence (min 5-9) | Fin | Pente (/min) | R² | Verdict |
+|---|---|---|---|---|---|
+| Tas JavaScript | 12.6 Mo | 12.1 Mo | -0.03 | 0.10 | stable |
+| Mémoire du navigateur (tous processus) | 788 Mo | 791 Mo | -0.24 | 0.03 | stable |
+| dont processus GPU (SwiftShader) | 305 Mo | 311 Mo | -0.07 | 0.01 | stable |
+| Nœuds DOM (détachés compris) | 5 178  | 5 209  | -21.83 | 0.05 | stable |
+| Écouteurs d'événements | 1 323  | 1 330  | -5.54 | 0.05 | stable |
+| Géométries GPU | 290  | 304  | -0.50 | 0.02 | stable |
+| Textures GPU | 44  | 44  | +0.00 | 0.00 | stable |
+| Programmes de shader | 106  | 110  | -0.33 | 0.03 | stable |
+| WebGLRenderer créés (même libérés) | 38  | 39  | -0.14 | 0.04 | à surveiller |
+| Objets de la scène 3D | 271  | 267  | -0.73 | 0.13 | stable |
+
+Progression (sauvegarde) : début null → fin de séance, avant l'effacement null ; sauvegarde de départ : neuve.
+Objets nommés repérés dans la scène (maximum vu) : aucun (objets non nommés : le train et les rampes ne sont pas identifiables par le nom).
+Écrans exercés : hub : garage ×9; hub : personnage ×9; hub : missions ×9; hub : easter ×9.
+
+Arcade : croissance du hub par écran (6 ouvertures/fermetures de chaque, mesure avant → après ; « créés » compte aussi les renderers déjà libérés, « vivants » ceux dont le contexte n'est pas perdu) :
+
+| Écran | Nœuds DOM (détachés compris) | Nœuds attachés | Géométries | Textures | WebGLRenderer créés | WebGLRenderer vivants | Écouteurs |
+|---|---|---|---|---|---|---|---|
+| garage (×6) | 73 → 1475 | 40 → 40 | 109 → 165 | 44 → 44 | 2 → 14 | 1 → 1 | 37 → 817 |
+| personnage (×6) | 1475 → 3443 | 40 → 40 | 165 → 215 | 44 → 44 | 14 → 26 | 1 → 1 | 817 → 895 |
+| missions (×6) | 3443 → 3443 | 40 → 40 | 215 → 213 | 44 → 44 | 26 → 26 | 1 → 1 | 895 → 895 |
+
+« Effacer la partie » : OK. Bouton trouvé : True ; confirmation affichée : True ; confirmée : True ; le jeu recharge la page lui-même : True. Écarts de la sauvegarde avec une partie neuve après relance : aucun.
+Contenu juste après confirmation + 10 s : `{"v":1,"data":{"p":{"cash":0,"best":0,"selVeh":"compact","spectator":false,"selChar":"max","owned":{"compact":{"lvl":0,"paint":null}},"chars":{"max":1},"eggs":{`
+
+Avertissements de la console : `THREE.GLTFLoader: Custom UV sets in "KHR_texture_transform" extension not yet supported.` ×123
+
+Captures : `tools/results/soak/arcade-05min.jpg`, `tools/results/soak/arcade-10min.jpg`, `tools/results/soak/arcade-15min.jpg`, `tools/results/soak/arcade-20min.jpg`, `tools/results/soak/arcade-26min.jpg`, `tools/results/soak/arcade-fin.jpg`, `tools/results/soak/arcade-31min.jpg`
+
+### Diagnostic « orphelins » (`smoke.py orphans`)
+
+Pour distinguer une fuite d'un simple remplissage du GPU : on suit chaque géométrie et chaque texture envoyée au GPU et on compte celles qui ne sont plus référencées par **aucune scène rendue** et n'ont jamais été libérées (`dispose`). Les géométries marquées `shared` sont conservées volontairement par le streamer.
+
+**libre** (6 min) : géométries GPU 55 → 88 ; orphelines 2 → **20** (dont plus de 2 min : 19) ; textures GPU — → — ; orphelines — → **—**.
+
+Formes orphelines les plus nombreuses : 324 sommets / 0 indices [position,color,normal] (shared) ×8 (âge max 120 s); 24 sommets / 36 indices [position,normal,uv] ×2 (âge max 375 s); 1956 sommets / 0 indices [position,normal,color] ×1 (âge max 375 s); 14616 sommets / 0 indices [position,normal,color] ×1 (âge max 375 s); 1872 sommets / 0 indices [position,normal,color] ×1 (âge max 348 s).
+
+**goofy** (6 min) : géométries GPU 163 → 492 ; orphelines 31 → **307** (dont plus de 2 min : 137) ; textures GPU 5 → 29 ; orphelines 0 → **19**.
+
+Formes orphelines les plus nombreuses : 36 sommets / 0 indices [position,normal] ×57 (âge max 371 s); 1152 sommets / 0 indices [position,normal,color] ×24 (âge max 105 s); 108 sommets / 0 indices [position,normal,color] ×22 (âge max 107 s); 72 sommets / 0 indices [position,normal] ×20 (âge max 371 s); 144 sommets / 0 indices [position,normal,color] ×19 (âge max 371 s).
+
+Textures orphelines les plus nombreuses : canvas 512x96 ×18 (âge max 330 s); canvas 2048x1024 ×1 (âge max 371 s).
+
+
+## 3b. Chargement à froid : gzip et réseau lent
+
+Chaque page est chargée à froid (cache désactivé) depuis un serveur local, avec le réseau bridé par Chromium. « Prêt » = premier rendu 3D et bouton « Jouer » actif ; il inclut le calcul du rendu logiciel (pessimiste). « Sans gzip » = serveur du dépôt tel quel ; « avec gzip » = fichiers texte compressés (ce que fait GitHub Pages ; les `.glb` et images restent bruts). Budget : prêt en 10 s au plus.
+
+| Page | Réseau | Sans gzip : octets / prêt | Avec gzip : octets / prêt | Gain gzip | ≤ 10 s (avec gzip) |
+|---|---|---|---|---|---|
+| menu | correct (20 Mbit/s, 40 ms) | 0.2 Mo / 0.6 s | 0.1 Mo / 0.4 s | −65 % | oui |
+| libre | correct (20 Mbit/s, 40 ms) | 1.8 Mo / 2.8 s | 0.7 Mo / 2.3 s | −61 % | oui |
+| goofy | correct (20 Mbit/s, 40 ms) | 1.6 Mo / 3.5 s | 0.5 Mo / 3.0 s | −66 % | oui |
+| arcade | correct (20 Mbit/s, 40 ms) | 4.4 Mo / 4.3 s | 3.4 Mo / 3.8 s | −22 % | oui |
+| menu | lent (1,6 Mbit/s, 150 ms) | 0.2 Mo / 1.6 s | 0.1 Mo / 1.3 s | −65 % | oui |
+| libre | lent (1,6 Mbit/s, 150 ms) | 1.8 Mo / 12.2 s | 0.7 Mo / 7.6 s | −61 % | oui |
+| goofy | lent (1,6 Mbit/s, 150 ms) | 1.6 Mo / 11.3 s | 0.5 Mo / 7.1 s | −66 % | oui |
+| arcade | lent (1,6 Mbit/s, 150 ms) | 4.4 Mo / 25.7 s | 3.4 Mo / 21.7 s | −22 % | **NON** |
+
+
+## 3c. Saccades pendant la conduite (images lentes)
+
+Chaque image est enregistrée (`requestAnimationFrame`) pendant un **témoin à l'arrêt** (aucune touche) puis trois vitesses : **lent** (accélérations brèves), **normal** (Z tenu) et **turbo** (Maj, ou Tab dans Goofy), 45 s chacune, **sans aucun relevé pendant la mesure** (les relevés des séances de 30 min bloquent la page, on ne s'en sert pas ici). Une **saccade** = une image plus longue que 3 fois la durée **typique d'une image lente** du jeu (médiane des images de 50 ms et plus) et d'au moins 500 ms : elle distingue un à-coup (chargement d'un morceau de monde, compilation d'un shader) du rythme normal du rendu logiciel.
+
+> **Le critère absolu de la fiche (images > 50 ms) n'est pas évaluable ici** : en rendu logiciel presque toutes les images rendues dépassent 50 ms (colonne « part > 50 ms »). Seuls les à-coups relatifs sont significatifs ; la mesure absolue doit se faire sur le M1 (F3, ou `?fps=1`).
+
+| Jeu | Vitesse | Images | Image lente typique (ms) | Pire (ms) | Seuil de saccade (ms) | Saccades | Par minute | Part > 50 ms |
+|---|---|---|---|---|---|---|---|---|
+| libre | arrêt | 120 | 316.8 | 8816.3 | 950 | 6 | 7.7 | 14 % |
+| libre | lent | 169 | 316.8 | 8399.6 | 950 | 7 | 8.2 | 11 % |
+| libre | normal | 171 | 316.8 | 7583 | 950 | 6 | 7.7 | 9 % |
+| libre | turbo | 208 | 316.8 | 6349.7 | 950 | 8 | 9.9 | 13 % |
+| goofy | arrêt | 63 | 549.9 | 2900 | 1650 | 4 | 5.3 | 92 % |
+| goofy | lent | 88 | 549.9 | 1350 | 1650 | 0 | 0.0 | 97 % |
+| goofy | normal | 94 | 549.9 | 1633.2 | 1650 | 0 | 0.0 | 89 % |
+| goofy | turbo | 87 | 549.9 | 1333.2 | 1650 | 0 | 0.0 | 92 % |
+| arcade | arrêt | 168 | 300.1 | 7299.7 | 900 | 8 | 10.4 | 15 % |
+| arcade | lent | 221 | 300.1 | 8499.8 | 900 | 10 | 10.4 | 12 % |
+| arcade | normal | 205 | 300.1 | 6683.1 | 900 | 7 | 8.9 | 12 % |
+| arcade | turbo | 212 | 300.1 | 6716.4 | 900 | 8 | 9.7 | 13 % |
+
+
+## 4. Modèles 3D (`assets/models/`)
 
 365 fichiers GLB lus avec `GLTFLoader` (dessin d'essai compris) : **365 chargés**, 0 en échec, 0 avec un défaut de fichier ou de texture, 0 avertissements.
 
@@ -119,37 +268,45 @@ Textures référencées : `Textures/colormap.png 512x512` (×185)
 Erreurs de la console pendant le chargement : aucune
 Avertissements de GLTFLoader : `THREE.GLTFLoader: Custom UV sets in "KHR_texture_transform" extension not yet supported.` ×185
 
-## 4. Analyse et défauts
+## 5. Analyse et défauts
 
-### Verdict de cette passe (dépôt `main`, commit `05e816e`, 7 décembre : lot 4 et consignes de la vague B)
-- **Zéro erreur** (`pageerror`, `console.error`, `requestfailed`, HTTP ≥ 400) sur les **11 pages** testées : menu, Libre, Goofy, Arcade, garage des véhicules, démos créatures / ciel / cascades, vitrine, galerie des modèles et page des triches de Goofy. Pour chaque jeu : 6 s d'attente, lancement de la partie depuis l'écran-titre, 30 s de touches. Aucun plantage d'onglet, aucune requête hors du dépôt, aucune tentative de son.
-- **Chargement : tous les jeux sont prêts en moins de 10 s** (Libre 3,4 s, Goofy 2,8 s, Arcade 1,9 s, garage 1,3 s), malgré le rendu logiciel. Blocage au clic sur « Jouer » : 1,4 s (Goofy), 1,7 s (Arcade).
-- **Rendu : les trois jeux sont dans les budgets** de `docs/PERFORMANCE.md` (350 appels, 1,2 M de triangles) : Libre 70 appels / 105 k triangles, Goofy 241 / 478 k, Arcade 145 / 321 k. Goofy, qui dépassait le budget d'appels depuis le 5 décembre (401 à 437), est redescendu à 241 avec le lot 4.
-- **Hors connexion** : menu, Libre, Goofy, Arcade et la page des triches (qui redirige vers Goofy) démarrent réseau coupé, sans erreur ; précache `6cbe6450a698`, 626 fichiers, aucun absent du cache, aucun fichier chargé par un jeu qui n'y soit pas. Les démos, la vitrine et la galerie sont exclues du précache par choix du chef (`chef/build_root.py`) : non évaluées.
-- **365 modèles GLB** : tous se chargent, se dessinent et leurs textures sont lues. Aucun véhicule au-dessus de 20 000 triangles (max 3 294).
+### Commits testés
+- Séances de 30 minutes (Libre, Goofy, Arcade) : commit `e516cac` (8 décembre).
+- Vérifications ciblées sur le dernier `main` de l'époque, commit `48192ec` (9 décembre) : fuite de Goofy (diagnostic « orphelins »), hub d'Arcade, chargement réseau, saccades.
+- Hors connexion et pages : commits `e516cac` et antérieurs ; **à refaire** : le service worker est passé à « réseau d'abord » depuis (`28aaa7d`).
+
+### Ce qui va bien
+- Aucune erreur (`pageerror`, `console.error`, `requestfailed`, HTTP ≥ 400) ni plantage pendant les trois séances de 30 minutes.
+- **Libre : pas de fuite démontrée.** Tas JavaScript stable (≈ 10 Mo), nœuds DOM stables, mémoire du navigateur +70 Mo. Les géométries GPU montent de 64 à ≈ 190 parce que three n'envoie une géométrie au GPU qu'à son premier affichage : le compteur rejoint le nombre d'objets de la scène (≈ 190). Le diagnostic « orphelins » ne trouve que quelques géométries (la plupart marquées `shared`, donc conservées volontairement), en nombre stable.
+- **Effacer la partie** : fonctionne dans les trois jeux (la sauvegarde redevient identique à une partie neuve, y compris la voiture).
+- **Boutique B de Libre** : les achats passent ; **créatures** présentes dans la scène de Libre. Le **train** n'est pas identifiable (ses objets ne sont pas nommés).
+- **Gzip** : divise par 2,5 à 3 les octets transférés de Libre et Goofy (1,8 → 0,7 Mo, 1,6 → 0,5 Mo).
 
 ### Défauts (demandes `docs/requests/8-*`)
 | Défaut | Demande | Destinataire | État |
 |---|---|---|---|
-| Arcade : le bas du hub dépasse de 45 px à 800×450 (10 px le 6 déc.) ; tient à 1280×720 (12 px de marge) et au-delà | `8-7-arcade-hub-petite-fenetre` | mission 7 | **ouverte**, mineur |
-| Goofy : Q et D ne tournaient pas | `8-6-goofy-touches-qd` | mission 6 | **résolue** (code relu : Q/D tournent, modes sur E/R/X) |
-| Goofy : 401 à 437 appels de rendu (budget 350) | `8-6-goofy-poids-rendu` | mission 6 | **résolue** (241 appels, 478 k triangles) |
-| Précache sans `games/goofy/tools/` ni `games/arcade/missions/` | `8-chef-precache-dossiers-exclus` | chef | **résolue** (vérifiée hors connexion depuis le 6 déc.) |
+| Goofy : les entités (monstres, boss, météores) retirées de la scène ne libèrent ni géométries, ni matières, ni étiquettes : 307 géométries et 19 textures orphelines en 6 min ; 405 → 1 580 géométries en 30 min | `8-6-goofy-fuite-entites` | mission 6 | **ouverte**, importante, confirmée le 9 déc. |
+| Arcade (via `ui.garage` / `ui.card` de `common/ui/`) : +234 nœuds DOM et +130 écouteurs par ouverture du garage, +328 nœuds par ouverture de « personnage » | `8-10-ui-garage-card-dom-detache` | mission 10 (copie 7) | **ouverte**, mineure |
+| Arcade : 21,7 s pour être prêt à 1,6 Mbit/s (60 bâtiments chargés avant le hub), budget 10 s | `8-7-arcade-chargement-reseau-lent` | mission 7 | **ouverte**, confort |
+| Goofy : Q et D ne tournaient pas | `8-6-goofy-touches-qd` | mission 6 | résolue |
+| Goofy : 401 à 437 appels de rendu | `8-6-goofy-poids-rendu` | mission 6 | résolue pour le jeu normal (241 appels) |
+| Précache sans les dossiers `tools/` et `missions/` | `8-chef-precache-dossiers-exclus` | chef | résolue |
+| Arcade : bas du hub coupé à 800×450 | `8-7-arcade-hub-petite-fenetre` | mission 7 | ouverte, mineure ; **pas revérifiée** depuis le 7 déc. |
 
-Aucun défaut nouveau cette fois-ci. Les demandes résolues sont à clore par leurs destinataires.
+**Rectification** : j'avais écrit que le garage d'Arcade « créait 2 renderers par ouverture sans les libérer ». C'est faux : ils sont créés mais libérés (`stage.js`, `release()`), et le nombre de renderers **vivants** reste à 1. Seuls le DOM détaché et les écouteurs fuient.
 
-### À surveiller (pas de défaut)
-- **Créatures** : la démo par défaut (« Tous », catalogue entier) coûte 277 appels / 50 k triangles ; une vue par biome (animaux + une menace) coûte 59 à 73 appels et 10 à 15 k triangles. À surveiller lors du branchement dans Libre et Goofy (budget : 350 appels pour tout le jeu).
-- **Modèles Quaternius** : 7 voitures à 6-8 matériaux chacune ; aucune page ne les charge encore (règle d'`OWNERS.md` : 2 matériaux maximum avant usage).
-- **Goofy** : `bindings` ne déclare toujours que la pause (dette notée dans `games/goofy/AGENT.md`) : les touches de conduite ne figurent donc pas dans le menu « Commandes » commun.
+### Saccades (chantier 2) : non concluant
+En rendu logiciel, les arrêts longs (jusqu'à 8,8 s) apparaissent **aussi voiture arrêtée** (Libre 6 en 45 s, Arcade 8, Goofy 4) : on ne peut pas les attribuer à la conduite ; ils viennent très probablement du rendu logiciel sur un seul processeur. Le critère de la fiche (images > 50 ms) n'est pas évaluable ici. À mesurer sur le MacBook M1 (F3).
+
+### Pas encore fait (fiche du testeur)
+Trous dans le sol, essais de saut, z-fighting avant/après, anomalies de Goofy (monstres qui fusionnent, billets, nitro, étoiles de police).
 
 ### Limites de ces mesures
-- Rendu logiciel (SwiftShader, 1 CPU) : les images/s et les temps de chargement ne sont pas ceux d'un MacBook M1 ; seuls les appels de rendu et les triangles sont indépendants du GPU. Le niveau de qualité du jeu s'adapte à ce GPU lent (canvas réduit).
-- Le clic sur le canvas n'est pas simulé : il verrouille le pointeur et fait planter Chromium sans écran (option `--click`). Je n'ai pas pu établir si c'est le jeu ou l'environnement.
-- Les touches sont envoyées sans lire l'état du jeu : on sait que le jeu ne plante pas, pas qu'il réagit bien à chaque touche. Les captures (`tools/results/screens/`) ont été relues à l'œil pour Libre, Goofy et Arcade ; le virage de Goofy n'a pas été mesuré (vérifié par le code).
-- « Prêt à jouer » = le dernier de deux instants (premier rendu 3D, bouton « Jouer » actif) ; le temps de génération du monde après « Jouer » n'est mesuré que par son blocage maximal.
-- `menu/index-racine.html` est le gabarit du menu racine (chemins relatifs à la racine) : non testé en tant que page.
-- Hors connexion testé en http sur `localhost`, pas en https sur GitHub Pages.
+- Rendu logiciel (SwiftShader, 1 CPU) : les images/s et les temps de chargement ne sont pas ceux d'un MacBook M1 ; seuls les appels de rendu, les triangles et les comptes d'objets sont indépendants du GPU.
+- La séance de Goofy utilise une sauvegarde riche (2 M$) et rachète toute la boutique à chaque cycle : c'est un cas extrême, pas une partie typique.
+- Les 30 minutes représentent peu d'images en rendu logiciel (quelques images/s) : une fuite **par image** serait sous-estimée, une fuite par événement (ouverture d'un écran, apparition d'un monstre) est bien mesurée.
+- Le comptage des géométries d'Arcade de la séance de 30 minutes additionne des renderers déjà libérés (corrigé depuis dans le script, séance non refaite) : ne pas s'y fier pour Arcade.
+- Le clic sur le canvas n'est pas simulé (il plante Chromium sans écran) ; les touches ne vérifient pas la réaction du jeu.
 
 
 ## Rejouer

@@ -28,6 +28,7 @@ export function spider(v) {
     rig: 'crawl', body, upper: null,
     head: { pivot: [0, 1.15, -1.3], parts: head, base: { x: 0, y: 0, z: 0 } },
     tail: { pivot: [0, 1.25, 0.2], parts: abd },
+    zones: [{ n: 'abdomen', x: 0, y: 1.3, z: 1.1, r: 1.05, m: 1.2 }, { n: 'body', x: 0, y: 1.2, z: -0.65, r: 0.75, m: 1.3 }, { n: 'head', x: 0, y: 1.15, z: -1.3, r: 0.5, m: 2 }],
     limbs: [], roll: 0, baseY: 0, height: 2.3, length: 4.0, radius: 2.5,
     gait: { kind: 'crawl', stride: 1.9, walk: 2.2, run: 7, bob: 0.03 },
   };

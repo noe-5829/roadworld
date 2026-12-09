@@ -1,0 +1,383 @@
+{
+ "game": "goofy",
+ "minutes": 6.0,
+ "series": [
+  {
+   "tex_gpu_total": 5,
+   "tex_suivies": 4,
+   "tex_dans_scene": 4,
+   "tex_orphelines": 0,
+   "tex_top": [],
+   "gpu_total": 163,
+   "suivies": 163,
+   "dans_scene": 132,
+   "orphelines": 31,
+   "orphelines_de_plus_2min": 0,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "24 sommets / 36 indices [position,normal,uv]",
+     "count": 8,
+     "age_max_s": 10
+    },
+    {
+     "forme": "36 sommets / 0 indices [position,normal]",
+     "count": 6,
+     "age_max_s": 10
+    },
+    {
+     "forme": "648 sommets / 0 indices [position,normal,color]",
+     "count": 2,
+     "age_max_s": 10
+    },
+    {
+     "forme": "72 sommets / 0 indices [position,normal]",
+     "count": 2,
+     "age_max_s": 10
+    },
+    {
+     "forme": "1032 sommets / 0 indices [position,color,normal]",
+     "count": 1,
+     "age_max_s": 11
+    },
+    {
+     "forme": "1548 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 10
+    },
+    {
+     "forme": "792 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 10
+    },
+    {
+     "forme": "516 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 10
+    }
+   ],
+   "t": 0
+  },
+  {
+   "tex_gpu_total": 13,
+   "tex_suivies": 12,
+   "tex_dans_scene": 7,
+   "tex_orphelines": 5,
+   "tex_top": [
+    {
+     "forme": "canvas 512x96",
+     "count": 5,
+     "age_max_s": 59
+    }
+   ],
+   "gpu_total": 257,
+   "suivies": 257,
+   "dans_scene": 176,
+   "orphelines": 81,
+   "orphelines_de_plus_2min": 0,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "36 sommets / 0 indices [position,normal]",
+     "count": 30,
+     "age_max_s": 99
+    },
+    {
+     "forme": "72 sommets / 0 indices [position,normal]",
+     "count": 7,
+     "age_max_s": 99
+    },
+    {
+     "forme": "24 sommets / 36 indices [position,normal,uv]",
+     "count": 5,
+     "age_max_s": 99
+    },
+    {
+     "forme": "672 sommets / 0 indices [position,normal]",
+     "count": 4,
+     "age_max_s": 99
+    },
+    {
+     "forme": "720 sommets / 0 indices [position,normal]",
+     "count": 4,
+     "age_max_s": 99
+    },
+    {
+     "forme": "384 sommets / 0 indices [position,normal]",
+     "count": 4,
+     "age_max_s": 99
+    },
+    {
+     "forme": "324 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 4,
+     "age_max_s": 95
+    },
+    {
+     "forme": "306 sommets / 0 indices [position,normal]",
+     "count": 3,
+     "age_max_s": 99
+    }
+   ],
+   "t": 89
+  },
+  {
+   "tex_gpu_total": 19,
+   "tex_suivies": 18,
+   "tex_dans_scene": 12,
+   "tex_orphelines": 6,
+   "tex_top": [
+    {
+     "forme": "canvas 512x96",
+     "count": 6,
+     "age_max_s": 145
+    }
+   ],
+   "gpu_total": 302,
+   "suivies": 302,
+   "dans_scene": 199,
+   "orphelines": 103,
+   "orphelines_de_plus_2min": 62,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "36 sommets / 0 indices [position,normal]",
+     "count": 35,
+     "age_max_s": 186
+    },
+    {
+     "forme": "324 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 12,
+     "age_max_s": 182
+    },
+    {
+     "forme": "72 sommets / 0 indices [position,normal]",
+     "count": 7,
+     "age_max_s": 186
+    },
+    {
+     "forme": "24 sommets / 36 indices [position,normal,uv]",
+     "count": 5,
+     "age_max_s": 186
+    },
+    {
+     "forme": "672 sommets / 0 indices [position,normal]",
+     "count": 4,
+     "age_max_s": 186
+    },
+    {
+     "forme": "720 sommets / 0 indices [position,normal]",
+     "count": 4,
+     "age_max_s": 186
+    },
+    {
+     "forme": "384 sommets / 0 indices [position,normal]",
+     "count": 4,
+     "age_max_s": 186
+    },
+    {
+     "forme": "306 sommets / 0 indices [position,normal]",
+     "count": 3,
+     "age_max_s": 186
+    }
+   ],
+   "t": 176
+  },
+  {
+   "tex_gpu_total": 20,
+   "tex_suivies": 19,
+   "tex_dans_scene": 13,
+   "tex_orphelines": 6,
+   "tex_top": [
+    {
+     "forme": "canvas 512x96",
+     "count": 6,
+     "age_max_s": 207
+    }
+   ],
+   "gpu_total": 309,
+   "suivies": 309,
+   "dans_scene": 189,
+   "orphelines": 120,
+   "orphelines_de_plus_2min": 95,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "36 sommets / 0 indices [position,normal]",
+     "count": 40,
+     "age_max_s": 247
+    },
+    {
+     "forme": "324 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 12,
+     "age_max_s": 243
+    },
+    {
+     "forme": "72 sommets / 0 indices [position,normal]",
+     "count": 7,
+     "age_max_s": 247
+    },
+    {
+     "forme": "144 sommets / 0 indices [position,normal,color]",
+     "count": 5,
+     "age_max_s": 247
+    },
+    {
+     "forme": "24 sommets / 36 indices [position,normal,uv]",
+     "count": 5,
+     "age_max_s": 247
+    },
+    {
+     "forme": "672 sommets / 0 indices [position,normal]",
+     "count": 4,
+     "age_max_s": 247
+    },
+    {
+     "forme": "720 sommets / 0 indices [position,normal]",
+     "count": 4,
+     "age_max_s": 247
+    },
+    {
+     "forme": "384 sommets / 0 indices [position,normal]",
+     "count": 4,
+     "age_max_s": 247
+    }
+   ],
+   "t": 237
+  },
+  {
+   "tex_gpu_total": 29,
+   "tex_suivies": 28,
+   "tex_dans_scene": 12,
+   "tex_orphelines": 16,
+   "tex_top": [
+    {
+     "forme": "canvas 512x96",
+     "count": 15,
+     "age_max_s": 299
+    },
+    {
+     "forme": "canvas 2048x1024",
+     "count": 1,
+     "age_max_s": 340
+    }
+   ],
+   "gpu_total": 486,
+   "suivies": 486,
+   "dans_scene": 210,
+   "orphelines": 276,
+   "orphelines_de_plus_2min": 133,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "36 sommets / 0 indices [position,normal]",
+     "count": 50,
+     "age_max_s": 340
+    },
+    {
+     "forme": "108 sommets / 0 indices [position,normal,color]",
+     "count": 22,
+     "age_max_s": 76
+    },
+    {
+     "forme": "1152 sommets / 0 indices [position,normal,color]",
+     "count": 21,
+     "age_max_s": 73
+    },
+    {
+     "forme": "72 sommets / 0 indices [position,normal]",
+     "count": 16,
+     "age_max_s": 340
+    },
+    {
+     "forme": "324 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 16,
+     "age_max_s": 335
+    },
+    {
+     "forme": "144 sommets / 0 indices [position,normal,color]",
+     "count": 13,
+     "age_max_s": 340
+    },
+    {
+     "forme": "1224 sommets / 0 indices [position,normal,color]",
+     "count": 10,
+     "age_max_s": 72
+    },
+    {
+     "forme": "792 sommets / 0 indices [position,normal,color]",
+     "count": 9,
+     "age_max_s": 340
+    }
+   ],
+   "t": 329
+  },
+  {
+   "tex_gpu_total": 29,
+   "tex_suivies": 28,
+   "tex_dans_scene": 9,
+   "tex_orphelines": 19,
+   "tex_top": [
+    {
+     "forme": "canvas 512x96",
+     "count": 18,
+     "age_max_s": 330
+    },
+    {
+     "forme": "canvas 2048x1024",
+     "count": 1,
+     "age_max_s": 371
+    }
+   ],
+   "gpu_total": 492,
+   "suivies": 492,
+   "dans_scene": 185,
+   "orphelines": 307,
+   "orphelines_de_plus_2min": 137,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "36 sommets / 0 indices [position,normal]",
+     "count": 57,
+     "age_max_s": 371
+    },
+    {
+     "forme": "1152 sommets / 0 indices [position,normal,color]",
+     "count": 24,
+     "age_max_s": 105
+    },
+    {
+     "forme": "108 sommets / 0 indices [position,normal,color]",
+     "count": 22,
+     "age_max_s": 107
+    },
+    {
+     "forme": "72 sommets / 0 indices [position,normal]",
+     "count": 20,
+     "age_max_s": 371
+    },
+    {
+     "forme": "144 sommets / 0 indices [position,normal,color]",
+     "count": 19,
+     "age_max_s": 371
+    },
+    {
+     "forme": "324 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 16,
+     "age_max_s": 367
+    },
+    {
+     "forme": "1224 sommets / 0 indices [position,normal,color]",
+     "count": 13,
+     "age_max_s": 103
+    },
+    {
+     "forme": "648 sommets / 0 indices [position,normal,color]",
+     "count": 10,
+     "age_max_s": 371
+    }
+   ],
+   "t": 361
+  }
+ ],
+ "errors": []
+}

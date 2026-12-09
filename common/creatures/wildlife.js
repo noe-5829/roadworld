@@ -4,6 +4,8 @@
 //   const wild = createWildlife({ THREE, style, parent: scene, crowds?, groundAt(x,z), accept(x,z), radius: 160 });
 //   wild.addPlan(planSpawn('plains', { monsters: false, anchor, heading }));        // ou wild.spawn('plains', ctx)
 //   wild.update(dt, { x, y, z, speed }, [{ x, z }])      // focus = joueur/caméra ; speed (m/s) élargit la distance de fuite ; menaces en plus
+// Les bêtes se tuent (combat.js : wild.targets()) : une touchée fait fuir son troupeau, `evasion` (0–1, défaut 0,5) règle leur esquive (plus bas = plus faciles à toucher),
+// les cadavres restent `corpse` secondes puis disparaissent ; onKill(créature, troupeau) prévient le jeu.
 // Si tu passes `crowds`, c'est TOI qui appelles crowds.update(dt, camera.position, forward) (un seul appel par image pour tout le monde).
 import { createCrowdSet } from './crowd.js';
 import { createCreature } from './creature.js';
@@ -29,7 +31,7 @@ const DEFAULT = { flight: 12, graze: 0.4, curious: 0.4 };
 
 export function createWildlife(opts) {
   const o = opts || {}, THREE = o.THREE || (typeof globalThis !== 'undefined' ? globalThis.THREE : undefined), rng = o.rng || Math.random;
-  const R = o.radius || 160, ground = o.groundAt || (() => 0), accept = o.accept || null;
+  const R = o.radius || 160, ground = o.groundAt || (() => 0), accept = o.accept || null, ev = o.evasion === undefined ? 0.5 : o.evasion;   // evasion 0–1 : 1 = esquive vive ; 0,5 : on peut les toucher
   const ownsCrowds = !o.crowds, crowds = o.crowds || createCrowdSet({ THREE, style: o.style, parent: o.parent });
   const herds = [];
 
@@ -50,9 +52,17 @@ export function createWildlife(opts) {
       if (!members.length) continue;
       const L = members[0], hd = { type: list[0].type, B, members, mode: 'graze', modeT: 2 + rng() * 6, wx: L.x, wz: L.z, hx: L.x, hz: L.z, state: 'calm', stateT: 0, tx: 0, tz: 0 };
       members.forEach((mm, i) => { mm.ox = i ? (rng() - 0.5) * 6 : 0; mm.oz = i ? 1 + rng() * 4 : 0; mm.y = ground(mm.x, mm.z); mm.m.group.position.set(mm.x, mm.y, mm.z); mm.m.group.rotation.y = mm.h; });
+      members.forEach((mm) => {
+        mm.m.onDamage = (a, info) => { const s = info && (info.from || info.point); panic(hd, s ? s.x : mm.x, s ? s.z : mm.z + 5); };
+        mm.m.onDeath = () => { if (o.onKill) o.onKill(mm.m, hd); };
+      });
       herds.push(hd); n++;
     }
     return n;
+  }
+  function panic(hd, x, z) {                                   // une bête touchée : tout le troupeau déguerpit, à l'opposé du tireur
+    if (hd.state !== 'flee') { hd.state = 'flee'; hd.stateT = 0; }
+    hd.tx = x; hd.tz = z; hd.members.forEach((mm) => { mm.st = 'flee'; mm.t = 0.1 + rng() * 0.25; });
   }
   function pickWaypoint(hd, L) {
     for (let i = 0; i < 8; i++) {
@@ -66,9 +76,9 @@ export function createWildlife(opts) {
   function stepMember(hd, mm, dt, desiredH, desiredSp, fast, focus, threat) {
     const m = mm.m, run = fast;
     let dh = wrap(desiredH - mm.h);
-    const maxTurn = (run ? 3.6 : 1.7) * (1 - clamp(mm.sp / (m.info.runSpeed * 1.6), 0, 0.6)), tr = clamp(dh * 4, -maxTurn, maxTurn);
+    const maxTurn = (run ? 3.6 * (0.55 + 0.45 * ev) : 1.7) * (1 - clamp(mm.sp / (m.info.runSpeed * 1.6), 0, 0.6)), tr = clamp(dh * 4, -maxTurn, maxTurn);
     mm.turn += (tr - mm.turn) * Math.min(1, dt * 8); mm.h += mm.turn * dt;
-    const acc = run ? 7 : 2.2, dec = run ? 9 : 3.5;
+    const acc = run ? 7 * (0.7 + 0.3 * ev) : 2.2, dec = run ? 9 : 3.5;
     mm.sp += clamp(desiredSp - mm.sp, -dec * dt, acc * dt);
     let nx = mm.x - Math.sin(mm.h) * mm.sp * dt, nz = mm.z - Math.cos(mm.h) * mm.sp * dt;
     if (accept && mm.sp > 0.05 && !accept(mm.x - Math.sin(mm.h) * 1.6, mm.z - Math.cos(mm.h) * 1.6)) { mm.h += 1.6 * dt; mm.sp *= 0.9; nx = mm.x; nz = mm.z; }   // eau, route… : on tourne
@@ -89,7 +99,12 @@ export function createWildlife(opts) {
     const f = focus, extra = threats || [];
     const fx = f.x, fz = f.z, fs = clamp(f.speed || 0, 0, 40);
     for (let i = herds.length - 1; i >= 0; i--) {
-      const hd = herds[i], B = hd.B, L = hd.members[0];
+      const hd = herds[i], B = hd.B;
+      for (let k = hd.members.length - 1; k >= 0; k--) { const mm = hd.members[k]; if (mm.m.dead && mm.m.removable) { mm.m.lookOff(); mm.m.dispose(); hd.members.splice(k, 1); } }   // cadavre disparu
+      if (!hd.members.length) { herds.splice(i, 1); continue; }
+      if (hd.members[0].m.dead) { const k = hd.members.findIndex((q) => !q.m.dead); if (k > 0) { const t0 = hd.members[0]; hd.members[0] = hd.members[k]; hd.members[k] = t0; } }
+      const L = hd.members[0];
+      if (L.m.dead) { for (const mm of hd.members) if (mm.ind) mm.m.update(dt); continue; }   // troupeau entièrement abattu : les corps restent un moment
       if (Math.hypot(L.x - fx, L.z - fz) > R * 1.3) { removeHerd(i); continue; }
       // --- menace la plus pressante (rapport distance / distance de fuite) ---
       let best = Infinity, bx = 0, bz = 0;
@@ -101,7 +116,7 @@ export function createWildlife(opts) {
         }
       }
       hd.stateT += dt;
-      if (best < 1 && hd.state !== 'flee') { hd.state = 'flee'; hd.stateT = 0; hd.members.forEach((mm) => { mm.st = 'flee'; mm.t = rng() * 0.35; }); }   // tout le troupeau déguerpit, avec un léger décalage
+      if (best < 1 && hd.state !== 'flee') { hd.state = 'flee'; hd.stateT = 0; hd.members.forEach((mm) => { mm.st = 'flee'; mm.t = (0.25 + rng() * 0.5) * (1.5 - ev); }); }   // réaction plus lente si evasion basse   // tout le troupeau déguerpit, avec un léger décalage
       else if (best < 1.9 && hd.state === 'calm') { hd.state = 'alert'; hd.stateT = 0; }
       else if (hd.state === 'alert' && (best > 2.4 && hd.stateT > 2.2)) { hd.state = 'calm'; hd.stateT = 0; }
       else if (hd.state === 'flee' && best > 2.6 && hd.stateT > 3.5) { hd.state = 'calm'; hd.mode = 'move'; hd.modeT = 6; hd.stateT = 0; hd.hx = L.x; hd.hz = L.z; pickWaypoint(hd, L); }
@@ -120,6 +135,7 @@ export function createWildlife(opts) {
       const walk = L.m.info.walkSpeed, runS = L.m.info.runSpeed;
       for (let k = 0; k < hd.members.length; k++) {
         const mm = hd.members[k], lead = hd.members[0];
+        if (mm.m.dead) { if (mm.ind) mm.m.update(dt); continue; }                     // une bête morte ne bouge plus (sa chute est animée par sa foule)
         mm.m.alert += ((hd.state === 'alert' ? 1 : hd.state === 'flee' ? 0.35 : 0) - mm.m.alert) * Math.min(1, dt * 4);
         if (hd.state === 'flee') {
           mm.t -= dt;
@@ -157,6 +173,8 @@ export function createWildlife(opts) {
     crowds, herds, addPlan, update,
     /** Apparition directe : planSpawn (animaux seulement) + addPlan. context : comme planSpawn (anchor, heading, density, accept…). */
     spawn(biome, context) { return addPlan(planSpawn(biome, Object.assign({}, context, { monsters: false }))); },
+    /** Les bêtes vivantes (créatures) : à donner à combat.shoot / explode / slash / ram. Une bête touchée fait fuir tout son troupeau. */
+    targets() { const t = []; for (const hd of herds) for (const mm of hd.members) if (!mm.m.dead) t.push(mm.m); return t; },
     /** Effraie les troupeaux à moins de `radius` m de (x, z) : coup de feu, collision, monstre qui surgit. */
     scare(x, z, radius) {
       for (const hd of herds) for (const mm of hd.members) if (Math.hypot(mm.x - x, mm.z - z) < radius) {
@@ -164,8 +182,8 @@ export function createWildlife(opts) {
       }
     },
     stats() {
-      const s = { herds: herds.length, animals: 0, calm: 0, alert: 0, flee: 0 };
-      for (const hd of herds) { s.animals += hd.members.length; s[hd.state] += hd.members.length; }
+      const s = { herds: herds.length, animals: 0, dead: 0, calm: 0, alert: 0, flee: 0 };
+      for (const hd of herds) { for (const mm of hd.members) { if (mm.m.dead) s.dead++; else { s.animals++; s[hd.state]++; } } }
       return s;
     },
     rebase(dx, dz) { for (const hd of herds) { hd.wx -= dx; hd.wz -= dz; hd.hx -= dx; hd.hz -= dz; hd.tx -= dx; hd.tz -= dz; for (const mm of hd.members) { mm.x -= dx; mm.z -= dz; } } },

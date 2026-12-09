@@ -2,7 +2,8 @@
 //   tier 0 : la verte MOCHE (carrosserie bancale, portière rouillée, rustines, matelas sur le toit, pot d'échappement qui pend)
 //   tier 1 : la ROUGE (berline sportive, bande blanche, aileron)
 //   tier 2 : la JAUNE (supervoiture basse et large, bandes noires, grand aileron, quatre échappements)
-// createVehicle(ctx, { model: 'evolution', tier: 0 | 1 | 2 }) ; vehicleInfo('evolution').tiers donne nom et peinture de chacun ; v.evolve(tier) remplace le véhicule par le look suivant.
+//   tier 3 : BOLIDE X (voiture finale, nom provisoire : noire à liserés bleu électrique, verrière, double aileron, ailettes ; à acheter après ~5 h de jeu, c'est le jeu qui décide)
+// createVehicle(ctx, { model: 'evolution', tier: 0 | 1 | 2 | 3 }) ; vehicleInfo('evolution').tiers donne nom et peinture de chacun ; v.evolve(tier) remplace le véhicule par le look suivant.
 const GLASS = 0x0f1b28, TRIM = 0x15171a, WHITE = 0xf2f2ec, BLACK = 0x101114, YEL = 0xffc400, RUST = 0x9c4a22, TAPE = 0xb8bcc2;
 
 export const EVOLUTION = {
@@ -41,6 +42,21 @@ export const EVOLUTION = {
           for (const sx of [-1, 1]) { add(sx * 1.03, 0.4, 0, 0.06, 0.16, 2.3, BLACK); add(sx * 0.7, 0.5, -2.2, 0.5, 0.1, 0.1, BLACK); add(sx * 1.03, 0.62, 0.35, 0.05, 0.12, 0.5, BLACK); }   // jupes, lèvre, prises d'air
           add(0, 1.18, 2.0, 1.9, 0.06, 0.4, BLACK, 'spoiler'); for (const sx of [-1, 1]) add(sx * 0.8, 0.95, 1.98, 0.07, 0.5, 0.12, BLACK);   // grand aileron
           for (const sx of [-1, 1]) for (const dz of [-0.16, 0.16]) add(sx * 0.45 + dz * 0.0 + (dz > 0 ? 0.18 : -0.18) * 0, 0.4, 2.3, 0.14, 0.14, 0.12, 0x9aa1a8);   // quatre échappements
+        },
+      },
+      { // ---- 3 : Bolide X (voiture finale) ----
+        tierName: 'Bolide X', rarity: 'legendary', color: 0x15171f, w: 2.16, sill: 0.26, wheelR: 0.38, wheelW: 0.46, track: 1.06, axles: [-1.55, 1.5], cabinScale: 1.35,
+        body: [[-2.45, 0.42], [-2.2, 0.54], [-1.3, 0.62], [-0.6, 0.66], [1.4, 0.72], [2.2, 0.66], [2.38, 0.5], [2.4, 0.42]],
+        cabin: [[-0.45, 0.68], [0.1, 1.0], [0.9, 1.02], [1.45, 0.72]], cabW: 1.5,
+        stats: { engine: 5, protection: 3, life: 5 }, handling: { speed: 1.4, accel: 1.45, steer: 1.2, grip: 1.35, mass: 0.9 },
+        extras(add, S) {
+          const NEON = 0x28d7ff;
+          add(0, 0.78, -1.35, 0.14, 0.03, 1.6, NEON); add(0, 0.9, 1.2, 0.14, 0.03, 1.1, NEON);                        // liserés bleu électrique (capot, arrière)
+          for (const sx of [-1, 1]) { add(sx * 1.09, 0.45, 0, 0.05, 0.05, 2.9, NEON); add(sx * 1.09, 0.38, 0, 0.07, 0.14, 2.6, BLACK); add(sx * 0.9, 0.46, -2.42, 0.4, 0.06, 0.1, NEON); }   // jupes éclairées, lèvre avant
+          add(0, 0.38, -2.45, 2.0, 0.1, 0.26, BLACK, 'bumper_f');                                                      // splitter
+          add(0, 1.26, 2.05, 2.1, 0.06, 0.42, BLACK, 'spoiler'); add(0, 1.4, 2.12, 1.8, 0.05, 0.3, 0x2a2e3a);         // double aileron
+          for (const sx of [-1, 1]) { add(sx * 0.9, 0.98, 2.04, 0.07, 0.6, 0.14, BLACK); add(sx * 0.35, 0.5, 2.46, 0.2, 0.2, 0.14, 0x9aa1a8); add(sx * 0.62, 0.5, 2.46, 0.2, 0.2, 0.14, 0x9aa1a8); }   // dérives, quatre sorties
+          add(0, 1.12, 0.62, 0.1, 0.16, 1.1, BLACK);                                                                  // ailette de toit
         },
       },
     ],

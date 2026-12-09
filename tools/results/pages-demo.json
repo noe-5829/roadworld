@@ -1,31 +1,31 @@
 {
  "page": "demo",
  "url": "common/vehicles/demo/",
- "date": "2026-12-07T18:54:12",
+ "date": "2026-12-09T11:30:55",
  "title": "Road World · Garage des véhicules, dégâts, personnages et effets",
  "idle": {
-  "seconds": 6.27,
-  "rafFrames": 147,
+  "seconds": 6.32,
+  "rafFrames": 152,
   "renderFrames": 132,
-  "fps": 21.1,
-  "rafFps": 23.5,
+  "fps": 20.9,
+  "rafFps": 24.1,
   "msP50": 33.4,
   "msP95": 66.6,
-  "msMax": 550,
+  "msMax": 483,
   "calls": {
-   "p50": 102,
-   "p95": 104,
-   "max": 105
+   "p50": 112,
+   "p95": 112,
+   "max": 115
   },
   "tris": {
-   "p50": 73073,
-   "p95": 73073,
-   "max": 73589
+   "p50": 63457,
+   "p95": 63457,
+   "max": 63973
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 72,
+  "geometries": 75,
   "textures": 3,
   "programs": 12,
   "pixelRatio": 0.7000000000000001,
@@ -36,39 +36,39 @@
   "audio": 0
  },
  "timing": {
-  "dom": 201,
-  "load": 242,
-  "first": 710,
+  "dom": 265,
+  "load": 303,
+  "first": 719,
   "title": null,
-  "ready_ms": 710
+  "ready_ms": 719
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 30.05,
-  "rafFrames": 1399,
-  "renderFrames": 1399,
-  "fps": 46.6,
-  "rafFps": 46.6,
+  "seconds": 30.08,
+  "rafFrames": 1306,
+  "renderFrames": 1306,
+  "fps": 43.4,
+  "rafFps": 43.4,
   "msP50": 16.7,
   "msP95": 33.4,
-  "msMax": 83,
+  "msMax": 67,
   "calls": {
-   "p50": 48,
-   "p95": 100,
-   "max": 111
+   "p50": 43,
+   "p95": 110,
+   "max": 120
   },
   "tris": {
-   "p50": 47287,
-   "p95": 71881,
-   "max": 76541
+   "p50": 42765,
+   "p95": 66089,
+   "max": 69485
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 78,
+  "geometries": 77,
   "textures": 3,
   "programs": 12,
   "pixelRatio": 0.6000000000000001,
@@ -85,6 +85,13 @@
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
   "assets/fonts/Silkscreen-Regular.woff2",
+  "assets/models/vehicles-quaternius/Cop.glb",
+  "assets/models/vehicles-quaternius/NormalCar1.glb",
+  "assets/models/vehicles-quaternius/NormalCar2.glb",
+  "assets/models/vehicles-quaternius/SUV.glb",
+  "assets/models/vehicles-quaternius/SportsCar.glb",
+  "assets/models/vehicles-quaternius/SportsCar2.glb",
+  "assets/models/vehicles-quaternius/Taxi.glb",
   "common/core/api-version.js",
   "common/core/audio.js",
   "common/core/boot.js",
@@ -135,9 +142,12 @@
   "common/ui/pause.js",
   "common/ui/screens.css",
   "common/ui/settings.js",
+  "common/ui/shop.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
   "common/vehicles/build.js",
+  "common/vehicles/catalog-evo.js",
+  "common/vehicles/catalog-glb.js",
   "common/vehicles/catalog-voxel.js",
   "common/vehicles/catalog.js",
   "common/vehicles/damage.js",
@@ -145,6 +155,7 @@
   "common/vehicles/demo/",
   "common/vehicles/demo/game.js",
   "common/vehicles/geo.js",
+  "common/vehicles/glb.js",
   "common/vehicles/index.js",
   "common/vehicles/interior.js",
   "common/vehicles/manifest.js",
@@ -152,8 +163,9 @@
   "common/vehicles/physics.js",
   "common/vehicles/traffic.js",
   "common/vehicles/vehicle.js",
+  "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 36.9,
+ "seconds": 37.2,
  "browser": "158.0.8127.88"
 }

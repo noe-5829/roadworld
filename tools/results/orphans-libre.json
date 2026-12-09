@@ -1,0 +1,197 @@
+{
+ "game": "libre",
+ "minutes": 6.0,
+ "series": [
+  {
+   "gpu_total": 55,
+   "suivies": 55,
+   "dans_scene": 53,
+   "orphelines": 2,
+   "orphelines_de_plus_2min": 0,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "24 sommets / 36 indices [position,normal,uv]",
+     "count": 2,
+     "age_max_s": 16
+    }
+   ],
+   "t": 2
+  },
+  {
+   "gpu_total": 74,
+   "suivies": 74,
+   "dans_scene": 67,
+   "orphelines": 7,
+   "orphelines_de_plus_2min": 0,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "24 sommets / 36 indices [position,normal,uv]",
+     "count": 2,
+     "age_max_s": 113
+    },
+    {
+     "forme": "1842 sommets / 0 indices [position,normal,color]",
+     "count": 2,
+     "age_max_s": 112
+    },
+    {
+     "forme": "8862 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 112
+    },
+    {
+     "forme": "1890 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 112
+    },
+    {
+     "forme": "72 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 80
+    }
+   ],
+   "t": 98
+  },
+  {
+   "gpu_total": 75,
+   "suivies": 75,
+   "dans_scene": 68,
+   "orphelines": 7,
+   "orphelines_de_plus_2min": 7,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "24 sommets / 36 indices [position,normal,uv]",
+     "count": 2,
+     "age_max_s": 220
+    },
+    {
+     "forme": "1842 sommets / 0 indices [position,normal,color]",
+     "count": 2,
+     "age_max_s": 220
+    },
+    {
+     "forme": "8862 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 220
+    },
+    {
+     "forme": "1890 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 220
+    },
+    {
+     "forme": "72 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 187
+    }
+   ],
+   "t": 206
+  },
+  {
+   "gpu_total": 79,
+   "suivies": 79,
+   "dans_scene": 63,
+   "orphelines": 16,
+   "orphelines_de_plus_2min": 2,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "324 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 8,
+     "age_max_s": 51
+    },
+    {
+     "forme": "24 sommets / 36 indices [position,normal,uv]",
+     "count": 2,
+     "age_max_s": 305
+    },
+    {
+     "forme": "828 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 1,
+     "age_max_s": 51
+    },
+    {
+     "forme": "912 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 1,
+     "age_max_s": 51
+    },
+    {
+     "forme": "120 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 1,
+     "age_max_s": 51
+    },
+    {
+     "forme": "960 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 1,
+     "age_max_s": 51
+    },
+    {
+     "forme": "948 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 1,
+     "age_max_s": 51
+    },
+    {
+     "forme": "336 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 1,
+     "age_max_s": 51
+    }
+   ],
+   "t": 291
+  },
+  {
+   "gpu_total": 88,
+   "suivies": 88,
+   "dans_scene": 68,
+   "orphelines": 20,
+   "orphelines_de_plus_2min": 19,
+   "scenes_rendues": 1,
+   "top": [
+    {
+     "forme": "324 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 8,
+     "age_max_s": 120
+    },
+    {
+     "forme": "24 sommets / 36 indices [position,normal,uv]",
+     "count": 2,
+     "age_max_s": 375
+    },
+    {
+     "forme": "1956 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 375
+    },
+    {
+     "forme": "14616 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 375
+    },
+    {
+     "forme": "1872 sommets / 0 indices [position,normal,color]",
+     "count": 1,
+     "age_max_s": 348
+    },
+    {
+     "forme": "828 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 1,
+     "age_max_s": 120
+    },
+    {
+     "forme": "912 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 1,
+     "age_max_s": 120
+    },
+    {
+     "forme": "120 sommets / 0 indices [position,color,normal] (shared)",
+     "count": 1,
+     "age_max_s": 120
+    }
+   ],
+   "t": 361
+  }
+ ],
+ "errors": []
+}
