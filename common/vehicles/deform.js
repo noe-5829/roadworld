@@ -33,6 +33,14 @@ export function createDeformer(meshes, lim) {
       for (let i = start; i < start + count; i++) { it.dead[i] = 1; it.pos[i * 3] = px; it.pos[i * 3 + 1] = py; it.pos[i * 3 + 2] = pz; }
       it.g.attributes.position.needsUpdate = true;
     },
+    /** Remet en place une plage de sommets détachée (réparation d'une pièce). */
+    revive(mi, start, count) {
+      const it = items[mi];
+      for (let i = start; i < start + count; i++) { it.dead[i] = 0; for (let k = 0; k < 3; k++) { it.pos[i * 3 + k] = it.rest[i * 3 + k]; it.nor[i * 3 + k] = it.restNor[i * 3 + k]; } }
+      it.fn = null; it.g.attributes.position.needsUpdate = true; it.g.attributes.normal.needsUpdate = true;
+    },
+    /** Efface les éraflures de la peinture (sans toucher aux creux). */
+    cleanPaint() { for (const it of items) if (it.scuff) { it.col.set(it.colRest); it.g.attributes.color.needsUpdate = true; } },
     /** Remet la tôle en forme : k = 1 → neuve. */
     relax(k) {
       for (const it of items) {

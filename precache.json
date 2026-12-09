@@ -1,5 +1,5 @@
 {
- "version": "161efe4e6d1c",
+ "version": "b81d6417ebdc",
  "files": [
   "./",
   "LICENSE",
@@ -481,6 +481,7 @@
   "common/vehicles/catalog-glb.js",
   "common/vehicles/catalog-voxel.js",
   "common/vehicles/catalog.js",
+  "common/vehicles/collisions.js",
   "common/vehicles/damage.js",
   "common/vehicles/deform.js",
   "common/vehicles/geo.js",

@@ -18,6 +18,7 @@ export function createCar(ctx, world, fx) {
   fx.ground = (x, z) => world.groundAt(x, z);
   fx.tireMark = () => {};                                             // les tampons plats de common/fx sont remplacés par les rubans de skids.js
   const skids = createSkids(ctx, (x, z) => world.terrainAt(x, z), (x, z) => world.heightAt(x, z));
+  let flyOn = false;
   const st = { pitch: 0, roll: 0, air: false, airTime: 0, boost: 0, onPad: false };
 
   const api = {
@@ -78,10 +79,11 @@ export function createCar(ctx, world, fx) {
       const s = veh.state;
       if (active) {
         const ctl = { throttle: c.throttle, steer: c.steer, brake: c.brake, handbrake: c.handbrake, nitro: false, jump: false };
+        if (!!c.fly !== flyOn) { flyOn = !!c.fly; veh.P.fly = true; tracker.reset(); }        // le vol (E) : la physique de common/vehicles le gère ; aucune cascade ni argent en vol
         real.prepare(veh, world, api.wet);
-        veh.step(dt, air.filter(ctl));
-        air.update(dt, ctl);
-        if (c.nitro && c.throttle > 0 && s.onGround) s.speed = Math.min(s.speed + 24 * (1 + 0.35 * up.boost) * dt, 78 + 6 * up.boost);
+        if (flyOn || s.flying) { veh.step(dt, { ...ctl, fly: flyOn, lift: c.lift, nitro: !!c.nitro }); }
+        else { veh.step(dt, air.filter(ctl)); air.update(dt, ctl); }
+        if (c.nitro && c.throttle > 0 && s.onGround && !s.flying) s.speed = Math.min(s.speed + 24 * (1 + 0.35 * up.boost) * dt, 78 + 6 * up.boost);
       } else {
         veh.step(dt, { throttle: 0, steer: 0, brake: 0.6, handbrake: true, nitro: false, jump: false });
       }
@@ -95,7 +97,7 @@ export function createCar(ctx, world, fx) {
       if (st.onPad) st.boost = 0.7 + 0.2 * up.boost;
       if (st.boost > 0) { st.boost -= dt; if (s.speed > 3) s.speed = Math.min(s.speed + 80 * (1 + 0.25 * up.boost) * dt, 88 + 6 * up.boost); }
       veh.repair(8 * dt);                                                 // se répare toute seule
-      if (active) tracker.update(dt);
+      if (active && !flyOn && !s.flying) tracker.update(dt);
       st.air = !s.onGround; st.airTime = st.air ? st.airTime + dt : 0; st.pitch = s.pitch; st.roll = s.roll;
       return s;
     },

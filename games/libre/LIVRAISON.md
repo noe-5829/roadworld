@@ -1,17 +1,16 @@
-# Livraison — Agent 1 : traces de freinage et de drift
+# Livraison — Agent 1 : commandes (A, Tab, voler)
 
 ## MESSAGE POUR LE CHEF
-- Fait : traces de pneus refaites pour Libre (`games/libre/drive/skids.js`, branché dans `drive/car.js`).
-- Blocage : aucun. Assets : aucun besoin.
+- Fait : (8) A = avancer sans arrêt, Tab = turbo (comme Maj), E = voler.
+- Blocage : aucun. Demande à l'agent du noyau : libellés des deux nouvelles actions (`docs/requests/1-core-libelles-commandes.md`).
+- Assets : aucun besoin.
 
-## Fait
-- Rubans fins et continus, un par roue : en dérapage ou drift, les roues arrière ; au freinage fort, les quatre. Intensité selon le glissement et la vitesse ; début de trace progressif, bord fondu.
-- Posés sur le sol : hauteur relue tous les 0,4 m (relief dessiné, ou dessus de la chaussée sur route), donc ils suivent les bosses au lieu de flotter à plat comme les anciens tampons de `common/fx` (désactivés pour Libre).
-- Teinte selon le sol : gomme noire sur route, sillon sombre herbe/terre/sable, trace bleutée sur neige, rayure claire sur glace ; rien sur l'eau ni en l'air. Plus marquées sur sol mouillé, plus sombres la nuit.
-- Disparaissent peu à peu (route 50 s, terre 25 s). Un seul maillage, un seul appel de dessin, tampon circulaire de 2 600 segments (≈ 1 km de trace) : aucun objet créé en jeu.
-- Vu à l'écran (dérapage simulé sur la route), aucune erreur console ; check-imports OK.
+## Fait (vu à l'écran, aucune erreur console ; check-imports OK)
+- **A** : la voiture (ou le personnage à pied) avance sans arrêt ; se coupe avec A, S/↓ ou Espace. Pas en vol.
+- **Tab** : turbo, identique à Maj (le navigateur ne change plus de zone : Tab est bloqué par le noyau).
+- **E** : voler / atterrir (re-appuie). Z/S vitesse, Espace monter, X descendre, Maj/Tab pour aller plus vite. Utilise le vol de `common/vehicles` (relief respecté, jamais sous le sol). Aucune cascade et aucun argent en vol (sinon ce serait une triche) ; le compteur de cascades est remis à zéro à l'atterrissage. Descendre de la voiture coupe le vol et l'avance automatique.
+- Aide en bas de l'écran mise à jour.
 
 ## À savoir
-- Test fait avec un dérapage simulé : Chromium sans GPU est trop lent pour conduire pour de vrai. À regarder sur ton Mac en vrai drift (Espace + Q/D).
-- Les traces sont discrètes de loin (fines) : dis-moi si tu les veux plus marquées.
+- Je n'ai pas conduit en vrai (Chromium sans GPU) : vol, A et turbo vus à l'écran, pas ressentis. Vitesse max en vol réglée par `common/vehicles` (120, 260 avec turbo) : dis-moi si c'est trop.
 - Pas mesuré sur un vrai M1.

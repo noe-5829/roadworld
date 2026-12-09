@@ -11443,6 +11443,27 @@ void main() {
         }
         it.g.attributes.position.needsUpdate = true;
       },
+      /** Remet en place une plage de sommets détachée (réparation d'une pièce). */
+      revive(mi, start, count) {
+        const it = items[mi];
+        for (let i = start; i < start + count; i++) {
+          it.dead[i] = 0;
+          for (let k = 0; k < 3; k++) {
+            it.pos[i * 3 + k] = it.rest[i * 3 + k];
+            it.nor[i * 3 + k] = it.restNor[i * 3 + k];
+          }
+        }
+        it.fn = null;
+        it.g.attributes.position.needsUpdate = true;
+        it.g.attributes.normal.needsUpdate = true;
+      },
+      /** Efface les éraflures de la peinture (sans toucher aux creux). */
+      cleanPaint() {
+        for (const it of items) if (it.scuff) {
+          it.col.set(it.colRest);
+          it.g.attributes.color.needsUpdate = true;
+        }
+      },
       /** Remet la tôle en forme : k = 1 → neuve. */
       relax(k) {
         for (const it of items) {
@@ -11972,11 +11993,123 @@ void main() {
     }
   });
 
+  // common/vehicles/collisions.js
+  function vehicleCollisions(ctx2) {
+    let r = regs.get(ctx2);
+    if (r) return r;
+    const set = /* @__PURE__ */ new Set(), cool = /* @__PURE__ */ new Map();
+    const tmp = { x: 0, y: 0, z: 0 }, nrm = { x: 0, y: 0, z: 0 };
+    function circles(v, out) {
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp6(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      out.length = 0;
+      for (let i = 0; i < n; i++) {
+        const zl = z0 + (z1 - z0) * (i / (n - 1));
+        out.push({ x: s.x + sn * zl, z: s.z + cs * zl, r: rad });
+      }
+      return out;
+    }
+    const ca = [], cb = [];
+    function pair(a, b, dt) {
+      const sa = a.state, sb = b.state, reach = (a.dims.length + b.dims.length) / 2 + 1.5;
+      if ((sa.x - sb.x) ** 2 + (sa.z - sb.z) ** 2 > reach * reach) return;
+      if (Math.abs(sa.y - sb.y) > 1.9 + (a.kind === "heli" || b.kind === "heli" ? 0 : 0)) return;
+      if (a.kind === "heli" && a.state.alt > 3 || b.kind === "heli" && b.state.alt > 3) return;
+      circles(a, ca);
+      circles(b, cb);
+      let best = 0, bi = -1, bj = -1;
+      for (let i = 0; i < ca.length; i++) for (let j = 0; j < cb.length; j++) {
+        const dx = ca[i].x - cb[j].x, dz = ca[i].z - cb[j].z, rr = ca[i].r + cb[j].r, d2 = dx * dx + dz * dz;
+        if (d2 < rr * rr) {
+          const pen = rr - Math.sqrt(d2);
+          if (pen > best) {
+            best = pen;
+            bi = i;
+            bj = j;
+          }
+        }
+      }
+      if (bi < 0) return;
+      let nx = ca[bi].x - cb[bj].x, nz = ca[bi].z - cb[bj].z;
+      const l = Math.hypot(nx, nz) || 1;
+      nx /= l;
+      nz /= l;
+      const ma = a.mass, mb = b.mass, tot = ma + mb, ia = 1 / ma, ib = 1 / mb;
+      const pa = best * (mb / tot) * 1.02, pb = best * (ma / tot) * 1.02;
+      sa.x += nx * pa;
+      sa.z += nz * pa;
+      sb.x -= nx * pb;
+      sb.z -= nz * pb;
+      const vn2 = (sa.vx - sb.vx) * nx + (sa.vz - sb.vz) * nz;
+      if (vn2 < 0) {
+        const e = (a.P.restitution + b.P.restitution) / 2, j = -(1 + e) * vn2 / (ia + ib);
+        sa.vx += j * ia * nx;
+        sa.vz += j * ia * nz;
+        sb.vx -= j * ib * nx;
+        sb.vz -= j * ib * nz;
+        const key2 = a.group.id < b.group.id ? a.group.id + ":" + b.group.id : b.group.id + ":" + a.group.id, t = cool.get(key2) || 0;
+        if (-vn2 > 1.5 && t <= 0) {
+          cool.set(key2, 0.2);
+          const px = (ca[bi].x + cb[bj].x) / 2, pz = (ca[bi].z + cb[bj].z) / 2;
+          tmp.x = px;
+          tmp.y = (sa.y + sb.y) / 2 + 0.6;
+          tmp.z = pz;
+          nrm.x = nx;
+          nrm.y = 0;
+          nrm.z = nz;
+          a.ram(b, tmp, nrm, -vn2);
+          if (ctx2.events) ctx2.events.emit("vehicle:collision", { a, b, relSpeed: -vn2, point: { x: px, y: tmp.y, z: pz } });
+        }
+      }
+      a.group.position.set(sa.x, a.group.position.y, sa.z);
+      b.group.position.set(sb.x, b.group.position.y, sb.z);
+    }
+    r = {
+      vehicles: set,
+      add(v) {
+        set.add(v);
+      },
+      remove(v) {
+        set.delete(v);
+      },
+      /** Une fois par pas, après avoir avancé les véhicules. */
+      update(dt) {
+        for (const [k, t] of cool) {
+          if (t - dt <= 0) cool.delete(k);
+          else cool.set(k, t - dt);
+        }
+        const list = [...set];
+        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) pair(list[i], list[j], dt);
+      },
+      /** Explosion en (x, y, z) : blesse et repousse les voisins (chute linéaire jusqu'à `radius`). from = le véhicule qui explose (épargné). */
+      splash(x, y, z, radius, maxImpulse, from) {
+        for (const v of set) {
+          if (v === from) continue;
+          const s = v.state, dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) - v.dims.width * 0.5;
+          if (d > radius) continue;
+          const k = 1 - clamp6(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
+          s.vx += nx * imp * 0.6 / Math.sqrt(v.mass);
+          s.vz += nz * imp * 0.6 / Math.sqrt(v.mass);
+          if (s.onGround) s.vy = Math.max(s.vy, imp * 0.18 / Math.sqrt(v.mass));
+          v.damage({ point: { x: s.x - nx * v.dims.width * 0.4, y: s.y + 0.7, z: s.z - nz * v.dims.width * 0.4 }, normal: { x: nx, y: 0.2, z: nz }, impulse: imp });
+        }
+      }
+    };
+    regs.set(ctx2, r);
+    return r;
+  }
+  var regs, clamp6;
+  var init_collisions = __esm({
+    "common/vehicles/collisions.js"() {
+      regs = /* @__PURE__ */ new WeakMap();
+      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
+    }
+  });
+
   // common/vehicles/damage.js
   function installDamage(R2) {
     const { THREE: THREE2, ctx: ctx2, v, tpl: tpl2, fx: fx2 } = R2;
     const tmpP = new THREE2.Vector3(), tmpN = new THREE2.Vector3(), tmpQ = new THREE2.Quaternion(), tmpC = new THREE2.Vector3(), tmpB = new THREE2.Vector3();
-    const sizeK = clamp6(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
+    const sizeK = clamp7(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
     const center = new THREE2.Vector3(0, tpl2.dims.height * 0.45, (tpl2.dims.zFront + tpl2.dims.zBack) / 2);
     const partCenters = {};
     if (tpl2.glb) {
@@ -12159,7 +12292,7 @@ void main() {
       tmpN.y *= 0.5;
       tmpN.normalize();
       if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();
-      const depth = clamp6((0.03 + impulse * 7e-3) * sizeK, 0.04, R2.maxDepth), radius = clamp6((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+      const depth = clamp7((0.03 + impulse * 7e-3) * sizeK, 0.04, R2.maxDepth), radius = clamp7((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
       if (impulse < 4.5 && !info.force) {
       } else if (!v.destroyed || info.force) R2.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
       v.dent = R2.deformer.total;
@@ -12174,7 +12307,7 @@ void main() {
       if (impulse > 8) for (const tag of DETACH) {
         const pc = partCenters[tag];
         if (!pc || v.parts[tag] === false) continue;
-        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp6((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
+        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp7((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
       }
       if (impulse > 9 && R2.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
       if (impulse > 22) for (let i = 0; i < R2.wheels.length; i++) {
@@ -12211,7 +12344,7 @@ void main() {
       v.perfK = 0.4;
       v.group.updateMatrixWorld(true);
       const wp = v.group.localToWorld(tmpC.copy(center)).clone();
-      fx2.explosion(wp, clamp6(power * (0.8 + tpl2.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
+      fx2.explosion(wp, clamp7(power * (0.8 + tpl2.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
       fx2.debris(wp, [v.color, 1382170, 10134944, 16437836], 18, { style: v.style === "voxel" ? "cubes" : "shards", speed: 9, size: 1.1 });
       for (const tag of ["hood", "door_l", "door_r", "mirror_l", "mirror_r"]) if (Math.random() < 0.85) detach(tag, 6, 1.4);
       if (Math.random() < 0.6) detach("bumper_f", 5);
@@ -12229,6 +12362,7 @@ void main() {
       v.state.vx *= 0.6;
       v.state.vz *= 0.6;
       v.state.flying = false;
+      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp7(power, 0.8, 2), 24 * clamp7(power, 0.8, 2), v);
       ctx2.events.emit("vehicle:destroyed", { vehicle: v });
     };
     v.repair = function repair(amount = v.maxHp) {
@@ -12236,7 +12370,7 @@ void main() {
       v.hp = Math.min(v.maxHp, v.hp + amount);
       if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
       else if (v.hp > before) {
-        R2.deformer.relax(clamp6((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
+        R2.deformer.relax(clamp7((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
         v.dent = R2.deformer.total;
         refreshHealth();
       }
@@ -12269,6 +12403,59 @@ void main() {
       }
       v.hp = v.maxHp;
     }
+    v.fix = function fix(what = "all") {
+      if (what === "all") {
+        const c = v.condition();
+        v.repair(v.maxHp);
+        return { all: true, before: c };
+      }
+      const done = [];
+      if (what === "wheels") {
+        for (const w of R2.wheels) if (w.lost) {
+          w.lost = false;
+          w.pivot.visible = true;
+          v.wheelsLost = Math.max(0, v.wheelsLost - 1);
+          done.push("roue");
+        }
+        v.pull = 0;
+        Object.assign(R2.sag, { tp: 0, tr: 0, ty: 0 });
+        refreshHealth();
+      } else if (what === "parts") {
+        for (const tag of DETACH) if (v.parts[tag] === false) {
+          if (!tpl2.glb) for (const [li, name] of R2.layerNames.entries()) for (const r of tpl2.layers[name].regions.get(tag) || []) R2.deformer.revive(li, r.start, r.count);
+          v.parts[tag] = true;
+          done.push(tag);
+        }
+      } else if (what === "glass") {
+        if (R2.glassState !== "ok") {
+          setGlass("ok");
+          done.push("vitres");
+        }
+      } else if (what === "paint") {
+        R2.deformer.cleanPaint();
+        done.push("peinture");
+      } else if (what === "dents") {
+        R2.deformer.relax(1);
+        v.dent = 0;
+        done.push("t\xF4le");
+      } else if (what === "fire") {
+        if (R2.flame) {
+          R2.flame.stop();
+          R2.flame = null;
+        }
+        R2.burnT = 0;
+        setBurn(0);
+        done.push("feu");
+      }
+      return done;
+    };
+    v.condition = function condition() {
+      return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R2.glassState, burning: !!R2.flame, burn: R2.burn, destroyed: v.destroyed };
+    };
+    v.repairCost = function repairCost(prices) {
+      const p = { hp: 2, wheel: 80, part: 40, glass: 30, dent: 60, ...prices || {} }, c = v.condition();
+      return Math.round((v.maxHp - v.hp) * p.hp + c.wheelsLost * p.wheel + c.partsLost.length * p.part + (c.glass !== "ok" ? p.glass : 0) + Math.min(1, c.dent / 0.4) * p.dent);
+    };
     v.reset = function reset(p) {
       fullReset();
       const s = v.state;
@@ -12338,6 +12525,7 @@ void main() {
     v.dispose = function dispose() {
       if (R2.disposed) return;
       R2.disposed = true;
+      vehicleCollisions(ctx2).remove(v);
       if (R2.flame) R2.flame.stop();
       for (const b of R2.bits) freeBit(b);
       R2.bits.length = 0;
@@ -12348,11 +12536,12 @@ void main() {
     R2.setGlass = setGlass;
     R2.setBurn = setBurn;
   }
-  var clamp6, GLASS_COL, DETACH;
+  var clamp7, GLASS_COL, DETACH;
   var init_damage = __esm({
     "common/vehicles/damage.js"() {
       init_geo();
-      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
+      init_collisions();
+      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
       GLASS_COL = { ok: 989992, cracked: 11122884, burnt: 460551 };
       DETACH = ["hood", "door_l", "door_r", "bumper_f", "bumper_r", "mirror_l", "mirror_r"];
     }
@@ -12540,7 +12729,7 @@ void main() {
         hi[k] = Math.max(hi[k], L3.pos[i + k]);
       }
     }
-    R2.maxDepth = clamp7(tpl2.dims.width * 0.12, 0.1, 0.24);
+    R2.maxDepth = clamp8(tpl2.dims.width * 0.12, 0.1, 0.24);
     R2.deformer = createDeformer(R2.layerNames.map((n) => R2.meshes[n]), { scuff: tpl2.glb && !tpl2.paintable ? [0, 1] : [0], glass: tpl2.layers.fixed.regions.get("glass") || [], maxDepth: R2.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
     const ww = rs.wheelW ?? (style === "voxel" ? 0.34 : 0.3);
     tpl2.wheels.forEach(([x, z, front, r], wi) => {
@@ -12643,6 +12832,7 @@ void main() {
       parts: { hood: true, door_l: true, door_r: true, bumper_f: true, bumper_r: true, mirror_l: true, mirror_r: true },
       triangles: tpl2.triangles,
       mass: P3.mass,
+      contactDamage: 1,
       source: tpl2.glb ? "glb" : "code",
       paintable: tpl2.glb ? tpl2.paintable : true
     };
@@ -12651,7 +12841,7 @@ void main() {
     installDamage(R2);
     R2.refreshHealth();
     v.ram = (other, point, normal, relSpeed) => {
-      const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot, b = relSpeed * 2 * v.mass / tot;
+      const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot * (other.contactDamage || 1), b = relSpeed * 2 * v.mass / tot * (v.contactDamage || 1);
       v.damage({ point, normal, impulse: a });
       other.damage({ point, normal: { x: -normal.x, y: -normal.y, z: -normal.z }, impulse: b });
     };
@@ -12753,8 +12943,8 @@ void main() {
       s.yaw = eul.y;
       const ok = upright > 0.3;
       if (ok) {
-        s.pitch = clamp7(pitch, -1.2, 1.2);
-        s.roll = clamp7(roll, -1.2, 1.2);
+        s.pitch = clamp8(pitch, -1.2, 1.2);
+        s.roll = clamp8(roll, -1.2, 1.2);
       } else {
         s.pitch = 0;
         s.roll = 0;
@@ -12810,7 +13000,7 @@ void main() {
           const want = c.aim !== void 0 ? c.aim - s.yaw : 0;
           let d = want - R2.turret;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          R2.turret += clamp7(d, -2.2 * dt, 2.2 * dt);
+          R2.turret += clamp8(d, -2.2 * dt, 2.2 * dt);
           p.pivot.rotation.y = R2.turret;
         }
       }
@@ -12871,10 +13061,11 @@ void main() {
     updateLamps();
     v.place(0, 0, 0, 0);
     if (spec.parent !== false && ctx2.scene) ctx2.scene.add(group);
+    if (spec.parent !== false && spec.collide !== false) vehicleCollisions(ctx2).add(v);
     v._R = R2;
     return v;
   }
-  var clamp7, LAMP;
+  var clamp8, LAMP;
   var init_vehicle = __esm({
     "common/vehicles/vehicle.js"() {
       init_core();
@@ -12886,8 +13077,9 @@ void main() {
       init_physics();
       init_damage();
       init_interior();
+      init_collisions();
       init_glb();
-      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
       LAMP = { headOn: 16774869, headOff: 12170138, tailOn: 14031386, tailBrake: 16734788, revOff: 3485740, revOn: 16777215, sirenA: [16724016, 5903380], sirenB: [3824383, 1317978], dead: 1579032 };
     }
   });
@@ -12967,6 +13159,7 @@ void main() {
       init_vehicle();
       init_traffic();
       init_interior();
+      init_collisions();
       init_glb();
       init_physics();
       init_manifest2();
@@ -13027,7 +13220,7 @@ void main() {
   // games/libre/drive/realism.js
   function createRealism() {
     const r = { ax: 0, pitch: 0, pv: 0, roll: 0, rv: 0, heave: 0, hv: 0, lastSpeed: 0, lastYaw: 0, lastY: 0, lastVy: 0, yawRate: 0, p0: null, ready: false, surface: "road", grip: 1, mud: 0 };
-    const clamp11 = (v, a, b) => v < a ? a : v > b ? b : v;
+    const clamp12 = (v, a, b) => v < a ? a : v > b ? b : v;
     r.base = (P3) => {
       r.p0 = { latRoad: P3.latRoad, latOff: P3.latOff, maxOff: P3.maxOff, brake: P3.brake };
     };
@@ -13050,7 +13243,7 @@ void main() {
     };
     r.visual = (dt, veh, susp = 0) => {
       const s = veh.state, g = veh.group;
-      dt = clamp11(dt, 1 / 240, 1 / 20);
+      dt = clamp12(dt, 1 / 240, 1 / 20);
       if (!r.ready) {
         r.lastSpeed = s.speed;
         r.lastYaw = s.yaw;
@@ -13066,21 +13259,21 @@ void main() {
       r.lastY = s.y;
       r.lastVy = vy;
       const f = 1 - Math.exp(-dt * 6);
-      r.ax += (clamp11(ax, -30, 30) - r.ax) * f;
-      r.yawRate += (clamp11(yr, -4, 4) - r.yawRate) * f;
+      r.ax += (clamp12(ax, -30, 30) - r.ax) * f;
+      r.yawRate += (clamp12(yr, -4, 4) - r.yawRate) * f;
       const k = 95, c = 12 + 3 * susp;
       const ground = s.onGround;
       const ay = r.yawRate * s.speed;
-      const tp = ground ? clamp11(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp11(-ay * 32e-4, -0.075, 0.075) : 0;
+      const tp = ground ? clamp12(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp12(-ay * 32e-4, -0.075, 0.075) : 0;
       r.pv += ((tp - r.pitch) * k - r.pv * c) * dt;
       r.pitch += r.pv * dt;
       r.rv += ((tr - r.roll) * k - r.rv * c) * dt;
       r.roll += r.rv * dt;
-      const forced = ground ? clamp11(-az * 0.012, -0.5, 0.5) : 0;
+      const forced = ground ? clamp12(-az * 0.012, -0.5, 0.5) : 0;
       r.hv += ((forced - r.heave) * 160 - r.hv * (14 + 4 * susp)) * dt;
       r.heave += r.hv * dt;
       if (s.landed > 1.5) r.hv -= Math.min(2.4, s.landed * 0.18) / (1 + 0.4 * susp);
-      r.heave = clamp11(r.heave, -0.16, 0.08);
+      r.heave = clamp12(r.heave, -0.16, 0.08);
       g.rotation.x += r.pitch;
       g.rotation.z += r.roll;
       g.position.y += r.heave;
@@ -13426,7 +13619,7 @@ void main() {
       bump("spin", Math.abs(a.y), Math.PI, tol.spin, a.y > 0 ? "left" : "right");
     }
     function twoWheelsStep(dt, s) {
-      const L3 = cfg.landing, lean = Math.abs(Math.asin(clamp8(ax.rightY, -1, 1))) * DEG;
+      const L3 = cfg.landing, lean = Math.abs(Math.asin(clamp9(ax.rightY, -1, 1))) * DEG;
       const sp = Math.hypot(s.vx || 0, s.vz || 0) || Math.abs(s.speed || 0);
       const ok = lean >= L3.twoWheelsMin && lean <= L3.twoWheelsMax && ax.upY > 0.1 && sp >= L3.twoWheelsMinSpeed;
       if (ok && tw.armed) {
@@ -13471,7 +13664,7 @@ void main() {
       if (!a.confirmed) return;
       const J = cfg.jump, L3 = cfg.landing;
       const distance = Math.hypot(s.x - a.x0, s.z - a.z0), impact = Math.max(0, -a.lastVy);
-      const tilt = Math.acos(clamp8(ax.upY, -1, 1)) * DEG, bail = tilt > L3.bailTilt;
+      const tilt = Math.acos(clamp9(ax.upY, -1, 1)) * DEG, bail = tilt > L3.bailTilt;
       const counted = distance >= J.minDistance && a.t >= J.minAirTime;
       if (cfg.tricks.enabled && !bail && counted && tilt <= L3.perfectTilt && impact <= L3.perfectImpact) {
         air = a;
@@ -13535,7 +13728,7 @@ void main() {
         snap.height = 0;
         snap.rotation.pitch = snap.rotation.roll = snap.rotation.yaw = 0;
       }
-      snap.tilt = Math.acos(clamp8(ax.upY, -1, 1)) * DEG;
+      snap.tilt = Math.acos(clamp9(ax.upY, -1, 1)) * DEG;
       for (const fn of observers) fn(snap);
     }
     function update(dt) {
@@ -13670,7 +13863,7 @@ void main() {
       }
     };
   }
-  var TAU, DEG, clamp8, LABELS, ROTATION_TRICKS;
+  var TAU, DEG, clamp9, LABELS, ROTATION_TRICKS;
   var init_tracker = __esm({
     "common/stunts/tracker.js"() {
       init_config();
@@ -13678,7 +13871,7 @@ void main() {
       init_money2();
       TAU = Math.PI * 2;
       DEG = 180 / Math.PI;
-      clamp8 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp9 = (v, a, b) => Math.max(a, Math.min(b, v));
       LABELS = { barrelRoll: "Tonneau", backflip: "Saut en arri\xE8re", frontflip: "Saut en avant", spin: "Vrille", twoWheels: "Deux roues", perfectLanding: "Atterrissage parfait" };
       ROTATION_TRICKS = ["barrelRoll", "backflip", "frontflip", "spin"];
     }
@@ -13710,11 +13903,11 @@ void main() {
         let pitch, roll, yaw;
         const T5 = controls.trick;
         if (T5) {
-          pitch = clamp9(T5.pitch || 0, -1, 1);
-          roll = clamp9(T5.roll || 0, -1, 1);
-          yaw = clamp9(T5.yaw || 0, -1, 1);
+          pitch = clamp10(T5.pitch || 0, -1, 1);
+          roll = clamp10(T5.roll || 0, -1, 1);
+          yaw = clamp10(T5.yaw || 0, -1, 1);
         } else {
-          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp9(controls.steer, -1, 1);
+          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp10(controls.steer, -1, 1);
           pitch = thr < -0.5 || (controls.brake || 0) > 0.5 ? 1 : spin && thr > 0.5 ? -1 : 0;
           roll = spin ? 0 : st;
           yaw = spin ? st : 0;
@@ -13736,7 +13929,7 @@ void main() {
         w.x = w.y = w.z = 0;
         apply(g);
         axes(g.quaternion, ax);
-        const tiltDeg = Math.acos(clamp9(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp9(ax.rightY, -1, 1))) * DEG2;
+        const tiltDeg = Math.acos(clamp10(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp10(ax.rightY, -1, 1))) * DEG2;
         hold = tiltDeg > L3.bailTilt ? A.bailHold : lean >= L3.twoWheelsMin && lean <= L3.twoWheelsMax && ax.upY > 0.1 ? A.holdTwoWheels : 0;
         return;
       }
@@ -13781,13 +13974,13 @@ void main() {
       }
     };
   }
-  var DEG2, clamp9;
+  var DEG2, clamp10;
   var init_air = __esm({
     "common/stunts/air.js"() {
       init_config();
       init_quat();
       DEG2 = 180 / Math.PI;
-      clamp9 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp10 = (v, a, b) => Math.max(a, Math.min(b, v));
     }
   });
 
@@ -14064,6 +14257,7 @@ void main() {
     fx2.tireMark = () => {
     };
     const skids = createSkids(ctx2, (x, z) => world2.terrainAt(x, z), (x, z) => world2.heightAt(x, z));
+    let flyOn = false;
     const st = { pitch: 0, roll: 0, air: false, airTime: 0, boost: 0, onPad: false };
     const api = {
       st,
@@ -14163,10 +14357,19 @@ void main() {
         const s = veh.state;
         if (active) {
           const ctl = { throttle: c.throttle, steer: c.steer, brake: c.brake, handbrake: c.handbrake, nitro: false, jump: false };
+          if (!!c.fly !== flyOn) {
+            flyOn = !!c.fly;
+            veh.P.fly = true;
+            tracker.reset();
+          }
           real.prepare(veh, world2, api.wet);
-          veh.step(dt, air.filter(ctl));
-          air.update(dt, ctl);
-          if (c.nitro && c.throttle > 0 && s.onGround) s.speed = Math.min(s.speed + 24 * (1 + 0.35 * up.boost) * dt, 78 + 6 * up.boost);
+          if (flyOn || s.flying) {
+            veh.step(dt, { ...ctl, fly: flyOn, lift: c.lift, nitro: !!c.nitro });
+          } else {
+            veh.step(dt, air.filter(ctl));
+            air.update(dt, ctl);
+          }
+          if (c.nitro && c.throttle > 0 && s.onGround && !s.flying) s.speed = Math.min(s.speed + 24 * (1 + 0.35 * up.boost) * dt, 78 + 6 * up.boost);
         } else {
           veh.step(dt, { throttle: 0, steer: 0, brake: 0.6, handbrake: true, nitro: false, jump: false });
         }
@@ -14187,7 +14390,7 @@ void main() {
           if (s.speed > 3) s.speed = Math.min(s.speed + 80 * (1 + 0.25 * up.boost) * dt, 88 + 6 * up.boost);
         }
         veh.repair(8 * dt);
-        if (active) tracker.update(dt);
+        if (active && !flyOn && !s.flying) tracker.update(dt);
         st.air = !s.onGround;
         st.airTime = st.air ? st.airTime + dt : 0;
         st.pitch = s.pitch;
@@ -16658,7 +16861,7 @@ void main() {
         if (tGone) tail.scale.set(0, 0, 0);
       }
       if (C2.deadT > corpse - 1.5) {
-        const sh = clamp10((corpse - C2.deadT) / 1.5, 0, 1);
+        const sh = clamp11((corpse - C2.deadT) / 1.5, 0, 1);
         model.scale.setScalar(scale * sh);
         model.updateMatrix();
       }
@@ -16794,17 +16997,17 @@ void main() {
           return;
         }
         t += dt;
-        const sp = C2.speed, moving = sp > 0.05, flying = k === "fly", swimming = k === "swim";
-        if (moving && !flying && !swimming) cycle += dt * (sp / g.stride) * TAU3;
-        amp += ((moving ? clamp10(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
+        const sp = C2.speed, moving = sp > 0.05, flying2 = k === "fly", swimming = k === "swim";
+        if (moving && !flying2 && !swimming) cycle += dt * (sp / g.stride) * TAU3;
+        amp += ((moving ? clamp11(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
         al += (C2.alert - al) * Math.min(1, dt * 5);
         const A = amp, idle = (1 - Math.min(1, A * 1.5)) * (1 - al * 0.7), ph = cycle, bob = g.bob * A;
-        const gal = isQuad && k === "trot" ? clamp10((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
-        const wk = isQuad && k === "trot" ? 1 - clamp10((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
+        const gal = isQuad && k === "trot" ? clamp11((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
+        const wk = isQuad && k === "trot" ? 1 - clamp11((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
         const e = Math.min(1, dt * 6);
         bk += (C2.bank - bk) * e;
         pt += (C2.pitch - pt) * e;
-        if (flying) fl += dt * g.flap * (1 - 0.8 * C2.glide);
+        if (flying2) fl += dt * g.flap * (1 - 0.8 * C2.glide);
         if (swimming) sw += dt * (2.2 + sp * 2.6);
         for (let i = 0; i < limbs.length; i++) {
           const L3 = limbs[i], l = L3.l, o = L3.o.rotation, role = l.role;
@@ -16839,13 +17042,13 @@ void main() {
         let pitch = 0;
         rig2.scale.y = 1 + Math.sin(t * 2.2) * 0.012 * idle - C2.hurt * 0.07;
         C2.hurt = C2.hurt > 0 ? Math.max(0, C2.hurt - dt * 5) : 0;
-        if (flying) {
+        if (flying2) {
           rig2.position.y = def.baseY + Math.sin(fl) * g.bob;
           rig2.rotation.z = bk;
           rig2.rotation.x = pt;
           pitch = pt;
         } else if (swimming) {
-          const sa = 0.18 + 0.32 * clamp10(sp / g.run, 0, 1);
+          const sa = 0.18 + 0.32 * clamp11(sp / g.run, 0, 1);
           rig2.rotation.y = Math.sin(sw - 1.1) * sa * 0.3;
           rig2.rotation.z = bk;
           rig2.rotation.x = pt;
@@ -16887,7 +17090,7 @@ void main() {
           head.rotation.x = hb.x - pitch * 0.8 - gr * 0.85 + (k === "bound" ? -Math.cos(ph) * 0.12 * A : Math.sin(ph * 2) * 0.05 * A) + Math.sin(t * 0.9) * 0.03 * idle;
           const lw = C2.look ? C2.look.w : 0;
           lk += (lw - lk) * Math.min(1, dt * 4);
-          if (C2.look) lyaw += (clamp10(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
+          if (C2.look) lyaw += (clamp11(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
           else lyaw -= lyaw * Math.min(1, dt * 4);
           head.rotation.y = hb.y + Math.sin(t * 0.55 + seed) * 0.2 * idle * (1 - gr) * (1 - lk) + lyaw * lk;
           head.rotation.z = hb.z;
@@ -16899,11 +17102,11 @@ void main() {
         }
         if (tail) {
           if (swimming) {
-            const sa = 0.18 + 0.32 * clamp10(sp / g.run, 0, 1);
+            const sa = 0.18 + 0.32 * clamp11(sp / g.run, 0, 1);
             tail.rotation.y = Math.sin(sw) * sa * 1.6;
           } else {
             tail.rotation.y = (k === "crawl" ? -Math.sin(ph) * 0.18 * A : Math.sin(ph * 2 - 0.9) * 0.25 * A) + Math.sin(t * 2.4 + seed) * 0.12 * idle;
-            tail.rotation.x = flying ? Math.sin(fl + 1) * 0.12 + pt * 0.3 : Math.sin(ph * 2 - 1.2) * 0.1 * A;
+            tail.rotation.x = flying2 ? Math.sin(fl + 1) * 0.12 + pt * 0.3 : Math.sin(ph * 2 - 1.2) * 0.1 * A;
             if (id === "scorpion") tail.rotation.x = Math.sin(t * 2) * 0.1 - 0.05;
           }
           if (tGone) tail.scale.set(0, 0, 0);
@@ -16923,13 +17126,13 @@ void main() {
     C2.update(0);
     return C2;
   }
-  var clamp10, wrapA, caches;
+  var clamp11, wrapA, caches;
   var init_creature = __esm({
     "common/creatures/creature.js"() {
       init_geo3();
       init_combat();
       init_registry();
-      clamp10 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp11 = (v, a, b) => v < a ? a : v > b ? b : v;
       wrapA = (a) => {
         while (a > Math.PI) a -= TAU3;
         while (a < -Math.PI) a += TAU3;
@@ -17649,7 +17852,7 @@ void main() {
     ctx.save.set("vehicle", cur.vehicle);
     ctx.save.set("color", cur.color);
   }
-  var MODE_FR, HELP, skyT, mirT, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, thin, thinT, mode, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, game_default;
+  var MODE_FR, HELP, skyT, mirT, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, thin, thinT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, game_default;
   var init_game = __esm({
     "games/libre/game.js"() {
       init_core();
@@ -17669,12 +17872,14 @@ void main() {
       init_trains();
       init_world();
       MODE_FR = { back: "Vue arri\xE8re", interior: "Vue int\xE9rieure", front: "Vue avant" };
-      HELP = "Z/S (ou \u2191/\u2193) avancer, reculer \xB7 Q/D (ou \u2190/\u2192) tourner \xB7 Espace frein \xE0 main \xB7 Maj turbo \xB7 C cam\xE9ra \xB7 F descendre \xB7 P photo \xB7 J journal \xB7 G garage \xB7 B boutique";
+      HELP = "Z/S (ou \u2191/\u2193) avancer, reculer \xB7 Q/D (ou \u2190/\u2192) tourner \xB7 Espace frein \xE0 main \xB7 Maj ou Tab turbo \xB7 A avancer sans arr\xEAt \xB7 E voler (Espace monter, X descendre) \xB7 C cam\xE9ra \xB7 F descendre \xB7 P photo \xB7 J journal \xB7 G garage \xB7 B boutique";
       skyT = 0;
       mirT = 0;
       thin = 1;
       thinT = 3;
       mode = "car";
+      flying = false;
+      cruise = false;
       photoOn = false;
       saveT = 0;
       helpT = 14;
@@ -17716,7 +17921,9 @@ void main() {
           // Z Q S D + flèches, voiture et à pied
           handbrake: [" "],
           jump: [" "],
-          nitro: ["Shift"],
+          nitro: ["Shift", "Tab"],
+          voler: ["e"],
+          croisiere: ["a"],
           camera: ["c"],
           interact: ["f"],
           photo: ["p"],
@@ -17845,10 +18052,22 @@ void main() {
             if (i.pressed("journal")) hud.openJournal();
             if (i.pressed("garage")) hud.openGarage(cur);
             if (i.pressed("shop")) hud.openShop(shop);
+            if (i.pressed("voler") && mode === "car") {
+              flying = !flying;
+              if (flying) cruise = false;
+              ctx.ui.toast(flying ? "Vol : Z/S vitesse, Espace monter, X descendre. E pour atterrir. (Pas d'argent en vol.)" : "Atterrissage", { kind: "info", duration: 2200 });
+            }
+            if (i.pressed("croisiere") && mode !== "car") cruise = !cruise;
+            else if (i.pressed("croisiere")) {
+              cruise = !cruise && !flying;
+              ctx.ui.toast(cruise ? "Avance sans arr\xEAt (S ou Espace pour couper)" : "Avance sans arr\xEAt : coup\xE9", { kind: "info", duration: 1400 });
+            }
             if (i.pressed("camera") && mode === "car") ctx.ui.toast(MODE_FR[rig.next()], { kind: "info", duration: 1400 });
             if (i.pressed("interact")) {
               if (mode === "car" && Math.abs(vs.speed) < 4) {
                 const lx = -Math.cos(vs.yaw), lz = Math.sin(vs.yaw);
+                flying = false;
+                cruise = false;
                 walker.place(vs.x + lx * 2.6, vs.z + lz * 2.6, vs.yaw);
                 walker.show(true);
                 mode = "foot";
@@ -17867,6 +18086,10 @@ void main() {
             rig.free(dt, { f: (i.down("accelerate") ? 1 : 0) - (i.down("brake") ? 1 : 0), r: i.axis("left", "right"), u: (i.down("up") ? 1 : 0) - (i.down("down") ? 1 : 0) }, i.down("nitro"), mdx, mdy);
           } else if (mode === "car") {
             let throttle = 0, brake = 0;
+            if (cruise && !dead && (i.down("brake") || i.down("handbrake"))) {
+              cruise = false;
+              ctx.ui.toast("Avance sans arr\xEAt : coup\xE9", { kind: "info", duration: 1e3 });
+            }
             if (!dead) {
               if (i.down("accelerate")) {
                 if (sp < -1.5) brake = 1;
@@ -17874,15 +18097,17 @@ void main() {
               } else if (i.down("brake")) {
                 if (sp > 1.5) brake = 1;
                 else throttle = -1;
-              }
+              } else if (cruise) throttle = 1;
             }
-            car.update(dt, { throttle, steer: dead ? 0 : i.axis("left", "right"), brake, handbrake: !dead && i.down("handbrake"), nitro: !dead && i.down("nitro") }, true);
+            const lift = flying && !dead ? (i.down("handbrake") || i.down("jump") ? 1 : 0) - (i.down("down") ? 1 : 0) : void 0;
+            car.update(dt, { throttle, steer: dead ? 0 : i.axis("left", "right"), brake, handbrake: !dead && !flying && i.down("handbrake"), nitro: !dead && i.down("nitro"), fly: flying, lift }, true);
             car.setView(rig.s.mode === "interior" ? "interior" : "exterior");
             rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed, boost: car.st.boost > 0, roll: car.realism.roll }, mdx, mdy, (p, q) => car.eyePose(p, q));
           } else {
             car.setView("exterior");
             car.update(dt, { throttle: 0, steer: 0, brake: 1, handbrake: true, nitro: false }, false);
-            const w = walker.s, move = dead ? 0 : (i.down("accelerate") ? 1 : 0) - (i.down("brake") ? 0.6 : 0);
+            if (cruise && !dead && i.down("brake")) cruise = false;
+            const w = walker.s, move = dead ? 0 : (i.down("accelerate") || cruise ? 1 : 0) - (i.down("brake") ? 0.6 : 0);
             const yaw = rig.foot(dt, { x: w.x, y: w.y, z: w.z }, dead ? 0 : -i.axis("left", "right") * 2.2 * dt, mdx, mdy);
             walker.update(dt, move, yaw, !dead && i.down("nitro"), !dead && i.pressed("jump"));
           }

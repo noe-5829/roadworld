@@ -9,3 +9,16 @@ Tu t'arrêtes souvent : **n'attends jamais** ; si ta liste est vide, passe à «
 
 ## Quand tu es libre
 Lance les jeux, prends des captures, cherche ce qui plante ou qui est lent, corrige dans ton dossier ou fais une demande aux autres.
+
+## Ajout 9 déc. (Noé) — nouveau travail pour l'agent 6 (tu reprends aussi les menus communs)
+Priorité 1 — **Interface commune identique dans les 3 jeux** (`common/ui/`) :
+1. **HUD identique partout** (Libre, Goofy, Arcade) : VIE à gauche, vitesse au centre (sans « km/h »), NITRO à droite, mêmes dimensions/cadres. Arcade a encore la vitesse au milieu et des infos au mauvais endroit : informations à gauche.
+2. **Étoiles de police** : vraies étoiles (style GTA V), pas des carrés — composant commun pour Goofy et Arcade.
+3. **Bouton « sortie » du coin (Arcade)** : à enlever (on ne joue pas sur téléphone) ; le bouton « Tir » ne doit rien ouvrir de faux.
+4. **Échap = un seul menu** (onglets : Reprendre, Boutique, Commandes, Réglages, Quitter), plus aucun overlay ; **bug** : ouvrir Réglages depuis la pause affiche « Pause » sans moyen de reprendre → le bouton Retour doit revenir à la pause et Reprendre doit marcher.
+5. **Commandes** : liste claire des touches actuelles, modifiables (1 à 5 inclus) ; le bouton « Commandes » doit expliquer ce qu'il fait.
+6. **Barre de NITRO** : le bug n'est toujours pas résolu (barre qui ne suit pas) — trouve-le dans le composant commun et corrige.
+7. **Boutique commune** (`common/ui/shop.js`) : modèle Smashy Road adapté — plusieurs véhicules, améliorer chaque véhicule, acheter/équiper/déséquiper des équipements (armes…), valeurs (vitesse, puissance, vie, nitro) qui changent avec véhicule + équipements, avant/après lisibles. Goofy (agent 2) et Libre (agent 1) l'utilisent ; dialogue avec eux par `docs/requests`.
+8. Cartes/points de passage : carte ouvrable, points posables (Arcade, avec agent 3).
+Priorité 2 — chargement ≤ 10 s, sauvegardes, batterie (liste existante ci-dessus). **Optimise, ne retire jamais de graphismes/effets/animaux** (chargement paresseux, instanciation, LOD).
+Priorité 3 — Menu d'accueil (voir agent interface) : le bouton Réglages doit être plus petit ; distinguer visuellement « Télécharger pour jouer hors connexion » et « Télécharger .zip » ; bouton JOUER vert uni, sans pointillés.

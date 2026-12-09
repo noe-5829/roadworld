@@ -19,11 +19,11 @@ import { createTrains } from './trains/index.js';
 import { createWorld, heightAt, SEA, roadAllowed, roadX, settlementNear } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
-const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj turbo · C caméra · F descendre · P photo · J journal · G garage · B boutique';
+const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj ou Tab turbo · A avancer sans arrêt · E voler (Espace monter, X descendre) · C caméra · F descendre · P photo · J journal · G garage · B boutique';
 let skyT = 0, mirT = 0;
 let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
-let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
+let mode = 'car', flying = false, cruise = false, photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
 const cur = { vehicle: 'vieille', color: 'creme' };
 const fwd = { x: 0, z: -1 };
 // argent : fourni par le module partagé common/stunts (préréglage « libre » : 1 $ tous les 30 m, sauts, tricks) ; Libre le garde et l'affiche
@@ -73,7 +73,7 @@ export default defineGame({
   saveSchema: 1,
   bindings: {
     accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],      // Z Q S D + flèches, voiture et à pied
-    handbrake: [' '], jump: [' '], nitro: ['Shift'], camera: ['c'], interact: ['f'],
+    handbrake: [' '], jump: [' '], nitro: ['Shift', 'Tab'], voler: ['e'], croisiere: ['a'], camera: ['c'], interact: ['f'],
     photo: ['p'], journal: ['j'], garage: ['g'], shop: ['b'], up: ['e'], down: ['x'], pause: ['Escape'],
   },
 
@@ -174,10 +174,14 @@ export default defineGame({
       if (i.pressed('journal')) hud.openJournal();
       if (i.pressed('garage')) hud.openGarage(cur);
       if (i.pressed('shop')) hud.openShop(shop);
+      if (i.pressed('voler') && mode === 'car') { flying = !flying; if (flying) cruise = false; ctx.ui.toast(flying ? 'Vol : Z/S vitesse, Espace monter, X descendre. E pour atterrir. (Pas d\'argent en vol.)' : 'Atterrissage', { kind: 'info', duration: 2200 }); }
+      if (i.pressed('croisiere') && mode !== 'car') cruise = !cruise;
+      else if (i.pressed('croisiere')) { cruise = !cruise && !flying; ctx.ui.toast(cruise ? 'Avance sans arrêt (S ou Espace pour couper)' : 'Avance sans arrêt : coupé', { kind: 'info', duration: 1400 }); }
       if (i.pressed('camera') && mode === 'car') ctx.ui.toast(MODE_FR[rig.next()], { kind: 'info', duration: 1400 });
       if (i.pressed('interact')) {
         if (mode === 'car' && Math.abs(vs.speed) < 4) {                      // descendre, à gauche de la voiture
           const lx = -Math.cos(vs.yaw), lz = Math.sin(vs.yaw);
+          flying = false; cruise = false;
           walker.place(vs.x + lx * 2.6, vs.z + lz * 2.6, vs.yaw); walker.show(true); mode = 'foot'; rig.s.footYaw = vs.yaw; rig.snap();
         } else if (mode === 'foot' && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < 5) { mode = 'car'; walker.show(false); rig.snap(); }
       }
@@ -190,17 +194,21 @@ export default defineGame({
       rig.free(dt, { f: (i.down('accelerate') ? 1 : 0) - (i.down('brake') ? 1 : 0), r: i.axis('left', 'right'), u: (i.down('up') ? 1 : 0) - (i.down('down') ? 1 : 0) }, i.down('nitro'), mdx, mdy);
     } else if (mode === 'car') {
       let throttle = 0, brake = 0;
+      if (cruise && !dead && (i.down('brake') || i.down('handbrake'))) { cruise = false; ctx.ui.toast('Avance sans arrêt : coupé', { kind: 'info', duration: 1000 }); }
       if (!dead) {
         if (i.down('accelerate')) { if (sp < -1.5) brake = 1; else throttle = 1; }
         else if (i.down('brake')) { if (sp > 1.5) brake = 1; else throttle = -1; }
+        else if (cruise) throttle = 1;
       }
-      car.update(dt, { throttle, steer: dead ? 0 : i.axis('left', 'right'), brake, handbrake: !dead && i.down('handbrake'), nitro: !dead && i.down('nitro') }, true);
+      const lift = flying && !dead ? (i.down('handbrake') || i.down('jump') ? 1 : 0) - (i.down('down') ? 1 : 0) : undefined;
+      car.update(dt, { throttle, steer: dead ? 0 : i.axis('left', 'right'), brake, handbrake: !dead && !flying && i.down('handbrake'), nitro: !dead && i.down('nitro'), fly: flying, lift }, true);
       car.setView(rig.s.mode === 'interior' ? 'interior' : 'exterior');
       rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed, boost: car.st.boost > 0, roll: car.realism.roll }, mdx, mdy, (p, q) => car.eyePose(p, q));
     } else {
       car.setView('exterior');
       car.update(dt, { throttle: 0, steer: 0, brake: 1, handbrake: true, nitro: false }, false);
-      const w = walker.s, move = dead ? 0 : (i.down('accelerate') ? 1 : 0) - (i.down('brake') ? 0.6 : 0);
+      if (cruise && !dead && i.down('brake')) cruise = false;
+      const w = walker.s, move = dead ? 0 : (i.down('accelerate') || cruise ? 1 : 0) - (i.down('brake') ? 0.6 : 0);
       const yaw = rig.foot(dt, { x: w.x, y: w.y, z: w.z }, dead ? 0 : -i.axis('left', 'right') * 2.2 * dt, mdx, mdy);
       walker.update(dt, move, yaw, !dead && i.down('nitro'), !dead && i.pressed('jump'));
     }

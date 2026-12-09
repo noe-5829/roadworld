@@ -4,6 +4,7 @@
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const GLASS_COL = { ok: 0x0f1b28, cracked: 0xa9b8c4, burnt: 0x070707 };
 import { boxPart, assemble } from './geo.js';
+import { vehicleCollisions } from './collisions.js';
 const DETACH = ['hood', 'door_l', 'door_r', 'bumper_f', 'bumper_r', 'mirror_l', 'mirror_r'];
 
 export function installDamage(R) {
@@ -192,6 +193,7 @@ export function installDamage(R) {
     setGlass('burnt'); setBurn(2); lampsOff();
     startFire(1.5); R.wreckT = 0;
     v.state.vy = Math.max(v.state.vy, 4.5); v.state.onGround = false; v.state.vx *= 0.6; v.state.vz *= 0.6; v.state.flying = false;
+    vehicleCollisions(ctx).splash(wp.x, wp.y, wp.z, 7 * clamp(power, 0.8, 2), 24 * clamp(power, 0.8, 2), v);      // l'explosion blesse et repousse les voisins
     ctx.events.emit('vehicle:destroyed', { vehicle: v });
   };
 
@@ -213,6 +215,33 @@ export function installDamage(R) {
     if (R.flame) { R.flame.stop(); R.flame = null; }
     v.hp = v.maxHp;
   }
+  // ---- réparation par pièces (garage du joueur) ----
+  /** Remet en état une partie : 'wheels' | 'parts' (capot, portes, pare-chocs, rétros) | 'glass' | 'paint' (éraflures) | 'dents' (creux) | 'fire' | 'all'. Renvoie ce qui a été réparé. */
+  v.fix = function fix(what = 'all') {
+    if (what === 'all') { const c = v.condition(); v.repair(v.maxHp); return { all: true, before: c }; }
+    const done = [];
+    if (what === 'wheels') { for (const w of R.wheels) if (w.lost) { w.lost = false; w.pivot.visible = true; v.wheelsLost = Math.max(0, v.wheelsLost - 1); done.push('roue'); } v.pull = 0; Object.assign(R.sag, { tp: 0, tr: 0, ty: 0 }); refreshHealth(); }
+    else if (what === 'parts') {
+      for (const tag of DETACH) if (v.parts[tag] === false) {
+        if (!tpl.glb) for (const [li, name] of R.layerNames.entries()) for (const r of tpl.layers[name].regions.get(tag) || []) R.deformer.revive(li, r.start, r.count);
+        v.parts[tag] = true; done.push(tag);
+      }
+    }
+    else if (what === 'glass') { if (R.glassState !== 'ok') { setGlass('ok'); done.push('vitres'); } }
+    else if (what === 'paint') { R.deformer.cleanPaint(); done.push('peinture'); }
+    else if (what === 'dents') { R.deformer.relax(1); v.dent = 0; done.push('tôle'); }
+    else if (what === 'fire') { if (R.flame) { R.flame.stop(); R.flame = null; } R.burnT = 0; setBurn(0); done.push('feu'); }
+    return done;
+  };
+  /** État de la voiture pour l'écran de réparation. */
+  v.condition = function condition() {
+    return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R.glassState, burning: !!R.flame, burn: R.burn, destroyed: v.destroyed };
+  };
+  /** Prix de la remise à neuf (prix par défaut modifiables). */
+  v.repairCost = function repairCost(prices) {
+    const p = { hp: 2, wheel: 80, part: 40, glass: 30, dent: 60, ...(prices || {}) }, c = v.condition();
+    return Math.round((v.maxHp - v.hp) * p.hp + c.wheelsLost * p.wheel + c.partsLost.length * p.part + (c.glass !== 'ok' ? p.glass : 0) + Math.min(1, c.dent / 0.4) * p.dent);
+  };
   v.reset = function reset(p) {
     fullReset();
     const s = v.state;
@@ -252,6 +281,7 @@ export function installDamage(R) {
   };
   v.dispose = function dispose() {
     if (R.disposed) return; R.disposed = true;
+    vehicleCollisions(ctx).remove(v);
     if (R.flame) R.flame.stop();
     for (const b of R.bits) freeBit(b); R.bits.length = 0;
     v.group.parent && v.group.parent.remove(v.group);
