@@ -1,0 +1,4 @@
+Road World — version à jouer sans internet
+
+Double-clique sur index.html (dans Chrome, Edge, Firefox ou Safari). Rien à installer, aucun serveur.
+Les jeux se lancent depuis le menu. Tes sauvegardes restent dans le navigateur.

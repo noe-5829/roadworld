@@ -74,3 +74,8 @@ Fusionné : agent 1 (Libre : écran jouable d'abord, modèles de la zone de dép
 ## 9 déc. (8 h) — lot 14
 Fusionné : agent 8 (véhicules : plus solides, terrain qui compte, pas de freinage en l'air, cascades en l'air, rotor, 3 looks de la voiture de Goofy, dégâts visibles, 10 nouveaux modèles), agent interface (menu : carte cliquable, bouton Réglages cubique, barre hors connexion, favicon R jaune sur bleu ; HUD VIE/NITRO, pause à onglets, boutique, gains compacts), agent 1 (maisons par biome, sol de la physique = sol dessiné, carte retirée). Menu, Libre, Goofy, Arcade, démo véhicules : 0 erreur. Racine : 645 fichiers, 16,8 Mo.
 Reste : Libre et Goofy doivent appeler `preloadVehicles` (`docs/requests/8-jeux-preload-modeles-glb.md`) ; Goofy affiche encore « Léviathan » dans la boutique (agent 2) ; accueils, boutique réelle, remorquage dépendent des agents 1, 2 et 3.
+
+## Lot 17 — version « double-clic » (9 déc.)
+- `portable/` (généré par `chef/build_portable.mjs`) : les 3 jeux et le menu marchent en ouvrant `index.html` depuis le disque (file://), sans serveur ni internet. Pages empaquetées en scripts classiques, modèles/textures embarqués (`rw-pack.js`) et servis par `rw-shim.js`. Le bouton « Télécharger le jeu en .zip » du menu télécharge ce dossier.
+- **À relancer à chaque changement de jeu** : `python3 chef/build_root.py && node chef/build_portable.mjs`.
+- Goofy : livraison regroupée (modules `economy-1..3`…), anciens fichiers numérotés retirés.

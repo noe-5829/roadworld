@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<script>window.__RW_BASE=new URL("../../",location.href).href;</script>
+<script src="../../rw-shim.js"></script>
+<script src="../../rw-pack.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Goofy</title>
+<link rel="icon" type="image/png" href="../../menu/icon/icon-192.png">
+<!-- modulepreload : généré (voir AGENT.md) ; garde cette liste à jour quand tu ajoutes ou renommes un module -->
+<link rel="modulepreload" href="../../common/core/index.js">
+<link rel="modulepreload" href="../../common/core/boot.js">
+<link rel="modulepreload" href="../../common/core/events.js">
+<link rel="modulepreload" href="../../common/core/save.js">
+<link rel="modulepreload" href="../../common/core/settings.js">
+<link rel="modulepreload" href="../../common/core/input.js">
+<link rel="modulepreload" href="../../common/core/loader.js">
+<link rel="modulepreload" href="../../common/core/perf.js">
+<link rel="modulepreload" href="../../common/core/audio.js">
+<link rel="modulepreload" href="../../common/core/origin.js">
+<link rel="modulepreload" href="../../common/core/color.js">
+<link rel="modulepreload" href="../../common/core/gpu.js">
+<link rel="modulepreload" href="../../common/core/loop.js">
+<link rel="modulepreload" href="../../common/core/debug.js">
+<link rel="modulepreload" href="../../common/ui/index.js">
+<link rel="modulepreload" href="../../common/ui/hud.js">
+<link rel="modulepreload" href="../../common/ui/dom.js">
+<link rel="modulepreload" href="../../common/ui/icons.js">
+<link rel="modulepreload" href="../../common/ui/money.js">
+<link rel="modulepreload" href="../../common/ui/overlays.js">
+<link rel="modulepreload" href="../../common/ui/pause.js">
+<link rel="modulepreload" href="../../common/ui/settings.js">
+<link rel="modulepreload" href="../../common/ui/card.js">
+<link rel="modulepreload" href="../../common/ui/garage.js">
+<link rel="modulepreload" href="../../common/ui/shop.js">
+<link rel="modulepreload" href="../../common/ui/panels.js">
+<link rel="modulepreload" href="../../common/ui/title.js">
+<link rel="modulepreload" href="../../common/core/api-version.js">
+<link rel="modulepreload" href="./game.js">
+<link rel="modulepreload" href="./engine/shared.js">
+<link rel="modulepreload" href="./engine/modules.js">
+<link rel="modulepreload" href="./world/world-1.js">
+<link rel="modulepreload" href="./render/render-1.js">
+<link rel="modulepreload" href="./world/world-2.js">
+<link rel="modulepreload" href="./world/world-3.js">
+<link rel="modulepreload" href="./world/world-4.js">
+<link rel="modulepreload" href="./player/player-1.js">
+<link rel="modulepreload" href="./config.js">
+<link rel="modulepreload" href="../../common/vehicles/index.js">
+<link rel="modulepreload" href="../../common/vehicles/catalog.js">
+<link rel="modulepreload" href="../../common/vehicles/catalog-voxel.js">
+<link rel="modulepreload" href="../../common/vehicles/build.js">
+<link rel="modulepreload" href="../../common/vehicles/geo.js">
+<link rel="modulepreload" href="../../common/vehicles/vehicle.js">
+<link rel="modulepreload" href="../../common/fx/index.js">
+<link rel="modulepreload" href="../../common/fx/particles.js">
+<link rel="modulepreload" href="../../common/vehicles/materials.js">
+<link rel="modulepreload" href="../../common/vehicles/deform.js">
+<link rel="modulepreload" href="../../common/vehicles/physics.js">
+<link rel="modulepreload" href="../../common/vehicles/damage.js">
+<link rel="modulepreload" href="../../common/vehicles/interior.js">
+<link rel="modulepreload" href="../../common/vehicles/traffic.js">
+<link rel="modulepreload" href="../../common/vehicles/manifest.js">
+<link rel="modulepreload" href="../../common/stunts/index.js">
+<link rel="modulepreload" href="../../common/stunts/tracker.js">
+<link rel="modulepreload" href="../../common/stunts/config.js">
+<link rel="modulepreload" href="../../common/stunts/quat.js">
+<link rel="modulepreload" href="../../common/stunts/money.js">
+<link rel="modulepreload" href="../../common/stunts/air.js">
+<link rel="modulepreload" href="../../common/stunts/hud.js">
+<link rel="modulepreload" href="../../common/stunts/ramps.js">
+<link rel="modulepreload" href="../../common/stunts/guide.js">
+<link rel="modulepreload" href="./save/save.js">
+<link rel="modulepreload" href="./tools/tools.js">
+<link rel="modulepreload" href="./audio/audio.js">
+<link rel="modulepreload" href="./player/player-2.js">
+<link rel="modulepreload" href="./people/people.js">
+<link rel="modulepreload" href="./traffic/traffic.js">
+<link rel="modulepreload" href="./fx/fx.js">
+<link rel="modulepreload" href="./animals/animals.js">
+<link rel="modulepreload" href="./economy/economy-1.js">
+<link rel="modulepreload" href="./bosses/bosses.js">
+<link rel="modulepreload" href="./economy/economy-2.js">
+<link rel="modulepreload" href="../../common/creatures/index.js">
+<link rel="modulepreload" href="../../common/creatures/registry.js">
+<link rel="modulepreload" href="../../common/creatures/animals.js">
+<link rel="modulepreload" href="../../common/creatures/geo.js">
+<link rel="modulepreload" href="../../common/creatures/rigs.js">
+<link rel="modulepreload" href="../../common/creatures/monsters.js">
+<link rel="modulepreload" href="../../common/creatures/ambient-models.js">
+<link rel="modulepreload" href="../../common/creatures/spider.js">
+<link rel="modulepreload" href="../../common/creatures/biomes.js">
+<link rel="modulepreload" href="../../common/creatures/creature.js">
+<link rel="modulepreload" href="../../common/creatures/spawn.js">
+<link rel="modulepreload" href="../../common/creatures/crowd.js">
+<link rel="modulepreload" href="../../common/creatures/wildlife.js">
+<link rel="modulepreload" href="../../common/creatures/ambient.js">
+<link rel="modulepreload" href="./gabriel/gabriel.js">
+<link rel="modulepreload" href="./player/player-3.js">
+<link rel="modulepreload" href="./world/world-5.js">
+<link rel="modulepreload" href="./police/police.js">
+<link rel="modulepreload" href="./foot/foot.js">
+<link rel="modulepreload" href="./cannon/cannon.js">
+<link rel="modulepreload" href="./economy/economy-3.js">
+<link rel="modulepreload" href="./ui/ui-1.js">
+<link rel="modulepreload" href="./player/player-4.js">
+<link rel="modulepreload" href="./ui/ui-2.js">
+<link rel="modulepreload" href="./render/render-2.js">
+<link rel="modulepreload" href="./boot/boot.js">
+<link rel="stylesheet" href="../../common/ui/base.css">
+<link rel="stylesheet" href="ui/style.css">
+<script>addEventListener('error', function (e) { var b = document.getElementById('play'), h = document.getElementById('playhint'); if (b) { b.textContent = 'Erreur'; b.disabled = true; } if (h) h.textContent = String(e.message || e.error || ''); });</script>
+</head>
+<body data-theme="goofy">
+<div id="app"></div>
+<aside id="gshop" hidden><h3>Boutique</h3><ul id="shop"></ul><div id="pgr"></div></aside>
+<section id="garage" hidden aria-label="Voitures"><main><h1>Voitures</h1><p class="lead" id="gar-lead"></p><ul id="gar-list" class="rw-list"></ul><div class="row"><button class="rw-btn" id="gar-close" type="button">Fermer (K)</button></div><p class="lead">↑ ↓ pour choisir · Entrée pour acheter ou choisir · K pour fermer</p></main></section>
+<div id="hurt"></div>
+<section id="cheats" hidden aria-label="Triches">
+<main>
+  <h1>Triches</h1>
+  <p class="lead">Pour Goofy seulement. Les réglages s'appliquent tout de suite et restent dans la sauvegarde de Goofy.</p>
+  <section class="card"><h2>Argent</h2>
+    <div class="row"><div class="val" id="ch-moneyv">0 $</div><button class="rw-btn rw-btn--small" data-m="10000">10 k</button><button class="rw-btn rw-btn--small" data-m="100000">100 k</button><button class="rw-btn rw-btn--small" data-m="1000000">1 M</button></div>
+    <input id="ch-money" type="range" min="0" max="1000000" step="1000" value="0" aria-label="Argent">
+    <div class="row"><button class="rw-btn rw-btn--small" id="ch-givemoney">Donner cet argent</button></div>
+  </section>
+  <section class="card"><h2>Vitesse maximale</h2>
+    <div class="row"><div class="val" id="ch-vmaxv">normale</div><button class="rw-btn rw-btn--small" data-v="0">Normale</button><button class="rw-btn rw-btn--small" data-v="400">400</button><button class="rw-btn rw-btn--small" data-v="900">900</button><button class="rw-btn rw-btn--small" data-v="1500">1500</button></div>
+    <input id="ch-vmax" type="range" min="0" max="1500" step="10" value="0" aria-label="Vitesse maximale">
+  </section>
+  <section class="card"><h2>Pouvoirs</h2>
+    <label class="chk"><input id="ch-god" type="checkbox"> Indestructible</label>
+    <label class="chk"><input id="ch-nitro" type="checkbox"> Nitro infini</label>
+    <label class="chk"><input id="ch-nopolice" type="checkbox"> Plus de police (zéro étoile)</label>
+    <div class="row"><button class="rw-btn rw-btn--small rw-btn--danger" id="ch-remlev">Retirer le Bolide X et le canon</button></div>
+  </section>
+  <section class="card"><h2>Ma voiture</h2><div class="row"><button class="rw-btn rw-btn--small" data-evo="0">Verte moche</button><button class="rw-btn rw-btn--small" data-evo="1">Rouge</button><button class="rw-btn rw-btn--small" data-evo="2">Jaune</button><button class="rw-btn rw-btn--small" id="ch-biomemon">Monstre du biome</button><button class="rw-btn rw-btn--small" id="ch-disco">Mode disco</button></div></section>
+  <div class="row"><button class="rw-btn" id="ch-close">Fermer</button></div>
+  <p class="msg" id="ch-msg"></p>
+</main>
+</section>
+
+<div id="start">
+  <aside id="cmds">
+    <div class="sign">Commandes</div>
+    <div class="grp"><h3>Conduire · marcher</h3>
+      <div class="r"><span><kbd>Z</kbd></span>Avancer (ou ↑)</div>
+      <div class="r"><span><kbd>S</kbd></span>Reculer · freiner (ou ↓)</div>
+      <div class="r"><span><kbd>Q</kbd><kbd>D</kbd></span>Gauche · droite (ou ←→)</div>
+      <div class="r"><span><kbd>Espace</kbd></span>Drift · monter</div>
+    </div>
+    <div class="grp"><h3>Spécial Goofy</h3>
+      <div class="r"><span><kbd>Tab</kbd></span>Nitro</div>
+      <div class="r"><span><kbd>A</kbd></span>Avancer sans arrêt</div>
+      <div class="r"><span><kbd>E</kbd></span>Vol</div>
+      <div class="r"><span><kbd>R</kbd></span>Turbo</div>
+      <div class="r"><span><kbd>X</kbd></span>Conduite normale</div>
+    </div>
+    <div class="grp"><h3>Jeu</h3>
+      <div class="r"><span><kbd>1</kbd>–<kbd>9</kbd></span>Boutique</div>
+      <div class="r"><span><kbd>F</kbd></span>Descendre · monter</div>
+      <div class="r"><span><kbd>C</kbd></span>Rappeler la voiture</div>
+      <div class="r"><span><kbd>V</kbd></span>Changer de vue</div>
+      <div class="r"><span><kbd>K</kbd></span>Voitures</div>
+      <div class="r"><span><kbd>U</kbd></span>Améliorer la voiture</div>
+      <div class="r"><span><kbd>H</kbd></span>Panneaux</div>
+      <div class="r act" id="gabrow" title="Choisir l'image affichée sur la tête de Gabriel Vatal (Maj+G pour la retirer)"><span><kbd>Clic</kbd></span><b>Image de Gabriel<i>✓</i></b></div>
+    </div>
+  </aside>
+  <input type="file" id="gabfile" accept="image/*" hidden>
+  <main id="mid"><div class="logo">Goofy</div><div class="tag">On fait n’importe quoi. Tout casser, tout grimper, tout acheter.</div><button id="play" class="rw-btn" disabled>Chargement…</button><button id="settingsbtn" class="rw-btn rw-btn--secondary" type="button">Réglages</button></main>
+  <aside id="side">
+    <section id="pgcard" class="card" aria-label="Ta progression">
+      <h2>Ta progression</h2>
+      <p id="pgfresh" class="fresh">Nouvelle partie</p>
+      <ul id="pgrows" class="rw-list">
+        <li class="rw-row"><span>Argent</span><b class="rw-val" id="pg-money">0 $</b></li>
+        <li class="rw-row"><span>Niveau</span><b class="rw-val" id="pg-level">Niveau 1</b></li>
+        <li class="rw-row"><span>Record de saut</span><b class="rw-val" id="pg-jump">0 m</b></li>
+        <li class="rw-row"><span>Voitures</span><b class="rw-val" id="pg-cars">1</b></li>
+        <li class="rw-row"><span>Biomes visités</span><b class="rw-val" id="pg-biomes">0</b></li>
+        <li class="rw-row"><span>Monstres vaincus</span><b class="rw-val" id="pg-monsters">0</b></li>
+      </ul>
+    </section>
+    <button id="pgwipe" class="wipe" type="button" hidden>Effacer la partie</button>
+  </aside>
+</div>
+<script src="../../vendor/three/three.min.js"></script>
+<script src="rw-index.1.js"></script>
+</body>
+</html>

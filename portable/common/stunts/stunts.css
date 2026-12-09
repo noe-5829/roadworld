@@ -1,0 +1,31 @@
+/* Cascades : compteur de longueur de saut, pastilles de tricks, gain. Briques de common/ui (rw-num, rw-tag, jetons --rw-*, rw-pop).
+   Règles de docs/DESIGN.md : angles droits, contour noir, ombre pleine, aucun flou ni dégradé ; animations par paliers sur transform/opacity. */
+.rw-stunt { position: fixed; left: 50%; top: calc(var(--u) * 5); width: calc(var(--u) * 34); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); font-family: var(--rw-font-pixel); color: var(--rw-white); pointer-events: none; user-select: none; }
+.rw-stunt[hidden] { display: none; }
+.rw-stunt[data-pos="left"] { left: calc(var(--u) * 3); top: calc(var(--u) * 30); transform: none; align-items: flex-start; }
+.rw-stunt[data-pos="right"] { left: auto; right: calc(var(--u) * 3); transform: none; align-items: flex-end; }
+.rw-stunt__main { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .7); }
+.rw-stunt[data-state="tricks"] .rw-stunt__main { display: none; }
+.rw-stunt__tags { display: flex; gap: calc(var(--u) * .6); align-items: center; }
+.rw-stunt__tags [hidden] { display: none; }
+.rw-stunt .rw-tag { display: inline-flex; align-items: center; box-shadow: calc(var(--rw-shadow-size) * .6) calc(var(--rw-shadow-size) * .6) 0 var(--rw-ink); }
+.rw-stunt .rw-tag svg, .rw-stunt__trick svg { height: 1.05em; width: auto; margin-right: .4em; fill: currentColor; shape-rendering: crispEdges; }
+.rw-stunt__tag { background: var(--rw-accent); color: var(--rw-accent-ink); }
+.rw-stunt__dist { font-size: calc(var(--u) * 7); line-height: 1; }
+.rw-stunt__dist small { font-size: .42em; margin-left: .15em; }
+.rw-stunt[data-state="land"] .rw-stunt__dist { color: var(--rw-accent); }          /* figé : prend la couleur du jeu */
+.rw-stunt__est { font-size: calc(var(--u) * 2.2); line-height: 1; color: var(--rw-money); opacity: .8; }
+.rw-stunt__split { font-size: calc(var(--u) * 1.15); line-height: 1.2; color: var(--rw-paper); opacity: .85; text-align: center; }
+.rw-stunt__combo { box-shadow: calc(var(--rw-shadow-size) * .6) calc(var(--rw-shadow-size) * .6) 0 var(--rw-ink); font-size: calc(var(--u) * 1.5); animation: rw-pop .28s steps(4) both; }
+.rw-stunt__combo[hidden] { display: none; }
+.rw-stunt__combo.is-lost { background: var(--rw-red-deep); color: var(--rw-white); }
+.rw-stunt__est[hidden], .rw-stunt__gain[hidden], .rw-stunt__split[hidden] { display: none; }
+.rw-stunt__gain { font-size: calc(var(--u) * 2.8); line-height: 1; color: var(--rw-money); animation: rw-pop .28s steps(4) both; }
+.rw-stunt__feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .7); }
+.rw-stunt__trick { display: flex; align-items: center; padding: .35em .8em .4em; font-size: calc(var(--u) * 1.7); line-height: 1; background: var(--rw-accent); color: var(--rw-accent-ink); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); animation: rw-pop .28s steps(4) both; }
+.rw-stunt__trick b { font-weight: 400; }
+.rw-stunt__trick i { font-style: normal; margin-left: .7em; opacity: .75; }
+.rw-stunt__trick.is-lost { background: var(--rw-red-deep); color: var(--rw-white); }
+.rw-stunt__trick.is-lost b { text-decoration: line-through; }
+@keyframes rw-stunt-pop2 { from { transform: translateY(calc(var(--u) * 2)) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+.rw-reduced .rw-stunt__trick, .rw-reduced .rw-stunt__gain, .rw-reduced .rw-stunt__combo { animation: none; }

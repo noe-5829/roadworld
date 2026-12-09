@@ -1,30 +1,28 @@
-# Mission 6 · Goofy — livraison
+# Goofy (agent 2) — livraison 1 : nettoyage, Bolide X, monstres, chargement
 
-Contenu du zip : `games/goofy/`, `legacy/` (v17 d'origine, intacte), ce fichier. Les deux demandes sont dans `docs/requests/` du dépôt (copies à la fin).
+## MESSAGE POUR LE CHEF
+Première livraison de ma liste `docs/TRAVAIL/agent-2-goofy.md` (je livre petit et souvent). **Fait** : plus de brain rot ni de trucs aléatoires, billets discrets, le Léviathan devient le **Bolide X** (en vente après 5 h de jeu, jamais donné), nitro qui se vide, monstres qui mordent et se séparent, animaux plus faciles à tuer, remorquage proportionnel, chargement regroupé + `modulepreload`. **Pas encore fait** : adoption de `common/world/`, armes (mitrailleuse, lance-roquettes, lames, canon amélioré), physique et loi de vol de Libre, pause Échap unique avec onglet Boutique, HUD (barres, étoiles), voitures de trafic plus belles, traces de dérapage commune. Détails et demandes aux autres agents ci-dessous. `check-imports` OK ; mesure du testeur : 0 erreur, **224 appels / 405 000 triangles** (p95).
 
-## Fait
-- **Modules ES** : les 31 fichiers du premier jet (flammes et 18 œufs conservés) sont des modules ES, chargés dans l'ordre de la v17. Rien de hors-ligne n'a été ajouté : aucun CDN, polices et Three.js viennent du dépôt.
-- **Noyau** : `boot()` + `game.js` ; boucle, rendu, pause, résolution et sauvegarde sont ceux du noyau. Les écouteurs, minuteries et `localStorage` du jeu sont retirés (sauf l'import v17, voir plus bas).
-- **Sauvegarde** : `ctx.save`, clé `progress` (argent, achats, compteurs, œufs) et `gabriel`. Reprise unique de l'ancienne progression v17 (`save/v17-import.js`).
-- **Interface** : HUD thème Goofy, pause, réglages, billets, toasts, écran de fin = `common/ui`. Accueil et boutique refaits aux couleurs, polices et boutons du menu (plus de polices ni de CSS à part).
-- **Esprit Goofy** : Léviathan dès le départ (`config.js`), étoiles de police désactivables par une constante (`POLICE_STARS`), touche **G** = un truc goofy au hasard : screamer (visuel, sans son, coupé si « moins d'animations »), canard géant, soirée des cônes, gros chat, stonks (+10 000 $), mode disco, fausse erreur, « tout en même temps ».
-- **Page de triche** `cheats.html` : argent jusqu'à 1 000 000 $, vitesse maximale (jusqu'à 1500 km/h), indestructible, nitro infini, plus de police, trucs goofy au départ. Elle n'écrit que dans la sauvegarde de Goofy. Accès : carré discret en bas à droite de l'écran d'accueil.
-- **Demandes** : réglages → `docs/requests/6-2-bouton-discret.md` (agent 2) ; import v17 → `docs/requests/6-chef-import-sauvegarde-v17.md` (chef).
-- **Son** : tout retiré. **Déformation de carrosserie** : désactivée. **Fumée** : plus de fumée sur le capot.
-- **Vue intérieure** : tableau de bord plus bas, pare-brise dégagé (pavillon reculé), écran bleu et compteur supprimés (un seul compteur d'argent, celui du HUD), volant plus petit.
-- **Sapin** : un seul, accroché au rétroviseur, se balance dans les virages ; plus d'effets autour.
-- **Flammes de capot** : objet fixé à la voiture (langues de feu en fusion additive, plus grandes et vives), allumées à moins de 40 % de vie, brasier sur épave ; plus basses en vue intérieure ; aucune sphère.
-- Testé dans un navigateur sans interface : chargement, démarrage, conduite, vues, flammes, tricheur, touche G — aucune erreur console. Pas de test sur appareil réel ni de mesure de performance.
+## Fait (dans l'ordre de ma liste)
+1. **Plus aucun brain rot, plus aucun truc aléatoire.** Les monstres « brainrot » sont supprimés (code compris), la touche G ne fait plus rien, le canard / cônes / chat / stonks / fausse erreur sont supprimés. Il ne reste que de vrais animaux (`common/creatures`), les monstres de biome (avec une chance) et les boss déclenchés par le joueur (boutique, triche). Seul reste un bouton « Mode disco » dans les triches.
+2. **Billets** : un seul à la fois, seulement pour un gain de 150 $ ou plus, près du compteur d'argent (en haut à droite), plus jamais au milieu de l'écran.
+3. **Bolide X** : le nom « Léviathan » n'existe plus nulle part (jeu, boutique, code, notes). Il se vend 1 000 000 $ **après 5 h de jeu** (la boutique affiche « 5 h » et refuse sans débiter avant), il n'est jamais donné. Testé : refusé à 0 h (argent intact), acheté à 5 h.
+4. **Nitro** : la barre descend pour tout le monde (avant, le Léviathan la gardait pleine). Seule la triche la rend infinie.
+5. **Monstres** : ils **mordent** (dégâts à la voiture, plus forts avec le niveau, avec une pause entre deux morsures) et **se séparent** (deux monstres ne se rentrent plus dedans). Mort « dévoré par un monstre ».
+6. **Animaux** : plus faciles à tuer (ils fuient moins vite, uniquement de près, zone de contact plus grande).
+7. **Remorquage / hôpital** : prix proportionnel à l'argent, au coût de la réparation et au niveau d'amélioration de la voiture, sans hasard.
+8. **Voiture de départ moche** : un message explique de l'améliorer (touche U ou boutique). La voiture jaune (8 améliorations + 5 h) reste en place.
+9. **Chargement** : les modules de Goofy sont regroupés par dossier (37 fichiers → 29 groupes, tous ≤ 600 lignes) et `index.html` précharge les 99 modules de la page (`modulepreload`, liste régénérable par `games/goofy/make-preload.py`). Mesure : 112 requêtes jusqu'à « Jouer » (100 modules JS, toutes en parallèle), prêt en ~5,8 s dans mon navigateur sans carte graphique. Les modules de `common/` (≈ 66) ne sont pas à moi : les regrouper allégerait encore davantage.
 
-## Pas fait
-- **`common/sky` (ciel, météo)** : le ciel, le brouillard et le cycle jour/nuit sont encore ceux de la v17 (`render/11-sky.js`). Les remplacer change l'ambiance de chaque biome ; à faire avec Noé devant l'écran.
-- **`common/render` (chargement par zones)** : les chunks de la v17 sont conservés.
-- **Commandes du noyau** : les touches sont lues au clavier brut, donc non modifiables (le menu Commandes du noyau ne les liste pas). La liste est dans le panneau du HUD et sur l'accueil.
-- **Bouton dans les réglages** : impossible sans toucher `common/ui` (demande faite).
-- **Étape 2** (véhicules, déformation réaliste, personnages, effets) : en attente de la mission 4.
-- `START_MONEY` dans `config.js` n'est pas encore branché.
+## Pas fait (prochaines livraisons)
+- **Adoption de `common/world/`** : toujours le monde de la v17 portée. Chantier le plus lourd (routes, trafic, villes, structures, sites, collisions) : je le prends en priorité à la prochaine livraison.
+- **Armes** (mitrailleuse, lance-roquettes, lames/pics, canon amélioré), **physique et loi de vol/saut de Libre** (dépend du monde commun), **sang/gore** (avec l'agent 7), **pause Échap unique avec onglet Boutique** (les panneaux Voitures et Triche restent des fenêtres séparées en attendant), **HUD** (barres VIE et NITRO, vitesse au centre sans « km/h », vraies étoiles).
 
-## À savoir
-- `tools/check-imports.mjs` : 2 erreurs, toutes dans `save/v17-import.js` (accès direct au stockage, exception assumée, voir la demande au chef).
-- L'image de Gabriel « du dossier » de la v17 n'existe plus ; elle se choisit en cliquant sa ligne.
-- Accessibilité : `prefers-reduced-motion` supprime le flash du screamer et le mode disco.
+## Demandes aux autres agents
+- **Agent interface / menus** : (a) un onglet « Boutique » dans le menu pause (Échap) pour que Goofy n'ait qu'un seul menu ; (b) HUD `goofy` : barre VIE à gauche, barre NITRO à droite, vitesse au centre sans « km/h », étoiles de recherche en vraies étoiles.
+- **Agent 8 (véhicules) / assets** : modèles de voitures de trafic plus beaux pour Goofy (les voitures de trafic de Goofy sont encore ses boîtes en code) ; un réglage public des points de vie (`v.setHp`) et un éclairage propre de la cabine.
+- **Agent 1 (Libre / monde)** : traces de dérapage communes.
+- **Agent 7 (créatures)** : sang / gore commun pour les monstres.
+
+## Limites des tests
+Navigateur sans accélération graphique (jeu très ralenti) : états, touches, achats, morsures, séparation, évolution, effacement, chargement vérifiés ; sensations et vitesses réelles à confirmer sur une vraie machine.

@@ -1,0 +1,127 @@
+// Groupe de modules (62-shop.js, wildlife.js) : moins de requêtes au chargement. Voir AGENT.md.
+import { GS, host } from '../engine/shared.js';
+import { ents, pushCreature, spawnBoss, spawnChaos, spawnGabriel, spawnMeteors } from '../bosses/bosses.js';
+import { $ } from '../player/player-1.js';
+import { createBiomeTracker, createCreature, planSpawn, setBiomeAlias } from '../../../common/creatures/index.js';
+import { ROAD_HALF, WATER, roadOffset, surfaceAt } from '../world/world-1.js';
+
+// ======== economy/62-shop.js ========
+// (les fonctions des fichiers chargés plus tard sont appelées à l'achat, pas lues au chargement : d'où les « () => »)
+// ================= boutique : triée par prix, touche 1 = réparer, puis les articles du moins cher au plus cher =================
+// « Réparer » est un service : son prix suit les dégâts (10 $ par point de vie). Les équipements achetés restent (✓) et sont sauvegardés.
+export const SHOP = [
+  { n: 'Réparer', cost: () => GS.repairCost(), pay: (...a) => GS.buyRepair(...a) },
+  { n: 'Gabriel Vatal', cost: 300, fn: spawnGabriel },
+  { n: 'Pluie de météores', cost: 400, fn: spawnMeteors },
+  { n: 'Boss', cost: 500, fn: spawnBoss },
+  { n: 'Chaos total', cost: 600, fn: spawnChaos },
+  { n: 'Blindage', cost: 3000, fn: () => GS.buyArmor(), own: () => GS.armorOn },
+  { n: 'Moteur renforcé', cost: 25000, fn: () => GS.buyEngine(), own: () => GS.engineOn },
+  { n: 'Canon automatique', cost: 100000, fn: () => GS.buyCannon(), own: () => GS.cannonOn },
+  { n: 'Bolide X', cost: 1000000, gate: () => GS.bolideGate(), fn: () => GS.buyBolide(), own: () => GS.levOn },
+  { n: 'Araignée géante', cost: 800, fn: () => GS.spawnSpider() }
+];
+const costOf = it => typeof it.cost === 'function' ? it.cost() : it.cost;
+function shopPrice(c) {                    // prix courts : la colonne reste étroite (100 k$, 1 M$)
+  if (c >= 1e6) return (c / 1e6) + ' M$';
+  if (c >= 1e4) return (c / 1e3) + ' k$';
+  return GS.fmtMoney(c) + ' $';
+}
+const shopRows = [];
+const shopPEl = [];
+const shopCls = [];
+const shopTxt = [];
+{
+  const box = $('shop');
+  SHOP.forEach((it, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = '<kbd>' + ((i + 1) % 10) + '</kbd><span class="p"></span><span class="n">' + it.n + '</span>';
+    box.appendChild(li); shopRows.push(li); shopPEl.push(li.children[1]);
+  });
+}
+function refreshShop() {                 // n'écrit dans la page que si l'état d'une ligne change
+  GS.shopDirty = false;
+  for (let i = 0; i < SHOP.length; i++) {
+    const it = SHOP[i], own = it.own ? it.own() : false, c = costOf(it);
+    let txt, cls;
+    if (own) { txt = '✓'; cls = 'own'; }
+    else if (it.gate && it.gate()) { txt = '5 h'; cls = 'no'; }                       // pas encore en vente
+    else if (it.pay) { txt = c > 0 ? shopPrice(c) : '—'; cls = c > 0 && GS.money >= GS.REPAIR_SHOP ? 'ok' : 'no'; }
+    else { txt = shopPrice(c); cls = GS.money >= c ? 'ok' : 'no'; }
+    if (shopCls[i] !== cls) { shopCls[i] = cls; const r = shopRows[i]; r.classList.toggle('ok', cls === 'ok'); r.classList.toggle('no', cls === 'no'); r.classList.toggle('own', cls === 'own'); }
+    if (shopTxt[i] !== txt) { shopTxt[i] = txt; shopPEl[i].textContent = txt; }
+  }
+}
+GS.refreshShop = refreshShop;
+export function shopMsg(t, bad) {
+  host.ctx.ui.toast(t, { kind: bad ? 'bad' : 'good', duration: 1500 });
+}
+function flashRow(i, cls) { const r = shopRows[i]; r.classList.remove('hit', 'deny'); void r.offsetWidth; r.classList.add(cls); }
+function buyShop(i) {
+  const s = SHOP[i];
+  if (!s || !GS.started || GS.gameOver) return;
+  if (s.pay) { flashRow(i, s.pay() ? 'hit' : 'deny'); GS.saveSoon(); return; }     // l'article règle lui-même son paiement
+  if (s.own && s.own()) { shopMsg('Déjà installé', false); flashRow(i, 'deny'); return; }
+  if (s.gate) { const g = s.gate(); if (g) { shopMsg(s.n + ' : ' + g, true); flashRow(i, 'deny'); return; } }          // pas encore en vente : rien n'est débité
+  const c = costOf(s);
+  if (GS.money < c) { shopMsg('Il manque ' + GS.fmtMoney(c - GS.money) + ' $', true); flashRow(i, 'deny'); return; }
+  GS.money -= c; GS.setMoney();
+  s.fn(); shopMsg(s.n, false); flashRow(i, 'hit'); GS.saveSoon();
+}
+GS.buyShop = buyShop;
+
+// ======== economy/wildlife.js ========
+setBiomeAlias('forest', 'birch'); setBiomeAlias('savanna', 'plains'); setBiomeAlias('snow', 'taiga'); setBiomeAlias('swamp', 'plains'); setBiomeAlias('badlands', 'desert');
+// biomes du monde de la v17 (0 Toundra, 1 Taïga, 2 Plaines, 3 Forêt, 4 Jungle, 5 Savane, 6 Désert, 7 Badlands, 8 Marais, 9 Bouleaux) → biomes du module
+const MAP = ['taiga', 'taiga', 'plains', 'birch', null, 'plains', 'desert', 'desert', 'plains', 'birch'];
+const biomeId = () => {
+  const P = GS.P;
+  if (GS.CITY.mask(P.x, P.z) > 0.5) return 'city';
+  if (surfaceAt(P.x, P.z) > 85) return 'mountain';
+  return MAP[GS.curBiome] || null;
+};
+const tracker = createBiomeTracker({ cooldown: 45, delay: [3, 10] });
+const tier = () => (host.ctx.perf.tier && host.ctx.perf.tier.maxCars <= 6 ? 0 : host.ctx.perf.tier && host.ctx.perf.tier.maxCars <= 14 ? 1 : 2);
+const MAX_ANI = [3, 6, 8];                              // animaux au plus, selon le palier de performance
+const animalCount = () => ents.reduce((n, e) => n + (e.kind === 'wildani' ? 1 : 0), 0);
+const okSpot = (x, z) => surfaceAt(x, z) > WATER + 1 && Math.abs(roadOffset(x, z)) > ROAD_HALF + 3;      // ni sur la route ni dans l'eau
+const ground = (x, z) => Math.max(surfaceAt(x, z), WATER);
+
+function context() {
+  return {
+    anchor: { x: GS.P.x, z: GS.P.z }, heading: GS.P.yaw, groundAt: ground, accept: okSpot, style: 'lowpoly',
+    daylight: GS.daylight, speed: Math.hypot(GS.P.vx, GS.P.vz), money: GS.money, difficulty: (GS.level - 1) / 6,
+  };
+}
+function spawnAnimals(biome) {
+  const room = MAX_ANI[tier()] - animalCount(); if (room <= 0) return;
+  const plan = planSpawn(biome, Object.assign(context(), { threat: 'none', animals: true, maxAnimals: room, density: [0.3, 0.5, 0.7][tier()] }));
+  for (const a of plan.animals) {
+    const cr = createCreature(a.type, { style: 'lowpoly', variant: a.variant }); cr.play(a.anim || 'idle');
+    pushCreature('wildani', cr, a.x, a.z, a.yaw, { hp: 1, maxhp: 1, r: Math.max(1.8, cr.info.radius * 1.5), spd: Math.min(cr.info.runSpeed || 8, 6), reward: 20 + 5 * GS.level, name: cr.name });
+  }
+}
+function spawnMonsters(plan) {
+  const th = plan.threat; if (!th || th.role !== 'monster') return;         // jamais l'araignée géante : pas de boss tout seul
+  const extra = Math.min(3, Math.floor((GS.level - 1) / 2));                  // la difficulté monte : plus de monstres
+  let first = null;
+  for (let k = 0; k <= extra; k++) {
+    const x = th.x + (Math.random() - 0.5) * 14 * (k ? 1 : 0), z = th.z + (Math.random() - 0.5) * 14 * (k ? 1 : 0);
+    const cr = createCreature(th.type, { style: 'lowpoly', variant: th.variant }); cr.play('walk');
+    const E = pushCreature('wildmon', cr, x, z, th.yaw, { hp: 3, maxhp: 3, r: Math.max(2, cr.info.radius * 1.1), spd: 11, reward: 120, name: cr.name });
+    if (!first) first = E;
+  }
+  host.ctx.ui.toast((first ? first.name : 'Un monstre') + (extra ? ' et ' + extra + ' de ses amis' : '') + ' arrive !', { kind: 'bad', duration: 2600 });
+}
+// déclencheur du joueur : le monstre du biome tout de suite (triche, boutique plus tard)
+GS.spawnBiomeMonster = () => {
+  const id = biomeId() || 'taiga';
+  spawnMonsters(planSpawn(id, Object.assign(context(), { threat: 'monster', animals: false, rng: () => 0.01 })));
+};
+GS.tickWildlife = dt => {
+  const id = biomeId();
+  for (const ev of tracker.update(dt, Object.assign(context(), { biome: id }))) {
+    if (ev.type === 'enter') spawnAnimals(ev.biome);
+    else if (ev.type === 'threat') spawnMonsters(ev.plan);
+  }
+};

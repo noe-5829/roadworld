@@ -1,0 +1,95 @@
+/* Jetons de design de Road World : SEULE source des couleurs et des tailles (docs/DESIGN.md).
+   Valeurs relevées par échantillonnage des captures de référence (aplats) puis arrondies. */
+:root {
+  /* encre et fonds */
+  --rw-ink: #12120e;          /* contours noirs, ombres pleines */
+  --rw-night: #171d26;        /* fond d'interface sombre (relevé : #171d24) */
+  --rw-night-2: #222c38;      /* panneau sur fond sombre */
+  --rw-paper: #f4f2e9;        /* blanc cassé : chiffres, textes */
+  --rw-white: #ffffff;
+  /* couleurs vives */
+  --rw-yellow: #fad24c;       /* fond d'écran-titre (relevé exact : #fad24c) */
+  --rw-yellow-deep: #d9a92a;  /* bas/droite d'un bouton jaune */
+  --rw-red: #bc4a4b;          /* gros bouton d'action (relevé : #bc4a4b) */
+  --rw-red-light: #e26858;    /* liseré clair du bouton rouge */
+  --rw-red-deep: #ac1f1d;     /* rouge carrosserie, danger */
+  --rw-alert: #f05b58;
+  --rw-green: #62c55b;        /* chronomètre (relevé : #62c55b) */
+  --rw-green-deep: #4ca44b;
+  --rw-money: #65d69a;        /* argent */
+  --rw-teal: #4ca983;         /* eau, parcs (relevé : #4ca983) */
+  --rw-blue: #57b8f5;
+  --rw-sky: #47d6fd;          /* ciel de l'icône */
+  --rw-lamp-blue: #3b57c0;    /* lampe de recherche bleue (relevé : #3b57c0) */
+  --rw-lamp-red: #e24b4b;     /* lampe de recherche rouge */
+  --rw-lamp-off: #3a3428;     /* lampe éteinte */
+  /* aplats des fiches (rareté) : relevés sur la capture des fiches */
+  --rw-rarity-common: #9aa5a0;
+  --rw-rarity-rare: #57b8f5;
+  --rw-rarity-epic: #7657c6;
+  --rw-rarity-legendary: #cbb166;
+  /* garage (capture 07) */
+  --rw-garage-bg: #7a5ac7;    /* fond violet = couleur de rareté épique, relevé #7a5ac7 */
+  --rw-panel: #352f48;        /* panneau sombre bleuté, relevé #352f48 */
+  --rw-panel-line: #5b5478;
+  --rw-gray: #666666;         /* boutons carrés gris, relevé #666666 */
+  --rw-gray-deep: #4c4c4c;    /* bas/droite du bouton gris */
+  --rw-paper-deep: #c9c5b2;   /* bas/droite des boutons clairs */
+  --rw-red-dark: #7d1413;     /* bas/droite du bouton danger */
+  --rw-red-shade: #8a2f31;    /* bas/droite du carré rouge */
+  --rw-switch: #55504a;       /* curseurs et interrupteurs éteints */
+  --rw-shade: #2a2540;        /* fond sombre violet-bleu (garage, véhicule verrouillé) */
+  --rw-violet-light: #a984ff; /* compteur « épique » clair */
+  --rw-violet-deep: #5a3fae;  /* bouton « caddie » : bas/droite */
+  --rw-amber: #e0a060;        /* étoile d'amélioration */
+  --rw-orange: #ff9a3c;       /* carrosserie orange (véhicules, icône de compteur) : un objet du jeu, PAS un accent de thème */
+  --rw-money-light: #8fe8b8;  /* billet : reflet clair */
+  --rw-money-pale: #b9f5d3;   /* billet : liseré */
+  --rw-map-bg: #3a4a3a;       /* fond de la mini-carte */
+  --rw-paper-cool: #e8e8f0;   /* texte du garage (blanc froid) */
+  --rw-neutral: #cccccc;      /* couleur de repli d'un véhicule sans couleur */
+  --rw-bar-track: #3a3a2c;    /* fond de la barre d'amélioration */
+  --rw-tile-goofy: #f2a1c7;   /* tuiles du menu : une couleur par jeu */
+  --rw-tile-arcade: #2f8f86;   /* teinte d'Arcade : sarcelle, distincte du violet de Goofy et du jaune du bouton */
+  --rw-tile-libre: #47d6fd;
+  --rw-upgrade: #7d59da;      /* bouton « caddie », relevé #7d59da */
+  --rw-select: #7dff3a;       /* liseré vert vif de la sélection */
+  /* sols (Arcade) */
+  --rw-desert: #c29c68;
+  --rw-asphalt: #7e6c5e;
+  /* typographie */
+  --rw-font-pixel: 'RW Pixel', 'Silkscreen', monospace;
+  --rw-font-text: 'RW Text', 'Pixelify Sans', system-ui, sans-serif;
+  /* échelle : 1 u = 1 % de la largeur d'un écran 16/9 (12,8 px à 1280×720, 25,6 px à 2560×1440) */
+  --u: clamp(7px, min(1vw, 1.778vh), 30px);
+  /* gabarits */
+  --rw-outline: max(3px, calc(var(--u) * 0.3));    /* contour noir */
+  --rw-shadow-size: max(4px, calc(var(--u) * 0.35));
+  --rw-shadow: var(--rw-shadow-size) var(--rw-shadow-size) 0 var(--rw-ink);   /* ombre pleine, jamais de flou */
+  /* contour de chiffre : 8 directions, aucune ombre floue ; l'épaisseur suit l'échelle */
+  --rw-ot: max(2px, calc(var(--u) * 0.16));
+  --rw-text-outline: calc(var(--rw-ot) * -1) 0 var(--rw-ink), var(--rw-ot) 0 var(--rw-ink), 0 calc(var(--rw-ot) * -1) var(--rw-ink), 0 var(--rw-ot) var(--rw-ink),
+    calc(var(--rw-ot) * -1) calc(var(--rw-ot) * -1) var(--rw-ink), var(--rw-ot) calc(var(--rw-ot) * -1) var(--rw-ink), calc(var(--rw-ot) * -1) var(--rw-ot) var(--rw-ink), var(--rw-ot) var(--rw-ot) var(--rw-ink);
+  /* variables que les thèmes changent */
+  --rw-accent: var(--rw-yellow);
+  --rw-accent-deep: var(--rw-yellow-deep);
+  --rw-accent-ink: var(--rw-ink);
+  --rw-surface: var(--rw-night);
+  --rw-surface-2: var(--rw-night-2);
+  --rw-backdrop: rgba(18, 18, 14, .78);
+  --rw-menu-bg: var(--rw-yellow);
+}
+
+/* Thèmes : ne changent QUE des variables. */
+[data-theme="arcade"] {
+  --rw-accent: var(--rw-yellow); --rw-accent-deep: var(--rw-yellow-deep); --rw-accent-ink: var(--rw-ink);
+  --rw-surface: #2a2540; --rw-surface-2: var(--rw-panel); --rw-menu-bg: var(--rw-yellow);
+}
+[data-theme="libre"] {
+  --rw-accent: #5fc58a; --rw-accent-deep: #3f9a68; --rw-accent-ink: var(--rw-ink);
+  --rw-surface: #1d2a2a; --rw-surface-2: #29403d; --rw-menu-bg: var(--rw-sky);
+}
+[data-theme="goofy"] {
+  --rw-accent: #a777ff; --rw-accent-deep: #7c4fd6; --rw-accent-ink: var(--rw-ink);
+  --rw-surface: #2b1d2e; --rw-surface-2: #43294a; --rw-menu-bg: #f2a1c7;
+}
