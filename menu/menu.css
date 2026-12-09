@@ -55,3 +55,12 @@ html, body { height: auto; min-height: 100%; }
 .m-zip .rw-btn { flex: 1; }
 .m-zip #cancel-btn { flex: none; }
 .m-zip #cancel-btn[hidden], .m-zip[hidden] { display: none; }
+
+/* Réglages ouverts depuis le menu (pas de partie en cours) : titre « Réglages », pas de « Pause » ni de « Quitter », toute la liste visible */
+.rw-pause:has(.m-pause-tabs:empty) > .rw-title, .rw-pause:has(.m-pause-tabs:empty) .m-pause-quit, .rw-pause:has(.m-pause-tabs:empty) .m-pause-tabs { display: none; }
+.rw-pause:has(.m-pause-tabs:empty) .m-pause-body .rw-title { display: block; text-align: center; font-size: calc(var(--u) * 3.4); margin: 0; }
+.rw-pause:has(.m-pause-tabs:empty) .m-pause-body { max-height: none; overflow: visible; }
+.rw-pause:has(.m-pause-tabs:empty) .rw-scroll { max-height: none; height: auto; flex: none; overflow: visible; }
+.rw-pause:has(.m-pause-tabs:empty) .rw-cols { gap: calc(var(--u) * .8); }
+.rw-pause:has(.m-pause-tabs:empty) .rw-col { gap: calc(var(--u) * .6); }
+.rw-pause:has(.m-pause-tabs:empty) { gap: calc(var(--u) * .8); padding: calc(var(--u) * 2) calc(var(--u) * 2.6); }
