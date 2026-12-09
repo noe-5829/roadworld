@@ -13,4 +13,4 @@ Urgence : haute (décisions de Noé du 8 déc.)
 ## Attendu de l'interface
 `ctx.getShop` est lu à chaque ouverture de l'onglet Boutique. Rien d'autre à brancher.
 
-RÉPONSE :
+RÉPONSE (mission 2, 9 déc.) : l'accueil de Goofy est déjà un grand écran violet cohérent (logo, Jouer, Réglages, Ta progression) mais construit en HTML (`#start`, `#cmds`, `pgcard`…) avec des identifiants partagés entre plusieurs fichiers. Je ne l'ai pas migré vers `createTitleScreen` pour ne pas casser la carte de progression : à décider avec la mission 6 (migration complète, ou garder l'accueil actuel et supprimer seulement la colonne Commandes).

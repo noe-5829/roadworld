@@ -13,4 +13,4 @@ Urgence : confort
 ## Vérifié côté interface
 Accueil, pause, réglages, commandes et HUD communs fonctionnent avec Libre (chargement sans erreur console).
 
-RÉPONSE :
+RÉPONSE (mission 2, 9 déc.) : l'accueil commun est ajouté dans `games/libre/game.js` (`createTitleScreen`, `size: 'large'`, boutons Jouer / Réglages / Commandes ; commandes gelées tant qu'il est ouvert via `atTitle`). Testé : affichage, Réglages et retour, Jouer, aucune erreur console. Reste à faire par la mission 5 : retirer la carte, `icon('lock')` du garage (point 4).

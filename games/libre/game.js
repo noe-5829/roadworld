@@ -5,6 +5,7 @@ import { defineGame } from '../../common/core/index.js';
 import { createSky } from '../../common/sky/index.js';
 import { warmCameraModes } from '../../common/render/index.js';
 import { createFx } from '../../common/fx/index.js';
+import { createTitleScreen } from '../../common/ui/index.js';
 import { createEggs, COLORS, VEHICLES } from './eggs/index.js';
 import { createCar } from './drive/car.js';
 import { createWalker } from './drive/walk.js';
@@ -22,7 +23,7 @@ const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · E
 let skyT = 0, mirT = 0;
 let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
-let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0;
+let mode = 'car', photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
 const cur = { vehicle: 'vieille', color: 'creme' };
 const fwd = { x: 0, z: -1 };
 // argent : fourni par le module partagé common/stunts (préréglage « libre » : 1 $ tous les 30 m, sauts, tricks) ; Libre le garde et l'affiche
@@ -137,8 +138,21 @@ export default defineGame({
     hud.mount(); hud.cash(Math.floor(money.total));
     rig.snap();
     world.loadRest().catch((e) => console.warn('[libre] modèles en arrière-plan :', e.message || e));        // routes, maisons, nature : chargés pendant qu'on roule
-    ctx.ui.toast('Bonne balade ! Clique sur l’image pour regarder à la souris.', { kind: 'info', duration: 5000 });
-    ctx.ui.toast('Il y a ' + eggs.total + ' secrets cachés. J : journal, B : boutique.', { kind: 'info', duration: 5000 });
+    // Accueil (écran-titre commun, accent vert) : le monde est chargé derrière ; « Jouer » le ferme et rend les commandes.
+    atTitle = true;
+    title = createTitleScreen({
+      size: 'large', logo: 'Libre', tagline: 'Un monde ouvert à parcourir.',
+      buttons: [
+        { label: 'Jouer', kind: 'primary', onPress: () => {
+          atTitle = false; title.hide();
+          ctx.ui.toast('Bonne balade ! Clique sur l’image pour regarder à la souris.', { kind: 'info', duration: 5000 });
+          ctx.ui.toast('Il y a ' + eggs.total + ' secrets cachés. J : journal, B : boutique.', { kind: 'info', duration: 5000 });
+        } },
+        { label: 'Réglages', kind: 'secondary', onPress: () => ctx.ui.settings.open(() => title.show()) },
+        { label: 'Commandes', kind: 'secondary', onPress: () => ctx.ui.controls.open() },
+      ],
+    });
+    title.show();
     const v0 = car.vehicle.state;                                                       // la caméra n'est pas encore placée : on charge autour de la voiture
     world.update({ x: v0.x, y: v0.y, z: v0.z }, { x: -Math.sin(v0.yaw), z: -Math.cos(v0.yaw) }, 0, 0, 1);
   },
@@ -148,7 +162,7 @@ export default defineGame({
     modalT -= dt; if (modalT <= 0) { modalT = 0.25; modalOpen = !!document.querySelector('.rw-modal'); }
     const locked = i.pointerLocked && !modalOpen;
     const mdx = locked ? m.dx : 0, mdy = locked ? m.dy : 0;
-    const dead = modalOpen;                                                 // une fenêtre est ouverte : plus d'ordres au joueur
+    const dead = modalOpen || atTitle;                                      // une fenêtre ou l'accueil est ouvert : plus d'ordres au joueur
     const v = car.vehicle, vs = v.state;
 
     // ----- commandes de jeu -----

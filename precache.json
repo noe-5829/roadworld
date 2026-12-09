@@ -1,5 +1,5 @@
 {
- "version": "f4c7f97fb05e",
+ "version": "276e42ae5d1a",
  "files": [
   "./",
   "LICENSE",
@@ -383,6 +383,7 @@
   "assets/models/vehicles/wheel-tractor-dark-front.glb",
   "assets/models/vehicles/wheel-tractor-front.glb",
   "assets/models/vehicles/wheel-truck.glb",
+  "assets/models/weapons/fusil-assaut.glb",
   "assets/textures/world-detail.png",
   "common/core/api-version.js",
   "common/core/audio.js",
