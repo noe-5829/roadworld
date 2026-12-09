@@ -29,3 +29,4 @@ Un fichier par demande, nommé `<de>-<vers>-<sujet>.md`, contenant : **contexte*
 
 ## Livraison
 Dépose le dossier modifié (et seulement lui) : zip ou branche. Joins un court `LIVRAISON.md` : fait / pas fait / demandes ouvertes.
+**Durée de vie du zip : 72 h.** Noé Project Manager le supprime automatiquement ; livre un zip complet et autonome, sans renvoyer à un zip précédent.

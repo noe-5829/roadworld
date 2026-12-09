@@ -1,0 +1,27 @@
+# Consignes — vague D (9 déc., soir) — nouveau chef
+Noé m'a donné carte blanche sur l'ordre et sur les détails (« tu te démerdes »). Le chef avance seul, sans s'arrêter, et pose ses questions dans le chat. Tout ce que Noé a demandé est déjà dans `BACKLOG.md`, `RETOURS-*.md`, `docs/TRAVAIL/agent-*.md` et `CHECKLIST-NOE.md` ; cette vague fixe **l'ordre** et les **décisions prises**.
+
+## Décisions prises par le chef (Noé a délégué)
+1. **Gravité des sauts** : Libre (`realistic`) passe de **24 à 16** (≈ 70 % des collines décollent dès ~110 km/h, rampes plus longues d'environ 50 %). Arcade (30) et Goofy (32) **ne changent pas** : Noé aime déjà leurs sauts. L'agent 8 applique `common/stunts/demo/patches/loi-de-vol-physics.patch` **et** met `realistic.gravity = 16` dans `common/vehicles/physics.js` ; l'agent 9 resynchronise `GRAVITY` dans `common/stunts/ramps.js`. Si Libre devient « flottant », la valeur se règle (14 à 18) sans autre changement.
+2. **Étoiles de police** : on les garde (Goofy 0–5, Arcade 0–6). Ce sont de **vraies étoiles** : étoile pleine à 5 branches (SVG), jaune quand elle est acquise, **contour vide** sinon, clignotement quand la police cherche. Plus aucun carré bleu/rouge. Un seul composant, `common/ui` (agent 6), utilisé par Goofy et Arcade ; Libre n'en a pas.
+3. **Livraisons (zips)** : le gestionnaire local « Noé Project Manager » **supprime automatiquement chaque zip après 72 h**. Voir « Message à tous les agents » ci-dessous et `AGENTS.md`.
+4. **Noé Project Manager** : le JSON de création est validé, voir `chef/project.json`.
+
+## Ordre de priorité (le plus évident d'abord)
+1. **Bugs qui cassent le jeu** : on traverse le sol (ville de Goofy, Libre), collé au sol dans une pente en virage, nitro de Goofy qui ne descend pas. → agent 8 (loi de vol + gravité), agent 2 (ville, nitro), agent 4 (vérifie).
+2. **Goofy, nettoyage** : plus aucun brain rot ni boss automatique, billets sur la route discrets, Léviathan → Bolide X (fin de partie seulement), Échap = menu unique avec onglet Boutique, vraies étoiles, HUD vie/nitro, remorquage proportionnel. → agents 2, 6.
+3. **Goofy, contenu** : armes (mitrailleuse, lance-roquettes, lames/pointes, canon amélioré), boutique façon garage (véhicules, équipements, avant/après), monstres par biome + araignée, gore réaliste, trafic plus beau, voiture jaune après 5 h. → agents 2, 7, 8.
+4. **Libre** : vol, A avance, Tab boost, boutique sous Échap (aéroglisseur, roues neige, réparation), animaux tuables, traces de drift, lune et nuits, biomes. → agents 1, 5, 9.
+5. **Arcade** : accueil 800×450, boutons de couleurs distinctes, copie fidèle (sol, collisions, camions tremplins, étoiles, carte, boosts, police qui arrête). → agent 3.
+6. **Chargement ≤ 10 s** (12 s en bridé aujourd'hui) et optimisation M1 (sans rien retirer). → agents 1, 2, 3, 9.
+7. **Plus tard** : assets à ranger, train, passerelles entre jeux, son (tout dernier).
+
+## Message à tous les agents (à coller tel quel)
+> **Nouvelle règle (9 déc.)** : le gestionnaire local « Noé Project Manager » **supprime automatiquement ton zip 72 heures après sa réception**. Donc : (1) ne compte jamais sur un ancien zip : tout ce qui doit durer est dans le dépôt GitHub (`main`) ou dans le `LIVRAISON.md` ; (2) chaque zip est **complet et autonome** (dossier entier + `LIVRAISON.md`), jamais un « patch » qui suppose le zip précédent ; (3) ne renvoie pas de référence du genre « voir mon zip de lundi » ; (4) garde ta propre copie de travail. Reclone le dépôt avant chaque étape : `main` est la source de vérité. Rappel : `## MESSAGE POUR LE CHEF` en première section de `LIVRAISON.md`.
+
+## Consignes ciblées
+- **Agent 8** : applique `loi-de-vol-physics.patch` + `realistic.gravity = 16` (décision 1). Puis les points de `agent-8-vehicules.md`.
+- **Agent 9** : resynchronise `GRAVITY` (`ramps.js`, tableau de `AGENT.md`) ; vérifie avec `banc.mjs gravite` que Libre décolle comme prévu. Le correctif créatures (`creatures-pieces-rigides.patch`) est à appliquer par l'agent 7 (`render` figure déjà dans ses dépendances, `OWNERS.md`).
+- **Agent 6** : composant `createStars` (décision 2) avec démo ; nitro de Goofy (aide l'agent 2).
+- **Agent 2** : commence par le point 1 puis 2 de `agent-2-goofy.md` ; ne livre pas tout d'un coup.
+- **Agent 4 (testeur)** : captures ciblées sur le sol traversé en ville et la gravité de Libre après l'agent 8.

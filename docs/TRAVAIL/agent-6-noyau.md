@@ -22,3 +22,6 @@ Priorité 1 — **Interface commune identique dans les 3 jeux** (`common/ui/`) :
 8. Cartes/points de passage : carte ouvrable, points posables (Arcade, avec agent 3).
 Priorité 2 — chargement ≤ 10 s, sauvegardes, batterie (liste existante ci-dessus). **Optimise, ne retire jamais de graphismes/effets/animaux** (chargement paresseux, instanciation, LOD).
 Priorité 3 — Menu d'accueil (voir agent interface) : le bouton Réglages doit être plus petit ; distinguer visuellement « Télécharger pour jouer hors connexion » et « Télécharger .zip » ; bouton JOUER vert uni, sans pointillés.
+
+## Précision 9 déc. (étoiles)
+`createStars({ max: 5 | 6, level })` dans `common/ui` : étoile pleine à 5 branches (SVG), jaune si acquise, contour vide sinon, clignote quand la police cherche. Goofy 0–5, Arcade 0–6, Libre aucune. Aucun carré. Démo + une ligne dans `AGENT.md`.
