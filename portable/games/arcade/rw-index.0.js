@@ -8710,6 +8710,27 @@ void main() {
         }
         it.g.attributes.position.needsUpdate = true;
       },
+      /** Remet en place une plage de sommets détachée (réparation d'une pièce). */
+      revive(mi, start, count) {
+        const it = items[mi];
+        for (let i = start; i < start + count; i++) {
+          it.dead[i] = 0;
+          for (let k = 0; k < 3; k++) {
+            it.pos[i * 3 + k] = it.rest[i * 3 + k];
+            it.nor[i * 3 + k] = it.restNor[i * 3 + k];
+          }
+        }
+        it.fn = null;
+        it.g.attributes.position.needsUpdate = true;
+        it.g.attributes.normal.needsUpdate = true;
+      },
+      /** Efface les éraflures de la peinture (sans toucher aux creux). */
+      cleanPaint() {
+        for (const it of items) if (it.scuff) {
+          it.col.set(it.colRest);
+          it.g.attributes.color.needsUpdate = true;
+        }
+      },
       /** Remet la tôle en forme : k = 1 → neuve. */
       relax(k) {
         for (const it of items) {
@@ -9239,11 +9260,123 @@ void main() {
     }
   });
 
+  // common/vehicles/collisions.js
+  function vehicleCollisions(ctx2) {
+    let r = regs.get(ctx2);
+    if (r) return r;
+    const set = /* @__PURE__ */ new Set(), cool = /* @__PURE__ */ new Map();
+    const tmp = { x: 0, y: 0, z: 0 }, nrm = { x: 0, y: 0, z: 0 };
+    function circles(v, out) {
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp4(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      out.length = 0;
+      for (let i = 0; i < n; i++) {
+        const zl = z0 + (z1 - z0) * (i / (n - 1));
+        out.push({ x: s.x + sn * zl, z: s.z + cs * zl, r: rad });
+      }
+      return out;
+    }
+    const ca = [], cb = [];
+    function pair(a, b, dt) {
+      const sa = a.state, sb = b.state, reach = (a.dims.length + b.dims.length) / 2 + 1.5;
+      if ((sa.x - sb.x) ** 2 + (sa.z - sb.z) ** 2 > reach * reach) return;
+      if (Math.abs(sa.y - sb.y) > 1.9 + (a.kind === "heli" || b.kind === "heli" ? 0 : 0)) return;
+      if (a.kind === "heli" && a.state.alt > 3 || b.kind === "heli" && b.state.alt > 3) return;
+      circles(a, ca);
+      circles(b, cb);
+      let best = 0, bi = -1, bj = -1;
+      for (let i = 0; i < ca.length; i++) for (let j = 0; j < cb.length; j++) {
+        const dx = ca[i].x - cb[j].x, dz = ca[i].z - cb[j].z, rr = ca[i].r + cb[j].r, d2 = dx * dx + dz * dz;
+        if (d2 < rr * rr) {
+          const pen = rr - Math.sqrt(d2);
+          if (pen > best) {
+            best = pen;
+            bi = i;
+            bj = j;
+          }
+        }
+      }
+      if (bi < 0) return;
+      let nx = ca[bi].x - cb[bj].x, nz = ca[bi].z - cb[bj].z;
+      const l = Math.hypot(nx, nz) || 1;
+      nx /= l;
+      nz /= l;
+      const ma = a.mass, mb = b.mass, tot = ma + mb, ia = 1 / ma, ib = 1 / mb;
+      const pa = best * (mb / tot) * 1.02, pb = best * (ma / tot) * 1.02;
+      sa.x += nx * pa;
+      sa.z += nz * pa;
+      sb.x -= nx * pb;
+      sb.z -= nz * pb;
+      const vn = (sa.vx - sb.vx) * nx + (sa.vz - sb.vz) * nz;
+      if (vn < 0) {
+        const e2 = (a.P.restitution + b.P.restitution) / 2, j = -(1 + e2) * vn / (ia + ib);
+        sa.vx += j * ia * nx;
+        sa.vz += j * ia * nz;
+        sb.vx -= j * ib * nx;
+        sb.vz -= j * ib * nz;
+        const key4 = a.group.id < b.group.id ? a.group.id + ":" + b.group.id : b.group.id + ":" + a.group.id, t = cool.get(key4) || 0;
+        if (-vn > 1.5 && t <= 0) {
+          cool.set(key4, 0.2);
+          const px = (ca[bi].x + cb[bj].x) / 2, pz = (ca[bi].z + cb[bj].z) / 2;
+          tmp.x = px;
+          tmp.y = (sa.y + sb.y) / 2 + 0.6;
+          tmp.z = pz;
+          nrm.x = nx;
+          nrm.y = 0;
+          nrm.z = nz;
+          a.ram(b, tmp, nrm, -vn);
+          if (ctx2.events) ctx2.events.emit("vehicle:collision", { a, b, relSpeed: -vn, point: { x: px, y: tmp.y, z: pz } });
+        }
+      }
+      a.group.position.set(sa.x, a.group.position.y, sa.z);
+      b.group.position.set(sb.x, b.group.position.y, sb.z);
+    }
+    r = {
+      vehicles: set,
+      add(v) {
+        set.add(v);
+      },
+      remove(v) {
+        set.delete(v);
+      },
+      /** Une fois par pas, après avoir avancé les véhicules. */
+      update(dt) {
+        for (const [k, t] of cool) {
+          if (t - dt <= 0) cool.delete(k);
+          else cool.set(k, t - dt);
+        }
+        const list = [...set];
+        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) pair(list[i], list[j], dt);
+      },
+      /** Explosion en (x, y, z) : blesse et repousse les voisins (chute linéaire jusqu'à `radius`). from = le véhicule qui explose (épargné). */
+      splash(x, y, z, radius, maxImpulse, from) {
+        for (const v of set) {
+          if (v === from) continue;
+          const s = v.state, dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) - v.dims.width * 0.5;
+          if (d > radius) continue;
+          const k = 1 - clamp4(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
+          s.vx += nx * imp * 0.6 / Math.sqrt(v.mass);
+          s.vz += nz * imp * 0.6 / Math.sqrt(v.mass);
+          if (s.onGround) s.vy = Math.max(s.vy, imp * 0.18 / Math.sqrt(v.mass));
+          v.damage({ point: { x: s.x - nx * v.dims.width * 0.4, y: s.y + 0.7, z: s.z - nz * v.dims.width * 0.4 }, normal: { x: nx, y: 0.2, z: nz }, impulse: imp });
+        }
+      }
+    };
+    regs.set(ctx2, r);
+    return r;
+  }
+  var regs, clamp4;
+  var init_collisions = __esm({
+    "common/vehicles/collisions.js"() {
+      regs = /* @__PURE__ */ new WeakMap();
+      clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
+    }
+  });
+
   // common/vehicles/damage.js
   function installDamage(R3) {
     const { THREE, ctx: ctx2, v, tpl, fx } = R3;
     const tmpP = new THREE.Vector3(), tmpN = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpC = new THREE.Vector3(), tmpB = new THREE.Vector3();
-    const sizeK = clamp4(Math.sqrt(tpl.dims.length / 4.2), 0.7, 1.5), W2 = tpl.dims.width;
+    const sizeK = clamp5(Math.sqrt(tpl.dims.length / 4.2), 0.7, 1.5), W2 = tpl.dims.width;
     const center = new THREE.Vector3(0, tpl.dims.height * 0.45, (tpl.dims.zFront + tpl.dims.zBack) / 2);
     const partCenters = {};
     if (tpl.glb) {
@@ -9426,7 +9559,7 @@ void main() {
       tmpN.y *= 0.5;
       tmpN.normalize();
       if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();
-      const depth = clamp4((0.03 + impulse * 7e-3) * sizeK, 0.04, R3.maxDepth), radius = clamp4((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+      const depth = clamp5((0.03 + impulse * 7e-3) * sizeK, 0.04, R3.maxDepth), radius = clamp5((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
       if (impulse < 4.5 && !info.force) {
       } else if (!v.destroyed || info.force) R3.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
       v.dent = R3.deformer.total;
@@ -9441,7 +9574,7 @@ void main() {
       if (impulse > 8) for (const tag of DETACH) {
         const pc = partCenters[tag];
         if (!pc || v.parts[tag] === false) continue;
-        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp4((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
+        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp5((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
       }
       if (impulse > 9 && R3.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
       if (impulse > 22) for (let i = 0; i < R3.wheels.length; i++) {
@@ -9478,7 +9611,7 @@ void main() {
       v.perfK = 0.4;
       v.group.updateMatrixWorld(true);
       const wp = v.group.localToWorld(tmpC.copy(center)).clone();
-      fx.explosion(wp, clamp4(power * (0.8 + tpl.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
+      fx.explosion(wp, clamp5(power * (0.8 + tpl.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
       fx.debris(wp, [v.color, 1382170, 10134944, 16437836], 18, { style: v.style === "voxel" ? "cubes" : "shards", speed: 9, size: 1.1 });
       for (const tag of ["hood", "door_l", "door_r", "mirror_l", "mirror_r"]) if (Math.random() < 0.85) detach(tag, 6, 1.4);
       if (Math.random() < 0.6) detach("bumper_f", 5);
@@ -9496,6 +9629,7 @@ void main() {
       v.state.vx *= 0.6;
       v.state.vz *= 0.6;
       v.state.flying = false;
+      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp5(power, 0.8, 2), 24 * clamp5(power, 0.8, 2), v);
       ctx2.events.emit("vehicle:destroyed", { vehicle: v });
     };
     v.repair = function repair(amount = v.maxHp) {
@@ -9503,7 +9637,7 @@ void main() {
       v.hp = Math.min(v.maxHp, v.hp + amount);
       if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
       else if (v.hp > before) {
-        R3.deformer.relax(clamp4((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
+        R3.deformer.relax(clamp5((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
         v.dent = R3.deformer.total;
         refreshHealth();
       }
@@ -9536,6 +9670,59 @@ void main() {
       }
       v.hp = v.maxHp;
     }
+    v.fix = function fix(what = "all") {
+      if (what === "all") {
+        const c = v.condition();
+        v.repair(v.maxHp);
+        return { all: true, before: c };
+      }
+      const done = [];
+      if (what === "wheels") {
+        for (const w of R3.wheels) if (w.lost) {
+          w.lost = false;
+          w.pivot.visible = true;
+          v.wheelsLost = Math.max(0, v.wheelsLost - 1);
+          done.push("roue");
+        }
+        v.pull = 0;
+        Object.assign(R3.sag, { tp: 0, tr: 0, ty: 0 });
+        refreshHealth();
+      } else if (what === "parts") {
+        for (const tag of DETACH) if (v.parts[tag] === false) {
+          if (!tpl.glb) for (const [li, name] of R3.layerNames.entries()) for (const r of tpl.layers[name].regions.get(tag) || []) R3.deformer.revive(li, r.start, r.count);
+          v.parts[tag] = true;
+          done.push(tag);
+        }
+      } else if (what === "glass") {
+        if (R3.glassState !== "ok") {
+          setGlass("ok");
+          done.push("vitres");
+        }
+      } else if (what === "paint") {
+        R3.deformer.cleanPaint();
+        done.push("peinture");
+      } else if (what === "dents") {
+        R3.deformer.relax(1);
+        v.dent = 0;
+        done.push("t\xF4le");
+      } else if (what === "fire") {
+        if (R3.flame) {
+          R3.flame.stop();
+          R3.flame = null;
+        }
+        R3.burnT = 0;
+        setBurn(0);
+        done.push("feu");
+      }
+      return done;
+    };
+    v.condition = function condition() {
+      return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R3.glassState, burning: !!R3.flame, burn: R3.burn, destroyed: v.destroyed };
+    };
+    v.repairCost = function repairCost(prices) {
+      const p = { hp: 2, wheel: 80, part: 40, glass: 30, dent: 60, ...prices || {} }, c = v.condition();
+      return Math.round((v.maxHp - v.hp) * p.hp + c.wheelsLost * p.wheel + c.partsLost.length * p.part + (c.glass !== "ok" ? p.glass : 0) + Math.min(1, c.dent / 0.4) * p.dent);
+    };
     v.reset = function reset(p) {
       fullReset();
       const s = v.state;
@@ -9605,6 +9792,7 @@ void main() {
     v.dispose = function dispose() {
       if (R3.disposed) return;
       R3.disposed = true;
+      vehicleCollisions(ctx2).remove(v);
       if (R3.flame) R3.flame.stop();
       for (const b of R3.bits) freeBit(b);
       R3.bits.length = 0;
@@ -9615,11 +9803,12 @@ void main() {
     R3.setGlass = setGlass;
     R3.setBurn = setBurn;
   }
-  var clamp4, GLASS_COL, DETACH;
+  var clamp5, GLASS_COL, DETACH;
   var init_damage = __esm({
     "common/vehicles/damage.js"() {
       init_geo();
-      clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
+      init_collisions();
+      clamp5 = (v, a, b) => v < a ? a : v > b ? b : v;
       GLASS_COL = { ok: 989992, cracked: 11122884, burnt: 460551 };
       DETACH = ["hood", "door_l", "door_r", "bumper_f", "bumper_r", "mirror_l", "mirror_r"];
     }
@@ -9777,7 +9966,7 @@ void main() {
         hi[k] = Math.max(hi[k], L.pos[i + k]);
       }
     }
-    R3.maxDepth = clamp5(tpl.dims.width * 0.12, 0.1, 0.24);
+    R3.maxDepth = clamp6(tpl.dims.width * 0.12, 0.1, 0.24);
     R3.deformer = createDeformer(R3.layerNames.map((n) => R3.meshes[n]), { scuff: tpl.glb && !tpl.paintable ? [0, 1] : [0], glass: tpl.layers.fixed.regions.get("glass") || [], maxDepth: R3.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
     const ww = rs.wheelW ?? (style === "voxel" ? 0.34 : 0.3);
     tpl.wheels.forEach(([x, z, front, r], wi) => {
@@ -9880,6 +10069,7 @@ void main() {
       parts: { hood: true, door_l: true, door_r: true, bumper_f: true, bumper_r: true, mirror_l: true, mirror_r: true },
       triangles: tpl.triangles,
       mass: P2.mass,
+      contactDamage: 1,
       source: tpl.glb ? "glb" : "code",
       paintable: tpl.glb ? tpl.paintable : true
     };
@@ -9888,7 +10078,7 @@ void main() {
     installDamage(R3);
     R3.refreshHealth();
     v.ram = (other, point, normal, relSpeed) => {
-      const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot, b = relSpeed * 2 * v.mass / tot;
+      const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot * (other.contactDamage || 1), b = relSpeed * 2 * v.mass / tot * (v.contactDamage || 1);
       v.damage({ point, normal, impulse: a });
       other.damage({ point, normal: { x: -normal.x, y: -normal.y, z: -normal.z }, impulse: b });
     };
@@ -9990,8 +10180,8 @@ void main() {
       s.yaw = eul.y;
       const ok = upright > 0.3;
       if (ok) {
-        s.pitch = clamp5(pitch, -1.2, 1.2);
-        s.roll = clamp5(roll, -1.2, 1.2);
+        s.pitch = clamp6(pitch, -1.2, 1.2);
+        s.roll = clamp6(roll, -1.2, 1.2);
       } else {
         s.pitch = 0;
         s.roll = 0;
@@ -10047,7 +10237,7 @@ void main() {
           const want = c.aim !== void 0 ? c.aim - s.yaw : 0;
           let d = want - R3.turret;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          R3.turret += clamp5(d, -2.2 * dt, 2.2 * dt);
+          R3.turret += clamp6(d, -2.2 * dt, 2.2 * dt);
           p.pivot.rotation.y = R3.turret;
         }
       }
@@ -10108,10 +10298,11 @@ void main() {
     updateLamps();
     v.place(0, 0, 0, 0);
     if (spec.parent !== false && ctx2.scene) ctx2.scene.add(group);
+    if (spec.parent !== false && spec.collide !== false) vehicleCollisions(ctx2).add(v);
     v._R = R3;
     return v;
   }
-  var clamp5, LAMP;
+  var clamp6, LAMP;
   var init_vehicle = __esm({
     "common/vehicles/vehicle.js"() {
       init_core();
@@ -10123,8 +10314,9 @@ void main() {
       init_physics();
       init_damage();
       init_interior();
+      init_collisions();
       init_glb();
-      clamp5 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
       LAMP = { headOn: 16774869, headOff: 12170138, tailOn: 14031386, tailBrake: 16734788, revOff: 3485740, revOn: 16777215, sirenA: [16724016, 5903380], sirenB: [3824383, 1317978], dead: 1579032 };
     }
   });
@@ -10211,6 +10403,7 @@ void main() {
       init_vehicle();
       init_traffic();
       init_interior();
+      init_collisions();
       init_glb();
       init_physics();
       init_manifest();
@@ -12512,7 +12705,7 @@ void main() {
       bump("spin", Math.abs(a.y), Math.PI, tol.spin, a.y > 0 ? "left" : "right");
     }
     function twoWheelsStep(dt, s) {
-      const L = cfg.landing, lean = Math.abs(Math.asin(clamp6(ax.rightY, -1, 1))) * DEG;
+      const L = cfg.landing, lean = Math.abs(Math.asin(clamp7(ax.rightY, -1, 1))) * DEG;
       const sp = Math.hypot(s.vx || 0, s.vz || 0) || Math.abs(s.speed || 0);
       const ok = lean >= L.twoWheelsMin && lean <= L.twoWheelsMax && ax.upY > 0.1 && sp >= L.twoWheelsMinSpeed;
       if (ok && tw.armed) {
@@ -12557,7 +12750,7 @@ void main() {
       if (!a.confirmed) return;
       const J = cfg.jump, L = cfg.landing;
       const distance = Math.hypot(s.x - a.x0, s.z - a.z0), impact = Math.max(0, -a.lastVy);
-      const tilt = Math.acos(clamp6(ax.upY, -1, 1)) * DEG, bail = tilt > L.bailTilt;
+      const tilt = Math.acos(clamp7(ax.upY, -1, 1)) * DEG, bail = tilt > L.bailTilt;
       const counted = distance >= J.minDistance && a.t >= J.minAirTime;
       if (cfg.tricks.enabled && !bail && counted && tilt <= L.perfectTilt && impact <= L.perfectImpact) {
         air = a;
@@ -12621,7 +12814,7 @@ void main() {
         snap.height = 0;
         snap.rotation.pitch = snap.rotation.roll = snap.rotation.yaw = 0;
       }
-      snap.tilt = Math.acos(clamp6(ax.upY, -1, 1)) * DEG;
+      snap.tilt = Math.acos(clamp7(ax.upY, -1, 1)) * DEG;
       for (const fn of observers) fn(snap);
     }
     function update(dt) {
@@ -12756,7 +12949,7 @@ void main() {
       }
     };
   }
-  var TAU, DEG, clamp6, LABELS, ROTATION_TRICKS;
+  var TAU, DEG, clamp7, LABELS, ROTATION_TRICKS;
   var init_tracker = __esm({
     "common/stunts/tracker.js"() {
       init_config();
@@ -12764,7 +12957,7 @@ void main() {
       init_money2();
       TAU = Math.PI * 2;
       DEG = 180 / Math.PI;
-      clamp6 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp7 = (v, a, b) => Math.max(a, Math.min(b, v));
       LABELS = { barrelRoll: "Tonneau", backflip: "Saut en arri\xE8re", frontflip: "Saut en avant", spin: "Vrille", twoWheels: "Deux roues", perfectLanding: "Atterrissage parfait" };
       ROTATION_TRICKS = ["barrelRoll", "backflip", "frontflip", "spin"];
     }
@@ -12796,11 +12989,11 @@ void main() {
         let pitch, roll, yaw;
         const T3 = controls.trick;
         if (T3) {
-          pitch = clamp7(T3.pitch || 0, -1, 1);
-          roll = clamp7(T3.roll || 0, -1, 1);
-          yaw = clamp7(T3.yaw || 0, -1, 1);
+          pitch = clamp8(T3.pitch || 0, -1, 1);
+          roll = clamp8(T3.roll || 0, -1, 1);
+          yaw = clamp8(T3.yaw || 0, -1, 1);
         } else {
-          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp7(controls.steer, -1, 1);
+          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp8(controls.steer, -1, 1);
           pitch = thr < -0.5 || (controls.brake || 0) > 0.5 ? 1 : spin && thr > 0.5 ? -1 : 0;
           roll = spin ? 0 : st;
           yaw = spin ? st : 0;
@@ -12822,7 +13015,7 @@ void main() {
         w.x = w.y = w.z = 0;
         apply(g);
         axes(g.quaternion, ax);
-        const tiltDeg = Math.acos(clamp7(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp7(ax.rightY, -1, 1))) * DEG2;
+        const tiltDeg = Math.acos(clamp8(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp8(ax.rightY, -1, 1))) * DEG2;
         hold = tiltDeg > L.bailTilt ? A.bailHold : lean >= L.twoWheelsMin && lean <= L.twoWheelsMax && ax.upY > 0.1 ? A.holdTwoWheels : 0;
         return;
       }
@@ -12867,13 +13060,13 @@ void main() {
       }
     };
   }
-  var DEG2, clamp7;
+  var DEG2, clamp8;
   var init_air = __esm({
     "common/stunts/air.js"() {
       init_config();
       init_quat();
       DEG2 = 180 / Math.PI;
-      clamp7 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp8 = (v, a, b) => Math.max(a, Math.min(b, v));
     }
   });
 

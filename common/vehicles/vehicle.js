@@ -10,6 +10,7 @@ import { createDeformer } from './deform.js';
 import { initState, resolvePreset, stepGround, stepHeli } from './physics.js';
 import { installDamage } from './damage.js';
 import { buildInterior } from './interior.js';
+import { vehicleCollisions } from './collisions.js';
 import { GLB_ENTRIES, hasGlb, requestGlb } from './glb.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -89,7 +90,7 @@ export function createVehicle(ctx, spec = {}) {
     group, ctx, model, tier: rs.tier ?? 0, name: rs.tierName ? rs.name + ' · ' + rs.tierName : rs.name, rarity: rs.rarity || 'common', kind: rs.kind || 'car', style, spec: rs, stats, color: hex, P, dims: tpl.dims, wheelsInfo: R.wheels,
     state: initState({}), world: spec.world || null, maxHp: spec.hp ?? Math.round((20 + 40 * stats.life) * (P.hpMul || 1) * (spec.durability ?? 1)), hp: 0, destroyed: false, invulnerable: false, damageScale: 1,
     _sx: 1e9, _sz: 1e9, _sn: 99, headlights: false, siren: false, wheelsLost: 0, pull: 0, perfK: 1, dent: 0, gx: 0, gz: 0, view: 'exterior', parts: { hood: true, door_l: true, door_r: true, bumper_f: true, bumper_r: true, mirror_l: true, mirror_r: true },
-    triangles: tpl.triangles, mass: P.mass, source: tpl.glb ? 'glb' : 'code', paintable: tpl.glb ? tpl.paintable : true,
+    triangles: tpl.triangles, mass: P.mass, contactDamage: 1, source: tpl.glb ? 'glb' : 'code', paintable: tpl.glb ? tpl.paintable : true,
   };
   v.hp = v.maxHp;
   R.v = v; installDamage(R);
@@ -98,7 +99,7 @@ export function createVehicle(ctx, spec = {}) {
   /** Éperonnage entre deux véhicules : chacun encaisse un choc proportionnel à la masse de l'autre (la police, plus lourde et blindée, « fait mal »).
    *  point : lieu du contact (monde) ; normal : de `other` vers ce véhicule ; relSpeed : vitesse relative d'approche (m/s). */
   v.ram = (other, point, normal, relSpeed) => {
-    const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot, b = relSpeed * 2 * v.mass / tot;
+    const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot * (other.contactDamage || 1), b = relSpeed * 2 * v.mass / tot * (v.contactDamage || 1);
     v.damage({ point, normal, impulse: a }); other.damage({ point, normal: { x: -normal.x, y: -normal.y, z: -normal.z }, impulse: b });
   };
   /** Évolution : renvoie un NOUVEAU véhicule au look `tier` (même état, même monde, même proportion de PV, même vue) ; l'ancien est supprimé. */
@@ -240,6 +241,7 @@ export function createVehicle(ctx, spec = {}) {
   updateLamps();
   v.place(0, 0, 0, 0);
   if (spec.parent !== false && ctx.scene) ctx.scene.add(group);
+  if (spec.parent !== false && spec.collide !== false) vehicleCollisions(ctx).add(v);          // registre des collisions : voir collisions.js
   v._R = R;
   return v;
 }

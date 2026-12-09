@@ -11,6 +11,7 @@ import { EVOLUTION } from './catalog-evo.js';
 export { createVehicle } from './vehicle.js';
 export { createTrafficPicker, TRAFFIC_COLORS, similarColor } from './traffic.js';
 export { makeFir } from './interior.js';
+export { vehicleCollisions } from './collisions.js';
 export { preloadVehicles, hasGlb, GLB_ENTRIES } from './glb.js';
 export { PRESETS } from './physics.js';
 export { MODEL_IDS, REGULAR_IDS, ORIGINAL_IDS };

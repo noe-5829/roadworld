@@ -4,7 +4,7 @@
 // Terrain : route au centre, herbe, SABLE à droite (x > 20), NEIGE à gauche (x < −20) : l'adhérence, la vitesse et le freinage changent.
 import { defineGame } from '../../core/index.js';
 import { createSky } from '../../sky/index.js';
-import { createVehicle, listVehicles, createTrafficPicker, makeFir, preloadVehicles } from '../index.js';
+import { createVehicle, listVehicles, createTrafficPicker, makeFir, preloadVehicles, vehicleCollisions } from '../index.js';
 import { createPerson, createCrowd } from '../../people/index.js';
 import { createFx } from '../../fx/index.js';
 
@@ -83,7 +83,7 @@ export default defineGame({
     picker = createTrafficPicker({ player: { model: CARS[idx].id, color: CARS[idx].color }, originals: true });
     for (let i = 0; i < 6; i++) {                                   // voitures garées : jamais le modèle ni la peinture du joueur
       const pk = picker.next(), pv = createVehicle(ctx, { model: pk.model, color: pk.color, detail: 'low', world });
-      pv.place(-5 + (i % 2) * 10, -20 - i * 9, i % 2 ? 0.05 : -0.05); pv.step(1 / 60, {}); parked.push(pv); statics.push({ x: pv.state.x, z: pv.state.z, r: 1.3 });
+      pv.place(-5 + (i % 2) * 10, -20 - i * 9, i % 2 ? 0.05 : -0.05); pv.step(1 / 60, {}); parked.push(pv);
     }
     // panneau
     ui = document.createElement('div'); ui.style.cssText = 'position:fixed;left:8px;top:8px;max-width:360px;background:#000a;color:#fff;padding:8px;border-radius:8px;font:13px sans-serif;z-index:20';
@@ -93,7 +93,9 @@ export default defineGame({
     button('Physique', () => { phys = PHYS[(PHYS.indexOf(phys) + 1) % 3]; spawn(true); });
     button('Modèle .glb / code', () => { srcMode = srcMode === 'code' ? 'auto' : 'code'; style = 'lowpoly'; spawn(true); });
     button('Choc avant', () => hit('front')); button('Choc côté', () => hit('side')); button('Gros choc', () => hit('big'));
-    button('Explosion', () => v.explode()); button('Réparer', () => v.repair());
+    button('Explosion', () => v.explode()); button('Réparer tout', () => v.repair());
+    button('Réparer pièces', () => { for (const w of ['wheels', 'parts', 'glass', 'paint', 'dents', 'fire']) v.fix(w); });
+    button('Foncer sur une voiture', () => { const p = parked[(Math.random() * parked.length) | 0]; v.place(p.state.x + 25, p.state.z, Math.PI / 2); v.state.vx = -30; v.state.vz = 0; v.state.speed = 30; });
     button('Flammes', () => { v.damage({ point: v.group.position, normal: { x: 0, y: 0, z: 1 }, impulse: 4.5, force: true }); v.hp = v.maxHp * 0.3; v._R.refreshHealth(); });
     button('Vue intérieure', () => { view = view === 1 ? 0 : 1; v.setView(view ? 'interior' : 'exterior'); });
     button('Sapin', () => { firOn = !firOn; if (firOn) { fir = makeFir(ctx); v.interior.hang(fir); } else v.interior.unhang(); });
@@ -108,6 +110,7 @@ export default defineGame({
     if (i.pressed('repair')) v.repair(); if (i.pressed('crash')) hit('front'); if (i.pressed('boom')) v.explode();
     v.step(dt, { throttle: thr, steer: i.axis('left', 'right'), handbrake: i.down('handbrake'), nitro: i.down('nitro'), jump: i.pressed('camera') ? false : false });
     for (const p of parked) p.step(dt, {});
+    vehicleCollisions(ctx).update(dt);                                   // chocs voiture contre voiture : les deux encaissent, les explosions touchent les voisines
     fx.update(dt); crowd.update(dt);
     for (const w of walkers) {
       if (w.person) { w.person.update(dt); continue; }
@@ -123,6 +126,6 @@ export default defineGame({
     }
     sky.update(dt); sky.follow({ x: s.x, y: 0, z: s.z });
     const rinfo = ctx.renderer && ctx.renderer.info ? ctx.renderer.info.render : null;
-    info.textContent = `${v.name} (${v.rarity}) · ${v.style}/${v.source} · ${v.P.name} · sol ${s.surface} (prise ${(s.grip * 100) | 0} %) · PV ${v.hp | 0}/${v.maxHp} · ${(Math.abs(s.speed) * 3.6) | 0} km/h · ${v.triangles | 0} triangles · ${glbMsg}` + (rinfo ? ` · ${rinfo.calls} appels de rendu` : '');
+    info.textContent = `${v.name} (${v.rarity}) · ${v.style}/${v.source} · ${v.P.name} · sol ${s.surface} (prise ${(s.grip * 100) | 0} %) · PV ${v.hp | 0}/${v.maxHp} · réparation ${v.repairCost()} · ${(Math.abs(s.speed) * 3.6) | 0} km/h · ${v.triangles | 0} triangles · ${glbMsg}` + (rinfo ? ` · ${rinfo.calls} appels de rendu` : '');
   },
 });
