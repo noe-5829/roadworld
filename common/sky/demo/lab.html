@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Banc d'essai du ciel</title>
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../../ui/base.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="../../../vendor/three/three.min.js"></script>
+<script type="module">
+  // Outil de développement (voir lab.js) : caméra fixe, visée du soleil ou de la lune, sol neigeux, phares.
+  import { boot } from '../../core/index.js';
+  boot(() => import('./lab.js'), { gameId: 'sky-lab', title: 'Banc d’essai du ciel' });
+</script>
+</body>
+</html>

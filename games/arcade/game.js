@@ -21,6 +21,9 @@ import { createEggs } from './eggs/index.js';
 import { createPickups } from './eggs/pickups.js';
 import { createRescue } from './eggs/rescue.js';
 import { createTarget } from './eggs/target.js';
+import { createAirdrop } from './eggs/airdrop.js';
+import { createArrest } from './police/arrest.js';
+import { PERF } from './onfoot/player.js';
 import { createEconomy, DEFAULT_SAVE } from './economy/index.js';
 import { createStage } from './garage/stage.js';
 import { createGarage } from './garage/index.js';
@@ -57,6 +60,7 @@ export default defineGame({
     S.missions = createMissions(S);
     S.eggs = createEggs(S);
     S.rescue = createRescue(S); S.target = createTarget(S);
+    S.airdrop = createAirdrop(S); S.arrest = createArrest(S);
     S.pick = createPickups(S);
     S.world = world = createWorld(ctx, {
       eggAt: (cx, cz) => S.eggs.eggAt(cx, cz),
@@ -83,7 +87,13 @@ export default defineGame({
     if (S.mode === 'loading') { world.update(S.camFocus.x, S.camFocus.z); const st = world.streamer.stats; ctx.ui.loading.progress(Math.min(1, st.built / 14)); camera(dt); if (world.loaded(START.x, START.z) && st.pending <= 2 && st.built >= 6) beginPlay(); sky.update(dt); sky.follow(ctx.camera.position); return; }
     if (S.mode === 'menu') { camera(dt); sky.follow(ctx.camera.position); return; }
     const playing = S.mode === 'play';
-    if (playing) S.run.time += dt;
+    if (playing) {
+      S.run.time += dt; S.run.score += dt * 2;                           // le score monte avec le temps (et avec chaque explosion : voir hub.js)
+      if (S.protect) {                                                  // départ : voiture quasi incassable jusqu'à l'arrivée de la police
+        if (!S.policeSeen) for (const c of S.vehicles) if (c.team === 'law' && !c.destroyed && !c.fly && Math.hypot(c.x - S.camFocus.x, c.z - S.camFocus.z) < 85) { S.policeSeen = true; break; }
+        if (S.policeSeen || S.run.time > 150) { S.protect = false; ctx.ui.toast('La police est là : ta voiture n\'est plus protégée !', { kind: 'bad', duration: 3500 }); }
+      }
+    }
     // ---- entrées ----
     const i = ctx.input;
     if (playing) {
@@ -94,14 +104,18 @@ export default defineGame({
       S.player.update(dt);
     }
     // ---- IA ----
-    if (playing) { S.traffic.update(dt); S.police.update(dt, T); S.wanted.update(dt); }
+    if (playing) { S.traffic.update(dt); S.police.update(dt, T); S.wanted.update(dt); S.arrest.update(dt); }
     else S.police.proj.update(dt);
     // ---- physique (module common/vehicles : conduite, dégâts, flammes) ----
     const list = S.vehicles.slice();
     for (const v of list) {
       if (v.dead) continue;
       v.hitCd -= dt; if (v.hitCd < 0) v.hitCd = 0;
-      if (v.slipT > 0) { v.slipT -= dt; if (v.slipT <= 0) v.perfK = v.isPlayer ? 1 + ((S.save.owned[S.save.selVeh] || {}).lvl || 0) * 0.05 : 1; }
+      if (v.slipT > 0) v.slipT -= dt;
+      if (v.isPlayer) {                                                 // protection de départ, bouclier et boost de vitesse des caisses, pneus crevés
+        v.invulnerable = !!S.save.spectator || !!S.protect || S.boost.shield > 0;
+        v.perfK = (v.baseK || PERF) * (S.boost.speed > 0 ? S.boost.speedK : 1) * (v.slipT > 0 ? 0.65 : 1);
+      }
       const c = v.ctrl; if (v.destroyed) { c.throttle = 0; c.steer = 0; c.handbrake = false; c.nitro = false; }
       S.wif.cur = v; const st = v.isPlayer && S.stunt;
       v.step(dt, st ? st.air.filter(c) : c); S.wif.cur = null;
@@ -118,7 +132,7 @@ export default defineGame({
     // ---- systèmes ----
     S.fx.update(dt); S.econ.update(dt);
     if (playing) {
-      S.pick.update(dt, T); S.rescue.update(dt); S.target.update(dt); S.destMark.update(); S.eggs.update(dt, T); S.eggs.tick(dt); S.missions.tick(dt);
+      S.pick.update(dt, T); S.rescue.update(dt); S.target.update(dt); S.airdrop.update(dt); S.destMark.update(); S.eggs.update(dt, T); S.eggs.tick(dt); S.missions.tick(dt);
       secT += dt; if (secT >= 1) { secT = 0; const f = S.camFocus; S.run.biomes.add(biomeOf(Math.floor(f.x / CELL), Math.floor(f.z / CELL)).id); S.run.maxWanted = Math.max(S.run.maxWanted, S.wanted.level); }
       // fin de séquence « chaînes » trop vieilles
       if (S.chains.size > 40) for (const [k, c] of S.chains) if (S.run.time - c.t > 6) S.chains.delete(k);
@@ -166,7 +180,7 @@ function clearAll() {
 }
 
 function startRun() {
-  clearAll(); S.destMark.clear(); S.rescue.clear(); S.target.clear(); S.mode = 'loading'; S.run = S.newRun(); S.items.repair = Math.max(1, Math.min(3, S.save.repairKits || 1));
+  clearAll(); S.destMark.clear(); S.rescue.clear(); S.target.clear(); S.airdrop.clear(); S.arrest.clear(); S.protect = true; S.policeSeen = false; S.kills = []; S.mode = 'loading'; S.run = S.newRun(); S.items.repair = Math.max(1, Math.min(3, S.save.repairKits || 1));
   S.camFocus.x = START.x; S.camFocus.z = START.z; S.missions.resetRun(); secT = 0; lastAct = lastSlots = '';
   ctx.ui.loading.show('Chargement du monde…');
 }
@@ -178,8 +192,9 @@ function beginPlay() {
   S.mode = 'play'; S.save.stats.runs++;
   ctx.ui.hud.mount('arcade'); ctx.ui.hud.set('cash', S.save.cash); ctx.ui.hud.set('score', 0); ctx.ui.hud.set('wanted', 0);
   ctx.ui.hud.set('minimap', minimap);
-  ctx.ui.hud.set('hint', 'Z/S gaz · Q/D virage · Espace frein à main · Maj nitro · E sortir · F tirer · M carte');
-  setTimeout(() => ctx.ui.hud.set('hint', ''), 7000);
+  ctx.ui.hud.set('hint', 'Voiture protégée jusqu\'à l\'arrivée de la police : fonce !');
+  setTimeout(() => ctx.ui.hud.set('hint', ''), 9000);
+  if (!document.querySelector('.ar-slotcap')) { const c = document.createElement('div'); c.className = 'ar-slotcap'; c.innerHTML = '<b>1</b> NITRO (Maj) &nbsp; <b>2</b> KIT DE SOIN (R)'; document.getElementById('rw-ui').append(c); }
 }
 
 function endRun() {
@@ -187,7 +202,7 @@ function endRun() {
   const r = S.run, record = r.score > S.save.best; if (record) S.save.best = r.score; S.save.stats.time += r.time;
   S.save.repairKits = Math.max(1, S.items.repair);
   ctx.save.set('p', S.save); ctx.save.flush && ctx.save.flush();
-  S.player.cleanup(); ctx.ui.hud.unmount();
+  S.player.cleanup(); ctx.ui.hud.unmount(); S.airdrop.clear(); S.arrest.clear(); for (const q of ['.ar-slotcap', '.ar-boost']) { const n = document.querySelector(q); if (n) n.remove(); }
   screens.gameOver({ title: S.deathWhy || 'Fin de partie', score: r.score, cash: r.cash, destroyed: r.destroyed, time: r.time, maxWanted: r.maxWanted, record }, {
     again: () => startRun(),
     garage: () => garage.openVehicles({ onPlay: () => startRun(), onBack: showTitle }),
@@ -227,6 +242,7 @@ function minimap(g, w, h) {
   for (const v of S.vehicles) if (v.team === 'law' && !v.destroyed) dot(v.x, v.z, ((T * 4) | 0) % 2 ? '#e24b4b' : '#4a6cf0', 4);
   const b = S.pick.beacon(); if (b) dot(b.x, b.z, '#fad24c', 6);
   const tg = S.target.target(); if (tg) dot(tg.x, tg.z, '#f08a2b', 6);
+  const ad = S.airdrop.target(); if (ad) dot(ad.x, ad.z, '#fad24c', 6);
   const rs = S.rescue.target(); if (rs) dot(rs.x, rs.z, rs.kind === 'fetch' ? '#65d69a' : '#e24b4b', 6);
   if (S.dest) { const dx = S.dest.x - p.x, dz = S.dest.z - p.z, mx = (c * dx - sn * dz) / s, my = (sn * dx + c * dz) / s, m = Math.max(Math.abs(mx), Math.abs(my), 1), k = Math.min(1, (w / 2 - 6) / m); g.fillStyle = '#e24b4b'; g.fillRect(w / 2 + mx * k - 4, h / 2 + my * k - 4, 8, 8); }
   g.fillStyle = '#fff'; g.fillRect(w / 2 - 2.5, h / 2 - 2.5, 5, 5);
@@ -236,11 +252,11 @@ const biomeColor = (x, z) => ({ city: '#8f8a7a', suburb: '#5f8f4f', country: '#4
 function hud(dt) {
   const h = ctx.ui.hud, v = S.player.vehicle, p = S.player.person;
   h.set('score', S.run.score); h.set('wanted', S.wanted.level);
-  if (v) { h.set('health', Math.max(0, v.hp / v.maxHp)); h.set('speed', Math.round(Math.abs(v.speed) * 3.6)); }
+  if (v) { h.set('health', Math.max(0, v.hp / v.maxHp)); h.set('speed', Math.round(Math.abs(v.speed) * 3.6)); h.set('nitro', v.nitro); }
   else if (p) { h.set('health', Math.max(0, p.hp / S.player.maxHp)); h.set('speed', null); }
   const slots = JSON.stringify([v ? Math.round((1 - v.nitro) * 20) : 20, S.items.repair]);
   if (slots !== lastSlots) { lastSlots = slots; h.set('slots', [{ icon: 'bolt', cooldown: v ? 1 - v.nitro : 1 }, { icon: 'heart', count: S.items.repair, cooldown: S.items.repair ? 0 : 1 }]); }
   let act = '';
-  if (v && v.def.armed) act = 'fire'; else if (v) act = 'exit'; else if (p && S.player.nearestEnterable(p.x, p.z, 3.6)) act = 'car';
+  if (v && v.def.armed) act = 'fire';                                 // pas de bouton « sortie » : E / interagir au clavier
   if (act !== lastAct) { lastAct = act; h.set('action', act ? { icon: act, onPress: () => (act === 'fire' ? S.player.fire() : S.player.interact()) } : null); }
 }

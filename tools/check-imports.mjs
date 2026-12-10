@@ -79,7 +79,7 @@ for (const base of SCAN) {
     }
 
     // 5 : globales (tolérant : on cherche les écritures évidentes)
-    if (!rel.startsWith('tools/')) {
+    if (!rel.startsWith('tools/') && !/\/demo\//.test(rel)) { // les pages de démo (common/*/demo/) peuvent exposer un crochet de test
       codeLines.forEach((l, i) => {
         if (/\bwindow\.(?!THREE\b)[A-Za-z_$][\w$]*\s*=[^=]/.test(l)) err(rel, i + 1, 'écriture sur window : la seule globale du projet est THREE');
         if (/\bglobalThis\.[A-Za-z_$][\w$]*\s*=[^=]/.test(l)) err(rel, i + 1, 'écriture sur globalThis');

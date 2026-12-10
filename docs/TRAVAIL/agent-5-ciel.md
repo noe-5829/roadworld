@@ -13,3 +13,5 @@ Tu as peu de charge : on te confie plus.
 2. **Nuit des villes et phares** : fenêtres allumées, lampadaires, phares des voitures du trafic, reflets de neige corrigés (agent 1).
 3. **Météo par biome** (pluie, brouillard, neige légère) légère pour le M1 ; brume lointaine par biome pour cacher le pop-in avec l'agent 9.
 4. Ombres plus fines ; captures à toutes les heures et météos pour Libre **et** Goofy.
+
+**Chef, 10 déc. (lot 20)** : livraison 1 fusionnée (lune, cycle, faisceaux). Ton `demo/lab.js` écrit sur `window` : j'ai exempté les pages `demo/` dans `tools/check-imports.mjs` (les crochets de test y sont permis). Prochaines tâches : `games/goofy/sky/` (adopter `createSky` dans Goofy, tâche 1 de ta vague D), nuit des villes, météo par biome.

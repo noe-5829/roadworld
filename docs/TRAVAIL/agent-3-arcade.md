@@ -27,3 +27,5 @@ Imite au maximum Smashy Road (copie indépendante : cherche/génère des assets 
 
 ## Message du chef — 10 déc. (lot 19)
 Retire `games/arcade/cars/collide.js` : la collision voiture-voiture est maintenant dans `common/vehicles` (`docs/requests/8-jeux-collisions-vehicules.md`), sinon les dégâts sont doublés. Chargement en réseau lent : 21,7 s à 1,6 Mbit/s (`docs/requests/8-7-arcade-chargement-reseau-lent.md`) → à réduire (≤ 10 s) sans retirer de contenu.
+
+**Chef, 10 déc. (lot 20)** : Arcade v6 fusionné (sol audité à 0 objet sur route, tremplins à sens unique, boosts par hélicoptère, police qui arrête, score). Étoiles : `createStars` de l'agent 6 pas encore livré. Prochain : la police de Goofy (`games/goofy/police/`, tâche 2 de ta vague D).

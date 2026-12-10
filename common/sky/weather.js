@@ -49,7 +49,7 @@ export function createWeather(o = {}) {
   let to = { ...cur };
   let state = PRESETS[o.initial] ? o.initial : 'partly', target = state;
   let t = 1, duration = 1;                                     // progression du changement en cours
-  let autoOn = false, autoCfg = { minSec: 150, maxSec: 360, snow: false }, hold = 0;
+  let autoOn = false, autoCfg = { minSec: 70, maxSec: 200, snow: false }, hold = 0;
   let wetness = 0, snowCover = 0;
 
   function pick(table) {

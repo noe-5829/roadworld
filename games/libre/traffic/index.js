@@ -52,25 +52,31 @@ export function createTraffic(ctx, world) {
     const far = Math.min(520, tier.viewDistance * 0.9);
     for (let i = cars.length - 1; i >= 0; i--) {                      // trop loin, route finie, ou trop nombreux : on retire
       const s = cars[i].v.state, d = Math.hypot(s.x - ps.x, s.z - ps.z);
-      if (d > far || roadAllowed(s.x, s.z) < 0.9 || cars.length > target + 1) remove(i);
+      if (cars[i].wreckT > 25 || d > far || roadAllowed(s.x, s.z) < 0.9 || cars.length > target + 1) remove(i);   // une épave reste 25 s (flammes) puis disparaît
     }
     spawnT -= dt;
     if (spawnT <= 0) { spawnT = 0.6; if (cars.length < target) spawn(ps.x, ps.z); }
     for (const c of cars) {
       const s = c.v.state, d2 = Math.hypot(s.x - ps.x, s.z - ps.z);
-      c.t = c.vertical ? s.z : s.x;
-      pointAt(c, c.t + c.dir * (8 + Math.abs(s.speed) * 0.5), P);
-      const want = Math.atan2(-(P.x - s.x), -(P.z - s.z)), err = wrap(want - s.yaw);
-      // distance de sécurité : on regarde devant (autres voitures et joueur)
-      const hx = -Math.sin(s.yaw), hz = -Math.cos(s.yaw);
-      let gap = 1e9;
-      const look = (ox, oz) => { const dx = ox - s.x, dz = oz - s.z, f = dx * hx + dz * hz, l = Math.abs(-dx * hz + dz * hx); if (f > 0 && l < 3 && f < gap) gap = f; };
-      for (const o of cars) if (o !== c) look(o.v.state.x, o.v.state.z);
-      look(ps.x, ps.z);
-      let tv = c.want * thinSpeed(d2); if (gap < 28) tv = Math.min(tv, Math.max(0, (gap - 8) * 0.6));
-      const diff = tv - s.speed;
-      c.v.step(dt, { throttle: diff > 0 ? Math.min(1, diff * 0.3) : 0, steer: Math.max(-1, Math.min(1, -err * 1.8)), brake: diff < -1.5 ? Math.min(1, -diff * 0.15) : 0, handbrake: false, nitro: false, jump: false });
-      c.v.setHeadlights(night > 0.45);
+      if (c.v.destroyed) {                                              // voiture détruite : explosion déjà jouée par le module véhicules, aucun argent versé ; elle freine et ne repart plus
+        c.wreckT = (c.wreckT || 0) + dt;
+        c.v.step(dt, { throttle: 0, steer: 0, brake: 1, handbrake: true, nitro: false, jump: false });
+        c.v.setHeadlights(false);
+      } else {
+        c.t = c.vertical ? s.z : s.x;
+        pointAt(c, c.t + c.dir * (8 + Math.abs(s.speed) * 0.5), P);
+        const want = Math.atan2(-(P.x - s.x), -(P.z - s.z)), err = wrap(want - s.yaw);
+        // distance de sécurité : on regarde devant (autres voitures et joueur)
+        const hx = -Math.sin(s.yaw), hz = -Math.cos(s.yaw);
+        let gap = 1e9;
+        const look = (ox, oz) => { const dx = ox - s.x, dz = oz - s.z, f = dx * hx + dz * hz, l = Math.abs(-dx * hz + dz * hx); if (f > 0 && l < 3 && f < gap) gap = f; };
+        for (const o of cars) if (o !== c) look(o.v.state.x, o.v.state.z);
+        look(ps.x, ps.z);
+        let tv = c.want * thinSpeed(d2); if (gap < 28) tv = Math.min(tv, Math.max(0, (gap - 8) * 0.6));
+        const diff = tv - s.speed;
+        c.v.step(dt, { throttle: diff > 0 ? Math.min(1, diff * 0.3) : 0, steer: Math.max(-1, Math.min(1, -err * 1.8)), brake: diff < -1.5 ? Math.min(1, -diff * 0.15) : 0, handbrake: false, nitro: false, jump: false });
+        c.v.setHeadlights(night > 0.45);
+      }
       // choc avec la voiture du joueur : deux disques de 1,9 m
       const dx = ps.x - s.x, dz = ps.z - s.z, dd = Math.hypot(dx, dz);
       if (dd < 3.8 && dd > 0.01) {

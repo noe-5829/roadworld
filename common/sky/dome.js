@@ -11,6 +11,26 @@ void main() {
   gl_Position = vec4(position.xy, 1.0, 1.0);
 }`;
 
+
+/** Bruit et couverture nuageuse, partagés par le dôme et les étoiles (une étoile derrière un nuage s'éteint). Les octaves 2 et 3 dérivent doucement : les nuages changent de forme au fil des minutes. */
+export const CLOUD_GLSL = /* glsl */`
+float skyHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float skyNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(skyHash(i), skyHash(i + vec2(1.0, 0.0)), u.x), mix(skyHash(i + vec2(0.0, 1.0)), skyHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float skyFbm2(vec2 p, float t) { vec2 m = vec2(t * 0.010, -t * 0.007); return 0.64 * skyNoise(p) + 0.36 * skyNoise(p * 2.13 + 7.1 + m); }
+float skyFbm3(vec2 p, float t) { vec2 m = vec2(t * 0.010, -t * 0.007); return 0.56 * skyNoise(p) + 0.28 * skyNoise(p * 2.07 + 7.1 + m) + 0.16 * skyNoise(p * 4.3 + 3.3 - m * 2.0); }
+// couverture nuageuse (0..1) dans la direction d : même formule que le dôme
+float skyCloudCover(vec3 d, float cover, float soft, vec2 wind, float t) {
+  float h = max(d.y, 0.0);
+  vec2 cp = d.xz / (h + 0.18) * 1.8 + wind * t;
+  float n = skyFbm2(cp, t);
+  float thr = 0.80 - 0.60 * cover;
+  float sheet = smoothstep(0.7, 1.0, cover) * 0.92;
+  return mix(smoothstep(thr, thr + soft, n), 1.0, sheet) * smoothstep(0.0, 0.14, d.y) * step(0.004, cover);
+}`;
+
 const FRAG = /* glsl */`
 uniform vec3 uX; uniform vec3 uY; uniform vec3 uZ;     // axes de la caméra dans le monde
 uniform vec2 uTan;                                      // demi-champ (tangentes)
@@ -21,15 +41,10 @@ uniform float uSoft; uniform float uFlat; uniform float uDark;                  
 uniform float uFog; uniform vec3 uFogCol; uniform float uSunVis;                // météo : brouillard, soleil voilé
 uniform float uFlash; uniform vec3 uFlashCol;                                    // éclair
 uniform vec3 uMoonDir; uniform vec3 uMoonRight; uniform vec3 uMoonUp; uniform vec3 uMoonLight; uniform float uMoonAmt; uniform vec3 uMoonCol;
+uniform float uMoonR; uniform float uPxAng;            // rayon de la lune (radians) ; taille d'un pixel (radians)
 varying vec2 vNdc;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-float fbm2(vec2 p) { return 0.64 * noise(p) + 0.36 * noise(p * 2.13 + 7.1); }
-float fbm3(vec2 p) { return 0.56 * noise(p) + 0.28 * noise(p * 2.07 + 7.1) + 0.16 * noise(p * 4.3 + 3.3); }
+${CLOUD_GLSL}
 
 void main() {
   vec3 d = normalize(vNdc.x * uTan.x * uX + vNdc.y * uTan.y * uY - uZ);
@@ -66,18 +81,25 @@ void main() {
   float band = exp(-abs(y) * 5.0) * smoothstep(-0.25, 0.0, y);
   c += uGlow * band * (pow(aw, 3.0) * 0.85 + 0.12) * uDusk;
   c += uBelt * exp(-max(y, 0.0) * 6.5) * smoothstep(-0.2, 0.0, y) * pow(1.0 - aw, 2.0) * uDusk * 0.32;
-  // lune : disque éclairé selon la phase, lueur douce
+  // lune : disque éclairé selon la phase (le côté clair regarde le vrai soleil), bord adouci, côté sombre quasi transparent (jamais un trou noir), lueur douce
   float md = dot(d, uMoonDir);
-  if (uMoonAmt > 0.002 && md > 0.97) {
-    float px = dot(d, uMoonRight) / 0.030, py = dot(d, uMoonUp) / 0.030;
-    float r2 = px * px + py * py;
-    c += uMoonCol * pow(max(md, 0.0), 160.0) * 0.20 * uMoonAmt;
-    if (r2 < 1.0) {
-      vec3 n = vec3(px, py, sqrt(1.0 - r2));
-      float lit = clamp(dot(n, uMoonLight) * 2.2 + 0.15, 0.0, 1.0);
-      float tex = 0.86 + 0.14 * sin(px * 2.9 + 1.3) * sin(py * 2.4 + 0.7) + 0.05 * sin(px * 6.0 + py * 4.0) * sin(py * 5.0 - px * 3.0);   // mers lunaires douces
-      vec3 moon = uMoonCol * tex * lit + vec3(0.025, 0.035, 0.06) * (1.0 - lit);
-      c = mix(c, moon, smoothstep(1.0, 0.93, sqrt(r2)) * uMoonAmt * smoothstep(-0.02, 0.03, y));
+  if (uMoonAmt > 0.002 && md > 0.90) {
+    float lf = 0.5 + 0.5 * uMoonLight.z;                                                     // part éclairée : 0 nouvelle · 1 pleine
+    float mg = (pow(max(md, 0.0), 160.0) * 0.20 + pow(max(md, 0.0), 24.0) * 0.050) * (0.30 + 0.70 * lf);   // couronne serrée + voile large (plus faibles pour un croissant)
+    c += uMoonCol * mg * uMoonAmt;
+    if (md > 0.99) {
+      float px = dot(d, uMoonRight) / uMoonR, py = dot(d, uMoonUp) / uMoonR;
+      float r = sqrt(px * px + py * py);
+      if (r < 1.3) {
+        float nz = sqrt(max(1.0 - r * r, 0.0));
+        vec3 n = vec3(px, py, nz);
+        float term = smoothstep(-0.10, 0.50, dot(n, uMoonLight));                           // passage jour/nuit lunaire doux
+        float tex = 0.82 + 0.18 * (0.5 + 0.5 * sin(px * 2.9 + 1.3) * sin(py * 2.4 + 0.7)) + 0.06 * sin(px * 6.0 + py * 4.0) * sin(py * 5.0 - px * 3.0);   // mers lunaires douces
+        vec3 surf = uMoonCol * tex * (0.78 + 0.22 * nz) * term + vec3(0.020, 0.028, 0.045) * (1.0 - term);   // lumière cendrée côté ombre
+        float feather = max(0.14, 1.8 * uPxAng / uMoonR);                                    // bord flou, jamais plus fin que ~2 pixels
+        float edge = smoothstep(1.0 + feather * 0.5, 1.0 - feather, r);
+        c = mix(c, surf, edge * mix(0.14, 1.0, term) * uMoonAmt);
+      }
     }
   }
 #endif
@@ -90,9 +112,9 @@ void main() {
     float h = y;
     vec2 cp = d.xz / (h + 0.18) * 1.8 + uWind * uTime;
     #if CLOUDQ >= 2
-      float n = fbm3(cp);
+      float n = skyFbm3(cp, uTime);
     #else
-      float n = fbm2(cp);
+      float n = skyFbm2(cp, uTime);
     #endif
     float thr = 0.80 - 0.60 * uCover;                          // 0,45 → 0,53 (éclaircies) ; 1 → 0,20
     float sheet = smoothstep(0.7, 1.0, uCover) * 0.92;         // ciel couvert : une couche continue, le relief reste visible dedans
@@ -100,7 +122,7 @@ void main() {
     covAll = cov;
     if (cov > 0.002) {
       #if CLOUDQ >= 2
-        float n2 = fbm3(cp + uSunAz * 0.06);
+        float n2 = skyFbm3(cp + uSunAz * 0.06, uTime);
         float lit = clamp((n - n2) * 4.6 + 0.58, 0.0, 1.0);
       #else
         float lit = clamp(n * 1.5 - 0.15, 0.0, 1.0);
@@ -110,10 +132,11 @@ void main() {
       vec3 litC = mix(uCloudLit, uGlow * 1.15, uDusk * aw * 0.75);
       vec3 cc = mix(uCloudShade, litC, lit * (1.0 - (0.38 + 0.55 * uDark) * thick));   // orage : base des nuages très sombre
       cc += uSunCol * pow(max(sd, 0.0), 9.0) * (1.0 - thick) * 0.55 * uSunAmt;   // liseré argenté face au soleil
+      cc += uMoonCol * pow(max(md, 0.0), 12.0) * (1.0 - 0.5 * thick) * uMoonAmt * 0.30;   // nuages éclairés par la lune
       c = mix(c, cc, cov * 0.97);
     }
     #if CLOUDQ >= 3
-      float ci = noise(vec2(cp.x * 0.35, cp.y * 2.4) + uTime * 0.004);
+      float ci = skyNoise(vec2(cp.x * 0.35, cp.y * 2.4) + uTime * 0.004);
       c = mix(c, uCloudLit, smoothstep(0.55, 0.95, ci) * smoothstep(0.1, 0.5, h) * 0.22 * (1.0 - cov) * (1.0 - uFlat));
     #endif
   #endif
@@ -124,7 +147,7 @@ void main() {
   float dense = smoothstep(0.55, 1.0, uFog);            // brouillard épais : il monte jusqu'au zénith ; léger : il reste collé à l'horizon
   c = mix(c, uFogCol, uFog * mix(1.0 - smoothstep(0.0, 0.55, max(y, 0.0)), 1.0, dense * 0.85));
   c += uFlashCol * uFlash * (0.30 + 0.70 * covAll);     // éclair : le ciel s'éclaire, surtout les nuages
-  c += (hash(gl_FragCoord.xy) - 0.5) / 255.0;          // tramage : supprime les bandes du dégradé
+  c += (skyHash(gl_FragCoord.xy) - 0.5) / 255.0;          // tramage : supprime les bandes du dégradé
 #ifdef SRGB_OUT
   // tout ce qui précède est composé en espace d'affichage ; le rendu va encoder en sRGB → on décode pour retrouver exactement ce qu'on a composé
   c = max(c, vec3(0.0));
@@ -143,7 +166,7 @@ export function createDome(ctx, { flat = false, cloudQuality = 2, srgbOut = fals
     uTop: { value: C() }, uHor: { value: C() }, uGlow: { value: C() }, uBelt: { value: C() },
     uSunDir: { value: V3() }, uSunAz: { value: new THREE.Vector2(1, 0) }, uSunCol: { value: C() }, uSunAmt: { value: 1 }, uDusk: { value: 0 },
     uCloudLit: { value: C() }, uCloudShade: { value: C() }, uCover: { value: 0.45 }, uTime: { value: 0 }, uWind: { value: new THREE.Vector2(0.006, 0.002) },
-    uMoonDir: { value: V3() }, uMoonRight: { value: V3() }, uMoonUp: { value: V3() }, uMoonLight: { value: V3() }, uMoonAmt: { value: 0 }, uMoonCol: { value: C() },
+    uMoonR: { value: 0.03 }, uPxAng: { value: 0.0017 }, uMoonDir: { value: V3() }, uMoonRight: { value: V3() }, uMoonUp: { value: V3() }, uMoonLight: { value: V3() }, uMoonAmt: { value: 0 }, uMoonCol: { value: C() },
     uSoft: { value: 0.2 }, uFlat: { value: 0 }, uDark: { value: 0 }, uFog: { value: 0 }, uFogCol: { value: C() }, uSunVis: { value: 1 },
     uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(0.75, 0.82, 1.0) },
   };
@@ -166,6 +189,7 @@ export function createDome(ctx, { flat = false, cloudQuality = 2, srgbOut = fals
     const p = camera.projectionMatrix.elements;
     if (camera.isOrthographicCamera) uniforms.uTan.value.set(0.55 * (p[5] / p[0]), 0.55);   // caméra orthographique : champ fictif
     else uniforms.uTan.value.set(1 / p[0], 1 / p[5]);
+    uniforms.uPxAng.value = 2 * uniforms.uTan.value.y / Math.max(1, renderer.domElement.height);   // angle d'un pixel (adoucit le bord de la lune)
   };
 
   return {

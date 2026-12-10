@@ -1,31 +1,31 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-10T07:24:13",
+ "date": "2026-12-10T12:37:10",
  "title": "Road World · Libre",
  "idle": {
   "seconds": 6.23,
-  "rafFrames": 133,
-  "renderFrames": 95,
-  "fps": 15.2,
-  "rafFps": 21.3,
+  "rafFrames": 120,
+  "renderFrames": 80,
+  "fps": 12.8,
+  "rafFps": 19.3,
   "msP50": 50,
-  "msP95": 83.3,
-  "msMax": 300,
+  "msP95": 100.1,
+  "msMax": 417,
   "calls": {
-   "p50": 58,
-   "p95": 69,
-   "max": 69
+   "p50": 57,
+   "p95": 65,
+   "max": 67
   },
   "tris": {
-   "p50": 75651,
-   "p95": 81087,
-   "max": 81087
+   "p50": 75627,
+   "p95": 80343,
+   "max": 83547
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 62,
+  "geometries": 60,
   "textures": 8,
   "programs": 20,
   "pixelRatio": 0.8,
@@ -36,39 +36,39 @@
   "audio": 0
  },
  "timing": {
-  "dom": 192,
-  "load": 194,
-  "first": 865,
-  "title": 1407,
-  "ready_ms": 1407
+  "dom": 215,
+  "load": 216,
+  "first": 872,
+  "title": 1824,
+  "ready_ms": 1824
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.42,
-  "rafFrames": 199,
-  "renderFrames": 199,
-  "fps": 31,
-  "rafFps": 31,
-  "msP50": 33.3,
-  "msP95": 50,
-  "msMax": 67,
+  "seconds": 6.48,
+  "rafFrames": 158,
+  "renderFrames": 158,
+  "fps": 24.4,
+  "rafFps": 24.4,
+  "msP50": 33.4,
+  "msP95": 66.6,
+  "msMax": 150,
   "calls": {
-   "p50": 69,
-   "p95": 78,
-   "max": 78
+   "p50": 71,
+   "p95": 79,
+   "max": 79
   },
   "tris": {
-   "p50": 81087,
-   "p95": 81195,
-   "max": 83601
+   "p50": 88565,
+   "p95": 88637,
+   "max": 88913
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 64,
+  "geometries": 70,
   "textures": 8,
   "programs": 20,
   "pixelRatio": 0.6000000000000001,
@@ -80,28 +80,28 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.05,
-  "rafFrames": 1004,
-  "renderFrames": 1004,
-  "fps": 33.4,
-  "rafFps": 33.4,
+  "seconds": 30.07,
+  "rafFrames": 807,
+  "renderFrames": 807,
+  "fps": 26.8,
+  "rafFps": 26.8,
   "msP50": 33.3,
-  "msP95": 50,
-  "msMax": 100,
+  "msP95": 66.7,
+  "msMax": 183,
   "calls": {
-   "p50": 44,
-   "p95": 67,
-   "max": 74
+   "p50": 41,
+   "p95": 70,
+   "max": 82
   },
   "tris": {
-   "p50": 79807,
-   "p95": 88751,
-   "max": 116230
+   "p50": 72611,
+   "p95": 89237,
+   "max": 107504
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 96,
+  "geometries": 86,
   "textures": 8,
   "programs": 20,
   "pixelRatio": 0.6000000000000001,
@@ -121,9 +121,9 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 80,
-  "[.WebGL-0x2a44003b5400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x2a44003b5400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 77,
+  "[.WebGL-0x20c400382400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x20c400382400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -212,6 +212,7 @@
   "assets/models/roads/traffic-light.glb",
   "assets/models/vehicles-quaternius/NormalCar1.glb",
   "assets/models/vehicles-quaternius/SUV.glb",
+  "assets/models/vehicles-quaternius/SportsCar.glb",
   "assets/models/vehicles-quaternius/Taxi.glb",
   "assets/textures/world-detail.png",
   "common/core/api-version.js",
@@ -266,6 +267,7 @@
   "common/render/rig.js",
   "common/render/streamer.js",
   "common/render/warm.js",
+  "common/sky/beams.js",
   "common/sky/debug.js",
   "common/sky/dome.js",
   "common/sky/flatclouds.js",
@@ -367,6 +369,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 49.9,
+ "seconds": 50.3,
  "browser": "158.0.8127.107"
 }

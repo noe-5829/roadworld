@@ -20,7 +20,7 @@ export function createWanted(S) {
     update(dt) {
       w.sinceCrime += dt;
       // Plancher : après quelques secondes de partie la police est déjà sur toi, et la pression monte avec le temps (1 → 3 étoiles minimum)
-      const floorLv = S.run.time > 5 ? Math.min(3, 1 + Math.floor(S.run.time / 80)) : 0;
+      const floorLv = S.run.time > 50 ? Math.min(3, 1 + Math.floor((S.run.time - 50) / 80)) : 0;
       if (floorLv && w.heat < LEVELS[floorLv] + 1) { w.heat = LEVELS[floorLv] + 1; w.refresh(); }
       if (w.heat <= 0) return;
       const perk = S.perk.heatDecay || 1;

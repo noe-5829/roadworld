@@ -68,6 +68,8 @@ export function createTraffic(S) {
     });
     const pp = S.player.pos(), pd = Math.hypot(pp.x - v.x, pp.z - v.z);
     if (pd < 14) { const ox = pp.x - v.x, oz = pp.z - v.z, ahead = ox * fx + oz * fz; if (ahead > 0 && ahead < 12 && Math.abs(ox * -fz + oz * fx) < 3) slow = Math.min(slow, 0.15); }
+    // mur de tremplin ou obstacle plein devant : on freine, et si ça dure on fait demi-tour
+    if (S.wif.blocked(v.x + fx * 6, v.z + fz * 6, 1.2)) { slow = 0; a.blockT = (a.blockT || 0) + dt; if (a.blockT > 2.2) { a.blockT = 0; a.dir = (a.dir + 2) % 4; a.next = nextCross(v); a.line = a.dir % 2 ? Math.round(v.z / CELL) : Math.round(v.x / CELL); a.axis = a.dir % 2 ? 'h' : 'v'; } } else a.blockT = 0;
     if (a.turnT > 0) { a.turnT -= dt; slow = Math.min(slow, 0.6); }
     const target = a.cruise * slow, sp = v.speed;
     v.ctrl.throttle = sp < target - 1 ? 1 : sp > target + 1.5 ? -1 : 0; v.ctrl.handbrake = false;

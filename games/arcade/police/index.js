@@ -128,6 +128,7 @@ export function createPolice(S) {
   }
 
   function updateCopPed(p, dt) {
+    if (p.arrest) return;                                                     // géré par police/arrest.js
     const tgt = S.player.target(), dx = tgt.x - p.x, dz = tgt.z - p.z, d = Math.hypot(dx, dz);
     if (S.wanted.level === 0 || d > 120) { removePed(S, p); return; }
     const a = p.ai;

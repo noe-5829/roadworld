@@ -2243,7 +2243,7 @@
     document.documentElement.classList.toggle("rw-reduced", !!(settings && settings.get && settings.get("reducedMotion")));
   }
   function segment(options, current, onPick) {
-    const wrap3 = h("div", { class: "rw-tabs", attrs: { role: "group" } });
+    const wrap4 = h("div", { class: "rw-tabs", attrs: { role: "group" } });
     const btns = options.map(([v, label]) => {
       const b = h("button", { class: "rw-tab", attrs: { type: "button", "aria-pressed": String(v === current) }, text: label, on: { click: () => {
         onPick(v);
@@ -2251,8 +2251,8 @@
       } } });
       return b;
     });
-    btns.forEach((b) => wrap3.appendChild(b));
-    return wrap3;
+    btns.forEach((b) => wrap4.appendChild(b));
+    return wrap4;
   }
   function row(label, control, extra) {
     return h("div", { class: "rw-row" }, h("span", { text: label }), control, extra);
@@ -3339,7 +3339,7 @@
     return { X, Y, h: h2, m, n };
   }
   function createClock(o = {}) {
-    let dayLength = o.dayLengthSec || 1e3;
+    let dayLength = o.dayLengthSec || 600;
     let curve = buildCurve(o.plan || DEFAULT_PLAN, dayLength);
     let u = 0;
     let speed = 1;
@@ -3412,16 +3412,20 @@
     "common/sky/plan.js"() {
       WRAP = 24;
       DEFAULT_PLAN = [
-        { at: 0, hour: 5.73 },
-        // début d'aube (soleil juste sous l'horizon)
-        { at: 0.07, hour: 7.28 },
+        { at: 0, hour: 4.8 },
+        // début d'aube (soleil à −18°, première lueur)
+        { at: 0.09, hour: 7.25 },
         // le jour est levé
-        { at: 0.37, hour: 16.72 },
+        { at: 0.54, hour: 16.75 },
         // le soleil commence à descendre vers l'horizon
-        { at: 0.6, hour: 18.27 },
-        // nuit presque noire : le crépuscule a pris 230 s
-        { at: 1, hour: 29.73 }
-        // = 5,73 h le lendemain
+        { at: 0.68, hour: 19.25 },
+        // fin du coucher : le crépuscule a pris 84 s
+        { at: 0.75, hour: 21 },
+        // nuit tombée : le ciel passe vite du pourpre au bleu nuit
+        { at: 0.84, hour: 27 },
+        // le cœur de la nuit file : 6 h de jeu en 54 s (nuit noire ≈ 60 s)
+        { at: 1, hour: 28.8 }
+        // = 4,8 h le lendemain : la lueur d'avant-aube monte lentement
       ];
     }
   });
@@ -3516,6 +3520,8 @@
       uCover: { value: 0.45 },
       uTime: { value: 0 },
       uWind: { value: new THREE.Vector2(6e-3, 2e-3) },
+      uMoonR: { value: 0.03 },
+      uPxAng: { value: 17e-4 },
       uMoonDir: { value: V3() },
       uMoonRight: { value: V3() },
       uMoonUp: { value: V3() },
@@ -3553,6 +3559,7 @@
       const p = camera2.projectionMatrix.elements;
       if (camera2.isOrthographicCamera) uniforms.uTan.value.set(0.55 * (p[5] / p[0]), 0.55);
       else uniforms.uTan.value.set(1 / p[0], 1 / p[5]);
+      uniforms.uPxAng.value = 2 * uniforms.uTan.value.y / Math.max(1, renderer.domElement.height);
     };
     return {
       mesh,
@@ -3576,7 +3583,7 @@
       }
     };
   }
-  var VERT, FRAG;
+  var VERT, CLOUD_GLSL, FRAG;
   var init_dome = __esm({
     "common/sky/dome.js"() {
       VERT = /* glsl */
@@ -3585,6 +3592,24 @@ varying vec2 vNdc;
 void main() {
   vNdc = position.xy;
   gl_Position = vec4(position.xy, 1.0, 1.0);
+}`;
+      CLOUD_GLSL = /* glsl */
+      `
+float skyHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float skyNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(skyHash(i), skyHash(i + vec2(1.0, 0.0)), u.x), mix(skyHash(i + vec2(0.0, 1.0)), skyHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float skyFbm2(vec2 p, float t) { vec2 m = vec2(t * 0.010, -t * 0.007); return 0.64 * skyNoise(p) + 0.36 * skyNoise(p * 2.13 + 7.1 + m); }
+float skyFbm3(vec2 p, float t) { vec2 m = vec2(t * 0.010, -t * 0.007); return 0.56 * skyNoise(p) + 0.28 * skyNoise(p * 2.07 + 7.1 + m) + 0.16 * skyNoise(p * 4.3 + 3.3 - m * 2.0); }
+// couverture nuageuse (0..1) dans la direction d : m\xEAme formule que le d\xF4me
+float skyCloudCover(vec3 d, float cover, float soft, vec2 wind, float t) {
+  float h = max(d.y, 0.0);
+  vec2 cp = d.xz / (h + 0.18) * 1.8 + wind * t;
+  float n = skyFbm2(cp, t);
+  float thr = 0.80 - 0.60 * cover;
+  float sheet = smoothstep(0.7, 1.0, cover) * 0.92;
+  return mix(smoothstep(thr, thr + soft, n), 1.0, sheet) * smoothstep(0.0, 0.14, d.y) * step(0.004, cover);
 }`;
       FRAG = /* glsl */
       `
@@ -3597,15 +3622,10 @@ uniform float uSoft; uniform float uFlat; uniform float uDark;                  
 uniform float uFog; uniform vec3 uFogCol; uniform float uSunVis;                // m\xE9t\xE9o : brouillard, soleil voil\xE9
 uniform float uFlash; uniform vec3 uFlashCol;                                    // \xE9clair
 uniform vec3 uMoonDir; uniform vec3 uMoonRight; uniform vec3 uMoonUp; uniform vec3 uMoonLight; uniform float uMoonAmt; uniform vec3 uMoonCol;
+uniform float uMoonR; uniform float uPxAng;            // rayon de la lune (radians) ; taille d'un pixel (radians)
 varying vec2 vNdc;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-float fbm2(vec2 p) { return 0.64 * noise(p) + 0.36 * noise(p * 2.13 + 7.1); }
-float fbm3(vec2 p) { return 0.56 * noise(p) + 0.28 * noise(p * 2.07 + 7.1) + 0.16 * noise(p * 4.3 + 3.3); }
+${CLOUD_GLSL}
 
 void main() {
   vec3 d = normalize(vNdc.x * uTan.x * uX + vNdc.y * uTan.y * uY - uZ);
@@ -3642,18 +3662,25 @@ void main() {
   float band = exp(-abs(y) * 5.0) * smoothstep(-0.25, 0.0, y);
   c += uGlow * band * (pow(aw, 3.0) * 0.85 + 0.12) * uDusk;
   c += uBelt * exp(-max(y, 0.0) * 6.5) * smoothstep(-0.2, 0.0, y) * pow(1.0 - aw, 2.0) * uDusk * 0.32;
-  // lune : disque \xE9clair\xE9 selon la phase, lueur douce
+  // lune : disque \xE9clair\xE9 selon la phase (le c\xF4t\xE9 clair regarde le vrai soleil), bord adouci, c\xF4t\xE9 sombre quasi transparent (jamais un trou noir), lueur douce
   float md = dot(d, uMoonDir);
-  if (uMoonAmt > 0.002 && md > 0.97) {
-    float px = dot(d, uMoonRight) / 0.030, py = dot(d, uMoonUp) / 0.030;
-    float r2 = px * px + py * py;
-    c += uMoonCol * pow(max(md, 0.0), 160.0) * 0.20 * uMoonAmt;
-    if (r2 < 1.0) {
-      vec3 n = vec3(px, py, sqrt(1.0 - r2));
-      float lit = clamp(dot(n, uMoonLight) * 2.2 + 0.15, 0.0, 1.0);
-      float tex = 0.86 + 0.14 * sin(px * 2.9 + 1.3) * sin(py * 2.4 + 0.7) + 0.05 * sin(px * 6.0 + py * 4.0) * sin(py * 5.0 - px * 3.0);   // mers lunaires douces
-      vec3 moon = uMoonCol * tex * lit + vec3(0.025, 0.035, 0.06) * (1.0 - lit);
-      c = mix(c, moon, smoothstep(1.0, 0.93, sqrt(r2)) * uMoonAmt * smoothstep(-0.02, 0.03, y));
+  if (uMoonAmt > 0.002 && md > 0.90) {
+    float lf = 0.5 + 0.5 * uMoonLight.z;                                                     // part \xE9clair\xE9e : 0 nouvelle \xB7 1 pleine
+    float mg = (pow(max(md, 0.0), 160.0) * 0.20 + pow(max(md, 0.0), 24.0) * 0.050) * (0.30 + 0.70 * lf);   // couronne serr\xE9e + voile large (plus faibles pour un croissant)
+    c += uMoonCol * mg * uMoonAmt;
+    if (md > 0.99) {
+      float px = dot(d, uMoonRight) / uMoonR, py = dot(d, uMoonUp) / uMoonR;
+      float r = sqrt(px * px + py * py);
+      if (r < 1.3) {
+        float nz = sqrt(max(1.0 - r * r, 0.0));
+        vec3 n = vec3(px, py, nz);
+        float term = smoothstep(-0.10, 0.50, dot(n, uMoonLight));                           // passage jour/nuit lunaire doux
+        float tex = 0.82 + 0.18 * (0.5 + 0.5 * sin(px * 2.9 + 1.3) * sin(py * 2.4 + 0.7)) + 0.06 * sin(px * 6.0 + py * 4.0) * sin(py * 5.0 - px * 3.0);   // mers lunaires douces
+        vec3 surf = uMoonCol * tex * (0.78 + 0.22 * nz) * term + vec3(0.020, 0.028, 0.045) * (1.0 - term);   // lumi\xE8re cendr\xE9e c\xF4t\xE9 ombre
+        float feather = max(0.14, 1.8 * uPxAng / uMoonR);                                    // bord flou, jamais plus fin que ~2 pixels
+        float edge = smoothstep(1.0 + feather * 0.5, 1.0 - feather, r);
+        c = mix(c, surf, edge * mix(0.14, 1.0, term) * uMoonAmt);
+      }
     }
   }
 #endif
@@ -3666,9 +3693,9 @@ void main() {
     float h = y;
     vec2 cp = d.xz / (h + 0.18) * 1.8 + uWind * uTime;
     #if CLOUDQ >= 2
-      float n = fbm3(cp);
+      float n = skyFbm3(cp, uTime);
     #else
-      float n = fbm2(cp);
+      float n = skyFbm2(cp, uTime);
     #endif
     float thr = 0.80 - 0.60 * uCover;                          // 0,45 \u2192 0,53 (\xE9claircies) ; 1 \u2192 0,20
     float sheet = smoothstep(0.7, 1.0, uCover) * 0.92;         // ciel couvert : une couche continue, le relief reste visible dedans
@@ -3676,7 +3703,7 @@ void main() {
     covAll = cov;
     if (cov > 0.002) {
       #if CLOUDQ >= 2
-        float n2 = fbm3(cp + uSunAz * 0.06);
+        float n2 = skyFbm3(cp + uSunAz * 0.06, uTime);
         float lit = clamp((n - n2) * 4.6 + 0.58, 0.0, 1.0);
       #else
         float lit = clamp(n * 1.5 - 0.15, 0.0, 1.0);
@@ -3686,10 +3713,11 @@ void main() {
       vec3 litC = mix(uCloudLit, uGlow * 1.15, uDusk * aw * 0.75);
       vec3 cc = mix(uCloudShade, litC, lit * (1.0 - (0.38 + 0.55 * uDark) * thick));   // orage : base des nuages tr\xE8s sombre
       cc += uSunCol * pow(max(sd, 0.0), 9.0) * (1.0 - thick) * 0.55 * uSunAmt;   // liser\xE9 argent\xE9 face au soleil
+      cc += uMoonCol * pow(max(md, 0.0), 12.0) * (1.0 - 0.5 * thick) * uMoonAmt * 0.30;   // nuages \xE9clair\xE9s par la lune
       c = mix(c, cc, cov * 0.97);
     }
     #if CLOUDQ >= 3
-      float ci = noise(vec2(cp.x * 0.35, cp.y * 2.4) + uTime * 0.004);
+      float ci = skyNoise(vec2(cp.x * 0.35, cp.y * 2.4) + uTime * 0.004);
       c = mix(c, uCloudLit, smoothstep(0.55, 0.95, ci) * smoothstep(0.1, 0.5, h) * 0.22 * (1.0 - cov) * (1.0 - uFlat));
     #endif
   #endif
@@ -3700,7 +3728,7 @@ void main() {
   float dense = smoothstep(0.55, 1.0, uFog);            // brouillard \xE9pais : il monte jusqu'au z\xE9nith ; l\xE9ger : il reste coll\xE9 \xE0 l'horizon
   c = mix(c, uFogCol, uFog * mix(1.0 - smoothstep(0.0, 0.55, max(y, 0.0)), 1.0, dense * 0.85));
   c += uFlashCol * uFlash * (0.30 + 0.70 * covAll);     // \xE9clair : le ciel s'\xE9claire, surtout les nuages
-  c += (hash(gl_FragCoord.xy) - 0.5) / 255.0;          // tramage : supprime les bandes du d\xE9grad\xE9
+  c += (skyHash(gl_FragCoord.xy) - 0.5) / 255.0;          // tramage : supprime les bandes du d\xE9grad\xE9
 #ifdef SRGB_OUT
   // tout ce qui pr\xE9c\xE8de est compos\xE9 en espace d'affichage ; le rendu va encoder en sRGB \u2192 on d\xE9code pour retrouver exactement ce qu'on a compos\xE9
   c = max(c, vec3(0.0));
@@ -3730,7 +3758,20 @@ void main() {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     geo.setAttribute("aStar", new THREE.BufferAttribute(attr, 3));
-    const uniforms = { uRot: { value: new THREE.Matrix4() }, uVis: { value: 0 }, uTime: { value: 0 }, uPx: { value: 1 }, uOrtho: { value: 0 }, uSharp: { value: 0 } };
+    const uniforms = {
+      uRot: { value: new THREE.Matrix4() },
+      uVis: { value: 0 },
+      uTime: { value: 0 },
+      uPx: { value: 1 },
+      uOrtho: { value: 0 },
+      uSharp: { value: 0 },
+      uCCover: { value: 0 },
+      uCSoft: { value: 0.2 },
+      uCWind: { value: new THREE.Vector2(6e-3, 2e-3) },
+      uCT: { value: 0 },
+      uMoonDirS: { value: new THREE.Vector3(0, -1, 0) },
+      uMoonAmtS: { value: 0 }
+    };
     const material2 = new THREE.ShaderMaterial({
       uniforms,
       transparent: true,
@@ -3739,6 +3780,8 @@ void main() {
       fog: false,
       blending: THREE.AdditiveBlending,
       vertexShader: `uniform mat4 uRot; uniform float uTime; uniform float uPx; uniform float uOrtho;
+      uniform float uCCover; uniform float uCSoft; uniform vec2 uCWind; uniform float uCT; uniform vec3 uMoonDirS; uniform float uMoonAmtS;
+      ${CLOUD_GLSL}
       attribute vec3 aStar; varying float vA; varying float vT;
       void main() {
         vec3 w = (uRot * vec4(position, 1.0)).xyz;
@@ -3746,7 +3789,10 @@ void main() {
         vec4 p = projectionMatrix * vec4(v, 1.0);
         gl_Position = uOrtho > 0.5 ? vec4(2.0, 2.0, 2.0, 1.0) : p.xyww;
         gl_PointSize = (1.4 + aStar.x * 1.2) * uPx;
-        vA = smoothstep(0.0, 0.18, w.y) * (0.72 + 0.28 * sin(uTime * (1.5 + aStar.z * 2.0) + aStar.y));
+        float cov = skyCloudCover(w, uCCover, uCSoft, uCWind, uCT);
+        float md = dot(w, uMoonDirS);
+        float moon = (1.0 - uMoonAmtS * smoothstep(0.988, 0.9985, md)) * (1.0 - 0.55 * uMoonAmtS * smoothstep(0.95, 0.995, md));
+        vA = smoothstep(0.0, 0.18, w.y) * (0.72 + 0.28 * sin(uTime * (1.5 + aStar.z * 2.0) + aStar.y)) * (1.0 - 0.97 * cov) * moon;
         vT = aStar.z;
       }`,
       fragmentShader: `uniform float uVis; uniform float uSharp; varying float vA; varying float vT;
@@ -3770,6 +3816,15 @@ void main() {
     return {
       points,
       uniforms,
+      /** Branche les réglages de nuages et de lune du dôme (mêmes objets : rien n'est copié). */
+      link(U) {
+        uniforms.uCCover = U.uCover;
+        uniforms.uCSoft = U.uSoft;
+        uniforms.uCWind = U.uWind;
+        uniforms.uCT = U.uTime;
+        uniforms.uMoonDirS = U.uMoonDir;
+        uniforms.uMoonAmtS = U.uMoonAmt;
+      },
       setCount(n) {
         geo.setDrawRange(0, Math.max(0, Math.min(count, n | 0)));
       },
@@ -3781,6 +3836,7 @@ void main() {
   }
   var init_stars = __esm({
     "common/sky/stars.js"() {
+      init_dome();
     }
   });
 
@@ -3946,7 +4002,7 @@ void main() {
     let to = { ...cur };
     let state = PRESETS[o.initial] ? o.initial : "partly", target = state;
     let t = 1, duration = 1;
-    let autoOn = false, autoCfg = { minSec: 150, maxSec: 360, snow: false }, hold = 0;
+    let autoOn = false, autoCfg = { minSec: 70, maxSec: 200, snow: false }, hold = 0;
     let wetness = 0, snowCover = 0;
     function pick(table) {
       let sum = 0;
@@ -4370,6 +4426,12 @@ void main() {
     }
   });
 
+  // common/sky/beams.js
+  var init_beams = __esm({
+    "common/sky/beams.js"() {
+    }
+  });
+
   // common/sky/index.js
   function createSky(ctx2, opts = {}) {
     const THREE = ctx2.THREE;
@@ -4398,6 +4460,7 @@ void main() {
       group.add(stars.points);
       stars.uniforms.uSharp.value = flat ? 1 : 0;
       stars.setCount(STARS[quality()] || 1e3);
+      if (!flat && cloudsOn) stars.link(dome.uniforms);
     }
     const flatClouds = flat && cloudsOn ? createFlatClouds(ctx2) : null;
     if (flatClouds) {
@@ -4438,6 +4501,7 @@ void main() {
     const look = { color: new THREE.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
     const moonPhase = clamp2(opts.moonPhase ?? 0.8, 0, 1);
+    const MOON_WARM = new THREE.Color(1, 0.8, 0.58);
     const U = dome.uniforms;
     U.uGlow.value.copy(pal.glow);
     U.uBelt.value.copy(pal.belt);
@@ -4460,7 +4524,7 @@ void main() {
       const a = (hour - 6) / 12 * Math.PI;
       const s = Math.sin(a);
       setDir(sunDir, a, flat);
-      setDir(moonDir, a + Math.PI + 0.12, flat);
+      setDir(moonDir, a - Math.PI * Math.max(moonPhase, 0.04), flat);
       daylight = ss(-0.15, 0.25, s - 0.08);
       const dusk = clamp2(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
@@ -4501,7 +4565,10 @@ void main() {
       U.uSoft.value = W2.soft;
       U.uFlat.value = W2.flat;
       U.uDark.value = W2.dark;
-      const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov);
+      const mEl = clamp2(moonDir.y, 0, 1);
+      const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov) * (0.62 + 0.38 * Math.sqrt(mEl));
+      U.uMoonCol.value.copy(pal.moon).lerp(MOON_WARM, Math.pow(1 - mEl, 3) * 0.6);
+      U.uMoonR.value = 0.028 * (1 + 0.1 * (1 - mEl));
       U.uMoonAmt.value = moonAmt;
       U.uMoonDir.value.copy(moonDir);
       moonRight.copy(moonDir).cross(tmp.set(0, 1, 0));
@@ -4510,6 +4577,7 @@ void main() {
       moonUp.copy(moonRight).cross(moonDir);
       U.uMoonRight.value.copy(moonRight);
       U.uMoonUp.value.copy(moonUp);
+      U.uMoonLight.value.set(sunDir.dot(moonRight), sunDir.dot(moonUp), -sunDir.dot(moonDir)).normalize();
       if (stars) {
         const v = (1 - ss(-0.2, 0, s)) * clamp2(1 - ss(0.35, 0.9, W2.cover) * 0.97 - fogAmt, 0, 1);
         stars.uniforms.uVis.value = v;
@@ -4712,6 +4780,7 @@ void main() {
       init_plan();
       init_weather();
       init_debug2();
+      init_beams();
       clamp2 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss = (a, b, x) => {
         const t = clamp2((x - a) / (b - a), 0, 1);
@@ -5435,8 +5504,8 @@ void main() {
       const h2 = 3;
       for (const s of [-1, 1]) {
         let x = ix0 + 3;
-        while (x < ix1 - 6) {
-          const w = G3.range(6, 10), col = G3.pick(SHOP);
+        while (x < ix1 - 7) {
+          const w = Math.min(G3.range(6, 10), ix1 - x - 0.5), col = G3.pick(SHOP);
           G3.solid(x + w / 2, mz + s * 15.5, w - 0.3, 9, h2, col);
           vb.box(x + w / 2, 2.1, mz + s * (15.5 - 4.55 * 1), w - 0.2, 0.28, 0.5, 16777215);
           vb.box(x + w / 2, h2, mz + s * 15.5, w - 0.3 + 0.4, 0.3, 9.4, 16052969);
@@ -5474,7 +5543,8 @@ void main() {
         if (G3.chance(0.9)) {
           const w = G3.range(8, 11), d = G3.range(6.5, 8.5), h2 = G3.range(3, 4);
           G3.solid(x, z, w, d, h2, G3.pick(G3.WALL));
-          vb.gable(x, h2, z, w + 0.8, G3.range(1.6, 2.4), d + 0.8, G3.pick(ROOFS));
+          vb.box(x, h2, z, w + 0.9, 0.55, d + 0.9, G3.pick(ROOFS));
+          vb.box(x + w * 0.15, h2 + 0.55, z, w * 0.55, 1.4, d * 0.6, G3.pick(G3.WALL));
           vb.box(x + w / 4, h2, z, 0.9, 2.4, 0.9, 10134944);
           vb.box(x, 0, z - d / 2 - 0.02, 1.2, 2.1, 0.1, 8014378);
           for (const s of [-1, 1]) vb.box(x + s * w / 4, 1.4, z - d / 2 - 0.03, 1.4, 1.1, 0.08, 10217727);
@@ -5551,7 +5621,7 @@ void main() {
     }
     if (G3.chance(0.35)) {
       G3.solid(mx, mz, 9, 7, 3.2, 10250810);
-      vb.gable(mx, 3.2, mz, 10, 2.2, 8, 16052969, { hex2: 15134194 });
+      vb.box(mx, 3.2, mz, 10, 0.7, 8, 16052969);
       vb.box(mx + 2.5, 3.2, mz, 1, 2.4, 1, 7039851);
       vb.box(mx, 0, mz - 3.55, 1.3, 2.1, 0.1, 4860949);
       G3.prop("snowman", mx + 8, mz + 4);
@@ -5580,9 +5650,9 @@ void main() {
       const nb = G3.neighbor(cx + dx, cz + dz);
       if (!nb || nb === id || !(FRINGE[nb] || []).length) continue;
       for (let i = 0; i < 6; i++) {
-        const t = R3(), d = 4 + R3() * 16;
+        const t = R3(), d = 11 + R3() * 16;
         const x = dx ? dx < 0 ? x0 + d : x1 - d : x0 + 8 + t * (x1 - x0 - 16), z = dz ? dz < 0 ? z0 + d : z1 - d : z0 + 8 + t * (z1 - z0 - 16);
-        if (R3() < d / 22) continue;
+        if (R3() < (d - 11) / 18) continue;
         if (G3.free(x, z, 2)) G3.prop(FRINGE[nb][R3() * FRINGE[nb].length | 0], x, z, R3() * 6.28, 0.9 + R3() * 0.3);
       }
     }
@@ -5784,7 +5854,7 @@ void main() {
     const x0 = cx * CELL, z0 = cz * CELL, x1 = x0 + CELL, z1 = z0 + CELL;
     const rnd = rng(hash2(cx, cz, 777) * 4294967296);
     const vb = new VB();
-    const inset = ROAD_W / 2 + SIDEWALK;
+    const inL = roadHalf(cx) + SIDEWALK, inR = roadHalf(cx + 1) + SIDEWALK, inT = roadHalf(cz) + SIDEWALK, inB = roadHalf(cz + 1) + SIDEWALK;
     const data = { cx, cz, x0, z0, x1, z1, biome, boxes: [], props: [], ramps: [], animals: [], eggSpot: null, vb, roads: [], rails: [] };
     const used = [];
     const G3 = {
@@ -5794,11 +5864,11 @@ void main() {
       z0,
       x1,
       z1,
-      ix0: x0 + inset,
-      iz0: z0 + inset,
-      ix1: x1 - inset,
-      iz1: z1 - inset,
-      S: CELL - 2 * inset,
+      ix0: x0 + inL,
+      iz0: z0 + inT,
+      ix1: x1 - inR,
+      iz1: z1 - inB,
+      S: Math.min(CELL - inL - inR, CELL - inT - inB),
       vb,
       biome,
       rnd,
@@ -5839,6 +5909,7 @@ void main() {
         G3.use(x, z, w, d);
       },
       prop(type, x, z, yaw = 0, scale = 1) {
+        if (type !== "lamp" && type !== "hydrant" && (x < G3.ix0 - 0.8 || x > G3.ix1 + 0.8 || z < G3.iz0 - 0.8 || z > G3.iz1 + 0.8)) return;
         if (PROPS[type]) data.props.push({ type, key: "vb:" + type, x, z, yaw, scale, sc: scale });
       },
       scatter(type, n, margin = 1.5) {
@@ -5847,13 +5918,21 @@ void main() {
           if (G3.free(x, z, 1.5)) G3.prop(type, x, z, rnd() * 6.28, 0.9 + rnd() * 0.3);
         }
       },
-      /** Rampe : (x, z) centre ; dir 0–3 = direction de montée (N, E, S, O). */
+      /** Camion tremplin : rampe à sens UNIQUE (on monte par le bas ; par le haut c'est un mur, voir world/iface.js), flancs pleins en forme de
+       *  châssis de camion (roues comprises). (x, z) centre ; dir 0–3 = direction de montée (N, E, S, O). */
       ramp(x, z, dir, w, len, h2, col = 16437836) {
-        const [dx, dz] = DIRS[dir];
+        const [dx, dz] = DIRS[dir], along = Math.abs(dz) > 0;
         vb.wedge(x, 0, z, w, h2, len, col, { yaw: Math.atan2(dx, dz) });
-        for (const s of [-1, 1]) vb.box(x - dz * s * (w / 2 + 0.1), 0, z + dx * s * (w / 2 + 0.1), Math.abs(dz) ? 0.2 : len, h2 * 0.9 + 0.1, Math.abs(dz) ? len : 0.2, 14830411);
+        for (const s of [-1, 1]) {
+          const ox = along ? x + s * (w / 2 + 0.25) : x, oz = along ? z : z + s * (w / 2 + 0.25), sw = along ? 0.5 : len, sd = along ? len : 0.5;
+          vb.box(ox, 0.5, oz, sw, h2 - 0.5, sd, 14837848);
+          vb.box(ox, 0.1, oz, sw, 0.5, sd, 2303018);
+          for (const t of [-0.28, 0.28]) vb.box(along ? ox + s * 0.35 : ox + t * len, 0, along ? oz + t * len : oz + s * 0.35, along ? 0.6 : 1.5, 1.4, along ? 1.5 : 0.6, 1776416);
+          data.boxes.push({ x0: ox - sw / 2, z0: oz - sd / 2, x1: ox + sw / 2, z1: oz + sd / 2, top: h2, roof: false, rampSide: true });
+        }
+        vb.box(x - dx * (len / 2 - 0.2), 0, z - dz * (len / 2 - 0.2), along ? w : 0.4, 0.5, along ? 0.4 : w, 16437836);
         data.ramps.push({ x, z, dx, dz, w, len, h: h2 });
-        G3.use(x, z, Math.abs(dx) ? len : w, Math.abs(dx) ? w : len);
+        G3.use(x, z, Math.abs(dx) ? len + 2 : w + 2, Math.abs(dx) ? w + 2 : len + 2);
       },
       neighbor: (i, j) => biomeOf(i, j).id,
       /** Petites fleurs en blocs (aucun obstacle). */
@@ -5942,12 +6021,13 @@ void main() {
       }
     }
     if (city && G3.biome.id !== "sea") {
-      const sw = SIDEWALK, inner = ROAD_W / 2;
+      const sw = SIDEWALK;
+      const iL = roadHalf(cx), iR = roadHalf(cx + 1), iT = roadHalf(cz), iB = roadHalf(cz + 1);
       const sc = G3.biome.id === "port" ? 12041404 : 15129794;
-      if (hasV(cx, cz)) vb.box(x0 + inner + sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - 2 * inner, sc);
-      if (hasV(cx + 1, cz)) vb.box(x1 - inner - sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - 2 * inner, sc);
-      if (hasH(cx, cz)) vb.box((x0 + x1) / 2, 0, z0 + inner + sw / 2, CELL - 2 * inner, 0.14, sw, sc);
-      if (hasH(cx, cz + 1)) vb.box((x0 + x1) / 2, 0, z1 - inner - sw / 2, CELL - 2 * inner, 0.14, sw, sc);
+      if (hasV(cx, cz)) vb.box(x0 + iL + sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - iT - iB, sc);
+      if (hasV(cx + 1, cz)) vb.box(x1 - iR - sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - iT - iB, sc);
+      if (hasH(cx, cz)) vb.box((x0 + x1) / 2, 0, z0 + iT + sw / 2, CELL - iL - iR, 0.14, sw, sc);
+      if (hasH(cx, cz + 1)) vb.box((x0 + x1) / 2, 0, z1 - iB - sw / 2, CELL - iL - iR, 0.14, sw, sc);
     }
   }
   function markV(G3, X, z0, z1, hwy, y, endA, endB, city) {
@@ -10127,7 +10207,7 @@ void main() {
       return outPos;
     };
     const aq = new THREE.Quaternion(), dq = new THREE.Quaternion(), eul = new THREE.Euler(0, 0, 0, "YXZ"), de = new THREE.Euler(0, 0, 0, "XYZ");
-    const wrap3 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    const wrap4 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
     R3.air = null;
     R3.sag = { p: 0, r: 0, y: 0, tp: 0, tr: 0, ty: 0 };
     function airAttitude(dt, c) {
@@ -10157,7 +10237,7 @@ void main() {
       const s = v.state, a = R3.air;
       R3.air = null;
       eul.setFromQuaternion(aq, "YXZ");
-      const pitch = wrap3(eul.x), roll = wrap3(eul.z), upright = Math.cos(pitch) * Math.cos(roll);
+      const pitch = wrap4(eul.x), roll = wrap4(eul.z), upright = Math.cos(pitch) * Math.cos(roll);
       const flips = Math.floor(Math.abs(a.ap) / 6.283 + 0.35), rolls = Math.floor(Math.abs(a.ar) / 6.283 + 0.35), spins = Math.floor(Math.abs(a.ay) / 6.283 + 0.35);
       s.yaw = eul.y;
       const ok = upright > 0.3;
@@ -10554,6 +10634,15 @@ void main() {
           nz += dz / d;
           hit = true;
         });
+        const cell = S2.world.cellOf(x, z);
+        if (cell && cell.ramps.length) for (const rp of cell.ramps) {
+          const px = x - rp.x, pz = z - rp.z, u = px * rp.dx + pz * rp.dz, vv = px * rp.dz - pz * rp.dx;
+          if (Math.abs(vv) < rp.w / 2 + 0.6 && u > rp.len / 2 - 0.3 && u < rp.len / 2 + 0.9 + r && y < rp.h - 0.4) {
+            nx += rp.dx;
+            nz += rp.dz;
+            hit = true;
+          }
+        }
         if (!hit) return false;
         const l = Math.hypot(nx, nz) || 1;
         return { nx: nx / l, nz: nz / l };
@@ -11448,6 +11537,7 @@ void main() {
       if (def.reward && byPlayer) S2.econ.earn(def.reward, { x: p.x, y: 1, z: p.z });
       const type = Object.keys(PROPS).find((k) => PROPS[k] === def);
       if (def.explosive) {
+        if (S2.mode === "play") S2.run.score += 60;
         S2.fx.explosion(p.x, 0.4, p.z, 0.6 + def.explosive * 0.5);
         S2.shakeAt(p.x, p.z, 0.5);
         S2.blast(p.x, p.z, 5 * def.explosive, src, S2.nextChain(), 42 * def.explosive, true);
@@ -11511,6 +11601,7 @@ void main() {
     };
     S2.events.on("vehicle:destroyed", ({ vehicle: v }) => {
       if (v.dead) return;
+      if (S2.mode === "play" && Math.hypot(v.x - S2.camFocus.x, v.z - S2.camFocus.z) < 80) S2.run.score += 100;
       const src = v.lastHitBy, byPlayer = !!src && (src.isPlayer || src.team === "player" || src === S2.player.vehicle);
       const cid = v.chainId || (v.chainId = S2.nextChain()), big = Math.min(2.6, 0.6 + v.m.l * 0.14);
       S2.shakeAt(v.x, v.z, 0.6 * big);
@@ -11772,6 +11863,17 @@ void main() {
         const ox = pp.x - v.x, oz = pp.z - v.z, ahead = ox * fx + oz * fz;
         if (ahead > 0 && ahead < 12 && Math.abs(ox * -fz + oz * fx) < 3) slow = Math.min(slow, 0.15);
       }
+      if (S2.wif.blocked(v.x + fx * 6, v.z + fz * 6, 1.2)) {
+        slow = 0;
+        a.blockT = (a.blockT || 0) + dt;
+        if (a.blockT > 2.2) {
+          a.blockT = 0;
+          a.dir = (a.dir + 2) % 4;
+          a.next = nextCross(v);
+          a.line = a.dir % 2 ? Math.round(v.z / CELL) : Math.round(v.x / CELL);
+          a.axis = a.dir % 2 ? "h" : "v";
+        }
+      } else a.blockT = 0;
       if (a.turnT > 0) {
         a.turnT -= dt;
         slow = Math.min(slow, 0.6);
@@ -12186,6 +12288,7 @@ void main() {
       }
     }
     function updateCopPed(p, dt) {
+      if (p.arrest) return;
       const tgt = S2.player.target(), dx = tgt.x - p.x, dz = tgt.z - p.z, d = Math.hypot(dx, dz);
       if (S2.wanted.level === 0 || d > 120) {
         removePed(S2, p);
@@ -12330,7 +12433,7 @@ void main() {
       },
       update(dt) {
         w.sinceCrime += dt;
-        const floorLv = S2.run.time > 5 ? Math.min(3, 1 + Math.floor(S2.run.time / 80)) : 0;
+        const floorLv = S2.run.time > 50 ? Math.min(3, 1 + Math.floor((S2.run.time - 50) / 80)) : 0;
         if (floorLv && w.heat < LEVELS[floorLv] + 1) {
           w.heat = LEVELS[floorLv] + 1;
           w.refresh();
@@ -13365,7 +13468,8 @@ void main() {
         const v = createVehicle2(S2, { kind: "player", team: "player", model: def.model, paint, detail: "high", halos: true, hp, x, z, yaw });
         v.isPlayer = true;
         v.nitro = 1;
-        v.perfK = PERF * (1 + lvl * 0.05);
+        v.baseK = PERF * (1 + lvl * 0.05);
+        v.perfK = v.baseK;
         v.reward = 0;
         v.invulnerable = !!S2.save.spectator;
         P2.vehicle = v;
@@ -13429,8 +13533,8 @@ void main() {
         v.hitCd = 0;
         v.invulnerable = !!S2.save.spectator;
         if (stolen) {
-          v.hp = Math.max(v.hp, v.maxHp * 0.7);
           v.reward = 0;
+          v.baseK = PERF;
           v.perfK = PERF;
           v.setHeadlights(false);
         }
@@ -14352,6 +14456,289 @@ void main() {
     }
   });
 
+  // games/arcade/eggs/airdrop.js
+  function createAirdrop(S2) {
+    const THREE = S2.ctx.THREE, v3 = new THREE.Vector3();
+    let timer = 28, heli = null, crate = null, label = null, badge = null;
+    S2.boost = { shield: 0, speed: 0, speedK: 1 };
+    const crateGeo = (col) => {
+      const b = new VB();
+      b.box(0, 0, 0, 1.6, 1.4, 1.6, col);
+      b.box(0, 1.4, 0, 1.7, 0.2, 1.7, 16052969);
+      b.box(0, 0.5, 0, 1.7, 0.3, 1.7, 2303018);
+      return b.geometry();
+    };
+    const chuteGeo = (() => {
+      const b = new VB();
+      b.box(0, 5.2, 0, 4.2, 0.35, 4.2, 16052969);
+      b.box(0, 5.55, 0, 2.6, 0.3, 2.6, 14837848);
+      for (const [x, z] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) b.box(x * 0.5, 1.5, z * 0.5, 0.06, 3.7, 0.06, 2303018);
+      return b.geometry();
+    })();
+    const roll = () => {
+      let r = Math.random() * 100;
+      for (const x of RARITY2) {
+        r -= x.w;
+        if (r <= 0) return x;
+      }
+      return RARITY2[0];
+    };
+    const dropLabel = () => {
+      if (label) {
+        label.remove();
+        label = null;
+      }
+    };
+    function applyBoost(r, v) {
+      const b = S2.boost;
+      if (r.id === "common") {
+        S2.items.repair = Math.min(3, S2.items.repair + 1);
+        if (v) v.nitro = Math.min(1, v.nitro + 0.5);
+      } else if (r.id === "rare") {
+        if (v) v.nitro = 1;
+        b.speed = 15;
+        b.speedK = 1.12;
+      } else if (r.id === "epic") {
+        b.shield = 12;
+        if (v) {
+          v.nitro = 1;
+          v.repair(v.maxHp * 0.5);
+        }
+      } else {
+        b.shield = 20;
+        b.speed = 20;
+        b.speedK = 1.2;
+        if (v) {
+          v.nitro = 1;
+          v.repair(v.maxHp);
+        }
+        S2.econ.earn(600, v ? { x: v.x, y: 2, z: v.z } : null, { noMul: true });
+      }
+      S2.events.emit("arcade:boost", { rarity: r.id });
+    }
+    function endCrate() {
+      if (crate) {
+        S2.scene.remove(crate.m);
+        crate = null;
+      }
+      dropLabel();
+    }
+    function newHeli() {
+      const p = S2.player.pos(), a = Math.random() * 6.283;
+      const v = createVehicle2(S2, { kind: "supply", team: "neutral", model: "heli_police", paint: 6674074, hpMul: 2, x: p.x + Math.cos(a) * 170, z: p.z + Math.sin(a) * 170, yaw: a + Math.PI });
+      v.place(v.x, v.z, a + Math.PI, 14);
+      v.state.targetAlt = 14;
+      v.keep = true;
+      v.invulnerable = true;
+      v.siren = false;
+      v.reward = 0;
+      const sp = S2.player.vehicle, lead = sp ? 3.5 : 0;
+      v.supply = { tx: p.x + (sp ? sp.vx : 0) * lead + (Math.random() - 0.5) * 30, tz: p.z + (sp ? sp.vz : 0) * lead + (Math.random() - 0.5) * 30, dropped: false, t: 0 };
+      heli = v;
+      S2.ctx.ui.toast("H\xE9licopt\xE8re de ravitaillement en approche : une caisse va tomber !", { kind: "info", duration: 3500 });
+    }
+    function drop() {
+      const r = roll(), g = new THREE.Group(), box2 = new THREE.Mesh(crateGeo(r.col), materials().solid), chute = new THREE.Mesh(chuteGeo, materials().solid);
+      box2.castShadow = chute.castShadow = true;
+      g.add(box2, chute);
+      g.position.set(heli.x, heli.y - 1.5, heli.z);
+      S2.scene.add(g);
+      crate = { m: g, chute, r, y: heli.y - 1.5, x: heli.x, z: heli.z, t: 0, landed: false };
+      S2.ctx.ui.toast(`Largage ! Caisse ${r.name}`, { kind: r.id === "common" ? "info" : "good", duration: 3500 });
+    }
+    const tag = (txt, css, x, z) => {
+      S2.camera.updateMatrixWorld();
+      v3.set(x, 3, z).project(S2.camera);
+      if (!label) {
+        label = document.createElement("div");
+        label.className = "ar-beacon-label";
+        document.getElementById("rw-ui").append(label);
+      }
+      const W2 = window.innerWidth, H = window.innerHeight, behind = v3.z > 1;
+      let sx = (v3.x * 0.5 + 0.5) * W2, sy = (-v3.y * 0.5 + 0.5) * H;
+      sx = Math.max(110, Math.min(W2 - 230, behind ? W2 - sx : sx));
+      sy = Math.max(130, Math.min(H - 130, sy));
+      label.style.left = sx + "px";
+      label.style.top = sy + "px";
+      label.style.background = css;
+      label.textContent = txt;
+    };
+    function showBadge() {
+      const b = S2.boost, parts = [];
+      if (b.shield > 0) parts.push(`BOUCLIER ${Math.ceil(b.shield)} s`);
+      if (b.speed > 0) parts.push(`VITESSE ${Math.ceil(b.speed)} s`);
+      if (!parts.length) {
+        if (badge) {
+          badge.remove();
+          badge = null;
+        }
+        return;
+      }
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.className = "ar-boost";
+        document.getElementById("rw-ui").append(badge);
+      }
+      badge.textContent = parts.join("  \xB7  ");
+    }
+    return {
+      target: () => crate ? { x: crate.x, z: crate.z, rarity: crate.r.id } : null,
+      update(dt) {
+        const b = S2.boost;
+        b.shield = Math.max(0, b.shield - dt);
+        b.speed = Math.max(0, b.speed - dt);
+        showBadge();
+        if (S2.mode !== "play") return;
+        const pl = S2.player.pos(), e2 = S2.player.vehicle || S2.player.person;
+        timer -= dt;
+        if (timer <= 0 && !heli && !crate && S2.player.vehicle) {
+          newHeli();
+          timer = 55 + Math.random() * 40;
+        }
+        if (heli) {
+          const v = heli, s = v.state, su = v.supply;
+          su.t += dt;
+          const tx = su.dropped ? pl.x + Math.cos(su.t) * 400 : su.tx, tz = su.dropped ? pl.z + Math.sin(su.t) * 400 : su.tz, dx = tx - v.x, dz = tz - v.z, d = Math.hypot(dx, dz);
+          v.ctrl.steer = Math.max(-1, Math.min(1, -wrap3(Math.atan2(-dx, -dz) - s.yaw) * 1.8));
+          v.ctrl.throttle = su.dropped ? 1 : d > 25 ? 1 : 0.3;
+          v.ctrl.lift = Math.max(-1, Math.min(1, (14 - s.alt) * 0.5));
+          if (!su.dropped && d < 14) {
+            su.dropped = true;
+            su.t = 0;
+            drop();
+          }
+          if (Math.hypot(v.x - pl.x, v.z - pl.z) > 260 || su.t > 40) {
+            removeVehicle(S2, v);
+            heli = null;
+          }
+        }
+        if (crate) {
+          const c = crate;
+          c.t += dt;
+          if (!c.landed) {
+            c.y -= 5.5 * dt;
+            if (c.y <= 0.9) {
+              c.y = 0.9;
+              c.landed = true;
+              c.chute.visible = false;
+              S2.fx.sparks(c.x, 0.5, c.z, 8);
+            }
+          }
+          c.m.position.set(c.x, c.landed ? 0.9 + Math.sin(c.t * 3) * 0.12 : c.y, c.z);
+          c.m.rotation.y += dt * (c.landed ? 1.2 : 0.3);
+          const d = e2 ? Math.hypot(e2.x - c.x, e2.z - c.z) : 999;
+          if (c.landed && e2 && d < 3.6 && Math.abs(e2.y - 0) < 3) {
+            applyBoost(c.r, S2.player.vehicle);
+            S2.fx.debris(c.x, 1.2, c.z, [c.r.col, 16777215], 22, 1.2);
+            S2.ctx.ui.toast(c.r.id === "common" ? "Caisse commune : +1 kit de soin, nitro +50 %" : c.r.id === "rare" ? "Caisse RARE : nitro plein, vitesse +12 % (15 s)" : c.r.id === "epic" ? "Caisse \xC9PIQUE : bouclier 12 s, r\xE9paration 50 %, nitro plein" : "Caisse L\xC9GENDAIRE : bouclier 20 s, vitesse +20 %, r\xE9paration totale, +600 $", { kind: "good", duration: 4500 });
+            endCrate();
+          } else if (c.t > 75) {
+            endCrate();
+          } else tag(`CAISSE ${c.r.name} ${Math.round(Math.hypot(c.x - pl.x, c.z - pl.z))} m`, c.r.css, c.x, c.z);
+        }
+      },
+      clear() {
+        endCrate();
+        if (heli && !heli.dead) removeVehicle(S2, heli);
+        heli = null;
+        S2.boost.shield = S2.boost.speed = 0;
+        timer = 28;
+        showBadge();
+      }
+    };
+  }
+  var RARITY2, wrap3;
+  var init_airdrop = __esm({
+    "games/arcade/eggs/airdrop.js"() {
+      init_vehicle2();
+      init_voxel();
+      init_voxel();
+      RARITY2 = [
+        { id: "common", name: "COMMUNE", w: 55, col: 13225684, css: "#7d8a94" },
+        { id: "rare", name: "RARE", w: 30, col: 5748981, css: "#2b7fc4" },
+        { id: "epic", name: "\xC9PIQUE", w: 11, col: 7755718, css: "#5a3fa8" },
+        { id: "legendary", name: "L\xC9GENDAIRE", w: 4, col: 16437836, css: "#c9971a" }
+      ];
+      wrap3 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    }
+  });
+
+  // games/arcade/police/arrest.js
+  function createArrest(S2) {
+    let t = 0, cop = null, warned = false;
+    const drop = () => {
+      if (cop && !cop.dead) removePed(S2, cop);
+      cop = null;
+    };
+    return {
+      progress: () => Math.min(1, t / 2.4),
+      update(dt) {
+        const v = S2.player.vehicle, p = S2.player.person, e2 = v || p;
+        if (S2.mode !== "play" || !e2 || S2.save.spectator || S2.protect || S2.wanted.level < 2 || v && v.destroyed) {
+          if (t > 0) {
+            t = 0;
+            drop();
+          }
+          return;
+        }
+        const speed = v ? Math.abs(v.speed) : Math.hypot(p.vx, p.vz);
+        let near = 0, nearest = null, nd = 1e9;
+        for (const c of S2.vehicles) {
+          if (c.team !== "law" || c.destroyed || c.fly || c.dead) continue;
+          const d = Math.hypot(c.x - e2.x, c.z - e2.z);
+          if (d < 9) near++;
+          if (d < nd) {
+            nd = d;
+            nearest = c;
+          }
+        }
+        for (const q of S2.peds) if (q.team === "law" && q.state === "walk" && !q.arrest && Math.hypot(q.x - e2.x, q.z - e2.z) < 3) near++;
+        if (speed < 3.5 && near >= 2) {
+          t += dt;
+          if (!warned && t > 0.4) {
+            warned = true;
+            S2.ctx.ui.toast("Encercl\xE9 ! Bouge vite ou tu es arr\xEAt\xE9 !", { kind: "bad", duration: 2500 });
+          }
+        } else {
+          t = Math.max(0, t - dt * 2.5);
+          if (t === 0) {
+            warned = false;
+            drop();
+          }
+        }
+        if (t > 0.9 && !cop && nearest) {
+          cop = createPed(S2, { x: nearest.x + 2, z: nearest.z, module: "cop", kind: "cop", team: "law", gun: false, hp: 3, speed: 5.5 });
+          if (cop) {
+            cop.arrest = true;
+            cop.ai = { arrest: true };
+          }
+        }
+        if (cop && !cop.dead) {
+          movePed(S2, cop, e2.x - cop.x, e2.z - cop.z, 1.2, dt);
+          if (Math.hypot(e2.x - cop.x, e2.z - cop.z) < (v ? v.m.w * 0.5 + 1.6 : 1.6) && t > 1.4) {
+            if (v) {
+              cop.group.visible = false;
+              S2.fx.debris(v.x, 1.5, v.z, [1916810, 16052969], 8, 0.5);
+            }
+            drop();
+            t = 0;
+            S2.onPlayerDeath("Arr\xEAt\xE9 !");
+          }
+        }
+      },
+      clear() {
+        t = 0;
+        warned = false;
+        drop();
+      }
+    };
+  }
+  var init_arrest = __esm({
+    "games/arcade/police/arrest.js"() {
+      init_ped();
+    }
+  });
+
   // games/arcade/economy/index.js
   function createEconomy(S2) {
     let pend = 0, pendPos = null, cd = 0;
@@ -15132,6 +15519,11 @@ void main() {
     S.destMark.clear();
     S.rescue.clear();
     S.target.clear();
+    S.airdrop.clear();
+    S.arrest.clear();
+    S.protect = true;
+    S.policeSeen = false;
+    S.kills = [];
     S.mode = "loading";
     S.run = S.newRun();
     S.items.repair = Math.max(1, Math.min(3, S.save.repairKits || 1));
@@ -15153,8 +15545,14 @@ void main() {
     ctx.ui.hud.set("score", 0);
     ctx.ui.hud.set("wanted", 0);
     ctx.ui.hud.set("minimap", minimap);
-    ctx.ui.hud.set("hint", "Z/S gaz \xB7 Q/D virage \xB7 Espace frein \xE0 main \xB7 Maj nitro \xB7 E sortir \xB7 F tirer \xB7 M carte");
-    setTimeout(() => ctx.ui.hud.set("hint", ""), 7e3);
+    ctx.ui.hud.set("hint", "Voiture prot\xE9g\xE9e jusqu'\xE0 l'arriv\xE9e de la police : fonce !");
+    setTimeout(() => ctx.ui.hud.set("hint", ""), 9e3);
+    if (!document.querySelector(".ar-slotcap")) {
+      const c = document.createElement("div");
+      c.className = "ar-slotcap";
+      c.innerHTML = "<b>1</b> NITRO (Maj) &nbsp; <b>2</b> KIT DE SOIN (R)";
+      document.getElementById("rw-ui").append(c);
+    }
   }
   function endRun() {
     S.mode = "over";
@@ -15166,6 +15564,12 @@ void main() {
     ctx.save.flush && ctx.save.flush();
     S.player.cleanup();
     ctx.ui.hud.unmount();
+    S.airdrop.clear();
+    S.arrest.clear();
+    for (const q of [".ar-slotcap", ".ar-boost"]) {
+      const n = document.querySelector(q);
+      if (n) n.remove();
+    }
     screens.gameOver({ title: S.deathWhy || "Fin de partie", score: r.score, cash: r.cash, destroyed: r.destroyed, time: r.time, maxWanted: r.maxWanted, record }, {
       again: () => startRun(),
       garage: () => garage.openVehicles({ onPlay: () => startRun(), onBack: showTitle }),
@@ -15214,6 +15618,8 @@ void main() {
     if (b) dot(b.x, b.z, "#fad24c", 6);
     const tg = S.target.target();
     if (tg) dot(tg.x, tg.z, "#f08a2b", 6);
+    const ad = S.airdrop.target();
+    if (ad) dot(ad.x, ad.z, "#fad24c", 6);
     const rs = S.rescue.target();
     if (rs) dot(rs.x, rs.z, rs.kind === "fetch" ? "#65d69a" : "#e24b4b", 6);
     if (S.dest) {
@@ -15231,6 +15637,7 @@ void main() {
     if (v) {
       h2.set("health", Math.max(0, v.hp / v.maxHp));
       h2.set("speed", Math.round(Math.abs(v.speed) * 3.6));
+      h2.set("nitro", v.nitro);
     } else if (p) {
       h2.set("health", Math.max(0, p.hp / S.player.maxHp));
       h2.set("speed", null);
@@ -15242,8 +15649,6 @@ void main() {
     }
     let act = "";
     if (v && v.def.armed) act = "fire";
-    else if (v) act = "exit";
-    else if (p && S.player.nearestEnterable(p.x, p.z, 3.6)) act = "car";
     if (act !== lastAct) {
       lastAct = act;
       h2.set("action", act ? { icon: act, onPress: () => act === "fire" ? S.player.fire() : S.player.interact() } : null);
@@ -15272,6 +15677,9 @@ void main() {
       init_pickups();
       init_rescue();
       init_target();
+      init_airdrop();
+      init_arrest();
+      init_player();
       init_economy();
       init_stage();
       init_garage2();
@@ -15326,6 +15734,8 @@ void main() {
           S.eggs = createEggs(S);
           S.rescue = createRescue(S);
           S.target = createTarget(S);
+          S.airdrop = createAirdrop(S);
+          S.arrest = createArrest(S);
           S.pick = createPickups(S);
           S.world = world = createWorld(ctx, {
             eggAt: (cx, cz) => S.eggs.eggAt(cx, cz),
@@ -15387,7 +15797,22 @@ void main() {
             return;
           }
           const playing = S.mode === "play";
-          if (playing) S.run.time += dt;
+          if (playing) {
+            S.run.time += dt;
+            S.run.score += dt * 2;
+            if (S.protect) {
+              if (!S.policeSeen) {
+                for (const c of S.vehicles) if (c.team === "law" && !c.destroyed && !c.fly && Math.hypot(c.x - S.camFocus.x, c.z - S.camFocus.z) < 85) {
+                  S.policeSeen = true;
+                  break;
+                }
+              }
+              if (S.policeSeen || S.run.time > 150) {
+                S.protect = false;
+                ctx.ui.toast("La police est l\xE0 : ta voiture n'est plus prot\xE9g\xE9e !", { kind: "bad", duration: 3500 });
+              }
+            }
+          }
           const i = ctx.input;
           if (playing) {
             if (i.pressed("interact")) S.player.interact();
@@ -15400,15 +15825,17 @@ void main() {
             S.traffic.update(dt);
             S.police.update(dt, T2);
             S.wanted.update(dt);
+            S.arrest.update(dt);
           } else S.police.proj.update(dt);
           const list = S.vehicles.slice();
           for (const v of list) {
             if (v.dead) continue;
             v.hitCd -= dt;
             if (v.hitCd < 0) v.hitCd = 0;
-            if (v.slipT > 0) {
-              v.slipT -= dt;
-              if (v.slipT <= 0) v.perfK = v.isPlayer ? 1 + ((S.save.owned[S.save.selVeh] || {}).lvl || 0) * 0.05 : 1;
+            if (v.slipT > 0) v.slipT -= dt;
+            if (v.isPlayer) {
+              v.invulnerable = !!S.save.spectator || !!S.protect || S.boost.shield > 0;
+              v.perfK = (v.baseK || PERF) * (S.boost.speed > 0 ? S.boost.speedK : 1) * (v.slipT > 0 ? 0.65 : 1);
             }
             const c = v.ctrl;
             if (v.destroyed) {
@@ -15443,6 +15870,7 @@ void main() {
             S.pick.update(dt, T2);
             S.rescue.update(dt);
             S.target.update(dt);
+            S.airdrop.update(dt);
             S.destMark.update();
             S.eggs.update(dt, T2);
             S.eggs.tick(dt);

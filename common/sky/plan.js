@@ -4,17 +4,21 @@
 //   hour = heure du jeu atteinte (peut dépasser 24 : on déroule la journée, le dernier point = premier + 24),
 //   at   = moment du cycle où elle est atteinte, de 0 à 1 (fraction de dayLengthSec) ; { hour, sec } est aussi accepté.
 // Entre deux points la courbe est un PCHIP périodique : monotone (le soleil ne recule jamais) et sans à-coup de vitesse.
-// Plan par défaut = la règle de Noé : journée courte, nuit qui tombe lentement (cycle v17 de ~16 min).
+// Plan par défaut = la règle de Noé du 8 décembre (parties courtes) : le jour dure moins longtemps, la nuit tombe VITE, la nuit noire dure peu,
+// et le ciel bouge en permanence (le soleil ne s'arrête jamais, la lune et les étoiles tournent, les nuages changent de forme).
+// Le coucher de soleil, lui, garde son temps : c'est lui qui fait l'orange sur le sol au loin.
 
 const WRAP = 24;
 
-/** Plan par défaut (dayLengthSec = 1000 s : aube 70 s, plein jour 300 s, crépuscule 230 s, nuit 400 s). */
+/** Plan par défaut (dayLengthSec = 600 s) : aube 54 s · plein jour 270 s · coucher de soleil 84 s · nuit qui tombe 42 s · nuit noire ~60 s · lueur d'avant-aube 96 s. */
 export const DEFAULT_PLAN = [
-  { at: 0.00, hour: 5.73 },   // début d'aube (soleil juste sous l'horizon)
-  { at: 0.07, hour: 7.28 },   // le jour est levé
-  { at: 0.37, hour: 16.72 },  // le soleil commence à descendre vers l'horizon
-  { at: 0.60, hour: 18.27 },  // nuit presque noire : le crépuscule a pris 230 s
-  { at: 1.00, hour: 29.73 },  // = 5,73 h le lendemain
+  { at: 0.00, hour: 4.80 },   // début d'aube (soleil à −18°, première lueur)
+  { at: 0.09, hour: 7.25 },   // le jour est levé
+  { at: 0.54, hour: 16.75 },  // le soleil commence à descendre vers l'horizon
+  { at: 0.68, hour: 19.25 },  // fin du coucher : le crépuscule a pris 84 s
+  { at: 0.75, hour: 21.00 },  // nuit tombée : le ciel passe vite du pourpre au bleu nuit
+  { at: 0.84, hour: 27.00 },  // le cœur de la nuit file : 6 h de jeu en 54 s (nuit noire ≈ 60 s)
+  { at: 1.00, hour: 28.80 },  // = 4,8 h le lendemain : la lueur d'avant-aube monte lentement
 ];
 
 /** Prépare les nœuds périodiques et les pentes (Fritsch–Carlson) d'un plan. */
@@ -48,7 +52,7 @@ function buildCurve(plan, dayLengthSec) {
  * @param {{dayLengthSec?:number, startHour?:number, plan?:Array<{hour:number,at?:number,sec?:number}>}} o
  */
 export function createClock(o = {}) {
-  let dayLength = o.dayLengthSec || 1000;
+  let dayLength = o.dayLengthSec || 600;
   let curve = buildCurve(o.plan || DEFAULT_PLAN, dayLength);
   let u = 0;                    // position dans le cycle, 0..1
   let speed = 1;                // multiplicateur de temps (0 = figé)
