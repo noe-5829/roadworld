@@ -1,5 +1,5 @@
 // Groupe de modules (70-simulation.js) : moins de requêtes au chargement. Voir AGENT.md.
-import { GS } from '../engine/shared.js';
+import { GS, host } from '../engine/shared.js';
 import { updateAnimals } from '../animals/animals.js';
 import { updateBlasts, updateEnts } from '../bosses/bosses.js';
 import { updateCannon } from '../cannon/cannon.js';
@@ -11,9 +11,7 @@ import { updateRepair } from './player-2.js';
 import { crashHurt, updateSurvival } from './player-3.js';
 import { updateCops } from '../police/police.js';
 import { collideTraffic, updateTraffic } from '../traffic/traffic.js';
-import { CH, ROAD_HALF, WATER, biomeAt, clamp, dominantBiome, heightAt, roadOffset, surfaceAt } from '../world/world-1.js';
-import { chunks } from '../world/world-2.js';
-import { updateStructAnims } from '../world/world-4.js';
+import { CH, ROAD_HALF, WATER, biomeAt, clamp, dominantBiome, heightAt, roadOffset, surfaceAt } from '../world/world.js';
 
 // ======== player/70-simulation.js ========
 // ================= simulation =================
@@ -21,48 +19,19 @@ import { updateStructAnims } from '../world/world-4.js';
 // Chaque obstacle est un cylindre vertical : tronc (rayon r) de 0 à cb, houppier (rayon cr) de cb à ct, au-dessus du pied h.
 // Au sol on ne touche que le tronc (comme avant) ; en l'air (vol, turbo, saut) le houppier compte aussi, on peut passer au-dessus.
 function collideSolids() {
-  let best = null;
-  const pcx = Math.floor(GS.P.x / CH), pcz = Math.floor(GS.P.z / CH);
-  const air = GS.flying || GS.P.alt > 1.5, yb = GS.P.y;
-  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-    const c = chunks.get((pcx + dx) + ',' + (pcz + dz));
-    if (!c) continue;
-    for (const t of c.solids) {
-      let rad = t.r;
-      if (t.air && !air) continue;               // parties hautes (réservoir d'un château d'eau, panneau) : on passe dessous au sol
-      if (air) {
-        const rel = yb - t.h;
-        if (rel > t.ct) continue;
-        if (rel + 1.3 > t.cb && t.cr > rad) rad = t.cr;
-      }
-      const ex = GS.P.x - t.x, ez = GS.P.z - t.z, rr = rad + (GS.onFoot ? 0.5 : 1.3), d2 = ex * ex + ez * ez;
-      if (d2 >= rr * rr) continue;
-      const d = Math.sqrt(d2) || 0.001, nx = ex / d, nz = ez / d;
-      GS.P.x += nx * (rr - d); GS.P.z += nz * (rr - d);
-      const vn_ = GS.P.vx * nx + GS.P.vz * nz;
-      if (vn_ < 0) {
-        GS.P.vx -= 1.25 * vn_ * nx; GS.P.vz -= 1.25 * vn_ * nz;
-        if (!best || -vn_ > best.sev) best = { sev: -vn_, nx, nz, t };
-      }
-    }
-  }
-  return best;
+  const p = host.world.push(GS.P.x, GS.P.z, GS.P.y, 1.3);
+  return p.hit ? { nx: p.nx, nz: p.nz, sev: 0 } : null;
 }
 GS.collideSolids = collideSolids;
 // altitude (au-dessus du sol sous la voiture) qu'il faut au turbo pour passer par-dessus ce qui se trouve droit devant
 function obstacleClearance(fx, fz, shh) {
+  // regarde devant : un obstacle (arbre, rocher, bâtiment) sur la route → il faut monter de 20 m ; un toit → juste au-dessus
   const reach = clamp(Math.hypot(GS.P.vx, GS.P.vz) * 0.6 + 30, 40, 130);
-  const pcx = Math.floor(GS.P.x / CH), pcz = Math.floor(GS.P.z / CH);
   let need = 0;
-  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-    const c = chunks.get((pcx + dx) + ',' + (pcz + dz));
-    if (!c) continue;
-    for (const t of c.solids) {
-      const ax = t.x - GS.P.x, az = t.z - GS.P.z, along = ax * fx + az * fz;
-      if (along < -t.cr - 3 || along > reach + t.cr) continue;
-      if (Math.abs(ax * fz - az * fx) > t.cr + 2.4) continue;
-      need = Math.max(need, t.h + t.ct + 1.6 - shh);
-    }
+  for (let d = 8; d <= reach; d += 10) {
+    const x = GS.P.x + fx * d, z = GS.P.z + fz * d;
+    if (host.world.push(x, z, shh + 1, 2.6).hit) need = Math.max(need, 20);
+    need = Math.max(need, host.world.groundAt(x, z, shh + 400) - shh + 3);
   }
   return need;
 }
@@ -92,7 +61,6 @@ export function step(dt) {
 function worldTick(dt) {
   fx.update(dt);
   updateTraffic(dt);
-  updateStructAnims(dt);
   updateAnimals(dt);
   updateEnts(dt);
   updateBlasts(dt);

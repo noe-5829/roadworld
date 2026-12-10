@@ -1,7 +1,7 @@
-# Livraison — Agent 1 : trafic (étape 10, partie voitures)
+# Livraison — Agent 1 : neige « à bandes » (étape 7, partie sol)
 
 ## MESSAGE POUR LE CHEF
-- Fait : une voiture du trafic détruite reste une épave immobile (elle freine, phares éteints, flammes du module véhicules) puis disparaît après 25 s ; avant elle continuait à rouler. Elle gêne toujours le joueur (collision conservée). Aucun argent n'est versé pour une destruction (rien dans Libre ne l'écoute).
-- Déjà en place (module véhicules, `v.ram`) : un choc abîme les DEUX voitures selon leurs masses ; explosion quand les PV tombent à 0. Vérifié : explosion forcée sur une voiture du trafic → épave à l'arrêt, aucune erreur.
-- Pas fait (dépend d'autres agents) : animaux tuables (agent 7, `games/libre/wildlife` attend leur API), boutique/réparation (agent interface : `common/ui/shop.js` existe, Libre ne l'ouvre pas encore ; la voiture se répare encore toute seule à 8 PV/s dans `car.js`).
-- Pas mesuré sur un vrai M1.
+- Fait : le sol de neige/toundra montrait des bandes ondulées (« couches visibles ») : c'était le grain de la texture de détail (`assets/textures/world-detail.png`, shader dans `common/world/index.js`) qui se lisait en moiré sur les surfaces claires. Le grain est maintenant presque coupé sur les surfaces claires et peu colorées (neige, toundra) ; herbe, sable, bitume et béton gardent le leur. Vérifié en vue de jeu (toundra, route 0,860) : avant/après.
+- Écarté après essai : ce ne sont ni les ombres, ni les cellules lointaines.
+- Pas fait : les reflets des phares (agent 5, `common/sky/`) : je n'ai rien vu d'anormal au sol, à revoir de nuit avec lui.
+- Pas mesuré sur un vrai M1 (une multiplication de plus dans le shader du sol).

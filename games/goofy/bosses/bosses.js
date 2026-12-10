@@ -3,10 +3,10 @@ import { GS, host } from '../engine/shared.js';
 import { save } from '../player/player-1.js';
 import { animals, killAnimal, makeAnimal, sph } from '../animals/animals.js';
 import { bleed, puff } from '../fx/fx.js';
-import { scene } from '../render/render-1.js';
+import { scene } from '../render/render.js';
 import { lamC, mbox, mergeByMaterial } from '../tools/tools.js';
 import { destroyTraffic, traffic } from '../traffic/traffic.js';
-import { WATER, clamp, normAngle, surfaceAt } from '../world/world-1.js';
+import { WATER, clamp, normAngle, surfaceAt } from '../world/world.js';
 
 // ======== bosses/61-entities.js ========
 // ================= boss, Gabriel Vatal, araignée, météores, monstres de biome =================
