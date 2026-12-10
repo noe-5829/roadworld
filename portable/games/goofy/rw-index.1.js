@@ -11118,7 +11118,7 @@ void main() {
         { nom: "Jaune", model: "sport", color: 15909403 }
       ];
       GS.evo = Math.max(0, Math.min(2, save.evo || 0));
-      PLAYER_MODEL = save.car && (save.car === "evo" || vehicleInfoSafe(save.car)) || "evo";
+      PLAYER_MODEL = save.car === "evo" ? "evo" : save.car && vehicleInfoSafe(save.car) || "evo";
       realModel = (id) => id === "evo" ? OWN[GS.evo].model : id;
       GOLD = 16757568;
       ORX = 0;

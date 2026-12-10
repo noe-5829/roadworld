@@ -10,6 +10,7 @@ Fournis par Noé le 9 déc. 2026. **Tout est dans le dépôt, mais seuls les mod
 | `ferme-batiments/` (13 modèles) | Farm Buildings (Sept 2018) | ferme, grange, silo, moulin, clôtures | Agent 1 (plaine, villages) |
 | `village-medieval/` (44 modèles) | Medieval Village Pack (Dec 2020) | 44 maisons, forge, église, puits, charrettes, accessoires | Agent 1 (villages) |
 | `train/` (14 modèles) | Train Pack (April 2019) | locomotive, wagons, TGV, fret, rails droits et courbes | Agent 1 (train de Libre, décor) |
+| `transports/` (12 modèles) | Public Transport Pack (Feb 2017) | bus, bus scolaire, taxi, ambulance, tram, vélos, feux, panneaux, cône. **Couleurs choisies par le chef d'après le nom des matériaux** (le pack n'a pas ses couleurs dans l'OBJ) | Agent 8 (trafic) |
 | `animaux-animes/` (12 modèles) | Ultimate Animated Animals (July 2021) | 12 animaux ANIMÉS (squelette, 12–13 animations : Idle, Walk, Gallop, Attack, Death, HitReact…) : vache, taureau, cerf, cheval ×2, âne, renard, loup, husky, shiba, alpaga, stag | Agent 7 |
 | `animaux-ferme-statiques/` (7 modèles) | Farm Animals (Quaternius) | 7 animaux de ferme, IMMOBILES (version animée : FBX non converti, voir ci-dessous) | Agent 7 |
 | `dinosaures-statiques/` (6 modèles) | Dinosaur Animated Pack (Dec 2018) | 6 dinosaures, IMMOBILES (version animée : FBX non converti, voir ci-dessous) | Agent 7 (monstres de Goofy) |
@@ -26,9 +27,11 @@ Fournis par Noé le 9 déc. 2026. **Tout est dans le dépôt, mais seuls les mod
 - **animaux-ferme-statiques** : Cow, Horse, Llama, Pig, Pug, Sheep, Zebra
 - **dinosaures-statiques** : Apatosaurus, Parasaurolophus, Stegosaurus, Trex, Triceratops, Velociraptor
 
+- **transports** : Ambulance, Bicycle, Bus, SchoolBus, SquareFrameBicycle, Taxi, TrafficCone, TrafficLight, TrafficSign1, TrafficSign2, TrafficSign3, Train
+
 ## Ce qui manque encore
 - **Animations des dinosaures et des animaux de ferme** : ces packs ne sont animés que dans les FBX (l'OBJ est immobile). Aucun convertisseur FBX→GLB n'est installé ici ; les GLB sont donc **statiques**. Les FBX sont dans `assets-a-trier/*.zip`.
 - **Textures des arbres** : les OBJ n'ont pas de textures ; j'ai teinté les arbres avec la couleur moyenne de leurs textures (feuilles vertes, écorces). Les variantes roses/violettes ne sont pas utilisées.
-- **Public Transport Pack (bus, tram, métro)** : écarté pour l'instant, ses OBJ n'ont aucune couleur (textures seulement) : il faudra convertir les FBX. Les zips restent dans `assets-a-trier/`.
+- **Public Transport Pack** : OBJ sans couleurs ; j'ai coloré par nom de matériau (bus bleu, bus scolaire jaune, tram rouge, ambulance blanche et rouge…). Le taxi est entièrement jaune (sièges compris). Pour les vraies couleurs : convertir les FBX/Blend.
 - Realistic Car Pack : déjà dans `assets/models/vehicles-quaternius/`. Kenney : non utilisé (Noé ne l'aime pas).
 - Licence : le pack Simple Nature Pack (Dec 2016) n'a pas de `License.txt` ; même auteur (Quaternius), même licence CC0 : copie de celle du Dinosaur Animated Pack.

@@ -1,5 +1,5 @@
 {
- "version": "6bff64ee1ce3",
+ "version": "0ec84f806d62",
  "files": [
   "./",
   "LICENSE",
@@ -21,6 +21,7 @@
   "assets/licenses/quaternius-nature-ultimate-License.txt",
   "assets/licenses/quaternius-realistic-cars-License.txt",
   "assets/licenses/quaternius-train-License.txt",
+  "assets/licenses/quaternius-transports-License.txt",
   "assets/licenses/quaternius-village-medieval-License.txt",
   "assets/licenses/three-LICENSE.txt",
   "assets/models/buildings/Textures/colormap.png",

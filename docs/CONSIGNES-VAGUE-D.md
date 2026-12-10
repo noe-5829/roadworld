@@ -36,7 +36,7 @@ Tout est dans le dépôt ; **seuls les modèles dont le chemin complet `assets/b
 | `nature-ultimate/` (150), `nature-simple/` (13), `arbres-stylises/` (45, teintés) | Agent 1 | arbres, rochers, plantes, forêt de bouleaux, taïga, arbres morts |
 | `train/` (14 : locomotive, wagons, TGV, fret, rails) | Agent 1 | train décor de Libre |
 | Realistic Car Pack : `assets/models/vehicles-quaternius/` | Agent 8 | trafic, voitures achetables |
-| Public Transport Pack (bus, tram) | — | **écarté pour l'instant** (OBJ sans couleurs : il faut convertir les FBX) |
+| `transports/` (12 : bus, bus scolaire, taxi, ambulance, tram, vélos, feux, panneaux, cône ; couleurs choisies par nom de matériau) | Agent 8 | trafic de ville (bus, ambulance), Goofy et Libre |
 | Kenney | personne | Noé n'aime pas Kenney |
 **Tant qu'un modèle de la bibliothèque convient, ne code pas à la main un modèle équivalent.**
 
