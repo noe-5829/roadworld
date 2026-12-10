@@ -65,7 +65,7 @@ export function createHub(ctx) {
     if (byPlayer) { S.wanted.add(0.35, 'dégât'); S.run.score += 5; }
     if (def.reward && byPlayer) S.econ.earn(def.reward, { x: p.x, y: 1, z: p.z });
     const type = Object.keys(PROPS).find((k) => PROPS[k] === def);
-    if (def.explosive) { S.fx.explosion(p.x, 0.4, p.z, 0.6 + def.explosive * 0.5); S.shakeAt(p.x, p.z, 0.5); S.blast(p.x, p.z, 5 * def.explosive, src, S.nextChain(), 42 * def.explosive, true); }
+    if (def.explosive) { if (S.mode === 'play') S.run.score += 60; S.fx.explosion(p.x, 0.4, p.z, 0.6 + def.explosive * 0.5); S.shakeAt(p.x, p.z, 0.5); S.blast(p.x, p.z, 5 * def.explosive, src, S.nextChain(), 42 * def.explosive, true); }
     if (byPlayer || def.explosive) S.events.emit('arcade:prop', { type, explosive: !!def.explosive });
   };
 
@@ -95,6 +95,7 @@ export function createHub(ctx) {
   // Destruction d'un véhicule (événement du module) : réaction en chaîne, récompenses, chaleur.
   S.events.on('vehicle:destroyed', ({ vehicle: v }) => {
     if (v.dead) return;
+    if (S.mode === 'play' && Math.hypot(v.x - S.camFocus.x, v.z - S.camFocus.z) < 80) S.run.score += 100;      // chaque explosion proche fait monter le score
     const src = v.lastHitBy, byPlayer = !!src && (src.isPlayer || src.team === 'player' || src === S.player.vehicle);
     const cid = v.chainId || (v.chainId = S.nextChain()), big = Math.min(2.6, 0.6 + v.m.l * 0.14);
     S.shakeAt(v.x, v.z, 0.6 * big);

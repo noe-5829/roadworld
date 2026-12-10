@@ -3339,7 +3339,7 @@
     return { X, Y, h: h2, m, n };
   }
   function createClock(o = {}) {
-    let dayLength = o.dayLengthSec || 1e3;
+    let dayLength = o.dayLengthSec || 600;
     let curve = buildCurve(o.plan || DEFAULT_PLAN, dayLength);
     let u = 0;
     let speed = 1;
@@ -3412,16 +3412,20 @@
     "common/sky/plan.js"() {
       WRAP = 24;
       DEFAULT_PLAN = [
-        { at: 0, hour: 5.73 },
-        // début d'aube (soleil juste sous l'horizon)
-        { at: 0.07, hour: 7.28 },
+        { at: 0, hour: 4.8 },
+        // début d'aube (soleil à −18°, première lueur)
+        { at: 0.09, hour: 7.25 },
         // le jour est levé
-        { at: 0.37, hour: 16.72 },
+        { at: 0.54, hour: 16.75 },
         // le soleil commence à descendre vers l'horizon
-        { at: 0.6, hour: 18.27 },
-        // nuit presque noire : le crépuscule a pris 230 s
-        { at: 1, hour: 29.73 }
-        // = 5,73 h le lendemain
+        { at: 0.68, hour: 19.25 },
+        // fin du coucher : le crépuscule a pris 84 s
+        { at: 0.75, hour: 21 },
+        // nuit tombée : le ciel passe vite du pourpre au bleu nuit
+        { at: 0.84, hour: 27 },
+        // le cœur de la nuit file : 6 h de jeu en 54 s (nuit noire ≈ 60 s)
+        { at: 1, hour: 28.8 }
+        // = 4,8 h le lendemain : la lueur d'avant-aube monte lentement
       ];
     }
   });
@@ -3516,6 +3520,8 @@
       uCover: { value: 0.45 },
       uTime: { value: 0 },
       uWind: { value: new THREE2.Vector2(6e-3, 2e-3) },
+      uMoonR: { value: 0.03 },
+      uPxAng: { value: 17e-4 },
       uMoonDir: { value: V3() },
       uMoonRight: { value: V3() },
       uMoonUp: { value: V3() },
@@ -3553,6 +3559,7 @@
       const p = camera.projectionMatrix.elements;
       if (camera.isOrthographicCamera) uniforms.uTan.value.set(0.55 * (p[5] / p[0]), 0.55);
       else uniforms.uTan.value.set(1 / p[0], 1 / p[5]);
+      uniforms.uPxAng.value = 2 * uniforms.uTan.value.y / Math.max(1, renderer.domElement.height);
     };
     return {
       mesh,
@@ -3576,7 +3583,7 @@
       }
     };
   }
-  var VERT, FRAG;
+  var VERT, CLOUD_GLSL, FRAG;
   var init_dome = __esm({
     "common/sky/dome.js"() {
       VERT = /* glsl */
@@ -3585,6 +3592,24 @@ varying vec2 vNdc;
 void main() {
   vNdc = position.xy;
   gl_Position = vec4(position.xy, 1.0, 1.0);
+}`;
+      CLOUD_GLSL = /* glsl */
+      `
+float skyHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float skyNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(skyHash(i), skyHash(i + vec2(1.0, 0.0)), u.x), mix(skyHash(i + vec2(0.0, 1.0)), skyHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float skyFbm2(vec2 p, float t) { vec2 m = vec2(t * 0.010, -t * 0.007); return 0.64 * skyNoise(p) + 0.36 * skyNoise(p * 2.13 + 7.1 + m); }
+float skyFbm3(vec2 p, float t) { vec2 m = vec2(t * 0.010, -t * 0.007); return 0.56 * skyNoise(p) + 0.28 * skyNoise(p * 2.07 + 7.1 + m) + 0.16 * skyNoise(p * 4.3 + 3.3 - m * 2.0); }
+// couverture nuageuse (0..1) dans la direction d : m\xEAme formule que le d\xF4me
+float skyCloudCover(vec3 d, float cover, float soft, vec2 wind, float t) {
+  float h = max(d.y, 0.0);
+  vec2 cp = d.xz / (h + 0.18) * 1.8 + wind * t;
+  float n = skyFbm2(cp, t);
+  float thr = 0.80 - 0.60 * cover;
+  float sheet = smoothstep(0.7, 1.0, cover) * 0.92;
+  return mix(smoothstep(thr, thr + soft, n), 1.0, sheet) * smoothstep(0.0, 0.14, d.y) * step(0.004, cover);
 }`;
       FRAG = /* glsl */
       `
@@ -3597,15 +3622,10 @@ uniform float uSoft; uniform float uFlat; uniform float uDark;                  
 uniform float uFog; uniform vec3 uFogCol; uniform float uSunVis;                // m\xE9t\xE9o : brouillard, soleil voil\xE9
 uniform float uFlash; uniform vec3 uFlashCol;                                    // \xE9clair
 uniform vec3 uMoonDir; uniform vec3 uMoonRight; uniform vec3 uMoonUp; uniform vec3 uMoonLight; uniform float uMoonAmt; uniform vec3 uMoonCol;
+uniform float uMoonR; uniform float uPxAng;            // rayon de la lune (radians) ; taille d'un pixel (radians)
 varying vec2 vNdc;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-float fbm2(vec2 p) { return 0.64 * noise(p) + 0.36 * noise(p * 2.13 + 7.1); }
-float fbm3(vec2 p) { return 0.56 * noise(p) + 0.28 * noise(p * 2.07 + 7.1) + 0.16 * noise(p * 4.3 + 3.3); }
+${CLOUD_GLSL}
 
 void main() {
   vec3 d = normalize(vNdc.x * uTan.x * uX + vNdc.y * uTan.y * uY - uZ);
@@ -3642,18 +3662,25 @@ void main() {
   float band = exp(-abs(y) * 5.0) * smoothstep(-0.25, 0.0, y);
   c += uGlow * band * (pow(aw, 3.0) * 0.85 + 0.12) * uDusk;
   c += uBelt * exp(-max(y, 0.0) * 6.5) * smoothstep(-0.2, 0.0, y) * pow(1.0 - aw, 2.0) * uDusk * 0.32;
-  // lune : disque \xE9clair\xE9 selon la phase, lueur douce
+  // lune : disque \xE9clair\xE9 selon la phase (le c\xF4t\xE9 clair regarde le vrai soleil), bord adouci, c\xF4t\xE9 sombre quasi transparent (jamais un trou noir), lueur douce
   float md = dot(d, uMoonDir);
-  if (uMoonAmt > 0.002 && md > 0.97) {
-    float px = dot(d, uMoonRight) / 0.030, py = dot(d, uMoonUp) / 0.030;
-    float r2 = px * px + py * py;
-    c += uMoonCol * pow(max(md, 0.0), 160.0) * 0.20 * uMoonAmt;
-    if (r2 < 1.0) {
-      vec3 n = vec3(px, py, sqrt(1.0 - r2));
-      float lit = clamp(dot(n, uMoonLight) * 2.2 + 0.15, 0.0, 1.0);
-      float tex = 0.86 + 0.14 * sin(px * 2.9 + 1.3) * sin(py * 2.4 + 0.7) + 0.05 * sin(px * 6.0 + py * 4.0) * sin(py * 5.0 - px * 3.0);   // mers lunaires douces
-      vec3 moon = uMoonCol * tex * lit + vec3(0.025, 0.035, 0.06) * (1.0 - lit);
-      c = mix(c, moon, smoothstep(1.0, 0.93, sqrt(r2)) * uMoonAmt * smoothstep(-0.02, 0.03, y));
+  if (uMoonAmt > 0.002 && md > 0.90) {
+    float lf = 0.5 + 0.5 * uMoonLight.z;                                                     // part \xE9clair\xE9e : 0 nouvelle \xB7 1 pleine
+    float mg = (pow(max(md, 0.0), 160.0) * 0.20 + pow(max(md, 0.0), 24.0) * 0.050) * (0.30 + 0.70 * lf);   // couronne serr\xE9e + voile large (plus faibles pour un croissant)
+    c += uMoonCol * mg * uMoonAmt;
+    if (md > 0.99) {
+      float px = dot(d, uMoonRight) / uMoonR, py = dot(d, uMoonUp) / uMoonR;
+      float r = sqrt(px * px + py * py);
+      if (r < 1.3) {
+        float nz = sqrt(max(1.0 - r * r, 0.0));
+        vec3 n = vec3(px, py, nz);
+        float term = smoothstep(-0.10, 0.50, dot(n, uMoonLight));                           // passage jour/nuit lunaire doux
+        float tex = 0.82 + 0.18 * (0.5 + 0.5 * sin(px * 2.9 + 1.3) * sin(py * 2.4 + 0.7)) + 0.06 * sin(px * 6.0 + py * 4.0) * sin(py * 5.0 - px * 3.0);   // mers lunaires douces
+        vec3 surf = uMoonCol * tex * (0.78 + 0.22 * nz) * term + vec3(0.020, 0.028, 0.045) * (1.0 - term);   // lumi\xE8re cendr\xE9e c\xF4t\xE9 ombre
+        float feather = max(0.14, 1.8 * uPxAng / uMoonR);                                    // bord flou, jamais plus fin que ~2 pixels
+        float edge = smoothstep(1.0 + feather * 0.5, 1.0 - feather, r);
+        c = mix(c, surf, edge * mix(0.14, 1.0, term) * uMoonAmt);
+      }
     }
   }
 #endif
@@ -3666,9 +3693,9 @@ void main() {
     float h = y;
     vec2 cp = d.xz / (h + 0.18) * 1.8 + uWind * uTime;
     #if CLOUDQ >= 2
-      float n = fbm3(cp);
+      float n = skyFbm3(cp, uTime);
     #else
-      float n = fbm2(cp);
+      float n = skyFbm2(cp, uTime);
     #endif
     float thr = 0.80 - 0.60 * uCover;                          // 0,45 \u2192 0,53 (\xE9claircies) ; 1 \u2192 0,20
     float sheet = smoothstep(0.7, 1.0, uCover) * 0.92;         // ciel couvert : une couche continue, le relief reste visible dedans
@@ -3676,7 +3703,7 @@ void main() {
     covAll = cov;
     if (cov > 0.002) {
       #if CLOUDQ >= 2
-        float n2 = fbm3(cp + uSunAz * 0.06);
+        float n2 = skyFbm3(cp + uSunAz * 0.06, uTime);
         float lit = clamp((n - n2) * 4.6 + 0.58, 0.0, 1.0);
       #else
         float lit = clamp(n * 1.5 - 0.15, 0.0, 1.0);
@@ -3686,10 +3713,11 @@ void main() {
       vec3 litC = mix(uCloudLit, uGlow * 1.15, uDusk * aw * 0.75);
       vec3 cc = mix(uCloudShade, litC, lit * (1.0 - (0.38 + 0.55 * uDark) * thick));   // orage : base des nuages tr\xE8s sombre
       cc += uSunCol * pow(max(sd, 0.0), 9.0) * (1.0 - thick) * 0.55 * uSunAmt;   // liser\xE9 argent\xE9 face au soleil
+      cc += uMoonCol * pow(max(md, 0.0), 12.0) * (1.0 - 0.5 * thick) * uMoonAmt * 0.30;   // nuages \xE9clair\xE9s par la lune
       c = mix(c, cc, cov * 0.97);
     }
     #if CLOUDQ >= 3
-      float ci = noise(vec2(cp.x * 0.35, cp.y * 2.4) + uTime * 0.004);
+      float ci = skyNoise(vec2(cp.x * 0.35, cp.y * 2.4) + uTime * 0.004);
       c = mix(c, uCloudLit, smoothstep(0.55, 0.95, ci) * smoothstep(0.1, 0.5, h) * 0.22 * (1.0 - cov) * (1.0 - uFlat));
     #endif
   #endif
@@ -3700,7 +3728,7 @@ void main() {
   float dense = smoothstep(0.55, 1.0, uFog);            // brouillard \xE9pais : il monte jusqu'au z\xE9nith ; l\xE9ger : il reste coll\xE9 \xE0 l'horizon
   c = mix(c, uFogCol, uFog * mix(1.0 - smoothstep(0.0, 0.55, max(y, 0.0)), 1.0, dense * 0.85));
   c += uFlashCol * uFlash * (0.30 + 0.70 * covAll);     // \xE9clair : le ciel s'\xE9claire, surtout les nuages
-  c += (hash(gl_FragCoord.xy) - 0.5) / 255.0;          // tramage : supprime les bandes du d\xE9grad\xE9
+  c += (skyHash(gl_FragCoord.xy) - 0.5) / 255.0;          // tramage : supprime les bandes du d\xE9grad\xE9
 #ifdef SRGB_OUT
   // tout ce qui pr\xE9c\xE8de est compos\xE9 en espace d'affichage ; le rendu va encoder en sRGB \u2192 on d\xE9code pour retrouver exactement ce qu'on a compos\xE9
   c = max(c, vec3(0.0));
@@ -3730,7 +3758,20 @@ void main() {
     const geo2 = new THREE2.BufferGeometry();
     geo2.setAttribute("position", new THREE2.BufferAttribute(pos, 3));
     geo2.setAttribute("aStar", new THREE2.BufferAttribute(attr, 3));
-    const uniforms = { uRot: { value: new THREE2.Matrix4() }, uVis: { value: 0 }, uTime: { value: 0 }, uPx: { value: 1 }, uOrtho: { value: 0 }, uSharp: { value: 0 } };
+    const uniforms = {
+      uRot: { value: new THREE2.Matrix4() },
+      uVis: { value: 0 },
+      uTime: { value: 0 },
+      uPx: { value: 1 },
+      uOrtho: { value: 0 },
+      uSharp: { value: 0 },
+      uCCover: { value: 0 },
+      uCSoft: { value: 0.2 },
+      uCWind: { value: new THREE2.Vector2(6e-3, 2e-3) },
+      uCT: { value: 0 },
+      uMoonDirS: { value: new THREE2.Vector3(0, -1, 0) },
+      uMoonAmtS: { value: 0 }
+    };
     const material2 = new THREE2.ShaderMaterial({
       uniforms,
       transparent: true,
@@ -3739,6 +3780,8 @@ void main() {
       fog: false,
       blending: THREE2.AdditiveBlending,
       vertexShader: `uniform mat4 uRot; uniform float uTime; uniform float uPx; uniform float uOrtho;
+      uniform float uCCover; uniform float uCSoft; uniform vec2 uCWind; uniform float uCT; uniform vec3 uMoonDirS; uniform float uMoonAmtS;
+      ${CLOUD_GLSL}
       attribute vec3 aStar; varying float vA; varying float vT;
       void main() {
         vec3 w = (uRot * vec4(position, 1.0)).xyz;
@@ -3746,7 +3789,10 @@ void main() {
         vec4 p = projectionMatrix * vec4(v, 1.0);
         gl_Position = uOrtho > 0.5 ? vec4(2.0, 2.0, 2.0, 1.0) : p.xyww;
         gl_PointSize = (1.4 + aStar.x * 1.2) * uPx;
-        vA = smoothstep(0.0, 0.18, w.y) * (0.72 + 0.28 * sin(uTime * (1.5 + aStar.z * 2.0) + aStar.y));
+        float cov = skyCloudCover(w, uCCover, uCSoft, uCWind, uCT);
+        float md = dot(w, uMoonDirS);
+        float moon = (1.0 - uMoonAmtS * smoothstep(0.988, 0.9985, md)) * (1.0 - 0.55 * uMoonAmtS * smoothstep(0.95, 0.995, md));
+        vA = smoothstep(0.0, 0.18, w.y) * (0.72 + 0.28 * sin(uTime * (1.5 + aStar.z * 2.0) + aStar.y)) * (1.0 - 0.97 * cov) * moon;
         vT = aStar.z;
       }`,
       fragmentShader: `uniform float uVis; uniform float uSharp; varying float vA; varying float vT;
@@ -3770,6 +3816,15 @@ void main() {
     return {
       points,
       uniforms,
+      /** Branche les réglages de nuages et de lune du dôme (mêmes objets : rien n'est copié). */
+      link(U) {
+        uniforms.uCCover = U.uCover;
+        uniforms.uCSoft = U.uSoft;
+        uniforms.uCWind = U.uWind;
+        uniforms.uCT = U.uTime;
+        uniforms.uMoonDirS = U.uMoonDir;
+        uniforms.uMoonAmtS = U.uMoonAmt;
+      },
       setCount(n) {
         geo2.setDrawRange(0, Math.max(0, Math.min(count, n | 0)));
       },
@@ -3781,6 +3836,7 @@ void main() {
   }
   var init_stars = __esm({
     "common/sky/stars.js"() {
+      init_dome();
     }
   });
 
@@ -3946,7 +4002,7 @@ void main() {
     let to = { ...cur2 };
     let state = PRESETS[o.initial] ? o.initial : "partly", target = state;
     let t = 1, duration = 1;
-    let autoOn = false, autoCfg = { minSec: 150, maxSec: 360, snow: false }, hold = 0;
+    let autoOn = false, autoCfg = { minSec: 70, maxSec: 200, snow: false }, hold = 0;
     let wetness = 0, snowCover = 0;
     function pick5(table) {
       let sum = 0;
@@ -4370,6 +4426,12 @@ void main() {
     }
   });
 
+  // common/sky/beams.js
+  var init_beams = __esm({
+    "common/sky/beams.js"() {
+    }
+  });
+
   // common/sky/index.js
   function createSky(ctx2, opts = {}) {
     const THREE2 = ctx2.THREE;
@@ -4398,6 +4460,7 @@ void main() {
       group.add(stars.points);
       stars.uniforms.uSharp.value = flat ? 1 : 0;
       stars.setCount(STARS[quality()] || 1e3);
+      if (!flat && cloudsOn) stars.link(dome.uniforms);
     }
     const flatClouds = flat && cloudsOn ? createFlatClouds(ctx2) : null;
     if (flatClouds) {
@@ -4438,6 +4501,7 @@ void main() {
     const look = { color: new THREE2.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
     const moonPhase = clamp2(opts.moonPhase ?? 0.8, 0, 1);
+    const MOON_WARM = new THREE2.Color(1, 0.8, 0.58);
     const U = dome.uniforms;
     U.uGlow.value.copy(pal.glow);
     U.uBelt.value.copy(pal.belt);
@@ -4460,7 +4524,7 @@ void main() {
       const a = (hour - 6) / 12 * Math.PI;
       const s = Math.sin(a);
       setDir(sunDir, a, flat);
-      setDir(moonDir, a + Math.PI + 0.12, flat);
+      setDir(moonDir, a - Math.PI * Math.max(moonPhase, 0.04), flat);
       daylight = ss(-0.15, 0.25, s - 0.08);
       const dusk = clamp2(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
@@ -4501,7 +4565,10 @@ void main() {
       U.uSoft.value = W.soft;
       U.uFlat.value = W.flat;
       U.uDark.value = W.dark;
-      const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov);
+      const mEl = clamp2(moonDir.y, 0, 1);
+      const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov) * (0.62 + 0.38 * Math.sqrt(mEl));
+      U.uMoonCol.value.copy(pal.moon).lerp(MOON_WARM, Math.pow(1 - mEl, 3) * 0.6);
+      U.uMoonR.value = 0.028 * (1 + 0.1 * (1 - mEl));
       U.uMoonAmt.value = moonAmt;
       U.uMoonDir.value.copy(moonDir);
       moonRight.copy(moonDir).cross(tmp.set(0, 1, 0));
@@ -4510,6 +4577,7 @@ void main() {
       moonUp.copy(moonRight).cross(moonDir);
       U.uMoonRight.value.copy(moonRight);
       U.uMoonUp.value.copy(moonUp);
+      U.uMoonLight.value.set(sunDir.dot(moonRight), sunDir.dot(moonUp), -sunDir.dot(moonDir)).normalize();
       if (stars) {
         const v = (1 - ss(-0.2, 0, s)) * clamp2(1 - ss(0.35, 0.9, W.cover) * 0.97 - fogAmt, 0, 1);
         stars.uniforms.uVis.value = v;
@@ -4712,6 +4780,7 @@ void main() {
       init_plan();
       init_weather();
       init_debug2();
+      init_beams();
       clamp2 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss = (a, b, x) => {
         const t = clamp2((x - a) / (b - a), 0, 1);
@@ -15238,7 +15307,7 @@ void main() {
       const far = Math.min(520, tier.viewDistance * 0.9);
       for (let i = cars.length - 1; i >= 0; i--) {
         const s = cars[i].v.state, d = Math.hypot(s.x - ps.x, s.z - ps.z);
-        if (d > far || roadAllowed(s.x, s.z) < 0.9 || cars.length > target + 1) remove(i);
+        if (cars[i].wreckT > 25 || d > far || roadAllowed(s.x, s.z) < 0.9 || cars.length > target + 1) remove(i);
       }
       spawnT -= dt;
       if (spawnT <= 0) {
@@ -15247,22 +15316,28 @@ void main() {
       }
       for (const c of cars) {
         const s = c.v.state, d2 = Math.hypot(s.x - ps.x, s.z - ps.z);
-        c.t = c.vertical ? s.z : s.x;
-        pointAt(c, c.t + c.dir * (8 + Math.abs(s.speed) * 0.5), P3);
-        const want = Math.atan2(-(P3.x - s.x), -(P3.z - s.z)), err = wrap(want - s.yaw);
-        const hx = -Math.sin(s.yaw), hz = -Math.cos(s.yaw);
-        let gap = 1e9;
-        const look = (ox, oz) => {
-          const dx2 = ox - s.x, dz2 = oz - s.z, f = dx2 * hx + dz2 * hz, l = Math.abs(-dx2 * hz + dz2 * hx);
-          if (f > 0 && l < 3 && f < gap) gap = f;
-        };
-        for (const o of cars) if (o !== c) look(o.v.state.x, o.v.state.z);
-        look(ps.x, ps.z);
-        let tv = c.want * thinSpeed(d2);
-        if (gap < 28) tv = Math.min(tv, Math.max(0, (gap - 8) * 0.6));
-        const diff = tv - s.speed;
-        c.v.step(dt, { throttle: diff > 0 ? Math.min(1, diff * 0.3) : 0, steer: Math.max(-1, Math.min(1, -err * 1.8)), brake: diff < -1.5 ? Math.min(1, -diff * 0.15) : 0, handbrake: false, nitro: false, jump: false });
-        c.v.setHeadlights(night > 0.45);
+        if (c.v.destroyed) {
+          c.wreckT = (c.wreckT || 0) + dt;
+          c.v.step(dt, { throttle: 0, steer: 0, brake: 1, handbrake: true, nitro: false, jump: false });
+          c.v.setHeadlights(false);
+        } else {
+          c.t = c.vertical ? s.z : s.x;
+          pointAt(c, c.t + c.dir * (8 + Math.abs(s.speed) * 0.5), P3);
+          const want = Math.atan2(-(P3.x - s.x), -(P3.z - s.z)), err = wrap(want - s.yaw);
+          const hx = -Math.sin(s.yaw), hz = -Math.cos(s.yaw);
+          let gap = 1e9;
+          const look = (ox, oz) => {
+            const dx2 = ox - s.x, dz2 = oz - s.z, f = dx2 * hx + dz2 * hz, l = Math.abs(-dx2 * hz + dz2 * hx);
+            if (f > 0 && l < 3 && f < gap) gap = f;
+          };
+          for (const o of cars) if (o !== c) look(o.v.state.x, o.v.state.z);
+          look(ps.x, ps.z);
+          let tv = c.want * thinSpeed(d2);
+          if (gap < 28) tv = Math.min(tv, Math.max(0, (gap - 8) * 0.6));
+          const diff = tv - s.speed;
+          c.v.step(dt, { throttle: diff > 0 ? Math.min(1, diff * 0.3) : 0, steer: Math.max(-1, Math.min(1, -err * 1.8)), brake: diff < -1.5 ? Math.min(1, -diff * 0.15) : 0, handbrake: false, nitro: false, jump: false });
+          c.v.setHeadlights(night > 0.45);
+        }
         const dx = ps.x - s.x, dz = ps.z - s.z, dd = Math.hypot(dx, dz);
         if (dd < 3.8 && dd > 0.01) {
           const nx = dx / dd, nz = dz / dd, rel = (ps.vx - s.vx) * -nx + (ps.vz - s.vz) * -nz;

@@ -1,4 +1,16 @@
-# Livraison — Arcade (« Agent 3 » des issues / mission 7), v5
+# Livraison — Arcade (« Agent 3 » des issues / mission 7), v6 (consignes du 9 déc. + vague D)
+
+## Cette livraison (v6)
+1. **Le sol d'abord** : un audit automatique de 6 400 cellules a trouvé des immeubles et du décor posés sur les autoroutes (blocs calculés pour des rues de 12 m, autoroutes de 18 m) → corrigé ; plus aucun objet sur une route à l'audit (0 / 6 400).
+2. **Tremplins à sens unique** (camions tremplins : flancs pleins avec roues, mur au bout haut) pour le joueur et les PNJ ; testé dans les deux sens.
+3. **Début de partie protégé** jusqu'à l'arrivée de la police ; on peut foncer dans les gens ; recherche d'office après 50 s seulement.
+4. **Réparation gratuite supprimée** ; **bus** testé.
+5. **Boosts largués par hélicoptère**, raretés commune / rare / épique / légendaire, légende des deux emplacements sous la mini-carte.
+6. **Score** : temps + explosions. 7. **Police qui arrête** (encerclement → policier monte dans le véhicule → « Arrêté ! »). 8. **Maisons cubiques**, carte ouvrable avec points, HUD : nitro transmis, bouton « sortie » retiré.
+**À brancher quand l'agent 6 les livre** : `createStars` (je garde `hud.set('wanted')` en attendant) ; HUD identique aux autres jeux.
+
+---
+# Livraison précédente (v5)
 
 ## MESSAGE POUR LE CHEF
 - **Arcade n'utilise plus aucun fichier de `assets/models/`** : Noé n'aime pas Kenney et Arcade doit rester voxel et indépendant (`docs/TRAVAIL/agent-3-arcade.md`). Tout le monde (routes, immeubles, maisons, arbres, véhicules du module `vehicles` en style voxel) est construit en code en blocs de couleur. **Rien à trier pour Arcade dans `assets-a-trier/`, aucune licence à ajouter.**

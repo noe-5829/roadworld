@@ -45,7 +45,7 @@ export function buildCity(G) {
     const h = 3.0;
     for (const s of [-1, 1]) {
       let x = ix0 + 3;
-      while (x < ix1 - 6) { const w = G.range(6, 10), col = G.pick(SHOP); G.solid(x + w / 2, mz + s * 15.5, w - 0.3, 9, h, col); vb.box(x + w / 2, 2.1, mz + s * (15.5 - 4.55 * 1), w - 0.2, 0.28, 0.5, 0xffffff); vb.box(x + w / 2, h, mz + s * 15.5, w - 0.3 + 0.4, 0.3, 9.4, 0xf4f2e9); x += w; }
+      while (x < ix1 - 7) { const w = Math.min(G.range(6, 10), ix1 - x - 0.5), col = G.pick(SHOP); G.solid(x + w / 2, mz + s * 15.5, w - 0.3, 9, h, col); vb.box(x + w / 2, 2.1, mz + s * (15.5 - 4.55 * 1), w - 0.2, 0.28, 0.5, 0xffffff); vb.box(x + w / 2, h, mz + s * 15.5, w - 0.3 + 0.4, 0.3, 9.4, 0xf4f2e9); x += w; }
     }
     G.ramp(mx - 12, mz - 4, 0, 7, 10, 3.1);                                // vers le nord, vers les toits
     G.ramp(mx + 12, mz + 4, 2, 7, 10, 3.1);

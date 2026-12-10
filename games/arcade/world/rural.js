@@ -13,7 +13,7 @@ export function buildRural(G, id) {
       if (G.chance(0.9)) {
         const w = G.range(8, 11), d = G.range(6.5, 8.5), h = G.range(3, 4);
         G.solid(x, z, w, d, h, G.pick(G.WALL));
-        vb.gable(x, h, z, w + 0.8, G.range(1.6, 2.4), d + 0.8, G.pick(ROOFS));
+        vb.box(x, h, z, w + 0.9, 0.55, d + 0.9, G.pick(ROOFS)); vb.box(x + w * 0.15, h + 0.55, z, w * 0.55, 1.4, d * 0.6, G.pick(G.WALL));     // maison cubique à toit plat et étage décalé
         vb.box(x + w / 4, h, z, 0.9, 2.4, 0.9, 0x9aa5a0);                                    // cheminée
         vb.box(x, 0, z - d / 2 - 0.02, 1.2, 2.1, 0.1, 0x7a4a2a);
         for (const s of [-1, 1]) vb.box(x + s * w / 4, 1.4, z - d / 2 - 0.03, 1.4, 1.1, 0.08, 0x9be8ff);
@@ -67,7 +67,7 @@ export function buildRural(G, id) {
   }
   // neige
   if (G.chance(0.35)) {
-    G.solid(mx, mz, 9, 7, 3.2, 0x9c6a3a); vb.gable(mx, 3.2, mz, 10, 2.2, 8, 0xf4f2e9, { hex2: 0xe6edf2 });
+    G.solid(mx, mz, 9, 7, 3.2, 0x9c6a3a); vb.box(mx, 3.2, mz, 10, 0.7, 8, 0xf4f2e9);
     vb.box(mx + 2.5, 3.2, mz, 1.0, 2.4, 1.0, 0x6b6b6b); vb.box(mx, 0, mz - 3.55, 1.3, 2.1, 0.1, 0x4a2c15);
     G.prop('snowman', mx + 8, mz + 4);
   }

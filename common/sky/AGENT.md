@@ -14,7 +14,7 @@ Sans `follow()`, le ciel suit tout seul la caméra, ou le point qu'elle regarde 
 **Les matériaux du décor doivent réagir à la lumière** (`MeshLambertMaterial` ou plus) ; `castShadow` / `receiveShadow` sont à régler par le jeu sur ses objets.
 
 ## Options de `createSky`
-`style` · `dayLengthSec` (1000) · `startHour` (10) · `plan` · `weather` (`'partly'`) · `weatherAuto` (`true` ou `{minSec,maxSec,snow}`) · `weatherSeed` · `precipitation` (`false` : ni pluie ni neige ni éclair) ·
+`style` · `dayLengthSec` (600) · `startHour` (10) · `plan` · `weather` (`'partly'`) · `weatherAuto` (`true` ou `{minSec,maxSec,snow}`) · `weatherSeed` · `precipitation` (`false` : ni pluie ni neige ni éclair) ·
 `stars` · `clouds` · `cloudCover` (0–1, force la couverture de départ) · `shadows` · `shadowsHalfRate` · `fog` / `fogRange` (le module crée le brouillard s'il n'y en a pas ; `fogRange:false` pour garder near/far du jeu) ·
 `sunAzimuth` (radians : tourne la trajectoire du soleil ; Z− = devant) · `moonPhase` (0 nouvelle, 1 pleine, 0,8) · `sunIntensity` · `hemiIntensity` · `nightLevel` · `cloudQuality` (0–3) · `autoFollow` · `toneMapped` (`false` = couleurs du ciel exactes même si le rendu a un tone mapping).
 
@@ -26,7 +26,7 @@ Contrat : `group sun hemi sunDir daylight hour setTime update follow dispose`. A
 États : `clear` dégagé · `partly` éclaircies · `cloudy` nuageux · `overcast` couvert · `fog` brouillard · `rain` pluie · `storm` orage · `snow` neige.
 ```js
 sky.weather.set('storm', { duration: 20 });  // passe à l'orage en 20 s (0 = tout de suite) ; nom inconnu → erreur claire
-sky.weather.auto(true);                      // enchaînement automatique plausible : { minSec:150, maxSec:360, snow:false, seed }
+sky.weather.auto(true);                      // enchaînement automatique plausible : { minSec:70, maxSec:200, snow:false, seed }
 sky.weather.strike(distance?, intensité?);   // éclair à la demande (test, scénario)
 ```
 **À lire par les jeux** (nombres 0..1, mis à jour en douceur) : `weather.rain` · `weather.snow` · `weather.wind` · `weather.fog` (échelle de visibilité, 1 = normal) · `weather.wetness` (sol mouillé : monte sous la pluie, sèche ensuite) · `weather.snowCover` · `weather.state` / `weather.target` · `weather.params` (tous les réglages) · `sky.brightness` (lumière réelle jour × météo : allumer les phares quand elle baisse).
@@ -36,9 +36,17 @@ sky.weather.strike(distance?, intensité?);   // éclair à la demande (test, sc
 
 ## Cycle jour/nuit — règle de Noé
 `plan` = liste `{ hour, at }` : `hour` = heure du jeu, `at` = moment du cycle (0..1, ou `sec` en secondes). Courbe monotone sans à-coup (PCHIP périodique).
-Défaut (`DEFAULT_PLAN`, 1000 s) : aube 70 s · plein jour 300 s · **crépuscule 230 s** · nuit 400 s (journée courte, nuit qui tombe lentement).
+Défaut (`DEFAULT_PLAN`, **600 s**, règle de Noé du 8 décembre pour les parties courtes) : aube 54 s · plein jour 270 s · coucher de soleil 84 s (l'orange sur le sol au loin garde son temps) · nuit qui tombe 42 s · **nuit noire ≈ 60 à 85 s** · lueur d'avant-aube 96 s. Le ciel ne s'arrête jamais : le soleil avance sans palier, la lune et les étoiles tournent, les nuages avancent ET changent de forme (les octaves fines du bruit dérivent lentement), la météo automatique enchaîne toutes les 70 à 200 s. Un jeu qui veut un autre rythme passe `dayLengthSec` ou son propre `plan`.
 Régler d'un coup d'œil : `sky.setTimeScale(30)` ou `sky.setTime(18)` ; ou le panneau `attachSkyDebug`.
 
+
+## Lune, étoiles, faisceaux de phares (8 décembre)
+- **Lune** : sa position suit sa phase (`moonPhase` : écart au soleil = phase × 180° ; croissant près du soleil, pleine à l'opposé) et son côté éclairé regarde le vrai soleil. Disque au bord adouci (jamais plus fin que ~2 pixels), côté sombre presque transparent (lumière cendrée, jamais un trou noir), lueur serrée + voile large moins forts pour un croissant, plus jaune-orangé et un peu voilée quand elle est basse, **derrière les nuages** (les nuages sont dessinés par-dessus, et la lune les éclaire).
+- **Étoiles** : chaque étoile s'éteint derrière un nuage (même formule que le dôme, calculée par étoile dans le vertex shader) et dans la lueur de la lune ; branchées par `stars.link(dome.uniforms)`.
+- **Phares** : `createHeadlightBeams(ctx, vehicle.group)` (`beams.js`, exporté par `index.js`) → `{ update(night, haze), dispose() }`. Deux colonnes de lumière douces calculées pixel par pixel (longueur de brouillard éclairé traversée par le regard) : aucune arête, aucune strate, aucun grain ; éblouissantes de face, discrètes de dos, plus visibles dans la brume, la pluie et la neige (`haze` 0..1). Remplace les anciens cônes à facettes. Ne remplace pas le projecteur qui éclaire la route : **le sol doit être éclairé par pixel** (matériau `MeshPhongMaterial` avec `specular: 0`, pas `MeshLambertMaterial`, sinon la flaque de lumière est découpée en triangles : voir `docs/requests/5-1-eclairage-par-pixel.md`).
+
+## Banc d'essai (`demo/lab.html`)
+Outil de développement, non précaché : caméra fixe, visée du soleil ou de la lune, vrai monde commun, phares. Adresse : `?hour=21&weather=clear&look=moon&dy=-8&moon=0.8` · `?world=1&at=-4000,0&yaw=0&pitch=-10&h=2.4&lights=1&beams=1&phong=1&cyaw=90` (`phong=1` essaie le correctif d'éclairage par pixel sur le monde) · `?quality=low|medium|high` · `?style=flat`. `window.__lab` donne `{ sky, ctx, THREE, beams, car, world }` pour les captures.
 ## Comment c'est fait (pour ne pas casser)
 - **Dôme = un triangle plein écran** à profondeur maximale, dessiné en dernier parmi les opaques : jamais coupé par la distance de vue, jamais rattrapé, insensible à l'origine flottante, et seuls les pixels non couverts par le décor sont calculés. Soleil (disque, couronne, halo), lune (phase), lueur d'horizon, bande rose poudré opposée, nuages, brouillard et flash d'éclair : tous dans ce seul shader (pas de grand additif plein écran).
 - Nuages par palier : low = 2 octaves · medium = relief éclairé · high = + cirrus. Changent tout seuls à `perf:quality`.
@@ -65,4 +73,4 @@ Contrôles faits dans un navigateur sans GPU : démo et jeu modèle sans erreur 
 `attachSkyDebug(ctx, sky, { extra })` (`debug.js`) : panneau heure / vitesse du temps / boutons de météo / éclair / météo automatique / ombres. Outil de développement : à n'activer que sous `?debug`. Démo : `demo/index.html` (`?weather=storm&hour=18&az=-90`…).
 
 ## Fichiers
-`index.js` (orchestrateur) · `plan.js` (horloge) · `palette.js` (couleurs) · `dome.js` (shader) · `stars.js` · `flatclouds.js` · `shadows.js` · `weather.js` (états et transitions) · `precip.js` (pluie, neige, éclairs) · `debug.js` · `demo/`.
+`index.js` (orchestrateur) · `plan.js` (horloge) · `palette.js` (couleurs) · `dome.js` (shader) · `stars.js` · `beams.js` · `flatclouds.js` · `shadows.js` · `weather.js` (états et transitions) · `precip.js` (pluie, neige, éclairs) · `debug.js` · `demo/`.

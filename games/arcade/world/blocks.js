@@ -9,9 +9,9 @@ function fringe(G, id) {
   for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
     const nb = G.neighbor(cx + dx, cz + dz); if (!nb || nb === id || !(FRINGE[nb] || []).length) continue;
     for (let i = 0; i < 6; i++) {
-      const t = R(), d = 4 + R() * 16;
+      const t = R(), d = 11 + R() * 16;                                   // au-delà de la route et du trottoir
       const x = dx ? (dx < 0 ? x0 + d : x1 - d) : x0 + 8 + t * (x1 - x0 - 16), z = dz ? (dz < 0 ? z0 + d : z1 - d) : z0 + 8 + t * (z1 - z0 - 16);
-      if (R() < d / 22) continue;
+      if (R() < (d - 11) / 18) continue;
       if (G.free(x, z, 2)) G.prop(FRINGE[nb][(R() * FRINGE[nb].length) | 0], x, z, R() * 6.28, 0.9 + R() * 0.3);
     }
   }

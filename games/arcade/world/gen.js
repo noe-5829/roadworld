@@ -1,7 +1,7 @@
 // Génération d'UNE cellule (64 × 64 m) : géométrie en blocs (VB), obstacles, décor, rampes. Pur et déterministe.
 import { VB } from '../gfx/voxel.js';
 import { hash2, rng } from './noise.js';
-import { CELL, ROAD_W, HW_W, SIDEWALK, biomeOf, hasV, hasH, isHw, GROUND, ROAD_COL } from './layout.js';
+import { CELL, ROAD_W, HW_W, SIDEWALK, biomeOf, hasV, hasH, isHw, roadHalf, GROUND, ROAD_COL } from './layout.js';
 import { buildBlock } from './blocks.js';
 import { PROPS } from './props.js';
 import { buildPort } from './port.js';
@@ -15,11 +15,12 @@ export function genCell(cx, cz, opts = {}) {
   const x0 = cx * CELL, z0 = cz * CELL, x1 = x0 + CELL, z1 = z0 + CELL;
   const rnd = rng(hash2(cx, cz, 777) * 4294967296);
   const vb = new VB();
-  const inset = ROAD_W / 2 + SIDEWALK;
+  // Le bloc commence après la route de CHAQUE côté (une autoroute fait 18 m, une rue 12 m) + le trottoir : plus d'immeuble ni d'arbre sur la chaussée.
+  const inL = roadHalf(cx) + SIDEWALK, inR = roadHalf(cx + 1) + SIDEWALK, inT = roadHalf(cz) + SIDEWALK, inB = roadHalf(cz + 1) + SIDEWALK;
   const data = { cx, cz, x0, z0, x1, z1, biome, boxes: [], props: [], ramps: [], animals: [], eggSpot: null, vb, roads: [], rails: [] };
   const used = [];
   const G = {
-    cx, cz, x0, z0, x1, z1, ix0: x0 + inset, iz0: z0 + inset, ix1: x1 - inset, iz1: z1 - inset, S: CELL - 2 * inset, vb, biome, rnd, data, WALL, GLASSC,
+    cx, cz, x0, z0, x1, z1, ix0: x0 + inL, iz0: z0 + inT, ix1: x1 - inR, iz1: z1 - inB, S: Math.min(CELL - inL - inR, CELL - inT - inB), vb, biome, rnd, data, WALL, GLASSC,
     pick: (a) => a[(rnd() * a.length) | 0],
     chance: (p) => rnd() < p,
     range: (a, b) => a + rnd() * (b - a),
@@ -48,20 +49,31 @@ export function genCell(cx, cz, opts = {}) {
       data.boxes.push({ x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: h + 0.35 });
       G.use(x, z, w, d);
     },
-    prop(type, x, z, yaw = 0, scale = 1) { if (PROPS[type]) data.props.push({ type, key: 'vb:' + type, x, z, yaw, scale, sc: scale }); },
+    prop(type, x, z, yaw = 0, scale = 1) {
+      // jamais de décor sur la chaussée ou le trottoir : seuls les lampadaires et bornes y ont droit
+      if (type !== 'lamp' && type !== 'hydrant' && (x < G.ix0 - 0.8 || x > G.ix1 + 0.8 || z < G.iz0 - 0.8 || z > G.iz1 + 0.8)) return;
+      if (PROPS[type]) data.props.push({ type, key: 'vb:' + type, x, z, yaw, scale, sc: scale }); },
     scatter(type, n, margin = 1.5) {
       for (let i = 0; i < n; i++) {
         const x = G.range(G.ix0 + margin, G.ix1 - margin), z = G.range(G.iz0 + margin, G.iz1 - margin);
         if (G.free(x, z, 1.5)) G.prop(type, x, z, rnd() * 6.28, 0.9 + rnd() * 0.3);
       }
     },
-    /** Rampe : (x, z) centre ; dir 0–3 = direction de montée (N, E, S, O). */
+    /** Camion tremplin : rampe à sens UNIQUE (on monte par le bas ; par le haut c'est un mur, voir world/iface.js), flancs pleins en forme de
+     *  châssis de camion (roues comprises). (x, z) centre ; dir 0–3 = direction de montée (N, E, S, O). */
     ramp(x, z, dir, w, len, h, col = 0xfad24c) {
-      const [dx, dz] = DIRS[dir];
+      const [dx, dz] = DIRS[dir], along = Math.abs(dz) > 0;                 // la rampe monte le long de z ?
       vb.wedge(x, 0, z, w, h, len, col, { yaw: Math.atan2(dx, dz) });
-      for (const s of [-1, 1]) vb.box(x - dz * s * (w / 2 + 0.1), 0, z + dx * s * (w / 2 + 0.1), Math.abs(dz) ? 0.2 : len, h * 0.9 + 0.1, Math.abs(dz) ? len : 0.2, 0xe24b4b);
+      for (const s of [-1, 1]) {
+        const ox = along ? x + s * (w / 2 + 0.25) : x, oz = along ? z : z + s * (w / 2 + 0.25), sw = along ? 0.5 : len, sd = along ? len : 0.5;
+        vb.box(ox, 0.5, oz, sw, h - 0.5, sd, 0xe26858);                      // flanc plein (obstacle)
+        vb.box(ox, 0.1, oz, sw, 0.5, sd, 0x23242a);                          // bas de caisse
+        for (const t of [-0.28, 0.28]) vb.box(along ? ox + s * 0.35 : ox + t * len, 0, along ? oz + t * len : oz + s * 0.35, along ? 0.6 : 1.5, 1.4, along ? 1.5 : 0.6, 0x1b1b20);   // roues
+        data.boxes.push({ x0: ox - sw / 2, z0: oz - sd / 2, x1: ox + sw / 2, z1: oz + sd / 2, top: h, roof: false, rampSide: true });
+      }
+      vb.box(x - dx * (len / 2 - 0.2), 0, z - dz * (len / 2 - 0.2), along ? w : 0.4, 0.5, along ? 0.4 : w, 0xfad24c);   // lèvre basse
       data.ramps.push({ x, z, dx, dz, w, len, h });
-      G.use(x, z, Math.abs(dx) ? len : w, Math.abs(dx) ? w : len);
+      G.use(x, z, Math.abs(dx) ? len + 2 : w + 2, Math.abs(dx) ? w + 2 : len + 2);
     },
     neighbor: (i, j) => biomeOf(i, j).id,
     /** Petites fleurs en blocs (aucun obstacle). */
@@ -128,12 +140,13 @@ function drawRoads(G, sea) {
   }
   // trottoirs (bordure du bloc) en ville / banlieue / port
   if (city && G.biome.id !== 'sea') {
-    const sw = SIDEWALK, inner = ROAD_W / 2;
+    const sw = SIDEWALK;
+    const iL = roadHalf(cx), iR = roadHalf(cx + 1), iT = roadHalf(cz), iB = roadHalf(cz + 1);
     const sc = G.biome.id === 'port' ? 0xb7bcbc : 0xe6dcc2;
-    if (hasV(cx, cz)) vb.box(x0 + inner + sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - 2 * inner, sc);
-    if (hasV(cx + 1, cz)) vb.box(x1 - inner - sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - 2 * inner, sc);
-    if (hasH(cx, cz)) vb.box((x0 + x1) / 2, 0, z0 + inner + sw / 2, CELL - 2 * inner, 0.14, sw, sc);
-    if (hasH(cx, cz + 1)) vb.box((x0 + x1) / 2, 0, z1 - inner - sw / 2, CELL - 2 * inner, 0.14, sw, sc);
+    if (hasV(cx, cz)) vb.box(x0 + iL + sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - iT - iB, sc);
+    if (hasV(cx + 1, cz)) vb.box(x1 - iR - sw / 2, 0, (z0 + z1) / 2, sw, 0.14, CELL - iT - iB, sc);
+    if (hasH(cx, cz)) vb.box((x0 + x1) / 2, 0, z0 + iT + sw / 2, CELL - iL - iR, 0.14, sw, sc);
+    if (hasH(cx, cz + 1)) vb.box((x0 + x1) / 2, 0, z1 - iB - sw / 2, CELL - iL - iR, 0.14, sw, sc);
   }
 }
 

@@ -28,7 +28,7 @@ export function createPlayer(S) {
       P.cleanup();
       const hp = Math.round((20 + 40 * def.stats.life) * DURABILITY * (1 + lvl * 0.12) * (S.perk.hpMul || 1));
       const v = createVehicle(S, { kind: 'player', team: 'player', model: def.model, paint, detail: 'high', halos: true, hp, x, z, yaw });
-      v.isPlayer = true; v.nitro = 1; v.perfK = PERF * (1 + lvl * 0.05); v.reward = 0; v.invulnerable = !!S.save.spectator;
+      v.isPlayer = true; v.nitro = 1; v.baseK = PERF * (1 + lvl * 0.05); v.perfK = v.baseK; v.reward = 0; v.invulnerable = !!S.save.spectator;
       P.vehicle = v; P.person = null; P.hp = P.maxHp = Math.round(30 * (S.perk.hpMul || 1)); bindStunts(v);
       v.state.vx = -Math.sin(yaw) * 6; v.state.vz = -Math.cos(yaw) * 6;
       return v;
@@ -47,7 +47,7 @@ export function createPlayer(S) {
       const stolen = v.team !== 'player';
       if (stolen) { S.events.emit('arcade:steal', { vehicle: v, from: v.team }); S.wanted.add(v.team === 'law' ? 14 : 4, 'vol'); }
       v.team = 'player'; v.isPlayer = true; v.ai = null; v.role = 'player'; v.siren = false; v.hitCd = 0; v.invulnerable = !!S.save.spectator;
-      if (stolen) { v.hp = Math.max(v.hp, v.maxHp * 0.7); v.reward = 0; v.perfK = PERF; v.setHeadlights(false); }
+      if (stolen) { v.reward = 0; v.baseK = PERF; v.perfK = PERF; v.setHeadlights(false); }     // plus de réparation gratuite en volant un véhicule
       if (P.person) { P.hp = P.person.hp; removePed(S, P.person); P.person = null; }
       P.vehicle = v; bindStunts(v); S.events.emit('arcade:enter', { vehicle: v, stolen }); return true;
     },

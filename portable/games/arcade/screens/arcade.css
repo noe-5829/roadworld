@@ -22,3 +22,8 @@
 
 /* ambiance : léger vignettage au-dessus de la scène, sous l'interface */
 body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 58%, rgba(14,18,34,.28) 100%); }
+
+/* HUD d'Arcade : légende des deux emplacements sous la mini-carte et boosts actifs */
+.ar-slotcap { position: fixed; z-index: 12; left: calc(var(--u) * 1.4); top: calc(var(--u) * 19.2); font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 1.05); color: var(--rw-paper); background: rgba(23, 29, 38, .8); padding: calc(var(--u) * .25) calc(var(--u) * .6); border: calc(var(--u) * .15) solid var(--rw-ink); pointer-events: none; white-space: nowrap; }
+.ar-slotcap b { color: var(--rw-yellow); }
+.ar-boost { position: fixed; z-index: 12; left: calc(var(--u) * 1.4); top: calc(var(--u) * 21.8); font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 1.15); color: var(--rw-ink); background: var(--rw-yellow); padding: calc(var(--u) * .3) calc(var(--u) * .7); border: calc(var(--u) * .2) solid var(--rw-ink); pointer-events: none; white-space: nowrap; }

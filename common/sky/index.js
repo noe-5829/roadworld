@@ -34,6 +34,7 @@ const FALLBACK_TIER = { shadowMapSize: 1024, shadowDistance: 80, viewDistance: 5
  *   stars?:boolean, clouds?:boolean, cloudCover?:number, shadows?:boolean, shadowsHalfRate?:boolean, fog?:boolean, fogRange?:boolean,
  *   sunAzimuth?:number, moonPhase?:number, sunIntensity?:number, hemiIntensity?:number, nightLevel?:number, autoFollow?:boolean, toneMapped?:boolean}} opts
  */
+export { createHeadlightBeams } from './beams.js';
 export function createSky(ctx, opts = {}) {
   const THREE = ctx.THREE;
   const flat = opts.style === 'flat';
@@ -60,7 +61,7 @@ export function createSky(ctx, opts = {}) {
   if (opts.toneMapped === false) dome.mesh.material.toneMapped = false;   // couleurs du ciel exactes même si le rendu a un tone mapping (léger raccord avec le brouillard)
   group.add(dome.mesh);
   const stars = opts.stars === false ? null : createStars(ctx, { count: 1400 });
-  if (stars) { group.add(stars.points); stars.uniforms.uSharp.value = flat ? 1 : 0; stars.setCount(STARS[quality()] || 1000); }
+  if (stars) { group.add(stars.points); stars.uniforms.uSharp.value = flat ? 1 : 0; stars.setCount(STARS[quality()] || 1000); if (!flat && cloudsOn) stars.link(dome.uniforms); }   // étoiles cachées par les nuages et la lueur de la lune
   const flatClouds = flat && cloudsOn ? createFlatClouds(ctx) : null;
   if (flatClouds) { if (opts.toneMapped === false) flatClouds.material.toneMapped = false; group.add(flatClouds.mesh); }
   const precip = opts.precipitation === false ? null : createPrecip(ctx, { flat, emit });
@@ -93,6 +94,7 @@ export function createSky(ctx, opts = {}) {
   const look = { color: new THREE.Color(), light: 1, white };                      // aspect de la pluie/neige (espace de travail)
   const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
   const moonPhase = clamp(opts.moonPhase ?? 0.8, 0, 1);
+  const MOON_WARM = new THREE.Color(1.0, 0.80, 0.58);
   const U = dome.uniforms;
   U.uGlow.value.copy(pal.glow); U.uBelt.value.copy(pal.belt); U.uMoonCol.value.copy(pal.moon);
   { const ph = (1 - moonPhase) * Math.PI; U.uMoonLight.value.set(Math.sin(ph), 0, Math.cos(ph)); }
@@ -113,7 +115,7 @@ export function createSky(ctx, opts = {}) {
     const a = ((hour - 6) / 12) * Math.PI;
     const s = Math.sin(a);                                           // hauteur réelle du soleil, sert aux couleurs et à la lumière du jour
     setDir(sunDir, a, flat);
-    setDir(moonDir, a + Math.PI + 0.12, flat);
+    setDir(moonDir, a - Math.PI * Math.max(moonPhase, 0.04), flat);        // la lune suit le soleil de loin : écart (élongation) = phase × 180° → croissant près du soleil, pleine lune à l'opposé
     daylight = ss(-0.15, 0.25, s - 0.08);
     const dusk = clamp(1 - Math.abs(s) / 0.32, 0, 1);
     const p = pal.sample(s);
@@ -149,13 +151,17 @@ export function createSky(ctx, opts = {}) {
     U.uDusk.value = flat ? 0 : dusk * (1 - 0.7 * ov);
     U.uCloudLit.value.copy(p.cloudLit); U.uCloudShade.value.copy(p.cloudShade);
     U.uCover.value = W.cover; U.uSoft.value = W.soft; U.uFlat.value = W.flat; U.uDark.value = W.dark;
-    const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov);
+    const mEl = clamp(moonDir.y, 0, 1);
+    const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov) * (0.62 + 0.38 * Math.sqrt(mEl));   // un peu voilée près de l'horizon (plus d'air)
+    U.uMoonCol.value.copy(pal.moon).lerp(MOON_WARM, Math.pow(1 - mEl, 3) * 0.6);                                          // jaune-orangé quand elle est basse
+    U.uMoonR.value = 0.028 * (1 + 0.10 * (1 - mEl));                                                                      // un peu plus grosse près de l'horizon
     U.uMoonAmt.value = moonAmt;
     U.uMoonDir.value.copy(moonDir);
     moonRight.copy(moonDir).cross(tmp.set(0, 1, 0));
     if (moonRight.lengthSq() < 1e-6) moonRight.set(1, 0, 0);
     moonRight.normalize(); moonUp.copy(moonRight).cross(moonDir);
     U.uMoonRight.value.copy(moonRight); U.uMoonUp.value.copy(moonUp);
+    U.uMoonLight.value.set(sunDir.dot(moonRight), sunDir.dot(moonUp), -sunDir.dot(moonDir)).normalize();   // le côté éclairé regarde le vrai soleil (phase et inclinaison justes)
     if (stars) {                                                     // elles apparaissent quand le soleil passe sous l'horizon, et disparaissent sous les nuages ou la brume
       const v = (1 - ss(-0.2, 0.0, s)) * clamp(1 - ss(0.35, 0.9, W.cover) * 0.97 - fogAmt, 0, 1);
       stars.uniforms.uVis.value = v; stars.points.visible = v > 0.01;

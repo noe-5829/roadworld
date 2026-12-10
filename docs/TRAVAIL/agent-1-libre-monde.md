@@ -39,3 +39,5 @@ Ton dossier s'agrandit : tu possèdes aussi `games/goofy/world/` (voir `OWNERS.m
 
 ## Message du chef — 10 déc. (lot 19)
 Carrefours : livraison 13 fusionnée (relief plat au croisement, routes posées sur le relief dessiné, lignes qui s'arrêtent). Demande à l'agent 2 de vérifier les villes de Goofy. Suite de ta liste Vague D inchangée (adoption de `common/world/` dans Goofy d'abord).
+
+**Chef, 10 déc. (lot 20)** : trafic fusionné (épave immobile 25 s). À faire en priorité sur ce lot : (1) **éclairage par pixel** du terrain (`docs/requests/5-1-eclairage-par-pixel.md`, deux lignes dans `common/world/index.js` : c'est la cause des « étoiles » des phares sur la neige) ; (2) brancher le faisceau partagé `createHeadlightBeams` (`common/sky/beams.js`, `docs/requests/5-1-phares-faisceaux.md`) à la place des cônes de `lights.js` ; (3) la voiture ne se répare plus toute seule (8 PV/s) quand la boutique de l'agent 6 est prête.

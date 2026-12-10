@@ -34,6 +34,12 @@ export function createWorldIface(S) {
         }
         nx += dx / d; nz += dz / d; hit = true;
       });
+      // Tremplin à sens unique : le bout haut est un MUR pour qui arrive du mauvais côté (au sol) ; en l'air ou par le bas on passe
+      const cell = S.world.cellOf(x, z);
+      if (cell && cell.ramps.length) for (const rp of cell.ramps) {
+        const px = x - rp.x, pz = z - rp.z, u = px * rp.dx + pz * rp.dz, vv = px * rp.dz - pz * rp.dx;
+        if (Math.abs(vv) < rp.w / 2 + 0.6 && u > rp.len / 2 - 0.3 && u < rp.len / 2 + 0.9 + r && y < rp.h - 0.4) { nx += rp.dx; nz += rp.dz; hit = true; }
+      }
       if (!hit) return false;
       const l = Math.hypot(nx, nz) || 1; return { nx: nx / l, nz: nz / l };
     },
