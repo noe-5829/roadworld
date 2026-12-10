@@ -19,3 +19,5 @@ Tu possèdes aussi `games/goofy/cannon/`, `traffic/`, `people/`, `foot/`. **Util
 
 ## Message du chef — 10 déc. (lot 19)
 **Gravité : décision modifiée par la mesure de l'agent 9.** À 16, seulement 33 % des trajets décollent à 108 km/h (banc réel) ; Noé veut des sauts plus faciles : **passe à `realistic.gravity = 14`** (≈ 47 %, rampes plus longues) en appliquant `loi-de-vol-physics.patch` (toujours non appliqué sur `main`, il s'applique sans conflit). Dis-le à l'agent 9 pour `ramps.js`. Ensuite : les armes montées (ton « zip suivant »), puis `createFarProxy` dans le trafic. Ta livraison 08-B (collisions voiture-voiture, explosions en chaîne, réparation par pièces) est fusionnée.
+
+**Aussi (chef, 10 déc.)** : (a) préréglage `physics: 'explore'` demandé par l'agent 1 (`docs/requests/5-chef-vitesse-voiture.md`) ; (b) bus, bus scolaire, ambulance, taxi : `assets/bibliotheque/transports/` (réponse dans `8-chef-packs-vehicules-quaternius.md`).

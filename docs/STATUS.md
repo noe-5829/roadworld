@@ -95,3 +95,6 @@ Les 11 packs de Noé sont dans le dépôt. Triés en `assets/bibliotheque/` (10 
 
 ## 10 déc. — lot 19
 Fusionnés : créatures v5 (agent 7), rendu et cascades lot 2 (agent 9 : proxy lointain, page de mesure M1 `common/render/demo/mesure-m1.html`), véhicules 08-B (agent 8 : collisions, explosions en chaîne, réparation par pièces), carrefours (agent 1), testeur zip 2 (agent 4). **Bug bloquant corrigé par le chef** : Goofy ne se relançait pas après une première partie (`PLAYER_MODEL`, deux fichiers). Smoke : Goofy, Libre, Arcade 0 erreur, rechargement après partie OK. **Décision gravité révisée** : Libre g = 14 (la mesure de l'agent 9 donne 33 % de décollages à g = 16, 47 % à 14). Reste ouvert (agent 4) : fuite GPU de Goofy avec monstres, Arcade lent en réseau lent, fuite DOM du garage.
+
+## 10 déc. (matin) — transports
+Public Transport Pack récupéré (`assets/bibliotheque/transports/` : bus, bus scolaire, taxi, ambulance, tram, vélos, feux, panneaux), couleurs choisies par nom de matériau. Trois demandes au chef closes ou répondues (`8-chef-packs-vehicules-quaternius`, `9-chef-status-precache`, `5-chef-vitesse-voiture` assignée à l'agent 8).
