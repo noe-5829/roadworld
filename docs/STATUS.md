@@ -89,3 +89,6 @@ Reste pour Arcade : `repair` sans libellé propre (noyau), dérogation « origin
 
 ## 9 déc. (soir) — répartition du travail et assets
 `games/goofy/` est découpé par sous-dossier entre les agents 1, 2, 3, 5, 6, 7, 8, 9 (`OWNERS.md`) ; chaque fichier `docs/TRAVAIL/agent-N.md` a une section « Vague D ». Règle « assets d'abord » dans `AGENTS.md` ; qui utilise quel pack : `docs/CONSIGNES-VAGUE-D.md`. `.gitignore` corrigé : les zips d'`assets-a-trier/` étaient ignorés (`*.zip`), d'où « 0 changed files » dans GitHub Desktop. En attente : Noé pousse les packs, puis « go » → le chef trie dans `assets/models/` et écrit les licences.
+
+## 10 déc. — assets triés
+Les 11 packs de Noé sont dans le dépôt. Triés en `assets/bibliotheque/` (10 dossiers, 300+ modèles GLB, CC0, licences ajoutées) : `chef/obj2glb.py` (couleurs unies) et nouveau `chef/gltf2glb.py` (animaux animés, 12 animations conservées). Hors connexion : seuls les modèles **référencés par le code** sont ajoutés (`chef/build_root.py`, `utilises.txt`) → la racine reste à 17 Mo. Écartés / à faire : Public Transport Pack (OBJ sans couleurs), animations des dinosaures et des animaux de ferme (FBX non converti : pas de convertisseur disponible ici). Arbres teintés avec la couleur moyenne de leurs textures. Les zips restent dans `assets-a-trier/` (ignorés par la build).

@@ -27,6 +27,27 @@ for p in sorted(ROOT.rglob('*')):
     if not p.is_file() or rel.parts[0] in SKIP_ROOT or set(rel.parts[:-1]) & SKIP_ANY or rel.as_posix() in SKIP_PATHS or p.suffix in SKIP_EXT or p.name in SKIP_NAMES or p.name.startswith('.') or p.name.startswith('apercu'):
         continue
     files.append(rel.as_posix())
+# bibliothèque de modèles : tout est dans le dépôt, mais seuls les modèles RÉFÉRENCÉS par le code vont hors connexion
+# (chemin complet « assets/bibliotheque/dossier/x.glb », ou préfixe « assets/bibliotheque/dossier/ » pour un chargement dynamique,
+# ou une ligne par chemin/préfixe dans assets/bibliotheque/utilises.txt)
+import re
+BIB = 'assets/bibliotheque/'
+refs = set()
+pat = re.compile(r"bibliotheque/([A-Za-z0-9_\-./@ ]+)")
+for f in files:
+    if f.startswith(BIB) or not f.endswith(('.js', '.html', '.json', '.mjs')) or f == 'precache.json':
+        continue
+    try: txt = (ROOT / f).read_text(encoding='utf-8', errors='ignore')
+    except OSError: continue
+    for m in pat.finditer(txt): refs.add(BIB + m.group(1))
+u = ROOT / 'assets/bibliotheque/utilises.txt'
+if u.is_file():
+    for l in u.read_text(encoding='utf-8').splitlines():
+        l = l.strip()
+        if l and not l.startswith('#'): refs.add(BIB + l.replace('assets/bibliotheque/', ''))
+def used(f):
+    return any(f == r or (r.endswith('/') and f.startswith(r)) or (not r.endswith(('.glb', '.gltf')) and f.startswith(r.rstrip('/') + '/')) for r in refs)
+files = [f for f in files if not f.startswith(BIB) or used(f)]
 extra = []
 for f in files:
     if f.endswith('/index.html'):

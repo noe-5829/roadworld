@@ -1,0 +1,2 @@
+# Modèles de la bibliothèque à mettre hors connexion (un chemin ou un dossier par ligne, relatif à assets/bibliotheque/).
+# Inutile si ton code contient déjà le chemin complet « assets/bibliotheque/.../x.glb » : le chef le détecte tout seul.

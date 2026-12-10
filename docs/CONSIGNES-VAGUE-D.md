@@ -26,17 +26,19 @@ Noé m'a donné carte blanche sur l'ordre et sur les détails (« tu te démerde
 - **Agent 2** : commence par le point 1 puis 2 de `agent-2-goofy.md` ; ne livre pas tout d'un coup.
 - **Agent 4 (testeur)** : captures ciblées sur le sol traversé en ville et la gravité de Libre après l'agent 8.
 
-## Packs d'assets : qui les utilise (Noé a téléchargé ces zips ; ils arrivent dans `assets-a-trier/`, le chef les trie dans `assets/models/` dès qu'ils sont poussés)
-| Pack (Quaternius, CC0) | Utilisateur | Pour quoi |
+## Packs d'assets : qui les utilise (triés le 10 déc. : bibliothèque `assets/bibliotheque/`, catalogue dans `assets/bibliotheque/README.md`)
+Tout est dans le dépôt ; **seuls les modèles dont le chemin complet `assets/bibliotheque/<dossier>/<x>.glb` apparaît dans le code partent hors connexion** (ou une ligne dans `assets/bibliotheque/utilises.txt`). Écris toujours le chemin en entier dans le code.
+| Dossier de la bibliothèque (Quaternius, CC0) | Utilisateur | Pour quoi |
 |---|---|---|
-| Dinosaur Animated Pack | Agent 7 (`common/creatures/`) | dinosaures animés de Goofy (monstres de biome) |
-| Farm Animals · Ultimate Animated Animals | Agent 7 | animaux de ferme (plaine), animaux sauvages animés (Libre et Goofy) |
-| Farm Buildings · Medieval Village | Agent 1 (`common/world/`) | maisons par biome, fermes, village médiéval |
-| Ultimate Nature · Simple Nature · Textured Stylized Trees | Agent 1 | arbres, rochers, plantes des biomes réels |
-| Train Pack · Public Transport Pack | Agent 1 (train décor de Libre, rails) puis agent 8 (bus et transports comme trafic) | train refait, bus |
-| Realistic Car Pack | Agent 8 (`common/vehicles/`) | trafic plus beau, voitures achetables de Goofy |
-| Kenney (car kit, racing kit) | personne | Noé n'aime pas Kenney : on ne les utilise pas |
-**Tant qu'un pack n'est pas trié, ne code pas à la main un modèle qu'il remplacera** : travaille sur le reste de ta liste.
+| `animaux-animes/` (12 animaux ANIMÉS : vache, taureau, cerf, chevaux, âne, renard, loup, husky, shiba, alpaga) | Agent 7 | animaux de Libre et Goofy, vrais squelettes et animations (Idle, Walk, Gallop, Attack, Death…) |
+| `dinosaures-statiques/` (6), `animaux-ferme-statiques/` (7) | Agent 7 | monstres de biome de Goofy, animaux de ferme : **immobiles** pour l'instant (animations dans les FBX, non convertis) ; anime-les par code (balancement, pattes) en attendant |
+| `ferme-batiments/` (13), `village-medieval/` (44) | Agent 1 | fermes, villages, maisons par biome |
+| `nature-ultimate/` (150), `nature-simple/` (13), `arbres-stylises/` (45, teintés) | Agent 1 | arbres, rochers, plantes, forêt de bouleaux, taïga, arbres morts |
+| `train/` (14 : locomotive, wagons, TGV, fret, rails) | Agent 1 | train décor de Libre |
+| Realistic Car Pack : `assets/models/vehicles-quaternius/` | Agent 8 | trafic, voitures achetables |
+| Public Transport Pack (bus, tram) | — | **écarté pour l'instant** (OBJ sans couleurs : il faut convertir les FBX) |
+| Kenney | personne | Noé n'aime pas Kenney |
+**Tant qu'un modèle de la bibliothèque convient, ne code pas à la main un modèle équivalent.**
 
 ## Répartition équitable du 9 déc. soir (Noé : agent 2 surchargé, agents 1, 3, 9 presque libres)
 Principe : on découpe `games/goofy/` par sous-dossier (voir `OWNERS.md`), chacun reçoit sa part dans son fichier `docs/TRAVAIL/agent-N.md`, section « Vague D ». L'agent 2 garde le cœur (boucle, progression, touches, sauvegarde) et **n'a plus à toucher** au monde, aux monstres, aux armes, à la police, à l'interface ni au rendu de Goofy.

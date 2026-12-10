@@ -16,3 +16,7 @@ Les 329 modèles complets, les falaises, ponts, tentes… restent chez Noé (jeu
 - Les modèles Kenney regardent vers **+Z** et mesurent environ 1 à 1,6 unité de large ; **vérifie l'échelle et l'orientation** de chaque famille avant de l'intégrer, et sers-toi des matériaux `colormap` pour **repeindre** (cloner le matériau, changer `color`).
 - Couleurs : respecter la règle sRGB du projet (`common/core/color.js`, `docs/ARCHITECTURE.md`) : les teintes sont fidèles seulement si le rendu est configuré comme le reste du projet.
 - Quand un modèle n'est pas disponible (chargement en cours/échec), garde le modèle de secours en code pour ne jamais bloquer le jeu.
+
+## Bibliothèque Quaternius (10 déc.)
+Les packs de Noé (nature, arbres, fermes, village médiéval, train, animaux animés, dinosaures) sont dans `assets/bibliotheque/` (voir son `README.md`). Seuls les modèles référencés par le code partent hors connexion.
+
