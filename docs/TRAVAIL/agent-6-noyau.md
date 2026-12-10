@@ -35,3 +35,5 @@ Tu possèdes aussi `games/goofy/ui/`, `games/goofy/cheats.html` et un nouveau `g
 
 ## Message du chef — 10 déc. (lot 19)
 Petite fuite de DOM du garage : `docs/requests/8-10-ui-garage-card-dom-detache.md` (agent 4), à corriger quand tu passes.
+
+**Constat du chef (10 déc.) sur Goofy** : voir `docs/captures-chef/goofy-10dec-jeu.png`. Les deux panneaux de Goofy (`games/goofy/ui/`) doivent disparaître de l'écran de jeu et vivre dans le menu Échap (boutique en garage, commandes). Tu possèdes `games/goofy/ui/` : fais-le en premier, c'est ce que Noé voit tout de suite.

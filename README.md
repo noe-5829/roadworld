@@ -22,3 +22,5 @@ Lis `AGENTS.md`, `OWNERS.md` et `docs/COLLAB.md`. Un dossier = un propriétaire 
 
 ## Licence
 Le code est sous licence MIT. Les ressources ont chacune leur licence : voir `assets/licenses/SOURCES-ET-LICENCES.md`.
+
+Jouer en ligne : voir `docs/MISE-EN-LIGNE.md` (activer GitHub Pages en 5 clics).
