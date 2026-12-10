@@ -1,5 +1,5 @@
 {
- "version": "abddb9ff72fe",
+ "version": "c43bbb9703c2",
  "files": [
   "./",
   "LICENSE",
@@ -12,7 +12,16 @@
   "assets/licenses/kenney-nature-License.txt",
   "assets/licenses/kenney-suburban-License.txt",
   "assets/licenses/legacy-fonts-OFL.txt",
+  "assets/licenses/quaternius-animaux-animes-License.txt",
+  "assets/licenses/quaternius-animaux-ferme-statiques-License.txt",
+  "assets/licenses/quaternius-arbres-stylises-License.txt",
+  "assets/licenses/quaternius-dinosaures-statiques-License.txt",
+  "assets/licenses/quaternius-ferme-batiments-License.txt",
+  "assets/licenses/quaternius-nature-simple-License.txt",
+  "assets/licenses/quaternius-nature-ultimate-License.txt",
   "assets/licenses/quaternius-realistic-cars-License.txt",
+  "assets/licenses/quaternius-train-License.txt",
+  "assets/licenses/quaternius-village-medieval-License.txt",
   "assets/licenses/three-LICENSE.txt",
   "assets/models/buildings/Textures/colormap.png",
   "assets/models/buildings/building-type-a.glb",
