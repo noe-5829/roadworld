@@ -53,3 +53,14 @@ Principe : on découpe `games/goofy/` par sous-dossier (voir `OWNERS.md`), chacu
 | 7 | créatures | monstres, boss, araignée, gore de Goofy (`animals/`, `bosses/`, `gabriel/`), dinosaures et animaux de ferme |
 | 8 | véhicules | armes de Goofy (`cannon/`), trafic, piétons, personnage à pied (`traffic/`, `people/`, `foot/`) |
 | 9 | cascades et rendu | rendu de Goofy (`render/`, `fx/`) : appels, chargement ≤ 10 s, pop-in, z-fighting ; moto et backflips |
+
+## Réserve de travail (si ta liste est vide : prends dans cette liste, dans l'ordre, sans attendre le chef)
+- **Agent 1** : eau jolie (pas besoin de réalisme), vue modifiable (hauteur/distance), maisons typiques par biome dans Goofy, montagnes plus escarpées, palmiers droits et dunes.
+- **Agent 3** : assets Smashy-like (arbres, voitures, effets) en voxel, carte ouvrable, bus dans la circulation, missions secondaires.
+- **Agent 4** : confirmer les traces de drift de Libre ; mesurer le chargement des trois jeux en réseau lent après chaque fusion ; vérifier que les packs de `assets/bibliotheque/` utilisés sont bien dans `precache.json`.
+- **Agent 5** : nuit des villes de Goofy, brume lointaine par biome (cache le pop-in), orange du coucher de soleil conservé, ombres plus fines.
+- **Agent 6** : « Réinitialiser » efface TOUT, import/export de sauvegarde, Réglages ouverts depuis le jeu (Retour et Reprendre), commandes modifiables, menu voiture détruite.
+- **Agent 7** : marche des quatre pattes alternée, animaux plus faciles à tuer, séparation des monstres qui se confondent, araignée géante.
+- **Agent 8** : préréglage `explore` pour Libre, voiture de départ vieille et stylée, moto, camions (en code), roues neige/aéroglisseur.
+- **Agent 9** : pop-in et z-fighting, mesure M1 réelle (page `mesure-m1.html`), traces et particules plus légères.
+
