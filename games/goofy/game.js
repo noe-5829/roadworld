@@ -2,6 +2,7 @@
 // Le noyau (common/core) fournit la boucle, le rendu, la pause, la sauvegarde, les réglages et l'interface ; ici : le jeu.
 import { defineGame } from '../../common/core/index.js';
 import { GS, host } from './engine/shared.js';
+import { createWorld } from '../../common/world/index.js';
 
 let M = null;                                   // modules du jeu (chargés dans init)
 
@@ -20,7 +21,13 @@ export default defineGame({
       sv.set = (k, v) => { if (!GS.wiping) set(k, v); }; }
     // Entrée discrète des réglages (carré dans un coin) vers la page de triche, en plus du carré de l'accueil.
     ctx.ui.settings.addHiddenEntry?.({ label: 'Triche', onOpen: () => GS.openCheats() });
-    M = await import('./engine/modules.js');    // charge tous les systèmes (ils ont besoin de host.ctx)
+    // Le monde est celui de Libre (common/world) : relief, biomes, végétation, routes, villages et villes. Qualité choisie selon la machine.
+    const qp = new URLSearchParams(location.search).get('q'), tn = ctx.perf.tier.viewDistance;
+    host.world = createWorld(ctx, { quality: ['max', 'standard', 'light'].includes(qp) ? qp : tn >= 700 ? 'max' : tn >= 400 ? 'standard' : 'light' });
+    await host.world.load(null, { x: 0, z: -400, r: Math.min(420, tn * 0.85) });
+    M = await import('./engine/modules.js');    // charge tous les systèmes (ils ont besoin de host.ctx et host.world)
+    await host.world.prebuild(GS.P.x, GS.P.z, Math.min(420, tn * 0.85), null);       // le décor autour du départ est construit AVANT que « Jouer » s'allume
+    host.world.loadRest();
     M.prepareMenu();
     if (new URLSearchParams(location.search).has('triche')) GS.openCheats();      // cheats.html mène ici
   },

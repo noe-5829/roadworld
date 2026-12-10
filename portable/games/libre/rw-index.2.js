@@ -8696,7 +8696,9 @@ void main() {
         float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
         float lum = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
         float asph = (1.0 - smoothstep(0.03, 0.10, (mx - mn) / max(mx, 0.001))) * (1.0 - smoothstep(0.07, 0.22, lum));
-        float grain = (fine.r - 0.5) * 0.55 * near, blotch = (mid.b - 0.5) * 0.6;
+        float snowy = (1.0 - smoothstep(0.14, 0.3, (mx - mn) / max(mx, 0.001))) * smoothstep(0.28, 0.42, lum);
+        float calm = 1.0 - 0.95 * snowy;                                  // la neige (claire, peu color\xE9e) n'a presque pas de grain : \xE0 plat il se lisait en bandes
+        float grain = (fine.r - 0.5) * 0.55 * near * calm, blotch = (mid.b - 0.5) * 0.6 * calm;
         diffuseColor.rgb *= mix(1.0 + grain + blotch, 0.62 + 0.8 * mix(0.5, fine.g, near) + (mid.g - 0.5) * 0.3, asph);
       }`);
     };

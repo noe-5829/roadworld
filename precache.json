@@ -1,5 +1,5 @@
 {
- "version": "6d6cd39fbd72",
+ "version": "202c18f2a9c4",
  "files": [
   "./",
   "LICENSE",
@@ -607,6 +607,7 @@
   "games/goofy/police/police.js",
   "games/goofy/render/render-1.js",
   "games/goofy/render/render-2.js",
+  "games/goofy/render/render.js",
   "games/goofy/render/tree-lod.js",
   "games/goofy/save/cheats.js",
   "games/goofy/save/save.js",
@@ -616,11 +617,7 @@
   "games/goofy/ui/style.css",
   "games/goofy/ui/ui-1.js",
   "games/goofy/ui/ui-2.js",
-  "games/goofy/world/world-1.js",
-  "games/goofy/world/world-2.js",
-  "games/goofy/world/world-3.js",
-  "games/goofy/world/world-4.js",
-  "games/goofy/world/world-5.js",
+  "games/goofy/world/world.js",
   "games/libre/",
   "games/libre/camera/rig.js",
   "games/libre/drive/car.js",
