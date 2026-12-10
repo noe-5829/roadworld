@@ -21,7 +21,7 @@ export const OWN = [
 ];
 GS.evo = Math.max(0, Math.min(2, save.evo || 0));
 function vehicleInfoSafe(id) { try { vehicleInfo(id); return id; } catch (e) { return null; } }
-export const PLAYER_MODEL = (save.car && (save.car === 'evo' || vehicleInfoSafe(save.car))) || 'evo';
+export const PLAYER_MODEL = save.car === 'evo' ? 'evo' : ((save.car && vehicleInfoSafe(save.car)) || 'evo');
 const realModel = id => (id === 'evo' ? OWN[GS.evo].model : id);
 export const RED = 0xb91c1c, GOLD = 0xffb340;
 

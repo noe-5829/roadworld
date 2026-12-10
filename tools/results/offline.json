@@ -1,5 +1,5 @@
 {
- "date": "2026-12-08T13:47:59",
+ "date": "2026-12-09T20:47:22",
  "pages": [
   {
    "page": "menu",
@@ -8,14 +8,14 @@
    "title": "Road World",
    "final_url": "/index.html",
    "stats": {
-    "seconds": 6.08,
-    "rafFrames": 358,
+    "seconds": 6.13,
+    "rafFrames": 363,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 58.9,
+    "rafFps": 59.2,
     "msP50": 16.7,
     "msP95": 16.8,
-    "msMax": 133,
+    "msMax": 100,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -35,7 +35,7 @@
    "controlled": true,
    "right_page": true,
    "errors": [],
-   "loaded": 30
+   "loaded": 31
   },
   {
    "page": "libre",
@@ -44,76 +44,76 @@
    "title": "Road World · Libre",
    "final_url": "/games/libre/",
    "stats": {
-    "seconds": 9.43,
-    "rafFrames": 128,
-    "renderFrames": 31,
-    "fps": 3.3,
-    "rafFps": 13.6,
+    "seconds": 7.83,
+    "rafFrames": 121,
+    "renderFrames": 38,
+    "fps": 4.9,
+    "rafFps": 15.4,
     "msP50": 16.7,
-    "msP95": 116.8,
-    "msMax": 5383,
+    "msP95": 233.3,
+    "msMax": 1733,
     "calls": {
-     "p50": 63,
-     "p95": 65,
-     "max": 69
+     "p50": 62,
+     "p95": 64,
+     "max": 64
     },
     "tris": {
-     "p50": 78009,
-     "p95": 78045,
-     "max": 79189
+     "p50": 104649,
+     "p95": 104685,
+     "max": 104685
     },
     "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 62,
-    "textures": 3,
-    "programs": 13,
-    "pixelRatio": 1,
+    "geometries": 59,
+    "textures": 8,
+    "programs": 18,
+    "pixelRatio": 0.9,
     "size": [
-     800,
-     450
+     720,
+     405
     ],
     "audio": 0
    },
    "fatal": "",
    "controlled": true,
    "right_page": true,
-   "started_via": null,
+   "started_via": "Jouer",
    "jeu": {
-    "seconds": 26.22,
-    "rafFrames": 127,
-    "renderFrames": 127,
-    "fps": 4.8,
-    "rafFps": 4.8,
-    "msP50": 16.7,
-    "msP95": 583.3,
-    "msMax": 6350,
+    "seconds": 20.85,
+    "rafFrames": 48,
+    "renderFrames": 48,
+    "fps": 2.3,
+    "rafFps": 2.3,
+    "msP50": 283.3,
+    "msP95": 1199.9,
+    "msMax": 2467,
     "calls": {
-     "p50": 69,
-     "p95": 79,
-     "max": 80
+     "p50": 63,
+     "p95": 67,
+     "max": 67
     },
     "tris": {
-     "p50": 103937,
-     "p95": 108907,
-     "max": 118285
+     "p50": 116781,
+     "p95": 139989,
+     "max": 139989
     },
     "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 90,
-    "textures": 3,
-    "programs": 13,
-    "pixelRatio": 0.7000000000000001,
+    "geometries": 71,
+    "textures": 8,
+    "programs": 18,
+    "pixelRatio": 0.6000000000000001,
     "size": [
-     560,
-     315
+     480,
+     270
     ],
     "audio": 0
    },
    "fatal_jeu": "",
    "errors": [],
-   "loaded": 213
+   "loaded": 234
   },
   {
    "page": "goofy",
@@ -122,14 +122,14 @@
    "title": "Road World · Goofy",
    "final_url": "/games/goofy/",
    "stats": {
-    "seconds": 6.22,
-    "rafFrames": 95,
+    "seconds": 6.48,
+    "rafFrames": 47,
     "renderFrames": 1,
     "fps": 0.2,
-    "rafFps": 15.3,
+    "rafFps": 7.2,
     "msP50": 16.7,
-    "msP95": 16.8,
-    "msMax": 2783,
+    "msP95": 83.3,
+    "msMax": 3633,
     "calls": {
      "p50": 986,
      "p95": 986,
@@ -158,28 +158,28 @@
    "right_page": true,
    "started_via": "Jouer",
    "jeu": {
-    "seconds": 21.27,
-    "rafFrames": 23,
-    "renderFrames": 23,
-    "fps": 1.1,
-    "rafFps": 1.1,
-    "msP50": 833.3,
-    "msP95": 1783.2,
-    "msMax": 1833,
+    "seconds": 20.3,
+    "rafFrames": 21,
+    "renderFrames": 21,
+    "fps": 1,
+    "rafFps": 1,
+    "msP50": 1000,
+    "msP95": 1550,
+    "msMax": 1583,
     "calls": {
-     "p50": 225,
-     "p95": 230,
-     "max": 233
+     "p50": 210,
+     "p95": 220,
+     "max": 220
     },
     "tris": {
-     "p50": 463132,
-     "p95": 485760,
-     "max": 502992
+     "p50": 381124,
+     "p95": 406350,
+     "max": 406350
     },
     "points": 800,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 189,
+    "geometries": 154,
     "textures": 5,
     "programs": 28,
     "pixelRatio": 0.9,
@@ -191,7 +191,7 @@
    },
    "fatal_jeu": "",
    "errors": [],
-   "loaded": 94
+   "loaded": 126
   },
   {
    "page": "arcade",
@@ -200,23 +200,23 @@
    "title": "Road World · Arcade",
    "final_url": "/games/arcade/",
    "stats": {
-    "seconds": 6.15,
-    "rafFrames": 142,
-    "renderFrames": 52,
-    "fps": 8.5,
-    "rafFps": 23.1,
+    "seconds": 6.08,
+    "rafFrames": 132,
+    "renderFrames": 45,
+    "fps": 7.4,
+    "rafFps": 21.7,
     "msP50": 16.7,
-    "msP95": 183.3,
-    "msMax": 950,
+    "msP95": 150,
+    "msMax": 1717,
     "calls": {
-     "p50": 118,
-     "p95": 121,
-     "max": 121
+     "p50": 113,
+     "p95": 117,
+     "max": 117
     },
     "tris": {
-     "p50": 245827,
-     "p95": 246321,
-     "max": 246321
+     "p50": 279427,
+     "p95": 279973,
+     "max": 279973
     },
     "points": 0,
     "lines": 0,
@@ -236,40 +236,40 @@
    "right_page": true,
    "started_via": "Jouer",
    "jeu": {
-    "seconds": 30.55,
-    "rafFrames": 118,
-    "renderFrames": 118,
-    "fps": 3.9,
-    "rafFps": 3.9,
+    "seconds": 32.08,
+    "rafFrames": 88,
+    "renderFrames": 88,
+    "fps": 2.7,
+    "rafFps": 2.7,
     "msP50": 16.7,
-    "msP95": 883.4,
-    "msMax": 5566,
+    "msP95": 1166.7,
+    "msMax": 9366,
     "calls": {
-     "p50": 142,
-     "p95": 147,
-     "max": 148
+     "p50": 131,
+     "p95": 143,
+     "max": 144
     },
     "tris": {
-     "p50": 312299,
-     "p95": 330727,
-     "max": 333429
+     "p50": 307661,
+     "p95": 313149,
+     "max": 313305
     },
     "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 123,
+    "geometries": 122,
     "textures": 44,
-    "programs": 13,
-    "pixelRatio": 0.7000000000000001,
+    "programs": 12,
+    "pixelRatio": 0.8,
     "size": [
-     560,
-     315
+     640,
+     360
     ],
     "audio": 0
    },
    "fatal_jeu": "",
    "errors": [],
-   "loaded": 189
+   "loaded": 205
   },
   {
    "page": "demo",
@@ -278,14 +278,14 @@
    "title": "Road World",
    "final_url": "/common/vehicles/demo/",
    "stats": {
-    "seconds": 6.1,
-    "rafFrames": 364,
+    "seconds": 6.07,
+    "rafFrames": 362,
     "renderFrames": 0,
     "fps": 0,
     "rafFps": 59.7,
     "msP50": 16.7,
     "msP95": 16.8,
-    "msMax": 50,
+    "msMax": 33,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -453,14 +453,14 @@
    "title": "Road World",
    "final_url": "/common/creatures/demo/",
    "stats": {
-    "seconds": 6.03,
-    "rafFrames": 362,
+    "seconds": 6.1,
+    "rafFrames": 363,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 60,
+    "rafFps": 59.5,
     "msP50": 16.7,
     "msP95": 16.8,
-    "msMax": 17,
+    "msMax": 50,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -628,14 +628,14 @@
    "title": "Road World",
    "final_url": "/common/sky/demo/",
    "stats": {
-    "seconds": 6.03,
-    "rafFrames": 362,
+    "seconds": 6.07,
+    "rafFrames": 363,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 60,
+    "rafFps": 59.8,
     "msP50": 16.7,
     "msP95": 16.7,
-    "msMax": 17,
+    "msMax": 33,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -687,12 +687,6 @@
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/menu.js:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/tile-goofy.svg:0]",
      "count": 1,
      "phase": "chargement"
@@ -700,6 +694,12 @@
     {
      "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/tile-arcade.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/menu.js:0]",
      "count": 1,
      "phase": "chargement"
     },
@@ -741,12 +741,6 @@
     },
     {
      "type": "http",
-     "msg": "common/sky/demo/menu/menu.js → 503",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
      "msg": "common/sky/demo/menu/icon/tile-goofy.svg → 503",
      "count": 1,
      "phase": "chargement"
@@ -754,6 +748,12 @@
     {
      "type": "http",
      "msg": "common/sky/demo/menu/icon/tile-arcade.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/menu.js → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -803,13 +803,13 @@
    "title": "Road World",
    "final_url": "/common/stunts/demo/",
    "stats": {
-    "seconds": 6.02,
-    "rafFrames": 361,
+    "seconds": 6.03,
+    "rafFrames": 362,
     "renderFrames": 0,
     "fps": 0,
     "rafFps": 60,
     "msP50": 16.7,
-    "msP95": 16.7,
+    "msP95": 16.8,
     "msMax": 17,
     "calls": {
      "p50": 0,
@@ -862,12 +862,6 @@
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/menu.js:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/tile-goofy.svg:0]",
      "count": 1,
      "phase": "chargement"
@@ -875,6 +869,12 @@
     {
      "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/tile-arcade.svg:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/menu.js:0]",
      "count": 1,
      "phase": "chargement"
     },
@@ -916,12 +916,6 @@
     },
     {
      "type": "http",
-     "msg": "common/stunts/demo/menu/menu.js → 503",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
      "msg": "common/stunts/demo/menu/icon/tile-goofy.svg → 503",
      "count": 1,
      "phase": "chargement"
@@ -929,6 +923,12 @@
     {
      "type": "http",
      "msg": "common/stunts/demo/menu/icon/tile-arcade.svg → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/menu.js → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -978,14 +978,14 @@
    "title": "Road World",
    "final_url": "/menu/vitrine.html",
    "stats": {
-    "seconds": 6.05,
+    "seconds": 6.03,
     "rafFrames": 362,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 59.8,
+    "rafFps": 60,
     "msP50": 16.7,
-    "msP95": 16.8,
-    "msMax": 33,
+    "msP95": 16.7,
+    "msMax": 17,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -1153,14 +1153,14 @@
    "title": "Road World",
    "final_url": "/assets/models/galerie.html",
    "stats": {
-    "seconds": 6.03,
+    "seconds": 6.07,
     "rafFrames": 362,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 60,
+    "rafFps": 59.7,
     "msP50": 16.7,
-    "msP95": 16.7,
-    "msMax": 17,
+    "msP95": 16.8,
+    "msMax": 33,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -1328,55 +1328,54 @@
    "title": "Road World · Goofy",
    "final_url": "/games/goofy/index.html?triche",
    "stats": {
-    "seconds": 6.2,
-    "rafFrames": 161,
-    "renderFrames": 1,
-    "fps": 0.2,
-    "rafFps": 26,
+    "seconds": 6.33,
+    "rafFrames": 363,
+    "renderFrames": 0,
+    "fps": 0,
+    "rafFps": 57.3,
     "msP50": 16.7,
     "msP95": 16.7,
-    "msMax": 2383,
+    "msMax": 150,
     "calls": {
-     "p50": 986,
-     "p95": 986,
-     "max": 986
+     "p50": 0,
+     "p95": 0,
+     "max": 0
     },
     "tris": {
-     "p50": 2478560,
-     "p95": 2478560,
-     "max": 2478560
+     "p50": 0,
+     "p95": 0,
+     "max": 0
     },
-    "points": 800,
+    "points": 0,
     "lines": 0,
-    "hasRenderer": true,
-    "geometries": 160,
-    "textures": 4,
-    "programs": 28,
-    "pixelRatio": 1,
-    "size": [
-     800,
-     450
-    ],
+    "hasRenderer": false,
     "audio": 0
    },
-   "fatal": "",
+   "fatal": "GOOFY\nOn fait n’importe quoi. Tout casser, tout grimper, tout acheter.\nChargement…\nRéglages\nImpossible de lancer le jeu\n\nVéhicule inconnu : « true ». Disponibles : compact, sedan, taxi, sport, suv, pickup, van, ambulance, truck, bus, police_patrol, police_interceptor, police_swat, heli_police, char, camion_militaire, buggy, moto, tracteur, bulldozer, camion_pompiers, citerne, limousine, monster, k",
    "controlled": true,
    "right_page": true,
-   "errors": [],
-   "loaded": 95
+   "errors": [
+    {
+     "type": "console.error",
+     "msg": "[roadworld] Error: Véhicule inconnu : « true ». Disponibles : compact, sedan, taxi, sport, suv, pickup, van, ambulance, truck, bus, police_patrol, police_interceptor, police_swat, heli_police, char, camion_militaire, buggy, moto, tracteur, bulldozer, camion_pompiers, citerne, limousine, monster, kart, blinde, bolide, glacier, berline_b, coupe, evolution\n    at resolveSpec (http://localhost:37063/c  [common/core/boot.js:185]",
+     "count": 1,
+     "phase": "chargement"
+    }
+   ],
+   "loaded": 126
   }
  ],
  "precache": {
-  "version": "4ca01a179182",
-  "files": 627
+  "version": "c1a7391b75ec",
+  "files": 650
  },
  "precache_missing": [],
  "button_visible": true,
  "button_label_before": "Télécharger pour jouer hors connexion",
  "button_label_after": "Prêt hors connexion",
- "download_seconds": 3.2,
+ "download_seconds": 4.0,
  "sw_controls": true,
- "cache_entries": 629,
+ "cache_entries": 652,
  "cache_missing": [],
  "online_errors": []
 }

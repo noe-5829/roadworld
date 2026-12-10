@@ -57,7 +57,7 @@ if (mode === 'simple') {
     const out = {}; for (const [n, ph] of [['A actuelle', A], ['B corrigée', B]]) { const s = realStats(ph, preset, v0); out[n] = { 'vols/km': s.vk, 'trajets avec vol': s.tr + '/30', 'vol max (m)': s.vmax, 'hauteur max (m)': s.alt, 'choc max (m/s)': s.choc }; } console.table(out);
   }
 } else if (mode === 'gravite') {
-  for (const g of [10, 14, 18, 24, 30]) console.log(('g = ' + g).padEnd(7), [20, 30, 40, 55].map((v) => { const s = realStats(withP(B, { gravity: g }), 'realistic', v); return `${(v * 3.6).toFixed(0)} km/h: ${s.vk}/km ${s.tr}/30 ${s.vmax} m`; }).join('  |  '));
+  for (const g of (process.argv[3] ? process.argv[3].split(',').map(Number) : [10, 14, 18, 24, 30])) console.log(('g = ' + g).padEnd(7), [20, 30, 40, 55].map((v) => { const s = realStats(withP(B, { gravity: g }), 'realistic', v); return `${(v * 3.6).toFixed(0)} km/h: ${s.vk}/km ${s.tr}/30 ${s.vmax} m`; }).join('  |  '));
 } else if (mode === 'travel') {
   for (const t of [0.04, 0.08, 0.12, 0.2]) console.log(('travel ' + t.toFixed(2)).padEnd(12), [30, 40, 55].map((v) => { const s = realStats(withP(B, { travel: t }), 'realistic', v); return `${(v * 3.6).toFixed(0)} km/h: ${s.vk}/km ${s.tr}/30 ${s.vmax} m`; }).join('  |  '));
 }

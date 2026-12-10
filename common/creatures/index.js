@@ -8,7 +8,7 @@
 import { listCreatures as listAll } from './registry.js';
 import { resolveBiome } from './biomes.js';
 
-export { createCreature, disposeCreatureCaches } from './creature.js';
+export { createCreature, disposeCreatureCaches, bakedModels } from './creature.js';
 export { spawnForBiome, planSpawn, monsterChance, spiderChance, explainChance, createBiomeTracker, createRng } from './spawn.js';
 export { createCrowd, createCrowdSet } from './crowd.js';
 export { createWildlife, BEHAVIOUR } from './wildlife.js';

@@ -1,31 +1,31 @@
 {
  "page": "demo",
  "url": "common/vehicles/demo/",
- "date": "2026-12-09T11:30:55",
+ "date": "2026-12-10T07:18:43",
  "title": "Road World · Garage des véhicules, dégâts, personnages et effets",
  "idle": {
-  "seconds": 6.32,
-  "rafFrames": 152,
-  "renderFrames": 132,
-  "fps": 20.9,
-  "rafFps": 24.1,
-  "msP50": 33.4,
-  "msP95": 66.6,
-  "msMax": 483,
+  "seconds": 6.23,
+  "rafFrames": 201,
+  "renderFrames": 184,
+  "fps": 29.5,
+  "rafFps": 32.2,
+  "msP50": 33.3,
+  "msP95": 33.4,
+  "msMax": 600,
   "calls": {
-   "p50": 112,
-   "p95": 112,
-   "max": 115
+   "p50": 103,
+   "p95": 105,
+   "max": 105
   },
   "tris": {
-   "p50": 63457,
-   "p95": 63457,
-   "max": 63973
+   "p50": 68473,
+   "p95": 68473,
+   "max": 68473
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 75,
+  "geometries": 73,
   "textures": 3,
   "programs": 12,
   "pixelRatio": 0.7000000000000001,
@@ -36,49 +36,55 @@
   "audio": 0
  },
  "timing": {
-  "dom": 265,
-  "load": 303,
-  "first": 719,
+  "dom": 190,
+  "load": 225,
+  "first": 665,
   "title": null,
-  "ready_ms": 719
+  "ready_ms": 665
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 30.08,
-  "rafFrames": 1306,
-  "renderFrames": 1306,
-  "fps": 43.4,
-  "rafFps": 43.4,
+  "seconds": 30.03,
+  "rafFrames": 1718,
+  "renderFrames": 1718,
+  "fps": 57.2,
+  "rafFps": 57.2,
   "msP50": 16.7,
-  "msP95": 33.4,
-  "msMax": 67,
+  "msP95": 16.8,
+  "msMax": 50,
   "calls": {
-   "p50": 43,
-   "p95": 110,
-   "max": 120
+   "p50": 40,
+   "p95": 104,
+   "max": 111
   },
   "tris": {
-   "p50": 42765,
-   "p95": 66089,
-   "max": 69485
+   "p50": 39877,
+   "p95": 68857,
+   "max": 69365
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 77,
+  "geometries": 76,
   "textures": 3,
   "programs": 12,
-  "pixelRatio": 0.6000000000000001,
+  "pixelRatio": 0.6500000000000001,
   "size": [
-   480,
-   270
+   520,
+   292
   ],
   "audio": 0
  },
  "fatal_after": "",
+ "rechargement": {
+  "fatal": "",
+  "rendu": true,
+  "erreurs_nouvelles": [],
+  "titre": "Road World · Garage des véhicules, dégâts, personnages et effets"
+ },
  "crashed": false,
  "errors": [],
  "warnings": {},
@@ -150,6 +156,7 @@
   "common/vehicles/catalog-glb.js",
   "common/vehicles/catalog-voxel.js",
   "common/vehicles/catalog.js",
+  "common/vehicles/collisions.js",
   "common/vehicles/damage.js",
   "common/vehicles/deform.js",
   "common/vehicles/demo/",
@@ -166,6 +173,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 37.2,
- "browser": "158.0.8127.88"
+ "seconds": 43.3,
+ "browser": "158.0.8127.107"
 }

@@ -46,3 +46,6 @@ Au début le joueur est **contraint de fuir** les boss/monstres, gagne de l'arge
 5. **Échap = menu unique** : branche le composant de l'agent 6 ; remorquage proportionnel (argent, réparation, niveau).
 6. Branche les modules livrés par les autres (armes de l'agent 8, monstres de l'agent 7, police de l'agent 3, monde de l'agent 1) ; les appels se font par leurs `index.js`.
 Tout ce qui était dans ta liste précédente et qui est maintenant chez un autre agent : **ne le fais pas**, écris une demande si tu as besoin d'une API.
+
+## Message du chef — 10 déc. (lot 19)
+1. **Bug bloquant corrigé par le chef** (`player/vehicle.js` et `player/player-1.js`, ligne `PLAYER_MODEL`) : Goofy ne se relançait pas après une première partie (`save.car === 'evo'` donnait le booléen `true`). Ne le recasse pas. 2. **Gore** : écris `createGore({ game: 'goofy', … })` (sans `game: 'goofy'` le gore est inerte). 3. **Collisions voiture contre voiture** : branche `vehicleCollisions(ctx).update(dt)` après les `v.step` (`docs/requests/8-jeux-collisions-vehicules.md`) ; explosions en chaîne et réparation par pièces (`v.condition()`, `v.repairCost()`, `v.fix()`) à brancher dans la réparation de Goofy. 4. Fuite GPU de Goofy avec les monstres : `docs/requests/8-6-goofy-fuite-entites.md` (zip 1 de l'agent 4, restée sans réponse).

@@ -36,3 +36,6 @@ Ton dossier s'agrandit : tu possèdes aussi `games/goofy/world/` (voir `OWNERS.m
 3. Biomes réels (forêt, taïga, désert, savane, plaine, montagne, neige, marécage, plage) avec les packs nature ; fermes et animaux de ferme en plaine (en accord avec l'agent 7).
 4. Libre : boutique Échap (aéroglisseur, roues neige, réparation par le joueur) avec l'agent 6 ; réparation/remorquage si voiture cassée.
 5. Chargement ≤ 10 s en réseau lent (12 s mesurés) : écran jouable d'abord.
+
+## Message du chef — 10 déc. (lot 19)
+Carrefours : livraison 13 fusionnée (relief plat au croisement, routes posées sur le relief dessiné, lignes qui s'arrêtent). Demande à l'agent 2 de vérifier les villes de Goofy. Suite de ta liste Vague D inchangée (adoption de `common/world/` dans Goofy d'abord).

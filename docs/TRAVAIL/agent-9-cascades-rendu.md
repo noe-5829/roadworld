@@ -13,3 +13,6 @@ Tu es libre : on te confie `games/goofy/render/`, `fx/` et `make-preload.py`.
 3. **Moto et backflips** : touches lisibles pour les tricks, argent des sauts discret (coin), avec l'agent 8.
 4. Resynchronise `GRAVITY` (`ramps.js`) après la décision 16 de Libre.
 5. Mesures M1 réelles : prépare un script que Noé lance sur son Mac (Zen/Helium) et dont il te renvoie le résultat.
+
+## Message du chef — 10 déc. (lot 19)
+Lot 2 fusionné. Tu as mesuré 33 % à g = 16 : **décision** → g = 14 pour Libre (l'agent 8 l'applique) ; passe `GRAVITY.realistic` à 14 dans `ramps.js` et le tableau de `AGENT.md` après sa livraison. Priorité suivante : Goofy appels de rendu et chargement (tâche 1 de ta fiche, pas commencée) ; demande précise à l'agent 1 pour `22-chunks.js`.

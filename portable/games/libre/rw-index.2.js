@@ -5117,6 +5117,12 @@ void main() {
     }
   });
 
+  // common/render/proxy.js
+  var init_proxy = __esm({
+    "common/render/proxy.js"() {
+    }
+  });
+
   // common/render/index.js
   var init_render = __esm({
     "common/render/index.js"() {
@@ -5130,6 +5136,7 @@ void main() {
       init_dispose();
       init_inspect();
       init_rig();
+      init_proxy();
     }
   });
 
@@ -6396,11 +6403,46 @@ void main() {
   // common/world/terrain.js
   function heightAt(x, z) {
     let h2 = naturalHeight(x, z);
-    const r = nearestRoad(x, z);
-    if (r.d < r.half + 30) {
-      const cx = r.vertical ? roadX(r.idx, z) : x, cz = r.vertical ? z : roadZ(r.idx, x);
-      const ra = roadAllowed(cx, cz), k = (1 - ss3(r.half + 2, r.half + 28, r.d)) * ss3(0.5, 0.95, ra);
-      if (k > 0) h2 = lerp(h2, roadHeight(cx, cz), k);
+    let iV = Math.round(x / S), dV = Infinity, cxV = 0;
+    for (let i = iV - 1; i <= iV + 1; i++) {
+      const c = roadX(i, z), d = Math.abs(x - c);
+      if (d < dV) {
+        dV = d;
+        iV = i;
+        cxV = c;
+      }
+    }
+    let jH = Math.round(z / S), dH = Infinity, czH = 0;
+    for (let j = jH - 1; j <= jH + 1; j++) {
+      const c = roadZ(j, x), d = Math.abs(z - c);
+      if (d < dH) {
+        dH = d;
+        jH = j;
+        czH = c;
+      }
+    }
+    const hwV = halfWidth(iV), hwH = halfWidth(jH);
+    let kV = 0, kH = 0, hV = 0, hH = 0;
+    if (dV < hwV + 30) {
+      const ra = roadAllowed(cxV, z);
+      kV = (1 - ss3(hwV + 2, hwV + 28, dV)) * ss3(0.5, 0.95, ra);
+      if (kV > 0) hV = roadHeight(cxV, z);
+    }
+    if (dH < hwH + 30) {
+      const ra = roadAllowed(x, czH);
+      kH = (1 - ss3(hwH + 2, hwH + 28, dH)) * ss3(0.5, 0.95, ra);
+      if (kH > 0) hH = roadHeight(x, czH);
+    }
+    if (kV > 0 || kH > 0) {
+      const jx = iV * S, jz = jH * S;
+      const pV = 1 - ss3(9, 40, Math.abs(z - jz)), pH = 1 - ss3(9, 40, Math.abs(x - jx));
+      if (kV > 0 && pV > 0 || kH > 0 && pH > 0) {
+        const hJ = roadHeight(jx, jz);
+        if (kV > 0 && pV > 0) hV = lerp(hV, hJ, pV);
+        if (kH > 0 && pH > 0) hH = lerp(hH, hJ, pH);
+      }
+      const t = kV > 0 && kH > 0 ? (kV * hV + kH * hH) / (kV + kH) : kV > 0 ? hV : hH;
+      h2 = lerp(h2, t, 1 - (1 - kV) * (1 - kH));
     }
     const s = settlementNear(x, z);
     if (s) h2 = lerp(h2, s.h, settlementWeight(x, z, s));
@@ -7849,7 +7891,7 @@ void main() {
         }
       }
       yield;
-      roads(b, x0, z0);
+      roads(b, x0, z0, (lx, lz) => meshAt(H, M, STEP4, lx, lz));
       yield;
       if (F.ramps || F.pads) features(env2, cx, cz, F);
       if (F.signs !== false && !deps.far) roadsideSigns(env2);
@@ -7882,7 +7924,13 @@ void main() {
       return group;
     };
   }
-  function roads(b, x0, z0) {
+  function meshAt(H, M, STEP4, lx, lz) {
+    const N2 = M - 3, lim = N2 + 1 - 1e-6, gx = Math.max(-1, Math.min(lim, lx / STEP4)), gz = Math.max(-1, Math.min(lim, lz / STEP4)), i = Math.floor(gx), j = Math.floor(gz), fx2 = gx - i, fz = gz - j;
+    const k = (j + 1) * M + (i + 1), A = H[k], B3 = H[k + 1], D = H[k + M], C2 = H[k + M + 1];
+    if ((i + j & 1) === 0) return fx2 >= fz ? A + (B3 - A) * fx2 + (C2 - B3) * fz : A + (D - A) * fz + (C2 - D) * fx2;
+    return fx2 + fz <= 1 ? A + (B3 - A) * fx2 + (D - A) * fz : C2 + (D - C2) * (1 - fx2) + (B3 - C2) * (1 - fz);
+  }
+  function roads(b, x0, z0, mh) {
     const Q = [0, 0, 0], tt2 = { x: 0, z: 0 };
     const run = (vertical2, idx) => {
       const hw = halfWidth(idx), hwy = isHwy(idx), base = vertical2 ? z0 : x0, seg = CELL / 32;
@@ -7892,39 +7940,49 @@ void main() {
         roadTangent(vertical2, idx, t, tt2);
         return [wx + tt2.z * k - x0, 0, wz - tt2.x * k - z0];
       };
-      const yAt = (t) => heightAt(vertical2 ? roadX(idx, t) : t, vertical2 ? t : roadZ(idx, t)) + ROAD_Y;
+      const cross = (t) => {
+        const k = Math.round(t / S), wx = vertical2 ? roadX(idx, t) : t, wz = vertical2 ? t : roadZ(idx, t);
+        return Math.abs(vertical2 ? wz - roadZ(k, wx) : wx - roadX(k, wz)) - halfWidth(k);
+      };
       for (let n = 0; n < 32; n++) {
         const t0 = base + n * seg, t1 = t0 + seg;
         const cx0 = vertical2 ? roadX(idx, t0) : t0, cz0 = vertical2 ? t0 : roadZ(idx, t0);
         const cx1 = vertical2 ? roadX(idx, t1) : t1, cz1 = vertical2 ? t1 : roadZ(idx, t1);
         if (roadAllowed(cx0, cz0) < 0.95 || roadAllowed(cx1, cz1) < 0.95) continue;
-        const y0 = yAt(t0), y1 = yAt(t1);
+        const lat = vertical2 ? (cx0 + cx1) / 2 - x0 : (cz0 + cz1) / 2 - z0;
+        if (lat < 0 || lat >= CELL) continue;
+        let y0 = ROAD_Y, y1 = ROAD_Y;
+        const junc = Math.min(cross(t0), cross(t1), cross((t0 + t1) / 2)) < 1.4;
+        if (junc && !hwy) {
+          y0 -= 0.06;
+          y1 -= 0.06;
+        }
         const strip2 = (k0, k1, ya, yb, c) => {
           const a = pt(t0, k0), d = pt(t0, k1), e = pt(t1, k1), f = pt(t1, k0);
-          a[1] = ya;
-          d[1] = ya;
-          e[1] = yb;
-          f[1] = yb;
-          const under = [a[0], ya - 5, a[2]];
+          a[1] = mh(a[0], a[2]) + ya;
+          d[1] = mh(d[0], d[2]) + ya;
+          e[1] = mh(e[0], e[2]) + yb;
+          f[1] = mh(f[0], f[2]) + yb;
+          const under = [a[0], a[1] - 5, a[2]];
           b.triOut(a, d, e, c, under);
           b.triOut(a, e, f, c, under);
         };
         strip2(-hw, hw, y0, y1, road);
-        if (hwy) {
+        if (hwy && !junc) {
           const at = (k, h2, y) => {
             const p = pt(y === 0 ? t0 : t1, k);
-            p[1] = (y === 0 ? y0 : y1) + h2;
+            p[1] = mh(p[0], p[2]) + (y === 0 ? y0 : y1) + h2;
             return p;
           };
           const wall = (k, h0, h1, kIn, col) => {
             const A = at(k, h0, 0), B3 = at(k, h0, 1), C2 = at(k, h1, 1), D = at(k, h1, 0), I = pt(t0, kIn);
-            I[1] = y0 + (h0 + h1) / 2;
+            I[1] = mh(I[0], I[2]) + y0 + (h0 + h1) / 2;
             b.triOut(A, B3, C2, col, I);
             b.triOut(A, C2, D, col, I);
           };
           const slab = (k0, k1, h0, h1, col) => {
             const A = at(k0, h0, 0), B3 = at(k1, h1, 0), C2 = at(k1, h1, 1), D = at(k0, h0, 1), I = pt(t0, (k0 + k1) / 2);
-            I[1] = y0 - 5;
+            I[1] = mh(I[0], I[2]) + y0 - 5;
             b.triOut(A, B3, C2, col, I);
             b.triOut(A, C2, D, col, I);
           };
@@ -14256,7 +14314,7 @@ void main() {
     fx2.ground = (x, z) => world2.groundAt(x, z);
     fx2.tireMark = () => {
     };
-    const skids = createSkids(ctx2, (x, z) => world2.terrainAt(x, z), (x, z) => world2.heightAt(x, z));
+    const skids = createSkids(ctx2, (x, z) => world2.terrainAt(x, z), (x, z) => world2.terrainAt(x, z));
     let flyOn = false;
     const st = { pitch: 0, roll: 0, air: false, airTime: 0, boost: 0, onPad: false };
     const api = {

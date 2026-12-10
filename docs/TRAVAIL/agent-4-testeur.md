@@ -14,3 +14,6 @@ Tu testes déjà : ajoute, quand les livraisons arrivent (une capture par défau
 2. **Libre** : gravité 16 après l'agent 8 (vols par km, atterrissages) ; nuits (cycle de 10 min) ; pop-in.
 3. **Arcade v5** : 30 min de jeu, fuites mémoire, accueil 800×450.
 4. Dis-moi lesquels des packs triés sont réellement utilisés dans chaque jeu (liste des `.glb` chargés) : les packs doivent servir avant que les agents codent leurs propres modèles.
+
+## Message du chef — 10 déc. (lot 19)
+Zip 2 fusionné : merci pour le bug bloquant (corrigé). **Préfixe de tes demandes : `t-`** (plus `8-`, déjà pris par l'agent Véhicules) ; renomme tes anciennes si tu y touches. Prochain contrôle : relancer le test « recharger après une partie » sur les trois jeux après chaque livraison, et la gravité de Libre après l'agent 8.

@@ -160,7 +160,7 @@ function runCombat() {
   playerMesh = new THREE.Group();
   const mk = (w, h, d, hex, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: srgb(hex) })); m.position.set(0, y, z || 0); m.castShadow = true; playerMesh.add(m); };
   mk(2, 0.8, 4.2, 0xe26858, 0.7); mk(1.7, 0.7, 2, 0x47d6fd, 1.4, 0.2); world.add(playerMesh);
-  const gore = createGore({ THREE, parent: world, style: st.style, rng: createRng(5) }), combat = createCombat({ gore });
+  const gore = createGore({ game: 'goofy', THREE, parent: world, style: st.style, rng: createRng(5) }), combat = createCombat({ gore });
   cb = { gore, combat, hp: 100, kills: 0, taken: 0, last: '', a: 0, fireT: 0, rockT: 3, slashT: 0, respT: 0, spawn: 0, byKind: {}, car: { x: 36, y: 0, z: 0, vx: 0, vz: 0, speed: 12, radius: 1.8 }, tracers: [], reset: 0,
     threats: createThreats({ THREE, style: st.style, parent: world, combat, allowForced: true, rng: createRng(+Q.get('seed') || 9),
       onHitPlayer: (e) => { cb.hp = Math.max(0, cb.hp - e.damage); cb.taken += e.damage; cb.last = e.kind + ' −' + Math.round(e.damage); cb.byKind[e.kind] = (cb.byKind[e.kind] || 0) + 1; },
@@ -169,7 +169,7 @@ function runCombat() {
   for (let i = 0; i < 6; i++) { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]); const l = new THREE.Line(g, tm); l.visible = false; world.add(l); cb.tracers.push({ l, t: 0 }); }
   wild = createWildlife({ THREE, style: st.style, parent: world, rng: createRng(17), radius: 260, onKill: () => { cb.kills++; } });
   wild.addPlan(planSpawn('taiga', { rng: createRng(23), anchor: { x: 0, z: 0 }, animalRange: [10, 28], density: 0.6, maxAnimals: 6, threat: 'none' }));
-  cam.dist = 118; cam.el = 0.82; cam.target.set(0, 0, 0); cam.userDist = 0;
+  cam.dist = +(Q.get('dist') || 118); cam.el = +(Q.get('el') || 0.82); cam.target.set(+(Q.get('tx') || 0), 0, +(Q.get('tz') || 0)); cam.userDist = 0;
 }
 const MON = ['wendigo', 'mutant_cow', 'rock_troll', 'rat_king', 'sand_colossus', 'spider', 'cursed_birch'];
 function tracer(x0, y0, z0, x1, y1, z1) {

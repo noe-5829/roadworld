@@ -1,17 +1,17 @@
 {
  "page": "cascades",
  "url": "common/stunts/demo/",
- "date": "2026-12-09T11:32:46",
+ "date": "2026-12-10T07:20:41",
  "title": "Road World · Cascades : sauts, tricks, distance, argent",
  "idle": {
-  "seconds": 6.23,
-  "rafFrames": 238,
-  "renderFrames": 221,
-  "fps": 35.5,
-  "rafFps": 38.2,
+  "seconds": 6.2,
+  "rafFrames": 256,
+  "renderFrames": 240,
+  "fps": 38.7,
+  "rafFps": 41.3,
   "msP50": 16.7,
-  "msP95": 49.9,
-  "msMax": 250,
+  "msP95": 33.4,
+  "msMax": 633,
   "calls": {
    "p50": 24,
    "p95": 24,
@@ -28,32 +28,32 @@
   "geometries": 26,
   "textures": 4,
   "programs": 15,
-  "pixelRatio": 0.8,
+  "pixelRatio": 0.9,
   "size": [
-   640,
-   360
+   720,
+   405
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 190,
-  "load": 220,
-  "first": 435,
+  "dom": 163,
+  "load": 191,
+  "first": 421,
   "title": null,
-  "ready_ms": 435
+  "ready_ms": 421
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 30.03,
-  "rafFrames": 1631,
-  "renderFrames": 1631,
-  "fps": 54.3,
-  "rafFps": 54.3,
+  "seconds": 30.02,
+  "rafFrames": 1720,
+  "renderFrames": 1720,
+  "fps": 57.3,
+  "rafFps": 57.3,
   "msP50": 16.7,
-  "msP95": 33.3,
+  "msP95": 16.8,
   "msMax": 33,
   "calls": {
    "p50": 19,
@@ -61,7 +61,7 @@
    "max": 28
   },
   "tris": {
-   "p50": 19815,
+   "p50": 19813,
    "p95": 19819,
    "max": 19825
   },
@@ -71,10 +71,10 @@
   "geometries": 26,
   "textures": 4,
   "programs": 15,
-  "pixelRatio": 0.8,
+  "pixelRatio": 0.9500000000000001,
   "size": [
-   640,
-   360
+   760,
+   427
   ],
   "audio": 0
  },
@@ -150,6 +150,7 @@
   "common/vehicles/catalog-glb.js",
   "common/vehicles/catalog-voxel.js",
   "common/vehicles/catalog.js",
+  "common/vehicles/collisions.js",
   "common/vehicles/damage.js",
   "common/vehicles/deform.js",
   "common/vehicles/geo.js",
@@ -164,6 +165,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 36.8,
- "browser": "158.0.8127.88"
+ "seconds": 36.7,
+ "browser": "158.0.8127.107"
 }

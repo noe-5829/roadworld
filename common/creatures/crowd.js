@@ -22,7 +22,7 @@ export function createCrowd(type, opts) {
   const cap = o.capacity || 48;
   const group = new THREE.Group(); group.name = 'crowd:' + id;
   const members = [], free = [], ims = [], tmp = new THREE.Matrix4();
-  let frame = 0, proto = null, lodMesh = null, far = o.far, near = o.near, n0 = 0, n1 = 0;
+  let nAct = 0, frame = 0, proto = null, lodMesh = null, far = o.far, near = o.near, n0 = 0, n1 = 0;
 
   const make = () => {
     const m = createCreature(id, { THREE, style: o.style, variant: o.variant, scale: o.scale, _noMesh: true, _lod: true });
@@ -51,13 +51,13 @@ export function createCrowd(type, opts) {
     acquire() {
       let m = free.pop();
       if (!m) { if (members.length >= cap) return null; m = make(); }
-      m.active = true; m._lod = -2; m._acc = 0; m.speed = 0; m.bank = 0; m.pitch = 0; m.glide = 0; m.anim = 'idle'; m.alert = 0; m.look = null;
+      nAct++; m.active = true; m._lod = -2; m._acc = 0; m.speed = 0; m.bank = 0; m.pitch = 0; m.glide = 0; m.anim = 'idle'; m.alert = 0; m.look = null;
       m.group.position.set(0, 0, 0); m.group.rotation.set(0, 0, 0); m.group.scale.set(1, 1, 1);
       return m;
     },
     release(m) {
       if (!m || !m.active) return;
-      m.active = false; m._lod = -2; free.push(m);
+      nAct--; m.active = false; m._lod = -2; free.push(m);
     },
     /**
      * À appeler à chaque pas. focus = { x, y, z } (caméra) ; forward = { x, z } (direction de la caméra, normalisée) pour ne pas
@@ -96,6 +96,8 @@ export function createCrowd(type, opts) {
       for (let j = 0; j < ims.length; j++) { ims[j].count = n0; ims[j].visible = n0 > 0; ims[j].instanceMatrix.needsUpdate = true; }
       if (lodMesh) { lodMesh.count = n1; lodMesh.visible = n1 > 0; lodMesh.instanceMatrix.needsUpdate = true; }
     },
+    /** Nombre de membres en service (sert à libérer les foules inutilisées). */
+    activeCount() { return nAct; },
     /** Origine flottante : décale tous les membres. */
     rebase(dx, dz) { for (const m of members) { m.group.position.x -= dx; m.group.position.z -= dz; } },
     stats() {
@@ -109,7 +111,7 @@ export function createCrowd(type, opts) {
 }
 
 /**
- * Ensemble de foules, une par (type, variante), créées à la demande : le point d'entrée simple.
+ * Ensemble de foules, une par (type, variante), créées À LA DEMANDE (chargement paresseux) et libérées quand elles se vident : le point d'entrée simple.
  *   const crowds = createCrowdSet({ THREE, style, parent: scene });
  *   const pigeon = crowds.acquire('pigeon', 1);  pigeon.group.position.set(…);  pigeon.play('walk');
  *   crowds.update(dt, camera.position, cameraForward);          // UNE fois par image, même si plusieurs systèmes partagent l'ensemble
@@ -125,7 +127,13 @@ export function createCrowdSet(opts) {
       if (!c) { c = createCrowd(id, Object.assign({}, o, { variant: v })); map.set(key, c); }
       return c.acquire();
     },
-    update(dt, focus, forward) { for (const c of map.values()) c.update(dt, focus, forward); },
+    /** Chaque image. Une foule sans aucun membre depuis `pruneAfter` s (30 s par défaut) est libérée : rien ne reste en mémoire pour un animal qui n'est plus là. */
+    update(dt, focus, forward) {
+      for (const [key, c] of map) {
+        c.update(dt, focus, forward);
+        if (c.activeCount() === 0) { c._idle = (c._idle || 0) + dt; if (c._idle > (o.pruneAfter === undefined ? 30 : o.pruneAfter)) { c.dispose(); map.delete(key); } } else c._idle = 0;
+      }
+    },
     rebase(dx, dz) { for (const c of map.values()) c.rebase(dx, dz); },
     stats() {
       const s = { crowds: map.size, active: 0, lod0: 0, lod1: 0, drawCalls: 0, triangles: 0 };

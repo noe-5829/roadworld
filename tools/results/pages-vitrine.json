@@ -1,11 +1,11 @@
 {
  "page": "vitrine",
  "url": "menu/vitrine.html",
- "date": "2026-12-09T11:33:23",
+ "date": "2026-12-10T07:21:18",
  "title": "Road World · Vitrine de l'interface",
  "idle": {
-  "seconds": 6.05,
-  "rafFrames": 363,
+  "seconds": 6.03,
+  "rafFrames": 362,
   "renderFrames": 0,
   "fps": 0,
   "rafFps": 60,
@@ -28,23 +28,23 @@
   "audio": 0
  },
  "timing": {
-  "dom": 97,
-  "load": 99,
+  "dom": 72,
+  "load": 74,
   "first": null,
   "title": null,
-  "ready_ms": 99
+  "ready_ms": 74
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "keys": {
-  "seconds": 30.02,
-  "rafFrames": 1801,
+  "seconds": 30,
+  "rafFrames": 1800,
   "renderFrames": 0,
   "fps": 0,
   "rafFps": 60,
   "msP50": 16.7,
-  "msP95": 16.7,
+  "msP95": 16.8,
   "msMax": 17,
   "calls": {
    "p50": 0,
@@ -91,5 +91,5 @@
   "menu/vitrine.js"
  ],
  "seconds": 36.2,
- "browser": "158.0.8127.88"
+ "browser": "158.0.8127.107"
 }

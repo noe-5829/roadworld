@@ -15,3 +15,6 @@ Tu possèdes aussi `games/goofy/animals/`, `bosses/`, `gabriel/` et `economy/wil
 2. Dégâts sur la voiture, séparation des monstres, gore réaliste (Goofy seulement), zones de touche pour les armes de l'agent 8.
 3. **Dinosaures animés** (monstres de biome de Goofy), **animaux de ferme** (plaine), animaux sauvages animés : chargement paresseux, instanciation, LOD ; marche des pattes alternée.
 4. Applique `creatures-pieces-rigides.patch` (agent 9) pour tenir ≤ 350 appels de rendu.
+
+## Message du chef — 10 déc. (lot 19)
+v5 fusionnée (gore réservé à Goofy, chargement paresseux). Rappel aux jeux : `createGore({ game: 'goofy' })`. Prochains points : modèles de la bibliothèque (`assets/bibliotheque/animaux-animes/`, animations conservées) à la place des animaux codés à la main.

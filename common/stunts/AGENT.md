@@ -101,9 +101,10 @@ Intégration : lit `ctx.ui` (créé par le noyau), s'abonne au tracker (le jeu n
 | 10 | 0,1 · 3/30 · 19 m | 2,8 · 25/30 · 50 m | 7,2 · 30/30 · 95 m | 8,7 · 30/30 · 210 m |
 | 14 | 0,1 · 2/30 · 10 m | 0,7 · 14/30 · 33 m | 4,7 · 30/30 · 63 m | 8,2 · 30/30 · 135 m |
 | 18 | 0,0 · 1/30 · 7 m | 0,3 · 7/30 · 23 m | 2,7 · 25/30 · 49 m | 7,3 · 30/30 · 96 m |
-| 24 (actuel) | 0,0 · 1/30 · 6 m | 0,1 · 2/30 · 18 m | 1,0 · 16/30 · 34 m | 5,2 · 30/30 · 67 m |
+| **16 (décision du chef pour Libre)** | 0,1 · 2/30 · 9 m | 0,5 · 10/30 · 27 m | 3,2 · 28/30 · 55 m | 7,8 · 30/30 · 113 m |
+| 24 (avant) | 0,0 · 1/30 · 6 m | 0,1 · 2/30 · 18 m | 1,0 · 16/30 · 34 m | 5,2 · 30/30 · 67 m |
 | 30 | 0,0 · 1/30 · 5 m | 0,1 · 2/30 · 12 m | 0,5 · 9/30 · 24 m | 3,0 · 27/30 · 51 m |
-Baisser la gravité allonge aussi **toutes** les rampes (portée ∝ 1/g) : décision de gameplay pour les agents 1, 2 et 8 (le planificateur lit `GRAVITY` dans `ramps.js`).
+À g = 16, Libre décolle sur environ un tiers des trajets à 108 km/h et sur 93 % à 144 km/h (mesure sur terrain réel, `banc.mjs gravite 16`) ; la décision du chef annonçait « ≈ 70 % dès ~110 km/h » : ce n'est pas ce que le banc mesure. Baisser la gravité allonge aussi **toutes** les rampes (portée ∝ 1/g) : décision de gameplay pour les agents 1, 2 et 8 (le planificateur lit `GRAVITY` dans `ramps.js`).
 Fichiers : `demo/patches/loi-de-vol-physics.patch` (+25/−5 lignes, `git apply` testé sur `main`), `demo/patches/banc/` (`node patches/banc/banc.mjs simple|reel|gravite|travel`, sans navigateur), `demo/patches/DEMANDE-9-8-loi-de-vol.md`. **Non appliqué : `common/vehicles/` est à l'Agent 8.**
 
 ## Placer une rampe (`planRamp`, `createRampGuide`)
@@ -116,7 +117,7 @@ console.log(describePlan(plan));   // « 14 m de long × 4,6 m de haut (18°) à
 const guide = createRampGuide(ctx); guide.set(plan, { x, y: hauteurDuBoutDeLaRampe, z, yaw: 0, width: 10 });   // trajectoire + case d'atterrissage + contour
 ```
 `plan` : `slope angleDeg length height vy airTime distance apexAboveLip impactVy landingAngleDeg hardLanding landing{slope,startAt} tricks{spin180,spin360,backflip,frontflip,barrelRoll → {need, ok}} runUp{distance,time,topSpeed,reachable} warnings[]`. `landingRise` (sol de réception plus haut/bas que le pied), `margin` (1,25), `reaction` (0,3 s) se règlent. `trajectoryPoints(plan)`, `trickAirTime(trick, config)`, `runUpDistance(vehicle.P, vitesse)` existent aussi.
-Modèle (celui de `physics.js`) : montée de rampe `vy = pente × vitesse` plafonnée à **40 m/s** (au-delà : avertissement), gravité arcade 30 / realistic 24 / goofy 32 (copie : à resynchroniser si l'Agent 8 les change), traînée de 3 %/s en l'air, élan par `v' = a (1 − v/vmax) − drag·v`. Distance = du bout de la rampe au point de réception, comme le tracker.
+Modèle (celui de `physics.js`) : montée de rampe `vy = pente × vitesse` plafonnée à **40 m/s** (au-delà : avertissement), gravité arcade 30 / realistic 16 (décision du chef, 24 avant) / goofy 32 (copie : à resynchroniser si l'Agent 8 les change), traînée de 3 %/s en l'air, élan par `v' = a (1 − v/vmax) − drag·v`. Distance = du bout de la rampe au point de réception, comme le tracker.
 **Vérifié** sur la vraie physique (démo, 24 sauts automatiques : 8 scénarios × 3 jeux) : distance mesurée à 1–4 % de la prévision. Conseils : en Libre un salto demande une rampe d'environ 22 m × 10 m à 200 km/h ; en Goofy 14 m × 4,6 m suffit.
 Démo : `?view=side&guide=1` (profil), `G` repère, `+` / `−` hauteur de la rampe courante, panneau « prévu / mesuré ».
 
