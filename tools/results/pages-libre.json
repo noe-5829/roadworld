@@ -1,31 +1,31 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-09T21:39:41",
+ "date": "2026-12-10T07:24:13",
  "title": "Road World · Libre",
  "idle": {
-  "seconds": 6.43,
-  "rafFrames": 97,
-  "renderFrames": 53,
-  "fps": 8.2,
-  "rafFps": 15.1,
-  "msP50": 66.6,
-  "msP95": 133.3,
-  "msMax": 800,
+  "seconds": 6.23,
+  "rafFrames": 133,
+  "renderFrames": 95,
+  "fps": 15.2,
+  "rafFps": 21.3,
+  "msP50": 50,
+  "msP95": 83.3,
+  "msMax": 300,
   "calls": {
-   "p50": 74,
-   "p95": 92,
-   "max": 92
+   "p50": 58,
+   "p95": 69,
+   "max": 69
   },
   "tris": {
-   "p50": 107117,
-   "p95": 113961,
-   "max": 113961
+   "p50": 75651,
+   "p95": 81087,
+   "max": 81087
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 78,
+  "geometries": 62,
   "textures": 8,
   "programs": 20,
   "pixelRatio": 0.8,
@@ -36,39 +36,39 @@
   "audio": 0
  },
  "timing": {
-  "dom": 464,
-  "load": 470,
-  "first": 1320,
-  "title": 2399,
-  "ready_ms": 2399
+  "dom": 192,
+  "load": 194,
+  "first": 865,
+  "title": 1407,
+  "ready_ms": 1407
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.7,
-  "rafFrames": 145,
-  "renderFrames": 145,
-  "fps": 21.6,
-  "rafFps": 21.6,
-  "msP50": 50,
-  "msP95": 66.7,
-  "msMax": 83,
+  "seconds": 6.42,
+  "rafFrames": 199,
+  "renderFrames": 199,
+  "fps": 31,
+  "rafFps": 31,
+  "msP50": 33.3,
+  "msP95": 50,
+  "msMax": 67,
   "calls": {
-   "p50": 97,
-   "p95": 104,
-   "max": 104
+   "p50": 69,
+   "p95": 78,
+   "max": 78
   },
   "tris": {
-   "p50": 106129,
-   "p95": 106213,
-   "max": 106213
+   "p50": 81087,
+   "p95": 81195,
+   "max": 83601
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 85,
+  "geometries": 64,
   "textures": 8,
   "programs": 20,
   "pixelRatio": 0.6000000000000001,
@@ -80,28 +80,28 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.07,
-  "rafFrames": 988,
-  "renderFrames": 988,
-  "fps": 32.9,
-  "rafFps": 32.9,
+  "seconds": 30.05,
+  "rafFrames": 1004,
+  "renderFrames": 1004,
+  "fps": 33.4,
+  "rafFps": 33.4,
   "msP50": 33.3,
   "msP95": 50,
-  "msMax": 83,
+  "msMax": 100,
   "calls": {
-   "p50": 57,
-   "p95": 92,
-   "max": 103
+   "p50": 44,
+   "p95": 67,
+   "max": 74
   },
   "tris": {
-   "p50": 110289,
-   "p95": 122577,
-   "max": 147096
+   "p50": 79807,
+   "p95": 88751,
+   "max": 116230
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 104,
+  "geometries": 96,
   "textures": 8,
   "programs": 20,
   "pixelRatio": 0.6000000000000001,
@@ -112,12 +112,18 @@
   "audio": 0
  },
  "fatal_after": "",
+ "rechargement": {
+  "fatal": "",
+  "rendu": true,
+  "erreurs_nouvelles": [],
+  "titre": "Road World · Libre"
+ },
  "crashed": false,
  "errors": [],
  "warnings": {
-  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 40,
-  "[.WebGL-0x294c003b5600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x294c003b5600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 80,
+  "[.WebGL-0x2a44003b5400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x2a44003b5400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -206,7 +212,6 @@
   "assets/models/roads/traffic-light.glb",
   "assets/models/vehicles-quaternius/NormalCar1.glb",
   "assets/models/vehicles-quaternius/SUV.glb",
-  "assets/models/vehicles-quaternius/SportsCar.glb",
   "assets/models/vehicles-quaternius/Taxi.glb",
   "assets/textures/world-detail.png",
   "common/core/api-version.js",
@@ -256,6 +261,7 @@
   "common/render/inspect.js",
   "common/render/lod.js",
   "common/render/pool.js",
+  "common/render/proxy.js",
   "common/render/relevance.js",
   "common/render/rig.js",
   "common/render/streamer.js",
@@ -361,6 +367,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 44.4,
- "browser": "158.0.8127.88"
+ "seconds": 49.9,
+ "browser": "158.0.8127.107"
 }

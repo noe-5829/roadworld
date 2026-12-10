@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road World · Mesure de performance (M1)</title>
+<style>
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #14151a; color: #eee; }
+  main { max-width: 1100px; margin: 0 auto; padding: 18px; }
+  h1 { font-size: 20px; margin: 0 0 6px; } p { margin: 6px 0; color: #bbb; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  button, select, input { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #555; background: #2a2c36; color: #eee; }
+  button.main { background: #2f7d4f; border-color: #3fa569; } button:disabled { opacity: .5; }
+  #stage { width: 960px; height: 540px; max-width: 100%; border: 1px solid #444; background: #000; display: block; }
+  #log { white-space: pre-wrap; background: #0c0d11; border: 1px solid #333; padding: 10px; border-radius: 6px; max-height: 160px; overflow: auto; font: 12px/1.4 ui-monospace, monospace; }
+  #out { width: 100%; height: 260px; background: #0c0d11; color: #9fe; border: 1px solid #333; font: 12px/1.4 ui-monospace, monospace; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mesure de performance — Road World</h1>
+  <p>Ouvre cette page <b>dans le navigateur que tu utilises pour jouer</b> (Zen ou Helium), onglet au premier plan, <b>branché sur secteur puis une seconde fois sur batterie</b> si tu veux comparer. Cliquer sur « Lancer » conduit tout seul pendant la durée choisie (n'utilise pas le clavier ni la souris, ne change pas d'onglet). À la fin, clique sur « Copier le résultat » et colle-le dans la conversation.</p>
+  <div class="row">
+    <label>Jeu <select id="game"><option value="all">Les trois</option><option value="games/libre/">Libre</option><option value="games/goofy/">Goofy</option><option value="games/arcade/">Arcade</option></select></label>
+    <label>Qualité <select id="quality"><option value="">automatique (celle du jeu)</option><option value="high">maximale (high)</option><option value="medium">moyenne</option><option value="low">basse</option></select></label>
+    <label>Durée de mesure <select id="dur"><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></label>
+    <button id="go" class="main">Lancer</button><button id="stop" disabled>Arrêter</button>
+  </div>
+  <iframe id="stage" title="jeu"></iframe>
+  <div class="row"><b id="status">Prêt.</b></div>
+  <div id="log"></div>
+  <div class="row"><button id="copy" disabled>Copier le résultat</button><button id="save" disabled>Télécharger (.json)</button></div>
+  <textarea id="out" readonly placeholder="Le résultat apparaîtra ici."></textarea>
+</main>
+<script type="module" src="mesure-m1.js"></script>
+</body>
+</html>

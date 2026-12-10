@@ -32,3 +32,6 @@ Tu possèdes aussi `games/goofy/ui/`, `games/goofy/cheats.html` et un nouveau `g
 2. **Interface de Goofy** : refais `games/goofy/ui/` dans le style du menu commun (thème violet), boutique façon garage (véhicules, améliorations, équipements équiper/déséquiper, valeurs avant/après), page de triche (1 million, vitesse…), « Effacer la partie ». L'agent 2 te donne les données (prix, niveaux) via `docs/requests/`.
 3. **Chargement ≤ 10 s** pour les trois jeux : préchargement par priorité, aide aux jeux.
 4. Quand l'agent 2 aura déclaré ses touches dans `bindings`, migre l'accueil de Goofy vers `createTitleScreen` (analyse déjà faite : `docs/requests/11-goofy-interface.md`).
+
+## Message du chef — 10 déc. (lot 19)
+Petite fuite de DOM du garage : `docs/requests/8-10-ui-garage-card-dom-detache.md` (agent 4), à corriger quand tu passes.

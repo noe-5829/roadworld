@@ -9,3 +9,4 @@ export { createSpatialGrid } from './grid.js';
 export { disposeObject } from './dispose.js';
 export { inspectScene, formatInspect } from './inspect.js';
 export { batchRigidMeshes } from './rig.js';
+export { createFarProxy } from './proxy.js';

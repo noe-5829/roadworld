@@ -1,7 +1,7 @@
 {
  "page": "menu",
  "url": "index.html",
- "date": "2026-12-09T11:28:13",
+ "date": "2026-12-10T07:15:37",
  "title": "Road World",
  "idle": {
   "seconds": 6.07,
@@ -28,11 +28,11 @@
   "audio": 0
  },
  "timing": {
-  "dom": 169,
-  "load": 170,
+  "dom": 177,
+  "load": 178,
   "first": null,
-  "title": 115,
-  "ready_ms": 170
+  "title": 111,
+  "ready_ms": 178
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
@@ -98,6 +98,6 @@
   "menu/menu.js",
   "offline.js"
  ],
- "seconds": 36.4,
- "browser": "158.0.8127.88"
+ "seconds": 36.5,
+ "browser": "158.0.8127.107"
 }

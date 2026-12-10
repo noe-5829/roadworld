@@ -34,6 +34,9 @@ function bakeModel(THREE, id, style, variant) {
   return m;
 }
 
+/** Nombre de modèles (type × style × variante) cuits jusqu'ici : le chargement est PARESSEUX, rien n'est cuit avant le premier usage. */
+export function bakedModels(THREE) { const e = caches.get(THREE); return e ? e.baked.size : 0; }
+
 /** Libère les géométries et le matériau partagés (changement de scène, fin de partie). */
 export function disposeCreatureCaches(THREE) {
   const e = caches.get(THREE);

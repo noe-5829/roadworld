@@ -1,53 +1,46 @@
-# Livraison de l'Agent 4 (testeur, ancienne mission 8) : zip 1
+# Livraison de l'Agent 4 (testeur, ancienne mission 8) : zip 2
 
 ## MESSAGE POUR LE CHEF
-**Trois défauts à traiter, dans cet ordre :**
-1. **Goofy fuit de la mémoire GPU quand on joue avec les monstres de la boutique** (boss, Gabriel Vatal, araignée, météores). Les entités retirées de la scène ne libèrent ni géométries ni étiquettes : 307 géométries et 19 textures orphelines en 6 minutes ; sur 30 minutes les géométries passent de 405 à 1 580 et la mémoire du navigateur de 725 à 847 Mo. Cause lue dans `games/goofy/bosses/61-entities.js` (lignes 14-16, 178, 195, 263). Demande `8-6-goofy-fuite-entites` (mission 6). Confirmé sur le dernier `main` testé (`48192ec`). Cas extrême (sauvegarde à 2 M$ qui rachète tout), mais un joueur qui achète les monstres le provoque.
-2. **Arcade met plus de 10 s à être prêt sur un réseau lent** (21,7 s à 1,6 Mbit/s, même avec gzip) : 60 bâtiments `.glb` (2,9 Mo) sont chargés avant le hub. Demande `8-7-arcade-chargement-reseau-lent` (mission 7). Sur un réseau correct : 4 s, aucun problème.
-3. **Petite fuite de DOM dans `ui.garage` / `ui.card`** : +234 nœuds par ouverture du garage, +328 par « personnage » (le DOM visible ne grandit pas). Demande `8-10-ui-garage-card-dom-detache` (mission 10, copie 7). Mineur.
+**Un défaut BLOQUANT : Goofy ne se relance plus après une première partie.** L'écran « IMPOSSIBLE DE LANCER LE JEU : Véhicule inconnu : « true » » s'affiche dès qu'on recharge la page, rouvre le jeu depuis le menu ou ouvre `cheats.html` après avoir joué une fois. Il faut effacer `localStorage` à la main pour rejouer ; on ne peut même pas atteindre « Effacer la partie » dans les réglages.
+- **Cause** (une ligne) : `games/goofy/player/vehicle.js` ligne 24, `PLAYER_MODEL = (save.car && (save.car === 'evo' || vehicleInfoSafe(save.car))) || 'evo'` vaut le **booléen `true`** quand la sauvegarde contient `"car":"evo"` (écrit dès la première partie). Correctif proposé dans la demande : `save.car === 'evo' ? 'evo' : ((save.car && vehicleInfoSafe(save.car)) || 'evo')`.
+- **Demande** : `8-6-goofy-impossible-de-relancer` (mission 6), avec capture `tools/results/screens/goofy-rechargement-echec.jpg`, pile d'appels et étapes.
+- **Pourquoi je ne l'avais pas vu plus tôt** : mes tests partaient d'un profil neuf. Un test « recharger après une partie » est maintenant dans `smoke.py pages` ; Libre, Arcade et le garage passent, Goofy échoue.
+- **Depuis quand** : la ligne date du lot 4, le déclenchement vient de la sauvegarde par défaut `car: "evo"` (lot 9, « Goofy évolution »). À vérifier par la mission 6.
 
-**Bonnes nouvelles :** Libre ne fuit pas (30 minutes, boutique B, journal, garage, créatures présentes) ; « Effacer la partie » fonctionne dans les trois jeux (la voiture revient aussi à celle de départ) ; aucune erreur ni plantage en 3 × 30 minutes ; Goofy a une vraie progression (2 M$ → 1,29 M$, 20 000 → 569 088 points, étape 2 → 8) ; le gzip divise par 2,5 à 3 les octets de Libre et Goofy.
+**Bonnes nouvelles (commit `9bcd49a`)** : aucun trou dans le sol détecté (Libre 3,9 km parcourus, Goofy 1,1 km, Arcade) ; les 11 pages sans erreur ; hors connexion OK pour le menu, Libre, Goofy et Arcade (20 s de jeu réel réseau coupé) ; 366 modèles chargés ; service worker « réseau d'abord » sans effet négatif.
 
-**Ce que je n'ai pas pu faire** (voir le tableau ci-dessous) : trous dans le sol, sauts, z-fighting, anomalies de Goofy ; saccades non concluantes en rendu logiciel. **Noé : une mesure sur le MacBook M1 (F3) est nécessaire pour trancher les saccades.**
+**Toujours ouverts, déjà livrés dans le zip 1** (sans réponse à ce jour) : `8-6-goofy-fuite-entites` (fuite GPU de Goofy avec les monstres), `8-7-arcade-chargement-reseau-lent` (21,7 s à 1,6 Mbit/s), `8-10-ui-garage-card-dom-detache` (petite fuite de DOM).
 
-**Rectification d'une erreur de ma part :** j'avais annoncé que le garage d'Arcade « créait 2 renderers par ouverture sans les libérer ». C'est faux : ils sont libérés (`stage.js`), le nombre de renderers vivants reste à 1.
+**À trancher** : le préfixe `8-` est utilisé à la fois par moi (ancien numéro de mission du testeur) et par l'agent Véhicules (nouveau numéro 8 : `8-arcade-solidite-et-garage`, `8-goofy-evolution-tier`, `8-jeux-preload-modeles-glb`, `8-chef-packs-vehicules-quaternius`). Ces quatre fichiers ne sont pas de moi.
 
 ## Fiche `docs/TRAVAIL/agent-4-testeur.md` : état des 7 chantiers
 | # | Chantier | État |
 |---|---|---|
-| 1 | Trous dans le sol | **pas fait** (piste : la voiture s'appelle `vehicle:<modèle>` dans la scène et `heightAt` de `common/world/terrain.js` est importable depuis la page ; non vérifiée) |
-| 2 | Saccades de chargement | **fait, non concluant** : les arrêts longs apparaissent aussi voiture arrêtée (Libre 6 en 45 s jusqu'à 8,8 s ; Arcade 8 ; Goofy 4) → rendu logiciel, pas la conduite ; critère « > 50 ms » non évaluable ici |
+| 1 | Trous dans le sol | **fait : aucun trou trouvé.** Maillage rendu comparé à `heightAt`, 11 points par seconde devant et sur les bas-côtés, 3 vitesses : Libre 2 157 points / 3 979 m (152 zones de 20 m), Goofy 2 255 points / 1 112 m, Arcade 473 points ; écart max 0,66 m. Test sensible (1 251 anomalies avec le mauvais signe d'origine de Goofy). Couverture limitée au parcours de la voiture en rendu logiciel |
+| 2 | Saccades de chargement | fait, non concluant (arrêts longs aussi voiture arrêtée, rendu logiciel ; mesure M1 nécessaire) |
 | 3 | Z-fighting avant/après | **pas fait** |
-| 4 | Goofy : monstres, billets, nitro, étoiles de police | **pas fait** (seule la progression et l'effacement sont testés) |
+| 4 | Goofy : monstres, billets, nitro, étoiles de police | **pas fait** (progression et effacement testés) |
 | 5 | Saut / vol : 20 essais | **pas fait** |
-| 6 | Séance de 30 minutes par jeu : fuites, appels de rendu, chargement (gzip, réseau lent), hors connexion | **fait** (hors connexion : à refaire, voir ci-dessous) |
-| 7 | Une demande par défaut, avec capture et étapes | **fait** pour les défauts trouvés ; les captures montrent le contexte (Goofy niveau 9 en séance) mais pas les fuites elles-mêmes, qui se lisent dans les chiffres |
-
-## Commits testés
-- Séances de 30 minutes : `e516cac`. Vérifications ciblées (Goofy orphelins, hub d'Arcade, réseau, saccades) : `48192ec`.
-- **Hors connexion et pages à refaire sur le dernier `main`** : le service worker est passé à « réseau d'abord » (`5128ea8`, `28aaa7d`) après mes mesures.
+| 6 | Séance de 30 minutes par jeu, chargement (gzip, réseau lent), hors connexion | fait ; hors connexion et pages refaits sur `9bcd49a` ; séances de 30 min sur `e516cac` |
+| 7 | Une demande par défaut, capture et étapes | fait : 1 demande nouvelle dans ce zip (bloquante) |
 
 ## Contenu du zip
-- `tools/smoke.py` : nouveaux modes `soak` (séance longue), `orphans` (géométries/textures sorties de la scène), `network` (gzip, réseau lent), `hitches` (saccades) ; `report` génère toutes les sections.
-- `tools/results/` : résultats bruts (JSON), captures (`screens/`, `soak/`), `notes.md`.
-- `docs/TESTS.md` : rapport complet (sections 1 à 5).
-- `docs/requests/8-*` : 3 demandes nouvelles ; `8-6-goofy-touches-qd`, `8-6-goofy-poids-rendu` et `8-chef-precache-dossiers-exclus` passées en « résolue » (à clore par leurs destinataires) ; `8-7-arcade-hub-petite-fenetre` non revérifiée.
+- `tools/smoke.py` : nouveau mode `ground` (trous dans le sol) ; test « recharger après une partie » dans `pages` ; section du rapport pour chacun.
+- `tools/results/` : résultats bruts (JSON), captures (`screens/`, `soak/`, `ground/`), `notes.md`.
+- `docs/TESTS.md` : rapport complet (sections 1 à 5, avec 3d « Trous dans le sol »).
+- `docs/requests/8-*` : `8-6-goofy-impossible-de-relancer` (nouvelle, bloquante) et mes autres demandes (7 au total).
 
 ## Limites
-- Rendu logiciel (SwiftShader, 1 CPU) : images/s et temps de chargement d'un M1 non représentés ; seuls appels de rendu, triangles et comptes d'objets sont fiables.
-- Les 30 minutes représentent peu d'images en rendu logiciel : une fuite par image serait sous-estimée.
-- La séance de Goofy est un cas extrême (sauvegarde riche, boutique rachetée à chaque cycle).
-- Le comptage des géométries de la séance d'Arcade additionne des renderers libérés (corrigé dans le script, séance non refaite).
-- Le train n'est pas identifiable (objets non nommés) ; aucune mesure n'a pu confirmer sa présence.
+- Rendu logiciel (SwiftShader, 1 CPU) : images/s, temps de chargement et saccades d'un M1 non représentés ; seuls appels de rendu, triangles et comptes d'objets sont fiables.
+- Le test du sol ne couvre que le parcours de la voiture (1 à 4 km) et ne voit pas un trou dans un maillage de décor.
+- Le test de rechargement ne couvre que Libre, Goofy, Arcade et le garage, et seulement avec la sauvegarde créée par 12 à 30 s de jeu au clavier.
+- Les séances de 30 minutes datent de `e516cac` (Goofy : cas extrême, sauvegarde à 2 M$).
 
 ## Rejouer
 ```
 pip install playwright && playwright install chromium
-python3 tools/smoke.py all                          # pages, hors connexion, modèles, rapport (~15 min)
-python3 tools/smoke.py soak --game goofy --minutes 30
-python3 tools/smoke.py orphans --game goofy --minutes 6
-python3 tools/smoke.py network
-python3 tools/smoke.py hitches --phase 45
-python3 tools/smoke.py report
+python3 tools/smoke.py pages --only goofy        # inclut le rechargement après partie
+python3 tools/smoke.py ground --phase 60
+python3 tools/smoke.py all
 ```
 Un processus de mesure doit rester dans un même terminal jusqu'à sa fin.

@@ -1,5 +1,5 @@
 {
- "version": "c43bbb9703c2",
+ "version": "6bff64ee1ce3",
  "files": [
   "./",
   "LICENSE",
@@ -441,6 +441,7 @@
   "common/render/inspect.js",
   "common/render/lod.js",
   "common/render/pool.js",
+  "common/render/proxy.js",
   "common/render/relevance.js",
   "common/render/rig.js",
   "common/render/streamer.js",

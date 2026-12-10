@@ -1,17 +1,17 @@
 {
  "page": "cheats",
  "url": "games/goofy/cheats.html",
- "date": "2026-12-09T11:34:36",
+ "date": "2026-12-09T20:46:45",
  "title": "Road World · Goofy",
  "idle": {
-  "seconds": 6.18,
-  "rafFrames": 310,
+  "seconds": 6.27,
+  "rafFrames": 107,
   "renderFrames": 1,
   "fps": 0.2,
-  "rafFps": 50.1,
+  "rafFps": 17.1,
   "msP50": 16.7,
-  "msP95": 16.7,
-  "msMax": 1033,
+  "msP95": 16.8,
+  "msMax": 2750,
   "calls": {
    "p50": 986,
    "p95": 986,
@@ -36,24 +36,24 @@
   "audio": 0
  },
  "timing": {
-  "dom": 232,
-  "load": 232,
-  "first": 1384,
-  "title": 1714,
-  "ready_ms": 1714
+  "dom": 331,
+  "load": 333,
+  "first": 2018,
+  "title": 2378,
+  "ready_ms": 2378
  },
  "fatal": "",
- "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "keys": {
   "seconds": 30.02,
-  "rafFrames": 1799,
+  "rafFrames": 1801,
   "renderFrames": 0,
   "fps": 0,
-  "rafFps": 59.9,
+  "rafFps": 60,
   "msP50": 16.7,
   "msP95": 16.7,
-  "msMax": 50,
+  "msMax": 17,
   "calls": {
    "p50": 0,
    "p95": 0,
@@ -210,6 +210,6 @@
   "games/goofy/world/65-city.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 36.4,
+ "seconds": 36.8,
  "browser": "158.0.8127.88"
 }

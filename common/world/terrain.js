@@ -1,17 +1,35 @@
 // Relief final (relief naturel + routes + villes aplatis), pentes et couleur du sol. Fonctions pures de (x, z).
 import { lerp, ss, noise2 } from './noise.js';
 import { naturalHeight, biomeAt, SEA } from './shape.js';
-import { roadX, roadZ, nearestRoad, roadHeight, roadAllowed, settlementNear, settlementWeight } from './roads.js';
+import { roadX, roadZ, nearestRoad, roadHeight, roadAllowed, settlementNear, settlementWeight, halfWidth, S } from './roads.js';
 import { lin, mix } from './builder.js';
 
 /** Hauteur du sol (m) : ce que touchent les roues et les pieds. */
 export function heightAt(x, z) {
   let h = naturalHeight(x, z);
-  const r = nearestRoad(x, z);
-  if (r.d < r.half + 30) {
-    const cx = r.vertical ? roadX(r.idx, z) : x, cz = r.vertical ? z : roadZ(r.idx, x);         // point de l'axe de la route : le profil en travers est PLAT (plus de bords qui flottent ou s'enfoncent)
-    const ra = roadAllowed(cx, cz), k = (1 - ss(r.half + 2, r.half + 28, r.d)) * ss(0.5, 0.95, ra);
-    if (k > 0) h = lerp(h, roadHeight(cx, cz), k);
+  // Relief aplati par les routes : la plus proche route verticale (V) et la plus proche horizontale (H), chacune avec son profil en travers PLAT.
+  // Près d'un carrefour les deux se mélangent, puis le carrefour devient un plateau plat (sinon la route la plus proche « gagne » et le sol
+  // recouvre l'autre chaussée par endroits).
+  let iV = Math.round(x / S), dV = Infinity, cxV = 0;
+  for (let i = iV - 1; i <= iV + 1; i++) { const c = roadX(i, z), d = Math.abs(x - c); if (d < dV) { dV = d; iV = i; cxV = c; } }
+  let jH = Math.round(z / S), dH = Infinity, czH = 0;
+  for (let j = jH - 1; j <= jH + 1; j++) { const c = roadZ(j, x), d = Math.abs(z - c); if (d < dH) { dH = d; jH = j; czH = c; } }
+  const hwV = halfWidth(iV), hwH = halfWidth(jH);
+  let kV = 0, kH = 0, hV = 0, hH = 0;
+  if (dV < hwV + 30) { const ra = roadAllowed(cxV, z); kV = (1 - ss(hwV + 2, hwV + 28, dV)) * ss(0.5, 0.95, ra); if (kV > 0) hV = roadHeight(cxV, z); }
+  if (dH < hwH + 30) { const ra = roadAllowed(x, czH); kH = (1 - ss(hwH + 2, hwH + 28, dH)) * ss(0.5, 0.95, ra); if (kH > 0) hH = roadHeight(x, czH); }
+  if (kV > 0 || kH > 0) {
+    // Chaque route devient un plateau de niveau « hJ » autour de chaque carrefour (hauteur du croisement) : les deux chaussées
+    // se rejoignent exactement et leur profil en travers reste plat, donc plus de sol qui recouvre la route.
+    const jx = iV * S, jz = jH * S;
+    const pV = 1 - ss(9, 40, Math.abs(z - jz)), pH = 1 - ss(9, 40, Math.abs(x - jx));
+    if ((kV > 0 && pV > 0) || (kH > 0 && pH > 0)) {
+      const hJ = roadHeight(jx, jz);
+      if (kV > 0 && pV > 0) hV = lerp(hV, hJ, pV);
+      if (kH > 0 && pH > 0) hH = lerp(hH, hJ, pH);
+    }
+    const t = kV > 0 && kH > 0 ? (kV * hV + kH * hH) / (kV + kH) : kV > 0 ? hV : hH;
+    h = lerp(h, t, 1 - (1 - kV) * (1 - kH));
   }
   const s = settlementNear(x, z);
   if (s) h = lerp(h, s.h, settlementWeight(x, z, s));

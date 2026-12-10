@@ -61,7 +61,7 @@ export function createCellBuilder(ctx, deps) {
     }
     yield;
     // 3) routes
-    roads(b, x0, z0);
+    roads(b, x0, z0, (lx, lz) => meshAt(H, M, STEP, lx, lz));
     yield;
     // 4) tremplins et plaques de vitesse
     if (F.ramps || F.pads) features(env, cx, cz, F);
@@ -91,7 +91,14 @@ export function createCellBuilder(ctx, deps) {
 
 // ----- routes -------------------------------------------------------------------------------------------------------
 const KERB_TOP = lin(0xa9a8a3), KERB_SIDE = lin(0x6d6c69);
-function roads(b, x0, z0) {
+// Hauteur du relief DESSINÉ (mêmes triangles que la grille de la cellule) en coordonnées locales ; la grille H a une marge d'un cran.
+function meshAt(H, M, STEP, lx, lz) {
+  const N = M - 3, lim = N + 1 - 1e-6, gx = Math.max(-1, Math.min(lim, lx / STEP)), gz = Math.max(-1, Math.min(lim, lz / STEP)), i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j;
+  const k = (j + 1) * M + (i + 1), A = H[k], B = H[k + 1], D = H[k + M], C = H[k + M + 1];
+  if (((i + j) & 1) === 0) return fx >= fz ? A + (B - A) * fx + (C - B) * fz : A + (D - A) * fz + (C - D) * fx;
+  return fx + fz <= 1 ? A + (B - A) * fx + (D - A) * fz : C + (D - C) * (1 - fx) + (B - C) * (1 - fz);
+}
+function roads(b, x0, z0, mh) {
   const Q = [0, 0, 0], tt = { x: 0, z: 0 };
   const run = (vertical, idx) => {
     const hw = halfWidth(idx), hwy = isHwy(idx), base = vertical ? z0 : x0, seg = CELL / 32;
@@ -101,25 +108,33 @@ function roads(b, x0, z0) {
       roadTangent(vertical, idx, t, tt);
       return [wx + tt.z * k - x0, 0, wz - tt.x * k - z0];
     };
-    const yAt = (t) => heightAt(vertical ? roadX(idx, t) : t, vertical ? t : roadZ(idx, t)) + ROAD_Y;
+    // carrefour : distance (m) de l'abscisse t à l'axe de la route qui croise, moins sa demi-largeur (négatif = dans le carrefour)
+    const cross = (t) => {
+      const k = Math.round(t / S), wx = vertical ? roadX(idx, t) : t, wz = vertical ? t : roadZ(idx, t);
+      return Math.abs(vertical ? wz - roadZ(k, wx) : wx - roadX(k, wz)) - halfWidth(k);
+    };
     for (let n = 0; n < 32; n++) {
       const t0 = base + n * seg, t1 = t0 + seg;
       const cx0 = vertical ? roadX(idx, t0) : t0, cz0 = vertical ? t0 : roadZ(idx, t0);
       const cx1 = vertical ? roadX(idx, t1) : t1, cz1 = vertical ? t1 : roadZ(idx, t1);
       if (roadAllowed(cx0, cz0) < 0.95 || roadAllowed(cx1, cz1) < 0.95) continue;
-      const y0 = yAt(t0), y1 = yAt(t1);
+      const lat = vertical ? (cx0 + cx1) / 2 - x0 : (cz0 + cz1) / 2 - z0;               // chaque tronçon n'est dessiné que par la cellule qui contient son axe (pas de doublon sur les cellules voisines)
+      if (lat < 0 || lat >= CELL) continue;
+      let y0 = ROAD_Y, y1 = ROAD_Y;                                                  // hauteur AU-DESSUS du relief dessiné (la route le suit : jamais enterrée)
+      const junc = Math.min(cross(t0), cross(t1), cross((t0 + t1) / 2)) < 1.4;      // segment dans un carrefour ou touchant son bord
+      if (junc && !hwy) { y0 -= 0.06; y1 -= 0.06; }                                  // un chemin qui rejoint une route passe dessous : pas de scintillement
       const strip = (k0, k1, ya, yb, c) => {
         const a = pt(t0, k0), d = pt(t0, k1), e = pt(t1, k1), f = pt(t1, k0);
-        a[1] = ya; d[1] = ya; e[1] = yb; f[1] = yb;
-        const under = [a[0], ya - 5, a[2]];                          // le dessus regarde à l'opposé d'un point situé sous la route
+        a[1] = mh(a[0], a[2]) + ya; d[1] = mh(d[0], d[2]) + ya; e[1] = mh(e[0], e[2]) + yb; f[1] = mh(f[0], f[2]) + yb;
+        const under = [a[0], a[1] - 5, a[2]];                          // le dessus regarde à l'opposé d'un point situé sous la route
         b.triOut(a, d, e, c, under); b.triOut(a, e, f, c, under);
       };
       strip(-hw, hw, y0, y1, road);
-      if (hwy) {
+      if (hwy && !junc) {                                         // ni bordures ni lignes en travers d'un carrefour
         // vrai relief : bordures de 8 cm (face intérieure, dessus clair, talus extérieur) de chaque côté de la chaussée
-        const at = (k, h, y) => { const p = pt(y === 0 ? t0 : t1, k); p[1] = (y === 0 ? y0 : y1) + h; return p; };
-        const wall = (k, h0, h1, kIn, col) => { const A = at(k, h0, 0), B = at(k, h0, 1), C = at(k, h1, 1), D = at(k, h1, 0), I = pt(t0, kIn); I[1] = y0 + (h0 + h1) / 2; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
-        const slab = (k0, k1, h0, h1, col) => { const A = at(k0, h0, 0), B = at(k1, h1, 0), C = at(k1, h1, 1), D = at(k0, h0, 1), I = pt(t0, (k0 + k1) / 2); I[1] = y0 - 5; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
+        const at = (k, h, y) => { const p = pt(y === 0 ? t0 : t1, k); p[1] = mh(p[0], p[2]) + (y === 0 ? y0 : y1) + h; return p; };
+        const wall = (k, h0, h1, kIn, col) => { const A = at(k, h0, 0), B = at(k, h0, 1), C = at(k, h1, 1), D = at(k, h1, 0), I = pt(t0, kIn); I[1] = mh(I[0], I[2]) + y0 + (h0 + h1) / 2; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
+        const slab = (k0, k1, h0, h1, col) => { const A = at(k0, h0, 0), B = at(k1, h1, 0), C = at(k1, h1, 1), D = at(k0, h0, 1), I = pt(t0, (k0 + k1) / 2); I[1] = mh(I[0], I[2]) + y0 - 5; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
         for (const sg of [-1, 1]) {
           const e = sg * hw, o = sg * (hw + 0.4), q = sg * (hw + 0.7);
           wall(e, 0, 0.1, sg * (hw + 1), KERB_SIDE);

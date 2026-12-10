@@ -5139,6 +5139,12 @@ void main() {
     }
   });
 
+  // common/render/proxy.js
+  var init_proxy = __esm({
+    "common/render/proxy.js"() {
+    }
+  });
+
   // common/render/index.js
   var init_render = __esm({
     "common/render/index.js"() {
@@ -5152,6 +5158,7 @@ void main() {
       init_dispose();
       init_inspect();
       init_rig();
+      init_proxy();
     }
   });
 

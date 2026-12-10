@@ -16,3 +16,6 @@ Tu possèdes aussi `games/goofy/cannon/`, `traffic/`, `people/`, `foot/`. **Util
 2. **Armes de Goofy** : tu les fais vivre dans `games/goofy/cannon/` : mitrailleuse, lance-roquettes, lames/pointes, canon amélioré, plusieurs montables, équipables/déséquipables (l'interface vient de l'agent 6), tir à distance avec visée ; le personnage à pied (`foot/`) a un seul fusil dont les dégâts s'améliorent (`assets/models/weapons/fusil-assaut.glb`).
 3. **Trafic de Goofy** (`traffic/`) : remplace les voitures moches par les modèles du Realistic Car Pack et du Public Transport Pack ; plus de variété (pas la même voiture que le joueur).
 4. Moto et backflips : avec l'agent 9 (cascades).
+
+## Message du chef — 10 déc. (lot 19)
+**Gravité : décision modifiée par la mesure de l'agent 9.** À 16, seulement 33 % des trajets décollent à 108 km/h (banc réel) ; Noé veut des sauts plus faciles : **passe à `realistic.gravity = 14`** (≈ 47 %, rampes plus longues) en appliquant `loi-de-vol-physics.patch` (toujours non appliqué sur `main`, il s'applique sans conflit). Dis-le à l'agent 9 pour `ramps.js`. Ensuite : les armes montées (ton « zip suivant »), puis `createFarProxy` dans le trafic. Ta livraison 08-B (collisions voiture-voiture, explosions en chaîne, réparation par pièces) est fusionnée.

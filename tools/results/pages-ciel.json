@@ -1,17 +1,17 @@
 {
  "page": "ciel",
  "url": "common/sky/demo/",
- "date": "2026-12-09T11:32:09",
+ "date": "2026-12-10T07:20:04",
  "title": "Road World · Démo ciel et chargement par zones",
  "idle": {
-  "seconds": 6.22,
-  "rafFrames": 287,
-  "renderFrames": 275,
-  "fps": 44.2,
-  "rafFps": 46.2,
+  "seconds": 6.2,
+  "rafFrames": 313,
+  "renderFrames": 301,
+  "fps": 48.6,
+  "rafFps": 50.5,
   "msP50": 16.7,
   "msP95": 33.4,
-  "msMax": 167,
+  "msMax": 200,
   "calls": {
    "p50": 82,
    "p95": 82,
@@ -28,19 +28,19 @@
   "geometries": 82,
   "textures": 1,
   "programs": 5,
-  "pixelRatio": 0.9,
+  "pixelRatio": 1,
   "size": [
-   720,
-   405
+   800,
+   450
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 193,
-  "load": 219,
-  "first": 285,
+  "dom": 164,
+  "load": 186,
+  "first": 269,
   "title": null,
-  "ready_ms": 285
+  "ready_ms": 269
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
@@ -48,33 +48,33 @@
  "started_via": null,
  "keys": {
   "seconds": 30.03,
-  "rafFrames": 1532,
-  "renderFrames": 1532,
-  "fps": 51,
-  "rafFps": 51,
+  "rafFrames": 1579,
+  "renderFrames": 1579,
+  "fps": 52.6,
+  "rafFps": 52.6,
   "msP50": 16.7,
   "msP95": 33.4,
-  "msMax": 83,
+  "msMax": 133,
   "calls": {
-   "p50": 85,
-   "p95": 98,
-   "max": 103
+   "p50": 86,
+   "p95": 97,
+   "max": 104
   },
   "tris": {
-   "p50": 4129,
-   "p95": 4809,
-   "max": 5145
+   "p50": 4139,
+   "p95": 4805,
+   "max": 5229
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 273,
+  "geometries": 274,
   "textures": 1,
   "programs": 5,
-  "pixelRatio": 0.8,
+  "pixelRatio": 0.9,
   "size": [
-   640,
-   360
+   720,
+   405
   ],
   "audio": 0
  },
@@ -104,9 +104,12 @@
   "common/render/dispose.js",
   "common/render/grid.js",
   "common/render/index.js",
+  "common/render/inspect.js",
   "common/render/lod.js",
   "common/render/pool.js",
+  "common/render/proxy.js",
   "common/render/relevance.js",
+  "common/render/rig.js",
   "common/render/streamer.js",
   "common/render/warm.js",
   "common/sky/debug.js",
@@ -143,6 +146,6 @@
   "common/ui/tokens.css",
   "vendor/three/three.min.js"
  ],
- "seconds": 36.8,
- "browser": "158.0.8127.88"
+ "seconds": 36.7,
+ "browser": "158.0.8127.107"
 }

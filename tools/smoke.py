@@ -128,7 +128,7 @@ INSTRUMENT = r"""
           const el = this.domElement, isGame = el && el.id === 'game';
           if (el && (!S.renderer || (isGame && S.renderer.domElement.id !== 'game')) && (isGame || (el.isConnected && el.width >= 200))) {
             S.renderer = this; if (S.tFirst === null) S.tFirst = performance.now(); this.info.autoReset = false; }
-          if (this === S.renderer) S.scene = sc;
+          if (this === S.renderer) { S.scene = sc; S.camera = cam; }
           S.scenes.add(sc);
           return orig.call(this, sc, cam);
         };
@@ -365,6 +365,13 @@ def run_pages(args):
                 play_keys(page, args.keys, col, args.click)
                 res['keys'] = page.evaluate('window.__rwTest.take()')
                 res['fatal_after'] = fatal_text(page)
+                if name not in NO_START and res.get('started_via') is not None or name in ('libre', 'demo'):
+                    # recharger la page APRÈS une partie : la sauvegarde existe maintenant (un profil neuf ne montre pas ces défauts)
+                    n_err = len(col.errors); col.phase = 'rechargement'
+                    page.reload(wait_until='load'); page.wait_for_timeout(int(args.wait * 1000))
+                    res['rechargement'] = {'fatal': fatal_text(page), 'rendu': page.evaluate('window.__rwTest.take()').get('hasRenderer'),
+                                           'erreurs_nouvelles': [e['msg'][:160] for e in col.dump() if e['phase'] == 'rechargement'][:3], 'titre': page.title()}
+                    shot(page, os.path.join(SHOTS, name + '-rechargement.png'))
                 shot(page, os.path.join(SHOTS, name + '-touches.png'))
             except Exception as e:
                 res['crash'] = '%s: %s' % (type(e).__name__, str(e)[:300])
@@ -1076,6 +1083,130 @@ def hitches_section(L):
     L.append('')
 
 
+# ---------------------------------------------------------------- mode « ground » : trous dans le sol (maillage rendu vs hauteur logique)
+GROUND_MODS = {'libre': ('/common/world/terrain.js', None, '/common/world/shape.js'),
+               'goofy': ('/games/goofy/world/00-core.js', '/games/goofy/world/20-terrain-shader.js', None),
+               'arcade': (None, None, None)}
+GROUND_INIT = """async ([hp, op, sp]) => { const G = window.__rwG = { h: null, o: null, sea: null, rc: new THREE.Raycaster() };
+  if (hp) G.h = (await import(hp)).heightAt; if (op) G.o = (await import(op)).uOrigin; if (sp) { const m = await import(sp); G.sea = m.SEA; }
+  return { h: !!G.h, o: !!G.o, sea: G.sea }; }"""
+GROUND_SAMPLE = """() => { const S = window.__rwTest, G = window.__rwG, cam = S.camera, sc = S.scene; if (!cam || !sc || !G) return null;
+  const dir = new THREE.Vector3(); cam.getWorldDirection(dir); dir.y = 0; const flat = dir.lengthSq() > 1e-4; if (flat) dir.normalize();
+  const signs = G.o ? [1, -1] : [0], res = {};
+  for (const sg of signs) { const ox = G.o ? G.o.value.x * sg : 0, oz = G.o ? G.o.value.y * sg : 0, out = [];
+    for (const [d, lat] of (flat ? [[0, 0], [7, 0], [15, 0], [30, 0], [60, 0], [7, 8], [7, -8], [15, 8], [15, -8], [30, 10], [30, -10]] : [[0, 0]])) {   // devant, et sur les bas-côtés
+      const x = cam.position.x + dir.x * d - dir.z * lat, z = cam.position.z + dir.z * d + dir.x * lat, h = G.h ? G.h(x + ox, z + oz) : 0;
+      if (G.sea !== null && h < G.sea + 0.5) continue;                    // sous l'eau : le plan d'eau n'est pas le sol
+      G.rc.set(new THREE.Vector3(x, h + 60, z), new THREE.Vector3(0, -1, 0)); G.rc.far = 140; G.rc.camera = cam;     // les sprites exigent une caméra
+      let hits; try { hits = G.rc.intersectObjects(sc.children, true).filter((i) => i.object.isMesh && i.object.visible); } catch (e) { return { erreur: String(e).slice(0, 160) }; }
+      let best = null; for (const i of hits) { const dy = i.point.y - h; if (best === null || Math.abs(dy) < Math.abs(best)) best = dy; }
+      out.push({ x: Math.round((x + ox) * 10) / 10, z: Math.round((z + oz) * 10) / 10, d, lat, h: Math.round(h * 100) / 100, n: hits.length, best: best === null ? null : Math.round(best * 100) / 100 }); }
+    res[sg] = out; }
+  return res; }"""
+
+
+def run_ground(args):
+    from playwright.sync_api import sync_playwright
+    games = args.game.split(',') if args.game else ['libre', 'goofy', 'arcade']
+    out = {'date': datetime.datetime.now().isoformat(timespec='seconds'), 'phase_s': args.phase, 'games': {}}
+    os.makedirs(os.path.join(RES, 'ground'), exist_ok=True)
+    httpd, port = start_server(); base = 'http://127.0.0.1:%d/' % port
+    with sync_playwright() as p:
+        b = new_browser(p)
+        for game in games:
+            ctx = b.new_context(viewport=VIEW, service_workers='block'); ctx.add_init_script(INSTRUMENT)
+            if game in ('goofy', 'libre'):
+                ctx.add_init_script(SEED_JS % (game, game, json.dumps(json.dumps(GOOFY_SEED if game == 'goofy' else LIBRE_SEED))))
+            page = ctx.new_page(); page.set_default_timeout(120000); page.on('dialog', lambda d: d.accept())
+            col = Collector(page, [base], block_external=True)
+            page.goto(base + PAGES[game], wait_until='load'); page.wait_for_timeout(6000)
+            page.evaluate(START_JS); page.wait_for_timeout(8000)
+            res = {'init': None, 'echantillons': {}, 'evenements': {}, 'captures': []}
+            try:
+                res['init'] = page.evaluate(GROUND_INIT, list(GROUND_MODS[game]))
+            except Exception as e:
+                res['init'] = 'ECHEC : %s' % str(e).splitlines()[0][:150]
+            plan = [('lent', None), ('normal', ['z']), ('turbo', ['z', 'Shift' if game != 'goofy' else 'Tab'])]
+            samples = {}                                    # signe -> liste d'échantillons anormaux / total
+            tot = {}; bad = {}; absb = {}; trail = {}
+            if isinstance(res['init'], dict):
+                for name, keys in plan:
+                    end = time.time() + args.phase; turn = 0
+                    while time.time() < end and not col.crashed:
+                        if keys:
+                            for k in keys: page.keyboard.down(k)
+                        else:
+                            page.keyboard.down('z'); page.wait_for_timeout(400); page.keyboard.up('z')
+                        page.wait_for_timeout(1000)
+                        turn += 1
+                        if turn % 5 == 0:
+                            k = 'q' if (turn // 5) % 2 else 'd'; page.keyboard.down(k); page.wait_for_timeout(500); page.keyboard.up(k)
+                        if keys:
+                            for k in reversed(keys): page.keyboard.up(k)
+                        try:
+                            r = page.evaluate(GROUND_SAMPLE)
+                        except Exception:
+                            r = None
+                        if not r: continue
+                        if 'erreur' in r:
+                            res['erreur_releve'] = r['erreur']; continue
+                        for sg, pts in r.items():
+                            for pt in pts:
+                                tol = 1.0 + 0.02 * pt['d']
+                                tot[sg] = tot.get(sg, 0) + 1
+                                if pt['best'] is not None: absb.setdefault(sg, []).append(abs(pt['best']))
+                                if pt['d'] == 0 and pt.get('lat', 0) == 0: trail.setdefault(sg, []).append((pt['x'], pt['z']))
+                                kind = 'trou' if pt['best'] is None else ('sol_incoherent' if abs(pt['best']) > tol else None)
+                                if kind:
+                                    bad[sg] = bad.get(sg, 0) + 1
+                                    ev = dict(pt, kind=kind, phase=name, t=round(time.time() - end + args.phase))
+                                    res['evenements'].setdefault(sg, []).append(ev)
+                                    if len(res['captures']) < 5 and sg in ('0', '1') :
+                                        fp = os.path.join(RES, 'ground', '%s-%d.jpg' % (game, len(res['captures']) + 1))
+                                        try: page.screenshot(path=fp, type='jpeg', quality=55, timeout=60000); res['captures'].append({'fichier': os.path.relpath(fp, ROOT), 'x': pt['x'], 'z': pt['z'], 'kind': kind})
+                                        except Exception: pass
+            res['total'] = tot; res['anormaux'] = bad
+            res['parcours'] = {}
+            for sg, tr in trail.items():
+                dist = sum(((x2 - x1) ** 2 + (z2 - z1) ** 2) ** 0.5 for (x1, z1), (x2, z2) in zip(tr, tr[1:]))
+                res['parcours'][sg] = {'distance_m': round(dist), 'zones_20m': len({(round(x / 20), round(z / 20)) for x, z in tr}), 'etendue_x_m': round(max(x for x, _ in tr) - min(x for x, _ in tr)), 'etendue_z_m': round(max(z for _, z in tr) - min(z for _, z in tr))}
+            res['ecarts'] = {sg: {'n': len(v), 'mediane': round(sorted(v)[len(v) // 2], 2), 'p95': round(sorted(v)[int(len(v) * .95)], 2), 'max': round(max(v), 2)} for sg, v in absb.items() if v}
+            # Goofy : on garde le signe de décalage d'origine qui donne le moins d'écarts (l'autre est faux)
+            res['signe_retenu'] = min(tot, key=lambda k: (bad.get(k, 0) / tot[k]) if tot[k] else 9) if tot else None
+            res['erreurs'] = len(col.errors); res['plantage'] = col.crashed
+            out['games'][game] = res
+            print(game, 'init', res['init'], 'total', tot, 'anormaux', bad, 'signe', res['signe_retenu'], flush=True)
+            ctx.close()
+        b.close()
+    stop_server(httpd)
+    json.dump(out, open(os.path.join(RES, 'ground.json'), 'w'), ensure_ascii=False, indent=1)
+
+
+def ground_section(L):
+    d = load('ground.json')
+    if not d: return
+    L += ['', '## 3d. Trous dans le sol', '',
+          'Pendant la conduite (trois vitesses, %d s chacune), chaque seconde on prend 11 points : devant la voiture (0, 7, 15, 30 et 60 m) et sur les bas-côtés (±8 à ±10 m), et on compare la **hauteur logique** du terrain (`heightAt` du jeu : ce que touchent les roues) au **maillage réellement présent** dans la scène (rayon vertical). **Trou** = aucun maillage sous le point ; **sol incohérent** = le maillage le plus proche est à plus de 1 m + 2 cm par mètre de la hauteur logique (la voiture s\'enfoncerait ou volerait). Les points sous l\'eau sont ignorés. Le test lit la scène de l\'extérieur : une anomalie ici est un **indice à confirmer** sur la capture, pas une preuve.' % d['phase_s'], '',
+          '| Jeu | Points testés | Trous | Sol incohérent | Écart maillage − logique : médiane / p95 / max (m) | Parcours (distance, zones de 20 m, étendue x × z) | Calibrage | Erreurs |', '|---|---|---|---|---|---|---|---|']
+    for g, r in d['games'].items():
+        sg = r.get('signe_retenu'); tot = (r.get('total') or {}).get(sg, 0)
+        evs = (r.get('evenements') or {}).get(sg, []) if sg is not None else []
+        ec = (r.get('ecarts') or {}).get(sg) or {}
+        pc = (r.get('parcours') or {}).get(sg) or {}
+        L.append('| %s | %d | %d | %d | %s | %s | %s | %d |' % (g, tot, sum(1 for e in evs if e['kind'] == 'trou'), sum(1 for e in evs if e['kind'] == 'sol_incoherent'), ('%s / %s / %s' % (ec.get('mediane'), ec.get('p95'), ec.get('max'))) if ec else '—', ('%s m, %s zones, %s × %s m' % (pc.get('distance_m'), pc.get('zones_20m'), pc.get('etendue_x_m'), pc.get('etendue_z_m'))) if pc else 'non mesuré',
+                  ('init ' + str(r['init']) + (' ; décalage d\'origine de signe %s retenu (écarts : %s)' % (sg, r.get('anormaux')) if sg not in ('0', None) else '')), r.get('erreurs', 0)))
+    for g, r in d['games'].items():
+        sg = r.get('signe_retenu'); evs = (r.get('evenements') or {}).get(sg, []) if sg is not None else []
+        if not evs: continue
+        cl = {}
+        for e in evs: cl.setdefault((round(e['x'] / 20), round(e['z'] / 20)), []).append(e)
+        L += ['', '**%s** : %d zones de 20 m avec au moins une anomalie (les 10 plus fréquentes) :' % (g, len(cl)), '', '| Zone (x, z en m) | Occurrences | Hauteur logique | Écart maillage − logique | Type | Vitesse |', '|---|---|---|---|---|---|']
+        for k, v in sorted(cl.items(), key=lambda kv: -len(kv[1]))[:10]:
+            e = v[0]; L.append('| (%d, %d) | %d | %s | %s | %s | %s |' % (e['x'], e['z'], len(v), e['h'], e['best'] if e['best'] is not None else 'aucun maillage', e['kind'], ', '.join(sorted({x['phase'] for x in v}))))
+        if r.get('captures'): L += ['', 'Captures : ' + ', '.join('`%s`' % c['fichier'] for c in r['captures'])]
+    L.append('')
+
+
 # ---------------------------------------------------------------- mode « report »
 def load(name):
     fp = os.path.join(RES, name)
@@ -1248,6 +1379,9 @@ def run_report(args):
         e_idle = r.get('errors_idle', 0); e_all = len(r['errors'])
         note = []
         if r.get('crash'): note.append('PLANTAGE : ' + r['crash'])
+        rl = r.get('rechargement')
+        if rl and (rl.get('fatal') or rl.get('erreurs_nouvelles') or rl.get('rendu') is False): note.append('**ÉCHEC AU RECHARGEMENT après une partie** : ' + ('; '.join(rl.get('erreurs_nouvelles', []))[:110] or (rl.get('fatal') or '')[:90].replace('\n', ' ')))
+        elif rl: note.append('rechargement après partie : ok')
         if r.get('crashed'): note.append('onglet planté')
         if r.get('fatal'): note.append('écran d\'échec : ' + r['fatal'][:80].replace('\n', ' '))
         if not i.get('hasRenderer') and n not in NO_3D: note.append('aucun rendu détecté')
@@ -1315,6 +1449,7 @@ def run_report(args):
     orphans_section(L)
     network_section(L)
     hitches_section(L)
+    ground_section(L)
     L += ['', '## 4. Modèles 3D (`assets/models/`)', '']
     if mod:
         ms = mod['models']; bad = [m for m in ms if not m['ok']]; probs = [m for m in ms if m['static']['problems']]; warn = [m for m in ms if m.get('warn')]
@@ -1347,7 +1482,7 @@ def run_report(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('mode', choices=['pages', 'offline', 'models', 'report', 'soak', 'orphans', 'network', 'hitches', 'all'])
+    ap.add_argument('mode', choices=['pages', 'offline', 'models', 'report', 'soak', 'orphans', 'network', 'hitches', 'ground', 'all'])
     ap.add_argument('--game', help='soak/orphans : libre, goofy ou arcade ; hitches : liste séparée par des virgules')
     ap.add_argument('--phase', type=int, default=75, help='hitches : secondes par vitesse (défaut 75)')
     ap.add_argument('--minutes', type=float, default=30, help='soak : durée de la séance (défaut 30)')
@@ -1359,7 +1494,7 @@ def main():
     a = ap.parse_args(); os.makedirs(RES, exist_ok=True)
     if a.mode in ('soak', 'orphans') and not a.game: ap.error('%s demande --game libre|goofy|arcade' % a.mode)
     for m in (['pages', 'offline', 'models', 'report'] if a.mode == 'all' else [a.mode]):
-        {'pages': run_pages, 'offline': run_offline, 'models': run_models, 'report': run_report, 'soak': run_soak, 'orphans': run_orphans, 'network': run_network, 'hitches': run_hitches}[m](a)
+        {'pages': run_pages, 'offline': run_offline, 'models': run_models, 'report': run_report, 'soak': run_soak, 'orphans': run_orphans, 'network': run_network, 'hitches': run_hitches, 'ground': run_ground}[m](a)
 
 
 if __name__ == '__main__':

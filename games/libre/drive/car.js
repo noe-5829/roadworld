@@ -17,7 +17,7 @@ export function createCar(ctx, world, fx) {
   const vworld = world.vehicleWorld();
   fx.ground = (x, z) => world.groundAt(x, z);
   fx.tireMark = () => {};                                             // les tampons plats de common/fx sont remplacés par les rubans de skids.js
-  const skids = createSkids(ctx, (x, z) => world.terrainAt(x, z), (x, z) => world.heightAt(x, z));
+  const skids = createSkids(ctx, (x, z) => world.terrainAt(x, z), (x, z) => world.terrainAt(x, z));
   let flyOn = false;
   const st = { pitch: 0, roll: 0, air: false, airTime: 0, boost: 0, onPad: false };
 
