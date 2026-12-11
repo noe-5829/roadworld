@@ -1,10 +1,9 @@
-// Train de Libre : DÉCOR seulement. Une ligne à côté de chaque grande route (à 18 m), un train de 4 éléments qui fait la navette sur chaque tronçon libre.
-// Pas de gare, on ne peut pas monter. Il a une vraie collision pour les voitures. Tout est construit en code (aucun fichier, aucun son).
+// Train de Libre : DÉCOR seulement. Une ligne à côté de chaque grande route (à 18 m), un train (modèles du Train Pack) qui traverse chaque tronçon libre, toujours dans le même sens.
+// Pas de gare, on ne peut pas monter. Il a une vraie collision pour les voitures. Voie construite en code ; trains = modèles GLB du Train Pack (aucun son).
 // L'horaire ne dépend que de l'horloge du jeu : le train est toujours au même endroit pour tout le monde, sans état à sauvegarder.
 import { roadX, isHwy, roadAllowed, settlementNear, lin } from '../../../common/world/index.js';
 
-const OFF = 18, SEG = 700, STOP = 0, V = 26, MARGIN = 150, MOVE = (SEG - 2 * MARGIN) / V, CYCLE = 2 * (STOP + MOVE), HALF_W = 1.5;
-const LEN = [12, 16, 16, 16], GAP = 1.2, TOTAL = LEN.reduce((a, b) => a + b, 0) + GAP * 3;
+const OFF = 18, SEG = 700, V = 26, MARGIN = 150, HALF_W = 1.5;
 const sideCache = new Map();
 const hash = (a, b) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
@@ -13,8 +12,6 @@ export function createTrains(ctx, world) {
   const group = new THREE.Group(), railMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const track = new THREE.Mesh(new THREE.BufferGeometry(), railMat);
   track.frustumCulled = false; track.receiveShadow = true; group.add(track); ctx.scene.add(group);
-  const colors = [0x2f4f8a, 0xb8452d, 0xc9a23a, 0xb8452d];
-  const L = (hex) => new THREE.Color(...lin(hex));
   const state = { idx: null, k: null, trains: new Map(), win: { idx: null, k: null } };
 
   const trackSide = (idx) => {                                                  // côté de la route où la voie a le plus de terrain praticable (fixe pour toute la ligne)
@@ -27,16 +24,12 @@ export function createTrains(ctx, world) {
   const segOk = (idx, k) => { for (let z = k * SEG + MARGIN - 40; z <= (k + 1) * SEG - MARGIN + 40; z += 30) if (roadAllowed(roadX(idx, z), z) < 0.95 || settlementNear(trackX(idx, z), z) || settlementNear(roadX(idx, z), z)) return false; return true; };
   const nearestHwy = (x) => { let best = 0, bd = 1e9; for (let i = Math.floor(x / 700) - 2; i <= Math.ceil(x / 700) + 2; i++) if (isHwy(i)) { const d = Math.abs(roadX(i, 0) - x); if (d < bd) { bd = d; best = i; } } return best; };
 
-  // ----- horaire : position du centre du train sur le segment k, et état -----
-  function schedule(idx, k, now) {
-    const c = (now + hash(idx, k) * CYCLE) % CYCLE, zA = k * SEG + MARGIN, span = SEG - 2 * MARGIN;
-    let s, dir, stopped = true, station = 0;                                      // station : 0 = quai de départ (zA), 1 = quai d'arrivée
-    const sm = (t) => t * t * (3 - 2 * t);
-    if (c < STOP) { s = 0; dir = -1; station = 0; }
-    else if (c < STOP + MOVE) { const t = (c - STOP) / MOVE; s = span * sm(t); dir = 1; stopped = false; }
-    else if (c < 2 * STOP + MOVE) { s = span; dir = 1; station = 1; }
-    else { const t = (c - 2 * STOP - MOVE) / MOVE; s = span * (1 - sm(t)); dir = -1; stopped = false; }
-    return { z: zA + s, dir, stopped, station };
+  // ----- horaire : le train traverse le tronçon dans UN SEUL sens (fixe pour ce tronçon), puis disparaît hors de vue un moment et repart du même bout -----
+  const WAIT = 25, TL = (len) => (SEG - 2 * MARGIN - len) / V;
+  function schedule(idx, k, now, len) {
+    const run = TL(len), cyc = run + WAIT, c = (now + hash(idx, k) * cyc) % cyc, zA = k * SEG + MARGIN, span = SEG - 2 * MARGIN;
+    const dir = hash(k, idx + 7) < 0.5 ? 1 : -1, visible = c < run, s = len / 2 + (visible ? V * c : 0);
+    return { z: dir > 0 ? zA + s : zA + span - s, dir, visible };
   }
 
   // ----- rails, traverses, quais : reconstruits quand on change de segment -----
@@ -66,24 +59,42 @@ export function createTrains(ctx, world) {
     state.win.idx = idx; state.win.k = kc;
   }
 
-  // ----- un train -----
-  function makeTrain() {
-    const g = new THREE.Group(), wag = [];
-    const box = (w, h, l, hex, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), new THREE.MeshLambertMaterial({ color: L(hex) })); m.position.set(0, y, 0); m.castShadow = true; return m; };
-    LEN.forEach((len, i) => {
-      const w = new THREE.Group(), h = i ? 3.2 : 3.4;
-      w.add(box(2.8, h, len, colors[i], 0.9 + h / 2)); w.add(box(2.9, 0.5, len - 0.4, 0x2b2b2e, 0.8)); w.add(box(2.9, 0.7, len * 0.8, 0x111418, 0.9 + h * 0.65));
-      w.userData = { len, off: LEN.slice(0, i).reduce((a, b) => a + b, 0) + GAP * i + len / 2 - TOTAL / 2 };      // position du milieu par rapport au centre, côté « arrière »
-      g.add(w); wag.push(w);
-    });
-    ctx.scene.add(g); return { g, wag, boxes: [], st: null };
+  // ----- un train : modèles du Train Pack (Quaternius, CC0), composition fixe par tronçon -----
+  // Fichiers utilisés (pour le tri hors connexion) : assets/bibliotheque/train/Locomotive_Front.glb assets/bibliotheque/train/Locomotive_CoalTender.glb assets/bibliotheque/train/Locomotive_PassengerWagon.glb assets/bibliotheque/train/Locomotive_Wagon.glb assets/bibliotheque/train/CargoTrain_Front.glb assets/bibliotheque/train/CargoTrain_Wagon.glb assets/bibliotheque/train/CargoTrain_WagonEmpty.glb assets/bibliotheque/train/CargoTrain_WagonOpenContainer.glb assets/bibliotheque/train/CargoTrain_Container.glb assets/bibliotheque/train/CargoTrain_CoalContainer.glb assets/bibliotheque/train/HighSpeed_Front.glb assets/bibliotheque/train/HighSpeed_Wagon.glb
+  const DIR = '../../../assets/bibliotheque/train/';
+  const PARTS = ['Locomotive_Front', 'Locomotive_CoalTender', 'Locomotive_PassengerWagon', 'Locomotive_Wagon', 'CargoTrain_Front', 'CargoTrain_Wagon', 'CargoTrain_WagonEmpty', 'CargoTrain_WagonOpenContainer', 'CargoTrain_Container', 'CargoTrain_CoalContainer', 'HighSpeed_Front', 'HighSpeed_Wagon'];
+  const manifest = {}; for (const n of PARTS) manifest['train/' + n] = { type: 'gltf', url: new URL(DIR + n + '.glb', import.meta.url).href };
+  ctx.loader.register(manifest, import.meta.url);
+  let ready = false; ctx.loader.load(PARTS.map(n => 'train/' + n)).then(() => { ready = true; }, (e) => console.warn('[trains]', e.message || e));
+  const sizes = {};
+  const part = (n) => {                                                          // une voiture centrée sur son milieu, tournée pour que l'avant regarde +Z
+    const src = ctx.loader.get('train/' + n).scene, m = src.clone(true), box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3());
+    m.position.set(-c.x, -box.min.y, -c.z);
+    const w = new THREE.Group(); w.add(m); m.rotation.y = 0; const holder = new THREE.Group(); holder.add(w); w.rotation.y = FRONT_ROT;
+    m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    sizes[n] = sizes[n] || (box.max.x - box.min.x); return { g: holder, len: sizes[n] };
+  };
+  const FRONT_ROT = Math.PI / 2;                                                // l'avant des modèles regarde vers -X ; on le tourne vers +Z
+  const composition = (idx, k) => {                                              // locomotive à vapeur, fret ou TGV : toujours le même pour un tronçon
+    const r = hash(idx * 3 + 1, k * 5 + 2);
+    if (r < 0.4) return ['Locomotive_Front', 'Locomotive_CoalTender', 'Locomotive_PassengerWagon', 'Locomotive_Wagon', 'Locomotive_PassengerWagon', 'Locomotive_Wagon'];
+    if (r < 0.75) { const w = ['CargoTrain_Wagon', 'CargoTrain_WagonEmpty', 'CargoTrain_WagonOpenContainer', 'CargoTrain_Container', 'CargoTrain_CoalContainer']; const l = ['CargoTrain_Front']; for (let i = 0; i < 6; i++) l.push(w[Math.floor(hash(idx + i * 11, k + i * 7) * w.length)]); return l; }
+    return ['HighSpeed_Front', 'HighSpeed_Wagon', 'HighSpeed_Wagon', 'HighSpeed_Wagon', 'HighSpeed_Wagon'];
+  };
+  function makeTrain(idx, k) {
+    const g = new THREE.Group(), wag = [], names = composition(idx, k), GAP2 = 0.5;
+    const items = names.map(part); const total = items.reduce((a, b) => a + b.len, 0) + GAP2 * (items.length - 1);
+    let off = 0;
+    items.forEach((it) => { it.g.userData = { len: it.len, off: total / 2 - off - it.len / 2 }; off += it.len + GAP2; g.add(it.g); wag.push(it.g); });    // off > 0 : devant le centre
+    g.visible = false; ctx.scene.add(g); return { g, wag, boxes: [], st: null, total };
   }
   function place(tr, idx, k, now) {
-    const st = schedule(idx, k, now); tr.st = st; tr.boxes.length = 0;
+    const st = schedule(idx, k, now, tr.total); tr.st = st; tr.boxes.length = 0; tr.g.visible = st.visible;
+    if (!st.visible) return;
     for (const w of tr.wag) {
-      const z = st.z + st.dir * -w.userData.off, x = trackX(idx, z), x2 = trackX(idx, z + 2);
-      const y = world.heightAt(x, z) + 0.6, y2 = world.heightAt(x2, z + 2) + 0.6;
-      w.position.set(x, y, z); w.rotation.set(0, 0, 0); w.lookAt(x2, y2, z + 2);
+      const z = st.z + st.dir * w.userData.off, x = trackX(idx, z), z2 = z + 2 * st.dir, x2 = trackX(idx, z2);
+      const y = world.heightAt(x, z) + 0.5, y2 = world.heightAt(x2, z2) + 0.5;
+      w.position.set(x, y, z); w.rotation.set(0, 0, 0); w.lookAt(x2, y2, z2);
       tr.boxes.push({ x, z, hl: w.userData.len / 2, y });
     }
   }
@@ -97,7 +108,8 @@ export function createTrains(ctx, world) {
         const key = idx + ':' + k;
         if (!segOk(idx, k)) continue;
         let tr = state.trains.get(key);
-        if (!tr) { tr = makeTrain(); tr.idx = idx; tr.k = k; state.trains.set(key, tr); }
+        if (!ready) continue;
+        if (!tr) { tr = makeTrain(idx, k); tr.idx = idx; tr.k = k; state.trains.set(key, tr); }
         place(tr, idx, k, now);
       }
       for (const [key, tr] of state.trains) if (tr.idx !== idx || Math.abs(tr.k - kc) > 1) { ctx.scene.remove(tr.g); state.trains.delete(key); }

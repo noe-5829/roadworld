@@ -1,76 +1,76 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-11T07:13:06",
+ "date": "2026-12-11T10:33:12",
  "title": "Road World · Libre",
  "idle": {
-  "seconds": 6.28,
-  "rafFrames": 109,
-  "renderFrames": 67,
-  "fps": 10.7,
-  "rafFps": 17.3,
-  "msP50": 50,
-  "msP95": 100.1,
-  "msMax": 533,
+  "seconds": 6.47,
+  "rafFrames": 93,
+  "renderFrames": 42,
+  "fps": 6.5,
+  "rafFps": 14.4,
+  "msP50": 33.3,
+  "msP95": 150.1,
+  "msMax": 800,
   "calls": {
-   "p50": 57,
-   "p95": 66,
-   "max": 69
+   "p50": 41,
+   "p95": 44,
+   "max": 44
   },
   "tris": {
-   "p50": 77151,
-   "p95": 82863,
-   "max": 82875
+   "p50": 78035,
+   "p95": 81923,
+   "max": 81923
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 62,
-  "textures": 9,
-  "programs": 21,
-  "pixelRatio": 0.8,
+  "geometries": 45,
+  "textures": 10,
+  "programs": 18,
+  "pixelRatio": 0.9,
   "size": [
-   640,
-   360
+   720,
+   405
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 205,
-  "load": 205,
-  "first": 1040,
-  "title": 1779,
-  "ready_ms": 1779
+  "dom": 417,
+  "load": 425,
+  "first": 1384,
+  "title": 3087,
+  "ready_ms": 3087
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.57,
-  "rafFrames": 181,
-  "renderFrames": 181,
-  "fps": 27.6,
-  "rafFps": 27.6,
-  "msP50": 33.3,
-  "msP95": 66.6,
-  "msMax": 67,
+  "seconds": 6.75,
+  "rafFrames": 151,
+  "renderFrames": 151,
+  "fps": 22.4,
+  "rafFps": 22.4,
+  "msP50": 49.9,
+  "msP95": 66.7,
+  "msMax": 117,
   "calls": {
-   "p50": 71,
-   "p95": 80,
-   "max": 82
+   "p50": 54,
+   "p95": 56,
+   "max": 56
   },
   "tris": {
-   "p50": 84775,
-   "p95": 84919,
-   "max": 88371
+   "p50": 80231,
+   "p95": 80595,
+   "max": 86459
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 68,
-  "textures": 9,
-  "programs": 21,
+  "geometries": 53,
+  "textures": 10,
+  "programs": 20,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -80,30 +80,30 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.05,
-  "rafFrames": 971,
-  "renderFrames": 971,
-  "fps": 32.3,
-  "rafFps": 32.3,
+  "seconds": 30.07,
+  "rafFrames": 995,
+  "renderFrames": 995,
+  "fps": 33.1,
+  "rafFps": 33.1,
   "msP50": 33.3,
-  "msP95": 50,
-  "msMax": 100,
+  "msP95": 33.4,
+  "msMax": 250,
   "calls": {
-   "p50": 53,
-   "p95": 71,
-   "max": 82
+   "p50": 42,
+   "p95": 60,
+   "max": 74
   },
   "tris": {
-   "p50": 80699,
-   "p95": 93183,
-   "max": 113208
+   "p50": 70833,
+   "p95": 87697,
+   "max": 116221
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 90,
+  "geometries": 93,
   "textures": 11,
-  "programs": 22,
+  "programs": 21,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -122,10 +122,22 @@
  "errors": [],
  "warnings": {
   "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 80,
-  "[.WebGL-0x8c0130cc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x8c0130cc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x137c003ad400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x137c003ad400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
+  "assets/bibliotheque/train/CargoTrain_CoalContainer.glb",
+  "assets/bibliotheque/train/CargoTrain_Container.glb",
+  "assets/bibliotheque/train/CargoTrain_Front.glb",
+  "assets/bibliotheque/train/CargoTrain_Wagon.glb",
+  "assets/bibliotheque/train/CargoTrain_WagonEmpty.glb",
+  "assets/bibliotheque/train/CargoTrain_WagonOpenContainer.glb",
+  "assets/bibliotheque/train/HighSpeed_Front.glb",
+  "assets/bibliotheque/train/HighSpeed_Wagon.glb",
+  "assets/bibliotheque/train/Locomotive_CoalTender.glb",
+  "assets/bibliotheque/train/Locomotive_Front.glb",
+  "assets/bibliotheque/train/Locomotive_PassengerWagon.glb",
+  "assets/bibliotheque/train/Locomotive_Wagon.glb",
   "assets/fonts/PixelifySans-Medium.woff2",
   "assets/fonts/Silkscreen-Regular.woff2",
   "assets/models/buildings/Textures/colormap.png",
@@ -213,6 +225,7 @@
   "assets/models/vehicles-quaternius/NormalCar1.glb",
   "assets/models/vehicles-quaternius/SUV.glb",
   "assets/models/vehicles-quaternius/SportsCar.glb",
+  "assets/models/vehicles-quaternius/Taxi.glb",
   "assets/textures/world-detail.png",
   "common/core/api-version.js",
   "common/core/audio.js",
@@ -368,6 +381,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 50.2,
+ "seconds": 51.2,
  "browser": "158.0.8127.107"
 }
