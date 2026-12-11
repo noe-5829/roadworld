@@ -1,17 +1,17 @@
 {
  "page": "goofy",
  "url": "games/goofy/",
- "date": "2026-12-11T22:13:47",
+ "date": "2026-12-11T22:26:51",
  "title": "Road World · Goofy",
  "idle": {
-  "seconds": 6.1,
-  "rafFrames": 254,
+  "seconds": 6.12,
+  "rafFrames": 284,
   "renderFrames": 1,
   "fps": 0.2,
-  "rafFps": 41.6,
+  "rafFps": 46.4,
   "msP50": 16.7,
-  "msP95": 16.7,
-  "msMax": 1883,
+  "msP95": 16.8,
+  "msMax": 1350,
   "calls": {
    "p50": 979,
    "p95": 979,
@@ -36,39 +36,39 @@
   "audio": 0
  },
  "timing": {
-  "dom": 372,
-  "load": 372,
-  "first": 1338,
-  "title": 2360,
-  "ready_ms": 2360
+  "dom": 478,
+  "load": 479,
+  "first": 1455,
+  "title": 1928,
+  "ready_ms": 1928
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.07,
+  "seconds": 6,
   "rafFrames": 55,
-  "renderFrames": 50,
+  "renderFrames": 49,
   "fps": 8.2,
-  "rafFps": 9.1,
-  "msP50": 116.7,
-  "msP95": 133.4,
-  "msMax": 233,
+  "rafFps": 9.2,
+  "msP50": 116.6,
+  "msP95": 150,
+  "msMax": 267,
   "calls": {
-   "p50": 187,
+   "p50": 191,
    "p95": 193,
    "max": 193
   },
   "tris": {
-   "p50": 406222,
-   "p95": 528656,
-   "max": 537452
+   "p50": 409722,
+   "p95": 529592,
+   "max": 538388
   },
   "points": 800,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 157,
+  "geometries": 155,
   "textures": 8,
   "programs": 30,
   "pixelRatio": 0.8,
@@ -80,29 +80,29 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.3,
-  "rafFrames": 354,
-  "renderFrames": 354,
-  "fps": 11.7,
-  "rafFps": 11.7,
+  "seconds": 30.35,
+  "rafFrames": 362,
+  "renderFrames": 362,
+  "fps": 11.9,
+  "rafFps": 11.9,
   "msP50": 83.3,
   "msP95": 100.1,
-  "msMax": 150,
+  "msMax": 133,
   "calls": {
-   "p50": 193,
-   "p95": 220,
-   "max": 236
+   "p50": 199,
+   "p95": 257,
+   "max": 275
   },
   "tris": {
-   "p50": 390160,
-   "p95": 438980,
-   "max": 480372
+   "p50": 390134,
+   "p95": 445044,
+   "max": 464588
   },
   "points": 800,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 174,
-  "textures": 8,
+  "geometries": 171,
+  "textures": 7,
   "programs": 30,
   "pixelRatio": 0.6000000000000001,
   "size": [
@@ -121,8 +121,8 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "[.WebGL-0xecc003a0200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0xecc003a0200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x305c003b2200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x305c003b2200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -257,6 +257,6 @@
   "games/goofy/world/world-5.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 50.5,
+ "seconds": 50.7,
  "browser": "158.0.8127.107"
 }

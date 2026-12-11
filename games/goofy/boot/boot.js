@@ -65,7 +65,8 @@ function startGame() {
   camera.fov = 64; camera.updateProjectionMatrix();
   GS.applyTheme(GS.curBiome >= 0 ? GS.curBiome : 2);
   GS.vo.cur = 0; GS.vo.tgt = GS.panelPx(); GS.vo.dirty = true;
-  host.ctx.ui.hud.mount('goofy'); GS.hudOn = true; GS.panelMode = 0; $('gshop').hidden = false;
+  host.ctx.ui.hud.mount('goofy'); GS.hudOn = false; GS.panelMode = 3; $('gshop').hidden = true;   // aucun panneau au départ (demande de Noé) : H les ramène
+  host.ctx.ui.hud.panel(false); GS.vo.cur = 0; GS.vo.tgt = 0; GS.vo.dirty = true;
   fitKeys();
 }
 
