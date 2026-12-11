@@ -1,23 +1,31 @@
 # Goofy — notes pour l'agent suivant
 
-**Esprit** : un jeu pour le fun. On triche, on fait n'importe quoi (mais plus de « brain rot » ni de trucs aléatoires qui apparaissent). Design identique au menu (`common/ui`, thème `goofy` avec un **violet**, Silkscreen / Pixelify Sans). Aucun son, aucun CDN, hors connexion. Repart de zéro : aucune reprise de la sauvegarde v17.
+**Esprit** : un jeu pour le fun, sans réfléchir. On triche, on fait n'importe quoi, petites idées drôles (touche G, araignée géante…). Pas de punition lourde. Design identique au menu (`common/ui`, thème `goofy` avec un **violet** à la place de l'orange, Silkscreen / Pixelify Sans). Aucun son, aucun CDN, hors connexion. Repart de zéro : pas de reprise de la sauvegarde de la v17.
 
-## Le monde = `common/world` (celui de Libre)
-Relief, biomes, végétation, routes, villages et villes viennent du monde commun, créé dans `game.js` (`host.world`, qualité selon `ctx.perf.tier`) et mis à jour chaque image dans `boot` (`world.update`). Coordonnées **absolues** (plus d'origine flottante). `world/world.js` est la couche de traduction pour le reste du jeu (qui parlait à l'ancien monde de la v17) : `surfaceAt`, `roadOffset`, `roadX`, `biomeAt` (numéros 0 Toundra … 9 Bouleaux), `GS.CITY` minimal, `solidPushObj`/`solidBlockedAt` (colliders du monde commun), `inTown`, `spawnPoint`.
-- Perdus avec l'ancien monde : la circulation et les passants de la ville de la v17, les stations-service (remplacées : on répare dans un village ou une ville), les structures animées. Le biome « Toundra » n'existe pas à part dans le monde commun (c'est `snow`).
-- Le trafic (`traffic/`) et la police roulent sur les **grandes routes** (index pairs : `hwyK`).
+**Monde** : `world/` est encore la v17 portée : l'adoption de `common/world/` n'est PAS faite (voir LIVRAISON.md : trafic, villes, structures et sites en dépendent). Ne le modifier que pour cette adoption. Tout ce qui touche au décor se fait depuis l'extérieur (`render/tree-lod.js`, `boot/90-boot.js`).
 
 ## Structure
-- `index.html` · `game.js` (`defineGame`, monde commun, entrée « Triche » des réglages) · `config.js` (`POLICE_STARS`, `START_MONEY`).
-- `engine/shared.js` : `GS` (état partagé, ex-globales de la v17) et `host` (`ctx`, `world`). `engine/modules.js` : ordre de chargement.
-- `player/vehicle.js` : voiture du joueur = `createVehicle` (lowpoly, physique goofy), `swapModel`, évolution, cascades (`common/stunts`). `economy/progress.js` : points, niveaux, étapes (U), concession (K), évolution de « ma voiture ». `economy/wildlife.js` : animaux et monstres de biome (`common/creatures`). `bosses/61-entities.js` : boss, Gabriel, araignée ; monstres qui mordent et se séparent. `cannon/` : canon et **Bolide X** (en vente après 5 h de jeu, jamais donné).
-- `ui/81-menu.js` : accueil (carte « Ta progression », effacer la partie). `ui/cheats-ui.js` : triches.
+- `index.html` (boot du noyau) · `game.js` (`defineGame`, entrée « Triche » des réglages) · `config.js` (interrupteurs : `POLICE_STARS`, `ALWAYS_LEVIATHAN`, `START_MONEY`).
+- `engine/shared.js` : `GS` (état partagé, ex-globales de la v17) et `host` (contexte du noyau). `engine/modules.js` : ordre de chargement.
+- `player/vehicle.js` : voiture du joueur = `createVehicle` (style `lowpoly`, physique `goofy`), n'importe quel modèle du catalogue (`swapModel`). Le module fait conduite, dégâts nets, flammes, feux, vue intérieure + sapin ; le jeu garde les PV (`GS.carHp`), boutique, canon, ailes, triches.
+- `economy/wildlife.js` : faune et monstres de biome (`common/creatures`) : animaux en entrant dans un biome, monstre du biome avec une chance, plus de monstres avec le niveau, jamais de boss tout seul.
+- `economy/progress.js` : points cumulés, niveaux (difficulté), étapes d'amélioration (U), concession de voitures (K), évolution de « ma voiture » (verte moche → rouge → jaune), argent des cascades (`common/stunts`, branché dans `player/vehicle.js`), biomes visités. `economy/62-shop.js` : boutique 1–9, 0.
+- `bosses/61-entities.js` : monstres (boss, Gabriel, brainrots, **araignée géante**), difficulté par niveau, 9 monstres au plus.
+- `ui/81-menu.js` : thème par biome, préchauffage, carte « Ta progression », « Effacer la partie ». `ui/cheats-ui.js` : panneau de triche (ouvert par `cheats.html` → `index.html?triche`, ou par l'entrée « Triche » des réglages).
+- `render/tree-lod.js` : arbres simplifiés au-delà des chunks voisins. `boot/90-boot.js` : boucle, chargement progressif des chunks.
 
-## Chargement
-Les modules sont **regroupés par dossier** (en-tête « Groupe de modules (…) » ; sections `// ======== ancien/chemin.js ========` ; ≤ 600 lignes). `index.html` précharge tous les modules (`modulepreload`) : régénère la liste avec `python3 games/goofy/make-preload.py .` depuis la racine du dépôt.
-
-## Budget de rendu (PC modeste)
-350 appels, ~1 M de triangles. Mesure : `python3 tools/smoke.py pages --only goofy`. Monstres au plus 5 à 9 selon le palier.
+## Règles de rendu (PC modeste)
+Budget : 350 appels de rendu, ~1 M de triangles. Mesure du testeur (`tools/smoke.py pages --only goofy`) : 437 appels / 1,16 M avant → **248 / 479 k** (p95). Leviers : arbres simplifiés (`tree-lod.js`), rayon de chunks 4 en toutes circonstances, 9 monstres au plus, trucs goofy en un seul maillage. Mesure avant d'ajouter du décor.
 
 ## Dette connue
-1. `GS` est un gros objet partagé. 2. Touches au clavier brut (pas `ctx.input`). 3. PV : `veh.invulnerable` + miroir `GS.carHp` ; flammes via `veh._R.refreshHealth()`. 4. Trafic, animaux de la v17, monstres : modèles en code ; pas de GLB. 5. Ciel : celui de la v17 (pas `common/sky`). 6. Pas encore : armes (mitrailleuse, roquettes, lames, canon amélioré), physique/vol de Libre, pause Échap avec onglet Boutique, HUD (barres, étoiles).
+1. `GS` est un gros objet partagé : à découper par système.
+2. Touches au clavier brut (`player/30-state.js`, `GS.isFwd/isBack/isLeft/isRight`), pas `ctx.input`.
+3. PV : `veh.invulnerable = true` + miroir `GS.carHp → veh.hp` ; flammes via `veh._R.refreshHealth()` (interne au module : demander `v.setHp()` à l'agent 4). Le module n'éclaire pas la cabine : lumière de cabine et couleurs éclaircies dans `vehicle.js`.
+4. Trafic, piétons, animaux, monstres : modèles en code (la v17), pas `common/people`/`common/fx` (demande 9-6-doublons-communs ouverte). Pas de GLB.
+5. `common/world/` non adopté. Ciel : celui de la v17 (à remplacer avec le monde commun). `ctx.perf.tier` non utilisé pour régler les densités.
+
+
+## Chargement (requêtes)
+- Les modules de Goofy sont **regroupés par dossier** (un fichier par groupe, ≤ 600 lignes, en-tête « Groupe de modules (…) » qui liste les anciens fichiers) : ex. `player/player-1.js` = état + voiture. Édite ces fichiers directement ; chaque section est séparée par `// ======== ancien/chemin.js ========`. L'ordre d'exécution est celui de `engine/modules.js`.
+- `index.html` contient une liste `<link rel="modulepreload">` de tous les modules chargés (99, dont ceux de `common/`). Quand tu ajoutes ou renommes un module : `python3 games/goofy/make-preload.py .` depuis la racine du dépôt.
+- Mesure : 112 requêtes jusqu'à « Jouer » (100 modules JS), toutes lancées en parallèle grâce à `modulepreload`.

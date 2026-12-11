@@ -1,17 +1,26 @@
-// Menu pause : un seul écran avec des onglets — Reprendre · Boutique · Réglages — et « Quitter » en bas.
-// Les commandes s'ouvrent depuis les réglages. Pas d'overlay séparé : Échap ouvre et ferme ce seul menu.
-// ctx.getShop() (optionnel, fourni par le jeu) renvoie { title, cash, items, onBuy } pour l'onglet Boutique.
+// Menu pause : un seul écran avec des onglets — Reprendre · Boutique · Commandes · Réglages — et « Quitter » en bas.
+// Pas d'overlay séparé : Échap ouvre et ferme ce seul menu.
+// ctx.getShop() (optionnel, fourni par le jeu) renvoie { title, cash, items, onBuy, refresh? } pour l'onglet Boutique.
+// ctx.getCommands() (optionnel) renvoie [{ keys:['Z','Q'], label:'Conduire' }, …] : liste de touches fixe (jeux qui lisent le clavier brut).
+// Sans getCommands, l'onglet Commandes montre les touches modifiables de ctx.input.
 import { h, root, clear, arrowNav, ensureTheme } from './dom.js';
 import { icon } from './icons.js';
 import { buildSettings, buildControls } from './settings.js';
 import { buildShopNode } from './shop.js';
 
-// « Reprendre » est une action (ferme la pause), pas un contenu : les deux onglets à contenu sont Boutique et Réglages.
+// « Reprendre » est une action (ferme la pause), pas un contenu.
 const TABS = [
   { id: 'reprendre', label: 'Reprendre', ic: 'play', action: true },
   { id: 'boutique', label: 'Boutique', ic: 'cart' },
+  { id: 'commandes', label: 'Commandes', ic: 'key' },
   { id: 'reglages', label: 'Réglages', ic: 'gear' },
 ];
+
+/** Liste de touches fixe (kbd + libellé), pour les jeux sans bindings complets. */
+function commandsNode(list) {
+  return h('ul', { class: 'rw-cmd-list' }, (list || []).map((r) => h('li', { class: 'rw-row' },
+    h('span', { class: 'rw-cmd-keys' }, (r.keys || []).map((k) => h('kbd', { text: k }))), h('span', { text: r.label || '' }))));
+}
 
 export function createPause(ctx, overlays) {
   let el = null, card = null, tabBar = null, body = null, current = 'reprendre';
@@ -25,7 +34,7 @@ export function createPause(ctx, overlays) {
       b.classList.toggle('rw-btn--secondary', !on && !t.action);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     }
-    card.classList.toggle('rw-panel-wide', id === 'boutique' || id === 'reglages');
+    card.classList.toggle('rw-panel-wide', id === 'boutique' || id === 'commandes' || id === 'reglages');
     clear(body);
     if (!id) {
       body.append(h('p', { class: 'rw-sub m-pause-hint', text: 'Le jeu est en pause. Échap ou « Reprendre » pour continuer.' }));
@@ -34,8 +43,11 @@ export function createPause(ctx, overlays) {
     if (id === 'boutique') {
       const s = ctx.getShop ? ctx.getShop() : null;
       body.append(buildShopNode(s || { title: 'Boutique', cash: 0, items: [] }));
+    } else if (id === 'commandes') {
+      const list = ctx.getCommands ? ctx.getCommands() : null;
+      body.append(list ? commandsNode(list) : buildControls(ctx, () => setTab(null)));
     } else if (id === 'reglages') {
-      body.append(buildSettings(ctx, () => setTab('reprendre'), () => { clear(body); body.append(buildControls(ctx, () => setTab('reglages'))); }));
+      body.append(buildSettings(ctx, () => setTab(null), () => setTab('commandes')));
     }
     const first = body.querySelector('button, input') || tabBar.querySelector('.is-current') || tabBar.querySelector('button');
     if (first) first.focus();
@@ -67,6 +79,7 @@ export function createPause(ctx, overlays) {
       ensureTheme(ctx);
       if (!el) build();
       el.hidden = false;
+      tabBar.hidden = false;                 // openSettings() la masque : on la rend toujours à la pause
       setTab(null);
     },
     close() { if (el) el.hidden = true; },
@@ -75,10 +88,10 @@ export function createPause(ctx, overlays) {
       if (!el) build();
       el.hidden = false;
       card.classList.add('rw-panel-wide');
+      tabBar.hidden = true;                  // hors pause : pas d'onglets (et on ne les détruit pas : la vraie pause en a besoin)
       clear(body);
-      body.append(buildSettings(ctx, () => { if (onClose) { el.hidden = true; onClose(); } else setTab('reprendre'); }, () => { clear(body); body.append(buildControls(ctx, () => setTab('reglages'))); }));
-      clear(tabBar);
+      body.append(buildSettings(ctx, () => { if (onClose) { el.hidden = true; onClose(); } else this.open(); }, () => { this.open(); setTab('commandes'); }));
     },
-    openControls() { this.open(); setTab('reglages'); clear(body); body.append(buildControls(ctx, () => setTab('reglages'))); },
+    openControls() { this.open(); setTab('commandes'); },
   };
 }

@@ -14,7 +14,7 @@ import { createTraffic } from './traffic/index.js';
 import { createVillagers } from './villagers.js';
 import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
-import { loadUpgrades, nextPrice, ORDER } from './drive/upgrades.js';
+import { loadUpgrades, nextPrice, ORDER, UPGRADES, MAX_LEVEL } from './drive/upgrades.js';
 import { createTrains } from './trains/index.js';
 import { createWorld, heightAt, SEA, roadAllowed, roadX, settlementNear } from '../../common/world/index.js';
 
@@ -35,7 +35,7 @@ const NIGHT_PLAN = [
 let skyT = 0, mirT = 0;
 let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
-let mode = 'car', flying = false, cruise = false, photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
+let towT = 0, mode = 'car', flying = false, cruise = false, photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
 const cur = { vehicle: 'vieille', color: 'creme' };
 const fwd = { x: 0, z: -1 };
 // argent : fourni par le module partagé common/stunts (préréglage « libre » : 1 $ tous les 30 m, sauts, tricks) ; Libre le garde et l'affiche
@@ -63,6 +63,41 @@ const shop = {
     return true;
   },
 };
+
+const ICONS = { tires: 'jump', susp: 'shield', engine: 'engine', boost: 'bolt' };
+const fmtDmg = (v) => Math.round((1 - v.hp / v.maxHp) * 100);
+/** Prix de la réparation : selon les dégâts (PV perdus, roues arrachées, voiture détruite). */
+function repairCost(v) {
+  if (!v) return 0;
+  const lost = Math.max(0, 1 - v.hp / v.maxHp);
+  return lost <= 0.004 && !v.destroyed && !(v.wheelsLost > 0) ? 0 : Math.round(10 + lost * 140 + (v.wheelsLost || 0) * 25 + (v.destroyed ? 60 : 0));
+}
+/** Contenu de l'onglet « Boutique » du menu Échap : réparation payée par le joueur + améliorations (un article par niveau). */
+function shopContent() {
+  const v = car.vehicle, items = [], rc = repairCost(v);
+  items.push({ id: 'repair', name: 'Réparer la voiture', icon: 'heart', price: rc, locked: rc === 0, note: rc === 0 ? 'Rien à réparer.' : 'Dégâts : ' + fmtDmg(v) + ' %' + (v.wheelsLost ? ' · ' + v.wheelsLost + ' roue(s) en moins' : '') });
+  for (const k of ORDER) for (let n = 1; n <= MAX_LEVEL; n++) {
+    const lvl = car.upgrades[k], u = UPGRADES[k];
+    items.push({ id: k + ':' + n, name: u.name + ' ' + n + '/' + MAX_LEVEL, icon: ICONS[k], price: u.price[n - 1], owned: lvl >= n, locked: lvl < n - 1, note: lvl < n - 1 ? 'Achète d’abord le niveau ' + (n - 1) + '.' : u.desc });
+  }
+  return {
+    title: 'Boutique', cash: Math.floor(money.total), items,
+    onBuy(it) {
+      if (it.id === 'repair') {
+        const c = repairCost(car.vehicle);
+        if (c === 0 || money.total < c) return false;
+        money.total -= c; car.vehicle.repair(); payDone();
+        ctx.ui.toast('Voiture réparée : −' + c + ' $', { kind: 'info', duration: 1800 });
+        return true;
+      }
+      return shop.buy(it.id.split(':')[0]);
+    },
+  };
+}
+function payDone() {
+  money.shown = Math.floor(money.total); hud.cash(money.shown);
+  ctx.save.set('money', money.total); ctx.save.flush && ctx.save.flush();
+}
 
 /** Argent versé par le module de cascades : cumul, sauvegarde, affichage. */
 function onMoney(e) {
@@ -126,6 +161,7 @@ export default defineGame({
     money.total = ctx.save.get('money', 0);
     Object.assign(car.upgrades, loadUpgrades(ctx.save)); car.applyUpgrades();
     car.onMoney(onMoney);
+    ctx.getShop = shopContent;                                     // onglet « Boutique » du menu Échap
     respawnCar(sp.x, sp.z, sp.yaw, 0);
     walker.place(sp.x, sp.z, sp.yaw); walker.show(false);
 
@@ -238,6 +274,14 @@ export default defineGame({
     }
     car.night = 1 - sky.daylight; car.wet = sky.weather.wetness; car.haze = Math.max(sky.weather.rain, sky.weather.snow, 1 - Math.min(1, sky.weather.fog)); world.setWetness(car.wet);
     traffic.update(dt, car.vehicle, car.night);
+    if (car.vehicle.destroyed) {                                    // voiture détruite : après 4 s la dépanneuse la remet en état (remorquage payant, au plus 150 $)
+      towT += dt;
+      if (towT > 4) {
+        towT = 0; const fee = Math.min(Math.floor(money.total), 150), v = car.vehicle;
+        money.total -= fee; v.repair(); v.state.speed = 0; v.state.vx = 0; v.state.vz = 0; payDone();
+        ctx.ui.toast(fee ? 'Voiture détruite : remorquée et réparée (−' + fee + ' $)' : 'Voiture détruite : remorquée et réparée', { kind: 'info', duration: 3500 });
+      }
+    } else towT = 0;
     { const wp = mode === 'foot' ? walker.s : vs; trains.update(dt, wp.x, wp.z, ctx.time.now); }
     thinT -= dt;                                              // toutes les 3 s : on regarde les images par seconde
     if (thinT <= 0) {

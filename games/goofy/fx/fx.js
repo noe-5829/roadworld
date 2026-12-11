@@ -1,8 +1,8 @@
 // Groupe de modules (51-particles.js, goofy-stuff.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS, host } from '../engine/shared.js';
-import { scene } from '../render/render.js';
+import { scene } from '../render/render-1.js';
 import { wrecks } from '../traffic/traffic.js';
-import { ss, surfaceAt } from '../world/world.js';
+import { ss, surfaceAt } from '../world/world-1.js';
 
 // ======== fx/51-particles.js ========
 // ================= particules : explosions, sang, fumée =================

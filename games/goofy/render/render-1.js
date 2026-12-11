@@ -1,6 +1,6 @@
 // Groupe de modules (10-rendering.js, 11-sky.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS, host } from '../engine/shared.js';
-import { DAY, DAY_PLAN, SKY_START, clamp, ss } from '../world/world.js';
+import { DAY, DAY_PLAN, SKY_START, clamp, ss } from '../world/world-1.js';
 
 // ======== render/10-rendering.js ========
 const ctx = host.ctx;                                  // le noyau, posé par game.js avant le chargement de ce module

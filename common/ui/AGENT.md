@@ -168,3 +168,9 @@ Donner à Road World une identité visuelle forte, **au plus près de la directi
 - **HUD** (`hud.js`) : titres « VIE » et « NITRO » ; vitesse sans « km/h » ; étoiles de police en icônes (`icon('star')`) ; Goofy : rangée basse symétrique (vie à gauche, vitesse au centre, nitro à droite).
 - **Gains** (`money.js`) : les montants s'empilent en petites lignes dans le coin haut droite (4 au plus, ~1,8 s) ; les billets volent toujours vers le compteur.
 - **Menu principal** (`menu/`) : toute la carte ouvre le jeu ; fond bleu nuit ; une ligne de description ; cadre intérieur de la couleur du jeu ; bouton Réglages carré avec icône cubique ; défilement molette corrigé (`touch-action` et `overscroll-behavior` de `base.css` surchargés pour le menu uniquement).
+
+## Menu Échap : onglets Reprendre · Boutique · Commandes · Réglages (+ Quitter)
+- `ctx.getShop()` (fourni par le jeu) → `{ title, cash, items:[{id,name,price,icon?,note?,owned?,locked?}], onBuy(item)→bool, refresh?()→{cash,items} }`. Avec `refresh`, la boutique relit l'argent et les articles après chaque achat (prix réel payé, réparation partielle, déblocages).
+- `ctx.getCommands()` (optionnel) → `[{ keys:['Z','↑'], label:'Avancer' }, …]` : liste fixe pour les jeux qui lisent le clavier brut (Goofy). Sans elle, l'onglet Commandes montre les touches modifiables de `ctx.input`.
+- Réglages ouverts hors pause (`ui.settings.open(onClose)`) : la barre d'onglets est **masquée**, pas détruite (bug corrigé : elle disparaissait ensuite de la vraie pause).
+- Menu ouvert : les notifications passent en bas de l'écran (`:has`) pour ne pas couvrir les onglets.

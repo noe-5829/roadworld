@@ -8,16 +8,19 @@ import { bleed, clearParticles, flushParticles, puff } from '../fx/fx.js';
 import { $, save, updateVehicleLook } from '../player/player-1.js';
 import { hpFrac, hurtEl } from '../player/player-3.js';
 import { heatStars, syncCops } from '../police/police.js';
-import { camera, envDay, hemi, lightDir, renderer, scene, setEnv, skyGroup, sun, updateSky } from '../render/render.js';
+import { camera, envDay, hemi, lightDir, renderer, scene, setEnv, skyGroup, sun, updateSky } from '../render/render-1.js';
 import { makeTrafficCar, traffic, wrecks } from '../traffic/traffic.js';
-import { BIOME_NAMES, CH, ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt } from '../world/world.js';
+import { BIOME_NAMES, CH, ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt, uOrigin } from '../world/world-1.js';
+import { chunks, cullChunks, water } from '../world/world-2.js';
 import { GOOFY } from '../config.js';
 import { listVehicles } from '../../../common/vehicles/index.js';
 
 // ======== ui/80-display.js ========
 // ================= affichage =================
 export function syncScene(dt) {
-  const ox = 0, oz = 0;                                  // le monde commun travaille en coordonnées absolues : plus d'origine flottante
+  const ox = Math.round(GS.P.x / 1000) * 1000, oz = Math.round(GS.P.z / 1000) * 1000;
+  uOrigin.value.set(ox, oz);
+  for (const c of chunks.values()) c.group.position.set(c.cx * CH - ox, 0, c.cz * CH - oz);
   // au volant la voiture suit P ; à pied elle reste garée en PK. Ciel, eau, ombres et caméra suivent toujours le joueur.
   const B = GS.onFoot ? GS.PK : GS.P, px_ = GS.P.x - ox, pz_ = GS.P.z - oz;
   if (GS.onFoot || !GS.started) {                        // garée (à pied) ou en vitrine : on la pose ; au volant, c'est le véhicule qui se place lui-même
@@ -25,6 +28,7 @@ export function syncScene(dt) {
     GS.car.rotation.set(GS.onFoot ? GS.PK.pitch : GS.pitchV, B.yaw, GS.onFoot ? GS.PK.roll : GS.rollV);
   }
   skyGroup.position.set(px_, GS.P.y, pz_);
+  water.position.set(px_, WATER, pz_);
   if (GS.onFoot) { avatar.g.position.set(px_, GS.P.y, pz_); avatar.g.rotation.y = GS.P.yaw; avatar.g.visible = GS.camMode !== 0; } else avatar.g.visible = false;
 
   for (const T of traffic) { T.g.position.set(T.x - ox, T.y, T.z - oz); T.g.rotation.set(T.pitch, T.yaw, 0); }
@@ -95,6 +99,7 @@ export function syncScene(dt) {
     if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
   GS.car.updateMatrixWorld(true);
+  cullChunks(ox, oz);
 }
 
 // ----- décalage de la vue : la voiture reste centrée dans la zone libre à droite du panneau -----
@@ -180,7 +185,7 @@ GS.applyTheme = applyTheme;
 // Un fond uni violet, le titre, « Jouer », « Réglages » et la carte « Ta progression ». Plus de studio photo : la scène 3D n'est pas dessinée
 // tant que la partie n'a pas commencé (scene.visible = false), ce qui économise aussi le rendu.
 export const skyBg = scene.background;                   // couleur de ciel utilisée en jeu
-export function setWorldVisible(v) { GS.worldOn = v; skyGroup.visible = v; }
+export function setWorldVisible(v) { GS.worldOn = v; skyGroup.visible = v; water.visible = v; }
 export function menuSky() {
   hemi.color.set(0x8296bd); hemi.groundColor.set(0x1b1d22); hemi.intensity = 0.55;
   sun.color.set(0xfff0dc); sun.intensity = 1.6; GS.head.intensity = 0;
@@ -221,6 +226,7 @@ export function warmup() {
   // tout visible, rien ne doit être éliminé pendant ce rendu
   GS.worldOn = true; setWorldVisible(true);
   scene.background = skyBg; setEnv(envDay, 1); updateSky(0);
+  for (const c of chunks.values()) { c.group.visible = true; for (const o of c.group.children) { o.frustumCulled = false; o.visible = true; if (o.isInstancedMesh) o.castShadow = true; } }
   flushParticles(0, 0);
   renderer.compile(scene, camera);
   renderer.setScissorTest(true); renderer.setScissor(0, 0, 2, 2); renderer.setViewport(0, 0, 2, 2);
@@ -228,6 +234,7 @@ export function warmup() {
   // état « accueil » : rien n'est dessiné
   setWorldVisible(false); menuSky();
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  for (const c of chunks.values()) for (const o of c.group.children) if (!o.isInstancedMesh) o.frustumCulled = true;
   for (const o of tmp) { scene.remove(o); }
   clearParticles(); flushParticles(0, 0);
   GS.setView(false);                                    // l'habitacle ne doit pas rester visible

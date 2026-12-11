@@ -1,8 +1,9 @@
 // Groupe de modules (30-state.js, vehicle.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
-import { camera, scene } from '../render/render.js';
-import { WATER, clamp, ss, surfaceAt } from '../world/world.js';
+import { camera, scene } from '../render/render-1.js';
+import { CH, ROAD_HALF, WATER, clamp, roadOffset, ss, surfaceAt } from '../world/world-1.js';
+import { chunks, refreshChunks } from '../world/world-2.js';
 import { createVehicle, makeFir, vehicleInfo } from '../../../common/vehicles/index.js';
 import { createFx } from '../../../common/fx/index.js';
 import { createAirControl, createStuntHud, createStuntTracker } from '../../../common/stunts/index.js';
@@ -38,7 +39,7 @@ GS.worldOn = true;
 P.alt = 0; P.vy = 0; P.ay = 0; P.px = 0; P.pz = 0; P.nitLock = false;
 // rayon des chunks selon le palier de performance du noyau (ctx.perf.tier) : 3 sur un PC modeste, 4 sinon
 GS.viewR = () => (host.ctx.perf.tier && host.ctx.perf.tier.viewDistance < 400 ? 3 : 4);
-export function setR(n) { if (GS.R !== n) { GS.R = n; if (host.world) host.world.setThin(n <= 3 ? 0.6 : 1); } }
+export function setR(n) { if (GS.R !== n) { GS.R = n; refreshChunks(true); } }
 
 export const keys = {};
 export const $ = id => document.getElementById(id);
@@ -142,8 +143,37 @@ export const RED = 0xb91c1c, GOLD = 0xffb340;
 let ORX = 0, ORZ = 0;                                   // origine courante : scène = monde − origine
 export const origin = () => [ORX, ORZ];
 
-// ---- le monde, tel que le véhicule le voit : relief, routes, arbres, rochers, bâtiments (common/world) ----
-const world = host.world.vehicleWorld({ solid: true });
+// ---- le monde, tel que le véhicule le voit ----
+const world = {
+  groundAt: (x, z) => Math.max(surfaceAt(x + ORX, z + ORZ), WATER),
+  surface: (x, z) => {
+    const X = x + ORX, Z = z + ORZ;
+    if (surfaceAt(X, Z) < WATER) return 'water';
+    return Math.abs(roadOffset(X, Z)) < ROAD_HALF + 1.5 ? 'road' : 'dirt';
+  },
+  // arbres, rochers, bâtiments, train : cylindres verticaux (tronc au sol, houppier en l'air) — mêmes règles que la v17
+  blocked(x, z, r, alt) {
+    const X = x + ORX, Z = z + ORZ, pcx = Math.floor(X / CH), pcz = Math.floor(Z / CH), air = alt > 1.5;
+    let best = null, bd = 1e9;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const c = chunks.get((pcx + dx) + ',' + (pcz + dz));
+      if (!c) continue;
+      for (const t of c.solids) {
+        if (t.air && !air) continue;                    // parties hautes (réservoir, panneau) : on passe dessous au sol
+        let rad = t.r;
+        if (air) {
+          if (alt > t.ct) continue;
+          if (alt + 1.3 > t.cb && t.cr > rad) rad = t.cr;
+        }
+        const ex = X - t.x, ez = Z - t.z, rr = rad + r, d2 = ex * ex + ez * ez;
+        if (d2 >= rr * rr) continue;
+        const d = Math.sqrt(d2) || 0.001;
+        if (d - rr < bd) { bd = d - rr; best = { nx: ex / d, nz: ez / d }; }
+      }
+    }
+    return best || false;
+  },
+};
 
 // ---- effets et véhicule ----
 export const fx = createFx(ctx);
@@ -304,6 +334,11 @@ function mirrorHp() {
 }
 export function driveStep(dt) {
   const P = GS.P, s = veh.state, dead = GS.gameOver;
+  const ox = Math.round(P.x / 1000) * 1000, oz = Math.round(P.z / 1000) * 1000;
+  if (ox !== ORX || oz !== ORZ) {                                              // origine flottante : le monde est recalé
+    const dx = ox - ORX, dz = oz - ORZ; ORX = ox; ORZ = oz;
+    ctx.events.emit('world:rebase', { dx, dz }); veh.rebase(dx, dz);
+  }
   mirrorHp();
   // ce que les autres systèmes ont pu changer (poussée d'un autre véhicule, d'un mur, d'un boss) entre dans le véhicule
   s.x = P.x - ORX; s.z = P.z - ORZ; s.yaw = P.yaw; s.vx = P.vx; s.vz = P.vz;
