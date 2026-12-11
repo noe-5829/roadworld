@@ -120,3 +120,6 @@ Noé : Goofy (monde de Libre) était « ultra bugué » : routes moches qui disp
 
 ## 11 déc. (nuit) — lot 26
 Retour de test de Noé : Goofy stable OK. Corrigé : panneaux d'aide/boutique masqués au départ (H les ramène) ; nitro acceptée aussi avec **Maj** (Tab seul n'est pas fiable sur Mac). À tester par Noé : jauge de nitro qui descend avec Maj ou Tab (si elle ne descend toujours pas, vérifier qu'aucune triche « nitro infinie » n'est active dans la page des triches). Décisions de Noé : fluidité d'abord (chantier agent 9, cible ≤ 150 000 triangles) ; migration sur le monde commun plus tard, seulement si aussi propre.
+
+## 11 déc. (nuit) — lot 27
+Jauge de nitro (et toutes les barres du HUD) figée : la transition CSS `steps(5)` du composant `.rw-bar` se relançait à chaque image, la barre ne bougeait presque jamais. Corrigé par `transition: none` dans `common/ui/hud.css` (Goofy, Arcade, Libre). Vérifié dans Chromium : la jauge descend 1,00 → 0,65 → 0,29 → 0,02 avec Maj, puis se recharge. À noter à l'agent 6 : ne pas remettre de transition sur les barres de jeu.

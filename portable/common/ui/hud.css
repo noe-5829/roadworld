@@ -107,3 +107,6 @@
 
 /* Goofy : le panneau de gauche (biome, compteurs, aide des touches) quitte l'écran de jeu ; les touches vivent dans Échap → Commandes */
 .hud--goofy .g-panel { display: none; }
+
+/* Barres du HUD (nitro, vie, munitions) : valeur posée à chaque image → aucune transition (une transition relancée à chaque image ne bouge jamais : la barre restait figée). */
+.hud--goofy .rw-bar > i, .hud--arcade .rw-bar > i, .hud--libre .rw-bar > i { transition: none; }
