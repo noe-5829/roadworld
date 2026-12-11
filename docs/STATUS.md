@@ -108,3 +108,6 @@ Fusionnés : Goofy livraison 2 (agent 2 : Goofy tourne maintenant sur `common/wo
 
 ## 11 déc. — lot 22
 Fusionnés : agent 9 lot 3 (banc de chargement, serveur H2, mesure M1, PERFORMANCE.md), agent 7 étape A (monstres, boss et araignée de Goofy sur `common/creatures`), Goofy sol dessiné (`surfaceAt` = relief affiché). **Chef** : `animals.js` et `bosses.js` d'agent 7 importaient l'ancien monde (`world-1/2`, `render-1`) → remis sur `world.js` / `render.js` ; `render-1.js` et `render-2.js` supprimés (morts). Le zip « agent-3-livraison1 » (icônes NAS) n'est pas Road World : non fusionné. Smoke : Goofy 0 erreur (107 appels, 86 k tris), Libre 0, Arcade 0 ; check-imports OK ; racine 661 fichiers 16,9 Mo.
+
+## 11 déc. — lot 23
+Libre : train refait avec le Train Pack (agent 1, livraison 19) : locomotive à vapeur + wagons, fret ou TGV, sens fixe, chargement en arrière-plan (~5 Mo après « Jouer »). Les GLB de `assets/bibliotheque/train/` entrent dans la version hors connexion.

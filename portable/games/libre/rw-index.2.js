@@ -17882,8 +17882,6 @@ void main() {
     track.receiveShadow = true;
     group.add(track);
     ctx2.scene.add(group);
-    const colors = [3100554, 12076333, 13214266, 12076333];
-    const L3 = (hex3) => new THREE2.Color(...lin(hex3));
     const state = { idx: null, k: null, trains: /* @__PURE__ */ new Map(), win: { idx: null, k: null } };
     const trackSide = (idx) => {
       if (sideCache.has(idx)) return sideCache.get(idx);
@@ -17915,30 +17913,11 @@ void main() {
       }
       return best;
     };
-    function schedule(idx, k, now) {
-      const c = (now + hash(idx, k) * CYCLE) % CYCLE, zA = k * SEG3 + MARGIN, span = SEG3 - 2 * MARGIN;
-      let s, dir, stopped = true, station = 0;
-      const sm = (t) => t * t * (3 - 2 * t);
-      if (c < STOP) {
-        s = 0;
-        dir = -1;
-        station = 0;
-      } else if (c < STOP + MOVE) {
-        const t = (c - STOP) / MOVE;
-        s = span * sm(t);
-        dir = 1;
-        stopped = false;
-      } else if (c < 2 * STOP + MOVE) {
-        s = span;
-        dir = 1;
-        station = 1;
-      } else {
-        const t = (c - 2 * STOP - MOVE) / MOVE;
-        s = span * (1 - sm(t));
-        dir = -1;
-        stopped = false;
-      }
-      return { z: zA + s, dir, stopped, station };
+    const WAIT = 25, TL = (len) => (SEG3 - 2 * MARGIN - len) / V2;
+    function schedule(idx, k, now, len) {
+      const run = TL(len), cyc = run + WAIT, c = (now + hash(idx, k) * cyc) % cyc, zA = k * SEG3 + MARGIN, span = SEG3 - 2 * MARGIN;
+      const dir = hash(k, idx + 7) < 0.5 ? 1 : -1, visible = c < run, s = len / 2 + (visible ? V2 * c : 0);
+      return { z: dir > 0 ? zA + s : zA + span - s, dir, visible };
     }
     function rebuild(idx, kc) {
       const pos = [], col = [], nor = [], side = trackSide(idx);
@@ -17986,36 +17965,70 @@ void main() {
       state.win.idx = idx;
       state.win.k = kc;
     }
-    function makeTrain() {
-      const g = new THREE2.Group(), wag = [];
-      const box3 = (w, h2, l, hex3, y) => {
-        const m = new THREE2.Mesh(new THREE2.BoxGeometry(w, h2, l), new THREE2.MeshLambertMaterial({ color: L3(hex3) }));
-        m.position.set(0, y, 0);
-        m.castShadow = true;
-        return m;
-      };
-      LEN.forEach((len, i) => {
-        const w = new THREE2.Group(), h2 = i ? 3.2 : 3.4;
-        w.add(box3(2.8, h2, len, colors[i], 0.9 + h2 / 2));
-        w.add(box3(2.9, 0.5, len - 0.4, 2829102, 0.8));
-        w.add(box3(2.9, 0.7, len * 0.8, 1119256, 0.9 + h2 * 0.65));
-        w.userData = { len, off: LEN.slice(0, i).reduce((a, b) => a + b, 0) + GAP * i + len / 2 - TOTAL / 2 };
-        g.add(w);
-        wag.push(w);
+    const DIR = "../../../assets/bibliotheque/train/";
+    const PARTS = ["Locomotive_Front", "Locomotive_CoalTender", "Locomotive_PassengerWagon", "Locomotive_Wagon", "CargoTrain_Front", "CargoTrain_Wagon", "CargoTrain_WagonEmpty", "CargoTrain_WagonOpenContainer", "CargoTrain_Container", "CargoTrain_CoalContainer", "HighSpeed_Front", "HighSpeed_Wagon"];
+    const manifest3 = {};
+    for (const n of PARTS) manifest3["train/" + n] = { type: "gltf", url: new URL(DIR + n + ".glb", window.__RW_BASE + "games/libre/trains/index.js").href };
+    ctx2.loader.register(manifest3, window.__RW_BASE + "games/libre/trains/index.js");
+    let ready = false;
+    ctx2.loader.load(PARTS.map((n) => "train/" + n)).then(() => {
+      ready = true;
+    }, (e) => console.warn("[trains]", e.message || e));
+    const sizes = {};
+    const part = (n) => {
+      const src = ctx2.loader.get("train/" + n).scene, m = src.clone(true), box3 = new THREE2.Box3().setFromObject(m), c = box3.getCenter(new THREE2.Vector3());
+      m.position.set(-c.x, -box3.min.y, -c.z);
+      const w = new THREE2.Group();
+      w.add(m);
+      m.rotation.y = 0;
+      const holder = new THREE2.Group();
+      holder.add(w);
+      w.rotation.y = FRONT_ROT;
+      m.traverse((o) => {
+        if (o.isMesh) o.castShadow = true;
       });
+      sizes[n] = sizes[n] || box3.max.x - box3.min.x;
+      return { g: holder, len: sizes[n] };
+    };
+    const FRONT_ROT = Math.PI / 2;
+    const composition = (idx, k) => {
+      const r = hash(idx * 3 + 1, k * 5 + 2);
+      if (r < 0.4) return ["Locomotive_Front", "Locomotive_CoalTender", "Locomotive_PassengerWagon", "Locomotive_Wagon", "Locomotive_PassengerWagon", "Locomotive_Wagon"];
+      if (r < 0.75) {
+        const w = ["CargoTrain_Wagon", "CargoTrain_WagonEmpty", "CargoTrain_WagonOpenContainer", "CargoTrain_Container", "CargoTrain_CoalContainer"];
+        const l = ["CargoTrain_Front"];
+        for (let i = 0; i < 6; i++) l.push(w[Math.floor(hash(idx + i * 11, k + i * 7) * w.length)]);
+        return l;
+      }
+      return ["HighSpeed_Front", "HighSpeed_Wagon", "HighSpeed_Wagon", "HighSpeed_Wagon", "HighSpeed_Wagon"];
+    };
+    function makeTrain(idx, k) {
+      const g = new THREE2.Group(), wag = [], names = composition(idx, k), GAP2 = 0.5;
+      const items = names.map(part);
+      const total = items.reduce((a, b) => a + b.len, 0) + GAP2 * (items.length - 1);
+      let off = 0;
+      items.forEach((it) => {
+        it.g.userData = { len: it.len, off: total / 2 - off - it.len / 2 };
+        off += it.len + GAP2;
+        g.add(it.g);
+        wag.push(it.g);
+      });
+      g.visible = false;
       ctx2.scene.add(g);
-      return { g, wag, boxes: [], st: null };
+      return { g, wag, boxes: [], st: null, total };
     }
     function place(tr, idx, k, now) {
-      const st = schedule(idx, k, now);
+      const st = schedule(idx, k, now, tr.total);
       tr.st = st;
       tr.boxes.length = 0;
+      tr.g.visible = st.visible;
+      if (!st.visible) return;
       for (const w of tr.wag) {
-        const z = st.z + st.dir * -w.userData.off, x = trackX(idx, z), x2 = trackX(idx, z + 2);
-        const y = world2.heightAt(x, z) + 0.6, y2 = world2.heightAt(x2, z + 2) + 0.6;
+        const z = st.z + st.dir * w.userData.off, x = trackX(idx, z), z2 = z + 2 * st.dir, x2 = trackX(idx, z2);
+        const y = world2.heightAt(x, z) + 0.5, y2 = world2.heightAt(x2, z2) + 0.5;
         w.position.set(x, y, z);
         w.rotation.set(0, 0, 0);
-        w.lookAt(x2, y2, z + 2);
+        w.lookAt(x2, y2, z2);
         tr.boxes.push({ x, z, hl: w.userData.len / 2, y });
       }
     }
@@ -18028,8 +18041,9 @@ void main() {
           const key2 = idx + ":" + k;
           if (!segOk(idx, k)) continue;
           let tr = state.trains.get(key2);
+          if (!ready) continue;
           if (!tr) {
-            tr = makeTrain();
+            tr = makeTrain(idx, k);
             tr.idx = idx;
             tr.k = k;
             state.trains.set(key2, tr);
@@ -18060,21 +18074,15 @@ void main() {
     };
     return api;
   }
-  var OFF, SEG3, STOP, V2, MARGIN, MOVE, CYCLE, HALF_W, LEN, GAP, TOTAL, sideCache, hash;
+  var OFF, SEG3, V2, MARGIN, HALF_W, sideCache, hash;
   var init_trains = __esm({
     "games/libre/trains/index.js"() {
       init_world();
       OFF = 18;
       SEG3 = 700;
-      STOP = 0;
       V2 = 26;
       MARGIN = 150;
-      MOVE = (SEG3 - 2 * MARGIN) / V2;
-      CYCLE = 2 * (STOP + MOVE);
       HALF_W = 1.5;
-      LEN = [12, 16, 16, 16];
-      GAP = 1.2;
-      TOTAL = LEN.reduce((a, b) => a + b, 0) + GAP * 3;
       sideCache = /* @__PURE__ */ new Map();
       hash = (a, b) => {
         let h2 = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263);
