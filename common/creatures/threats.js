@@ -30,7 +30,7 @@ export const AI = {
 const REASONS = { tirage: 1, tracker: 1, joueur: 1 };                 // 'forcé' en plus si allowForced
 
 export function createThreats(opts) {
-  const o = opts || {}, THREE = o.THREE || (typeof globalThis !== 'undefined' ? globalThis.THREE : undefined), rng = o.rng || Math.random;
+  const o = opts || {}, ramK = opts && opts.ramDamage !== undefined ? opts.ramDamage : 0.28, THREE = o.THREE || (typeof globalThis !== 'undefined' ? globalThis.THREE : undefined), rng = o.rng || Math.random;
   const ground = o.groundAt || (() => 0), accept = o.accept || null, maxActive = o.maxActive || 9, activeR = o.activeRadius || 240, dScale = o.damageScale === undefined ? 1 : o.damageScale;
   const list = [], alive = [], byReason = { tirage: 0, tracker: 0, joueur: 0, 'forcé': 0 };
   let uid = 0, hitsOnPlayer = 0, kills = 0, lastDiff = 0;
@@ -49,7 +49,7 @@ export function createThreats(opts) {
   }
 
   function hurtPlayer(m, dmg, kind, tg, px, pz, knock) {
-    const d = dmg * dScale * (1 + 0.4 * lastDiff); hitsOnPlayer++;
+    const d = dmg * dScale * (1 + 0.4 * lastDiff) * (m && m.boss ? 1.25 : 1); hitsOnPlayer++;
     if (o.onHitPlayer) o.onHitPlayer({ damage: d, kind, monster: m, type: m.type, point: { x: px, y: (tg.y || 0) + 0.8, z: pz }, dir: { x: tg.x - m.x, z: tg.z - m.z }, knock: knock || 0 });
   }
 
@@ -58,11 +58,12 @@ export function createThreats(opts) {
     if (!id || !AI[id]) return null;
     const why = op.reason;
     if (!(REASONS[why] || (why === 'forcé' && o.allowForced)) || alive.length >= maxActive) return null;   // règle : pas de monstre sans raison claire
-    const cr = createCreature(id, { THREE, style: o.style, variant: op.variant || 0, scale: 0.94 + rng() * 0.14, shadows: o.shadows !== false, lod: true });
+    const cr = createCreature(id, { THREE, style: o.style, variant: op.variant || 0, scale: (op.scaleMul || 1) * (0.94 + rng() * 0.14), shadows: o.shadows !== false, lod: true });
+    if (op.hpMul) { cr.hp *= op.hpMul; cr.maxHp *= op.hpMul; }                       // difficulté, boss : plus de points de vie
     if (o.parent) o.parent.add(cr.group);
     const ai = AI[id], x = op.x || 0, z = op.z || 0, h = op.yaw !== undefined ? op.yaw : rng() * TAU;
     const m = { id: ++uid, type: id, cr, ai, reason: why, x, z, h, sp: 0, turn: 0, st: ai.style === 'ambush' ? 'dormant' : 'idle', t: 0, cd: 1 + rng(), flank: (list.length * 2.39996) % TAU + rng() * 0.4, speedMul: 0.9 + rng() * 0.22,
-      rad: cr.info.radius * 0.55, wk: cr.info.walkSpeed, run: cr.info.runSpeed, lock: 0, did: false, rt: 0, ramCd: 0, kx: 0, kz: 0, airY: 0, leap: null, sign: rng() < 0.5 ? 1 : -1, wob: rng() * 10, dead: false, provoked: false, fled: false, shot: false };
+      rad: cr.info.radius * 0.55, wk: cr.info.walkSpeed, run: cr.info.runSpeed, lock: 0, did: false, rt: 0, ramCd: 0, kx: 0, kz: 0, airY: 0, leap: null, sign: rng() < 0.5 ? 1 : -1, wob: rng() * 10, dead: false, removed: false, boss: !!op.boss, provoked: false, fled: false, shot: false };
     cr.group.position.set(x, ground(x, z), z); cr.group.rotation.y = h; cr.play('idle');
     cr.onDamage = () => { m.provoked = true; };
     cr.onDeath = () => { m.dead = true; kills++; if (o.onKill) o.onKill(m); };
@@ -71,9 +72,9 @@ export function createThreats(opts) {
   }
 
   /** Chemin normal : le plan de planSpawn / du tracker (plan.threats). Chaque menace porte `reason` ('tirage' | 'tracker'). */
-  function addFromPlan(plan) {
+  function addFromPlan(plan, extra) {
     const out = [];
-    for (const e of (plan.threats && plan.threats.length ? plan.threats : plan.threat ? [plan.threat] : [])) { const m = add(e.type, { x: e.x, z: e.z, yaw: e.yaw, variant: e.variant, reason: e.reason }); if (m) out.push(m); }
+    for (const e of (plan.threats && plan.threats.length ? plan.threats : plan.threat ? [plan.threat] : [])) { const m = add(e.type, Object.assign({ x: e.x, z: e.z, yaw: e.yaw, variant: e.variant, reason: e.reason }, extra)); if (m) out.push(m); }
     return out;
   }
 
@@ -190,13 +191,19 @@ export function createThreats(opts) {
       // choc avec la voiture : le monstre encaisse (selon la vitesse), la voiture aussi (selon la masse)
       if (m.ramCd <= 0 && (tg.speed || 0) > 5 && dist < (tg.radius || 1.5) + m.rad + 0.6) {
         m.ramCd = 0.7; const v = tg.speed, dd = Math.max(0.1, dist), dir = { x: (m.x - tg.x) / dd, y: 0.3, z: (m.z - tg.z) / dd }, pt = { x: m.x, y: cr.info.height * 0.4, z: m.z };
-        const dmg = v * v * 0.28 * (cr.resist && cr.resist.ram !== undefined ? cr.resist.ram : 1);
+        const dmg = v * v * ramK * (cr.resist && cr.resist.ram !== undefined ? cr.resist.ram : 1);
         if (o.combat) o.combat.hit(cr, dmg, { kind: 'ram', zone: { n: 'body', m: 1 }, point: pt, dir }); else cr.damage(dmg, { kind: 'ram', point: pt, dir });
         m.kx += dir.x * Math.min(10, v * 0.5); m.kz += dir.z * Math.min(10, v * 0.5);
-        hurtPlayer(m, Math.min(30, cr.mass * v * 0.012), 'collision', tg, m.x, m.z, 0);
+        hurtPlayer(m, Math.min(16, cr.mass * v * 0.003), 'collision', tg, m.x, m.z, 0);
       }
       cr.detailByDistance(dist); cr.update(dt);
       if (m.dead) { const j = alive.indexOf(m); if (j >= 0) alive.splice(j, 1); }
+    }
+    // séparation dure : deux monstres ne se traversent jamais (le plus léger cède le plus)
+    for (let a = 0; a < alive.length; a++) for (let b = a + 1; b < alive.length; b++) {
+      const A = alive[a], B = alive[b]; if (A.dead || B.dead || A.leap || B.leap) continue;
+      const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz), min = A.rad + B.rad + 0.2;
+      if (d < min && d > 0.001) { const push = (min - d), wa = B.cr.mass / (A.cr.mass + B.cr.mass); A.x -= dx / d * push * wa; A.z -= dz / d * push * wa; B.x += dx / d * push * (1 - wa); B.z += dz / d * push * (1 - wa); }
     }
     // rochers en vol
     for (const r of rocks) {
@@ -210,7 +217,7 @@ export function createThreats(opts) {
     for (let i = alive.length - 1; i >= 0; i--) if (alive[i].dead) alive.splice(i, 1);
   }
 
-  function remove(i) { const m = list[i]; m.cr.dispose(); const j = alive.indexOf(m); if (j >= 0) alive.splice(j, 1); list.splice(i, 1); }
+  function remove(i) { const m = list[i]; m.removed = true; m.cr.dispose(); const j = alive.indexOf(m); if (j >= 0) alive.splice(j, 1); list.splice(i, 1); }
 
   return {
     add, addFromPlan, update,

@@ -1,25 +1,23 @@
+# Livraison — Agent 9, vague D, lot 3 (cumule le lot 2)
+
+Base : `main` au commit `601d9e3` (les lots 1 et 2 y sont fusionnés ; ce lot ne contient que le nouveau). Écrit : `common/render/`, `common/stunts/`, `docs/PERFORMANCE.md`, et, comme ma fiche me l'attribue, `games/goofy/make-preload.py` et le **bloc généré** `modulepreload` de `games/goofy/index.html` (aucune autre ligne de ce fichier n'a changé).
+
 ## MESSAGE POUR LE CHEF
-- **Fait (livraison 1, Agent 5 / Ciel)** : la lune est refaite (position et côté éclairé cohérents avec sa phase, bord doux, côté sombre qui n'est plus un trou noir, halo, derrière les nuages, étoiles cachées par les nuages) ; cycle jour/nuit de 600 s (nuit qui tombe vite, nuit noire ≈ 60 à 85 s, orange du coucher intact) ; les « reflets étranges sur la neige et les phares » ont une cause trouvée et un correctif prêt.
-- **Cause des triangles de phares** : le terrain est éclairé **par sommet** (`MeshLambertMaterial`, `common/world/index.js:46, 88`), donc la flaque du projecteur de Libre ressort en étoile à pointes ; et les deux cônes de phares à 14 facettes (`games/libre/drive/lights.js`) montrent leurs arêtes. Correctifs : deux lignes chez l'Agent 1 (`docs/requests/5-1-eclairage-par-pixel.md`) et un faisceau partagé que je livre (`common/sky/beams.js`, `docs/requests/5-1-phares-faisceaux.md`).
-- **Ce qui me bloque** : rien de bloquant. Goofy ne profitera de rien de ce que je fais tant que l'Agent 2 n'a pas migré sur `common/sky/` (`docs/requests/5-2-sky-goofy.md`) : à lui rappeler. **Assets** : aucun.
-- **À faire de ton côté** : (1) relancer `python3 chef/build_root.py` (nouveau fichier `common/sky/beams.js`) ; (2) décider si l'export `createHeadlightBeams` et le nouveau rythme par défaut (`dayLengthSec` 600 au lieu de 1000, météo automatique toutes les 70 à 200 s) vont dans `CONTRACT.md` / `CONTRACT-CHANGELOG.md` (rien n'a changé d'API existante) ; (3) Arcade passe `dayLengthSec` lui-même : rien ne change pour lui.
+1. **Précache** : régénérer (`python3 chef/build_root.py`) : un fichier à ajouter, `common/render/proxy.js` ; `games/goofy/index.html` a changé (onze liens ajoutés).
+2. **Chargement de Goofy, remesuré sur `601d9e3`** (3G rapide, cache vide, serveur qui compresse le texte) : le jeu est devenu plus lourd depuis ma première mesure (119 requêtes et 539 Ko, « Jouer » en 4,8 s en HTTP/2). Maintenant : **157 requêtes et 755 Ko avant « Jouer », « Jouer » en 8,0 s en HTTP/2 (objectif ≤ 10 s : tenu) et 19,4 s en HTTP/1.1 (non tenu)** ; et **66 requêtes, 2,7 Mo de modèles GLB de bâtiments après le clic**. **Les GLB se compressent à 18 % : activer la compression `.glb` sur l'hébergement ramène ces 2,7 Mo à 678 Ko** (décision d'hébergement, hors de mes dossiers). Le temps avant « Jouer » vient du nombre de requêtes, pas des octets ; le réduire en HTTP/1.1 demande d'assembler les modules en paquets : décision du chef, non faite. Détails : `docs/PERFORMANCE.md`.
+3. **Préchargement de Goofy régénéré** : `index.html` en listait 126 sur 137 (11 chargés en cascade). Gain mesuré 0,6 à 1,2 s. **À refaire à chaque ajout de module** (`python3 games/goofy/make-preload.py .`) : sans cela le gain se perd. J'ai aussi corrigé l'affichage de `make-preload.py` (il annonçait « 0 dans games/goofy »).
+4. **Gravité de Libre à 16 : le chiffre annoncé n'est pas celui que je mesure.** Banc terrain réel avec la loi de vol corrigée : g = 16 → **33 % des trajets décollent à 108 km/h**, 93 % à 144 km/h ; g = 24 → 7 % et 53 %. La décision dit « ≈ 70 % dès ~110 km/h » : il faudrait g = 12 à 14 (g = 14 : 47 %). `GRAVITY.realistic = 16` est resynchronisé dans `ramps.js`. `main` a encore `realistic.gravity = 24` et l'ancienne loi de décollage : mon correctif (`common/stunts/demo/patches/loi-de-vol-physics.patch`) s'applique toujours sans conflit ; c'est à l'Agent 8 de l'appliquer.
+5. **Pour Noé : `common/render/demo/mesure-m1.html`** : il l'ouvre dans Zen ou Helium, clique sur « Lancer » ; la page conduit chaque jeu seule et produit un JSON (fps, p95 du temps d'image, temps jusqu'au bouton « Jouer », appels, triangles, GPU, batterie). Testée sans GPU de bout en bout. **C'est la seule vraie mesure M1.**
+6. `createFarProxy` (remplaçant lointain à un mesh, 190 → 101 appels sur 20 voitures) est dans le dépôt : à intégrer dans le trafic par l'Agent 8 ou les jeux.
 
-## Ce qui a changé (tout dans `common/sky/`, sauf les demandes)
-- `dome.js` : lune (bord adouci, lumière cendrée, voile, jaune-orangé quand elle est basse, éclaire les nuages) ; les octaves fines des nuages dérivent doucement (les nuages changent de forme au fil des minutes) ; fonctions de nuages partagées avec les étoiles ; **correction** du voile de cirrus qui appelait une fonction supprimée (trouvé par les tests en qualité haute avant la livraison).
-- `stars.js` : chaque étoile s'éteint derrière un nuage et dans la lueur de la lune.
-- `index.js` : la lune suit sa phase (écart au soleil = phase × 180°) ; son côté éclairé regarde le vrai soleil ; export de `createHeadlightBeams`.
-- `plan.js`, `weather.js` : nouveau plan par défaut (600 s : aube 54 s · jour 270 s · coucher 84 s · nuit qui tombe 42 s · nuit noire ≈ 60 à 85 s · avant-aube 96 s) ; météo automatique plus fréquente.
-- `beams.js` (nouveau) : faisceaux de phares sans arête ni strate ni grain (intersection exacte du regard et du cône).
-- `demo/lab.html`, `demo/lab.js` (nouveau, outil, non précaché) : banc d'essai à caméra fixe, avec le vrai monde commun, les phares et la visée du soleil ou de la lune ; c'est ce qui a permis de photographier chaque heure et chaque météo.
-- `AGENT.md` mis à jour. Demandes : `5-1-eclairage-par-pixel`, `5-1-phares-faisceaux`, `5-2-sky-goofy` (nouvelles), réponse à `1-5-sky-ombres-fines` (acceptée, livraison 2).
+## Fiche vague D : état
+| # | Tâche | État |
+|---|---|---|
+| 1 | Goofy : appels (≤ 350), chargement (≤ 10 s, requêtes), préchargement | **Appels : tenus** : sur `601d9e3`, `smoke.py` donne **Goofy 114 appels / 81 k triangles, Libre 77 / 90 k, 0 erreur** (sans GPU : la forte baisse de Goofy par rapport aux 221 appels d'avant est à **confirmer**, le monde n'était peut-être pas entièrement construit pendant la mesure) ; pas de demande à l'agent 1 sur `22-chunks.js` : elle n'a plus d'objet tant que le chiffre n'est pas confirmé. **Chargement : tenu en HTTP/2 (8,0 s), pas en HTTP/1.1 (19,4 s)**, plus 2,7 Mo de GLB après le clic (point 2). **Requêtes : 157 avant « Jouer », non réduites.** **Préchargement : régénéré** |
+| 2 | Pop-in et z-fighting (Libre, Goofy) | **Pas commencé** |
+| 3 | Moto, backflips, touches lisibles, argent des sauts discret | **Partiel** : argent en petit bloc dans le coin (fusionné) ; moto et touches non faits |
+| 4 | Resynchroniser `GRAVITY`, vérifier avec le banc | **Fait**, avec l'écart du point 4 |
+| 5 | Script de mesure M1 pour Noé | **Fait** (`mesure-m1.html`) |
 
-## Vérifié
-- Vraies captures (rendu logiciel, Chromium sans GPU) : dans `captures/` (lune avant/après, cycle en douze images, phares sur la neige avant/après, faisceaux vus de dos, de profil, de face, ciel en qualité haute à toutes les heures, Libre en neige de nuit avant correction).
-- **Aucune erreur console** sur dix pages : banc d'essai (qualités basse, moyenne, haute, style plat, orage, monde + faisceaux), démo, Libre (nuit neige, crépuscule), Arcade. Une erreur de shader (cirrus, qualité haute) a été trouvée et corrigée avant l'envoi.
-- **Coût** : même scène, ancien et nouveau ciel, alternés, rendu logiciel : 8,6 / 8,9 · 8,9 / 8,6 · 6,1 / 6,8 images par seconde (avant / après) : pas de surcoût mesurable. Je n'ai pas de M1 : seule la comparaison avant/après compte. Lune : calculée seulement près de la lune (branche à une seule comparaison) ; étoiles : un calcul de nuage par étoile dans le vertex shader (1 400 au plus).
-- Fichiers sous 600 lignes ; aucun son ; aucun réseau.
-
-## Pas encore fait (livraison 2 et suivantes)
-- **Ombres plus fines** (tâche 4, demande `1-5`) : ombres douces, fondu de fin d'ombre, zone proche haute résolution.
-- **Goofy** (tâche 5) : dépend de la migration de l'Agent 2 (`5-2-sky-goofy`) ; je prépare ce qu'il faut de mon côté.
-- Pas vu à l'écran : le nouveau cycle dans une vraie partie de Libre (j'ai vu chaque heure dans le banc d'essai et Libre de nuit, au crépuscule et en neige) ; l'effet du correctif Phong sur le M1 (à mesurer par l'Agent 1 ou le testeur).
+## Vérifications
+Banc de chargement (3G rapide, HTTP/1.1 et HTTP/2, cache vide) ; page de mesure testée de bout en bout (Arcade et Goofy, sans GPU) ; `tools/check-imports.mjs` : rien dans mes dossiers ; `make-preload.py` : seules les lignes `modulepreload` changent. **Pas vérifié** : toute mesure de temps, de fps ou de batterie sur M1 ; le chargement en « 4G lente » (non fait) ; Goofy et Arcade en conduite avec le correctif de physique au-delà des essais précédents.

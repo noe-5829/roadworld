@@ -5181,8 +5181,128 @@ void main() {
   });
 
   // common/render/rig.js
+  function skinnedVariant(mat) {
+    let s = skinnedMats.get(mat);
+    if (!s) {
+      s = mat.clone();
+      s.skinning = true;
+      s.userData = Object.assign({}, mat.userData, { skinnedOf: mat.uuid });
+      skinnedMats.set(mat, s);
+    }
+    return s;
+  }
+  function batchRigidMeshes(THREE2, root2, opts = {}) {
+    root2.updateMatrixWorld(true);
+    const minParts = opts.minParts || 2;
+    const byMat = /* @__PURE__ */ new Map();
+    root2.traverse((o) => {
+      if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.visible || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.position) return;
+      if (opts.filter && !opts.filter(o)) return;
+      let l = byMat.get(o.material);
+      if (!l) byMat.set(o.material, l = []);
+      l.push(o);
+    });
+    const handle = { skinned: [], hidden: [], stats: { meshes: 0, skinned: 0 }, restore, dispose };
+    const rootInv = new THREE2.Matrix4().copy(root2.matrixWorld).invert();
+    const cacheMap = (() => {
+      let m = geoCache.get(THREE2);
+      if (!m) geoCache.set(THREE2, m = /* @__PURE__ */ new Map());
+      return m;
+    })();
+    for (const [mat, meshes] of byMat) {
+      if (meshes.length < minParts) continue;
+      const mats2 = meshes.map((m) => new THREE2.Matrix4().multiplyMatrices(rootInv, m.matrixWorld));
+      const key2 = opts.cacheKey ? opts.cacheKey + "|" + mat.uuid : meshes.map((m, i) => m.geometry.uuid + ":" + mats2[i].elements.map((x) => Math.round(x * 1e4)).join(",")).join("|") + "|" + mat.uuid;
+      let entry = cacheMap.get(key2);
+      if (!entry) {
+        let total = 0, hasColor = true;
+        for (const m of meshes) {
+          total += m.geometry.attributes.position.count;
+          hasColor = hasColor && !!m.geometry.attributes.color;
+        }
+        const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), col = hasColor ? new Float32Array(total * 3) : null;
+        const idx = new Uint16Array(total * 4), wgt = new Float32Array(total * 4);
+        const index = [];
+        let o = 0, anyIndex = false;
+        const v = new THREE2.Vector3(), nm = new THREE2.Matrix3();
+        meshes.forEach((m, bi) => {
+          const g = m.geometry, P3 = g.attributes.position, N2 = g.attributes.normal, C2 = g.attributes.color;
+          nm.getNormalMatrix(mats2[bi]);
+          for (let i = 0; i < P3.count; i++) {
+            v.fromBufferAttribute(P3, i).applyMatrix4(mats2[bi]);
+            pos[(o + i) * 3] = v.x;
+            pos[(o + i) * 3 + 1] = v.y;
+            pos[(o + i) * 3 + 2] = v.z;
+            if (N2) {
+              v.fromBufferAttribute(N2, i).applyMatrix3(nm).normalize();
+              nor[(o + i) * 3] = v.x;
+              nor[(o + i) * 3 + 1] = v.y;
+              nor[(o + i) * 3 + 2] = v.z;
+            }
+            if (col) {
+              col[(o + i) * 3] = C2.getX(i);
+              col[(o + i) * 3 + 1] = C2.getY(i);
+              col[(o + i) * 3 + 2] = C2.getZ(i);
+            }
+            idx[(o + i) * 4] = bi;
+            wgt[(o + i) * 4] = 1;
+          }
+          if (g.index) {
+            anyIndex = true;
+            for (let i = 0; i < g.index.count; i++) index.push(g.index.getX(i) + o);
+          } else for (let i = 0; i < P3.count; i++) index.push(o + i);
+          o += P3.count;
+        });
+        const geo2 = new THREE2.BufferGeometry();
+        geo2.setAttribute("position", new THREE2.BufferAttribute(pos, 3));
+        geo2.setAttribute("normal", new THREE2.BufferAttribute(nor, 3));
+        if (col) geo2.setAttribute("color", new THREE2.BufferAttribute(col, 3));
+        geo2.setAttribute("skinIndex", new THREE2.BufferAttribute(idx, 4));
+        geo2.setAttribute("skinWeight", new THREE2.BufferAttribute(wgt, 4));
+        geo2.setIndex(total > 65535 ? new THREE2.BufferAttribute(new Uint32Array(index), 1) : new THREE2.BufferAttribute(new Uint16Array(index), 1));
+        geo2.computeBoundingSphere();
+        geo2.boundingSphere.radius = geo2.boundingSphere.radius * (opts.inflate || 1.6) + 0.2;
+        geo2.userData.shared = true;
+        entry = { geometry: geo2 };
+        cacheMap.set(key2, entry);
+      }
+      const skel = new THREE2.Skeleton(meshes);
+      const sm = new THREE2.SkinnedMesh(entry.geometry, skinnedVariant(mat));
+      sm.name = opts.name || "rigid-batch";
+      sm.frustumCulled = opts.frustumCulled !== false;
+      sm.castShadow = meshes.some((m) => m.castShadow);
+      sm.receiveShadow = meshes.some((m) => m.receiveShadow);
+      sm.renderOrder = meshes[0].renderOrder;
+      root2.add(sm);
+      sm.updateMatrixWorld(true);
+      sm.bind(skel, sm.matrixWorld);
+      for (const m of meshes) {
+        m.visible = false;
+        handle.hidden.push(m);
+      }
+      handle.skinned.push(sm);
+      handle.stats.meshes += meshes.length;
+      handle.stats.skinned++;
+      handle._skeletons = (handle._skeletons || []).concat(skel);
+    }
+    function restore() {
+      for (const s of handle.skinned) s.parent && s.parent.remove(s);
+      for (const m of handle.hidden) m.visible = true;
+      handle.skinned.length = 0;
+      handle.hidden.length = 0;
+      if (handle._skeletons) handle._skeletons.forEach((k) => k.dispose());
+      handle._skeletons = [];
+    }
+    function dispose() {
+      restore();
+    }
+    return handle;
+  }
+  var skinnedMats, geoCache;
   var init_rig = __esm({
     "common/render/rig.js"() {
+      skinnedMats = /* @__PURE__ */ new WeakMap();
+      geoCache = /* @__PURE__ */ new WeakMap();
     }
   });
 
@@ -16961,7 +17081,7 @@ void main() {
     const g = def.gait, k = g.kind, seed = Math.random() * TAU3, isQuad = def.rig === "quad";
     let cycle = seed, amp = 0, t = seed * 3, fl = seed, sw = seed;
     let lk = 0, lyaw = 0, al = 0;
-    let hGone = false, tGone = false;
+    let hGone = false, tGone = false, batch = null;
     let bk = 0, pt = 0, gr = 0, grT = 3 + Math.random() * 6, grD = 0;
     const dRoll = def.deathRoll !== void 0 ? def.deathRoll : k === "crawl" ? Math.PI : k === "fly" || k === "swim" ? 3 : 1.5;
     const dLift = def.deathLift !== void 0 ? def.deathLift : k === "crawl" ? def.height * 0.95 : k === "fly" || k === "swim" ? 0 : def.height * 0.1;
@@ -17037,7 +17157,7 @@ void main() {
       pitch: 0,
       glide: 0,
       parts,
-      info: { height: def.height * scale, length: def.length * scale, radius: def.radius * scale, triangles: baked.tris | 0, drawCalls: 1 + (head ? 1 : 0) + (tail ? 1 : 0) + limbs.length, walkSpeed: g.walk, runSpeed: g.run },
+      info: { height: def.height * scale, length: def.length * scale, radius: def.radius * scale, triangles: baked.tris | 0, drawCalls: noMesh ? 1 + (head ? 1 : 0) + (tail ? 1 : 0) + limbs.length : 1, walkSpeed: g.walk, runSpeed: g.run },
       /** 'idle' | 'walk' | 'run' (ou { speed } en m/s). La créature ne se déplace pas : le jeu déplace `group`. */
       play(anim, o) {
         C2.anim = anim;
@@ -17104,7 +17224,9 @@ void main() {
       setDetail(level) {
         if (noMesh || !lodObj || level === C2.detail) return;
         C2.detail = level;
-        for (let i = 0; i < meshes.length; i++) meshes[i].visible = level === 0;
+        if (batch) {
+          for (const s of batch.skinned) s.visible = level === 0;
+        } else for (let i = 0; i < meshes.length; i++) meshes[i].visible = level === 0;
         lodObj.visible = level === 1;
       },
       /** Choisit le niveau selon la distance (m) : complet sous `near`, fusionné jusqu'à `far`, masqué au-delà ; une morte reste complète. */
@@ -17248,6 +17370,7 @@ void main() {
         }
       },
       dispose() {
+        if (batch) batch.dispose();
         if (group.parent) group.parent.remove(group);
       }
     };
@@ -17258,6 +17381,7 @@ void main() {
       Object.defineProperty(L3, "gone", { get: () => q.gone });
       detachables.push(q);
     });
+    if (!noMesh && opts.batch !== false) batch = batchRigidMeshes(THREE2, group, { name: "creature-skin", cacheKey: id + "|" + style + "|" + variant + "|" + scale.toFixed(3) });
     C2.update(0);
     return C2;
   }
@@ -17266,6 +17390,7 @@ void main() {
     "common/creatures/creature.js"() {
       init_geo3();
       init_combat();
+      init_render();
       init_registry();
       clamp11 = (v, a, b) => v < a ? a : v > b ? b : v;
       wrapA = (a) => {

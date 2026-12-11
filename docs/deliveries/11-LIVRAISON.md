@@ -1,29 +1,25 @@
-# Livraison — agent 7 · Créatures : règles du 9 déc. (gore Goofy, légèreté)
+# Livraison — agent 7 · Vague D, étape A : monstres, boss et araignée de Goofy branchés sur common/creatures
 
 ## MESSAGE POUR LE CHEF
-- **Fait** : les deux règles ajoutées le 9 déc. par Noé dans `docs/TRAVAIL/README.md`. (1) **Gore de Goofy violent, réaliste, « un peu horrible », uniquement dans Goofy** ; (2) **légèreté : on optimise, on ne retire rien, chargement paresseux, instances, LOD**. Ma liste (`agent-7-creatures.md`) n'a pas changé : ses 8 points étaient déjà livrés (v4, fusionnée au lot 15).
-- **Bloquant** : rien. **Assets** : aucun besoin. Seul `common/creatures/` est modifié (`gore.js` réécrit, `crowd.js`, `creature.js`, `index.js`, `demo/`, `AGENT.md`).
-- **Pour l'agent 2 (Goofy)** : il faut désormais écrire **`createGore({ game: 'goofy', … })`** ; sans `game: 'goofy'` le gore est une version inerte (rien ne s'affiche). Les agents 1 (Libre) et 3 (Arcade) n'ont rien à faire : même si quelqu'un branche le gore par erreur, il ne dessine rien.
+- **Fait (étape A)** : les monstres de Goofy sont maintenant **ceux de `common/creatures`** (IA propre à chaque monstre, dégâts sur la voiture, séparation, gore violent, zones de touche) à la place des monstres de la v17 ; le **boss** (monstre du biome, plus gros et plus costaud) et l'**araignée géante** (boutique) sont de vraies créatures du module ; **Gabriel Vatal, avec l'image sur la tête, est conservé tel quel**. Le **correctif de l'agent 9** (pièces rigides → 1 appel de rendu par créature) est posé dans `creature.js`.
+- **Pas encore fait** (étapes suivantes, une par livraison) : (B) les animaux de Goofy (`animals/animals.js` et les `wildani`) à remplacer par les modèles de la bibliothèque `assets/bibliotheque/animaux-animes/` + dinosaures + animaux de ferme, en chargement paresseux ; je commencerai par vérifier chaque GLB (squelette, animations) ; (C) l'armement de l'agent 8 sur `GS.combat` (aujourd'hui compatible via `hurtEnt`).
+- **Bloquant** : rien. Fichiers touchés : `common/creatures/` (creature, threats, spawn, AGENT.md) et `games/goofy/bosses/bosses.js`, `games/goofy/economy/wildlife.js` (fichier périmé remplacé par une note). Rien dans les fichiers des autres agents.
+- **Demandes** : agent 8 → faire appeler `GS.combat.shoot / explode / slash` avec `GS.creatureTargets()` pour profiter des zones de touche (tête ×2…), résistances et gore ; en attendant `hurtEnt` marche (1 tir = 1/3 d'un monstre). Agent 6 → `ui-2.js` importe encore `makeBoss` (devenu inutile) : à retirer quand il veut ; je le laisse exporté. Agent 2 → rien : les monstres du tracker d'economy-2 passent par mon `pushCreature` sans modification de son fichier.
 
-## 1. Gore violent et réaliste, réservé à Goofy
-- **Garde-fou dans le module** : `createGore` sans `game: 'goofy'` renvoie un gore **inerte** (mêmes méthodes, `enabled: false`, aucun dessin, aucun coût). Testé : dans Libre, une balle tue le cerf (il tombe) sans aucune goutte ni tache.
-- **Dans Goofy** (testé) : **jets de sang qui giclent par saccades** (battement) à la blessure et qui suivent la bête ; gouttes qui retombent et tachent ; **blessés qui saignent en marchant** (traînée de gouttes et de taches) ; **flaques qui s'agrandissent** sous les corps (7 s) ; éclaboussures en éventail ; **viscères et os** qui giclent ; **membres, tête, queue arrachés**, même sans mort si le coup dépasse 30 % des PV, qui volent, **saignent en vol**, rebondissent et tachent ; plus de morceaux pour roquette, lame et choc. Matière propre à chaque créature (rouge, sève ambrée, poussière de sable, bave verte, ichor de l'araignée). Style voxel : taches pixélisées.
-- **Bug corrigé en route** : sous un fort tir, les petites gouttes recyclaient les grandes flaques (un seul anneau de 74 taches). Maintenant deux anneaux (grandes flaques réservées / petites traces) : les flaques durent 50 s.
-- **Coût** : 1 appel pour toutes les gouttes, 1 pour toutes les taches, 8 morceaux au plus ; **0,1 ms par image** sous Node en plein tir ; `quality` selon le palier.
+## Ce qui a changé dans Goofy (`bosses/bosses.js`)
+- **Pont `créatures du module`** : `threats` (IA), `combat`, `gore` (`game: 'goofy'` : le gore reste dans Goofy), `croot` (repère monde décalé comme le rendu). Exposé : `GS.combat`, `GS.gore`, `GS.threats`, `GS.creatureTargets()`.
+- **Monstres de biome** : le tracker (une chance par traversée, plus forte avec niveau, vitesse, nuit, argent) appelle `pushCreature('wildmon', …)` qui les confie au module ; plus de monstres quand le niveau monte (inchangé : `extra` d'economy-2).
+- **Boss et araignée** : `spawnBoss` (monstre du biome ×2,2 PV ×1,35 taille, étiquette « BOSS pv/pv ») et `spawnSpider` sont des déclencheurs du joueur (reason `joueur`). `makeSpider` (modèle fait main) supprimé.
+- **Dégâts** : coups sur la voiture via `hurtPlayer` (griffe 14, balayage 20, frappe au sol 32, charge 24, rocher 18, coup de poing 26, morsures, saut de l'araignée 16 + morsures), × (1 + 0,4 × difficulté) ; choc de voiture : le monstre encaisse (selon la vitesse), la voiture un peu ; **toile** : ralentit la voiture ; poussée (`knock`).
+- **Compatibilité** : chaque monstre a un proxy dans `ents` (x, y, z, r, hp) : canon, explosions, météores continuent de marcher via `hurtEnt` (1 tir = 1/3 monstre, 1/14 boss, 1/22 araignée), récompense inchangée (120 / 800 / 1500 × `rewardK`), compteur de tués.
+- **Séparation** : interception de la voiture, flanquement, vitesses et tailles légèrement différentes, séparation douce et dure ; la voiture ne traverse pas les monstres.
 
-## 2. Légèreté : on optimise, on ne retire rien
-- **Chargement paresseux** (nouveau) : au chargement du module **0 modèle** n'est construit ; un modèle n'est cuit qu'au premier animal de ce type/style/variante demandé (`bakedModels(THREE)` : 0 → 2 après 2 animaux). Une foule instanciée n'existe que tant qu'elle a des membres : vide depuis `pruneAfter` secondes (30 par défaut) elle est **libérée**, et la redemander ne re-cuit rien (cache partagé). Testé.
-- **Déjà là, vérifié** : instanciation (une foule = quelques appels pour tous), niveaux de détail (complet près, fusionné = 1 appel au milieu, masqué au loin et derrière la caméra), monstres individuels à LOD, gore à pools fixes.
-- **Aucun graphisme, effet ni animal retiré** : le LOD ne masque qu'au loin ; le nombre d'animaux reste réglé par `density` / `maxAnimals`.
-
-## Mesures (démo, rendu **logiciel**, charge machine variable)
-Appels de rendu (fiables) : 80 animaux **428 → 73** ; troupeaux (28 animaux) **28** ; ambiance (24 oiseaux, 40 poissons, 60 insectes) **49** ; combat avec gore à son maximum (4 monstres, troupeau, 258 gouttes, 106 taches, 8 morceaux) **46 à 53**. Les ms CPU varient du simple au triple d'une exécution à l'autre (3,7 à 12 ms) : indicatifs seulement.
-
-## Vérifié
-Console sans erreur sur les modes combat, troupeaux, ambiance. Sous Node (Three r128) : 232 variantes de modèle sans valeur invalide ; gore inerte hors Goofy ; gore Goofy (jets, flaques, morceaux, saignement) 0 position invalide ; pools ; chargement paresseux et libération ; régression des 14 autres scénarios (combat, troupeaux, ambiance, IA des monstres). `check-imports` : rien dans `common/creatures/` (plus gros fichier : 276 lignes).
+## Mesuré dans le vrai Goofy (Chromium sans carte graphique : le jeu tourne à ~1/20 de sa vitesse, j'ai donc simulé 25 s de jeu en appelant `updateEnts` en boucle)
+Sept monstres (dont boss araignée, bouleau, colosse) autour d'une voiture immobile à 400 PV : **23 à 29 coups reçus**, chaque monstre dans son état (charge, rochers, saut/morsure de l'araignée, bouleau resté dormant à 40 m, colosse en préavis) ; tir de canon : rat roi tué en **3 tirs**, **+120 $**, jets de sang et flaques ; capture avec l'écran rouge et « Toile d'araignée ! ». Chevauchements de monstres au pire **1,5 m** autour d'une voiture immobile (leur rayon de collision est un peu petit pour les gros) ; en poursuite libre : 7,5 m d'écart minimal.
+`python3 tools/smoke.py pages --only goofy,creatures` : **0 erreur** ; Goofy 207 appels de rendu (p95), ma démo 45.
 
 ## Pas fait / limites
-- **Toujours aucune mesure sur un vrai M1** : à regarder avec F3 (surtout pendant un gros combat : ~50 appels).
-- Le sang ne tache pas la voiture ni les murs (sol seulement) ; le démembrement est ponctuel (pas de blessure qui évolue sur le corps). Aucun son.
-- Le LOD de la foule fige les bêtes à plus de ~40 m (pas de pas) : c'est le prix de 1 appel au lieu de 5 à 12 ; seuils réglables (`near`, `far`).
-- Aucun retour d'intégration des agents 1 et 2 n'était disponible.
+- **Pas de mesure sur un vrai M1.** Appels de rendu et triangles se transposent ; pas les ms.
+- Les animaux de Goofy sont encore ceux de la v17 (étape B). Aucun dinosaure ni animal de ferme encore.
+- Les monstres ne contournent pas les arbres ni les bâtiments (seulement l'eau) ; ils peuvent se coincer.
+- Aucun son. Aucun retour d'intégration des agents 1 et 2 n'était disponible.

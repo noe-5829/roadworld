@@ -6,6 +6,7 @@
 // `parts` (objet + géométrie partagée) pour dessiner des centaines d'instances en quelques appels de rendu.
 import { bakeParts, mergeBaked, TAU } from './geo.js';
 import { buildZones } from './combat.js';
+import { batchRigidMeshes } from '../render/index.js';     // pièces rigides → un SkinnedMesh (agent 9) : 1 appel de rendu par créature au lieu de 5 à 12
 import { resolveType, META } from './registry.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -104,7 +105,7 @@ export function createCreature(a, b, c) {
   const g = def.gait, k = g.kind, seed = Math.random() * TAU, isQuad = def.rig === 'quad';
   let cycle = seed, amp = 0, t = seed * 3, fl = seed, sw = seed;  // phase de marche · amplitude · temps · battement · nage
   let lk = 0, lyaw = 0, al = 0;                                    // regard (poids, angle lissé) · alerte lissée
-  let hGone = false, tGone = false;                                // tête / queue arrachées
+  let hGone = false, tGone = false, batch = null;                                // tête / queue arrachées
   let bk = 0, pt = 0, gr = 0, grT = 3 + Math.random() * 6, grD = 0; // virage · tangage · brouter (progression, minuteur, durée)
 
   const dRoll = def.deathRoll !== undefined ? def.deathRoll : k === 'crawl' ? Math.PI : (k === 'fly' || k === 'swim') ? 3 : 1.5;
@@ -131,7 +132,7 @@ export function createCreature(a, b, c) {
     group, model, lod1: baked.lod1 || null, lod1Tris: baked.lod1Tris || 0, id, name: meta.name, kind: meta.kind, look: null, alert: 0,
     zones: baked.zones, hp: meta.hp, maxHp: meta.hp, dead: false, deadT: 0, removable: false, hurt: 0, fallSide: 1, resist: meta.resist, mass: meta.mass, blood: meta.blood, hitKind: meta.kind, onDamage: null, onDeath: null, detail: 0,
     biomes: meta.biomes.slice(), style, variant, scale, speed: 0, anim: 'idle', bank: 0, pitch: 0, glide: 0, parts,
-    info: { height: def.height * scale, length: def.length * scale, radius: def.radius * scale, triangles: baked.tris | 0, drawCalls: 1 + (head ? 1 : 0) + (tail ? 1 : 0) + limbs.length, walkSpeed: g.walk, runSpeed: g.run },
+    info: { height: def.height * scale, length: def.length * scale, radius: def.radius * scale, triangles: baked.tris | 0, drawCalls: noMesh ? 1 + (head ? 1 : 0) + (tail ? 1 : 0) + limbs.length : 1, walkSpeed: g.walk, runSpeed: g.run },
     /** 'idle' | 'walk' | 'run' (ou { speed } en m/s). La créature ne se déplace pas : le jeu déplace `group`. */
     play(anim, o) {
       C.anim = anim;
@@ -171,7 +172,8 @@ export function createCreature(a, b, c) {
     /** Niveau de détail d'une créature individuelle (créée avec `lod: true`) : 0 complet animé, 1 fusionné fixe (1 appel), −1 masqué. */
     setDetail(level) {
       if (noMesh || !lodObj || level === C.detail) return;
-      C.detail = level; for (let i = 0; i < meshes.length; i++) meshes[i].visible = level === 0; lodObj.visible = level === 1;
+      C.detail = level; if (batch) { for (const s of batch.skinned) s.visible = level === 0; } else for (let i = 0; i < meshes.length; i++) meshes[i].visible = level === 0;   // lot rigide : les pièces d'origine sont les os, jamais visibles
+      lodObj.visible = level === 1;
     },
     /** Choisit le niveau selon la distance (m) : complet sous `near`, fusionné jusqu'à `far`, masqué au-delà ; une morte reste complète. */
     detailByDistance(d, near, far) {
@@ -266,11 +268,13 @@ export function createCreature(a, b, c) {
         if (tGone) tail.scale.set(0, 0, 0);
       }
     },
-    dispose() { if (group.parent) group.parent.remove(group); },
+    dispose() { if (batch) batch.dispose(); if (group.parent) group.parent.remove(group); },
   };
   if (head) detachables.push({ name: 'head', obj: head, geo: baked.head, gone: false });
   if (tail) detachables.push({ name: 'tail', obj: tail, geo: baked.tail, gone: false });
   limbs.forEach((L, i) => { const q = { name: 'limb' + i, obj: L.o, geo: baked.limbs[i], gone: false }; Object.defineProperty(L, 'gone', { get: () => q.gone }); detachables.push(q); });
+  // une créature = 1 appel de rendu : les pièces rigides deviennent un SkinnedMesh (l'animation par code continue de piloter les pièces d'origine, qui servent d'os)
+  if (!noMesh && opts.batch !== false) batch = batchRigidMeshes(THREE, group, { name: 'creature-skin', cacheKey: id + '|' + style + '|' + variant + '|' + scale.toFixed(3) });
   C.update(0);
   return C;
 }

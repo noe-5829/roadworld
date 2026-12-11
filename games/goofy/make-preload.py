@@ -24,4 +24,4 @@ block = '<!-- modulepreload : généré (voir AGENT.md) ; garde cette liste à j
 html = re.sub(r"<!-- modulepreload :.*?-->\n(?:<link rel=\"modulepreload\"[^\n]*\n)+", '', html, flags=re.S)
 html = html.replace('<link rel="stylesheet" href="../../common/ui/base.css">', block + '<link rel="stylesheet" href="../../common/ui/base.css">', 1)
 open(PAGE, 'w', encoding='utf-8').write(html)
-print(len(order), 'modules préchargés ;', sum(1 for p in order if '/games/goofy/' in p.replace(os.sep, '/')), 'dans games/goofy')
+print(len(order), 'modules préchargés ;', sum(1 for p in order if 'games/goofy/' in p.replace(os.sep, '/')), 'dans games/goofy')

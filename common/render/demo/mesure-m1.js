@@ -9,6 +9,7 @@
   const r1 = (x) => Math.round(x * 10) / 10;
   const START = `(() => { for (const e of document.querySelectorAll('button,a,[role=button]')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     if (/^\\s*(jouer|commencer|démarrer|lancer|conduire)/i.test(e.textContent || '')) { e.click(); return (e.textContent || '').trim(); } } return null; })()`;
+  const START_TEST = START.replace('e.click(); return', 'return');                        // même recherche du bouton, sans cliquer
   let stopped = false;
 
   async function machine() {
@@ -32,16 +33,20 @@
         const w = frame.contentWindow, T = w && w.THREE; if (!T || !T.WebGLRenderer || patched) return; patched = true; clearInterval(iv);
         const Orig = T.WebGLRenderer;
         class W extends Orig { constructor(...a) { super(...a); const o = this.render; this.render = function (sc, cam) { const r = o.call(this, sc, cam); const el = this.domElement;
-          if (el && (el.id === 'game' || !S.renderer)) { S.renderer = this; if (S.on) { const n = performance.now(); if (S.last) S.t.push(n - S.last); S.last = n; S.calls.push(this.info.render.calls); S.tris.push(this.info.render.triangles); } } return r; }; } }
+          if (el && (el.id === 'game' || !S.renderer)) { S.renderer = this; if (S.clicked && !S.world && this.info.render.calls >= 15) S.world = performance.now(); if (S.on) { const n = performance.now(); if (S.last) S.t.push(n - S.last); S.last = n; S.calls.push(this.info.render.calls); S.tris.push(this.info.render.triangles); } } return r; }; } }
         W.__p = true; try { T.WebGLRenderer = W; } catch (e) { Object.defineProperty(T, 'WebGLRenderer', { value: W }); }
         w.addEventListener('error', (e) => S.errors.push(String(e.message).slice(0, 160)));
         try { new w.PerformanceObserver((l) => { S.long += l.getEntries().length; }).observe({ entryTypes: ['longtask'] }); } catch (e) { /* non disponible */ }
       } catch (e) { /* cadre pas encore prêt */ }
     }, 4);
-    await sleep(9000);                                                   // chargement et premier rendu
+    // 1) page → bouton « Jouer » visible (attente active, 40 s au plus) : c'est le chargement que le joueur perçoit avant de pouvoir cliquer
+    let started = null; while (!started && performance.now() - t0 < 40000 && !stopped) { await sleep(100); try { if (patched) started = frame.contentWindow.eval(START_TEST); } catch (e) { /* pas prêt */ } }
     clearInterval(iv); if (!patched) { res.erreur = 'moniteur non installé (THREE introuvable dans le jeu)'; return res; }
-    const started = frame.contentWindow.eval(START); res.bouton = started;
-    await sleep(6000);                                                   // écran d'accueil → jeu, chargement du monde
+    res.jouerVisibleS = r1((performance.now() - t0) / 1000); await sleep(400);
+    // 2) clic → monde affiché (au moins 15 appels de rendu : le menu seul en fait moins) : génération du monde, calcul surtout
+    S.clicked = performance.now(); S.world = 0; S.on0 = true; res.bouton = frame.contentWindow.eval(START);
+    const tw = performance.now(); while (!S.world && performance.now() - tw < 30000 && !stopped) await sleep(100);
+    res.clicVersMondeS = S.world ? r1((S.world - S.clicked) / 1000) : null; await sleep(3000);
     res.chargementS = r1((performance.now() - t0) / 1000);
     const d = frame.contentDocument, key = (type, k) => d.dispatchEvent(new frame.contentWindow.KeyboardEvent(type, { key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, bubbles: true }));
     const gas = ['z', 'ArrowUp']; for (const k of gas) key('keydown', k);

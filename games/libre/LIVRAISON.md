@@ -1,7 +1,9 @@
-# Livraison — Agent 1 : neige « à bandes » (étape 7, partie sol)
+# Livraison 18 — Goofy : sol dessiné (étape 1 de l'adoption)
+
+Fichier changé : `games/goofy/world/world.js` (1 ligne). `surfaceAt` renvoie maintenant la hauteur du relief DESSINÉ (`host.world.terrainAt`, comme la voiture avec `groundAt`) au lieu de la formule (écart 0,2 à 1 m) : animaux, gens, props, explosions, caméra posés sur le même sol que la voiture. Repli sur la formule si le monde n'est pas prêt.
+
+Testé : Goofy `?city`, démarrage, conduite, 0 erreur, `check-imports` OK. Pas mesuré sur un vrai M1.
 
 ## MESSAGE POUR LE CHEF
-- Fait : le sol de neige/toundra montrait des bandes ondulées (« couches visibles ») : c'était le grain de la texture de détail (`assets/textures/world-detail.png`, shader dans `common/world/index.js`) qui se lisait en moiré sur les surfaces claires. Le grain est maintenant presque coupé sur les surfaces claires et peu colorées (neige, toundra) ; herbe, sable, bitume et béton gardent le leur. Vérifié en vue de jeu (toundra, route 0,860) : avant/après.
-- Écarté après essai : ce ne sont ni les ombres, ni les cellules lointaines.
-- Pas fait : les reflets des phares (agent 5, `common/sky/`) : je n'ai rien vu d'anormal au sol, à revoir de nuit avec lui.
-- Pas mesuré sur un vrai M1 (une multiplication de plus dans le shader du sol).
+- Merger `games/goofy/world/world.js` (seul fichier touché). Pas de changement dans les dossiers des autres.
+- Étape suivante côté Goofy : routes/carrefours et maisons de Libre (déjà dans `common/world`, donc automatiquement vus), puis packs nature/train. Je continue par étapes, Goofy reste jouable à chaque livraison.
