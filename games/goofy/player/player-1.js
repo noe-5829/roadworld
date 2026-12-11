@@ -3,7 +3,7 @@ import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { camera, scene } from '../render/render.js';
 import { WATER, clamp, ss, surfaceAt } from '../world/world.js';
-import { createVehicle, makeFir, vehicleInfo } from '../../../common/vehicles/index.js';
+import { createVehicle, makeFir, vehicleCollisions, vehicleInfo } from '../../../common/vehicles/index.js';
 import { createFx } from '../../../common/fx/index.js';
 import { createAirControl, createStuntHud, createStuntTracker } from '../../../common/stunts/index.js';
 
@@ -40,7 +40,12 @@ P.alt = 0; P.vy = 0; P.ay = 0; P.px = 0; P.pz = 0; P.nitLock = false;
 GS.viewR = () => (host.ctx.perf.tier && host.ctx.perf.tier.viewDistance < 400 ? 3 : 4);
 export function setR(n) { if (GS.R !== n) { GS.R = n; if (host.world) host.world.setThin(n <= 3 ? 0.6 : 1); } }
 
-export const keys = {};
+// Les touches viennent du noyau (ctx.input, actions déclarées dans game.js) : le menu « Commandes » les liste et les joueurs peuvent les changer.
+// `keys` garde les noms de la v17 pour le reste du code, mais lit l'état du noyau.
+export const keys = {
+  get Space() { return host.ctx.input.down('handbrake'); },
+  get Tab() { return host.ctx.input.down('nitro'); },
+};
 export const $ = id => document.getElementById(id);
 const vo = { cur: 0, tgt: 0, on: false };
 GS.vo = vo;   // décalage de la caméra : la voiture reste centrée à droite du panneau
@@ -50,7 +55,7 @@ export function applyCamMode() {
   GS.setView(inside);                                   // habitacle du module (pavillon, sapin) ou vue extérieure
 }
 
-export const kk = {}; // touches par caractère : indépendant de la disposition du clavier
+export const kk = {};
 export function setMode(m) { // 0 conduite, 1 vol, 2 turbo
   if (m !== 0 && (GS.CITY.locksMode() || GS.onFoot || GS.gameOver)) return;     // en ville, à pied ou détruit : conduite normale uniquement
   const nf = m === 1, nd = m === 2;
@@ -85,10 +90,10 @@ GS.panelMode = 0;
 
 // Commandes classiques : Z / ↑ avancer, S / ↓ reculer-freiner, Q / ← gauche, D / → droite (en voiture comme à pied).
 // Touches spéciales de Goofy : A croisière, Tab nitro, Espace drift/monter, E vol (re-appuie : retour), R turbo (re-appuie : retour), X conduite normale.
-GS.isFwd = () => !!(kk.z || keys.ArrowUp);
-GS.isBack = () => !!(kk.s || keys.ArrowDown);
-GS.isLeft = () => !!(kk.q || keys.ArrowLeft);
-GS.isRight = () => !!(kk.d || keys.ArrowRight);
+GS.isFwd = () => host.ctx.input.down('accelerate');
+GS.isBack = () => host.ctx.input.down('brake');
+GS.isLeft = () => host.ctx.input.down('left');
+GS.isRight = () => host.ctx.input.down('right');
 // capture : on prend la touche avant le HUD commun, qui la traiterait aussi (le panneau clignoterait deux fois)
 addEventListener('keydown', e => {
   if ((e.key || '').toLowerCase() !== 'h' || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
@@ -96,32 +101,24 @@ addEventListener('keydown', e => {
   if (!e.repeat && GS.started && !host.ctx.paused) setPanels((GS.panelMode + 1) % 4);
 }, true);
 
-addEventListener('keydown', e => {
-  const key = (e.key || '').toLowerCase();
-  if (e.metaKey || e.ctrlKey || e.altKey) return;      // laisse passer Cmd+R, Cmd+Q…
-  if (host.ctx.paused || GS.modalOpen) return;         // menu pause / réglages / triches ouverts : les touches du jeu sont gelées
-  keys[e.code] = true; kk[key] = true;
-  if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-  if (e.repeat) return;
-  if (key === 'g') { if (e.shiftKey) GS.clearGabrielImage(); return; }   // G : un truc goofy au hasard · Maj+G : retire l'image de Gabriel
-  if (!GS.started) { if (e.code === 'Enter' || e.code === 'NumpadEnter') $('play').click(); return; }
-  if (GS.gameOver) { if (e.code === 'Enter' || e.code === 'NumpadEnter') GS.respawn(); return; }   // voiture détruite : Entrée pour repartir
-  const dm = /^(Digit|Numpad)([0-9])$/.exec(e.code);
-  if (dm) { GS.buyShop((+dm[2] + 9) % 10); return; }          // 1…9 puis 0 = dixième article
-  if (key === 'a') GS.cruise = !GS.cruise;
-  if ((key === 's' || e.code === 'ArrowDown') && !GS.flying && !GS.dashing) GS.cruise = false;
-  if (key === 'x') setMode(0);
-  if (key === 'e') setMode(GS.flying ? 0 : 1);
-  if (key === 'r') setMode(GS.dashing ? 0 : 2);
-  if (key === 'k') GS.toggleGarage();                  // concession : toutes les voitures
-  if (key === 'u') GS.buyUpgrade();                    // voiture améliorée d'une étape
-  if (key === 'v') { GS.camMode = (GS.camMode + 1) % 3; applyCamMode(); }
-  if (key === 'f') GS.toggleCar();                   // descendre de la voiture / y remonter
-  if (key === 'c') GS.callCar();                     // rappeler la voiture (ou en recevoir une neuve)
-});
-addEventListener('keyup', e => { keys[e.code] = false; kk[(e.key || '').toLowerCase()] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in kk) kk[k] = false; });
-
+// Actions à pression unique (une fois par image, appelée par la boucle de jeu) : modes, boutique, garage, vue, descendre, rappeler…
+export function pollInput() {
+  const inp = host.ctx.input;
+  if (host.ctx.paused || GS.modalOpen) return;           // menu pause / réglages / triches / garage ouverts : les touches du jeu sont gelées
+  if (!GS.started) { if (inp.pressed('confirm')) $('play').click(); return; }
+  if (GS.gameOver) { if (inp.pressed('confirm')) GS.respawn(); return; }       // voiture détruite : Entrée pour repartir
+  for (let i = 0; i < 10; i++) if (inp.pressed('shop' + i)) { GS.buyShop((i + 9) % 10); return; }          // 1…9 puis 0 = dixième article
+  if (inp.pressed('cruise')) GS.cruise = !GS.cruise;
+  if (inp.pressed('brake') && !GS.flying && !GS.dashing) GS.cruise = false;
+  if (inp.pressed('normal')) setMode(0);
+  if (inp.pressed('fly')) setMode(GS.flying ? 0 : 1);
+  if (inp.pressed('turbo')) setMode(GS.dashing ? 0 : 2);
+  if (inp.pressed('garage')) GS.toggleGarage();          // concession : toutes les voitures
+  if (inp.pressed('upgrade')) GS.buyUpgrade();           // voiture améliorée d'une étape
+  if (inp.pressed('view')) { GS.camMode = (GS.camMode + 1) % 3; applyCamMode(); }
+  if (inp.pressed('dismount')) GS.toggleCar();           // descendre de la voiture / y remonter
+  if (inp.pressed('recall')) GS.callCar();               // rappeler la voiture (ou en recevoir une neuve)
+}
 
 host.ctx.events.on('perf:quality', () => setR(GS.viewR()));
 
@@ -147,6 +144,7 @@ const world = host.world.vehicleWorld({ solid: true });
 
 // ---- effets et véhicule ----
 export const fx = createFx(ctx);
+const collisions = vehicleCollisions(ctx);
 fx.ground = world.groundAt;
 // ---- la voiture du joueur : n'importe quel modèle du catalogue (concession : touche K) ----
 export let veh = null, dims = null;
@@ -295,7 +293,7 @@ function mirrorHp() {
   const want = clamp(GS.carHp / GS.maxCarHp(), 0, 1);
   if (want <= 0) { if (!veh.destroyed) veh.explode(1); lastHp = 0; return; }
   if (veh.destroyed) { lastHp = 0; return; }
-  if (want > lastHp + 1e-4) veh.repair((want - lastHp) * veh.maxHp);          // réparation : la tôle se redresse
+  if (want > lastHp + 1e-4) { veh.repair((want - lastHp) * veh.maxHp); if (want >= 0.999) veh.fix('all'); }          // réparation : la tôle se redresse ; à fond : roues, pièces, vitres, peinture
   else if (Math.abs(want - lastHp) > 1e-4) {                                  // dégâts du jeu : les flammes se déclenchent à 40 %
     veh.hp = want * veh.maxHp;
     if (veh._R && veh._R.refreshHealth) veh._R.refreshHealth();               // (le module n'a pas de réglage public des PV : voir LIVRAISON.md)
@@ -341,6 +339,7 @@ export function driveStep(dt) {
   P.px = P.x; P.pz = P.z;
   veh.step(dt, stunt.air.filter(ctl));
   stunt.air.update(dt, ctl); stunt.tracker.update(dt);
+  collisions.update(dt);                                  // chocs entre véhicules du module (le trafic de Goofy n'en fait pas encore partie)
   if (veh.view === 'interior') cabinShadows();
 
   if (need > s.alt && s.dashing) { s.y += (need - s.alt) * Math.min(1, dt * 6); s.alt = need; }

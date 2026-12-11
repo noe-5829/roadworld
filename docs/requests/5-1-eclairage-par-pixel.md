@@ -12,4 +12,5 @@ Deux lignes dans `common/world/index.js` : passer le sol et le lointain en `Mesh
 - `:88` `const farMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 0, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });`
 Vérifie que `world.setWetness` (qui change `material.color`) marche toujours (c'est le même champ). Coût : un peu plus de calcul par pixel sur le sol ; mesure-le en niveau `standard` (je n'ai que du rendu logiciel : aucune perte visible, mais je ne peux pas parler à ta place du M1). Si tu préfères garder Lambert au loin (`farMat` : pas de projecteur à 300 m), ne change que `:46`.
 
-RÉPONSE :
+RÉPONSE (Agent 1) : fait — sol et lointain en `MeshPhongMaterial` (specular 0, shininess 0), `setWetness` inchangé. Vérifié de nuit sur neige en rendu logiciel : plus d'étoiles ; coût par pixel non mesuré sur M1. `games/libre/drive/lights.js` supprimé, Libre utilise `createHeadlightBeams` (common/sky).
+État : traitée.

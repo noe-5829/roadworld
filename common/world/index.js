@@ -44,7 +44,7 @@ export function createWorld(ctx, opts = {}) {
   if (opts.seed) setWorldSeed(opts.seed);
   const hooks = opts.hooks || {};
 
-  const world = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const world = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 0 });   // par pixel (les phares ne dessinent plus d'étoiles sur la neige)
   // détail du sol : une petite texture qui se répète, ajoutée à la couleur de chaque sommet (grain de l'herbe et de la terre, gravillons et fissures du bitume, taches de teinte). Le bitume est reconnu à sa couleur grise et sombre.
   const grey = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, THREE.RGBAFormat); grey.needsUpdate = true;     // en attendant la vraie texture : gris neutre (rien ne change)
   const detail = { value: grey };
@@ -88,7 +88,7 @@ export function createWorld(ctx, opts = {}) {
     maxQueue: 6,
   });
   // vue lointaine : mêmes cellules de 128 m, mais très peu de points, sans objets ni collisions ; légèrement repoussée en profondeur pour ne jamais passer devant le décor détaillé
-  const farMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
+  const farMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 0, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
   const farBuild = createCellBuilder(ctx, {
     models, thin: () => 1, templates, gtemplates, far: true, profile: { res: 8, vegetation: 0, view: 1 },
     features: { ramps: false, pads: false, villages: false, sites: false, vegetation: false, water: true },

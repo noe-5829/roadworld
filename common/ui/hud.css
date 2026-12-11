@@ -104,3 +104,6 @@
 .rw-gains { position: fixed; top: calc(var(--u) * 12); right: calc(var(--u) * 2); display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--u) * .4); pointer-events: none; z-index: 45; }
 .rw-gain { padding: calc(var(--u) * .3) calc(var(--u) * .7); background: var(--rw-ink); border: 2px solid var(--rw-ink); color: var(--rw-money); font: 400 calc(var(--u) * 1.5) / 1 var(--rw-font-text); }
 .rw-gain.is-out { opacity: 0; transition: opacity .3s steps(3); }
+
+/* Goofy : le panneau de gauche (biome, compteurs, aide des touches) quitte l'écran de jeu ; les touches vivent dans Échap → Commandes */
+.hud--goofy .g-panel { display: none; }

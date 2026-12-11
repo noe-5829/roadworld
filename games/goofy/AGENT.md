@@ -17,7 +17,7 @@ Relief, biomes, végétation, routes, villages et villes viennent du monde commu
 Les modules sont **regroupés par dossier** (en-tête « Groupe de modules (…) » ; sections `// ======== ancien/chemin.js ========` ; ≤ 600 lignes). `index.html` précharge tous les modules (`modulepreload`) : régénère la liste avec `python3 games/goofy/make-preload.py .` depuis la racine du dépôt.
 
 ## Budget de rendu (PC modeste)
-350 appels, ~1 M de triangles. Mesure : `python3 tools/smoke.py pages --only goofy`. Monstres au plus 5 à 9 selon le palier.
+350 appels, ~1 M de triangles. Mesure : `python3 tools/smoke.py pages --only goofy`. Monstres au plus 5 à 9 selon le palier. Par défaut : aucun panneau à l'écran (VIE, vitesse, NITRO, $) ; H les montre.
 
 ## Dette connue
-1. `GS` est un gros objet partagé. 2. Touches au clavier brut (pas `ctx.input`). 3. PV : `veh.invulnerable` + miroir `GS.carHp` ; flammes via `veh._R.refreshHealth()`. 4. Trafic, animaux de la v17, monstres : modèles en code ; pas de GLB. 5. Ciel : celui de la v17 (pas `common/sky`). 6. Pas encore : armes (mitrailleuse, roquettes, lames, canon amélioré), physique/vol de Libre, pause Échap avec onglet Boutique, HUD (barres, étoiles).
+1. `GS` est un gros objet partagé. 2. Touches : `ctx.input` (actions déclarées dans `game.js`, lues par `pollInput` dans `player/player-1.js`) ; seule exception, la touche H (rotation des panneaux), prise en capture avant le HUD commun qui la traite aussi. 3. PV : `veh.invulnerable` + miroir `GS.carHp` ; flammes via `veh._R.refreshHealth()`. 4. Trafic, animaux de la v17, monstres : modèles en code ; pas de GLB. 5. Ciel : celui de la v17 (pas `common/sky`). 6. Pas encore : armes (mitrailleuse, roquettes, lames, canon amélioré), physique/vol de Libre, pause Échap avec onglet Boutique, HUD (barres, étoiles).

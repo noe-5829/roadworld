@@ -1,11 +1,14 @@
-# MESSAGE POUR LE CHEF — livraison 19 (train Libre + biomes Goofy)
+# MESSAGE POUR LE CHEF — livraison 20 (Libre : boutique + phares par pixel)
+
+Rattrapage : ces deux lots étaient livrés (zips 15 et 17) mais absents de `main` (lots 23/24 n'avaient que le train et les biomes). Refaits proprement sur `main` actuel.
 
 **Fait**
-- Libre : train refait avec le Train Pack (`games/libre/trains/index.js`) : locomotive devant, un seul sens par tronçon, composition fixe (vapeur / fret / TGV), modèles chargés après « Jouer ». Collision conservée.
-- Goofy : biome **Toundra** (et tous les biomes) = le vrai climat du monde commun. `common/world/index.js` exporte `biomeWeights`, `dominant`, `BW` ; `games/goofy/world/world.js` les utilise (BW = poids réels, mêmes numéros 0 Toundra … 9 Bouleaux). Avant, tout sommet enneigé était « Toundra » et l'eau/plage comptaient en plaine. Contrôle : sur 6 400 points, les 10 biomes sortent (Toundra 383, Taïga 974, Plaines 875, Forêt 1914, Jungle 622, Savane 546, Désert 213, Badlands 121, Marais 252, Bouleaux 500) ; capture Goofy en Toundra : HUD « TOUNDRA », neige, animaux.
-- Libre sol dessiné (`surfaceAt`) déjà fusionné au lot 22.
+- Boutique de Libre (menu Échap › Boutique) : réparer la voiture (prix selon les dégâts), 4 améliorations × 3 niveaux (pneus neige, suspension, moteur, turbo). Plus de réparation gratuite automatique (`veh.repair(8*dt)` supprimé). Voiture détruite : dépanneuse après 4 s, frais min(argent, 150 $), voiture remise en état. Fichiers : `games/libre/game.js`, `games/libre/drive/car.js`.
+- Phares/neige (demande `5-1-eclairage-par-pixel`) : sol et lointain en `MeshPhongMaterial` (specular 0), `common/world/index.js`. Libre utilise `createHeadlightBeams` (`common/sky`) ; `games/libre/drive/lights.js` supprimé ; `AGENT.md` mis à jour. Capture de nuit sous la neige : propre, plus d'étoiles.
+- Réponse écrite dans `docs/requests/5-1-eclairage-par-pixel.md`.
 
-**Vérifié** : `check-imports` OK, `check-licenses` OK, smoke goofy et libre : 0 erreur. Pas mesuré sur un vrai M1.
+**Vérifié** : `check-imports` OK, `check-licenses` OK, smoke libre 0 erreur, captures vues (nuit neige + boutique). Coût Phong et tout le reste non mesurés sur un vrai M1.
 
-**Pas fait** : rails avec `RailwayTrack_*`, piétons/trafic de ville (`common/people`) dans Goofy, éclairage par pixel côté Goofy (déjà dans `common/world` : à confirmer en jeu), packs nature/maisons par biome dans Goofy.
-**Bloquant** : rien. (Le smoke « goofy » donne fps(repos)=0,2 en rendu logiciel : à regarder par l'agent 9, je ne l'ai pas causé — non vérifié sur main seul.)
+**Pas fait** : rails du Train Pack ; piétons/trafic de ville dans Goofy (dossiers des agents 2/8) ; maisons/nature par biome dans Goofy ; gravité 14 et sauts (agents 8/9).
+**Limite connue** : dans la boutique, le niveau suivant d'une amélioration ne se débloque qu'à la réouverture du menu (limite de l'interface).
+**Bloquant** : rien.

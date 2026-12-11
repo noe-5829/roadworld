@@ -4,7 +4,7 @@
 // Aucun son dans Libre (demande de Noé).
 import { createSkids } from './skids.js';
 import { createVehicle, makeFir } from '../../../common/vehicles/index.js';
-import { attachBeams } from './lights.js';
+import { createHeadlightBeams } from '../../../common/sky/index.js';
 import { createRealism } from './realism.js';
 import { createStuntTracker, createAirControl, createStuntHud } from '../../../common/stunts/index.js';   // argent, sauts, tricks : module partagé (Agent 9)
 
@@ -55,7 +55,7 @@ export function createCar(ctx, world, fx) {
       baseP = { accel: veh.P.accel, maxRoad: veh.P.maxRoad, maxOff: veh.P.maxOff, latOff: veh.P.latOff, restitution: veh.P.restitution };
       veh.damageScale = 0.5;                                              // dégâts visibles mais jamais fatals (réparation automatique)
       veh.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-      beams = attachBeams(ctx, veh.group);
+      beams = createHeadlightBeams(ctx, veh.group);
       veh.place(x, z, yaw, world.groundAt(x, z));
       veh.state.speed = keepSpeed;
       ctx.scene.add(veh.group);
@@ -96,7 +96,6 @@ export function createCar(ctx, world, fx) {
       st.onPad = s.onGround && world.padAt(s.x, s.z);
       if (st.onPad) st.boost = 0.7 + 0.2 * up.boost;
       if (st.boost > 0) { st.boost -= dt; if (s.speed > 3) s.speed = Math.min(s.speed + 80 * (1 + 0.25 * up.boost) * dt, 88 + 6 * up.boost); }
-      veh.repair(8 * dt);                                                 // se répare toute seule
       if (active && !flyOn && !s.flying) tracker.update(dt);
       st.air = !s.onGround; st.airTime = st.air ? st.airTime + dt : 0; st.pitch = s.pitch; st.roll = s.roll;
       return s;

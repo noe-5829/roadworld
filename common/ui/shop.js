@@ -8,11 +8,12 @@ const fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\
 
 /**
  * buildShopNode(o) → élément DOM
- * o = { title?, cash, items: [{ id, name, price, icon?, note?, owned?, locked? }], onBuy(item) → bool, onClose? }
- * onBuy renvoie true si l'achat est fait : l'article passe « Possédé » et l'argent baisse.
+ * o = { title?, cash, items: [{ id, name, price, icon?, note?, owned?, locked? }], onBuy(item) → bool, refresh?() → { cash, items }, onClose? }
+ * onBuy renvoie true si l'achat est fait. Sans refresh : l'article passe « Possédé » et l'argent baisse du prix affiché.
+ * Avec refresh : la boutique relit l'argent et les articles du jeu (prix réel payé, réparation partielle, articles qui se débloquent).
  */
 export function buildShopNode(o = {}) {
-  const items = (o.items || []).map((x) => ({ ...x }));
+  let items = (o.items || []).map((x) => ({ ...x }));
   let cash = Number(o.cash) || 0;
   const head = h('p', { class: 'rw-shop-cash' });
   const body = h('div', { class: 'rw-shop' });
@@ -32,7 +33,10 @@ export function buildShopNode(o = {}) {
         on: { click: () => {
           if (!can) return;
           const ok = o.onBuy ? o.onBuy(it) : false;
-          if (ok) { it.owned = true; cash -= it.price || 0; render(); }
+          if (!ok) return;
+          if (o.refresh) { const r = o.refresh() || {}; if (r.items) items = r.items.map((x) => ({ ...x })); if (r.cash != null) cash = Number(r.cash) || 0; }
+          else { it.owned = true; cash -= it.price || 0; }
+          render();
         } },
       });
       body.appendChild(h('div', { class: 'rw-row rw-shop-row' + (it.owned ? ' is-owned' : '') },

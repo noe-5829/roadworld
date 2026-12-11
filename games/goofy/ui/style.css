@@ -100,3 +100,6 @@ body { font-family: var(--rw-font-text); }
 #gar-list .rw-row.cur { background: var(--rw-accent); color: var(--rw-accent-ink); }
 #gar-list .rw-row.cur .rw-val { color: var(--rw-accent-ink); }
 .hud--goofy .h-lamps { transform: scale(.55); transform-origin: right center; opacity: .85; }
+
+/* le panneau « Boutique » de l'écran de jeu est remplacé par l'onglet Boutique du menu Échap (shop/shop.js) */
+#gshop { display: none !important; }

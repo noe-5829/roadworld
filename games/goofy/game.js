@@ -11,7 +11,13 @@ export default defineGame({
   title: 'Goofy',
   saveSchema: 1,
   // Goofy repart de zéro : pas de reprise de la sauvegarde de la v17 (décision de Noé).
-  bindings: { pause: ['Escape', 'p'] },         // les touches de conduite sont lues au clavier brut (player/30-state.js) : dette, voir AGENT.md
+  bindings: {
+    accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],         // Z Q S D + flèches, voiture et à pied
+    handbrake: [' '], nitro: ['Tab', 'Shift'], cruise: ['a'], fly: ['e'], turbo: ['r'], normal: ['x'],
+    dismount: ['f'], recall: ['c'], view: ['v'], garage: ['k'], upgrade: ['u'], confirm: ['Enter'],
+    shop1: ['1'], shop2: ['2'], shop3: ['3'], shop4: ['4'], shop5: ['5'], shop6: ['6'], shop7: ['7'], shop8: ['8'], shop9: ['9'], shop0: ['0'],
+    pause: ['Escape', 'p'],
+  },         // les touches de conduite sont lues au clavier brut (player/30-state.js) : dette, voir AGENT.md
   async init(ctx) {
     host.ctx = ctx;
     // « Effacer la partie » des réglages du noyau appelle save.clear() puis recharge la page : entre les deux, le jeu continue de tourner et
