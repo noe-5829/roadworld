@@ -354,7 +354,7 @@ export function driveStep(dt) {
   const ctl = {
     throttle: thr, steer: -st, brake: 0,
     handbrake: !dead && !!keys.Space && !GS.flying && !GS.dashing,
-    nitro: !dead && !!keys.Tab,
+    nitro: !dead && !!(keys.Tab || keys.ShiftLeft || keys.ShiftRight),
     fly: GS.flying, dash: GS.dashing && !dead,
     lift: (keys.Space ? 1 : 0) - (GS.isBack() ? 1 : 0),
   };

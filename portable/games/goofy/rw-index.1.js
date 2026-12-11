@@ -10947,7 +10947,7 @@ void main() {
       steer: -st,
       brake: 0,
       handbrake: !dead && !!keys.Space && !GS.flying && !GS.dashing,
-      nitro: !dead && !!keys.Tab,
+      nitro: !dead && !!(keys.Tab || keys.ShiftLeft || keys.ShiftRight),
       fly: GS.flying,
       dash: GS.dashing && !dead,
       lift: (keys.Space ? 1 : 0) - (GS.isBack() ? 1 : 0)
@@ -18855,9 +18855,13 @@ void main() {
     GS.vo.tgt = GS.panelPx();
     GS.vo.dirty = true;
     host.ctx.ui.hud.mount("goofy");
-    GS.hudOn = true;
-    GS.panelMode = 0;
-    $("gshop").hidden = false;
+    GS.hudOn = false;
+    GS.panelMode = 3;
+    $("gshop").hidden = true;
+    host.ctx.ui.hud.panel(false);
+    GS.vo.cur = 0;
+    GS.vo.tgt = 0;
+    GS.vo.dirty = true;
     fitKeys();
   }
   function prepareMenu() {
