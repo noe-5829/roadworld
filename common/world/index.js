@@ -18,6 +18,7 @@ import { createVehicleWorld } from './vehicle-world.js';
 // Outils que les jeux utilisent pour lire la carte ou dessiner leurs propres monuments dans une cellule.
 export { heightAt, biomeOf, normalAt } from './terrain.js';
 export { biomeAt } from './shape.js';
+export { biomeWeights, dominant, BW } from './relief.js';        // climat « pur » (10 biomes, poids mélangés) : Goofy lit le biome ici, sans l'altitude ni les villes
 export { S, WARP, HWY_HALF, LANE_HALF, isHwy, halfWidth, roadX, roadZ, roadTangent, nearestRoad, roadAllowed, roadFeatures, settlementAt, settlementNear, settlementWeight } from './roads.js';
 export { MeshBuilder, template, box, cyl, blob, gable, wedge, lin, mix, shade } from './builder.js';
 export { hash2, noise2, fbm, rng } from './noise.js';

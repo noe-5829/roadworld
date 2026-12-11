@@ -9159,6 +9159,7 @@ void main() {
       init_vehicle_world();
       init_terrain();
       init_shape();
+      init_relief();
       init_roads();
       init_builder();
       init_noise();

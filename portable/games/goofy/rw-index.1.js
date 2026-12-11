@@ -6939,6 +6939,7 @@
       init_vehicle_world();
       init_terrain();
       init_shape();
+      init_relief();
       init_roads();
       init_builder();
       init_noise();
@@ -6953,10 +6954,8 @@
 
   // games/goofy/world/world.js
   function biomeAt2(x, z) {
-    const k = biomeOf(x, z);
-    lastBiome = ID[k] === void 0 ? 2 : ID[k];
-    BW2.fill(0);
-    BW2[lastBiome] = 1;
+    biomeWeights(x, z);
+    lastBiome = dominant();
     return lastBiome;
   }
   function rouletteBiome(r) {
@@ -6980,7 +6979,7 @@
     o.z = p.z;
     return { x: p.nx, z: p.nz };
   }
-  var clamp4, ss4, normAngle, DAY_PLAN, DAY, SKY_START, WATER, ROAD_SP, ROAD_HALF, BW2, BIOME_NAMES, ID, lastBiome, dominantBiome, ROULETTE, surfaceAt, roadX2, wig, roadWd, hwyK, wp, solidBlockedAt, inTown, mask;
+  var clamp4, ss4, normAngle, DAY_PLAN, DAY, SKY_START, WATER, ROAD_SP, ROAD_HALF, BIOME_NAMES, lastBiome, dominantBiome, ROULETTE, surfaceAt, roadX2, wig, roadWd, hwyK, wp, solidBlockedAt, inTown, mask;
   var init_world2 = __esm({
     "games/goofy/world/world.js"() {
       init_shared();
@@ -7002,9 +7001,7 @@
       WATER = SEA;
       ROAD_SP = S;
       ROAD_HALF = HWY_HALF;
-      BW2 = new Float32Array(10);
       BIOME_NAMES = ["Toundra", "Ta\xEFga", "Plaines", "For\xEAt", "Jungle", "Savane", "D\xE9sert", "Badlands", "Marais", "For\xEAt de bouleaux"];
-      ID = { snow: 0, taiga: 1, plains: 2, forest: 3, jungle: 4, savanna: 5, desert: 6, badlands: 7, swamp: 8, birch: 9, ocean: 2, beach: 2 };
       lastBiome = 2;
       dominantBiome = () => lastBiome;
       ROULETTE = [0.08, 0.22, 0.42, 0.58, 0.64, 0.72, 0.82, 0.88, 0.92, 1];

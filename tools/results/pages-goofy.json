@@ -1,17 +1,17 @@
 {
  "page": "goofy",
  "url": "games/goofy/",
- "date": "2026-12-11T07:15:52",
+ "date": "2026-12-11T10:37:40",
  "title": "Road World · Goofy",
  "idle": {
-  "seconds": 6.08,
-  "rafFrames": 310,
+  "seconds": 6.2,
+  "rafFrames": 261,
   "renderFrames": 1,
   "fps": 0.2,
-  "rafFps": 51,
+  "rafFps": 42.1,
   "msP50": 16.7,
   "msP95": 16.8,
-  "msMax": 567,
+  "msMax": 1517,
   "calls": {
    "p50": 47,
    "p95": 47,
@@ -36,34 +36,34 @@
   "audio": 0
  },
  "timing": {
-  "dom": 609,
-  "load": 609,
-  "first": 1481,
-  "title": 1711,
-  "ready_ms": 1711
+  "dom": 565,
+  "load": 567,
+  "first": 1207,
+  "title": 2517,
+  "ready_ms": 2517
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.05,
-  "rafFrames": 102,
-  "renderFrames": 97,
-  "fps": 16,
-  "rafFps": 16.9,
-  "msP50": 50,
-  "msP95": 83.4,
-  "msMax": 417,
+  "seconds": 6.08,
+  "rafFrames": 92,
+  "renderFrames": 87,
+  "fps": 14.3,
+  "rafFps": 15.1,
+  "msP50": 50.1,
+  "msP95": 83.2,
+  "msMax": 450,
   "calls": {
-   "p50": 54,
-   "p95": 59,
-   "max": 59
+   "p50": 55,
+   "p95": 69,
+   "max": 71
   },
   "tris": {
-   "p50": 68560,
-   "p95": 72250,
-   "max": 72250
+   "p50": 68232,
+   "p95": 76304,
+   "max": 76934
   },
   "points": 800,
   "lines": 0,
@@ -81,27 +81,27 @@
  "fatal_start": "",
  "keys": {
   "seconds": 30.07,
-  "rafFrames": 827,
-  "renderFrames": 827,
-  "fps": 27.5,
-  "rafFps": 27.5,
-  "msP50": 33.3,
+  "rafFrames": 658,
+  "renderFrames": 658,
+  "fps": 21.9,
+  "rafFps": 21.9,
+  "msP50": 50,
   "msP95": 50.1,
-  "msMax": 100,
+  "msMax": 117,
   "calls": {
-   "p50": 55,
-   "p95": 107,
-   "max": 108
+   "p50": 90,
+   "p95": 134,
+   "max": 146
   },
   "tris": {
-   "p50": 59286,
-   "p95": 85796,
-   "max": 90484
+   "p50": 80440,
+   "p95": 94814,
+   "max": 96896
   },
   "points": 800,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 124,
+  "geometries": 116,
   "textures": 11,
   "programs": 29,
   "pixelRatio": 0.6000000000000001,
@@ -122,8 +122,8 @@
  "errors": [],
  "warnings": {
   "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 80,
-  "[.WebGL-0x313c003bb200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x313c003bb200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x114400df1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x114400df1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -361,6 +361,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 49.8,
+ "seconds": 50.0,
  "browser": "158.0.8127.107"
 }
