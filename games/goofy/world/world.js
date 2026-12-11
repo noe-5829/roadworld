@@ -1,6 +1,6 @@
 // Groupe de modules (world.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS, host } from '../engine/shared.js';
-import { BIOME_FR, HWY_HALF, S, SEA, biomeOf, heightAt as wHeight, nearestRoad, roadX as wRoadX, settlementNear, settlementWeight } from '../../../common/world/index.js';
+import { BIOME_FR, HWY_HALF, S, SEA, heightAt as wHeight, nearestRoad, roadX as wRoadX, settlementNear, settlementWeight, biomeWeights, dominant, BW as WB } from '../../../common/world/index.js';
 
 // ======== world/world.js ========
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -16,13 +16,12 @@ export const CH = 128;                                     // taille d'une cellu
 export const WATER = SEA;
 export const ROAD_SP = S;                                  // pas du quadrillage des routes
 export const ROAD_HALF = HWY_HALF;
-export const BW = new Float32Array(10);
+export const BW = WB;                                      // poids de biomes du monde commun (mêmes numéros : 0 Toundra … 9 Bouleaux)
 
 // ---- biomes : le monde commun nomme ses biomes, Goofy les numérote (0 Toundra … 9 Bouleaux) ----
 export const BIOME_NAMES = ['Toundra', 'Taïga', 'Plaines', 'Forêt', 'Jungle', 'Savane', 'Désert', 'Badlands', 'Marais', 'Forêt de bouleaux'];
-const ID = { snow: 0, taiga: 1, plains: 2, forest: 3, jungle: 4, savanna: 5, desert: 6, badlands: 7, swamp: 8, birch: 9, ocean: 2, beach: 2 };
 let lastBiome = 2;
-export function biomeAt(x, z) { const k = biomeOf(x, z); lastBiome = ID[k] === undefined ? 2 : ID[k]; BW.fill(0); BW[lastBiome] = 1; return lastBiome; }
+export function biomeAt(x, z) { biomeWeights(x, z); lastBiome = dominant(); return lastBiome; }   // le CLIMAT décide (comme dans Goofy) : un sommet enneigé de forêt reste « Forêt »
 export const dominantBiome = () => lastBiome;
 const ROULETTE = [0.08, 0.22, 0.42, 0.58, 0.64, 0.72, 0.82, 0.88, 0.92, 1];
 export function rouletteBiome(r) { for (let i = 0; i < ROULETTE.length; i++) if (r < ROULETTE[i]) return i; return 2; }

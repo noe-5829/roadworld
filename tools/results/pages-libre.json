@@ -1,76 +1,76 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-11T10:33:12",
+ "date": "2026-12-11T10:38:31",
  "title": "Road World · Libre",
  "idle": {
-  "seconds": 6.47,
-  "rafFrames": 93,
-  "renderFrames": 42,
-  "fps": 6.5,
-  "rafFps": 14.4,
-  "msP50": 33.3,
-  "msP95": 150.1,
-  "msMax": 800,
+  "seconds": 6.28,
+  "rafFrames": 119,
+  "renderFrames": 80,
+  "fps": 12.7,
+  "rafFps": 18.9,
+  "msP50": 50,
+  "msP95": 100,
+  "msMax": 350,
   "calls": {
    "p50": 41,
-   "p95": 44,
-   "max": 44
-  },
-  "tris": {
-   "p50": 78035,
-   "p95": 81923,
-   "max": 81923
-  },
-  "points": 0,
-  "lines": 0,
-  "hasRenderer": true,
-  "geometries": 45,
-  "textures": 10,
-  "programs": 18,
-  "pixelRatio": 0.9,
-  "size": [
-   720,
-   405
-  ],
-  "audio": 0
- },
- "timing": {
-  "dom": 417,
-  "load": 425,
-  "first": 1384,
-  "title": 3087,
-  "ready_ms": 3087
- },
- "fatal": "",
- "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
- "errors_idle": 0,
- "started_via": "Jouer",
- "start": {
-  "seconds": 6.75,
-  "rafFrames": 151,
-  "renderFrames": 151,
-  "fps": 22.4,
-  "rafFps": 22.4,
-  "msP50": 49.9,
-  "msP95": 66.7,
-  "msMax": 117,
-  "calls": {
-   "p50": 54,
    "p95": 56,
    "max": 56
   },
   "tris": {
-   "p50": 80231,
-   "p95": 80595,
-   "max": 86459
+   "p50": 77903,
+   "p95": 87835,
+   "max": 87835
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
   "geometries": 53,
   "textures": 10,
-  "programs": 20,
+  "programs": 21,
+  "pixelRatio": 0.8,
+  "size": [
+   640,
+   360
+  ],
+  "audio": 0
+ },
+ "timing": {
+  "dom": 205,
+  "load": 205,
+  "first": 857,
+  "title": 1498,
+  "ready_ms": 1498
+ },
+ "fatal": "",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
+ "errors_idle": 0,
+ "started_via": "Jouer",
+ "start": {
+  "seconds": 6.47,
+  "rafFrames": 182,
+  "renderFrames": 182,
+  "fps": 28.1,
+  "rafFps": 28.1,
+  "msP50": 33.3,
+  "msP95": 50,
+  "msMax": 83,
+  "calls": {
+   "p50": 58,
+   "p95": 63,
+   "max": 63
+  },
+  "tris": {
+   "p50": 81971,
+   "p95": 85859,
+   "max": 85859
+  },
+  "points": 0,
+  "lines": 0,
+  "hasRenderer": true,
+  "geometries": 58,
+  "textures": 10,
+  "programs": 21,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -81,29 +81,29 @@
  "fatal_start": "",
  "keys": {
   "seconds": 30.07,
-  "rafFrames": 995,
-  "renderFrames": 995,
-  "fps": 33.1,
-  "rafFps": 33.1,
-  "msP50": 33.3,
-  "msP95": 33.4,
-  "msMax": 250,
+  "rafFrames": 684,
+  "renderFrames": 684,
+  "fps": 22.8,
+  "rafFps": 22.8,
+  "msP50": 49.9,
+  "msP95": 66.6,
+  "msMax": 150,
   "calls": {
-   "p50": 42,
-   "p95": 60,
-   "max": 74
+   "p50": 54,
+   "p95": 75,
+   "max": 89
   },
   "tris": {
-   "p50": 70833,
-   "p95": 87697,
-   "max": 116221
+   "p50": 85859,
+   "p95": 133669,
+   "max": 155305
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 93,
-  "textures": 11,
-  "programs": 21,
+  "geometries": 90,
+  "textures": 10,
+  "programs": 22,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -122,8 +122,8 @@
  "errors": [],
  "warnings": {
   "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 80,
-  "[.WebGL-0x137c003ad400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x137c003ad400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x39cc003b4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x39cc003b4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/bibliotheque/train/CargoTrain_CoalContainer.glb",
@@ -381,6 +381,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 51.2,
+ "seconds": 50.2,
  "browser": "158.0.8127.107"
 }

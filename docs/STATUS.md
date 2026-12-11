@@ -111,3 +111,6 @@ Fusionnés : agent 9 lot 3 (banc de chargement, serveur H2, mesure M1, PERFORMAN
 
 ## 11 déc. — lot 23
 Libre : train refait avec le Train Pack (agent 1, livraison 19) : locomotive à vapeur + wagons, fret ou TGV, sens fixe, chargement en arrière-plan (~5 Mo après « Jouer »). Les GLB de `assets/bibliotheque/train/` entrent dans la version hors connexion.
+
+## 11 déc. — lot 24
+Goofy : biomes réels du monde commun (agent 1 : `biomeWeights`, `dominant`, `BW` exportés par `common/world`, Toundra incluse ; 10 biomes présents sur 6 400 points). Train de Libre : identique au lot 23. Smoke : Goofy, Libre, Arcade 0 erreur ; check-imports OK. Restent pour Goofy : piétons/trafic de ville, packs nature/maisons par biome, rails.
