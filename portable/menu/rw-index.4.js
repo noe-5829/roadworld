@@ -894,7 +894,7 @@
 
   // common/ui/shop.js
   function buildShopNode(o = {}) {
-    const items = (o.items || []).map((x) => ({ ...x }));
+    let items = (o.items || []).map((x) => ({ ...x }));
     let cash = Number(o.cash) || 0;
     const head = h("p", { class: "rw-shop-cash" });
     const body = h("div", { class: "rw-shop" });
@@ -913,11 +913,16 @@
           on: { click: () => {
             if (!can) return;
             const ok = o.onBuy ? o.onBuy(it) : false;
-            if (ok) {
+            if (!ok) return;
+            if (o.refresh) {
+              const r = o.refresh() || {};
+              if (r.items) items = r.items.map((x) => ({ ...x }));
+              if (r.cash != null) cash = Number(r.cash) || 0;
+            } else {
               it.owned = true;
               cash -= it.price || 0;
-              render();
             }
+            render();
           } }
         });
         body.appendChild(h(
@@ -955,6 +960,14 @@
   });
 
   // common/ui/pause.js
+  function commandsNode(list) {
+    return h("ul", { class: "rw-cmd-list" }, (list || []).map((r) => h(
+      "li",
+      { class: "rw-row" },
+      h("span", { class: "rw-cmd-keys" }, (r.keys || []).map((k) => h("kbd", { text: k }))),
+      h("span", { text: r.label || "" })
+    )));
+  }
   function createPause(ctx, overlays) {
     let el = null, card = null, tabBar = null, body = null, current = "reprendre";
     function setTab(id) {
@@ -966,7 +979,7 @@
         b.classList.toggle("rw-btn--secondary", !on && !t.action);
         b.setAttribute("aria-selected", on ? "true" : "false");
       }
-      card.classList.toggle("rw-panel-wide", id === "boutique" || id === "reglages");
+      card.classList.toggle("rw-panel-wide", id === "boutique" || id === "commandes" || id === "reglages");
       clear(body);
       if (!id) {
         body.append(h("p", { class: "rw-sub m-pause-hint", text: "Le jeu est en pause. \xC9chap ou \xAB Reprendre \xBB pour continuer." }));
@@ -975,11 +988,11 @@
       if (id === "boutique") {
         const s = ctx.getShop ? ctx.getShop() : null;
         body.append(buildShopNode(s || { title: "Boutique", cash: 0, items: [] }));
+      } else if (id === "commandes") {
+        const list = ctx.getCommands ? ctx.getCommands() : null;
+        body.append(list ? commandsNode(list) : buildControls(ctx, () => setTab(null)));
       } else if (id === "reglages") {
-        body.append(buildSettings(ctx, () => setTab("reprendre"), () => {
-          clear(body);
-          body.append(buildControls(ctx, () => setTab("reglages")));
-        }));
+        body.append(buildSettings(ctx, () => setTab(null), () => setTab("commandes")));
       }
       const first = body.querySelector("button, input") || tabBar.querySelector(".is-current") || tabBar.querySelector("button");
       if (first) first.focus();
@@ -1026,6 +1039,7 @@
         ensureTheme(ctx);
         if (!el) build();
         el.hidden = false;
+        tabBar.hidden = false;
         setTab(null);
       },
       close() {
@@ -1036,23 +1050,21 @@
         if (!el) build();
         el.hidden = false;
         card.classList.add("rw-panel-wide");
+        tabBar.hidden = true;
         clear(body);
         body.append(buildSettings(ctx, () => {
           if (onClose) {
             el.hidden = true;
             onClose();
-          } else setTab("reprendre");
+          } else this.open();
         }, () => {
-          clear(body);
-          body.append(buildControls(ctx, () => setTab("reglages")));
+          this.open();
+          setTab("commandes");
         }));
-        clear(tabBar);
       },
       openControls() {
         this.open();
-        setTab("reglages");
-        clear(body);
-        body.append(buildControls(ctx, () => setTab("reglages")));
+        setTab("commandes");
       }
     };
   }
@@ -1066,6 +1078,7 @@
       TABS = [
         { id: "reprendre", label: "Reprendre", ic: "play", action: true },
         { id: "boutique", label: "Boutique", ic: "cart" },
+        { id: "commandes", label: "Commandes", ic: "key" },
         { id: "reglages", label: "R\xE9glages", ic: "gear" }
       ];
     }

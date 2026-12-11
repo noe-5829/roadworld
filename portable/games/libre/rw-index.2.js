@@ -2475,7 +2475,7 @@
 
   // common/ui/shop.js
   function buildShopNode(o = {}) {
-    const items = (o.items || []).map((x) => ({ ...x }));
+    let items = (o.items || []).map((x) => ({ ...x }));
     let cash = Number(o.cash) || 0;
     const head = h("p", { class: "rw-shop-cash" });
     const body = h("div", { class: "rw-shop" });
@@ -2494,11 +2494,16 @@
           on: { click: () => {
             if (!can) return;
             const ok = o.onBuy ? o.onBuy(it) : false;
-            if (ok) {
+            if (!ok) return;
+            if (o.refresh) {
+              const r = o.refresh() || {};
+              if (r.items) items = r.items.map((x) => ({ ...x }));
+              if (r.cash != null) cash = Number(r.cash) || 0;
+            } else {
               it.owned = true;
               cash -= it.price || 0;
-              render();
             }
+            render();
           } }
         });
         body.appendChild(h(
@@ -2536,6 +2541,14 @@
   });
 
   // common/ui/pause.js
+  function commandsNode(list) {
+    return h("ul", { class: "rw-cmd-list" }, (list || []).map((r) => h(
+      "li",
+      { class: "rw-row" },
+      h("span", { class: "rw-cmd-keys" }, (r.keys || []).map((k) => h("kbd", { text: k }))),
+      h("span", { text: r.label || "" })
+    )));
+  }
   function createPause(ctx2, overlays) {
     let el2 = null, card = null, tabBar = null, body = null, current = "reprendre";
     function setTab(id) {
@@ -2547,7 +2560,7 @@
         b.classList.toggle("rw-btn--secondary", !on && !t.action);
         b.setAttribute("aria-selected", on ? "true" : "false");
       }
-      card.classList.toggle("rw-panel-wide", id === "boutique" || id === "reglages");
+      card.classList.toggle("rw-panel-wide", id === "boutique" || id === "commandes" || id === "reglages");
       clear(body);
       if (!id) {
         body.append(h("p", { class: "rw-sub m-pause-hint", text: "Le jeu est en pause. \xC9chap ou \xAB Reprendre \xBB pour continuer." }));
@@ -2556,11 +2569,11 @@
       if (id === "boutique") {
         const s = ctx2.getShop ? ctx2.getShop() : null;
         body.append(buildShopNode(s || { title: "Boutique", cash: 0, items: [] }));
+      } else if (id === "commandes") {
+        const list = ctx2.getCommands ? ctx2.getCommands() : null;
+        body.append(list ? commandsNode(list) : buildControls(ctx2, () => setTab(null)));
       } else if (id === "reglages") {
-        body.append(buildSettings(ctx2, () => setTab("reprendre"), () => {
-          clear(body);
-          body.append(buildControls(ctx2, () => setTab("reglages")));
-        }));
+        body.append(buildSettings(ctx2, () => setTab(null), () => setTab("commandes")));
       }
       const first = body.querySelector("button, input") || tabBar.querySelector(".is-current") || tabBar.querySelector("button");
       if (first) first.focus();
@@ -2607,6 +2620,7 @@
         ensureTheme(ctx2);
         if (!el2) build();
         el2.hidden = false;
+        tabBar.hidden = false;
         setTab(null);
       },
       close() {
@@ -2617,23 +2631,21 @@
         if (!el2) build();
         el2.hidden = false;
         card.classList.add("rw-panel-wide");
+        tabBar.hidden = true;
         clear(body);
         body.append(buildSettings(ctx2, () => {
           if (onClose) {
             el2.hidden = true;
             onClose();
-          } else setTab("reprendre");
+          } else this.open();
         }, () => {
-          clear(body);
-          body.append(buildControls(ctx2, () => setTab("reglages")));
+          this.open();
+          setTab("commandes");
         }));
-        clear(tabBar);
       },
       openControls() {
         this.open();
-        setTab("reglages");
-        clear(body);
-        body.append(buildControls(ctx2, () => setTab("reglages")));
+        setTab("commandes");
       }
     };
   }
@@ -2647,6 +2659,7 @@
       TABS = [
         { id: "reprendre", label: "Reprendre", ic: "play", action: true },
         { id: "boutique", label: "Boutique", ic: "cart" },
+        { id: "commandes", label: "Commandes", ic: "key" },
         { id: "reglages", label: "R\xE9glages", ic: "gear" }
       ];
     }
@@ -4427,6 +4440,112 @@ void main() {
   });
 
   // common/sky/beams.js
+  function createHeadlightBeams(ctx2, group, o = {}) {
+    const THREE2 = ctx2.THREE;
+    const length = o.length ?? 30, radius = o.radius ?? 5.2, segments = o.segments ?? 24;
+    const p0 = group.position.clone(), q0 = group.quaternion.clone(), s0 = group.scale.clone();
+    group.position.set(0, 0, 0);
+    group.quaternion.identity();
+    group.scale.set(1, 1, 1);
+    group.updateMatrixWorld(true);
+    const box3 = new THREE2.Box3().setFromObject(group), size = box3.getSize(new THREE2.Vector3());
+    group.position.copy(p0);
+    group.quaternion.copy(q0);
+    group.scale.copy(s0);
+    group.updateMatrixWorld(true);
+    const sx = o.spacing ?? Math.max(1.2, size.x) * 0.3, y = o.y ?? box3.min.y + size.y * 0.42, z = o.z ?? box3.min.z - 0.05;
+    const geo2 = new THREE2.ConeGeometry(radius, length, segments, 1, true);
+    geo2.translate(0, -length / 2, 0);
+    geo2.rotateX(Math.PI / 2);
+    const vert = `varying vec3 vPos;
+    void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+    const frag = `uniform vec3 uColor; uniform float uOpacity; uniform vec3 uCam; uniform float uLen; uniform float uRad; varying vec3 vPos;
+    vec3 O; vec3 D;
+    // densit\xE9 de lumi\xE8re en un point du regard : forte pr\xE8s de l'axe, nulle au bord, plus forte pr\xE8s du phare
+    float dens(float t) {
+      vec3 P = O + D * t;
+      float u = -P.z / uLen, R = uRad * max(u, 0.0);
+      return smoothstep(R, R * 0.3, length(P.xy)) * smoothstep(0.0, 0.10, u) * (1.0 - smoothstep(0.55, 1.0, u));
+    }
+    // int\xE9grale de la densit\xE9 sur [ta, tb] : 6 points fixes dans l'intervalle (aucun tirage au hasard, donc aucun grain)
+    float integ(float ta, float tb) {
+      if (tb <= ta) return 0.0;
+      float acc = 0.0;
+      for (int i = 0; i < 6; i++) acc += dens(mix(ta, tb, (float(i) + 0.5) / 6.0));
+      return acc * (tb - ta) / 6.0;
+    }
+    void main() {
+      O = uCam;
+      float tx = length(vPos - uCam);
+      D = (vPos - uCam) / tx;
+      // Cam\xE9ra hors du faisceau : on regarde la paroi d'entr\xE9e (face avant). Dedans : on regarde la paroi de sortie (face arri\xE8re).
+      float uc = -O.z / uLen;
+      bool inside = uc > 0.0 && uc < 1.0 && length(O.xy) < uRad * uc;
+      if (gl_FrontFacing == inside) discard;
+      // tranche du faisceau : 0 \u2264 \u2212z \u2264 L
+      float tz0 = -O.z / D.z, tzL = (-uLen - O.z) / D.z;
+      float tA = max(min(tz0, tzL), 0.0), tB = max(tz0, tzL);
+      if (abs(D.z) < 1e-5) { tA = 0.0; tB = (O.z < 0.0 && O.z > -uLen) ? 400.0 : -1.0; }
+      // intersection exacte du regard et du c\xF4ne x\xB2+y\xB2 = k\xB2z\xB2
+      float k = uRad / uLen, k2 = k * k;
+      float a = dot(D.xy, D.xy) - k2 * D.z * D.z, b = dot(O.xy, D.xy) - k2 * O.z * D.z, c = dot(O.xy, O.xy) - k2 * O.z * O.z;
+      float disc = b * b - a * c, I = 0.0;
+      if (abs(a) < 1e-6) {                                              // regard parall\xE8le \xE0 la paroi : \xE9quation du premier degr\xE9
+        float tr = -c / (2.0 * b);
+        I = b > 0.0 ? integ(tA, min(tB, tr)) : integ(max(tA, tr), tB);
+      } else if (a > 0.0) {                                             // l'int\xE9rieur est entre les deux racines
+        if (disc > 0.0) { float sq = sqrt(disc); I = integ(max((-b - sq) / a, tA), min((-b + sq) / a, tB)); }
+      } else {                                                          // regard presque dans l'axe : l'int\xE9rieur est en dehors des racines
+        if (disc > 0.0) { float sq = sqrt(disc), r1 = (-b + sq) / a, r2 = (-b - sq) / a; I = integ(tA, min(tB, min(r1, r2))) + integ(max(tA, max(r1, r2)), tB); }
+        else I = integ(tA, tB);
+      }
+      float thick = 1.0 - exp(-I / 7.0);                                // la lumi\xE8re diffus\xE9e sature (Beer-Lambert) : jamais de boule blanche
+      float phase = 0.20 + 0.80 * pow(0.5 + 0.5 * D.z, 2.0);            // diffusion vers l'avant : le faisceau \xE9blouit de face, il est discret vu de derri\xE8re
+      gl_FragColor = vec4(uColor, uOpacity * thick * phase);
+    }`;
+    const cones = [-1, 1].map((s) => {
+      const mat = new THREE2.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE2.Color(o.color ?? 16773583) }, uOpacity: { value: 0 }, uCam: { value: new THREE2.Vector3() }, uLen: { value: length }, uRad: { value: radius } },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE2.AdditiveBlending,
+        side: THREE2.DoubleSide,
+        vertexShader: vert,
+        fragmentShader: frag
+      });
+      const m = new THREE2.Mesh(geo2, mat);
+      m.position.set(s * sx, y, z);
+      m.rotation.x = 0.04;
+      m.renderOrder = 3;
+      m.frustumCulled = false;
+      const tmp = new THREE2.Vector3();
+      m.onBeforeRender = (renderer, scene, camera) => {
+        m.updateWorldMatrix(true, false);
+        mat.uniforms.uCam.value.copy(m.worldToLocal(tmp.setFromMatrixPosition(camera.matrixWorld)));
+        mat.uniformsNeedUpdate = true;
+      };
+      group.add(m);
+      return m;
+    });
+    return {
+      cones,
+      /** night : 0 (jour) … 1 (nuit) ; haze : 0..1 (brume, pluie, neige : plus il y en a, plus le faisceau se voit). */
+      update(night, haze = 0) {
+        const k = night > 0.4 ? Math.min(1, (night - 0.4) * 2) : 0, op = k * (0.45 + 1.3 * haze);
+        for (const c of cones) {
+          c.material.uniforms.uOpacity.value = op;
+          c.visible = k > 4e-3;
+        }
+      },
+      dispose() {
+        geo2.dispose();
+        for (const c of cones) {
+          c.material.dispose();
+          group.remove(c);
+        }
+      }
+    };
+  }
   var init_beams = __esm({
     "common/sky/beams.js"() {
     }
@@ -8801,7 +8920,7 @@ void main() {
     const features2 = { ...FEATURES, ...opts.features || {} };
     if (opts.seed) setWorldSeed(opts.seed);
     const hooks = opts.hooks || {};
-    const world2 = new THREE2.MeshLambertMaterial({ vertexColors: true });
+    const world2 = new THREE2.MeshPhongMaterial({ vertexColors: true, specular: 0, shininess: 0 });
     const grey = new THREE2.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, THREE2.RGBAFormat);
     grey.needsUpdate = true;
     const detail = { value: grey };
@@ -8864,7 +8983,7 @@ void main() {
       },
       maxQueue: 6
     });
-    const farMat = new THREE2.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
+    const farMat = new THREE2.MeshPhongMaterial({ vertexColors: true, specular: 0, shininess: 0, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
     const farBuild = createCellBuilder(ctx2, {
       models,
       thin: () => 1,
@@ -12702,7 +12821,7 @@ void main() {
     v.condition = function condition() {
       return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R2.glassState, burning: !!R2.flame, burn: R2.burn, destroyed: v.destroyed };
     };
-    v.repairCost = function repairCost(prices) {
+    v.repairCost = function repairCost2(prices) {
       const p = { hp: 2, wheel: 80, part: 40, glass: 30, dent: 60, ...prices || {} }, c = v.condition();
       return Math.round((v.maxHp - v.hp) * p.hp + c.wheelsLost * p.wheel + c.partsLost.length * p.part + (c.glass !== "ok" ? p.glass : 0) + Math.min(1, c.dent / 0.4) * p.dent);
     };
@@ -13413,57 +13532,6 @@ void main() {
       init_glb();
       init_physics();
       init_manifest2();
-    }
-  });
-
-  // games/libre/drive/lights.js
-  function attachBeams(ctx2, group) {
-    const THREE2 = ctx2.THREE;
-    if (!beamTex) {
-      const cv = document.createElement("canvas");
-      cv.width = 4;
-      cv.height = 64;
-      const g = cv.getContext("2d"), gr = g.createLinearGradient(0, 64, 0, 0);
-      gr.addColorStop(0, "#000");
-      gr.addColorStop(0.55, "#262626");
-      gr.addColorStop(1, "#fff");
-      g.fillStyle = gr;
-      g.fillRect(0, 0, 4, 64);
-      beamTex = new THREE2.CanvasTexture(cv);
-    }
-    group.updateMatrixWorld(true);
-    const box3 = new THREE2.Box3().setFromObject(group), size = box3.getSize(new THREE2.Vector3());
-    const L3 = 26, R2 = 4.2, mat = new THREE2.MeshBasicMaterial({ color: 16773583, transparent: true, opacity: 0, alphaMap: beamTex, depthWrite: false, blending: THREE2.AdditiveBlending, side: THREE2.DoubleSide, fog: true });
-    const geo2 = new THREE2.ConeGeometry(R2, L3, 14, 1, true);
-    geo2.translate(0, -L3 / 2, 0);
-    geo2.rotateX(Math.PI / 2);
-    const sx = Math.max(1.2, size.x) * 0.3, y = box3.min.y + size.y * 0.42, z = box3.min.z - 0.05;
-    const cones = [-1, 1].map((s) => {
-      const m = new THREE2.Mesh(geo2, mat);
-      m.position.set(s * sx, y, z);
-      m.rotation.x = 0.04;
-      m.renderOrder = 3;
-      m.frustumCulled = false;
-      group.add(m);
-      return m;
-    });
-    return {
-      /** night : 0..1 ; haze : 0..1 (pluie, brouillard). */
-      update(night, haze) {
-        const o = night > 0.4 ? Math.min(1, (night - 0.4) * 2) * (0.05 + 0.16 * haze) : 0;
-        mat.opacity = o;
-        for (const c of cones) c.visible = o > 4e-3;
-      },
-      dispose() {
-        geo2.dispose();
-        mat.dispose();
-      }
-    };
-  }
-  var beamTex;
-  var init_lights = __esm({
-    "games/libre/drive/lights.js"() {
-      beamTex = null;
     }
   });
 
@@ -14570,7 +14638,7 @@ void main() {
         veh.group.traverse((o) => {
           if (o.isMesh) o.castShadow = true;
         });
-        beams = attachBeams(ctx2, veh.group);
+        beams = createHeadlightBeams(ctx2, veh.group);
         veh.place(x, z, yaw, world2.groundAt(x, z));
         veh.state.speed = keepSpeed;
         ctx2.scene.add(veh.group);
@@ -14639,7 +14707,6 @@ void main() {
           st.boost -= dt;
           if (s.speed > 3) s.speed = Math.min(s.speed + 80 * (1 + 0.25 * up.boost) * dt, 88 + 6 * up.boost);
         }
-        veh.repair(8 * dt);
         if (active && !flyOn && !s.flying) tracker.update(dt);
         st.air = !s.onGround;
         st.airTime = st.air ? st.airTime + dt : 0;
@@ -14661,7 +14728,7 @@ void main() {
     "games/libre/drive/car.js"() {
       init_skids();
       init_vehicles();
-      init_lights();
+      init_sky();
       init_realism();
       init_stunts();
     }
@@ -18105,6 +18172,42 @@ void main() {
     }
     return { x: 2.6, z: 0, yaw: 0 };
   }
+  function repairCost(v) {
+    if (!v) return 0;
+    const lost = Math.max(0, 1 - v.hp / v.maxHp);
+    return lost <= 4e-3 && !v.destroyed && !(v.wheelsLost > 0) ? 0 : Math.round(10 + lost * 140 + (v.wheelsLost || 0) * 25 + (v.destroyed ? 60 : 0));
+  }
+  function shopContent() {
+    const v = car.vehicle, items = [], rc = repairCost(v);
+    items.push({ id: "repair", name: "R\xE9parer la voiture", icon: "heart", price: rc, locked: rc === 0, note: rc === 0 ? "Rien \xE0 r\xE9parer." : "D\xE9g\xE2ts : " + fmtDmg(v) + " %" + (v.wheelsLost ? " \xB7 " + v.wheelsLost + " roue(s) en moins" : "") });
+    for (const k of ORDER2) for (let n = 1; n <= MAX_LEVEL; n++) {
+      const lvl = car.upgrades[k], u = UPGRADES[k];
+      items.push({ id: k + ":" + n, name: u.name + " " + n + "/" + MAX_LEVEL, icon: ICONS2[k], price: u.price[n - 1], owned: lvl >= n, locked: lvl < n - 1, note: lvl < n - 1 ? "Ach\xE8te d\u2019abord le niveau " + (n - 1) + "." : u.desc });
+    }
+    return {
+      title: "Boutique",
+      cash: Math.floor(money2.total),
+      items,
+      onBuy(it) {
+        if (it.id === "repair") {
+          const c = repairCost(car.vehicle);
+          if (c === 0 || money2.total < c) return false;
+          money2.total -= c;
+          car.vehicle.repair();
+          payDone();
+          ctx.ui.toast("Voiture r\xE9par\xE9e : \u2212" + c + " $", { kind: "info", duration: 1800 });
+          return true;
+        }
+        return shop.buy(it.id.split(":")[0]);
+      }
+    };
+  }
+  function payDone() {
+    money2.shown = Math.floor(money2.total);
+    hud.cash(money2.shown);
+    ctx.save.set("money", money2.total);
+    ctx.save.flush && ctx.save.flush();
+  }
   function onMoney(e) {
     money2.total += e.amount;
     const n = Math.floor(money2.total);
@@ -18121,7 +18224,7 @@ void main() {
     ctx.save.set("vehicle", cur.vehicle);
     ctx.save.set("color", cur.color);
   }
-  var MODE_FR, HELP, NIGHT_CYCLE, NIGHT_PLAN, skyT, mirT, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, thin, thinT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, game_default;
+  var MODE_FR, HELP, NIGHT_CYCLE, NIGHT_PLAN, skyT, mirT, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, thin, thinT, towT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, ICONS2, fmtDmg, game_default;
   var init_game = __esm({
     "games/libre/game.js"() {
       init_core();
@@ -18163,6 +18266,7 @@ void main() {
       mirT = 0;
       thin = 1;
       thinT = 3;
+      towT = 0;
       mode = "car";
       flying = false;
       cruise = false;
@@ -18195,6 +18299,8 @@ void main() {
           return true;
         }
       };
+      ICONS2 = { tires: "jump", susp: "shield", engine: "engine", boost: "bolt" };
+      fmtDmg = (v) => Math.round((1 - v.hp / v.maxHp) * 100);
       game_default = defineGame({
         id: "libre",
         title: "Libre",
@@ -18262,6 +18368,7 @@ void main() {
           Object.assign(car.upgrades, loadUpgrades(ctx.save));
           car.applyUpgrades();
           car.onMoney(onMoney);
+          ctx.getShop = shopContent;
           respawnCar(sp.x, sp.z, sp.yaw, 0);
           walker.place(sp.x, sp.z, sp.yaw);
           walker.show(false);
@@ -18414,6 +18521,20 @@ void main() {
           car.haze = Math.max(sky.weather.rain, sky.weather.snow, 1 - Math.min(1, sky.weather.fog));
           world.setWetness(car.wet);
           traffic.update(dt, car.vehicle, car.night);
+          if (car.vehicle.destroyed) {
+            towT += dt;
+            if (towT > 4) {
+              towT = 0;
+              const fee = Math.min(Math.floor(money2.total), 150), v2 = car.vehicle;
+              money2.total -= fee;
+              v2.repair();
+              v2.state.speed = 0;
+              v2.state.vx = 0;
+              v2.state.vz = 0;
+              payDone();
+              ctx.ui.toast(fee ? "Voiture d\xE9truite : remorqu\xE9e et r\xE9par\xE9e (\u2212" + fee + " $)" : "Voiture d\xE9truite : remorqu\xE9e et r\xE9par\xE9e", { kind: "info", duration: 3500 });
+            }
+          } else towT = 0;
           {
             const wp = mode === "foot" ? walker.s : vs;
             trains.update(dt, wp.x, wp.z, ctx.time.now);

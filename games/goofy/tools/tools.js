@@ -1,9 +1,9 @@
 // Groupe de modules (31-tools.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS } from '../engine/shared.js';
-import { useEnv } from '../render/render.js';
+import { useEnv } from '../render/render-1.js';
+import { _o } from '../world/world-1.js';
 
 // ======== tools/31-tools.js ========
-const _o = new THREE.Object3D();                       // objet de travail pour composer les matrices
 // ================= outils de modélisation (formes partagées) =================
 const geoCache = new Map();
 const matCache = new Map();

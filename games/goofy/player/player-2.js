@@ -2,7 +2,8 @@
 import { GS } from '../engine/shared.js';
 import { wrench } from '../audio/audio.js';
 import { fx, resetVehicle, showHint, veh } from './player-1.js';
-import { CH, clamp, inTown, surfaceAt } from '../world/world.js';
+import { CH, clamp } from '../world/world-1.js';
+import { chunks } from '../world/world-2.js';
 
 // ======== player/42-damage.js ========
 // ================= dégâts de carrosserie =================
@@ -22,7 +23,19 @@ export function updateDamage() {}
 // ---- atelier : sous l'auvent d'une station-service, la tôle se redresse (voiture presque à l'arrêt) et le nitro se recharge ----
 let repairT = 0;
 let repairNote = false;
-function inRepairZone() { return inTown(GS.P.x, GS.P.z) && GS.P.y - surfaceAt(GS.P.x, GS.P.z) < 6; }       // le garage de la ville : dans un village ou une ville
+function inRepairZone() {
+  const pcx = Math.floor(GS.P.x / CH), pcz = Math.floor(GS.P.z / CH);
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+    const c = chunks.get((pcx + dx) + ',' + (pcz + dz));
+    if (!c || !c.svc) continue;
+    for (const s of c.svc) {
+      if (s.type !== 'repair') continue;
+      const ex = GS.P.x - s.x, ez = GS.P.z - s.z;
+      if (ex * ex + ez * ez < s.r * s.r && GS.P.y - s.y < 6) return true;
+    }
+  }
+  return false;
+}
 let stFrac = 0;
 let stPaid = 0;
 let stBroke = false;                       // réparation payante sous l'auvent : points de vie en cours, dollars versés, plus d'argent

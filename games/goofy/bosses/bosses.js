@@ -3,11 +3,10 @@ import { GS, host } from '../engine/shared.js';
 import { save } from '../player/player-1.js';
 import { animals, killAnimal, makeAnimal, sph } from '../animals/animals.js';
 import { bleed, puff } from '../fx/fx.js';
-import { scene } from '../render/render.js';
+import { scene } from '../render/render-1.js';
 import { lamC, mbox, mergeByMaterial } from '../tools/tools.js';
 import { destroyTraffic, traffic } from '../traffic/traffic.js';
-import { ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt } from '../world/world.js';
-import { createThreats, createCombat, createGore } from '../../../common/creatures/index.js';
+import { WATER, clamp, normAngle, surfaceAt } from '../world/world-1.js';
 
 // ======== bosses/61-entities.js ========
 // ================= boss, Gabriel Vatal, araignée, météores, monstres de biome =================
@@ -63,6 +62,30 @@ export function makeBoss() {
   const label = labelSprite('BOSS', '#f87171'); label.position.set(0, 9.6, 0); g.add(label);
   return { g, legs, arms, label };
 }
+// Araignée géante : huit pattes qui trottent, abdomen violet, yeux rouges. Rapide, solide, rapporte gros.
+export function makeSpider() {
+  const g = new THREE.Group(), legs = [];
+  const body = lamC(0x1b1030), abd = lamC(0x2a1748), glow = new THREE.MeshBasicMaterial({ color: 0xff3b6b }), fang = lamC(0xf4f2e9), mark = lamC(0xb78cff);
+  msphere(g, 2.4, 1.7, 2.8, abd, 0, 2.7, 2.4, 12);
+  msphere(g, 1.5, 1.2, 1.5, body, 0, 2.6, -0.9, 10);
+  for (const sx of [-1, 1]) {
+    for (let r = 0; r < 3; r++) mbox(g, 0.32, 0.3, 0.12, glow, sx * (0.35 + r * 0.28), 3.0 - r * 0.02, -2.3);
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.1, 6), fang); f.rotation.x = Math.PI; f.position.set(sx * 0.45, 1.6, -2.1); g.add(f);
+  }
+  mbox(g, 0.6, 0.1, 2.2, mark, 0, 4.45, 2.4); mbox(g, 1.7, 0.1, 0.5, mark, 0, 4.4, 2.0); mbox(g, 1.2, 0.1, 0.4, mark, 0, 4.4, 3.0);
+  for (let i = 0; i < 8; i++) {
+    const side = i < 4 ? -1 : 1, k = i % 4;
+    const pivot = new THREE.Group(); pivot.position.set(side * 1.1, 2.7, -1.3 + k * 0.95);
+    pivot.rotation.y = side * (-0.35 + k * 0.28); pivot.userData.s = (k % 2 ? 1 : -1) * side;
+    const upper = new THREE.Group(); upper.rotation.z = side * 0.55; mbox(upper, 2.8, 0.3, 0.3, body, side * 1.4, 0, 0); pivot.add(upper);
+    const lower = new THREE.Group(); lower.position.set(side * 2.45, 1.45, 0); lower.rotation.z = side * 0.22; mbox(lower, 0.26, 3.9, 0.26, body, side * 0.4, -1.9, 0); pivot.add(lower);
+    g.add(pivot); legs.push(pivot);
+  }
+  mergeByMaterial(g);
+  g.scale.setScalar(1.7);
+  const label = labelSprite('ARAIGNÉE', '#c4a3ff'); label.position.set(0, 8.2, 0); g.add(label);
+  return { g, legs, arms: [], label };
+}
 export function makeGabriel() {
   const g = new THREE.Group(), legs = [], arms = [];
   const skin = lamC(0xf1c27d), shirt = lamC(0x22d3ee), jean = lamC(0x1e3a8a), hair = lamC(0x3b2a1a), white = lamC(0xffffff), blk = lamC(0x050505);
@@ -104,83 +127,17 @@ function pushEnt(kind, m, dmin, dmax, spread, props) {
 }
 // Créature du module common/creatures (animal ou monstre de biome) : le module fabrique et anime, le jeu déplace, blesse et récompense.
 export function pushCreature(kind, cr, x, z, yaw, props) {
-  if (kind === 'wildmon') {                                // les monstres de biome sont gérés par le module : IA propre à chaque monstre, dégâts sur la voiture, séparation, gore
-    const type = cr.id, name = cr.name, variant = cr.variant; cr.dispose();         // le modèle fourni est jeté : le module construit le sien (lot rigide, niveau de détail)
-    const m = threats.add(type, { x, z, yaw, variant, reason: 'tracker', hpMul: GS.diff || 1 });
-    return m ? adopt(m, 'wildmon', name) : null;
-  }
   const E = Object.assign({ kind, g: cr.group, cr, legs: [], arms: [], label: null, x, z, y: Math.max(surfaceAt(x, z), WATER), yaw, tyaw: yaw, t: Math.random() * 2, hitCd: 0, ph: Math.random() * 6, hop: 0 }, props);
   if (kind === 'wildmon') { E.maxhp = E.hp = Math.ceil(E.hp * (GS.diff || 1)); E.spd *= GS.speedK || 1; E.reward = Math.round(E.reward * (GS.rewardK || 1)); }
   scene.add(cr.group); ents.push(E); return E;
 }
-
-// ================= créatures du module common/creatures : monstres de biome, boss, araignée géante =================
-// Le module fabrique, anime, fait réfléchir (une IA propre à chaque monstre), blesse (zones de touche) et fait saigner (gore, Goofy seulement) ;
-// le jeu fournit le terrain, la voiture, les PV et l'argent. Les créatures vivent dans `croot` (repère MONDE, décalé comme le rendu : ox, oz).
-// Chaque monstre a un « proxy » dans `ents` (x, y, z, r, hp en unités d'avant) pour que les armes et les explosions de l'agent 8 continuent de marcher.
-const tierQ = () => { const v = host.ctx.perf.tier ? host.ctx.perf.tier.maxCars : 14; return v <= 6 ? 0.4 : v <= 14 ? 0.7 : 1; };
-const ground = (x, z) => Math.max(surfaceAt(x, z), WATER);
-export const okSpot = (x, z) => surfaceAt(x, z) > WATER + 1 && Math.abs(roadOffset(x, z)) > ROAD_HALF + 3;      // ni sur la route ni dans l'eau
-export const croot = new THREE.Group(); croot.name = 'creatures'; scene.add(croot);
-export const gore = createGore({ game: 'goofy', THREE, parent: croot, style: 'lowpoly', quality: tierQ(), groundAt: ground });   // le gore reste dans Goofy
-export const combat = createCombat({ gore });          // balles, roquettes, lames, chocs : combat.shoot / explode / slash / ram sur GS.creatureTargets()
-const LEGACY = { wildmon: { hp: 3, reward: 120 }, boss: { hp: 14, reward: 800 }, spider: { hp: 22, reward: 1500 } };   // points de vie « d'avant » (1 = un tir de canon)
-const BIOME_MAP = ['taiga', 'taiga', 'plains', 'birch', null, 'plains', 'desert', 'desert', 'plains', 'birch'];       // 0 Toundra … 9 Bouleaux (biomes de la v17) → biomes du module
-export function currentBiome() {
-  const P = GS.P;
-  if (GS.CITY.mask(P.x, P.z) > 0.5) return 'city';
-  if (surfaceAt(P.x, P.z) > 85) return 'mountain';
-  return BIOME_MAP[GS.curBiome] || null;
-}
-const MONSTER_OF = { taiga: 'wendigo', birch: 'cursed_birch', desert: 'sand_colossus', plains: 'mutant_cow', mountain: 'rock_troll', city: 'rat_king' };
-GS.webT = 0; GS.webK = 1;
-export const threats = createThreats({
-  THREE, style: 'lowpoly', parent: croot, groundAt: ground, accept: (x, z) => surfaceAt(x, z) > WATER + 0.3, combat, maxActive: 9, ramDamage: 0.1,   // en chasse ils marchent sur la route ; seule l'eau les arrête
-  onHitPlayer(ev) {                                       // un monstre abîme la voiture (ou le piéton)
-    if (GS.gameOver) return;
-    GS.hurtPlayer(ev.damage, 'monster');                  // PV de la voiture (ou du piéton) ; hurtPlayer fait déjà le flash rouge
-    if (ev.knock && !GS.onFoot) { const l = Math.hypot(ev.dir.x, ev.dir.z) || 1; GS.P.vx += ev.dir.x / l * ev.knock * 2.2; GS.P.vz += ev.dir.z / l * ev.knock * 2.2; }
-  },
-  onEffect(ev) { if (ev.kind === 'web') { GS.webT = ev.duration; GS.webK = ev.factor; host.ctx.ui.toast('Toile d’araignée !', { kind: 'bad', duration: 1200 }); } },
-  onKill(m) {                                             // récompense ; le corps reste un moment (gore), la cible, elle, disparaît tout de suite
-    const i = ents.findIndex((e) => e.th === m);
-    if (i >= 0) { const E = ents[i]; ents.splice(i, 1); save.mk = (save.mk || 0) + 1; GS.addMoney(E.reward, E.name); }
-  },
-});
-const setLabel = (E) => E.label.userData.set((E.kind === 'boss' ? 'BOSS ' : 'ARAIGNÉE ') + E.hp + '/' + E.maxhp);
-export function adopt(m, kind, name) {                           // proxy dans `ents` pour une menace du module
-  const cr = m.cr, base = LEGACY[kind], hp = Math.ceil(base.hp * (GS.diff || 1));
-  const E = { kind, g: new THREE.Object3D(), cr, th: m, legs: [], arms: [], label: null, x: m.x, z: m.z, y: cr.group.position.y, yaw: m.h, tyaw: m.h, t: 0, hitCd: 0, ph: 0, hop: 0,
-    r: Math.max(2, cr.info.radius * 1.1), spd: 0, hp, maxhp: hp, dmgUnit: cr.maxHp / hp, reward: Math.round(base.reward * (GS.rewardK || 1)), name };
-  if (kind !== 'wildmon') { E.label = labelSprite('', kind === 'boss' ? '#f87171' : '#c4a3ff'); E.label.position.set(0, cr.info.height + 1.6, 0); cr.group.add(E.label); setLabel(E); }
-  const prev = cr.onDamage;
-  cr.onDamage = (a, info) => { if (prev) prev(a, info); E.hp = Math.max(0, Math.ceil(cr.hp / E.dmgUnit)); if (E.label) setLabel(E); };
-  ents.push(E); return E;
-}
-/** Plan de planSpawn / du tracker (menaces tirées au sort : reason 'tirage' ou 'tracker') → monstres vivants. */
-export function adoptPlan(plan) {
-  return threats.addFromPlan(plan, { hpMul: GS.diff || 1 }).map((m) => adopt(m, m.type === 'spider' ? 'spider' : 'wildmon', m.cr.name));
-}
-function spawnThreat(type, kind, name, dmin, dmax, spread, hpMul, scaleMul) {   // déclenché PAR LE JOUEUR (boutique, triche) : reason 'joueur'
-  if (crowded()) return null;
-  const p = spawnPos(dmin, dmax, spread), m = threats.addBoss(type, { x: p.x, z: p.z, hpMul: (GS.diff || 1) * hpMul, scaleMul, boss: true });
-  return m ? adopt(m, kind, name) : null;
-}
-export function spawnBoss() { spawnThreat(MONSTER_OF[currentBiome()] || 'wendigo', 'boss', 'Boss', 90, 130, 60, 2.2, 1.35); }
-export function spawnSpider() { spawnThreat('spider', 'spider', 'Araignée géante', 80, 120, 60, 1, 1); }
-const tgt = { x: 0, y: 0, z: 0, vx: 0, vz: 0, speed: 0, radius: 2.4 };
-function updateCreatures(dt) {
-  const ox = Math.round(GS.P.x / 1000) * 1000, oz = Math.round(GS.P.z / 1000) * 1000; croot.position.set(-ox, 0, -oz);
-  if (GS.webT > 0) { GS.webT -= dt; const k = Math.min(1, dt * 3) * (1 - GS.webK); GS.P.vx -= GS.P.vx * k; GS.P.vz -= GS.P.vz * k; }   // la toile ralentit la voiture
-  const foot = GS.onFoot;
-  tgt.x = GS.P.x; tgt.y = GS.P.y; tgt.z = GS.P.z; tgt.vx = foot ? 0 : GS.P.vx; tgt.vz = foot ? 0 : GS.P.vz; tgt.speed = foot ? 0 : Math.hypot(GS.P.vx, GS.P.vz); tgt.radius = foot ? 0.6 : 2.4;
-  if (!GS.gameOver) threats.update(dt, tgt, { difficulty: ((GS.level || 1) - 1) / 6 });
-  gore.update(dt);
-}
-/** Les créatures vivantes : cibles de combat.shoot / explode / slash / ram (armes de l'agent 8). */
-GS.creatureTargets = () => threats.targets();
-GS.combat = combat; GS.gore = gore; GS.threats = threats;
+export function spawnBoss() { if (crowded()) return; const m = makeBoss(); const E = pushEnt('boss', m, 90, 130, 60, { hp: 14, maxhp: 14, r: 4.2, spd: 9, reward: 800, name: 'Boss' }); m.label.userData.set('BOSS ' + E.hp + '/' + E.maxhp); }
 export function spawnGabriel() { if (crowded()) return; pushEnt('gab', makeGabriel(), 70, 110, 50, { hp: 3, maxhp: 3, r: 1.9, spd: 16, reward: 400, name: 'Gabriel Vatal' }); }
+export function spawnSpider() {
+  if (crowded()) return;
+  const m = makeSpider(), E = pushEnt('spider', m, 80, 120, 60, { hp: 22, maxhp: 22, r: 5.4, spd: 21, reward: 1500, name: 'Araignée géante' });
+  m.label.userData.set('ARAIGNÉE ' + E.hp + '/' + E.maxhp);
+}
 GS.spawnSpider = spawnSpider;
 // monstres qui arrivent tout seuls quand la difficulté monte (appelé par economy/progress.js)
 // Plus de « brain rot » ni de monstres aléatoires : seuls restent de vrais animaux et les monstres de biome (economy/wildlife.js, avec une chance),
@@ -196,11 +153,6 @@ function killEnt(E, i) {
   GS.addMoney(E.reward, E.name);
 }
 export function hurtEnt(E, i, dmg) {
-  if (E.th) {                                             // créature du module : les coups passent par combat (zones de touche, résistances, gore)
-    const cr = E.cr, dx = E.x - GS.P.x, dz = E.z - GS.P.z, l = Math.hypot(dx, dz) || 1, z = cr.zones.find((q) => q.n === 'body') || cr.zones[0];
-    combat.hit(cr, dmg * E.dmgUnit, { kind: 'bullet', zone: z, point: { x: E.x, y: E.y + cr.info.height * 0.5, z: E.z }, dir: { x: dx / l, y: 0.2, z: dz / l }, from: { x: GS.P.x, y: GS.P.y, z: GS.P.z } });
-    return cr.dead;
-  }
   E.hp -= dmg;
   if (E.kind === 'boss') E.label.userData.set('BOSS ' + Math.max(0, E.hp) + '/' + E.maxhp);
   if (E.kind === 'spider') E.label.userData.set('ARAIGNÉE ' + Math.max(0, E.hp) + '/' + E.maxhp);
@@ -208,25 +160,12 @@ export function hurtEnt(E, i, dmg) {
   return false;
 }
 export function updateEnts(dt) {
-  updateCreatures(dt);
   const pspd = GS.onFoot ? 0 : Math.hypot(GS.P.vx, GS.P.vz);
   for (let i = ents.length - 1; i >= 0; i--) {
     const E = ents[i];
     const dx = GS.P.x - E.x, dz = GS.P.z - E.z, d = Math.hypot(dx, dz) || 0.001;
     if (d > 800 || (E.kind === 'wildani' && d > 300)) { scene.remove(E.g); if (E.cr) E.cr.dispose(); ents.splice(i, 1); continue; }
     E.t -= dt; E.hitCd -= dt; E.ph += dt;
-    if (E.th) {                                           // proxy d'une créature du module : elle se déplace et attaque toute seule ; ici, on suit et on évite que la voiture la traverse
-      if (E.th.removed || E.cr.dead) { ents.splice(i, 1); continue; }
-      E.x = E.th.x; E.z = E.th.z; E.y = E.cr.group.position.y; E.yaw = E.th.h;
-      const rr = E.r + 1.8;
-      if (GS.P.alt < 5 && d < rr) {
-        const ux = dx / d, uz = dz / d;
-        GS.P.x += ux * (rr - d) * 0.5; GS.P.z += uz * (rr - d) * 0.5; E.th.x -= ux * (rr - d) * 0.5; E.th.z -= uz * (rr - d) * 0.5;
-        if (pspd > 7 && E.hitCd <= 0) { E.hitCd = 0.45; const k = E.kind === 'boss' || E.kind === 'spider' ? 16 : 7; GS.P.vx = GS.P.vx * 0.3 + ux * k; GS.P.vz = GS.P.vz * 0.3 + uz * k; }
-        else if (pspd <= 7) { GS.P.vx += ux * 30 * dt; GS.P.vz += uz * 30 * dt; }
-      }
-      continue;
-    }
     let spd;
     if (E.kind === 'wildmon') { E.tyaw = Math.atan2(-dx, -dz); spd = d > 160 ? E.spd * 0.4 : E.spd * (d > 6 ? 1 : 0.2); }      // le monstre du biome fonce sur toi
     else if (E.kind === 'wildani') {                                                                                    // l'animal broute, et fuit la voiture
@@ -334,8 +273,7 @@ export function separateEnts() {
   for (let i = 0; i < ents.length; i++) {
     const A = ents[i];
     for (let j = i + 1; j < ents.length; j++) {
-      const B = ents[j]; if (A.th || B.th) continue;                       // les créatures du module se séparent toutes seules
-      const dx = B.x - A.x, dz = B.z - A.z, min = (A.r + B.r) * 0.9, d2 = dx * dx + dz * dz;
+      const B = ents[j], dx = B.x - A.x, dz = B.z - A.z, min = (A.r + B.r) * 0.9, d2 = dx * dx + dz * dz;
       if (d2 >= min * min || d2 < 1e-6) continue;
       const d = Math.sqrt(d2), push = (min - d) * 0.5, nx = dx / d, nz = dz / d;
       A.x -= nx * push; A.z -= nz * push; B.x += nx * push; B.z += nz * push;

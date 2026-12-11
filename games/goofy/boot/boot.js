@@ -6,26 +6,42 @@ import { CN, missiles } from '../cannon/cannon.js';
 import { SHOP } from '../economy/economy-2.js';
 import { blood, glow, smoke, splat, updateGoofy } from '../fx/fx.js';
 import { LOOK_COP, LOOK_PLAYER, LOOK_SWAT, animatePerson, buildPerson, pedLook, personMat, setPersonLOD } from '../people/people.js';
-import { $, applyCamMode, pollInput, save, setMode, setPanels, setR, showHint } from '../player/player-1.js';
+import { $, applyCamMode, keys, kk, save, setMode, setR, showHint } from '../player/player-1.js';
 import { resetDamage } from '../player/player-2.js';
 import { hurtPlayer, killPlayer, paintCar } from '../player/player-3.js';
 import { step } from '../player/player-4.js';
 import { cops, heatStars, hurtCop, officers, spawnCop } from '../police/police.js';
-import { camera, envDay, renderer, scene, setEnv, updateSky } from '../render/render.js';
+import { camera, envDay, renderer, scene, setEnv, updateSky } from '../render/render-1.js';
 import { makeTrafficCar, traffic } from '../traffic/traffic.js';
 import { THEMES, askWipe, fitKeys, menuSky, refreshStartCard, setWorldVisible, skyBg, syncScene, updateHud, updateViewOffset, warmup } from '../ui/ui-2.js';
-import { BW, CH, WATER, biomeAt, heightAt, mulberry32, roadWd, roadX, spawnPoint, surfaceAt } from '../world/world.js';
+import { updateTreeLod } from '../render/render-2.js';
+import { BW, CH, GEO, WATER, biomeAt, heightAt, leafTint, mulberry32, surfaceAt } from '../world/world-1.js';
+import { buildChunk, chunks, processChunks, refreshChunks } from '../world/world-2.js';
+import { K, TPL, signMat, signTex, structMat, winMat, windmillBlades } from '../world/world-3.js';
+import { SITES, genSites, getTpl, roadWd, roadX } from '../world/world-4.js';
 
 // ======== boot/90-boot.js ========
 // ================= démarrage =================
 // La boucle, la pause, la résolution dynamique et le son ne sont plus ici : c'est le noyau (ctx) qui les fait.
 // Ce module fournit au jeu : tick(dt) (un pas), beforeRender() (cadrage de l'accueil), puis startGame().
-const fwd = { x: 0, z: -1 };
+// Chargement progressif du décor : on construit les chunks à la file, les plus proches et ceux de devant d'abord, tant que le temps de l'image le
+// permet (5 ms), au lieu d'un seul par image. Les villes (chunks lourds) apparaissent ainsi sans grands trous.
+let sortedFor = null;
+function pumpChunks() {
+  if (GS.pending.length && sortedFor !== GS.pending) {
+    const vx = GS.P.vx, vz = GS.P.vz, sp = Math.hypot(vx, vz) || 1, fx = sp > 3 ? vx / sp : -Math.sin(GS.P.yaw), fz = sp > 3 ? vz / sp : -Math.cos(GS.P.yaw);
+    const pcx = Math.floor(GS.P.x / CH), pcz = Math.floor(GS.P.z / CH);
+    for (const p of GS.pending) p.k = p.d - 4 * ((p.cx - pcx) * fx + (p.cz - pcz) * fz);        // devant la voiture d'abord
+    GS.pending.sort((a, b) => b.k - a.k);
+    sortedFor = GS.pending;
+  }
+  const t0 = performance.now(); let n = 0;
+  while (GS.pending.length && n < 8 && (n === 0 || performance.now() - t0 < 5)) { processChunks(1); n++; }
+}
 export function tick(dt) {
-  pollInput();
   if (GS.started) { step(dt); updateGoofy(dt); GS.tickProgress(dt); separateEnts(); } else GS.time += dt * 0.3;
-  if (GS.started) { fwd.x = -Math.sin(GS.P.yaw); fwd.z = -Math.cos(GS.P.yaw); host.world.update(camera.position, fwd, dt, GS.time, GS.daylight); }      // relief, routes, nature, villes : monde commun
-  host.world.setWetness && 0;
+  if (GS.started) { pumpChunks(); updateTreeLod(dt); }
+  refreshChunks(false);
   if (GS.started) updateSky(GS.time); else menuSky();
   syncScene(dt);
   updateViewOffset(dt);
@@ -39,7 +55,7 @@ function startGame() {
   GS.started = true;
   scene.visible = true;
   setR(GS.viewR());
-  setTimeout(() => showHint('<kbd>H</kbd> : aide et boutique' + (!GS.carStep && !GS.evo ? ' · <kbd>U</kbd> : améliorer ta voiture moche' : ''), 6500), 2500);
+  if (!GS.carStep && !GS.evo) setTimeout(() => showHint('Ta voiture est moche ? <kbd>U</kbd> ou la boutique pour l’améliorer', 6000), 2500);
   resetDamage();
   $('start').style.display = 'none'; document.body.classList.add('playing');
   setWorldVisible(true);
@@ -49,16 +65,19 @@ function startGame() {
   camera.fov = 64; camera.updateProjectionMatrix();
   GS.applyTheme(GS.curBiome >= 0 ? GS.curBiome : 2);
   GS.vo.cur = 0; GS.vo.tgt = GS.panelPx(); GS.vo.dirty = true;
-  host.ctx.ui.hud.mount('goofy'); setPanels(3);                          // par défaut : aucun panneau (juste VIE, vitesse, NITRO et $) ; H les fait revenir
+  host.ctx.ui.hud.mount('goofy'); GS.hudOn = true; GS.panelMode = 0; $('gshop').hidden = false;
   fitKeys();
 }
 
 GS.setMoney(); GS.refreshShop();
 if (GS.levOn) paintCar();
-{ const sp = spawnPoint(); GS.P.x = sp.x; GS.P.z = sp.z; GS.P.yaw = sp.yaw; GS.camYaw = 0; GS.P.y = Math.max(surfaceAt(sp.x, sp.z), WATER); }
+GS.P.x = 0; GS.P.z = 0; GS.P.yaw = 0; GS.camYaw = 0;
+GS.P.y = Math.max(surfaceAt(0, 0), WATER);
 applyCamMode();
 
 export function prepareMenu() {
+  refreshChunks(true);
+  while (GS.pending.length) processChunks(40);
   GS.applyTheme(2);
   warmup();
   scene.visible = false;

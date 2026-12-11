@@ -114,3 +114,6 @@ Libre : train refait avec le Train Pack (agent 1, livraison 19) : locomotive à 
 
 ## 11 déc. — lot 24
 Goofy : biomes réels du monde commun (agent 1 : `biomeWeights`, `dominant`, `BW` exportés par `common/world`, Toundra incluse ; 10 biomes présents sur 6 400 points). Train de Libre : identique au lot 23. Smoke : Goofy, Libre, Arcade 0 erreur ; check-imports OK. Restent pour Goofy : piétons/trafic de ville, packs nature/maisons par biome, rails.
+
+## 11 déc. (soir) — lot 25 : RETOUR de Goofy à la version stable
+Noé : Goofy (monde de Libre) était « ultra bugué » : routes moches qui disparaissent, sol traversable. **Le chef a remis `games/goofy/` dans l'état stable du 9 déc. (v17 : ses propres `world-1..5.js` et `render-1/2.js`, routes et relief d'origine)**. Smoke : 0 erreur ; capture vue : route, arbres, village propres. Le travail de migration (monde commun, livraisons 2 et 3 de l'agent 2, étape A de l'agent 7, biomes, sol dessiné) est conservé dans la branche GitHub **`goofy-common-world`** : il ne revient dans `main` que quand il est jugé aussi bon que la v17 (routes, sol, aucune chute à travers le terrain). Fusionnés quand même : Libre boutique et phares par pixel (agent 1), menu Échap à 4 onglets de `common/ui` (agent 6). Panneaux d'aide/boutique de Goofy encore visibles (à masquer par l'agent 6 sur la v17).

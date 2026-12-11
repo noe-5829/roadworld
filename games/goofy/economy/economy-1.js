@@ -2,8 +2,9 @@
 import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { $, save, showHint } from '../player/player-1.js';
-import { scene } from '../render/render.js';
-import { WATER, roadX, surfaceAt } from '../world/world.js';
+import { scene } from '../render/render-1.js';
+import { WATER, surfaceAt } from '../world/world-1.js';
+import { roadX } from '../world/world-4.js';
 
 // ======== economy/60-economy.js ========
 // ================= argent : gains, billets, récompenses =================
