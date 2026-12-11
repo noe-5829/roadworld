@@ -1,6 +1,6 @@
 # Mission 11 — Créatures (`common/creatures/`) — état : v1 livrée
 
-Propriétaire : mission 11 (Agent 7). API publique = `index.js`. **Aucune dépendance** (ni `core`, ni `vehicles`, ni `fx`), **aucun son, aucun fichier à charger, aucun réseau** : tous les modèles sont construits par code. Le module ne connaît aucun jeu : le jeu fournit le contexte, le module décide et fabrique.
+Propriétaire : mission 11 (Agent 7). API publique = `index.js`. **Une seule dépendance : `../render/index.js`** (lot de pièces rigides, agent 9 ; ni `core`, ni `vehicles`, ni `fx`), **aucun son, aucun fichier à charger, aucun réseau** : tous les modèles sont construits par code. Le module ne connaît aucun jeu : le jeu fournit le contexte, le module décide et fabrique.
 
 ## Utilisation
 ```js
@@ -89,6 +89,9 @@ const r = combat.ram(cibles, a, b, 1.1, vitesse);          // voiture : r.selfDa
 - **Marche alternée** : pas à quatre temps (gauche arrière, gauche avant, droite arrière, droite avant) à basse vitesse, trot (diagonales), puis galop (paires).
 - **Niveau de détail des monstres** (individuels) : `createCreature(..., { lod: true })` + `creature.detailByDistance(d)` (threats le fait) : complet < 70 m, **fusionné = 1 appel de rendu** < 260 m, masqué au-delà.
 - Créature : `hp`, `maxHp`, `dead`, `removable`, `damage(montant, info)`, `kill()`, `detach(i)`, `zones`, `resist`, `mass`, `onDamage`, `onDeath`.
+
+## Branchement dans Goofy (vague D)
+Le pont est dans `games/goofy/bosses/bosses.js` (section « créatures du module ») : `threats` (IA), `combat` (armes), `gore` (`game: 'goofy'`), `croot` (repère monde, décalé comme le rendu). Les monstres de biome tirés par le tracker d'economy-2 passent par `pushCreature('wildmon', …)` qui les confie au module ; `spawnBoss` (monstre du biome, ×2,2 PV, ×1,35 taille) et `spawnSpider` sont des déclencheurs du joueur (`reason: 'joueur'`) ; Gabriel Vatal reste fait main. Chaque monstre a un **proxy dans `ents`** (x, y, z, r, hp « d'avant ») : canon, explosions et météores de l'agent 8 continuent de marcher via `hurtEnt` (1 tir = 1/3 des PV d'un monstre, 1/14 d'un boss, 1/22 de l'araignée), et passent par `combat.hit` (zones, résistances, gore). Exposé pour les armes : `GS.combat`, `GS.creatureTargets()`, `GS.gore`, `GS.threats`. Dégâts voiture : `onHitPlayer` → `GS.hurtPlayer`, poussée (`knock`), toile d'araignée → ralentit la voiture (`GS.webT`). En poursuite les monstres marchent sur la route (seule l'eau les arrête). Options du module apparues pour Goofy : `hpMul`, `scaleMul`, `boss`, `addFromPlan(plan, extra)`, `ramDamage`, `spiders: false` (l'araignée ne sort pas du tirage au sort) ; une créature individuelle est désormais **un seul appel de rendu** (lot rigide de l'agent 9, `../render/index.js`).
 
 ## Coût (mesuré sous Node, Three r128)
 Animal : 550 à 1 600 triangles (lowpoly), 350 à 1 000 (voxel), 4 à 7 appels de rendu (scorpion 12). Monstre : 290 à 2 000 triangles, 6 à 7 appels. Araignée : 2 800 (lowpoly) / 3 500 (voxel), 11 appels. Géométries cuites **une fois** par type/style/variante ; aucune allocation dans `update`. Le jeu doit cacher ou retirer les créatures hors du champ (`rebase`, `dispose`) et lire `ctx.perf.tier` pour `density`/`maxAnimals`.

@@ -3,7 +3,7 @@
 //   spawnForBiome(biome, context)                                       → ce qui apparaît dans le biome (créatures prêtes)
 //   createCrowdSet / createCrowd                                        → foules INSTANCIÉES (budget M1)
 //   createAmbientLife(...)                                              → oiseaux et poissons d'ambiance (Libre)
-// Module indépendant des jeux : aucune dépendance (ni core, ni vehicles, ni fx), pas de son, pas de réseau, pas de fichier à charger.
+// Module indépendant des jeux : une seule dépendance, ../render/index.js (lot de pièces rigides, agent 9) ; ni core, ni vehicles, ni fx ; pas de son, pas de réseau, pas de fichier à charger.
 // Voir AGENT.md pour les détails et la consommation attendue.
 import { listCreatures as listAll } from './registry.js';
 import { resolveBiome } from './biomes.js';

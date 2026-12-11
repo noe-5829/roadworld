@@ -84,7 +84,7 @@ function weightedPick(list, rng) {
  *   hour|daylight · speed · research · money · difficulty (facteurs de la chance) · tuning
  *   density 0–1 (nombre d'animaux ; défaut 0,5) · maxAnimals · animals:false · threat:'auto'|'none'|'monster'|'spider'
  *   maxThreats (défaut 1) : nombre maximal de menaces simultanées ; avec difficulty, 1 + ⌊difficulty × TUNING.extraThreats⌋ sans dépasser maxThreats (plan.threats ; plan.threat = la première)
- *   monsters:false (Libre : jamais de menace) · force:true (debug : impose threat:'monster'|'spider', marqué « forcé »)
+ *   spiders:false (Goofy : l'araignée ne sort jamais du tirage au sort, seulement du joueur) · monsters:false (Libre : jamais de menace) · force:true (debug : impose threat:'monster'|'spider', marqué « forcé »)
  *   animalRange [45,110] · threatRange [70,120] : distances d'apparition autour du joueur (m)
  * @returns {{ biome, label, entries, animals, threat, chances }}
  */
@@ -136,7 +136,7 @@ export function planSpawn(biome, context) {
     let kind = null, roll = rng();
     if (mode === 'monster' || mode === 'spider') kind = mode;
     else if (roll < m.chance) kind = 'monster';
-    else if (rng() < s.chance) kind = 'spider';
+    else if (c.spiders !== false && rng() < s.chance) kind = 'spider';           // spiders:false : l'araignée ne vient que du joueur (boss)
     if (kind) {                                                   // plusieurs menaces si le jeu l'autorise (maxThreats) et selon la difficulté
       const extra = Object.assign({}, TUNING, c.tuning).extraThreats;
       const n = Math.max(1, Math.min(num(c.maxThreats, 1), 1 + Math.floor(Math.max(0, num(c.difficulty, 0)) * extra)));
@@ -199,7 +199,7 @@ export function createBiomeTracker(options) {
           if (since >= o.cooldown) {
             const due = lerp(o.delay[0], o.delay[1], rng());
             if (rng() < monsterChance(id, c).chance) pending = { kind: 'monster', due };
-            else if (rng() < spiderChance(id, c).chance) pending = { kind: 'spider', due };
+            else if (c.spiders !== false && rng() < spiderChance(id, c).chance) pending = { kind: 'spider', due };
           }
         }
       }

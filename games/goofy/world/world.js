@@ -29,7 +29,7 @@ export function rouletteBiome(r) { for (let i = 0; i < ROULETTE.length; i++) if 
 
 // ---- relief et routes ----
 export const heightAt = wHeight;
-export const surfaceAt = wHeight;                          // hauteur du terrain (sous WATER : c'est de l'eau)
+export const surfaceAt = (x, z) => host.world && host.world.terrainAt ? host.world.terrainAt(x, z) : wHeight(x, z);   // sol DESSINÉ (maillage), comme la voiture ; sous WATER : c'est de l'eau
 export function roadOffset(x, z) { return nearestRoad(x, z).d; }                         // distance à la route la plus proche (≥ 0)
 export const roadX = (z, k) => wRoadX(k, z);                                                // abscisse de la route verticale k à la profondeur z (ancien ordre des arguments)
 export const wig = (z, k) => wRoadX(k, z) - k * S;
