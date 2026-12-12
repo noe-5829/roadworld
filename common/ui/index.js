@@ -18,6 +18,8 @@ export { createPanelCycle, PANEL_STATES } from './panels.js';
 export { createTitleScreen } from './title.js';
 // Boutique (liste d'achats dans une fenêtre) : voir shop.js.
 export { createShop } from './shop.js';
+// Étoiles de police (vraies étoiles, Goofy 0–5, Arcade 0–6) : voir stars.js.
+export { createStars } from './stars.js';
 
 export function createUI(ctx) {
   root();

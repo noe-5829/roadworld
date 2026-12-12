@@ -129,3 +129,6 @@ Fusionnés : véhicules 08-C (agent 4 : armes montées mitrailleuse/roquettes/ca
 
 ## 12 déc. (nuit) — lot 29
 Libre (agent 1, livraison 22) : badlands avec 3× plus de roches et pitons hauts, désert plus garni. Marais encore sombres et sans eau (à venir). Rails du Train Pack abandonnés (voie dessinée). Smoke : Libre 0 erreur, Goofy (v17) 0 erreur.
+
+## 12 déc. (nuit) — lot 30
+Fusionnés : Libre marais avec mares et rives herbeuses, nom « Marais » au lieu de « Plage » (agent 1, zip 24 qui remplace 22 et 23) ; agent 6 lot 2 : vraies étoiles à 5 branches `createStars` (`common/ui/stars.js`), boutique de Goofy branchée dans le menu Échap (`games/goofy/shop/shop.js`), panneau boutique de l'écran masqué. Smoke : Goofy, Libre, Arcade 0 erreur ; correctif `PLAYER_MODEL` et ligne sans transition présents. Capture Goofy vue : propre, plus de panneau. Les étoiles ne s'affichent pas à 0 étoile en jeu (à confirmer avec Noé : contour visible en permanence ou seulement quand la police cherche).

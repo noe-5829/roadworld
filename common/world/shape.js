@@ -23,8 +23,8 @@ export const snowLine = () => mixv(96, 26, BW[B_TUNDRA] + BW[B_TAIGA]) + LIFT;
 /** Biome (nom) selon la hauteur h. */
 export function biomeAt(x, z, h) {
   if (h < SEA - 0.2) return 'ocean';
-  if (h < SEA + 2.5) return 'beach';
   biomeWeights(x, z);
+  if (h < SEA + 2.5 && dominant() !== B_SWAMP) return 'beach';           // une rive de marais reste « Marais »
   if (h > snowLine() + 6) return 'snow';
   return NAME[dominant()];
 }

@@ -1,5 +1,5 @@
 // Vitrine : montre chaque brique de l'interface avec un faux contexte (aucun jeu, aucune 3D). Sert de banc d'essai visuel.
-import { createUI, PALETTE } from '../common/ui/index.js';
+import { createUI, PALETTE, createStars } from '../common/ui/index.js';
 
 const store = { quality: 'auto', resolutionScale: 1, showFps: false, reducedMotion: false, keybinds: {}, fpsCap: 60 };
 const bindings = { accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'], nitro: [' '], interact: ['f'], camera: ['c'], pause: ['Escape', 'p'] };
@@ -44,6 +44,14 @@ function fiches() {
     { name: 'Dragster', rarity: 'legendary', stats: { engine: 1, armor: .2, health: .3 }, canvas: draw('#cbb166') },
   ], onSelect: (it) => ui.toast(it.name), onBack: () => ui.card.close() });
 }
+// Démo des étoiles de police : Goofy (0 à 5) et Arcade (0 à 6) montent une à une, puis clignotent (la police cherche).
+function stars() {
+  const g = createStars({ max: 5 }), a = createStars({ max: 6 });
+  const row = (label, st) => { const r = document.createElement('div'); r.style.cssText = 'display:flex;align-items:center;gap:16px;margin:12px 0'; const t = document.createElement('b'); t.textContent = label; t.style.minWidth = '90px'; r.append(t, st.el); return r; };
+  const body = document.createElement('div'); body.append(row('Goofy 0–5', g), row('Arcade 0–6', a));
+  let n = 0; const t = setInterval(() => { n = (n + 1) % 8; g.set(Math.min(n, 5), n > 5); a.set(Math.min(n, 6), n > 5); }, 900);
+  ui.modal({ title: 'Étoiles de police', body, actions: [{ label: 'Fermer', kind: 'primary', onPress: () => clearInterval(t) }] });
+}
 const ACTIONS = [
   ['HUD Arcade', () => hud('arcade', 'arcade')], ['HUD Libre', () => hud('libre', 'libre')], ['HUD Goofy', () => hud('goofy', 'goofy')], ['HUD minimal', () => hud('minimal', 'arcade')],
   ['Photo', () => ui.hud.photo()], ['Billets', () => { ui.hud.set('cash', 12840 + Math.floor(Math.random() * 900)); ui.banknote({ x: innerWidth * 0.5, y: innerHeight * 0.6 }, 250); }],
@@ -52,7 +60,7 @@ const ACTIONS = [
   ['Toast', () => { ui.toast('Mission terminée', { kind: 'good' }); ui.toast('Voiture endommagée', { kind: 'bad' }); }],
   ['Modale', () => ui.modal({ title: 'Acheter ?', body: 'Moteur renforcé pour 25 000 $.', actions: [{ label: 'Non', kind: 'secondary' }, { label: 'Acheter', kind: 'good' }] })],
   ['Fin de partie', () => ui.gameOver({ title: 'Voiture détruite', rows: [{ label: 'Score', value: 3969 }, { label: 'Argent gagné', value: '1 240 $' }], actions: [{ label: 'Rejouer' }, { label: 'Menu', kind: 'secondary' }] })],
-  ['Garage', garage], ['Fiches', fiches],
+  ['Garage', garage], ['Fiches', fiches], ['Étoiles', stars],
 ];
 const bench = document.getElementById('bench');
 for (const [label, fn] of ACTIONS) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; bench.appendChild(b); }

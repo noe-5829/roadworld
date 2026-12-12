@@ -151,6 +151,58 @@
     }
   });
 
+  // common/ui/stars.js
+  function starPoints() {
+    const pts = [];
+    for (let k = 0; k < 10; k++) {
+      const a = (-90 + k * 36) * Math.PI / 180, r = k % 2 === 0 ? 11 : 4.6;
+      pts.push((12 + r * Math.cos(a)).toFixed(2) + "," + (12.8 + r * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(" ");
+  }
+  function makeStar() {
+    const i = document.createElement("i");
+    i.className = "rw-star";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const poly = document.createElementNS(NS, "polygon");
+    poly.setAttribute("points", POINTS);
+    svg.appendChild(poly);
+    i.appendChild(svg);
+    return i;
+  }
+  function createStars(o = {}) {
+    const max = Math.max(1, Math.min(6, Math.round(Number(o.max) || 5)));
+    const el = document.createElement("span");
+    el.className = "rw-stars";
+    el.setAttribute("aria-label", "Niveau de recherche");
+    const list = Array.from({ length: max }, makeStar);
+    list.forEach((s) => el.appendChild(s));
+    const api = {
+      el,
+      max,
+      /** level : étoiles acquises (0 à max) ; searching : la police cherche (clignotement). */
+      set(level, searching = false) {
+        const n = Math.max(0, Math.min(max, Math.round(Number(level) || 0)));
+        list.forEach((s, i) => s.classList.toggle("is-on", i < n));
+        el.classList.toggle("is-off", n === 0);
+        el.classList.toggle("is-searching", !!searching && n > 0);
+        el.setAttribute("aria-label", "Niveau de recherche : " + n + " sur " + max);
+      }
+    };
+    api.set(o.level || 0, o.searching);
+    return api;
+  }
+  var NS, POINTS;
+  var init_stars = __esm({
+    "common/ui/stars.js"() {
+      NS = "http://www.w3.org/2000/svg";
+      POINTS = starPoints();
+    }
+  });
+
   // common/ui/money.js
   function createOdometer(suffix = "") {
     const el = h("span", { class: "rw-od rw-num", attrs: { "aria-live": "off" } });
@@ -288,7 +340,13 @@
     let el = null, layout = null, refs = {}, mini = null, minimapTimer = 0;
     const values = {};
     const handlers = { action: null };
-    const mkLamps = () => h("div", { class: "h-lamps is-off", attrs: { "aria-label": "Niveau de recherche" } }, Array.from({ length: 6 }, () => h("i", { class: "h-lamp", html: icon("star") })));
+    const starApi = /* @__PURE__ */ new WeakMap();
+    const mkLamps = (max = 6) => {
+      const st = createStars({ max });
+      st.el.classList.add("h-lamps");
+      starApi.set(st.el, st);
+      return st.el;
+    };
     const mkMap = () => h("div", { class: "h-map" });
     const mkSlots = () => h("div", { class: "h-slots" });
     const mkAction = () => {
@@ -317,7 +375,7 @@
     const mkHint = () => h("div", { class: "h-hint", hidden: true });
     const BUILD = {
       arcade() {
-        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
+        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
         Object.assign(refs, { score, map, slots, lamps, timer, action: act, health, speed, ammo, hint });
         return [
           h("div", { class: "a-tl" }, map, h("div", { class: "h-info" }, score, cash), slots),
@@ -335,7 +393,7 @@
         return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), h("div", { class: "l-bl h-vital" }, health), h("div", { class: "l-br" }, speed, act), hint];
       },
       goofy() {
-        const cash = mkCash(), score = mkScore(), lamps = mkLamps(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
+        const cash = mkCash(), score = mkScore(), lamps = mkLamps(5), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
         const sign = h("div", { class: "g-sign rw-pixel-text" }, h("span", { text: "Plaines" }), h("span", { text: "Conduite" }));
         const cnt = (cls, ic) => {
           const v = h("b", { class: "rw-num", text: "0" });
@@ -376,12 +434,12 @@
         t.textContent = "";
         t.append(txt, h("small", { text: typeof v === "number" ? "s" : "" }));
       },
+      /** Niveau de recherche : un nombre (0 à max) ou { level, searching } ; searching fait clignoter les étoiles. */
       wanted(v) {
-        if (!refs.lamps) return;
-        const n = clamp(Math.round(Number(v) || 0), 0, 6);
-        setClass(refs.lamps, "is-off", n === 0);
-        const l = refs.lamps.children;
-        for (let i = 0; i < l.length; i++) setClass(l[i], "is-on", i < n);
+        const st = refs.lamps && starApi.get(refs.lamps);
+        if (!st) return;
+        const level = v && typeof v === "object" ? v.level : v;
+        st.set(level, !!(v && typeof v === "object" && v.searching));
       },
       health(v) {
         const hb = refs.health;
@@ -550,6 +608,7 @@
     "common/ui/hud.js"() {
       init_dom();
       init_icons();
+      init_stars();
       init_money();
       LAYOUT_THEME = { arcade: "arcade", libre: "libre", goofy: "goofy" };
       clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1425,6 +1484,7 @@
       init_panels();
       init_title();
       init_shop();
+      init_stars();
     }
   });
 

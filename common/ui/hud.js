@@ -1,6 +1,7 @@
 // HUD : mises en page 'arcade' | 'libre' | 'goofy' | 'minimal'. ui.hud.set(clé, valeur) n'écrit dans le DOM que si la valeur change.
 import { h, root, setText, setVar, setClass, ensureTheme } from './dom.js';
 import { icon } from './icons.js';
+import { createStars } from './stars.js';
 import { createOdometer } from './money.js';
 
 const LAYOUT_THEME = { arcade: 'arcade', libre: 'libre', goofy: 'goofy' };
@@ -21,7 +22,9 @@ export function createHud(ctx) {
   const handlers = { action: null };
 
   // ---- fabrique des morceaux ----
-  const mkLamps = () => h('div', { class: 'h-lamps is-off', attrs: { 'aria-label': 'Niveau de recherche' } }, Array.from({ length: 6 }, () => h('i', { class: 'h-lamp', html: icon('star') })));
+  // Étoiles de police : composant commun (stars.js). Goofy 5, Arcade 6 ; Libre n'en affiche pas (CSS).
+  const starApi = new WeakMap();                         // élément → API de createStars
+  const mkLamps = (max = 6) => { const st = createStars({ max }); st.el.classList.add('h-lamps'); starApi.set(st.el, st); return st.el; };
   const mkMap = () => h('div', { class: 'h-map' });
   const mkSlots = () => h('div', { class: 'h-slots' });
   const mkAction = () => {
@@ -42,7 +45,7 @@ export function createHud(ctx) {
 
   const BUILD = {
     arcade() {
-      const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
+      const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
       Object.assign(refs, { score, map, slots, lamps, timer, action: act, health, speed, ammo, hint });
       return [
         h('div', { class: 'a-tl' }, map, h('div', { class: 'h-info' }, score, cash), slots),
@@ -59,7 +62,7 @@ export function createHud(ctx) {
       return [h('div', { class: 'l-tl' }, map), h('div', { class: 'l-tr' }, cash, timer), h('div', { class: 'l-bl h-vital' }, health), h('div', { class: 'l-br' }, speed, act), hint];
     },
     goofy() {
-      const cash = mkCash(), score = mkScore(), lamps = mkLamps(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
+      const cash = mkCash(), score = mkScore(), lamps = mkLamps(5), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
       const sign = h('div', { class: 'g-sign rw-pixel-text' }, h('span', { text: 'Plaines' }), h('span', { text: 'Conduite' }));
       const cnt = (cls, ic) => { const v = h('b', { class: 'rw-num', text: '0' }); return { v, el: h('div', { class: 'g-c ' + cls, html: icon(ic) }, v) }; };
       const an = cnt('an', 'heart'), ca = cnt('ca', 'car'), pe = cnt('pe', 'jump'), po = cnt('po', 'siren');
@@ -96,12 +99,11 @@ export function createHud(ctx) {
       t.dataset.v = txt; t.textContent = '';
       t.append(txt, h('small', { text: typeof v === 'number' ? 's' : '' }));
     },
+    /** Niveau de recherche : un nombre (0 à max) ou { level, searching } ; searching fait clignoter les étoiles. */
     wanted(v) {
-      if (!refs.lamps) return;
-      const n = clamp(Math.round(Number(v) || 0), 0, 6);
-      setClass(refs.lamps, 'is-off', n === 0);
-      const l = refs.lamps.children;
-      for (let i = 0; i < l.length; i++) setClass(l[i], 'is-on', i < n);
+      const st = refs.lamps && starApi.get(refs.lamps); if (!st) return;
+      const level = v && typeof v === 'object' ? v.level : v;
+      st.set(level, !!(v && typeof v === 'object' && v.searching));
     },
     health(v) {
       const hb = refs.health; if (!hb) return;

@@ -1,5 +1,5 @@
 {
- "version": "cf234ba4a097",
+ "version": "70ba8ca604c1",
  "files": [
   "./",
   "LICENSE",
@@ -500,6 +500,7 @@
   "common/ui/screens.css",
   "common/ui/settings.js",
   "common/ui/shop.js",
+  "common/ui/stars.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
   "common/vehicles/build.js",
@@ -625,6 +626,7 @@
   "games/goofy/render/tree-lod.js",
   "games/goofy/save/cheats.js",
   "games/goofy/save/save.js",
+  "games/goofy/shop/shop.js",
   "games/goofy/tools/tools.js",
   "games/goofy/traffic/traffic.js",
   "games/goofy/ui/cheats-ui.js",

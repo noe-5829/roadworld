@@ -174,3 +174,6 @@ Donner à Road World une identité visuelle forte, **au plus près de la directi
 - `ctx.getCommands()` (optionnel) → `[{ keys:['Z','↑'], label:'Avancer' }, …]` : liste fixe pour les jeux qui lisent le clavier brut (Goofy). Sans elle, l'onglet Commandes montre les touches modifiables de `ctx.input`.
 - Réglages ouverts hors pause (`ui.settings.open(onClose)`) : la barre d'onglets est **masquée**, pas détruite (bug corrigé : elle disparaissait ensuite de la vraie pause).
 - Menu ouvert : les notifications passent en bas de l'écran (`:has`) pour ne pas couvrir les onglets.
+
+## Étoiles de police (`stars.js`)
+`createStars({ max: 5 | 6, level, searching })` → `{ el, set(level, searching?), max }`. Vraies étoiles à 5 branches (SVG) : jaunes pleines si acquises, contour clair vide sinon ; elles clignotent quand la police cherche (`set(3, true)`). Goofy 0–5, Arcade 0–6, Libre aucune. Le HUD l'utilise : `ui.hud.set('wanted', n)` ou `ui.hud.set('wanted', { level, searching })`. Démo : vitrine → « Étoiles ». Plus aucun carré bleu/rouge.

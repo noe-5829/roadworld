@@ -78,7 +78,7 @@ export function groundColor(x, z, h, ny, out) {
   }
   w = BW[B_SWAMP]; if (w > 0) { r += w * (0.16 + 0.05 * dn) * sh; g += w * (0.27 + 0.05 * dn) * sh; b += w * 0.13 * sh; }
   w = BW[B_BIRCH]; if (w > 0) { r += w * 0.33 * sh; g += w * 0.58 * sh; b += w * 0.17 * sh; }
-  const sand = 1 - gss(-12, -7, hg), sk = 0.85 + dn * 0.2;                          // plages
+  const sand = (1 - gss(-12, -7, hg)) * (1 - 0.85 * Math.min(1, BW[B_SWAMP] * 1.2)), sk = 0.85 + dn * 0.2;                          // plages
   r = mixv(r, 0.78 * sk, sand); g = mixv(g, 0.7 * sk, sand); b = mixv(b, 0.5 * sk, sand);
   const hotW = BW[B_DESERT] + BW[B_BADLANDS] + BW[B_SAVANNA];                       // roche
   const rock = Math.max(gss(48, 80, hg), gss(0.6, 1.6, slope)), rk = 0.8 + dn * 0.35;
