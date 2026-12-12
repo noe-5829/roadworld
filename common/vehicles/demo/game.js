@@ -1,5 +1,6 @@
 // Démo « garage » : choisis un véhicule (◀ ▶), abîme-le, enflamme-le, fais-le exploser, passe en vue intérieure, suspends le sapin, conduis-le.
 // Commandes : Z/S avancer-reculer · Q/D tourner · Espace frein à main · Maj nitro · C changer de caméra (arrière → intérieur) · R réparer · X choc · B explosion
+//             armes (après « Armer niv. 1 ») : F mitrailleuse · G roquettes · H canon · T recharger ; en l'air : Z/S saut périlleux, Q/D tonneau
 // Adresse : ?model=sport · ?style=voxel · ?physics=goofy|realistic · ?source=code (modèles en code seulement) · ?hour=18 · ?quality=low
 // Terrain : route au centre, herbe, SABLE à droite (x > 20), NEIGE à gauche (x < −20) : l'adhérence, la vitesse et le freinage changent.
 import { defineGame } from '../../core/index.js';
@@ -68,7 +69,7 @@ function hit(kind) {
 
 export default defineGame({
   id: 'vehicles-demo', title: 'Garage', saveSchema: 1,
-  bindings: { accelerate: ['z', 'w', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'a', 'ArrowLeft'], right: ['d', 'ArrowRight'], handbrake: [' '], nitro: ['Shift'], camera: ['c'], repair: ['r'], crash: ['x'], boom: ['b'], pause: ['Escape', 'p'] },
+  bindings: { fire: ['f'], fire2: ['g'], fire3: ['h'], reload: ['t'], accelerate: ['z', 'w', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'a', 'ArrowLeft'], right: ['d', 'ArrowRight'], handbrake: [' '], nitro: ['Shift'], camera: ['c'], repair: ['r'], crash: ['x'], boom: ['b'], pause: ['Escape', 'p'] },
   async init(c) {
     ctx = c; const THREE = ctx.THREE;
     if (Q.get('quality')) ctx.perf.setQuality(Q.get('quality'));
@@ -99,6 +100,9 @@ export default defineGame({
     button('Flammes', () => { v.damage({ point: v.group.position, normal: { x: 0, y: 0, z: 1 }, impulse: 4.5, force: true }); v.hp = v.maxHp * 0.3; v._R.refreshHealth(); });
     button('Vue intérieure', () => { view = view === 1 ? 0 : 1; v.setView(view ? 'interior' : 'exterior'); });
     button('Sapin', () => { firOn = !firOn; if (firOn) { fir = makeFir(ctx); v.interior.hang(fir); } else v.interior.unhang(); });
+    button('Armer niv. 1', () => { for (const t of ['mitrailleuse', 'roquettes', 'canon', 'lames', 'pointes']) v.mountWeapon(t, { level: 1 }); });
+    button('Améliorer armes', () => { for (const t of Object.keys(v.weapons)) v.upgradeWeapon(t); });
+    button('Désarmer', () => { for (const t of Object.keys(v.weapons)) v.unmountWeapon(t); });
     button('Phares', () => v.setHeadlights(!v.headlights)); button('Gyrophares', () => { v.siren = !v.siren; });
     button('Passant touché', () => { if (cop) cop.play('dead', { cause: 'car', impulse: { x: 4, y: 7, z: -5 } }); });
     document.body.appendChild(ui);
@@ -108,7 +112,7 @@ export default defineGame({
     const i = ctx.input, thr = (i.down('accelerate') ? 1 : 0) - (i.down('brake') ? 1 : 0);
     if (i.pressed('camera')) { view = view ? 0 : 1; v.setView(view ? 'interior' : 'exterior'); }
     if (i.pressed('repair')) v.repair(); if (i.pressed('crash')) hit('front'); if (i.pressed('boom')) v.explode();
-    v.step(dt, { throttle: thr, steer: i.axis('left', 'right'), handbrake: i.down('handbrake'), nitro: i.down('nitro'), jump: i.pressed('camera') ? false : false });
+    v.step(dt, { fire: i.down('fire'), fire2: i.down('fire2'), fire3: i.down('fire3'), reload: i.pressed('reload'), throttle: thr, steer: i.axis('left', 'right'), handbrake: i.down('handbrake'), nitro: i.down('nitro'), jump: i.pressed('camera') ? false : false });
     for (const p of parked) p.step(dt, {});
     vehicleCollisions(ctx).update(dt);                                   // chocs voiture contre voiture : les deux encaissent, les explosions touchent les voisines
     fx.update(dt); crowd.update(dt);
@@ -126,6 +130,6 @@ export default defineGame({
     }
     sky.update(dt); sky.follow({ x: s.x, y: 0, z: s.z });
     const rinfo = ctx.renderer && ctx.renderer.info ? ctx.renderer.info.render : null;
-    info.textContent = `${v.name} (${v.rarity}) · ${v.style}/${v.source} · ${v.P.name} · sol ${s.surface} (prise ${(s.grip * 100) | 0} %) · PV ${v.hp | 0}/${v.maxHp} · réparation ${v.repairCost()} · ${(Math.abs(s.speed) * 3.6) | 0} km/h · ${v.triangles | 0} triangles · ${glbMsg}` + (rinfo ? ` · ${rinfo.calls} appels de rendu` : '');
+    info.textContent = `${v.name} (${v.rarity}) · ${v.style}/${v.source} · ${v.P.name} · sol ${s.surface} (prise ${(s.grip * 100) | 0} %) · PV ${v.hp | 0}/${v.maxHp} · réparation ${v.repairCost()} · ${Object.keys(v.weapons).map((t) => t + ' n' + v.weapons[t].level + (v.weapons[t].mag ? ' ' + v.weapons[t].ammo + '/' + v.weapons[t].mag : '')).join(', ') || 'sans arme'} · ${(Math.abs(s.speed) * 3.6) | 0} km/h · ${v.triangles | 0} triangles · ${glbMsg}` + (rinfo ? ` · ${rinfo.calls} appels de rendu` : '');
   },
 });

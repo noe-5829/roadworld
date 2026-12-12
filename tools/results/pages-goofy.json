@@ -1,17 +1,17 @@
 {
  "page": "goofy",
  "url": "games/goofy/",
- "date": "2026-12-11T22:26:51",
+ "date": "2026-12-12T19:20:20",
  "title": "Road World · Goofy",
  "idle": {
-  "seconds": 6.12,
-  "rafFrames": 284,
+  "seconds": 6.13,
+  "rafFrames": 287,
   "renderFrames": 1,
   "fps": 0.2,
-  "rafFps": 46.4,
+  "rafFps": 46.8,
   "msP50": 16.7,
   "msP95": 16.8,
-  "msMax": 1350,
+  "msMax": 1300,
   "calls": {
    "p50": 979,
    "p95": 979,
@@ -36,73 +36,73 @@
   "audio": 0
  },
  "timing": {
-  "dom": 478,
-  "load": 479,
-  "first": 1455,
-  "title": 1928,
-  "ready_ms": 1928
+  "dom": 472,
+  "load": 473,
+  "first": 1423,
+  "title": 1880,
+  "ready_ms": 1880
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6,
-  "rafFrames": 55,
-  "renderFrames": 49,
-  "fps": 8.2,
-  "rafFps": 9.2,
-  "msP50": 116.6,
+  "seconds": 6.07,
+  "rafFrames": 58,
+  "renderFrames": 53,
+  "fps": 8.7,
+  "rafFps": 9.6,
+  "msP50": 100.1,
   "msP95": 150,
-  "msMax": 267,
+  "msMax": 250,
   "calls": {
-   "p50": 191,
-   "p95": 193,
-   "max": 193
+   "p50": 190,
+   "p95": 192,
+   "max": 192
   },
   "tris": {
-   "p50": 409722,
-   "p95": 529592,
-   "max": 538388
+   "p50": 407650,
+   "p95": 528656,
+   "max": 537452
   },
   "points": 800,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 155,
+  "geometries": 156,
   "textures": 8,
   "programs": 30,
-  "pixelRatio": 0.8,
+  "pixelRatio": 0.7000000000000001,
   "size": [
-   640,
-   360
+   560,
+   315
   ],
   "audio": 0
  },
  "fatal_start": "",
  "keys": {
   "seconds": 30.35,
-  "rafFrames": 362,
-  "renderFrames": 362,
-  "fps": 11.9,
-  "rafFps": 11.9,
+  "rafFrames": 376,
+  "renderFrames": 376,
+  "fps": 12.4,
+  "rafFps": 12.4,
   "msP50": 83.3,
-  "msP95": 100.1,
+  "msP95": 100,
   "msMax": 133,
   "calls": {
-   "p50": 199,
-   "p95": 257,
-   "max": 275
+   "p50": 208,
+   "p95": 255,
+   "max": 279
   },
   "tris": {
-   "p50": 390134,
-   "p95": 445044,
-   "max": 464588
+   "p50": 388460,
+   "p95": 425261,
+   "max": 457638
   },
   "points": 800,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 171,
-  "textures": 7,
+  "geometries": 176,
+  "textures": 6,
   "programs": 30,
   "pixelRatio": 0.6000000000000001,
   "size": [
@@ -121,8 +121,8 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "[.WebGL-0x305c003b2200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x305c003b2200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x117c00bc7a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x117c00bc7a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -220,6 +220,7 @@
   "common/vehicles/physics.js",
   "common/vehicles/traffic.js",
   "common/vehicles/vehicle.js",
+  "common/vehicles/weapons.js",
   "games/goofy/",
   "games/goofy/animals/animals.js",
   "games/goofy/audio/audio.js",

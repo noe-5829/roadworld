@@ -179,6 +179,18 @@ export function installDamage(R) {
   }
   R.refreshHealth = refreshHealth;
 
+  /** Dégâts directs en points de vie (armes, souffle) : creux visible en prime. Renvoie les PV perdus. */
+  v.hurt = function hurt(hp, info = {}) {
+    if (v.invulnerable || v.destroyed || hp <= 0) return 0;
+    const loss = hp * v.damageScale, before = v.hp;
+    v.hp = Math.max(0, v.hp - loss);
+    if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp(4.5 + hp * 0.12, 4.5, 14), hp: false });
+    refreshHealth();
+    if (ctx.events) ctx.events.emit('vehicle:hurt', { vehicle: v, amount: before - v.hp, source: info.source, weapon: info.weapon });
+    if (v.hp <= 0) v.explode();
+    return before - v.hp;
+  };
+
   v.explode = function explode(power = 1) {
     if (v.destroyed) return;
     v.destroyed = true; v.hp = 0; v.perfK = 0.4;
@@ -281,6 +293,7 @@ export function installDamage(R) {
   };
   v.dispose = function dispose() {
     if (R.disposed) return; R.disposed = true;
+    for (const t of Object.keys(v.weapons || {})) v.unmountWeapon(t);
     vehicleCollisions(ctx).remove(v);
     if (R.flame) R.flame.stop();
     for (const b of R.bits) freeBit(b); R.bits.length = 0;

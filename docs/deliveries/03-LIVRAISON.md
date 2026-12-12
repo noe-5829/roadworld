@@ -1,23 +1,27 @@
-# Livraison — Agent 9, vague D, lot 3 (cumule le lot 2)
+# Livraison — Agent 9, lot 4 (chargement de Goofy)
 
-Base : `main` au commit `601d9e3` (les lots 1 et 2 y sont fusionnés ; ce lot ne contient que le nouveau). Écrit : `common/render/`, `common/stunts/`, `docs/PERFORMANCE.md`, et, comme ma fiche me l'attribue, `games/goofy/make-preload.py` et le **bloc généré** `modulepreload` de `games/goofy/index.html` (aucune autre ligne de ce fichier n'a changé).
+Base : `main` au commit `309f077`. Écrit : `games/goofy/make-bundle.mjs` (nouveau) et `docs/PERFORMANCE.md`. Aucun autre fichier modifié ; rien de Goofy, du noyau ou des autres agents n'est touché.
 
 ## MESSAGE POUR LE CHEF
-1. **Précache** : régénérer (`python3 chef/build_root.py`) : un fichier à ajouter, `common/render/proxy.js` ; `games/goofy/index.html` a changé (onze liens ajoutés).
-2. **Chargement de Goofy, remesuré sur `601d9e3`** (3G rapide, cache vide, serveur qui compresse le texte) : le jeu est devenu plus lourd depuis ma première mesure (119 requêtes et 539 Ko, « Jouer » en 4,8 s en HTTP/2). Maintenant : **157 requêtes et 755 Ko avant « Jouer », « Jouer » en 8,0 s en HTTP/2 (objectif ≤ 10 s : tenu) et 19,4 s en HTTP/1.1 (non tenu)** ; et **66 requêtes, 2,7 Mo de modèles GLB de bâtiments après le clic**. **Les GLB se compressent à 18 % : activer la compression `.glb` sur l'hébergement ramène ces 2,7 Mo à 678 Ko** (décision d'hébergement, hors de mes dossiers). Le temps avant « Jouer » vient du nombre de requêtes, pas des octets ; le réduire en HTTP/1.1 demande d'assembler les modules en paquets : décision du chef, non faite. Détails : `docs/PERFORMANCE.md`.
-3. **Préchargement de Goofy régénéré** : `index.html` en listait 126 sur 137 (11 chargés en cascade). Gain mesuré 0,6 à 1,2 s. **À refaire à chaque ajout de module** (`python3 games/goofy/make-preload.py .`) : sans cela le gain se perd. J'ai aussi corrigé l'affichage de `make-preload.py` (il annonçait « 0 dans games/goofy »).
-4. **Gravité de Libre à 16 : le chiffre annoncé n'est pas celui que je mesure.** Banc terrain réel avec la loi de vol corrigée : g = 16 → **33 % des trajets décollent à 108 km/h**, 93 % à 144 km/h ; g = 24 → 7 % et 53 %. La décision dit « ≈ 70 % dès ~110 km/h » : il faudrait g = 12 à 14 (g = 14 : 47 %). `GRAVITY.realistic = 16` est resynchronisé dans `ramps.js`. `main` a encore `realistic.gravity = 24` et l'ancienne loi de décollage : mon correctif (`common/stunts/demo/patches/loi-de-vol-physics.patch`) s'applique toujours sans conflit ; c'est à l'Agent 8 de l'appliquer.
-5. **Pour Noé : `common/render/demo/mesure-m1.html`** : il l'ouvre dans Zen ou Helium, clique sur « Lancer » ; la page conduit chaque jeu seule et produit un JSON (fps, p95 du temps d'image, temps jusqu'au bouton « Jouer », appels, triangles, GPU, batterie). Testée sans GPU de bout en bout. **C'est la seule vraie mesure M1.**
-6. `createFarProxy` (remplaçant lointain à un mesh, 190 → 101 appels sur 20 voitures) est dans le dépôt : à intégrer dans le trafic par l'Agent 8 ou les jeux.
 
-## Fiche vague D : état
-| # | Tâche | État |
-|---|---|---|
-| 1 | Goofy : appels (≤ 350), chargement (≤ 10 s, requêtes), préchargement | **Appels : tenus** : sur `601d9e3`, `smoke.py` donne **Goofy 114 appels / 81 k triangles, Libre 77 / 90 k, 0 erreur** (sans GPU : la forte baisse de Goofy par rapport aux 221 appels d'avant est à **confirmer**, le monde n'était peut-être pas entièrement construit pendant la mesure) ; pas de demande à l'agent 1 sur `22-chunks.js` : elle n'a plus d'objet tant que le chiffre n'est pas confirmé. **Chargement : tenu en HTTP/2 (8,0 s), pas en HTTP/1.1 (19,4 s)**, plus 2,7 Mo de GLB après le clic (point 2). **Requêtes : 157 avant « Jouer », non réduites.** **Préchargement : régénéré** |
-| 2 | Pop-in et z-fighting (Libre, Goofy) | **Pas commencé** |
-| 3 | Moto, backflips, touches lisibles, argent des sauts discret | **Partiel** : argent en petit bloc dans le coin (fusionné) ; moto et touches non faits |
-| 4 | Resynchroniser `GRAVITY`, vérifier avec le banc | **Fait**, avec l'écart du point 4 |
-| 5 | Script de mesure M1 pour Noé | **Fait** (`mesure-m1.html`) |
+**Fait**
+- **Chargement de Goofy ≤ 10 s : tenu en HTTP/2, pas en HTTP/1.1, et j'ai un outil qui le tient dans les deux cas.** Mesuré (3G rapide : 1,6 Mbit/s, 562 ms d'aller-retour, cache vide) : `index.html` actuel = 157 requêtes avant « Jouer », **« Jouer » à 7,5 s en HTTP/2 et 19,4 s en HTTP/1.1**. Avec `node games/goofy/make-bundle.mjs` (les 137 modules assemblés en un fichier) : **21 requêtes, « Jouer » à 6,2 s en HTTP/1.1 et 5,8 s en HTTP/2**.
+- **L'outil est vérifié, pas seulement chronométré** : `smoke.py` sur le jeu assemblé = 0 erreur, 85 appels / 76 k triangles (82 / 77 k sans assemblage) ; les 80 modèles GLB se chargent bien après le clic ; capture de Goofy en jeu **vue** (`capture-goofy-assemble.png` : biome Taïga, voiture, HUD, boutique). Un piège a été trouvé et traité : après assemblage, `import.meta.url` désignerait le fichier assemblé et les URL relatives (modèles GLB, feuille de style des cascades) partiraient du mauvais dossier, **sans erreur visible pour les modèles** dans une version naïve ; l'outil réécrit chaque occurrence.
+- **Sur l'état livré** : `check-imports` OK, `check-licenses` OK (694 fichiers), `smoke.py` Goofy 0 erreur, 83 appels de rendu (budget 350) / 80 k triangles.
+
+**Pas fait**
+- **L'assemblage n'est pas activé** : `index.html` est inchangé et `bundle.js` n'est pas dans le dépôt. L'outil écrit `games/goofy/bundle.js` + `games/goofy/index.bundle.html` quand on le lance.
+- **GRAVITY de Libre** : je n'ai pas touché `ramps.js` (valeur 16) ni le tableau de `AGENT.md` : `physics.js` a toujours `realistic.gravity = 24` et l'ancienne loi de décollage, donc l'Agent 8 n'a pas encore livré. À passer à 14 après sa livraison, comme demandé.
+- Pop-in, z-fighting, moto, backflips, touches (ma fiche) : non commencés ; mesure M1 : à faire par Noé avec `common/render/demo/mesure-m1.html`.
+- La demande à l'Agent 1 sur `22-chunks.js` n'a plus d'objet : le fichier n'existe plus (Goofy utilise le monde commun).
+
+**Décisions qui vous reviennent (rien n'est bloqué)**
+1. **Adopter l'assemblage ?** Pour : « Jouer » passe de 19,4 s à 6,2 s sur un hébergement HTTP/1.1 (21 requêtes au lieu de 157). Contre : un outil de développement (`esbuild`, `npm i --no-save esbuild` ; ce n'est pas une dépendance du jeu), un fichier généré à refaire à chaque modification d'un module (comme `make-preload.py`), des erreurs qui pointent dans du code minifié (`--debug` donne une version lisible). Intégration possible dans `chef/build_root.py` (servir `index.bundle.html` à la place de `index.html` dans la racine fabriquée). Si l'hébergement est HTTP/2 (GitHub Pages), le gain est faible (7,5 → 5,8 s).
+2. **Compression des `.glb` sur l'hébergement** : les 366 fichiers GLB sous `assets/models/` se compressent à 18 % (bâtiments : 2,5 Mo → 451 Ko). Beaucoup d'hébergements ne compressent que le texte.
+3. **Précache** : rien à régénérer pour ce lot (`.mjs` exclu du précache).
+
+**Bloquant** : rien.
 
 ## Vérifications
-Banc de chargement (3G rapide, HTTP/1.1 et HTTP/2, cache vide) ; page de mesure testée de bout en bout (Arcade et Goofy, sans GPU) ; `tools/check-imports.mjs` : rien dans mes dossiers ; `make-preload.py` : seules les lignes `modulepreload` changent. **Pas vérifié** : toute mesure de temps, de fps ou de batterie sur M1 ; le chargement en « 4G lente » (non fait) ; Goofy et Arcade en conduite avec le correctif de physique au-delà des essais précédents.
+`node tools/check-imports.mjs` OK · `node tools/check-licenses.mjs` OK · `python3 tools/smoke.py pages --only goofy` (état livré : 0 erreur, 83 appels ; jeu assemblé : 0 erreur, 85 appels) · banc de chargement (`common/render/demo/banc-chargement.py`, HTTP/1.1 et HTTP/2) · capture d'écran du jeu assemblé vue.
+Pas vérifié : toute mesure de temps ou de batterie sur M1 (aucun GPU ici) ; le chargement en « 4G lente » ; l'assemblage sur un hébergement réel.

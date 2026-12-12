@@ -11,6 +11,7 @@ import { initState, resolvePreset, stepGround, stepHeli } from './physics.js';
 import { installDamage } from './damage.js';
 import { buildInterior } from './interior.js';
 import { vehicleCollisions } from './collisions.js';
+import { createWeapon, weaponSystem } from './weapons.js';
 import { GLB_ENTRIES, hasGlb, requestGlb } from './glb.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -99,7 +100,8 @@ export function createVehicle(ctx, spec = {}) {
   /** Éperonnage entre deux véhicules : chacun encaisse un choc proportionnel à la masse de l'autre (la police, plus lourde et blindée, « fait mal »).
    *  point : lieu du contact (monde) ; normal : de `other` vers ce véhicule ; relSpeed : vitesse relative d'approche (m/s). */
   v.ram = (other, point, normal, relSpeed) => {
-    const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot * (other.contactDamage || 1), b = relSpeed * 2 * v.mass / tot * (v.contactDamage || 1);
+    const mul = (me, nx, nz) => { const cm = me.contactMul; if (!cm) return 1; const yaw = me.state.yaw, front = nx * -Math.sin(yaw) + nz * -Math.cos(yaw), lat = Math.abs(nx * Math.cos(yaw) + nz * -Math.sin(yaw)); return front > 0.5 ? cm.front : lat > 0.6 ? cm.side : 1; };   // pointes devant, lames sur les flancs
+    const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot * (other.contactDamage || 1) * mul(other, normal.x, normal.z), b = relSpeed * 2 * v.mass / tot * (v.contactDamage || 1) * mul(v, -normal.x, -normal.z);
     v.damage({ point, normal, impulse: a }); other.damage({ point, normal: { x: -normal.x, y: -normal.y, z: -normal.z }, impulse: b });
   };
   /** Évolution : renvoie un NOUVEAU véhicule au look `tier` (même état, même monde, même proportion de PV, même vue) ; l'ancien est supprimé. */
@@ -110,6 +112,15 @@ export function createVehicle(ctx, spec = {}) {
     const view = v.view; v.dispose(); if (view === 'interior') nv.setView('interior');
     return nv;
   };
+  // ---- armes montées (weapons.js) ----
+  R.nW = 0; v.weapons = {}; v.contactMul = { front: 1, side: 1, rear: 1 };
+  /** Monte une arme : type 'mitrailleuse' | 'roquettes' | 'canon' | 'lames' | 'pointes', { level 1..5, slot }. Remplace celle du même type. */
+  v.mountWeapon = (type, o) => { if (v.weapons[type]) v.unmountWeapon(type); const w = createWeapon(ctx, v, type, o); v.weapons[type] = w; R.nW = Object.keys(v.weapons).length; w.applyContact(); return w; };
+  v.unmountWeapon = (type) => { const w = v.weapons[type]; if (!w) return false; w.dispose(); delete v.weapons[type]; R.nW = Object.keys(v.weapons).length; v.contactMul.front = 1; v.contactMul.side = 1; for (const o of Object.values(v.weapons)) o.applyContact(); return true; };
+  v.weapon = (type) => v.weapons[type] || null;
+  v.upgradeWeapon = (type) => (v.weapons[type] ? v.weapons[type].upgrade() : 0);
+  v.fire = (type) => (v.weapons[type] ? v.weapons[type].fire() : false);
+  v.rearm = () => { for (const w of Object.values(v.weapons)) { w.ammo = w.mag; w.reloading = 0; w.salvo = 0; } };
   v.setColor = (h) => { v.color = h; R.meshes.paint.material = mats.paint(h, R.burn); };
   v.setHeadlights = (on) => { v.headlights = !!on; };
   v.place = (x, z, yaw = 0, y) => { const s = v.state; s.x = x; s.z = z; s.yaw = yaw; if (y !== undefined) s.y = y; group.position.set(s.x, s.y, s.z); group.rotation.set(0, s.yaw, 0); };
@@ -202,6 +213,7 @@ export function createVehicle(ctx, spec = {}) {
         R.turret += clamp(d, -2.2 * dt, 2.2 * dt); p.pivot.rotation.y = R.turret;
       }
     }
+    if (R.nW) { for (const k in v.weapons) v.weapons[k].update(dt, c); weaponSystem(ctx).update(dt); }       // armes : tourelles, cadence, rechargement ; projectiles (une avance par image)
     updateLamps();
     // marques de pneus quand ça glisse ou freine fort
     if (s.onGround && !s.flying && !v.destroyed && v.kind !== 'heli' && (s.slip > 4.5 || s.drifting || (s.braking && Math.abs(s.speed) > 9))) {

@@ -123,3 +123,6 @@ Retour de test de Noé : Goofy stable OK. Corrigé : panneaux d'aide/boutique ma
 
 ## 11 déc. (nuit) — lot 27
 Jauge de nitro (et toutes les barres du HUD) figée : la transition CSS `steps(5)` du composant `.rw-bar` se relançait à chaque image, la barre ne bougeait presque jamais. Corrigé par `transition: none` dans `common/ui/hud.css` (Goofy, Arcade, Libre). Vérifié dans Chromium : la jauge descend 1,00 → 0,65 → 0,29 → 0,02 avec Maj, puis se recharge. À noter à l'agent 6 : ne pas remettre de transition sur les barres de jeu.
+
+## 12 déc. — lot 28
+Fusionnés : véhicules 08-C (agent 4 : armes montées mitrailleuse/roquettes/canon/lames/pointes, `weapons.js`, API facultative), agent 9 lot 4 (`docs/PERFORMANCE.md` ; outil `games/goofy/make-bundle.mjs` non activé), agent 1 vérif. du monde commun (rien trouvé à corriger). Smoke : Goofy v17 0 erreur (**255 appels, 425 k triangles : toujours à alléger**), Libre 0 erreur, Arcade 0 erreur. Attention : l'agent 9 a mesuré la branche migrée (80 k tris), pas la v17 de `main`.
