@@ -74,7 +74,7 @@ const DENS = [0.015, 0.55, 0.05, 0.75, 0.88, 0.07, 0.012, 0.008, 0.62, 0.85];
 const GRASSD = [0.05, 0.2, 0.85, 0.55, 0.7, 0.7, 0.02, 0.04, 0.7, 0.85];
 const BUSHD = [0.02, 0.25, 0.1, 0.35, 0.5, 0.1, 0.04, 0.02, 0.35, 0.3];
 const FLOWD = [0, 0, 0.5, 0.2, 0.15, 0.1, 0, 0, 0.05, 0.6];
-const ROCKD = [0.1, 0.06, 0.04, 0.05, 0.04, 0.08, 0.12, 0.2, 0.05, 0.03];
+const ROCKD = [0.1, 0.06, 0.04, 0.05, 0.04, 0.08, 0.22, 0.6, 0.05, 0.03];          // désert et badlands : plus de roches (Libre : paysage moins vide)
 const FLOWER_COLORS = [[1.5, 0.2, 0.2], [1.6, 1.4, 0.2], [1.3, 1.3, 1.3], [1.6, 0.8, 0.2]];
 function vegKind(b, r) {
   switch (b) {
@@ -188,7 +188,7 @@ export function scatterGoofy(env, h, density, G_T) {
     put('grass', x, z, y, s, s * (0.8 + rng() * 0.6), s, -0.05, leafTint(bi, rng, 'grass'), ry); ng++;
   }
   let nr = 0;
-  for (let t = 0; t < 26 && nr < 10; t++) {                                    // rochers
+  for (let t = 0; t < 36 && nr < 14; t++) {                                    // rochers
     const x = x0 + rng() * CELL, z = z0 + rng() * CELL, keep = rng(), pick = rng(), s = 0.7 + rng() * 2.6, ry = rng() * 6.283, sy = 0.55 + rng() * 0.5, sz = 0.8 + rng() * 0.5;
     if (near(x, z, 3.5) || !ok(x, z)) continue;
     const y = hAt(x, z), hg = y - LIFT;
@@ -196,7 +196,8 @@ export function scatterGoofy(env, h, density, G_T) {
     biomeWeights(x, z);
     const bi = roulette(pick);
     if (keep > (hg > 35 ? 0.55 : ROCKD[bi]) * Math.max(density, 0.5)) continue;
-    put('rock', x, z, y, s, s * sy, s * sz, -0.25 * s, leafTint(bi, rng, 'rock'), ry); nr++;
-    if (s > 1.4) env.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy - 0.25) * s);
+    const tall = bi === B_BADLANDS ? 1.8 + rng() * 2.4 : 1;                    // badlands : pitons rocheux hauts
+    put('rock', x, z, y, s, s * sy * tall, s * sz, -0.25 * s, leafTint(bi, rng, 'rock'), ry); nr++;
+    if (s > 1.4) env.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy * tall - 0.25) * s);
   }
 }
