@@ -5888,6 +5888,17 @@ void main() {
         fx2.sparks(p, null, Math.ceil(12 * pw));
         fx2.scorch(px, pz, 2.4 * Math.min(pw, 1.8));
       },
+      /** Flash de bouche d'une arme : éclair bref de taille fixe + langue de feu vers l'avant (dir = direction du tir, unitaire). */
+      muzzleFlash(p, dir, size = 1) {
+        lin2(16773296, tmp);
+        glows.spawn(p.x, p.y, p.z, 0, 0, 0, 0.9 * size, 0.05, tmp[0], tmp[1], tmp[2], { alpha: 0.9 });
+        flames.spawn(p.x + dir.x * 0.25 * size, p.y + dir.y * 0.25 * size, p.z + dir.z * 0.25 * size, dir.x * 5, dir.y * 5 + 0.5, dir.z * 5, 0.55 * size, 0.07 + rnd2() * 0.04, 1, 0.9, 0.7, { aspect: 0.55, alpha: 0.95 });
+      },
+      /** Une flamme libre (traînée de roquette) : taille, vitesse initiale (opt.). */
+      flameBit(p, size = 0.4, vx = 0, vy = 0, vz = 0) {
+        const warm = 0.85 + rnd2() * 0.15;
+        flames.spawn(p.x, p.y, p.z, vx, vy + 0.4, vz, size, 0.16 + rnd2() * 0.1, 1, warm, warm * 0.8, { aspect: 0.5, alpha: 0.95 });
+      },
       /** Étincelles vives ; normal = direction d'éjection privilégiée (optionnelle). */
       sparks(p, normal, n = 8) {
         n = Math.ceil(n * tier());
@@ -12362,6 +12373,520 @@ void main() {
     }
   });
 
+  // common/vehicles/weapons.js
+  function weaponSystem(ctx2) {
+    let sys = systems.get(ctx2);
+    if (sys) return sys;
+    const THREE2 = ctx2.THREE, N2 = 256, fx2 = createFx(ctx2), extra = [];
+    const mesh = new THREE2.InstancedMesh(new THREE2.BoxGeometry(1, 1, 1), new THREE2.MeshBasicMaterial(), N2);
+    mesh.frustumCulled = false;
+    mesh.count = 0;
+    mesh.visible = false;
+    mesh.setColorAt(0, new THREE2.Color(1, 1, 1));
+    mesh.instanceMatrix.setUsage(THREE2.DynamicDrawUsage);
+    mesh.instanceColor.setUsage(THREE2.DynamicDrawUsage);
+    mesh.renderOrder = 3;
+    ctx2.scene.add(mesh);
+    const P3 = Array.from({ length: N2 }, () => ({ on: false })), m4 = new THREE2.Matrix4(), q = new THREE2.Quaternion(), pos = new THREE2.Vector3(), sc = new THREE2.Vector3(), zf = new THREE2.Vector3(0, 0, 1), dv = new THREE2.Vector3(), cc = new THREE2.Color();
+    let ptr = 0;
+    const circ = [];
+    function circlesOf(v) {
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp6(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      circ.length = 0;
+      for (let i = 0; i < n; i++) {
+        const zl = z0 + (z1 - z0) * (i / (n - 1));
+        circ.push(s.x + sn * zl, s.z + cs * zl, rad);
+      }
+      return circ;
+    }
+    function hurtAt(t, hp, info) {
+      return t.isVehicle ? t.v.hurt(hp, info) : t.hurt ? t.hurt(hp, info) : 0;
+    }
+    function targetsNear(x, y, z, reach, owner, out) {
+      out.length = 0;
+      if (sys.vehicles) for (const v of sys.vehicles) {
+        if (v === owner || v.destroyed && false) continue;
+        const s = v.state;
+        if ((s.x - x) ** 2 + (s.z - z) ** 2 < (reach + v.dims.length) ** 2) out.push({ isVehicle: true, v, x: s.x, y: s.y, z: s.z, h: v.dims.height });
+      }
+      for (const fn of extra) for (const t of fn()) if ((t.x - x) ** 2 + (t.z - z) ** 2 < (reach + 4) ** 2) out.push(t);
+      return out;
+    }
+    const near = [];
+    function explode(p, x, y, z, nx, nz) {
+      const owner = p.owner, R2 = p.splash;
+      if (ctx2.events) ctx2.events.emit("weapon:hit", { vehicle: owner, weapon: p.weapon, kind: p.kind, point: { x, y, z }, splash: R2 });
+      fx2.explosion({ x, y: y - 0.4, z }, p.kind === "shell" ? 0.9 : 0.6, { style: owner && owner.style === "voxel" ? "cubes" : "normal" });
+      for (const t of targetsNear(x, y, z, R2 + 4, owner, near)) {
+        const dx = t.x - x, dz = t.z - z, d = Math.hypot(dx, dz) - (t.isVehicle ? t.v.dims.width * 0.5 : t.r || 0.5);
+        if (d > R2) continue;
+        const k = 1 - clamp6(d, 0, R2) / R2, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
+        const was = t.isVehicle ? t.v.destroyed : false;
+        hurtAt(t, hp, info);
+        if (t.isVehicle) {
+          const s = t.v.state, nn = Math.hypot(dx, dz) || 1, imp = 14 * k / Math.sqrt(t.v.mass);
+          s.vx += dx / nn * imp;
+          s.vz += dz / nn * imp;
+          if (s.onGround) s.vy = Math.max(s.vy, imp * 0.25);
+        }
+        if (ctx2.events && t.isVehicle && !was && t.v.destroyed) ctx2.events.emit("weapon:kill", { vehicle: owner, target: t.v, weapon: p.weapon });
+      }
+    }
+    function impact(p, x, y, z, hit) {
+      if (p.splash > 0) explode(p, x, y, z, 0, 0);
+      else fx2.sparks({ x, y, z }, hit.normal || null, 4);
+      if (!hit.target) return;
+      const t = hit.target, info = { point: { x, y, z }, normal: hit.normal || { x: 0, y: 0, z: 0 }, source: p.owner, weapon: p.weapon, kind: p.kind }, was = t.isVehicle ? t.v.destroyed : false;
+      if (p.splash <= 0 || true) hurtAt(t, p.splash > 0 ? p.dmg : p.dmg, info);
+      if (ctx2.events) ctx2.events.emit("weapon:hit", { vehicle: p.owner, weapon: p.weapon, kind: p.kind, target: t.isVehicle ? t.v : t.ref || t, point: { x, y, z }, damage: p.dmg });
+      if (ctx2.events && t.isVehicle && !was && t.v.destroyed) ctx2.events.emit("weapon:kill", { vehicle: p.owner, target: t.v, weapon: p.weapon });
+    }
+    function testSegment(p, x1, y1, z1) {
+      const owner = p.owner, W = owner && owner.world, dx = x1 - p.x, dy = y1 - p.y, dz = z1 - p.z, len = Math.hypot(dx, dy, dz), steps = Math.max(1, Math.ceil(len / 1.2));
+      let have = false;
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps, x = p.x + dx * t, y = p.y + dy * t, z = p.z + dz * t, gh = W && W.groundAt ? W.groundAt(x, z) : 0;
+        if (y < gh + 0.05) return { x, y: gh + 0.05, z, hit: { normal: { x: 0, y: 1, z: 0 } } };
+        if (W && W.blocked && !p.noWall) {
+          const b = W.blocked(x, z, 0.15, y - gh);
+          if (b) return { x, y, z, hit: { normal: b.nx !== void 0 ? { x: b.nx, y: 0, z: b.nz } : { x: -dx / len, y: 0, z: -dz / len } } };
+        }
+        if (!have) {
+          targetsNear(p.x, p.y, p.z, len + 6, owner, near);
+          have = true;
+        }
+        for (const tg of near) {
+          if (tg.isVehicle) {
+            const v = tg.v, s = v.state;
+            if (y < s.y - 0.3 || y > s.y + v.dims.height + 0.4) continue;
+            const cs = circlesOf(v);
+            for (let k = 0; k < cs.length; k += 3) if ((x - cs[k]) ** 2 + (z - cs[k + 1]) ** 2 < (cs[k + 2] + 0.15) ** 2) return { x, y, z, hit: { target: tg, normal: { x: -dx / len, y: 0, z: -dz / len } } };
+          } else {
+            const r = (tg.r || 0.5) + 0.1;
+            if (y > tg.y - 0.3 && y < tg.y + (tg.h || 1.8) && (x - tg.x) ** 2 + (z - tg.z) ** 2 < r * r) return { x, y, z, hit: { target: tg, normal: { x: -dx / len, y: 0, z: -dz / len } } };
+          }
+        }
+      }
+      return null;
+    }
+    sys = {
+      mesh,
+      vehicles: null,
+      stamp: void 0,
+      /** Cible la plus proche devant (x, z, direction unitaire dx/dz, portée, demi-cône en radians) : renvoie { t, d } ou null. */
+      nearestAhead(x, z, dx, dz, range, cone, owner) {
+        let best = null;
+        const cs = Math.cos(cone);
+        for (const t of targetsNear(x, 0, z, range, owner, near)) {
+          if (t.isVehicle && t.v.destroyed) continue;
+          const ex = t.x - x, ez = t.z - z, d = Math.hypot(ex, ez);
+          if (d < 6 || d > range) continue;
+          if ((ex * dx + ez * dz) / d < cs) continue;
+          if (!best || d < best.d) best = { t, d };
+        }
+        return best;
+      },
+      /** Déclare des cibles supplémentaires (piétons, créatures…) : fn() → [{ x, y, z, r, h, hurt(hp, info), ref }]. Renvoie un retrait. */
+      addTargets(fn) {
+        extra.push(fn);
+        return () => {
+          const i = extra.indexOf(fn);
+          if (i >= 0) extra.splice(i, 1);
+        };
+      },
+      /** Lance un projectile : { kind: 'bullet' | 'rocket' | 'shell', x, y, z, dir:{x,y,z}, speed, dmg, splash, range, owner, weapon, homing, grav }. */
+      spawn(o) {
+        for (let k = 0; k < N2; k++) {
+          const p = P3[ptr];
+          ptr = (ptr + 1) % N2;
+          if (p.on && k < N2 - 1) continue;
+          const n = Math.hypot(o.dir.x, o.dir.y, o.dir.z) || 1;
+          Object.assign(p, { on: true, kind: o.kind, x: o.x, y: o.y, z: o.z, vx: o.dir.x / n * o.speed, vy: o.dir.y / n * o.speed, vz: o.dir.z / n * o.speed, dmg: o.dmg, splash: o.splash || 0, owner: o.owner, weapon: o.weapon, homing: o.homing || 0, grav: o.grav || 0, life: o.range / o.speed, age: 0, accel: o.accel || 0, vmax: o.speed, noWall: false });
+          if (o.kind === "rocket") {
+            const k2 = 0.4;
+            p.vx *= k2;
+            p.vy *= k2;
+            p.vz *= k2;
+          }
+          return p;
+        }
+      },
+      update(dt) {
+        const st = ctx2.time ? ctx2.time.now : void 0;
+        if (st !== void 0 && st === sys.stamp) return;
+        sys.stamp = st;
+        let n = 0;
+        for (const p of P3) {
+          if (!p.on) continue;
+          p.age += dt;
+          if (p.age >= p.life) {
+            if (p.kind !== "bullet") impact(p, p.x, p.y, p.z, {});
+            p.on = false;
+            continue;
+          }
+          if (p.kind === "rocket") {
+            let sp2 = Math.hypot(p.vx, p.vy, p.vz);
+            const want = Math.min(p.vmax, sp2 + 120 * dt), k = want / (sp2 || 1);
+            p.vx *= k;
+            p.vy *= k;
+            p.vz *= k;
+            if (p.homing > 0) {
+              if (!p.target || p.target.gone) {
+                let best = 1e9;
+                targetsNear(p.x, p.y, p.z, 140, p.owner, near);
+                for (const t of near) {
+                  const tx = t.x - p.x, tz = t.z - p.z, d = Math.hypot(tx, tz), dot = (tx * p.vx + tz * p.vz) / (d * (sp2 || 1) + 1e-6);
+                  if (dot > 0.9 && d < best && !(t.isVehicle && t.v.destroyed)) {
+                    best = d;
+                    p.target = t;
+                  }
+                }
+              }
+              if (p.target) {
+                const t = p.target, tx = t.x - p.x, ty = t.y + 0.8 - p.y, tz = t.z - p.z, tl = Math.hypot(tx, ty, tz) || 1;
+                sp2 = Math.hypot(p.vx, p.vy, p.vz);
+                const a = Math.min(1, p.homing * dt);
+                p.vx += (tx / tl * sp2 - p.vx) * a;
+                p.vy += (ty / tl * sp2 - p.vy) * a;
+                p.vz += (tz / tl * sp2 - p.vz) * a;
+              }
+            }
+            dv.set(-p.vx, -p.vy, -p.vz).normalize();
+            pos.set(p.x, p.y, p.z);
+            fx2.flameBit(pos, 0.45, dv.x * 4, dv.y * 4, dv.z * 4);
+          }
+          if (p.grav) p.vy -= p.grav * dt;
+          const x1 = p.x + p.vx * dt, y1 = p.y + p.vy * dt, z1 = p.z + p.vz * dt, h2 = testSegment(p, x1, y1, z1);
+          if (h2) {
+            impact(p, h2.x, h2.y, h2.z, h2.hit);
+            p.on = false;
+            continue;
+          }
+          p.x = x1;
+          p.y = y1;
+          p.z = z1;
+          if (n >= N2) continue;
+          const sp = Math.hypot(p.vx, p.vy, p.vz) || 1;
+          dv.set(p.vx / sp, p.vy / sp, p.vz / sp);
+          q.setFromUnitVectors(zf, dv);
+          const len = p.kind === "bullet" ? 1.6 : p.kind === "rocket" ? 0.9 : 0.7, wid = p.kind === "bullet" ? 0.05 : p.kind === "rocket" ? 0.14 : 0.24;
+          pos.set(p.x, p.y, p.z);
+          sc.set(wid, wid, len);
+          m4.compose(pos, q, sc);
+          mesh.setMatrixAt(n, m4);
+          if (p.kind === "bullet") cc.setRGB(1, 0.9, 0.45);
+          else if (p.kind === "rocket") cc.setRGB(0.9, 0.9, 0.9);
+          else cc.setRGB(0.2, 0.2, 0.2);
+          mesh.setColorAt(n, cc);
+          n++;
+        }
+        mesh.count = n;
+        mesh.visible = n > 0;
+        if (n) {
+          mesh.instanceMatrix.needsUpdate = true;
+          mesh.instanceColor.needsUpdate = true;
+        }
+      },
+      clear() {
+        for (const p of P3) p.on = false;
+        mesh.count = 0;
+      },
+      dispose() {
+        ctx2.scene.remove(mesh);
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+        mesh.dispose();
+        systems.delete(ctx2);
+      }
+    };
+    systems.set(ctx2, sys);
+    return sys;
+  }
+  function mountPoint(v, slot) {
+    const tpl2 = v._R.tpl, d = tpl2.dims, I = tpl2.interior || {};
+    switch (slot) {
+      case "capot": {
+        const a = tpl2.hoodAnchor;
+        return [a[0], a[1] + 0.02, a[2]];
+      }
+      case "flancs": {
+        const w = tpl2.wheels.find((q) => q[2]) || tpl2.wheels[0];
+        return [0, 0, w ? w[1] : d.zFront + d.length * 0.25];
+      }
+      case "avant":
+        return [0, 0, d.zFront];
+      case "arriere":
+        return [0, d.height * 0.78, d.zBack - 0.55];
+      default:
+        return [0, d.height + 0.02, I.roofZ0 !== void 0 ? (I.roofZ0 + I.roofZ1) / 2 : (d.zFront + d.zBack) / 2];
+    }
+  }
+  function buildModel(THREE2, type, L3, v) {
+    const d = v._R.tpl.dims, B3 = (c, s, hex3, tag) => boxPart(THREE2, c, s, hex3, tag || "", "fixed"), root2 = new THREE2.Group(), muzzles = [], spin = [];
+    const mk = (parts) => {
+      const a = assemble(parts, THREE2), g = new THREE2.BufferGeometry();
+      g.setAttribute("position", new THREE2.BufferAttribute(a.pos, 3));
+      g.setAttribute("normal", new THREE2.BufferAttribute(a.nor, 3));
+      g.setAttribute("color", new THREE2.BufferAttribute(a.col, 3));
+      g.computeBoundingSphere();
+      const m = new THREE2.Mesh(g, v._R.mats.fixed);
+      m.castShadow = true;
+      return m;
+    };
+    let turret = null;
+    if (type === "mitrailleuse") {
+      root2.add(mk([B3([0, 0.07, 0], [0.46, 0.14, 0.46], GUN.dark)]));
+      turret = new THREE2.Group();
+      turret.position.y = 0.14;
+      root2.add(turret);
+      const nb = L3 < 3 ? 1 : L3 < 5 ? 2 : 3, bl = 0.95 + 0.06 * L3, parts = [B3([0, 0.13, 0.05], [0.3, 0.24, 0.55], GUN.color), B3([0.2, 0.1, 0.12], [0.14, 0.16, 0.3], GUN.olive)];
+      if (L3 >= 2) parts.push(B3([0, 0.17, -0.22], [0.52, 0.28, 0.05], GUN.dark));
+      for (let i = 0; i < nb; i++) {
+        const x = (i - (nb - 1) / 2) * 0.1;
+        parts.push(B3([x, 0.14, -0.3 - bl / 2], [0.05, 0.05, bl], GUN.steel), B3([x, 0.14, -0.3 - bl], [0.08, 0.08, 0.1], GUN.dark));
+        muzzles.push(new THREE2.Vector3(x, 0.14, -0.35 - bl));
+      }
+      turret.add(mk(parts));
+    } else if (type === "roquettes") {
+      const t = [1, 2, 3, 4, 4][L3 - 1], parts = [];
+      for (const sx of [-1, 1]) {
+        parts.push(B3([sx * 0.5, 0.2, -0.1], [0.34 + (t > 2 ? 0.1 : 0), 0.3 + (t > 1 ? 0.12 : 0), 1], GUN.olive));
+        for (let i = 0; i < t; i++) {
+          const cx = sx * 0.5 + (t > 2 ? (i % 2 - 0.5) * 0.18 : 0), cy = 0.2 + (t > 1 ? i < 2 || t === 2 ? i % 2 ? 0.1 : -0.1 : -0.04 : 0) + (t > 2 && i >= 2 ? 0.14 : 0);
+          parts.push(B3([cx, cy, -0.62], [0.1, 0.1, 0.16], GUN.red));
+          muzzles.push(new THREE2.Vector3(cx, cy, -0.72));
+        }
+      }
+      root2.add(mk(parts));
+    } else if (type === "canon") {
+      root2.add(mk([B3([0, 0.06, 0], [0.8, 0.12, 0.8], GUN.dark)]));
+      turret = new THREE2.Group();
+      turret.position.y = 0.12;
+      root2.add(turret);
+      const bl = 1.5 + 0.22 * L3, parts = [B3([0, 0.26, 0.05], [0.56, 0.34, 0.66], GUN.color), B3([0, 0.3, -0.34], [0.64, 0.4, 0.06], GUN.dark)];
+      const barrel = new THREE2.Group();
+      barrel.position.set(0, 0.3, -0.3);
+      barrel.rotation.x = 0.12;
+      turret.add(barrel);
+      barrel.add(mk([B3([0, 0, -bl / 2], [0.2, 0.2, bl], GUN.steel), B3([0, 0, -bl], [0.3, 0.3, 0.26], GUN.dark), B3([0, 0, -bl * 0.3], [0.28, 0.28, 0.2], GUN.color)]));
+      muzzles.push(new THREE2.Vector3(0, 0, -bl - 0.2));
+      turret.add(mk(parts));
+      turret.userData.barrel = barrel;
+    } else if (type === "lames") {
+      const r = 0.4 + 0.05 * L3;
+      for (const sx of [-1, 1]) {
+        const arm = mk([B3([sx * (d.width / 2 + 0.04), 0.5, 0], [0.12, 0.1, 0.5], GUN.dark)]);
+        root2.add(arm);
+        const disc = mk([cylPart(THREE2, [0, 0, 0], r, 0.06, 12, GUN.steel), cylPart(THREE2, [0, 0, 0], r * 0.55, 0.1, 6, GUN.dark), cylPart(THREE2, [0, 0, 0], r * 0.2, 0.14, 6, 14014942), ...[0, 1, 2, 3, 4, 5].map((i) => B3([0, Math.sin(i * 1.047) * r * 1.02, Math.cos(i * 1.047) * r * 1.02], [0.05, 0.12, 0.12], 13028562))]);
+        const g = new THREE2.Group();
+        g.position.set(sx * (d.width / 2 + 0.22), 0.5, 0);
+        g.add(disc);
+        root2.add(g);
+        spin.push(g);
+      }
+    } else if (type === "pointes") {
+      const n = 5 + L3, parts = [B3([0, 0.36, -0.1], [d.width * 0.92, 0.14, 0.18], GUN.dark)], sl = 0.35 + 0.06 * L3;
+      for (let i = 0; i < n; i++) {
+        const x = (i - (n - 1) / 2) * (d.width * 0.84 / (n - 1));
+        parts.push(B3([x, 0.36, -0.2 - sl / 2], [0.09, 0.09, sl], 13028562), B3([x, 0.36, -0.2 - sl - 0.04], [0.04, 0.04, 0.1], 15264750));
+      }
+      root2.add(mk(parts));
+    }
+    return { root: root2, turret, muzzles, spin };
+  }
+  function createWeapon(ctx2, v, type, opts = {}) {
+    const THREE2 = ctx2.THREE, sys = weaponSystem(ctx2), fx2 = createFx(ctx2), S3 = WEAPON_STATS[type];
+    if (!S3) throw new Error("Arme inconnue : \xAB " + type + " \xBB. Disponibles : " + WEAPON_TYPES.join(", "));
+    const w = {
+      type,
+      slot: opts.slot || DEFAULT_SLOT[type],
+      level: clamp6(opts.level | 0 || 1, 1, 5),
+      ammo: 0,
+      mag: 0,
+      reloading: 0,
+      cd: 0,
+      salvo: 0,
+      salvoT: 0,
+      mesh: null,
+      aim: 0,
+      get stats() {
+        const o = {};
+        for (const k of Object.keys(S3)) o[k] = Array.isArray(S3[k]) && k !== "cost" ? S3[k][w.level - 1] : S3[k];
+        return o;
+      },
+      upgradeCost() {
+        return w.level >= 5 ? null : S3.cost[w.level - 1];
+      },
+      get passive() {
+        return type === "lames" || type === "pointes";
+      }
+    };
+    let lastAimRange = 0, model = null;
+    const wp = new THREE2.Vector3(), wd = new THREE2.Vector3(), tq = new THREE2.Quaternion(), muz = new THREE2.Vector3();
+    function build() {
+      if (model) {
+        v.group.remove(model.root);
+        model.root.traverse((o) => {
+          if (o.isMesh) o.geometry.dispose();
+        });
+      }
+      model = buildModel(THREE2, type, w.level, v);
+      const mp = mountPoint(v, w.slot);
+      model.root.position.set(mp[0], mp[1], mp[2]);
+      v.group.add(model.root);
+      w.mesh = model.root;
+      const st = w.stats;
+      w.mag = st.mag || 0;
+      w.ammo = Math.min(w.ammo || w.mag, w.mag) || w.mag;
+      applyContact();
+    }
+    function applyContact() {
+      const m = v.contactMul || (v.contactMul = { front: 1, side: 1, rear: 1 });
+      m.front = 1;
+      m.side = 1;
+      for (const o of Object.values(v.weapons || {})) {
+        if (o.type === "pointes") m.front = Math.max(m.front, o.stats.mul);
+        if (o.type === "lames") m.side = Math.max(m.side, o.stats.mul);
+      }
+    }
+    w.applyContact = applyContact;
+    w.reload = function reload() {
+      if (w.passive || w.reloading > 0 || w.ammo >= w.mag) return false;
+      w.reloading = w.stats.reload;
+      w.salvo = 0;
+      if (ctx2.events) ctx2.events.emit("weapon:reload", { vehicle: v, weapon: w });
+      return true;
+    };
+    w.upgrade = function upgrade() {
+      if (w.level >= 5) return w.level;
+      w.level++;
+      build();
+      return w.level;
+    };
+    w.fire = function fire() {
+      if (w.passive || w.reloading > 0 || w.cd > 0) return false;
+      if (w.ammo <= 0) {
+        if (ctx2.events) ctx2.events.emit("weapon:empty", { vehicle: v, weapon: w });
+        w.reload();
+        return false;
+      }
+      const st = w.stats;
+      if (type === "roquettes") {
+        if (w.salvo > 0) return false;
+        w.salvo = Math.min(st.salvo, w.ammo);
+        w.salvoT = 0;
+        return true;
+      }
+      shoot(0);
+      w.cd += type === "mitrailleuse" ? 1 / st.rate : st.cooldown;
+      return true;
+    };
+    function shoot(mi) {
+      const st = w.stats;
+      (model.turret || model.root).updateWorldMatrix(true, false);
+      const m = model.muzzles[mi % model.muzzles.length], node = type === "canon" ? model.turret.userData.barrel : model.turret || model.root;
+      node.updateWorldMatrix(true, false);
+      muz.copy(m).applyMatrix4(node.matrixWorld);
+      wd.set(0, 0, -1).transformDirection(node.matrixWorld);
+      if (type === "canon") {
+        const g = 14, vv = st.speed, h2 = Math.hypot(wd.x, wd.z) || 1, lock = lastAimRange > 0 ? { d: lastAimRange } : sys.nearestAhead(muz.x, muz.z, wd.x / h2, wd.z / h2, st.range, 0.25, v);
+        if (lock) {
+          const th = 0.5 * Math.asin(clamp6(g * lock.d / (vv * vv), 0, 1));
+          const hdir = Math.atan2(-wd.x, -wd.z);
+          wd.set(-Math.sin(hdir) * Math.cos(th), Math.sin(th), -Math.cos(hdir) * Math.cos(th));
+        }
+      }
+      if (type === "mitrailleuse") {
+        const sp = st.spread * Math.PI / 180;
+        wd.x += (Math.random() - 0.5) * sp;
+        wd.y += (Math.random() - 0.5) * sp;
+        wd.z += (Math.random() - 0.5) * sp;
+        wd.normalize();
+      }
+      w.ammo--;
+      const o = { x: muz.x, y: muz.y, z: muz.z, dir: wd, owner: v, weapon: w };
+      if (type === "mitrailleuse") Object.assign(o, { kind: "bullet", speed: st.speed, dmg: st.dmg, range: st.range });
+      else if (type === "roquettes") Object.assign(o, { kind: "rocket", speed: st.speed, dmg: st.dmg, splash: st.splash, range: st.range, homing: st.homing });
+      else Object.assign(o, { kind: "shell", speed: st.speed, dmg: st.dmg, splash: st.splash, range: st.range, grav: 14 });
+      sys.spawn(o);
+      fx2.muzzleFlash(muz, wd, type === "canon" ? 1.8 : type === "roquettes" ? 1.1 : 0.8);
+      if (ctx2.events) ctx2.events.emit("weapon:fire", { vehicle: v, weapon: w, type, point: { x: muz.x, y: muz.y, z: muz.z } });
+      if (w.ammo <= 0) w.reload();
+    }
+    w.update = function update(dt, c) {
+      w.cd -= dt;
+      if (w.cd < -dt) w.cd = -dt;
+      if (w.reloading > 0) {
+        w.reloading -= dt;
+        if (w.reloading <= 0) {
+          w.reloading = 0;
+          w.ammo = w.mag;
+        }
+      }
+      if (model.turret) {
+        const want2 = c.aim !== void 0 ? c.aim - v.state.yaw : 0;
+        let dd = want2 - w.aim;
+        dd = Math.atan2(Math.sin(dd), Math.cos(dd));
+        w.aim += clamp6(dd, -6 * dt, 6 * dt);
+        model.turret.rotation.y = w.aim;
+        if (type === "canon") {
+          lastAimRange = c.aimRange || 0;
+          if (c.aimPitch !== void 0) model.turret.userData.barrel.rotation.x = clamp6(c.aimPitch, 0, 0.7);
+        }
+      }
+      for (const g of model.spin) g.rotation.x += (v.destroyed ? 0 : 14 + Math.abs(v.state.speed) * 0.6) * dt;
+      if (w.salvo > 0 && w.reloading <= 0) {
+        w.salvoT -= dt;
+        while (w.salvoT <= 0 && w.salvo > 0 && w.ammo > 0) {
+          shoot(w.ammo + w.salvo);
+          w.salvo--;
+          w.salvoT += 0.12;
+        }
+        if (w.salvo <= 0) w.cd = 0.4;
+      }
+      if (w.passive) return;
+      const want = type === "mitrailleuse" ? c.fire : type === "roquettes" ? c.fire2 : c.fire3;
+      if (want && !v.destroyed) {
+        if (type === "mitrailleuse") {
+          let guard = 4;
+          while (w.cd <= 0 && guard-- > 0 && w.fire()) ;
+        } else w.fire();
+      }
+      if (c.reload) w.reload();
+    };
+    w.dispose = function dispose() {
+      if (model) {
+        v.group.remove(model.root);
+        model.root.traverse((o) => {
+          if (o.isMesh) o.geometry.dispose();
+        });
+        model = null;
+      }
+    };
+    build();
+    w.ammo = w.mag;
+    return w;
+  }
+  var clamp6, WEAPON_TYPES, DEFAULT_SLOT, GUN, WEAPON_STATS, systems;
+  var init_weapons = __esm({
+    "common/vehicles/weapons.js"() {
+      init_fx();
+      init_geo();
+      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
+      WEAPON_TYPES = ["mitrailleuse", "roquettes", "canon", "lames", "pointes"];
+      DEFAULT_SLOT = { mitrailleuse: "toit", roquettes: "capot", canon: "arriere", lames: "flancs", pointes: "avant" };
+      GUN = { color: 3816772, steel: 9278617, dark: 2303531, olive: 4872750, red: 14033691 };
+      WEAPON_STATS = {
+        mitrailleuse: { dmg: [3, 4.5, 6.5, 9, 13], rate: [9, 11, 13, 15, 18], mag: [100, 140, 200, 280, 400], reload: [2.4, 2.1, 1.8, 1.5, 1.2], spread: [3.2, 2.8, 2.2, 1.6, 1.1], range: 95, speed: 170, cost: [300, 600, 1100, 1900] },
+        roquettes: { dmg: [38, 50, 66, 86, 112], splash: [4, 4.4, 4.8, 5.2, 5.8], salvo: [2, 4, 6, 8, 8], mag: [4, 8, 12, 16, 20], reload: [5, 4.5, 4, 3.5, 3], speed: 62, range: 190, homing: [0, 0, 0.9, 1.3, 1.8], cost: [450, 900, 1600, 2800] },
+        canon: { dmg: [90, 120, 155, 200, 260], splash: [5, 5.5, 6, 6.5, 7.5], mag: [6, 8, 10, 12, 16], reload: [3.2, 2.8, 2.4, 2, 1.6], cooldown: [0.9, 0.8, 0.7, 0.6, 0.5], speed: 85, range: 170, cost: [500, 1e3, 1800, 3e3] },
+        lames: { mul: [1.5, 1.8, 2.2, 2.6, 3.2], cost: [250, 500, 900, 1500] },
+        pointes: { mul: [1.6, 2, 2.5, 3, 3.8], cost: [250, 500, 900, 1500] }
+      };
+      systems = /* @__PURE__ */ new WeakMap();
+    }
+  });
+
   // common/vehicles/collisions.js
   function vehicleCollisions(ctx2) {
     let r = regs.get(ctx2);
@@ -12369,7 +12894,7 @@ void main() {
     const set = /* @__PURE__ */ new Set(), cool = /* @__PURE__ */ new Map();
     const tmp = { x: 0, y: 0, z: 0 }, nrm = { x: 0, y: 0, z: 0 };
     function circles(v, out) {
-      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp6(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp7(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
       out.length = 0;
       for (let i = 0; i < n; i++) {
         const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -12432,6 +12957,8 @@ void main() {
       a.group.position.set(sa.x, a.group.position.y, sa.z);
       b.group.position.set(sb.x, b.group.position.y, sb.z);
     }
+    const wsys = weaponSystem(ctx2);
+    wsys.vehicles = set;
     r = {
       vehicles: set,
       add(v) {
@@ -12442,6 +12969,7 @@ void main() {
       },
       /** Une fois par pas, après avoir avancé les véhicules. */
       update(dt) {
+        wsys.update(dt);
         for (const [k, t] of cool) {
           if (t - dt <= 0) cool.delete(k);
           else cool.set(k, t - dt);
@@ -12455,7 +12983,7 @@ void main() {
           if (v === from) continue;
           const s = v.state, dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) - v.dims.width * 0.5;
           if (d > radius) continue;
-          const k = 1 - clamp6(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
+          const k = 1 - clamp7(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
           s.vx += nx * imp * 0.6 / Math.sqrt(v.mass);
           s.vz += nz * imp * 0.6 / Math.sqrt(v.mass);
           if (s.onGround) s.vy = Math.max(s.vy, imp * 0.18 / Math.sqrt(v.mass));
@@ -12466,11 +12994,12 @@ void main() {
     regs.set(ctx2, r);
     return r;
   }
-  var regs, clamp6;
+  var regs, clamp7;
   var init_collisions = __esm({
     "common/vehicles/collisions.js"() {
+      init_weapons();
       regs = /* @__PURE__ */ new WeakMap();
-      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
     }
   });
 
@@ -12478,7 +13007,7 @@ void main() {
   function installDamage(R2) {
     const { THREE: THREE2, ctx: ctx2, v, tpl: tpl2, fx: fx2 } = R2;
     const tmpP = new THREE2.Vector3(), tmpN = new THREE2.Vector3(), tmpQ = new THREE2.Quaternion(), tmpC = new THREE2.Vector3(), tmpB = new THREE2.Vector3();
-    const sizeK = clamp7(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
+    const sizeK = clamp8(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
     const center = new THREE2.Vector3(0, tpl2.dims.height * 0.45, (tpl2.dims.zFront + tpl2.dims.zBack) / 2);
     const partCenters = {};
     if (tpl2.glb) {
@@ -12661,7 +13190,7 @@ void main() {
       tmpN.y *= 0.5;
       tmpN.normalize();
       if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();
-      const depth = clamp7((0.03 + impulse * 7e-3) * sizeK, 0.04, R2.maxDepth), radius = clamp7((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+      const depth = clamp8((0.03 + impulse * 7e-3) * sizeK, 0.04, R2.maxDepth), radius = clamp8((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
       if (impulse < 4.5 && !info.force) {
       } else if (!v.destroyed || info.force) R2.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
       v.dent = R2.deformer.total;
@@ -12676,7 +13205,7 @@ void main() {
       if (impulse > 8) for (const tag of DETACH) {
         const pc = partCenters[tag];
         if (!pc || v.parts[tag] === false) continue;
-        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp7((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
+        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp8((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
       }
       if (impulse > 9 && R2.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
       if (impulse > 22) for (let i = 0; i < R2.wheels.length; i++) {
@@ -12706,6 +13235,16 @@ void main() {
       }
     }
     R2.refreshHealth = refreshHealth;
+    v.hurt = function hurt(hp, info = {}) {
+      if (v.invulnerable || v.destroyed || hp <= 0) return 0;
+      const loss = hp * v.damageScale, before = v.hp;
+      v.hp = Math.max(0, v.hp - loss);
+      if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp8(4.5 + hp * 0.12, 4.5, 14), hp: false });
+      refreshHealth();
+      if (ctx2.events) ctx2.events.emit("vehicle:hurt", { vehicle: v, amount: before - v.hp, source: info.source, weapon: info.weapon });
+      if (v.hp <= 0) v.explode();
+      return before - v.hp;
+    };
     v.explode = function explode(power = 1) {
       if (v.destroyed) return;
       v.destroyed = true;
@@ -12713,7 +13252,7 @@ void main() {
       v.perfK = 0.4;
       v.group.updateMatrixWorld(true);
       const wp = v.group.localToWorld(tmpC.copy(center)).clone();
-      fx2.explosion(wp, clamp7(power * (0.8 + tpl2.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
+      fx2.explosion(wp, clamp8(power * (0.8 + tpl2.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
       fx2.debris(wp, [v.color, 1382170, 10134944, 16437836], 18, { style: v.style === "voxel" ? "cubes" : "shards", speed: 9, size: 1.1 });
       for (const tag of ["hood", "door_l", "door_r", "mirror_l", "mirror_r"]) if (Math.random() < 0.85) detach(tag, 6, 1.4);
       if (Math.random() < 0.6) detach("bumper_f", 5);
@@ -12731,7 +13270,7 @@ void main() {
       v.state.vx *= 0.6;
       v.state.vz *= 0.6;
       v.state.flying = false;
-      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp7(power, 0.8, 2), 24 * clamp7(power, 0.8, 2), v);
+      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp8(power, 0.8, 2), 24 * clamp8(power, 0.8, 2), v);
       ctx2.events.emit("vehicle:destroyed", { vehicle: v });
     };
     v.repair = function repair(amount = v.maxHp) {
@@ -12739,7 +13278,7 @@ void main() {
       v.hp = Math.min(v.maxHp, v.hp + amount);
       if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
       else if (v.hp > before) {
-        R2.deformer.relax(clamp7((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
+        R2.deformer.relax(clamp8((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
         v.dent = R2.deformer.total;
         refreshHealth();
       }
@@ -12894,6 +13433,7 @@ void main() {
     v.dispose = function dispose() {
       if (R2.disposed) return;
       R2.disposed = true;
+      for (const t of Object.keys(v.weapons || {})) v.unmountWeapon(t);
       vehicleCollisions(ctx2).remove(v);
       if (R2.flame) R2.flame.stop();
       for (const b of R2.bits) freeBit(b);
@@ -12905,12 +13445,12 @@ void main() {
     R2.setGlass = setGlass;
     R2.setBurn = setBurn;
   }
-  var clamp7, GLASS_COL, DETACH;
+  var clamp8, GLASS_COL, DETACH;
   var init_damage = __esm({
     "common/vehicles/damage.js"() {
       init_geo();
       init_collisions();
-      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
       GLASS_COL = { ok: 989992, cracked: 11122884, burnt: 460551 };
       DETACH = ["hood", "door_l", "door_r", "bumper_f", "bumper_r", "mirror_l", "mirror_r"];
     }
@@ -13098,7 +13638,7 @@ void main() {
         hi[k] = Math.max(hi[k], L3.pos[i + k]);
       }
     }
-    R2.maxDepth = clamp8(tpl2.dims.width * 0.12, 0.1, 0.24);
+    R2.maxDepth = clamp9(tpl2.dims.width * 0.12, 0.1, 0.24);
     R2.deformer = createDeformer(R2.layerNames.map((n) => R2.meshes[n]), { scuff: tpl2.glb && !tpl2.paintable ? [0, 1] : [0], glass: tpl2.layers.fixed.regions.get("glass") || [], maxDepth: R2.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
     const ww = rs.wheelW ?? (style === "voxel" ? 0.34 : 0.3);
     tpl2.wheels.forEach(([x, z, front, r], wi) => {
@@ -13210,7 +13750,13 @@ void main() {
     installDamage(R2);
     R2.refreshHealth();
     v.ram = (other, point, normal, relSpeed) => {
-      const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot * (other.contactDamage || 1), b = relSpeed * 2 * v.mass / tot * (v.contactDamage || 1);
+      const mul2 = (me, nx, nz) => {
+        const cm = me.contactMul;
+        if (!cm) return 1;
+        const yaw = me.state.yaw, front = nx * -Math.sin(yaw) + nz * -Math.cos(yaw), lat = Math.abs(nx * Math.cos(yaw) + nz * -Math.sin(yaw));
+        return front > 0.5 ? cm.front : lat > 0.6 ? cm.side : 1;
+      };
+      const tot = v.mass + other.mass, a = relSpeed * 2 * other.mass / tot * (other.contactDamage || 1) * mul2(other, normal.x, normal.z), b = relSpeed * 2 * v.mass / tot * (v.contactDamage || 1) * mul2(v, -normal.x, -normal.z);
       v.damage({ point, normal, impulse: a });
       other.damage({ point, normal: { x: -normal.x, y: -normal.y, z: -normal.z }, impulse: b });
     };
@@ -13227,6 +13773,38 @@ void main() {
       v.dispose();
       if (view === "interior") nv.setView("interior");
       return nv;
+    };
+    R2.nW = 0;
+    v.weapons = {};
+    v.contactMul = { front: 1, side: 1, rear: 1 };
+    v.mountWeapon = (type, o) => {
+      if (v.weapons[type]) v.unmountWeapon(type);
+      const w = createWeapon(ctx2, v, type, o);
+      v.weapons[type] = w;
+      R2.nW = Object.keys(v.weapons).length;
+      w.applyContact();
+      return w;
+    };
+    v.unmountWeapon = (type) => {
+      const w = v.weapons[type];
+      if (!w) return false;
+      w.dispose();
+      delete v.weapons[type];
+      R2.nW = Object.keys(v.weapons).length;
+      v.contactMul.front = 1;
+      v.contactMul.side = 1;
+      for (const o of Object.values(v.weapons)) o.applyContact();
+      return true;
+    };
+    v.weapon = (type) => v.weapons[type] || null;
+    v.upgradeWeapon = (type) => v.weapons[type] ? v.weapons[type].upgrade() : 0;
+    v.fire = (type) => v.weapons[type] ? v.weapons[type].fire() : false;
+    v.rearm = () => {
+      for (const w of Object.values(v.weapons)) {
+        w.ammo = w.mag;
+        w.reloading = 0;
+        w.salvo = 0;
+      }
     };
     v.setColor = (h2) => {
       v.color = h2;
@@ -13312,8 +13890,8 @@ void main() {
       s.yaw = eul.y;
       const ok = upright > 0.3;
       if (ok) {
-        s.pitch = clamp8(pitch, -1.2, 1.2);
-        s.roll = clamp8(roll, -1.2, 1.2);
+        s.pitch = clamp9(pitch, -1.2, 1.2);
+        s.roll = clamp9(roll, -1.2, 1.2);
       } else {
         s.pitch = 0;
         s.roll = 0;
@@ -13369,9 +13947,13 @@ void main() {
           const want = c.aim !== void 0 ? c.aim - s.yaw : 0;
           let d = want - R2.turret;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          R2.turret += clamp8(d, -2.2 * dt, 2.2 * dt);
+          R2.turret += clamp9(d, -2.2 * dt, 2.2 * dt);
           p.pivot.rotation.y = R2.turret;
         }
+      }
+      if (R2.nW) {
+        for (const k in v.weapons) v.weapons[k].update(dt, c);
+        weaponSystem(ctx2).update(dt);
       }
       updateLamps();
       if (s.onGround && !s.flying && !v.destroyed && v.kind !== "heli" && (s.slip > 4.5 || s.drifting || s.braking && Math.abs(s.speed) > 9)) {
@@ -13434,7 +14016,7 @@ void main() {
     v._R = R2;
     return v;
   }
-  var clamp8, LAMP;
+  var clamp9, LAMP;
   var init_vehicle = __esm({
     "common/vehicles/vehicle.js"() {
       init_core();
@@ -13447,8 +14029,9 @@ void main() {
       init_damage();
       init_interior();
       init_collisions();
+      init_weapons();
       init_glb();
-      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp9 = (v, a, b) => v < a ? a : v > b ? b : v;
       LAMP = { headOn: 16774869, headOff: 12170138, tailOn: 14031386, tailBrake: 16734788, revOff: 3485740, revOn: 16777215, sirenA: [16724016, 5903380], sirenB: [3824383, 1317978], dead: 1579032 };
     }
   });
@@ -13529,6 +14112,7 @@ void main() {
       init_traffic();
       init_interior();
       init_collisions();
+      init_weapons();
       init_glb();
       init_physics();
       init_manifest2();
@@ -13538,7 +14122,7 @@ void main() {
   // games/libre/drive/realism.js
   function createRealism() {
     const r = { ax: 0, pitch: 0, pv: 0, roll: 0, rv: 0, heave: 0, hv: 0, lastSpeed: 0, lastYaw: 0, lastY: 0, lastVy: 0, yawRate: 0, p0: null, ready: false, surface: "road", grip: 1, mud: 0 };
-    const clamp12 = (v, a, b) => v < a ? a : v > b ? b : v;
+    const clamp13 = (v, a, b) => v < a ? a : v > b ? b : v;
     r.base = (P3) => {
       r.p0 = { latRoad: P3.latRoad, latOff: P3.latOff, maxOff: P3.maxOff, brake: P3.brake };
     };
@@ -13561,7 +14145,7 @@ void main() {
     };
     r.visual = (dt, veh, susp = 0) => {
       const s = veh.state, g = veh.group;
-      dt = clamp12(dt, 1 / 240, 1 / 20);
+      dt = clamp13(dt, 1 / 240, 1 / 20);
       if (!r.ready) {
         r.lastSpeed = s.speed;
         r.lastYaw = s.yaw;
@@ -13577,21 +14161,21 @@ void main() {
       r.lastY = s.y;
       r.lastVy = vy;
       const f = 1 - Math.exp(-dt * 6);
-      r.ax += (clamp12(ax, -30, 30) - r.ax) * f;
-      r.yawRate += (clamp12(yr, -4, 4) - r.yawRate) * f;
+      r.ax += (clamp13(ax, -30, 30) - r.ax) * f;
+      r.yawRate += (clamp13(yr, -4, 4) - r.yawRate) * f;
       const k = 95, c = 12 + 3 * susp;
       const ground = s.onGround;
       const ay = r.yawRate * s.speed;
-      const tp = ground ? clamp12(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp12(-ay * 32e-4, -0.075, 0.075) : 0;
+      const tp = ground ? clamp13(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp13(-ay * 32e-4, -0.075, 0.075) : 0;
       r.pv += ((tp - r.pitch) * k - r.pv * c) * dt;
       r.pitch += r.pv * dt;
       r.rv += ((tr - r.roll) * k - r.rv * c) * dt;
       r.roll += r.rv * dt;
-      const forced = ground ? clamp12(-az * 0.012, -0.5, 0.5) : 0;
+      const forced = ground ? clamp13(-az * 0.012, -0.5, 0.5) : 0;
       r.hv += ((forced - r.heave) * 160 - r.hv * (14 + 4 * susp)) * dt;
       r.heave += r.hv * dt;
       if (s.landed > 1.5) r.hv -= Math.min(2.4, s.landed * 0.18) / (1 + 0.4 * susp);
-      r.heave = clamp12(r.heave, -0.16, 0.08);
+      r.heave = clamp13(r.heave, -0.16, 0.08);
       g.rotation.x += r.pitch;
       g.rotation.z += r.roll;
       g.position.y += r.heave;
@@ -13937,7 +14521,7 @@ void main() {
       bump("spin", Math.abs(a.y), Math.PI, tol.spin, a.y > 0 ? "left" : "right");
     }
     function twoWheelsStep(dt, s) {
-      const L3 = cfg.landing, lean = Math.abs(Math.asin(clamp9(ax.rightY, -1, 1))) * DEG;
+      const L3 = cfg.landing, lean = Math.abs(Math.asin(clamp10(ax.rightY, -1, 1))) * DEG;
       const sp = Math.hypot(s.vx || 0, s.vz || 0) || Math.abs(s.speed || 0);
       const ok = lean >= L3.twoWheelsMin && lean <= L3.twoWheelsMax && ax.upY > 0.1 && sp >= L3.twoWheelsMinSpeed;
       if (ok && tw.armed) {
@@ -13982,7 +14566,7 @@ void main() {
       if (!a.confirmed) return;
       const J = cfg.jump, L3 = cfg.landing;
       const distance = Math.hypot(s.x - a.x0, s.z - a.z0), impact = Math.max(0, -a.lastVy);
-      const tilt = Math.acos(clamp9(ax.upY, -1, 1)) * DEG, bail = tilt > L3.bailTilt;
+      const tilt = Math.acos(clamp10(ax.upY, -1, 1)) * DEG, bail = tilt > L3.bailTilt;
       const counted = distance >= J.minDistance && a.t >= J.minAirTime;
       if (cfg.tricks.enabled && !bail && counted && tilt <= L3.perfectTilt && impact <= L3.perfectImpact) {
         air = a;
@@ -14046,7 +14630,7 @@ void main() {
         snap.height = 0;
         snap.rotation.pitch = snap.rotation.roll = snap.rotation.yaw = 0;
       }
-      snap.tilt = Math.acos(clamp9(ax.upY, -1, 1)) * DEG;
+      snap.tilt = Math.acos(clamp10(ax.upY, -1, 1)) * DEG;
       for (const fn of observers) fn(snap);
     }
     function update(dt) {
@@ -14181,7 +14765,7 @@ void main() {
       }
     };
   }
-  var TAU, DEG, clamp9, LABELS, ROTATION_TRICKS;
+  var TAU, DEG, clamp10, LABELS, ROTATION_TRICKS;
   var init_tracker = __esm({
     "common/stunts/tracker.js"() {
       init_config();
@@ -14189,7 +14773,7 @@ void main() {
       init_money2();
       TAU = Math.PI * 2;
       DEG = 180 / Math.PI;
-      clamp9 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp10 = (v, a, b) => Math.max(a, Math.min(b, v));
       LABELS = { barrelRoll: "Tonneau", backflip: "Saut en arri\xE8re", frontflip: "Saut en avant", spin: "Vrille", twoWheels: "Deux roues", perfectLanding: "Atterrissage parfait" };
       ROTATION_TRICKS = ["barrelRoll", "backflip", "frontflip", "spin"];
     }
@@ -14221,11 +14805,11 @@ void main() {
         let pitch, roll, yaw;
         const T5 = controls.trick;
         if (T5) {
-          pitch = clamp10(T5.pitch || 0, -1, 1);
-          roll = clamp10(T5.roll || 0, -1, 1);
-          yaw = clamp10(T5.yaw || 0, -1, 1);
+          pitch = clamp11(T5.pitch || 0, -1, 1);
+          roll = clamp11(T5.roll || 0, -1, 1);
+          yaw = clamp11(T5.yaw || 0, -1, 1);
         } else {
-          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp10(controls.steer, -1, 1);
+          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp11(controls.steer, -1, 1);
           pitch = thr < -0.5 || (controls.brake || 0) > 0.5 ? 1 : spin && thr > 0.5 ? -1 : 0;
           roll = spin ? 0 : st;
           yaw = spin ? st : 0;
@@ -14247,7 +14831,7 @@ void main() {
         w.x = w.y = w.z = 0;
         apply(g);
         axes(g.quaternion, ax);
-        const tiltDeg = Math.acos(clamp10(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp10(ax.rightY, -1, 1))) * DEG2;
+        const tiltDeg = Math.acos(clamp11(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp11(ax.rightY, -1, 1))) * DEG2;
         hold = tiltDeg > L3.bailTilt ? A.bailHold : lean >= L3.twoWheelsMin && lean <= L3.twoWheelsMax && ax.upY > 0.1 ? A.holdTwoWheels : 0;
         return;
       }
@@ -14292,13 +14876,13 @@ void main() {
       }
     };
   }
-  var DEG2, clamp10;
+  var DEG2, clamp11;
   var init_air = __esm({
     "common/stunts/air.js"() {
       init_config();
       init_quat();
       DEG2 = 180 / Math.PI;
-      clamp10 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp11 = (v, a, b) => Math.max(a, Math.min(b, v));
     }
   });
 
@@ -17184,7 +17768,7 @@ void main() {
         if (tGone) tail.scale.set(0, 0, 0);
       }
       if (C2.deadT > corpse - 1.5) {
-        const sh = clamp11((corpse - C2.deadT) / 1.5, 0, 1);
+        const sh = clamp12((corpse - C2.deadT) / 1.5, 0, 1);
         model.scale.setScalar(scale * sh);
         model.updateMatrix();
       }
@@ -17324,11 +17908,11 @@ void main() {
         t += dt;
         const sp = C2.speed, moving = sp > 0.05, flying2 = k === "fly", swimming = k === "swim";
         if (moving && !flying2 && !swimming) cycle += dt * (sp / g.stride) * TAU3;
-        amp += ((moving ? clamp11(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
+        amp += ((moving ? clamp12(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
         al += (C2.alert - al) * Math.min(1, dt * 5);
         const A = amp, idle = (1 - Math.min(1, A * 1.5)) * (1 - al * 0.7), ph = cycle, bob = g.bob * A;
-        const gal = isQuad && k === "trot" ? clamp11((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
-        const wk = isQuad && k === "trot" ? 1 - clamp11((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
+        const gal = isQuad && k === "trot" ? clamp12((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
+        const wk = isQuad && k === "trot" ? 1 - clamp12((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
         const e = Math.min(1, dt * 6);
         bk += (C2.bank - bk) * e;
         pt += (C2.pitch - pt) * e;
@@ -17373,7 +17957,7 @@ void main() {
           rig2.rotation.x = pt;
           pitch = pt;
         } else if (swimming) {
-          const sa = 0.18 + 0.32 * clamp11(sp / g.run, 0, 1);
+          const sa = 0.18 + 0.32 * clamp12(sp / g.run, 0, 1);
           rig2.rotation.y = Math.sin(sw - 1.1) * sa * 0.3;
           rig2.rotation.z = bk;
           rig2.rotation.x = pt;
@@ -17415,7 +17999,7 @@ void main() {
           head.rotation.x = hb.x - pitch * 0.8 - gr * 0.85 + (k === "bound" ? -Math.cos(ph) * 0.12 * A : Math.sin(ph * 2) * 0.05 * A) + Math.sin(t * 0.9) * 0.03 * idle;
           const lw = C2.look ? C2.look.w : 0;
           lk += (lw - lk) * Math.min(1, dt * 4);
-          if (C2.look) lyaw += (clamp11(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
+          if (C2.look) lyaw += (clamp12(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
           else lyaw -= lyaw * Math.min(1, dt * 4);
           head.rotation.y = hb.y + Math.sin(t * 0.55 + seed) * 0.2 * idle * (1 - gr) * (1 - lk) + lyaw * lk;
           head.rotation.z = hb.z;
@@ -17427,7 +18011,7 @@ void main() {
         }
         if (tail) {
           if (swimming) {
-            const sa = 0.18 + 0.32 * clamp11(sp / g.run, 0, 1);
+            const sa = 0.18 + 0.32 * clamp12(sp / g.run, 0, 1);
             tail.rotation.y = Math.sin(sw) * sa * 1.6;
           } else {
             tail.rotation.y = (k === "crawl" ? -Math.sin(ph) * 0.18 * A : Math.sin(ph * 2 - 0.9) * 0.25 * A) + Math.sin(t * 2.4 + seed) * 0.12 * idle;
@@ -17453,14 +18037,14 @@ void main() {
     C2.update(0);
     return C2;
   }
-  var clamp11, wrapA, caches;
+  var clamp12, wrapA, caches;
   var init_creature = __esm({
     "common/creatures/creature.js"() {
       init_geo3();
       init_combat();
       init_render();
       init_registry();
-      clamp11 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp12 = (v, a, b) => v < a ? a : v > b ? b : v;
       wrapA = (a) => {
         while (a > Math.PI) a -= TAU3;
         while (a < -Math.PI) a += TAU3;

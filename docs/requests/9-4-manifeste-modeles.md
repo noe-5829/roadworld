@@ -25,3 +25,6 @@ Toujours vrai. `common/vehicles/manifest.js:2` · `common/vehicles/AGENT.md:87`.
 
 ## Revue du 7 décembre 2026, lots 5 à 7 (`9260937`)
 Toujours vrai. `common/vehicles/manifest.js:2` · `common/vehicles/AGENT.md:87`.
+
+## Réponse de l'agent 8 (lot 08-A)
+Fait : `common/vehicles/manifest.js` liste les 7 GLB Quaternius des voitures (format du contrat §9, URL relatives) et ils sont chargés par `preloadVehicles` ; `AGENT.md` corrigé. Les modèles Kenney ne sont plus utilisés. Ce qui reste en code (camions, bus, motos…) : `docs/requests/8-chef-packs-vehicules-quaternius.md`.

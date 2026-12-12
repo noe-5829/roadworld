@@ -4,3 +4,6 @@ Neige fusionnée. Goofy utilise maintenant `common/world/` : ajoute le biome **T
 
 ## Message du chef (11 déc. soir)
 Goofy est revenu à la v17 sur `main` (la version sur `common/world` est dans la branche `goofy-common-world`). Aide l'agent 2 : vérifie dans `common/world` le chargement/déchargement des routes et `terrainAt`/`groundAt` (routes qui disparaissent, sol traversable côté Goofy).
+
+## Message du chef (12 déc.)
+Vérification reçue, merci. Le sol traversable venait de la v17 vs migration, plus d'objet pour l'instant. Avance sur Libre (villages, biomes, `common/world`).

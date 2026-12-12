@@ -1,5 +1,5 @@
 {
- "version": "800185e1581e",
+ "version": "7138a592bf3c",
  "files": [
   "./",
   "LICENSE",
@@ -519,6 +519,7 @@
   "common/vehicles/physics.js",
   "common/vehicles/traffic.js",
   "common/vehicles/vehicle.js",
+  "common/vehicles/weapons.js",
   "common/world/builder.js",
   "common/world/cell.js",
   "common/world/cities/buildings.js",

@@ -4,6 +4,7 @@
 //  - choc : cercles le long de chaque caisse, séparation selon les masses, impulsion avec rebond, puis `a.ram(b, …)` : les DEUX encaissent
 //    (selon la masse de l'autre et leur `contactDamage` : lames et pointes montées le font grimper).
 //  - explosion : `splash()` blesse et repousse les voisins (appelé par v.explode()) ; une épave qui explose peut en achever d'autres : réaction en chaîne.
+import { weaponSystem } from './weapons.js';
 const regs = new WeakMap();
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -48,11 +49,13 @@ export function vehicleCollisions(ctx) {
     }
     a.group.position.set(sa.x, a.group.position.y, sa.z); b.group.position.set(sb.x, b.group.position.y, sb.z);
   }
+  const wsys = weaponSystem(ctx); wsys.vehicles = set;
   r = {
     vehicles: set,
     add(v) { set.add(v); }, remove(v) { set.delete(v); },
     /** Une fois par pas, après avoir avancé les véhicules. */
     update(dt) {
+      wsys.update(dt);                                                    // projectiles des armes montées
       for (const [k, t] of cool) { if (t - dt <= 0) cool.delete(k); else cool.set(k, t - dt); }
       const list = [...set];
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) pair(list[i], list[j], dt);

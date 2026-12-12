@@ -136,6 +136,17 @@ export function createFx(ctx) {
       fx.scorch(px, pz, 2.4 * Math.min(pw, 1.8));
     },
 
+    /** Flash de bouche d'une arme : éclair bref de taille fixe + langue de feu vers l'avant (dir = direction du tir, unitaire). */
+    muzzleFlash(p, dir, size = 1) {
+      lin(0xfff0b0, tmp); glows.spawn(p.x, p.y, p.z, 0, 0, 0, 0.9 * size, 0.05, tmp[0], tmp[1], tmp[2], { alpha: 0.9 });
+      flames.spawn(p.x + dir.x * 0.25 * size, p.y + dir.y * 0.25 * size, p.z + dir.z * 0.25 * size, dir.x * 5, dir.y * 5 + 0.5, dir.z * 5, 0.55 * size, 0.07 + rnd() * 0.04, 1, 0.9, 0.7, { aspect: 0.55, alpha: 0.95 });
+    },
+    /** Une flamme libre (traînée de roquette) : taille, vitesse initiale (opt.). */
+    flameBit(p, size = 0.4, vx = 0, vy = 0, vz = 0) {
+      const warm = 0.85 + rnd() * 0.15;
+      flames.spawn(p.x, p.y, p.z, vx, vy + 0.4, vz, size, 0.16 + rnd() * 0.1, 1, warm, warm * 0.8, { aspect: 0.5, alpha: 0.95 });
+    },
+
     /** Étincelles vives ; normal = direction d'éjection privilégiée (optionnelle). */
     sparks(p, normal, n = 8) {
       n = Math.ceil(n * tier());
