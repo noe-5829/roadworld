@@ -135,3 +135,6 @@ Fusionnés : Libre marais avec mares et rives herbeuses, nom « Marais » au lie
 
 ## 13 déc. — lot 31
 Libre (agent 1, zip 25) : savane avec ~2× plus d'arbres (acacias, roches), en plus des badlands/désert/marais déjà fusionnés. Smoke : Libre 0 erreur, Goofy 0 erreur.
+
+## 13 déc. — lot 32
+Outil de test Libre : `__rw.veh` (voiture du joueur) accessible dans la console du navigateur. Exemple ×4 : `{const P=__rw.veh.P; P.maxRoad*=4; P.maxOff*=4; P.accel*=4}` (testé : 470 km/h atteints dans Chromium ; un achat d'amélioration ou un respawn remet les valeurs d'origine). Écrit via `Reflect.set` dans `games/libre/drive/car.js`, exception volontaire à la règle « pas de globale ».
