@@ -132,3 +132,6 @@ Libre (agent 1, livraison 22) : badlands avec 3× plus de roches et pitons hauts
 
 ## 12 déc. (nuit) — lot 30
 Fusionnés : Libre marais avec mares et rives herbeuses, nom « Marais » au lieu de « Plage » (agent 1, zip 24 qui remplace 22 et 23) ; agent 6 lot 2 : vraies étoiles à 5 branches `createStars` (`common/ui/stars.js`), boutique de Goofy branchée dans le menu Échap (`games/goofy/shop/shop.js`), panneau boutique de l'écran masqué. Smoke : Goofy, Libre, Arcade 0 erreur ; correctif `PLAYER_MODEL` et ligne sans transition présents. Capture Goofy vue : propre, plus de panneau. Les étoiles ne s'affichent pas à 0 étoile en jeu (à confirmer avec Noé : contour visible en permanence ou seulement quand la police cherche).
+
+## 13 déc. — lot 31
+Libre (agent 1, zip 25) : savane avec ~2× plus d'arbres (acacias, roches), en plus des badlands/désert/marais déjà fusionnés. Smoke : Libre 0 erreur, Goofy 0 erreur.

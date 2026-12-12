@@ -1,75 +1,75 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-12T23:43:18",
+ "date": "2026-12-12T23:57:52",
  "title": "Road World · Libre",
  "idle": {
-  "seconds": 6.2,
-  "rafFrames": 140,
-  "renderFrames": 106,
-  "fps": 17.1,
-  "rafFps": 22.6,
-  "msP50": 33.5,
-  "msP95": 83.3,
-  "msMax": 283,
+  "seconds": 6.37,
+  "rafFrames": 130,
+  "renderFrames": 87,
+  "fps": 13.7,
+  "rafFps": 20.4,
+  "msP50": 50,
+  "msP95": 100,
+  "msMax": 400,
   "calls": {
    "p50": 41,
    "p95": 53,
    "max": 53
   },
   "tris": {
-   "p50": 77831,
-   "p95": 83207,
-   "max": 83207
+   "p50": 75471,
+   "p95": 76675,
+   "max": 81259
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 49,
-  "textures": 9,
+  "geometries": 51,
+  "textures": 8,
   "programs": 20,
-  "pixelRatio": 0.7000000000000001,
+  "pixelRatio": 0.8,
   "size": [
-   560,
-   315
+   640,
+   360
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 164,
-  "load": 164,
-  "first": 720,
-  "title": 1258,
-  "ready_ms": 1258
+  "dom": 286,
+  "load": 288,
+  "first": 997,
+  "title": 1715,
+  "ready_ms": 1715
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.37,
-  "rafFrames": 213,
-  "renderFrames": 213,
-  "fps": 33.5,
-  "rafFps": 33.5,
+  "seconds": 6.45,
+  "rafFrames": 199,
+  "renderFrames": 199,
+  "fps": 30.9,
+  "rafFps": 30.9,
   "msP50": 33.3,
-  "msP95": 33.4,
-  "msMax": 67,
+  "msP95": 50,
+  "msMax": 50,
   "calls": {
-   "p50": 54,
-   "p95": 56,
-   "max": 59
+   "p50": 53,
+   "p95": 53,
+   "max": 53
   },
   "tris": {
-   "p50": 83207,
-   "p95": 86051,
-   "max": 87339
+   "p50": 75415,
+   "p95": 75415,
+   "max": 75415
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
   "geometries": 55,
-  "textures": 9,
+  "textures": 8,
   "programs": 20,
   "pixelRatio": 0.6000000000000001,
   "size": [
@@ -80,29 +80,29 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.03,
-  "rafFrames": 1141,
-  "renderFrames": 1141,
-  "fps": 38,
-  "rafFps": 38,
+  "seconds": 30.05,
+  "rafFrames": 1075,
+  "renderFrames": 1075,
+  "fps": 35.8,
+  "rafFps": 35.8,
   "msP50": 33.3,
   "msP95": 33.4,
   "msMax": 83,
   "calls": {
-   "p50": 49,
-   "p95": 67,
-   "max": 94
+   "p50": 43,
+   "p95": 53,
+   "max": 78
   },
   "tris": {
-   "p50": 89999,
-   "p95": 119353,
-   "max": 145911
+   "p50": 84091,
+   "p95": 94485,
+   "max": 138657
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
   "geometries": 95,
-  "textures": 10,
+  "textures": 9,
   "programs": 22,
   "pixelRatio": 0.6000000000000001,
   "size": [
@@ -122,8 +122,8 @@
  "errors": [],
  "warnings": {
   "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 80,
-  "[.WebGL-0x215400367600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x215400367600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x3bf4003ace00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x3bf4003ace00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/bibliotheque/train/CargoTrain_CoalContainer.glb",
@@ -382,6 +382,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 49.7,
+ "seconds": 50.3,
  "browser": "158.0.8127.107"
 }
