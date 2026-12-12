@@ -1,12 +1,12 @@
-# MESSAGE POUR LE CHEF — livraison 22 (Libre : badlands et désert moins vides)
+# MESSAGE POUR LE CHEF — livraison 23 (Libre : badlands/désert vivants + marais avec mares)
 
-**Fait** (`common/world/vegetation/goofy.js`, tirage des rochers)
-- Badlands : 3× plus de roches (densité 0,2 → 0,6) et pitons rocheux hauts (étirés ×1,8 à 4,2, collision à la bonne hauteur). Avant : plaine orange vide.
-- Désert : roches ×2 (0,12 → 0,22). Plus d'essais par cellule (26 → 36, max 10 → 14 roches) : coût de construction négligeable, non mesuré sur M1.
-- Captures vues : badlands avec pitons à l'horizon, désert avec cactus et roches.
-- Affecte aussi Goofy dès qu'il utilise `common/world` (branche `goofy-common-world`) : mêmes biomes plus vivants.
+**Fait**
+- Badlands : 3× plus de roches + pitons rocheux hauts ; désert : roches ×2 (`common/world/vegetation/goofy.js`). (Reprise du zip 22, pas encore fusionné.)
+- Marais : le relief est plus bas et ondulé, avec des mares (17 % de la surface sous le niveau de l'eau, jusqu'à −3 m) au lieu d'un plateau sombre à 16 m au-dessus de la mer (`common/world/relief.js`). Rives herbeuses (plus de sable) dans `common/world/terrain.js`. Captures vues : mare avec saules et arbres.
+- Concerne aussi Goofy (même relief) : son marais devient bas avec mares. Si Noé préfère l'ancien plateau, il suffit de revenir sur la ligne « marais » de `relief.js`.
 
-**Vérifié** : `check-imports` OK, `check-licenses` OK, smoke libre 0 erreur.
+**Vérifié** : `check-imports` OK, `check-licenses` OK, smoke libre et goofy 0 erreur. Rien mesuré sur un vrai M1.
 
-**Pas fait** : marais (toujours sombre, sans eau ni roseaux : il faudrait des mares dans `water.js`/relief, je regarde ensuite) ; rails du Train Pack abandonnés (modèle rigide de 18 m, la voie dessinée suit mieux le relief).
-**Bloquant** : rien. Rien mesuré sur un vrai M1.
+**Aussi** : la rive d’une mare de marais s’appelle « Marais » et non « Plage » (`shape.js`).
+**Pas fait** : roseaux/nénuphars ; rails du Train Pack abandonnés (modèle rigide).
+**Bloquant** : rien.

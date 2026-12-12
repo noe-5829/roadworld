@@ -64,7 +64,7 @@ export function reliefHeight(x, z) {
   t += Math.pow(Math.max(0, m - 0.5) * 2, 1.5) * 300;                       // montagnes
   biomeWeights(x, z);
   const wd = BW[B_DESERT], wb = BW[B_BADLANDS], wsw = BW[B_SWAMP];
-  if (wsw > 0.001) t += (3 - t) * wsw * 0.75;                                // marais : plat
+  if (wsw > 0.001) t += ((0.6 - LIFT + (vn(x * 0.018 + 31, z * 0.018 + 77) - 0.5) * 10 + (vn(x * 0.06, z * 0.06) - 0.5) * 1.2) - t) * wsw * 0.9;   // marais : plat, bas, avec des mares (le relief passe sous le niveau de l'eau)
   if (wd > 0.001) t += ((vn(x * 0.012 + 5, z * 0.012 + 9) - 0.5) * 16 + (vn(x * 0.03, z * 0.03) - 0.5) * 3) * wd;   // dunes
   if (wb > 0.001) { const s = t / 7, f = Math.floor(s), fr = s - f; t += ((f + ss(0.3, 0.7, fr)) * 7 - t) * wb * 0.85; }   // mesas en terrasses
   return t + LIFT;

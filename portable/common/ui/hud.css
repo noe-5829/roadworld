@@ -26,13 +26,6 @@
 .h-slot svg { height: 60%; width: auto; max-width: 80%; fill: currentColor; shape-rendering: crispEdges; }
 .h-slot b { position: absolute; right: 2px; bottom: 0; font: 400 calc(var(--u) * 1.5) / 1 var(--rw-font-pixel); text-shadow: var(--rw-text-outline); }
 .h-slot i { position: absolute; inset: 0; background: rgba(18,18,14,.7); transform-origin: bottom; transform: scaleY(var(--cd, 0)); }
-.h-lamps { display: flex; gap: calc(var(--u) * .7); transition: opacity .2s steps(2); }
-.h-lamps.is-off { opacity: 0; }
-.h-lamp { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); display: block; color: var(--rw-lamp-off); }
-.h-lamp svg { width: 100%; height: 100%; display: block; fill: currentColor; stroke: var(--rw-ink); stroke-width: 1.2; }
-.h-lamp.is-on { color: var(--rw-lamp-blue); animation: rw-lamp 1s steps(1) infinite; }
-.h-lamp.is-on svg { stroke: var(--rw-paper); }   /* étoile allumée : contour clair, lisible sur le fond sombre */
-.h-lamp.is-on:nth-child(even) { color: var(--rw-lamp-red); animation-delay: -.5s; }
 @keyframes rw-lamp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 .h-vital { display: flex; flex-direction: column; gap: calc(var(--u) * .6); align-items: flex-start; }
 .h-health { width: calc(var(--u) * 14); }
@@ -110,3 +103,14 @@
 
 /* Barres du HUD (nitro, vie, munitions) : valeur posée à chaque image → aucune transition (une transition relancée à chaque image ne bouge jamais : la barre restait figée). */
 .hud--goofy .rw-bar > i, .hud--arcade .rw-bar > i, .hud--libre .rw-bar > i { transition: none; }
+
+/* étoiles de police (stars.js) : contour vide si non acquise, jaune pleine si acquise, clignote quand la police cherche */
+.rw-stars { display: flex; gap: calc(var(--u) * .5); transition: opacity .2s steps(2); }
+.rw-stars.is-off { opacity: 0; }
+.rw-star { display: block; width: calc(var(--u) * 3); height: calc(var(--u) * 3); filter: drop-shadow(1px 1px 0 var(--rw-ink)); }
+.rw-star svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rw-star polygon { fill: none; stroke: var(--rw-paper); stroke-width: 1.6; stroke-linejoin: miter; }
+.rw-star.is-on polygon { fill: var(--rw-yellow); stroke: var(--rw-ink); stroke-width: 1.8; }
+.rw-stars.is-searching .rw-star.is-on { animation: rw-star-blink .7s steps(1) infinite; }
+@keyframes rw-star-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.rw-reduced .rw-stars.is-searching .rw-star.is-on { animation: none; }

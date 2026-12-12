@@ -1732,6 +1732,58 @@
     }
   });
 
+  // common/ui/stars.js
+  function starPoints() {
+    const pts = [];
+    for (let k = 0; k < 10; k++) {
+      const a = (-90 + k * 36) * Math.PI / 180, r = k % 2 === 0 ? 11 : 4.6;
+      pts.push((12 + r * Math.cos(a)).toFixed(2) + "," + (12.8 + r * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(" ");
+  }
+  function makeStar() {
+    const i = document.createElement("i");
+    i.className = "rw-star";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const poly2 = document.createElementNS(NS, "polygon");
+    poly2.setAttribute("points", POINTS);
+    svg.appendChild(poly2);
+    i.appendChild(svg);
+    return i;
+  }
+  function createStars(o = {}) {
+    const max = Math.max(1, Math.min(6, Math.round(Number(o.max) || 5)));
+    const el2 = document.createElement("span");
+    el2.className = "rw-stars";
+    el2.setAttribute("aria-label", "Niveau de recherche");
+    const list = Array.from({ length: max }, makeStar);
+    list.forEach((s) => el2.appendChild(s));
+    const api = {
+      el: el2,
+      max,
+      /** level : étoiles acquises (0 à max) ; searching : la police cherche (clignotement). */
+      set(level, searching = false) {
+        const n = Math.max(0, Math.min(max, Math.round(Number(level) || 0)));
+        list.forEach((s, i) => s.classList.toggle("is-on", i < n));
+        el2.classList.toggle("is-off", n === 0);
+        el2.classList.toggle("is-searching", !!searching && n > 0);
+        el2.setAttribute("aria-label", "Niveau de recherche : " + n + " sur " + max);
+      }
+    };
+    api.set(o.level || 0, o.searching);
+    return api;
+  }
+  var NS, POINTS;
+  var init_stars = __esm({
+    "common/ui/stars.js"() {
+      NS = "http://www.w3.org/2000/svg";
+      POINTS = starPoints();
+    }
+  });
+
   // common/ui/money.js
   function createOdometer(suffix = "") {
     const el2 = h("span", { class: "rw-od rw-num", attrs: { "aria-live": "off" } });
@@ -1869,7 +1921,13 @@
     let el2 = null, layout = null, refs = {}, mini = null, minimapTimer = 0;
     const values = {};
     const handlers = { action: null };
-    const mkLamps = () => h("div", { class: "h-lamps is-off", attrs: { "aria-label": "Niveau de recherche" } }, Array.from({ length: 6 }, () => h("i", { class: "h-lamp", html: icon("star") })));
+    const starApi = /* @__PURE__ */ new WeakMap();
+    const mkLamps = (max = 6) => {
+      const st = createStars({ max });
+      st.el.classList.add("h-lamps");
+      starApi.set(st.el, st);
+      return st.el;
+    };
     const mkMap = () => h("div", { class: "h-map" });
     const mkSlots = () => h("div", { class: "h-slots" });
     const mkAction = () => {
@@ -1898,7 +1956,7 @@
     const mkHint = () => h("div", { class: "h-hint", hidden: true });
     const BUILD = {
       arcade() {
-        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
+        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
         Object.assign(refs, { score, map, slots, lamps, timer, action: act, health, speed, ammo, hint });
         return [
           h("div", { class: "a-tl" }, map, h("div", { class: "h-info" }, score, cash), slots),
@@ -1916,7 +1974,7 @@
         return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), h("div", { class: "l-bl h-vital" }, health), h("div", { class: "l-br" }, speed, act), hint];
       },
       goofy() {
-        const cash = mkCash(), score = mkScore(), lamps = mkLamps(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
+        const cash = mkCash(), score = mkScore(), lamps = mkLamps(5), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
         const sign = h("div", { class: "g-sign rw-pixel-text" }, h("span", { text: "Plaines" }), h("span", { text: "Conduite" }));
         const cnt = (cls, ic) => {
           const v = h("b", { class: "rw-num", text: "0" });
@@ -1957,12 +2015,12 @@
         t.textContent = "";
         t.append(txt, h("small", { text: typeof v === "number" ? "s" : "" }));
       },
+      /** Niveau de recherche : un nombre (0 à max) ou { level, searching } ; searching fait clignoter les étoiles. */
       wanted(v) {
-        if (!refs.lamps) return;
-        const n = clamp(Math.round(Number(v) || 0), 0, 6);
-        setClass(refs.lamps, "is-off", n === 0);
-        const l = refs.lamps.children;
-        for (let i = 0; i < l.length; i++) setClass(l[i], "is-on", i < n);
+        const st = refs.lamps && starApi.get(refs.lamps);
+        if (!st) return;
+        const level = v && typeof v === "object" ? v.level : v;
+        st.set(level, !!(v && typeof v === "object" && v.searching));
       },
       health(v) {
         const hb = refs.health;
@@ -2131,6 +2189,7 @@
     "common/ui/hud.js"() {
       init_dom();
       init_icons();
+      init_stars();
       init_money();
       LAYOUT_THEME = { arcade: "arcade", libre: "libre", goofy: "goofy" };
       clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -3040,6 +3099,7 @@
       init_panels();
       init_title();
       init_shop();
+      init_stars();
     }
   });
 
@@ -3755,7 +3815,7 @@ void main() {
   });
 
   // common/sky/stars.js
-  function createStars(ctx2, { count = 1400 } = {}) {
+  function createStars2(ctx2, { count = 1400 } = {}) {
     const THREE2 = ctx2.THREE;
     const pos = new Float32Array(count * 3), attr = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
@@ -3847,7 +3907,7 @@ void main() {
       }
     };
   }
-  var init_stars = __esm({
+  var init_stars2 = __esm({
     "common/sky/stars.js"() {
       init_dome();
     }
@@ -4574,7 +4634,7 @@ void main() {
     const dome = createDome(ctx2, { flat, cloudQuality: flat || !cloudsOn ? 0 : opts.cloudQuality ?? CLOUDQ[quality()] ?? 2, srgbOut: pal.srgb });
     if (opts.toneMapped === false) dome.mesh.material.toneMapped = false;
     group.add(dome.mesh);
-    const stars = opts.stars === false ? null : createStars(ctx2, { count: 1400 });
+    const stars = opts.stars === false ? null : createStars2(ctx2, { count: 1400 });
     if (stars) {
       group.add(stars.points);
       stars.uniforms.uSharp.value = flat ? 1 : 0;
@@ -4891,7 +4951,7 @@ void main() {
       init_plan();
       init_palette();
       init_dome();
-      init_stars();
+      init_stars2();
       init_flatclouds();
       init_shadows();
       init_weather();
@@ -6279,7 +6339,7 @@ void main() {
     t += Math.pow(Math.max(0, m - 0.5) * 2, 1.5) * 300;
     biomeWeights(x, z);
     const wd = BW[B_DESERT], wb = BW[B_BADLANDS], wsw = BW[B_SWAMP];
-    if (wsw > 1e-3) t += (3 - t) * wsw * 0.75;
+    if (wsw > 1e-3) t += (0.6 - LIFT + (vn(x * 0.018 + 31, z * 0.018 + 77) - 0.5) * 10 + (vn(x * 0.06, z * 0.06) - 0.5) * 1.2 - t) * wsw * 0.9;
     if (wd > 1e-3) t += ((vn(x * 0.012 + 5, z * 0.012 + 9) - 0.5) * 16 + (vn(x * 0.03, z * 0.03) - 0.5) * 3) * wd;
     if (wb > 1e-3) {
       const s = t / 7, f = Math.floor(s), fr = s - f;
@@ -6327,8 +6387,8 @@ void main() {
   }
   function biomeAt(x, z, h2) {
     if (h2 < SEA - 0.2) return "ocean";
-    if (h2 < SEA + 2.5) return "beach";
     biomeWeights(x, z);
+    if (h2 < SEA + 2.5 && dominant() !== B_SWAMP) return "beach";
     if (h2 > snowLine() + 6) return "snow";
     return NAME[dominant()];
   }
@@ -6845,7 +6905,7 @@ void main() {
       g += w * 0.58 * sh;
       b += w * 0.17 * sh;
     }
-    const sand = 1 - ss4(-12, -7, hg), sk = 0.85 + dn * 0.2;
+    const sand = (1 - ss4(-12, -7, hg)) * (1 - 0.85 * Math.min(1, BW[B_SWAMP] * 1.2)), sk = 0.85 + dn * 0.2;
     r = mixv(r, 0.78 * sk, sand);
     g = mixv(g, 0.7 * sk, sand);
     b = mixv(b, 0.5 * sk, sand);
@@ -8133,7 +8193,7 @@ void main() {
       ng++;
     }
     let nr = 0;
-    for (let t = 0; t < 26 && nr < 10; t++) {
+    for (let t = 0; t < 36 && nr < 14; t++) {
       const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), s = 0.7 + rng2() * 2.6, ry = rng2() * 6.283, sy = 0.55 + rng2() * 0.5, sz = 0.8 + rng2() * 0.5;
       if (near(x, z, 3.5) || !ok(x, z)) continue;
       const y = hAt(x, z), hg = y - LIFT;
@@ -8141,9 +8201,10 @@ void main() {
       biomeWeights(x, z);
       const bi = roulette(pick5);
       if (keep > (hg > 35 ? 0.55 : ROCKD[bi]) * Math.max(density, 0.5)) continue;
-      put2("rock", x, z, y, s, s * sy, s * sz, -0.25 * s, leafTint(bi, rng2, "rock"), ry);
+      const tall = bi === B_BADLANDS ? 1.8 + rng2() * 2.4 : 1;
+      put2("rock", x, z, y, s, s * sy * tall, s * sz, -0.25 * s, leafTint(bi, rng2, "rock"), ry);
       nr++;
-      if (s > 1.4) env2.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy - 0.25) * s);
+      if (s > 1.4) env2.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy * tall - 0.25) * s);
     }
   }
   var G3, lg, DENS, GRASSD, BUSHD, FLOWD, ROCKD, FLOWER_COLORS, gt;
@@ -8158,7 +8219,7 @@ void main() {
       GRASSD = [0.05, 0.2, 0.85, 0.55, 0.7, 0.7, 0.02, 0.04, 0.7, 0.85];
       BUSHD = [0.02, 0.25, 0.1, 0.35, 0.5, 0.1, 0.04, 0.02, 0.35, 0.3];
       FLOWD = [0, 0, 0.5, 0.2, 0.15, 0.1, 0, 0, 0.05, 0.6];
-      ROCKD = [0.1, 0.06, 0.04, 0.05, 0.04, 0.08, 0.12, 0.2, 0.05, 0.03];
+      ROCKD = [0.1, 0.06, 0.04, 0.05, 0.04, 0.08, 0.22, 0.6, 0.05, 0.03];
       FLOWER_COLORS = [[1.5, 0.2, 0.2], [1.6, 1.4, 0.2], [1.3, 1.3, 1.3], [1.6, 0.8, 0.2]];
       gt = (t) => [lg(t[0]), lg(t[1]), lg(t[2])];
     }

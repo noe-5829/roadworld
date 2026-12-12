@@ -14,6 +14,7 @@ import { BIOME_NAMES, CH, ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfac
 import { chunks, cullChunks, water } from '../world/world-2.js';
 import { GOOFY } from '../config.js';
 import { listVehicles } from '../../../common/vehicles/index.js';
+import { installShop } from '../shop/shop.js';
 
 // ======== ui/80-display.js ========
 // ================= affichage =================
@@ -145,6 +146,7 @@ let lastLit = -1;
 let lastNitCls = '';
 let lastModeTxt = '';
 export function updateHud() {
+  installShop();                                     // boutique et commandes dans le menu Échap (une seule fois)
   const hud = host.ctx.ui.hud;
   const spdH = Math.hypot(GS.P.vx, GS.P.vz);
   hud.set('speed', Math.round(spdH * 3.6));

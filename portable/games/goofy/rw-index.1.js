@@ -1660,9 +1660,9 @@
     container.addEventListener("keydown", (e) => {
       const d = e.key === "ArrowDown" || e.key === "s" ? 1 : e.key === "ArrowUp" || e.key === "z" ? -1 : 0;
       if (!d || e.target instanceof HTMLInputElement && !["checkbox", "range"].includes(e.target.type)) return;
-      const items = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.hidden);
-      const i = items.indexOf(document.activeElement);
-      const next = items[(i + d + items.length) % items.length];
+      const items2 = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.hidden);
+      const i = items2.indexOf(document.activeElement);
+      const next = items2[(i + d + items2.length) % items2.length];
       if (next) {
         next.focus();
         e.preventDefault();
@@ -1729,6 +1729,58 @@
       };
       iconNames = Object.keys(G);
       cache = /* @__PURE__ */ new Map();
+    }
+  });
+
+  // common/ui/stars.js
+  function starPoints() {
+    const pts = [];
+    for (let k = 0; k < 10; k++) {
+      const a = (-90 + k * 36) * Math.PI / 180, r = k % 2 === 0 ? 11 : 4.6;
+      pts.push((12 + r * Math.cos(a)).toFixed(2) + "," + (12.8 + r * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(" ");
+  }
+  function makeStar() {
+    const i = document.createElement("i");
+    i.className = "rw-star";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const poly = document.createElementNS(NS, "polygon");
+    poly.setAttribute("points", POINTS);
+    svg.appendChild(poly);
+    i.appendChild(svg);
+    return i;
+  }
+  function createStars(o = {}) {
+    const max = Math.max(1, Math.min(6, Math.round(Number(o.max) || 5)));
+    const el2 = document.createElement("span");
+    el2.className = "rw-stars";
+    el2.setAttribute("aria-label", "Niveau de recherche");
+    const list2 = Array.from({ length: max }, makeStar);
+    list2.forEach((s) => el2.appendChild(s));
+    const api = {
+      el: el2,
+      max,
+      /** level : étoiles acquises (0 à max) ; searching : la police cherche (clignotement). */
+      set(level, searching = false) {
+        const n = Math.max(0, Math.min(max, Math.round(Number(level) || 0)));
+        list2.forEach((s, i) => s.classList.toggle("is-on", i < n));
+        el2.classList.toggle("is-off", n === 0);
+        el2.classList.toggle("is-searching", !!searching && n > 0);
+        el2.setAttribute("aria-label", "Niveau de recherche : " + n + " sur " + max);
+      }
+    };
+    api.set(o.level || 0, o.searching);
+    return api;
+  }
+  var NS, POINTS;
+  var init_stars = __esm({
+    "common/ui/stars.js"() {
+      NS = "http://www.w3.org/2000/svg";
+      POINTS = starPoints();
     }
   });
 
@@ -1869,7 +1921,13 @@
     let el2 = null, layout = null, refs = {}, mini = null, minimapTimer = 0;
     const values = {};
     const handlers = { action: null };
-    const mkLamps = () => h("div", { class: "h-lamps is-off", attrs: { "aria-label": "Niveau de recherche" } }, Array.from({ length: 6 }, () => h("i", { class: "h-lamp", html: icon("star") })));
+    const starApi = /* @__PURE__ */ new WeakMap();
+    const mkLamps = (max = 6) => {
+      const st = createStars({ max });
+      st.el.classList.add("h-lamps");
+      starApi.set(st.el, st);
+      return st.el;
+    };
     const mkMap = () => h("div", { class: "h-map" });
     const mkSlots = () => h("div", { class: "h-slots" });
     const mkAction = () => {
@@ -1898,7 +1956,7 @@
     const mkHint = () => h("div", { class: "h-hint", hidden: true });
     const BUILD = {
       arcade() {
-        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(), timer = mkTimer(), act2 = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
+        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act2 = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
         Object.assign(refs, { score, map, slots, lamps, timer, action: act2, health, speed, ammo, hint });
         return [
           h("div", { class: "a-tl" }, map, h("div", { class: "h-info" }, score, cash), slots),
@@ -1916,7 +1974,7 @@
         return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), h("div", { class: "l-bl h-vital" }, health), h("div", { class: "l-br" }, speed, act2), hint];
       },
       goofy() {
-        const cash = mkCash(), score = mkScore(), lamps = mkLamps(), timer = mkTimer(), act2 = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
+        const cash = mkCash(), score = mkScore(), lamps = mkLamps(5), timer = mkTimer(), act2 = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
         const sign = h("div", { class: "g-sign rw-pixel-text" }, h("span", { text: "Plaines" }), h("span", { text: "Conduite" }));
         const cnt = (cls, ic) => {
           const v = h("b", { class: "rw-num", text: "0" });
@@ -1957,12 +2015,12 @@
         t.textContent = "";
         t.append(txt, h("small", { text: typeof v === "number" ? "s" : "" }));
       },
+      /** Niveau de recherche : un nombre (0 à max) ou { level, searching } ; searching fait clignoter les étoiles. */
       wanted(v) {
-        if (!refs.lamps) return;
-        const n = clamp(Math.round(Number(v) || 0), 0, 6);
-        setClass(refs.lamps, "is-off", n === 0);
-        const l = refs.lamps.children;
-        for (let i = 0; i < l.length; i++) setClass(l[i], "is-on", i < n);
+        const st = refs.lamps && starApi.get(refs.lamps);
+        if (!st) return;
+        const level = v && typeof v === "object" ? v.level : v;
+        st.set(level, !!(v && typeof v === "object" && v.searching));
       },
       health(v) {
         const hb = refs.health;
@@ -2131,6 +2189,7 @@
     "common/ui/hud.js"() {
       init_dom();
       init_icons();
+      init_stars();
       init_money();
       LAYOUT_THEME = { arcade: "arcade", libre: "libre", goofy: "goofy" };
       clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2475,7 +2534,7 @@
 
   // common/ui/shop.js
   function buildShopNode(o = {}) {
-    let items = (o.items || []).map((x) => ({ ...x }));
+    let items2 = (o.items || []).map((x) => ({ ...x }));
     let cash = Number(o.cash) || 0;
     const head2 = h("p", { class: "rw-shop-cash" });
     const body = h("div", { class: "rw-shop" });
@@ -2483,7 +2542,7 @@
       clear(head2);
       head2.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt(cash) }));
       clear(body);
-      for (const it of items) {
+      for (const it of items2) {
         const can = !it.owned && !it.locked && cash >= (it.price || 0);
         const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt(it.price) : "Gratuit";
         const priceCls = it.owned || it.locked ? "rw-sub" : can || !it.price ? "rw-num rw-money" : "rw-num rw-bad";
@@ -2497,7 +2556,7 @@
             if (!ok) return;
             if (o.refresh) {
               const r = o.refresh() || {};
-              if (r.items) items = r.items.map((x) => ({ ...x }));
+              if (r.items) items2 = r.items.map((x) => ({ ...x }));
               if (r.cash != null) cash = Number(r.cash) || 0;
             } else {
               it.owned = true;
@@ -2515,7 +2574,7 @@
           btn
         ));
       }
-      if (!items.length) body.appendChild(h("p", { class: "rw-sub", text: "Rien \xE0 acheter pour le moment." }));
+      if (!items2.length) body.appendChild(h("p", { class: "rw-sub", text: "Rien \xE0 acheter pour le moment." }));
     };
     render();
     return h("div", { class: "rw-shop-wrap" }, head2, body);
@@ -2718,9 +2777,9 @@
         return this;
       },
       select: (i) => select(i, true),
-      update(items) {
+      update(items2) {
         if (opts) {
-          opts.items = items;
+          opts.items = items2;
           build3();
         }
       },
@@ -2752,7 +2811,7 @@
 
   // common/ui/garage.js
   function createGarage() {
-    let el2 = null, opts = null, index = 0, items = [], onKey = null, onWheel = null;
+    let el2 = null, opts = null, index = 0, items2 = [], onKey = null, onWheel = null;
     const R = {};
     function thumb(it) {
       const t = it.thumb;
@@ -2762,24 +2821,24 @@
     }
     function buildItems() {
       clear(R.car);
-      items.forEach((it, i) => R.car.appendChild(h("button", { class: "g-car", attrs: { type: "button", "aria-label": it.name }, on: { click: () => select(i) } }, h("div", { class: "g-thumb" }, thumb(it)))));
+      items2.forEach((it, i) => R.car.appendChild(h("button", { class: "g-car", attrs: { type: "button", "aria-label": it.name }, on: { click: () => select(i) } }, h("div", { class: "g-thumb" }, thumb(it)))));
     }
     function counts() {
       const c = { common: 0, rare: 0, epic: 0, legendary: 0 };
-      items.forEach((it) => {
+      items2.forEach((it) => {
         if (!it.locked && c[it.rarity] != null) c[it.rarity]++;
       });
       return opts.counts ? { ...c, ...opts.counts } : c;
     }
     function refresh() {
-      const it = items[index];
+      const it = items2[index];
       if (!it) return;
       const r = RARITY[it.rarity] || RARITY.epic;
       el2.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
       setText(R.name, it.name);
       setText(R.rar, r.label);
       R.stats.replaceWith(R.stats = statBars(it.stats));
-      const cs = counts(), total = items.length, owned = items.filter((x) => !x.locked).length;
+      const cs = counts(), total = items2.length, owned = items2.filter((x) => !x.locked).length;
       setText(R.total, owned + "/" + total);
       for (const k in R.counts) setText(R.counts[k], cs[k]);
       [...R.car.children].forEach((b, i) => {
@@ -2797,15 +2856,15 @@
       R.pal.forEach((b) => b.classList.toggle("is-sel", b.dataset.c === cur2));
     }
     function select(i) {
-      const n = Math.max(0, Math.min(items.length - 1, i));
+      const n = Math.max(0, Math.min(items2.length - 1, i));
       if (n === index && R.ready) return;
       index = n;
       R.ready = true;
       refresh();
-      opts.onSelect && opts.onSelect(items[index], index);
+      opts.onSelect && opts.onSelect(items2[index], index);
     }
     function paint3(c) {
-      const it = items[index];
+      const it = items2[index];
       if (!it || it.locked) return;
       it.color = c;
       refresh();
@@ -2817,8 +2876,8 @@
       show(o) {
         this.close();
         opts = o;
-        items = o.items || [];
-        index = Math.max(0, Math.min(items.length - 1, o.index || 0));
+        items2 = o.items || [];
+        index = Math.max(0, Math.min(items2.length - 1, o.index || 0));
         R.ready = false;
         const pal = o.palette || PALETTE;
         R.name = h("div", { class: "g-name rw-num" });
@@ -2835,7 +2894,7 @@
         R.upBar = h("div", { class: "rw-bar rw-bar--ticks g-upbar", style: { "--c": "var(--rw-money)" } }, h("i"));
         R.price = h("b", { class: "rw-num" });
         R.buy = h("button", { class: "rw-btn g-buy", attrs: { type: "button", "aria-label": "Acheter" }, style: { "--b": "var(--rw-upgrade)", "--b-deep": "var(--rw-violet-deep)", "--b-ink": "var(--rw-white)", borderColor: "var(--rw-white)" }, html: icon("cart"), on: { click: () => {
-          const it = items[index];
+          const it = items2[index];
           opts.onUpgrade && opts.onUpgrade(it);
         } } });
         R.buy.append(R.price);
@@ -2843,7 +2902,7 @@
           const k = cssColor(c).toLowerCase();
           return h("button", { class: "g-sw", data: { c: k }, style: { background: k }, attrs: { type: "button", "aria-label": "Couleur " + k }, on: { click: () => paint3(k) } });
         });
-        const play = h("button", { class: "rw-btn rw-btn--gray g-play", attrs: { type: "button", "aria-label": "Jouer" }, html: icon("play"), on: { click: () => opts.onPlay && opts.onPlay(items[index]) } });
+        const play = h("button", { class: "rw-btn rw-btn--gray g-play", attrs: { type: "button", "aria-label": "Jouer" }, html: icon("play"), on: { click: () => opts.onPlay && opts.onPlay(items2[index]) } });
         const back = h("button", { class: "rw-btn rw-btn--gray g-back", attrs: { type: "button", "aria-label": "Retour" }, html: icon("back"), on: { click: () => opts.onBack && opts.onBack() } });
         const stage = h("div", { class: "g-stage" }, o.stage || null);
         el2 = h(
@@ -2866,14 +2925,14 @@
         root().appendChild(el2);
         buildItems();
         refresh();
-        opts.onSelect && opts.onSelect(items[index], index);
+        opts.onSelect && opts.onSelect(items2[index], index);
         R.ready = true;
         onKey = (e) => {
           if (e.target && e.target.closest && e.target.closest(".rw-modal")) return;
           const k = e.key;
           if (k === "ArrowDown" || k === "s") select(index + 1);
           else if (k === "ArrowUp" || k === "z") select(index - 1);
-          else if (k === "Enter") opts.onPlay && opts.onPlay(items[index]);
+          else if (k === "Enter") opts.onPlay && opts.onPlay(items2[index]);
           else if (k === "Escape") opts.onBack && opts.onBack();
           else return;
           e.preventDefault();
@@ -2894,9 +2953,9 @@
       /** Remplace la liste (après un achat, par exemple), en gardant l'élu. */
       update(newItems, extra) {
         if (!el2) return;
-        items = newItems;
+        items2 = newItems;
         if (extra) Object.assign(opts, extra);
-        index = Math.max(0, Math.min(items.length - 1, index));
+        index = Math.max(0, Math.min(items2.length - 1, index));
         buildItems();
         refresh();
       },
@@ -2907,7 +2966,7 @@
         el2 = null;
       },
       get current() {
-        return items[index];
+        return items2[index];
       }
     };
   }
@@ -3006,6 +3065,7 @@
       init_panels();
       init_title();
       init_shop();
+      init_stars();
     }
   });
 
@@ -8015,22 +8075,22 @@ void main() {
 
   // common/vehicles/deform.js
   function createDeformer(meshes, lim) {
-    const items = meshes.map((m) => {
+    const items2 = meshes.map((m) => {
       const g = m.geometry, pos = g.attributes.position.array, nor = g.attributes.normal.array;
       return { g, pos, nor, rest: Float32Array.from(pos), restNor: Float32Array.from(nor), dead: new Uint8Array(pos.length / 3), flag: new Uint8Array(pos.length / 9), hit: [], fn: null, gid: null, groups: null, col: g.attributes.color ? g.attributes.color.array : null, colRest: g.attributes.color ? Float32Array.from(g.attributes.color.array) : null, scuff: false, noScuff: null };
     });
     (lim.scuff || [0]).forEach((i) => {
-      if (items[i] && items[i].col) items[i].scuff = true;
+      if (items2[i] && items2[i].col) items2[i].scuff = true;
     });
-    if (lim.glass && items[1] && items[1].scuff) {
-      const m = new Uint8Array(items[1].pos.length / 3);
+    if (lim.glass && items2[1] && items2[1].scuff) {
+      const m = new Uint8Array(items2[1].pos.length / 3);
       for (const r of lim.glass) m.fill(1, r.start, r.start + r.count);
-      items[1].noScuff = m;
+      items2[1].noScuff = m;
     }
     const queue = [];
     let total = 0;
     const D = {
-      items,
+      items: items2,
       get total() {
         return total;
       },
@@ -8056,7 +8116,7 @@ void main() {
         return done;
       },
       kill(mi, start, count, px, py, pz) {
-        const it = items[mi];
+        const it = items2[mi];
         for (let i = start; i < start + count; i++) {
           it.dead[i] = 1;
           it.pos[i * 3] = px;
@@ -8067,7 +8127,7 @@ void main() {
       },
       /** Remet en place une plage de sommets détachée (réparation d'une pièce). */
       revive(mi, start, count) {
-        const it = items[mi];
+        const it = items2[mi];
         for (let i = start; i < start + count; i++) {
           it.dead[i] = 0;
           for (let k = 0; k < 3; k++) {
@@ -8081,14 +8141,14 @@ void main() {
       },
       /** Efface les éraflures de la peinture (sans toucher aux creux). */
       cleanPaint() {
-        for (const it of items) if (it.scuff) {
+        for (const it of items2) if (it.scuff) {
           it.col.set(it.colRest);
           it.g.attributes.color.needsUpdate = true;
         }
       },
       /** Remet la tôle en forme : k = 1 → neuve. */
       relax(k) {
-        for (const it of items) {
+        for (const it of items2) {
           if (k >= 0.999) {
             for (let i = 0; i < it.pos.length; i++) if (!it.dead[i / 3 | 0]) {
               it.pos[i] = it.rest[i];
@@ -8186,7 +8246,7 @@ void main() {
       const vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
       const phase = hash3(Math.round(cx * 4), Math.round(cy * 4), Math.round(cz * 4)) * 6.283;
       const maxD = lim.maxDepth;
-      for (const it of items) {
+      for (const it of items2) {
         prepare(it);
         const p = it.pos, rs = it.rest, dead = it.dead;
         for (let i = 0, n = p.length / 3; i < n; i++) {
@@ -11058,7 +11118,7 @@ void main() {
     parent.appendChild(root2);
     let state = "idle", until = 0, clock = 0, jumpId = 0, best = 0, visible = true, lastDist = "", tierKey = "", noteKey = "", pops = 0;
     let countT0 = -1, countTarget = 0, comboKey = "", comboFlip = false;
-    const items = [];
+    const items2 = [];
     const byKey = /* @__PURE__ */ new Map();
     function show(s) {
       if (state === s) return;
@@ -11066,12 +11126,12 @@ void main() {
       root2.dataset.state = s;
       root2.hidden = !visible || s === "idle";
       if (s === "idle") {
-        while (items.length) dropItem(0);
+        while (items2.length) dropItem(0);
         countT0 = -1;
       }
     }
     function dropItem(i) {
-      const it = items.splice(i, 1)[0];
+      const it = items2.splice(i, 1)[0];
       it.li.remove();
       byKey.delete(it.key);
     }
@@ -11134,8 +11194,8 @@ void main() {
         feed.appendChild(li);
         it = { key, li, label: b, pts: p, expire: 0, flip: false };
         byKey.set(key, it);
-        items.push(it);
-        while (items.length > 4) dropItem(0);
+        items2.push(it);
+        while (items2.length > 4) dropItem(0);
       } else {
         it.flip = !it.flip;
         it.li.style.animationName = it.flip ? "rw-stunt-pop2" : "rw-pop";
@@ -11184,13 +11244,13 @@ void main() {
         setCombo(e.combo, e.comboMult, e.trickPoints, e.bail && e.combo >= 2);
         if (e.bail) {
           setNote("bad", "Rat\xE9");
-          for (const it of items) it.li.classList.add("is-lost");
+          for (const it of items2) it.li.classList.add("is-lost");
         } else if (e.record.distance && best > 0) setNote("legendary", "Record");
         else if (e.perfect) setNote("good", "Parfait");
         else setNote(null);
         if (e.counted) best = Math.max(best, e.distance);
         until = clock + H.holdTime;
-        for (const it of items) it.expire = clock + H.trickTime;
+        for (const it of items2) it.expire = clock + H.trickTime;
         show("land");
         if (opts.banknotes && e.money > 0 && ctx3 && ctx3.ui && ctx3.ui.banknote) {
           const r = main.getBoundingClientRect();
@@ -11215,7 +11275,7 @@ void main() {
         setText2(gain, "+$" + money(countTarget * (1 - (1 - p) * (1 - p))));
         if (p >= 1) countT0 = -1;
       }
-      for (let i = items.length - 1; i >= 0; i--) if (clock >= items[i].expire) dropItem(i);
+      for (let i = items2.length - 1; i >= 0; i--) if (clock >= items2[i].expire) dropItem(i);
       if ((state === "land" || state === "tricks") && clock >= until) show("idle");
     });
     return {
@@ -13818,9 +13878,9 @@ void main() {
     geo.userData.shared = true;
     return geo;
   }
-  function mergeBaked2(THREE2, items) {
+  function mergeBaked2(THREE2, items2) {
     const P2 = [], N = [], K2 = [], v = new THREE2.Vector3(), nm = new THREE2.Matrix3();
-    for (const it of items) {
+    for (const it of items2) {
       const pos = it.geo.attributes.position.array, nor = it.geo.attributes.normal.array, col = it.geo.attributes.color.array;
       nm.getNormalMatrix(it.m);
       for (let i = 0; i < pos.length; i += 3) {
@@ -18971,6 +19031,86 @@ void main() {
     }
   });
 
+  // games/goofy/shop/shop.js
+  function items() {
+    return SHOP.map((it, i) => {
+      const owned = it.own ? !!it.own() : false;
+      const gate = !owned && it.gate ? it.gate() : "";
+      const price = costOf2(it);
+      const repairNothing = !!it.pay && !(price > 0);
+      return {
+        id: i,
+        name: it.n,
+        price,
+        owned,
+        icon: ICON[it.n],
+        locked: !!gate || repairNothing,
+        note: gate ? String(gate) : repairNothing ? "Rien \xE0 r\xE9parer" : it.pay ? "Le prix suit les d\xE9g\xE2ts" : ""
+      };
+    });
+  }
+  function getShop() {
+    return {
+      title: "Boutique",
+      cash: GS.money,
+      items: items(),
+      onBuy(item) {
+        const money2 = GS.money, own = SHOP[item.id].own ? !!SHOP[item.id].own() : false;
+        GS.buyShop(item.id);
+        return GS.money < money2 || !own && !!(SHOP[item.id].own && SHOP[item.id].own());
+      },
+      refresh() {
+        return { cash: GS.money, items: items() };
+      }
+    };
+  }
+  function getCommands() {
+    return [
+      { keys: ["Z", "\u2191"], label: "Avancer" },
+      { keys: ["S", "\u2193"], label: "Reculer \xB7 freiner" },
+      { keys: ["Q", "D"], label: "Gauche \xB7 droite" },
+      { keys: ["Espace"], label: "Drift \xB7 monter" },
+      { keys: ["Tab"], label: "Nitro" },
+      { keys: ["A"], label: "Avancer sans arr\xEAt" },
+      { keys: ["E"], label: "Vol" },
+      { keys: ["R"], label: "Turbo" },
+      { keys: ["X"], label: "Conduite normale" },
+      { keys: ["F"], label: "Descendre \xB7 monter" },
+      { keys: ["C"], label: "Rappeler la voiture" },
+      { keys: ["V"], label: "Changer de vue" },
+      { keys: ["G"], label: "Un truc goofy !" },
+      { keys: ["K"], label: "Voitures" },
+      { keys: ["U"], label: "Am\xE9liorer la voiture" },
+      { keys: ["1", "\u2013", "9"], label: "Acheter (comme la Boutique)" },
+      { keys: ["\xC9chap"], label: "Menu pause" }
+    ];
+  }
+  function installShop() {
+    if (!host.ctx || host.ctx.getShop) return;
+    host.ctx.getShop = getShop;
+    host.ctx.getCommands = getCommands;
+  }
+  var ICON, costOf2;
+  var init_shop2 = __esm({
+    "games/goofy/shop/shop.js"() {
+      init_shared();
+      init_economy_2();
+      ICON = {
+        "R\xE9parer": "heart",
+        "Gabriel Vatal": "star",
+        "Pluie de m\xE9t\xE9ores": "fire",
+        "Boss": "flame",
+        "Chaos total": "bolt",
+        "Blindage": "shield",
+        "Moteur renforc\xE9": "engine",
+        "Canon automatique": "fire",
+        "Bolide X": "car",
+        "Araign\xE9e g\xE9ante": "jump"
+      };
+      costOf2 = (it) => typeof it.cost === "function" ? it.cost() : it.cost;
+    }
+  });
+
   // games/goofy/ui/ui-2.js
   function syncScene(dt) {
     const ox = Math.round(GS.P.x / 1e3) * 1e3, oz = Math.round(GS.P.z / 1e3) * 1e3;
@@ -19136,6 +19276,7 @@ void main() {
     camera.updateProjectionMatrix();
   }
   function updateHud() {
+    installShop();
     const hud = host.ctx.ui.hud;
     const spdH = Math.hypot(GS.P.vx, GS.P.vz);
     hud.set("speed", Math.round(spdH * 3.6));
@@ -19279,6 +19420,7 @@ void main() {
       init_world_2();
       init_config();
       init_vehicles();
+      init_shop2();
       GS.panelPx = panelPx;
       addEventListener("resize", fitKeys);
       lastBiome = "";
