@@ -1,12 +1,12 @@
-# MESSAGE POUR LE CHEF — livraison 21 (vérification du monde commun côté Goofy, branche `goofy-common-world`)
+# MESSAGE POUR LE CHEF — livraison 22 (Libre : badlands et désert moins vides)
 
-**Demande** : vérifier chargement/déchargement des routes et `terrainAt`/`groundAt` (routes qui disparaissent, sol traversable).
+**Fait** (`common/world/vegetation/goofy.js`, tirage des rochers)
+- Badlands : 3× plus de roches (densité 0,2 → 0,6) et pitons rocheux hauts (étirés ×1,8 à 4,2, collision à la bonne hauteur). Avant : plaine orange vide.
+- Désert : roches ×2 (0,12 → 0,22). Plus d'essais par cellule (26 → 36, max 10 → 14 roches) : coût de construction négligeable, non mesuré sur M1.
+- Captures vues : badlands avec pitons à l'horizon, désert avec cactus et roches.
+- Affecte aussi Goofy dès qu'il utilise `common/world` (branche `goofy-common-world`) : mêmes biomes plus vivants.
 
-**Fait / constaté** (Goofy de la branche `goofy-common-world` lancé en rendu logiciel, ~3 i/s, sans erreur console)
-- Sol : après 5 téléportations (0,0 / 3000,-2000 / -5000,4000 / 800,1200 / retour), `groundAt` = `terrainAt` (à 0,1 m) et la voiture se pose dessus ; la formule `heightAt` s'en écarte de 0 à 0,3 m. La cellule sous le joueur est toujours chargée (0 manque sur 120 mesures en roulant à 40 et 100 m/s).
-- Routes : elles sont dessinées par les cellules proches (128 m, rayon ≈ 140–420 m selon `viewDistance`) ET par le relief lointain (`farStreamer`, routes comprises) ; une capture sur autoroute montre la route continue jusqu'à l'horizon. Aucune route disparue observée.
-- Limite : devant la voiture, seule 1 cellule proche (≈ 128 m) est prête à 100 m/s en rendu logiciel (jusqu'à 16 % de manques sur la cellule suivante) : à 3 i/s c'est le temps de construction, pas une règle du monde. Sur un vrai Mac, à surveiller si des routes « poppent » à très haute vitesse (nitro) : on pourrait alors élargir `loadRadius` vers l'avant (mon dossier, `common/world/index.js`).
-- Le triangle vert près de la route sur une capture est une rampe de cascade du monde commun (voulue).
+**Vérifié** : `check-imports` OK, `check-licenses` OK, smoke libre 0 erreur.
 
-**Pas fait** : correctif (je n'ai rien trouvé à corriger dans `common/world`). Si « sol traversable » vient d'objets Goofy (animaux, gens) posés avec `surfaceAt`, c'est déjà aligné sur le sol dessiné depuis le lot 22 sur la branche `goofy-common-world`. Un cas précis (coordonnées + vidéo) m'aiderait.
-**Bloquant** : aucun. Rien mesuré sur un vrai M1.
+**Pas fait** : marais (toujours sombre, sans eau ni roseaux : il faudrait des mares dans `water.js`/relief, je regarde ensuite) ; rails du Train Pack abandonnés (modèle rigide de 18 m, la voie dessinée suit mieux le relief).
+**Bloquant** : rien. Rien mesuré sur un vrai M1.

@@ -126,3 +126,6 @@ Jauge de nitro (et toutes les barres du HUD) figée : la transition CSS `steps(5
 
 ## 12 déc. — lot 28
 Fusionnés : véhicules 08-C (agent 4 : armes montées mitrailleuse/roquettes/canon/lames/pointes, `weapons.js`, API facultative), agent 9 lot 4 (`docs/PERFORMANCE.md` ; outil `games/goofy/make-bundle.mjs` non activé), agent 1 vérif. du monde commun (rien trouvé à corriger). Smoke : Goofy v17 0 erreur (**255 appels, 425 k triangles : toujours à alléger**), Libre 0 erreur, Arcade 0 erreur. Attention : l'agent 9 a mesuré la branche migrée (80 k tris), pas la v17 de `main`.
+
+## 12 déc. (nuit) — lot 29
+Libre (agent 1, livraison 22) : badlands avec 3× plus de roches et pitons hauts, désert plus garni. Marais encore sombres et sans eau (à venir). Rails du Train Pack abandonnés (voie dessinée). Smoke : Libre 0 erreur, Goofy (v17) 0 erreur.
