@@ -1,4 +1,4 @@
-# MESSAGE POUR LE CHEF — livraison 23 (Libre : badlands/désert vivants + marais avec mares)
+# MESSAGE POUR LE CHEF — livraison 25 (Libre : badlands, désert, savane, marais — remplace les zips 22 à 24)
 
 **Fait**
 - Badlands : 3× plus de roches + pitons rocheux hauts ; désert : roches ×2 (`common/world/vegetation/goofy.js`). (Reprise du zip 22, pas encore fusionné.)
@@ -7,6 +7,7 @@
 
 **Vérifié** : `check-imports` OK, `check-licenses` OK, smoke libre et goofy 0 erreur. Rien mesuré sur un vrai M1.
 
+- Savane : arbres ×1,9 (densité 0,07 → 0,13, acacias et roches visibles sur capture).
 **Aussi** : la rive d’une mare de marais s’appelle « Marais » et non « Plage » (`shape.js`).
 **Pas fait** : roseaux/nénuphars ; rails du Train Pack abandonnés (modèle rigide).
 **Bloquant** : rien.
