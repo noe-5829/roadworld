@@ -7,11 +7,9 @@ import { applyCamMode, keys, kk, setR, showHint } from '../player/player-1.js';
 import { updateDamage } from '../player/player-2.js';
 import { hurtPlayer } from '../player/player-3.js';
 import { cops } from '../police/police.js';
-import { scene } from '../render/render-1.js';
+import { scene } from '../render/render.js';
 import { traffic } from '../traffic/traffic.js';
-import { CH, ROAD_SP, WATER, clamp, roadOffset, surfaceAt } from '../world/world-1.js';
-import { chunks } from '../world/world-2.js';
-import { roadWd, roadX } from '../world/world-4.js';
+import { CH, ROAD_SP, WATER, clamp, hwyK, roadOffset, roadWd, roadX, solidBlockedAt, surfaceAt } from '../world/world.js';
 
 // ======== foot/67-foot.js ========
 // ================= à pied : sortir de la voiture, marcher, y remonter, la rappeler =================
@@ -36,15 +34,7 @@ const footKn = { x: 0, z: 0 };                       // projection (renversé pa
 const PK_CIRCLES = [{ z: -1.35, r: 1.05 }, { z: 0, r: 1.1 }, { z: 1.35, r: 1.05 }];
 
 // ---- ce qui bloque un emplacement : eau, troncs et rochers, immeubles et lampadaires de la ville ----
-function solidBlocked(x, z, r) {
-  const pcx = Math.floor(x / CH), pcz = Math.floor(z / CH);
-  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-    const c = chunks.get((pcx + dx) + ',' + (pcz + dz));
-    if (!c) continue;
-    for (const t of c.solids) { if (t.air) continue; const ex = x - t.x, ez = z - t.z, rr = t.r + r; if (ex * ex + ez * ez < rr * rr) return true; }
-  }
-  return false;
-}
+const solidBlocked = solidBlockedAt;
 GS.solidBlocked = solidBlocked;
 const spotFree = (x, z, r) => surfaceAt(x, z) > WATER + 1.2 && !solidBlocked(x, z, r) && !GS.CITY.blocked(x, z, r);
 
@@ -106,7 +96,7 @@ GS.toggleCar = toggleCar;
 
 // ---- rappeler la voiture (ou la remettre sur la route quand on est coincé) ----
 function towToRoad(x, z, ref) {
-  const k = Math.round(x / ROAD_SP), zz = Math.round(z);
+  const k = hwyK(x), zz = Math.round(z);
   let yaw = Math.atan(roadWd(zz, k));
   if (Math.cos(ref - yaw) < 0) yaw += Math.PI;
   const side = Math.cos(yaw) > 0 ? 3.3 : -3.3;

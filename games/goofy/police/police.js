@@ -6,11 +6,10 @@ import { bleed, glow, smoke } from '../fx/fx.js';
 import { LOOK_COP, LOOK_SWAT, animatePerson, buildPerson, setPersonLOD } from '../people/people.js';
 import { $, save, showHint } from '../player/player-1.js';
 import { hurtPlayer } from '../player/player-3.js';
-import { scene } from '../render/render-1.js';
+import { scene } from '../render/render.js';
 import { paint, xform } from '../tools/tools.js';
 import { buildTraffic, laneX, makeTrafficCar, wrecks } from '../traffic/traffic.js';
-import { CH, ROAD_SP, WATER, clamp, roadOffset, surfaceAt } from '../world/world-1.js';
-import { chunks } from '../world/world-2.js';
+import { CH, ROAD_SP, WATER, clamp, hwyK, roadOffset, solidPushObj, surfaceAt } from '../world/world.js';
 
 // ======== police/66-police.js ========
 // ================= police : niveau de recherche, voitures, agents à pied =================
@@ -115,20 +114,7 @@ function makeCopCar(type) {
 }
 
 // ---------- obstacles : troncs et rochers ----------
-function solidPush(o, r) {
-  let n = null;
-  const pcx = Math.floor(o.x / CH), pcz = Math.floor(o.z / CH);
-  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-    const c = chunks.get((pcx + dx) + ',' + (pcz + dz));
-    if (!c) continue;
-    for (const t of c.solids) {
-      if (t.air) continue;
-      const ex = o.x - t.x, ez = o.z - t.z, rr = t.r + r, d2 = ex * ex + ez * ez;
-      if (d2 < rr * rr) { const d = Math.sqrt(d2) || 0.001; o.x += ex / d * (rr - d); o.z += ez / d * (rr - d); n = { x: ex / d, z: ez / d }; }
-    }
-  }
-  return n;
-}
+const solidPush = solidPushObj;                          // arbres, rochers, bâtiments : colliders du monde commun
 const angDiff = (a, b) => { let d = (a - b) % 6.283185307; if (d > 3.14159265) d -= 6.283185307; if (d < -3.14159265) d += 6.283185307; return d; };
 
 // ---------- traces des balles ----------
@@ -148,7 +134,7 @@ function copSpot() {
   for (let tries = 0; tries < 6; tries++) {
     const dir = Math.random() < 0.5 ? -1 : 1, dist = 230 + Math.random() * 150;
     let x, z;
-    if (nearRoad) { const k = Math.round(GS.P.x / ROAD_SP); z = Math.round(GS.P.z + dir * dist); x = laneX(k, z, -dir); }       // sur la route, vers toi
+    if (nearRoad) { const k = hwyK(GS.P.x); z = Math.round(GS.P.z + dir * dist); x = laneX(k, z, -dir); }       // sur la route, vers toi
     else { const a = Math.random() * 6.283; x = GS.P.x + Math.cos(a) * dist; z = GS.P.z + Math.sin(a) * dist; }
     if (surfaceAt(x, z) > WATER + 1 && !GS.CITY.blocked(x, z, 3) && !GS.solidBlocked(x, z, 2.5)) return { x, z };
   }

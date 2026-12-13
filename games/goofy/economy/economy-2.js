@@ -3,7 +3,7 @@ import { GS, host } from '../engine/shared.js';
 import { ents, pushCreature, spawnBoss, spawnChaos, spawnGabriel, spawnMeteors } from '../bosses/bosses.js';
 import { $ } from '../player/player-1.js';
 import { createBiomeTracker, createCreature, planSpawn, setBiomeAlias } from '../../../common/creatures/index.js';
-import { ROAD_HALF, WATER, roadOffset, surfaceAt } from '../world/world-1.js';
+import { ROAD_HALF, WATER, roadOffset, surfaceAt } from '../world/world.js';
 
 // ======== economy/62-shop.js ========
 // (les fonctions des fichiers chargés plus tard sont appelées à l'achat, pas lues au chargement : d'où les « () => »)

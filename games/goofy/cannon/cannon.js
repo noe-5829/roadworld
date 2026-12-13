@@ -7,9 +7,9 @@ import { glow, smoke } from '../fx/fx.js';
 import { save, showHint } from '../player/player-1.js';
 import { paintCar } from '../player/player-3.js';
 import { addTracer, cops, hurtCop, hurtOfficer, officers } from '../police/police.js';
-import { scene, useEnv } from '../render/render-1.js';
+import { scene, useEnv } from '../render/render.js';
 import { xform } from '../tools/tools.js';
-import { clamp, normAngle, surfaceAt } from '../world/world-1.js';
+import { clamp, normAngle, surfaceAt } from '../world/world.js';
 
 // ======== cannon/68-cannon.js ========
 // ================= canon automatique et Bolide X =================

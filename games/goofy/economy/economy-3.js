@@ -3,6 +3,7 @@ import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { listVehicles } from '../../../common/vehicles/index.js';
 import { $, OWN, refreshOwn, save, showHint, swapModel } from '../player/player-1.js';
+import { SHOP } from './economy-2.js';
 
 // ======== economy/progress.js ========
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -52,44 +53,43 @@ export const levelNeeded = f => RAR[f.rarity].lvl;
 if (!Array.isArray(save.cars)) save.cars = [];                       // « ma voiture » (evo) est toujours à toi ; les autres s'achètent
 if (!save.car || (save.car !== 'evo' && !save.cars.includes(save.car))) save.car = 'evo';
 let cur = Math.max(0, cars.findIndex(f => f.id === save.car));
-const gar = $('garage'), list = $('gar-list');
-function rows() {
-  list.textContent = '';
-  cars.forEach((f, i) => {
-    const owned = f.id === 'evo' || save.cars.includes(f.id), here = save.car === f.id, locked = GS.level < levelNeeded(f);
-    const li = document.createElement('li'); li.className = 'rw-row' + (i === cur ? ' cur' : '') + (locked && !owned ? ' lock' : '');
-    const n = document.createElement('span'); n.textContent = f.id === 'evo' ? 'Ma voiture · ' + OWN[GS.evo].nom : f.name;
-    const r = document.createElement('i'); r.textContent = RAR[f.rarity].nom;
-    const p = document.createElement('b'); p.className = 'rw-val';
-    p.textContent = here ? 'Choisie' : owned ? 'À toi' : locked ? 'Niveau ' + levelNeeded(f) : fmt(priceOf(f)) + ' $';
-    li.append(n, r, p); li.onclick = () => { cur = i; act(); }; list.appendChild(li);
-  });
-  const sel = list.children[cur]; if (sel) sel.scrollIntoView({ block: 'nearest' });
-  $('gar-lead').textContent = cars[cur].name + ' · moteur ' + cars[cur].stats.engine + ' · blindage ' + cars[cur].stats.protection + ' · vie ' + cars[cur].stats.life + '   —   Argent : ' + fmt(GS.money) + ' $ · Niveau ' + GS.level;
-}
-function act() {
-  const f = cars[cur], owned = f.id === 'evo' || save.cars.includes(f.id);
+// ---------- voitures et boutique du menu Échap (onglet Boutique de common/ui) : plus d'écran à part ----------
+GS.buyCar = id => {                                       // achète (niveau + argent requis) puis conduit la voiture ; renvoie true si c'est fait
+  const f = cars.find(x => x.id === id); if (!f) return false;
+  const owned = id === 'evo' || save.cars.includes(id);
   if (!owned) {
-    if (GS.level < levelNeeded(f)) { host.ctx.ui.toast('Niveau ' + levelNeeded(f) + ' requis', { kind: 'bad', duration: 1400 }); rows(); return; }
+    if (GS.level < levelNeeded(f)) { host.ctx.ui.toast('Niveau ' + levelNeeded(f) + ' requis', { kind: 'bad', duration: 1400 }); return false; }
     const c = priceOf(f);
-    if (GS.money < c) { host.ctx.ui.toast('Il faut ' + fmt(c) + ' $', { kind: 'bad', duration: 1400 }); rows(); return; }
+    if (GS.money < c) { host.ctx.ui.toast('Il faut ' + fmt(c) + ' $', { kind: 'bad', duration: 1400 }); return false; }
     GS.money -= c; GS.setMoney(); save.cars.push(f.id);
     host.ctx.ui.toast(f.name + ' débloquée !', { kind: 'good', duration: 1800 });
   }
-  save.car = f.id; swapModel(f.id); GS.saveSoon(); rows(); paintProgress();
+  save.car = f.id; swapModel(f.id); GS.saveSoon(); paintProgress();
+  return true;
+};
+function shopContent() {
+  const items = [];
+  SHOP.forEach((s, i) => {
+    const c = typeof s.cost === 'function' ? s.cost() : s.cost, gate = s.gate ? s.gate() : '';
+    if (s.pay) items.push({ id: 's' + i, name: s.n, price: Math.max(0, c), owned: c <= 0, note: c > 0 ? 'Prix selon les dégâts' : 'Voiture en bon état' });
+    else items.push({ id: 's' + i, name: s.n, price: c, owned: !!(s.own && s.own()), locked: !!gate, note: gate });
+  });
+  items.push({ id: 'upg', name: 'Améliorer ta voiture', price: GS.carStep >= STEP_MAX ? 0 : stepCost(GS.carStep), owned: GS.carStep >= STEP_MAX, note: 'Étape ' + GS.carStep + ' / ' + STEP_MAX + ' · plus vite, plus solide' });
+  for (const f of cars) {
+    const owned = f.id === 'evo' || save.cars.includes(f.id), here = save.car === f.id, lv = GS.level < levelNeeded(f);
+    items.push({ id: 'car:' + f.id, name: f.id === 'evo' ? 'Ma voiture · ' + OWN[GS.evo].nom : f.name, price: owned ? 0 : priceOf(f), owned: here, locked: !owned && lv,
+      note: here ? 'Choisie' : owned ? 'À toi : clique pour la conduire' : RAR[f.rarity].nom + (lv ? ' · niveau ' + levelNeeded(f) : '') });
+  }
+  return { title: 'Boutique', cash: GS.money, items, refresh: () => ({ cash: GS.money, items: shopContent().items }),
+    onBuy(it) {
+      const before = GS.money;
+      if (it.id === 'upg') { GS.buyUpgrade(); return GS.money < before; }
+      if (it.id.startsWith('car:')) return GS.buyCar(it.id.slice(4));
+      GS.buyShop(+it.id.slice(1)); return GS.money < before;
+    } };
 }
-function openGarage() { if (!GS.started || GS.gameOver || GS.onFoot || GS.modalOpen) return; gar.hidden = false; GS.modalOpen = true; rows(); }
-function closeGarage() { gar.hidden = true; GS.modalOpen = false; }
-GS.toggleGarage = () => (gar.hidden ? openGarage() : closeGarage());
-$('gar-close').onclick = closeGarage;
-addEventListener('keydown', e => {                      // en capture : le garage prend les touches tant qu'il est ouvert
-  if (gar.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = (e.key || '').toLowerCase();
-  const up = k === 'arrowup' || k === 'z', down = k === 'arrowdown' || k === 's';
-  if (k === 'k' || k === 'escape') { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) closeGarage(); }
-  else if (up || down) { e.stopImmediatePropagation(); e.preventDefault(); cur = (cur + (down ? 1 : -1) + cars.length) % cars.length; rows(); }
-  else if (k === 'enter' || k === ' ') { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) act(); }
-}, true);
+GS.shopContent = shopContent;
+GS.toggleGarage = () => host.ctx.pause();                // touche K : ouvre le menu Échap (onglet Boutique)
 
 // ---------- panneau « progression » sous la boutique ----------
 let lastPg = '';

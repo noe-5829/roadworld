@@ -1,9 +1,9 @@
 // Groupe de modules (50-traffic.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS } from '../engine/shared.js';
 import { $, save } from '../player/player-1.js';
-import { scene, useEnv } from '../render/render-1.js';
+import { scene, useEnv } from '../render/render.js';
 import { paint, profileGeo, xform } from '../tools/tools.js';
-import { ROAD_SP, clamp, roadOffset, surfaceAt, wig } from '../world/world-1.js';
+import { ROAD_SP, clamp, hwyK, roadOffset, surfaceAt, wig } from '../world/world.js';
 
 // ======== traffic/50-traffic.js ========
 // ================= circulation =================
@@ -142,7 +142,7 @@ export function laneX(k, z, zdir) { return k * ROAD_SP + wig(z, k) + 3.3 * (zdir
 
 function trySpawnTraffic() {
   if (Math.abs(roadOffset(GS.P.x, GS.P.z)) > 500) return;
-  const k = Math.round(GS.P.x / ROAD_SP);
+  const k = hwyK(GS.P.x);
   const zdir = Math.random() < 0.5 ? -1 : 1;
   const z = GS.P.z + (Math.random() < 0.5 ? 1 : -1) * (420 + Math.random() * 180);
   for (const o of traffic) if (o.k === k && o.zdir === zdir && Math.abs(o.z - z) < 60) return;

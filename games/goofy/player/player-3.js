@@ -6,8 +6,7 @@ import { bleed, smoke } from '../fx/fx.js';
 import { $, applyCamMode, paintCar as paintVeh, save, showHint, veh } from './player-1.js';
 import { resetDamage } from './player-2.js';
 import { xform } from '../tools/tools.js';
-import { ROAD_SP, WATER, surfaceAt } from '../world/world-1.js';
-import { roadWd, roadX } from '../world/world-4.js';
+import { ROAD_SP, WATER, hwyK, roadWd, roadX, surfaceAt } from '../world/world.js';
 
 // ======== player/64-survival.js ========
 // ================= survie : points de vie, explosion de la voiture, mort, réparations payantes =================
@@ -91,7 +90,7 @@ function respawn() {
   resetDamage();
   GS.P.vx = GS.P.vz = 0; GS.P.alt = 0; GS.P.vy = 0; GS.P.nit = 100; GS.P.nitLock = false;
   // à l'eau : remorquée sur la route la plus proche ; sinon sur place
-  if (surfaceAt(GS.P.x, GS.P.z) < WATER + 1) { const k = Math.round(GS.P.x / ROAD_SP); GS.P.z = Math.round(GS.P.z); GS.P.x = roadX(GS.P.z, k) + 3.3; GS.P.yaw = Math.atan(roadWd(GS.P.z, k)); }
+  if (surfaceAt(GS.P.x, GS.P.z) < WATER + 1) { const k = hwyK(GS.P.x); GS.P.z = Math.round(GS.P.z); GS.P.x = roadX(GS.P.z, k) + 3.3; GS.P.yaw = Math.atan(roadWd(GS.P.z, k)); }
   GS.P.px = GS.P.x; GS.P.pz = GS.P.z;
   if (camBeforeDeath === 0) { GS.camMode = 0; camBeforeDeath = 1; }
   GS.onFoot = false; applyCamMode();

@@ -1,19 +1,17 @@
 ## MESSAGE POUR LE CHEF
-- **Fait** : (1) **`createStars`** (`common/ui/stars.js`) : vraies étoiles à 5 branches (SVG), jaunes pleines si acquises, contour vide sinon, clignotement quand la police cherche ; Goofy 0–5, Arcade 0–6, Libre aucune ; plus aucun carré ; démo dans la vitrine (« Étoiles ») ; une section dans `common/ui/AGENT.md`. (2) **Côté Goofy refait sur la base `main`** (v17) : le panneau « Boutique » de l'écran de jeu est masqué, `games/goofy/shop/shop.js` branche la boutique complète (achats via `GS.buyShop`) et la liste de touches dans le menu Échap (onglets Boutique et Commandes déjà fusionnés dans `common/ui`).
-- **Vérifié** : `check-imports` OK, `check-licenses` OK (694), `smoke pages` 0 erreur sur Goofy, Arcade et Libre ; test réel dans Goofy (Jouer → Échap → 4 onglets → achat du Blindage 5 000 → 2 000 $, « Possédé » → Commandes 17 touches → Réglages → Retour → Reprendre) ; étoiles testées dans le HUD de Goofy (5) et d'Arcade (6), niveau 9 plafonné, clignotement actif ; captures vues.
-- **Ligne du chef gardée** : `common/ui/hud.css`, pas de `transition` sur les barres du HUD (je n'y ai pas touché).
-- **Bloquant** : aucun côté interface. À faire par l'agent 2 : touches de Goofy dans `bindings` et migration de l'accueil (`docs/requests/12-goofy-agent2-accueil-bindings.md`, déjà sur `main`).
-- **Assets** : aucun nouveau.
-- **Pas encore fait** : HUD identique dans Arcade (symétrie, pas de nitro), nitro de Goofy (aide à l'agent 2), page de triche, boutique « garage » (véhicules et équipements), fuite DOM `ui.card`/garage (`docs/requests/8-10-ui-garage-card-dom-detache.md`).
+- **Fait** : (1) **le ciel de Goofy** : Goofy passe sur le ciel commun (le même que Libre : nuages à relief, lune à phases, étoiles cachées par les nuages, météo, ombres en deux zones, plan de 600 s). Adaptateur dans mon dossier `games/goofy/sky/sky.js` + **un patch de 3 fichiers de l'Agent 2 déjà testé** (`games/goofy/sky/PATCH-goofy-ciel.patch`). (2) **Les ombres plus fines** (livraison 2, pas encore fusionnée : je la remets ici pour que ce zip soit complet) : zone proche ±40 m à 2048 + zone large, fondu de fin d'ombre. (3) `SESSION_PLAN` / `SESSION_CYCLE` : le plan de Libre devient le plan commun, exporté par `common/sky` (Libre et Goofy partagent le même rythme).
+- **À faire de ton côté** : (a) **appliquer le patch** : `git apply games/goofy/sky/PATCH-goofy-ciel.patch` (vérifié sur `main` propre, 309f077). Je ne touche pas aux fichiers de l'Agent 2 ; tant que le patch n'est pas appliqué, Goofy garde son ancien ciel. (b) Relancer `python3 chef/build_root.py` (`games/goofy/sky/sky.js`, `shadows.js` ont changé). (c) Dire à l'Agent 1 qu'il peut importer `SESSION_PLAN` au lieu de recopier le plan (`games/libre/game.js:25-34`). Aucun changement d'API existante.
+- **Pas fait** : tâche 2 de la vague D (nuit des villes : fenêtres allumées, lampadaires, phares du trafic) et tâche 3 (météo par biome, brume lointaine avec l'Agent 9) : prochaines livraisons. Les reflets de neige/phares sont diagnostiqués et corrigés de mon côté (livraison 1) ; les deux lignes à faire chez l'Agent 1 (`5-1-eclairage-par-pixel`) et l'adoption des faisceaux (`5-1-phares-faisceaux`) attendent sa réponse.
+- **Bloquant** : rien. **Assets** : aucun.
 
-## Ce qui change
-- `common/ui/stars.js` (nouveau), `hud.js` (étoiles via `createStars` : 5 pour Goofy, 6 pour Arcade ; `hud.set('wanted', n | { level, searching })`), `hud.css` (règles des étoiles à la place des anciennes « lampes »), `index.js` (export), `AGENT.md`.
-- `menu/vitrine.js` : démo « Étoiles ».
-- `games/goofy/shop/shop.js` (nouveau), `games/goofy/ui/ui-2.js` (import et appel de `installShop()`), `games/goofy/ui/style.css` (`#gshop` masqué ; règle qui réduisait les étoiles de Goofy supprimée).
+## Contrôles faits (avec le patch appliqué sur une copie propre de `main`)
+- `node tools/check-imports.mjs` : OK. `node tools/check-licenses.mjs` : OK (694 fichiers).
+- `python3 tools/smoke.py pages --only <jeu>` : **goofy** 0 erreur (appels de rendu p95 **69 → 77**, triangles p95 **75 252 → 79 711**, budget 350 appels) ; **libre** 0 erreur (56 appels, 95 k triangles) ; **arcade** 0 erreur (76 appels).
+- **Vraies captures vues**, à toutes les heures et météos (9 h, midi, 17 h 36, crépuscule, nuit, pluie, neige, brouillard, orage), pour Goofy (`captures/1`, `2`, `3`, `4`) **et** Libre (`captures/7`), sans erreur console. Ombres avant/après : `captures/5` et `6`.
+- Rendu logiciel seulement (pas de GPU ici) : aucune mesure d'images par seconde sur M1. L'ajout de la zone d'ombre proche coûte ≈ 90 000 triangles envoyés à la carte d'ombre aux paliers moyen et haut (zone large d'avant inchangée, 4 fois moins de texels au palier moyen) : à faire mesurer par le testeur sur le M1.
 
-## Vérifications
-Voir ci-dessus. Captures : `etoiles-vitrine.png`, `etoiles-hud-arcade.png`, `goofy-jeu.png`, `goofy-boutique.png`.
-
-## Non fait
-- Test manette et tactile.
-- Pas d'étoile dans Libre (aucune par décision) : pas testé dans le jeu complet.
+## Fichiers du zip
+- `games/goofy/sky/` : `sky.js`, `AGENT.md`, `PATCH-goofy-ciel.patch` (mon dossier).
+- `common/sky/` : `shadows.js`, `index.js` (lumière de la carte proche, exports `SESSION_PLAN`), `plan.js` (`SESSION_PLAN`), `AGENT.md`.
+- `docs/requests/` : `5-2-sky-goofy.md` (patch à appliquer, à l'Agent 2), réponse à `1-5-sky-ombres-fines.md`.
+- `captures/` : 7 planches. Le dépôt reste la source de vérité ; ce zip est complet et autonome.

@@ -2,10 +2,9 @@
 import { GS } from '../engine/shared.js';
 import { addSplat, bleed } from '../fx/fx.js';
 import { $, save } from '../player/player-1.js';
-import { scene } from '../render/render-1.js';
+import { scene } from '../render/render.js';
 import { bgeo, paint, xform } from '../tools/tools.js';
-import { biomeAt, clamp, normAngle, roadOffset, surfaceAt } from '../world/world-1.js';
-import { rouletteBiome } from '../world/world-2.js';
+import { biomeAt, clamp, normAngle, roadOffset, rouletteBiome, surfaceAt } from '../world/world.js';
 
 // ======== animals/52-animals.js ========
 // ================= animaux =================
