@@ -76,8 +76,8 @@ export function createWildlife(ctx) {
 
   return {
     group,
-    /** pos : joueur (x, z) ; fast : vitesse du joueur (m/s). */
-    update(dt, px, pz, speed) {
+    /** px, pz : joueur ; speed : sa vitesse (m/s) ; byCar : vrai en voiture (une bête heurtée à plus de 5 m/s est renversée). */
+    update(dt, px, pz, speed, byCar) {
       t += dt; timer += dt;
       const c = cap(); let nb = 0, ng = 0;
       for (const a of list) a.bird ? nb++ : ng++;
@@ -91,6 +91,13 @@ export function createWildlife(ctx) {
           a.mesh.position.set(a.x, a.y + Math.sin(t + a.ph) * 1.2, a.z); a.mesh.rotation.set(0, a.yaw, Math.sin(t * 0.3 + a.ph) * 0.3); continue;
         }
         if (d2 > 220 * 220) continue;                               // trop loin pour valoir un calcul
+        if (a.cr && a.cr.dead) {                                    // renversé : reste couché ~20 s (ni sang ni argent), puis disparaît
+          a.dead = (a.dead || 0) + dt;
+          if (a.dead > 20) { group.remove(a.mesh); a.cr.dispose(); list.splice(i, 1); continue; }
+          if (d2 < 140 * 140) a.cr.update(dt);
+          continue;
+        }
+        if (a.cr && byCar && speed > 5 && d2 < 2.6 * 2.6) { a.cr.damage(9999, { dir: { x: dx, z: dz } }); a.cr.update(0); continue; }   // renversé par la voiture
         const near = d2 < (speed > 6 ? 30 : 11) ** 2;
         if (near) { a.flee = 2.5; a.yaw = Math.atan2(-dx, -dz) + Math.sin(a.ph) * 0.4; }      // cap qui l'éloigne du joueur (avant = −Z)
         if (a.flee > 0) { a.flee -= dt; a.speed += (7 - a.speed) * Math.min(1, dt * 4); }

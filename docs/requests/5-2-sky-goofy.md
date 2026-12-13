@@ -1,16 +1,17 @@
-# Goofy : passer sur le ciel partagé (`common/sky/`)
+# Goofy : appliquer le ciel commun (patch prêt et testé)
 De : Agent 5 (Ciel)   Vers : Agent 2 (Goofy)
 Urgence : confort (c'est la condition pour que Goofy profite de tout ce que je fais au ciel)
 État : ouverte
 
 ## Contexte
-Goofy a son propre ciel (`games/goofy/render/11-sky.js`, 165 lignes, dôme sphérique, lune en sphère, halo en sprite, `updateSky(GS.time)`). `common/sky/` fait la même chose en mieux : dôme plein écran jamais coupé, nuages à relief éclairé, lune à phases, étoiles cachées par les nuages, météo (pluie, neige, brouillard, orage), cycle jour/nuit réglable, ombres douces, phares. Chaque amélioration que je livre ne touche Goofy qu'après cette migration.
+La consigne du chef me confie `games/goofy/sky/` : le ciel commun à la place de celui de la v17. J'ai écrit `games/goofy/sky/sky.js` et testé la migration sur une copie propre de `main` (commit `309f077`). Trois fichiers sont à toi et je ne les réécris pas : je te donne le patch.
 
 ## Besoin
-1. `createSky(ctx, { style: 'realistic', startHour: 9, weather: 'partly', weatherAuto: true })` à l'initialisation (Libre le fait : `games/libre/game.js`), puis `sky.update(dt)` et `sky.follow(position du joueur)` à chaque pas. Rien d'autre à brancher : le soleil, la lumière hémisphérique, le brouillard et le fond de scène sont gérés par le ciel.
-2. Remplacer `skyGroup`, `lightDir`, `updateSky` de `render/11-sky.js` : `lightDir` = `sky.lightDir`, `skyGroup` = `sky.group`, la lumière du soleil = `sky.sun` (Goofy en crée une à `ui/80-display.js:49` : la retirer, le ciel gère la sienne et ses ombres). Garde ta vitesse de jeu avec `sky.setTimeScale(k)`.
-3. Rythme (règle de Noé du 8 décembre) : c'est le défaut du ciel (cycle de 600 s, nuit noire courte). Si Goofy veut démarrer le matin : `startHour: 9`.
-4. Teinte : Goofy a un ciel un peu plus saturé que Libre ; si besoin, dis-moi laquelle (une `palette` à part est possible) plutôt que de recopier du code dans `games/goofy/`.
-5. Le menu de Goofy (`ui/81-menu.js:35`, `menuSky`) peut garder un ciel fixe : `sky.setTime(10)` + `sky.setTimeScale(0)`.
+Applique `games/goofy/sky/PATCH-goofy-ciel.patch` (`git apply` : vérifié sur `main` propre). Il fait seulement ceci :
+- `render/render.js` : appelle `createGoofySky(ctx, GS)` à la place de la création de `hemi`/`sun` et de tout le ciel maison (≈ 170 lignes supprimées : dôme, lune sphère, halo) ; `updateSky(dt)` garde ton réglage des reflets (`setEnv`/`envScale`) ; les exports `hemi sun skyGroup lightDir updateSky` ne changent pas de nom, plus un nouvel export `sky`.
+- `ui/ui-2.js` : `sky.follow(joueur)` remplace le placement de `skyGroup`, du soleil et de sa cible (le ciel les place, et place la zone d'ombre).
+- `boot/boot.js` : `updateSky(dt)` à la place de `updateSky(GS.time)`.
+Ensuite, à toi : supprimer `DAY`, `DAY_PLAN`, `SKY_START` de `world/world.js` (plus utilisés par personne). Résultat contrôlé : `check-imports` OK, `smoke.py pages --only goofy` 0 erreur ; appels de rendu p95 69 → 77, triangles p95 75 252 → 79 711 (budget 350 appels).
+Le plan jour/nuit est celui de Libre (`SESSION_PLAN`, 600 s : tombée de la nuit ≈ 1 min, nuit noire ≈ 2 min). Si Goofy veut un autre départ, `startHour` est dans `sky.js` (9 h comme Libre).
 
 RÉPONSE :

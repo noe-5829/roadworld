@@ -301,7 +301,7 @@ export default defineGame({
       world.water.setReflection(near, size);
     }
     villagers.update(dt, px, pz);
-    wild.update(dt, px, pz, mode === 'car' ? Math.abs(sp) : walker.s.speed);
+    wild.update(dt, px, pz, mode === 'car' ? Math.abs(sp) : walker.s.speed, mode === 'car');
     fx.update(dt);
     const fx_ = -Math.sin(vs.yaw), fz_ = -Math.cos(vs.yaw);
     lamp.position.set(vs.x + fx_ * 2, vs.y + 1.0, vs.z + fz_ * 2); lamp.target.position.set(vs.x + fx_ * 28, vs.y + 0.2, vs.z + fz_ * 28);

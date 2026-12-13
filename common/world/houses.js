@@ -29,6 +29,7 @@ function house(s) {
     const dx = h(7) < 0.5 ? 0 : (h(8) < 0.5 ? -w * 0.18 : w * 0.18);
     box(b, dx, 0.25, d / 2 + 0.05, 1.05, 2.15, 0.16, door); box(b, dx, 2.4, d / 2 + 0.7, 1.7, 0.2, 1.5, TRIM);
     box(b, dx - 0.75, 0.25, d / 2 + 1.35, 0.14, 2.2, 0.14, TRIM); box(b, dx + 0.75, 0.25, d / 2 + 1.35, 0.14, 2.2, 0.14, TRIM); box(b, dx, 0.1, d / 2 + 0.75, 2.1, 0.2, 1.3, STONE);
+    cyl(b, w / 2 + 1.1, 0.1, d / 2 + 2.4, 0.07, 0.05, 3.5, 6, DARKW); box(b, w / 2 + 1.1, 3.5, d / 2 + 2.4, 0.5, 0.42, 0.5, K(0xffe2a0)); box(b, w / 2 + 1.1, 3.92, d / 2 + 2.4, 0.64, 0.1, 0.64, DARKW);   // lampadaire devant la porte
     for (let f = 0; f < (two ? 2 : 1); f++) {
       const y = 1.2 + f * 2.75;
       for (const sx of [-1, 1]) { const px = sx * w * 0.3; if (f === 0 && Math.abs(px - dx) < 1.5) continue; win(b, px, y, d / 2, 1.05, 1.3, 1); }

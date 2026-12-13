@@ -21,6 +21,19 @@ export const DEFAULT_PLAN = [
   { at: 1.00, hour: 28.80 },  // = 4,8 h le lendemain : la lueur d'avant-aube monte lentement
 ];
 
+/** Plan des parties courtes de Libre et de Goofy (demande de Noé, 8 décembre ; réglé par le chef pour Libre au lot 18) : cycle de 600 s,
+ *  jour court, tombée de la nuit en ≈ 1 min, nuit noire ≈ 2 min, aube qui revient. Les deux jeux passent `plan: SESSION_PLAN, dayLengthSec: SESSION_CYCLE`. */
+export const SESSION_CYCLE = 600;
+export const SESSION_PLAN = [
+  { at: 0.00, hour: 5.6 },    // aube
+  { at: 0.06, hour: 7.3 },    // le jour est levé
+  { at: 0.52, hour: 16.8 },   // le soleil descend
+  { at: 0.60, hour: 18.4 },   // crépuscule rapide
+  { at: 0.66, hour: 21 },     // nuit noire
+  { at: 0.88, hour: 28.2 },   // la nuit file jusqu'à l'avant-aube
+  { at: 1.00, hour: 29.6 },   // = 5,6 h le lendemain
+];
+
 /** Prépare les nœuds périodiques et les pentes (Fritsch–Carlson) d'un plan. */
 function buildCurve(plan, dayLengthSec) {
   const pts = plan.map((p) => ({
