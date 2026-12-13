@@ -6,7 +6,7 @@ Goofy tourne sur `common/world/` mais son ciel est encore la v17 : prépare la m
 Ciel 3 : `common/sky` fusionné dans `main`. Le patch de Goofy est appliqué sur la branche `goofy-common-world` (pas sur `main`, Goofy v17). Il manquait l'export `SESSION_PLAN`/`SESSION_CYCLE` pour Libre : vérifie `games/libre/game.js` (il a son propre `NIGHT_PLAN`).
 
 ## Retour de test de Noé sur Libre (13 déc. soir) — À FAIRE
-Noé a joué à Libre (version taguée `libre-beta-v1` sur GitHub, sauvegardée telle quelle). **Ce qu'il aime** : vitesse ×3 (la garder), mode vol, physique, mécanique de saut (« incroyable »), phares, compteur de vitesse, coucher de soleil, animaux écrasés. **Vision** : Libre = une **bêta pour Goofy** (on y teste les mécaniques) **et** un vrai jeu. Dans l'ordre :
+Noé a joué à Libre (version sauvegardée dans la branche `libre-beta-v1` sur GitHub, sauvegardée telle quelle). **Ce qu'il aime** : vitesse ×3 (la garder), mode vol, physique, mécanique de saut (« incroyable »), phares, compteur de vitesse, coucher de soleil, animaux écrasés. **Vision** : Libre = une **bêta pour Goofy** (on y teste les mécaniques) **et** un vrai jeu. Dans l'ordre :
 1. **Réparation** : la voiture se répare toute seule quand elle est cassée, c'est nul. Plus de réparation automatique : réparer **à la demande, en payant** (boutique B ou une touche), voiture cassée = reste cassée (fumée, performances réduites).
 2. **Caméra** : pouvoir **tourner la vue librement** (souris glissée et/ou touches), pas seulement changer de vue avec C.
 3. **Vol** : l'info « X pour descendre » est introuvable : l'afficher dans le HUD en vol et dans Échap > Commandes.
