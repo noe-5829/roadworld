@@ -42,3 +42,8 @@
 .rw-stunt[data-pos="corner"] .rw-stunt__combo { font-size: calc(var(--u) * 1.05); }
 .rw-stunt[data-pos="corner"] .rw-stunt__feed { align-items: flex-end; gap: calc(var(--u) * .4); }
 .rw-stunt[data-pos="corner"] .rw-stunt__trick { font-size: calc(var(--u) * 1.05); box-shadow: calc(var(--rw-shadow-size) * .6) calc(var(--rw-shadow-size) * .6) 0 var(--rw-ink); }
+
+/* Rappel des touches de tricks (pendant le vol, premiers sauts) */
+.rw-stunt__hint { font-size: calc(var(--u) * 1.05); line-height: 1.25; color: var(--rw-paper); opacity: .9; text-align: right; white-space: pre-line; background: var(--rw-ink); padding: .3em .6em; border: calc(var(--rw-outline) * .6) solid var(--rw-ink); }
+.rw-stunt__hint[hidden] { display: none; }
+.rw-stunt[data-pos="corner"] .rw-stunt__hint { font-size: calc(var(--u) * .8); }

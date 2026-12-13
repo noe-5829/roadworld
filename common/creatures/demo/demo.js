@@ -5,7 +5,7 @@
 //           ?mode=combat (voiture poursuivie par des monstres : tir automatique, roquettes, lames, gore ; ?autofire=0 pour couper les armes)
 //           ?mode=herd (troupeaux : alerte, fuite ; le curseur Vitesse règle celle du joueur)
 //           ?az=0.6&el=0.4&dist=20 (caméra) · ?ui=0 (sans panneau) · ?pause=1 (fige) · ?warm=3 (avance l'animation de 3 s)
-import { createCreature, listCreatures, spawnForBiome, monsterChance, spiderChance, explainChance, createRng, createCrowdSet, createAmbientLife, createWildlife, createCombat, createGore, createThreats, planSpawn, BIOMES, BIOME_IDS } from '../index.js';
+import { createCreature, listCreatures, spawnForBiome, monsterChance, spiderChance, explainChance, createRng, createCrowdSet, createAmbientLife, createWildlife, LIBRARY, loadLibrary, createCombat, createGore, createThreats, planSpawn, BIOMES, BIOME_IDS } from '../index.js';
 
 const THREE = window.THREE, Q = new URLSearchParams(location.search);
 const st = { n: 80, inst: true,
@@ -25,7 +25,7 @@ sun.position.set(-30, 60, 40); sun.castShadow = true; sun.shadow.mapSize.set(204
 Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 200 });
 scene.add(hemi, sun, sun.target);
 const world = new THREE.Group(); scene.add(world);
-const PAD = { ambient: 0x4f7fa8, taiga: 0x3e6b4a, birch: 0x8fbf6a, desert: 0xc29c68, plains: 0x62c55b, mountain: 0x8a8478, city: 0x7e6c5e };
+const PAD = { library: 0x6aa84f, ambient: 0x4f7fa8, taiga: 0x3e6b4a, birch: 0x8fbf6a, desert: 0xc29c68, plains: 0x62c55b, mountain: 0x8a8478, city: 0x7e6c5e };
 
 // ---------- caméra orbitale ----------
 const cam = { az: +(Q.get('az') || 0.3), el: +(Q.get('el') || 0.42), dist: 30, target: new THREE.Vector3(), userDist: Q.get('dist') ? +Q.get('dist') : 0 };
@@ -56,11 +56,29 @@ function addPad(cx, cz, w, h, hex) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.4, h), new THREE.MeshLambertMaterial({ color: srgb(hex) }));
   m.position.set(cx, -0.2, cz); m.receiveShadow = true; world.add(m);
 }
+let libToken = 0;
+function buildLibrary() {                                          // animaux de la bibliothèque : chargés à la demande (~2 Mo chacun), jamais tous d'un coup au démarrage
+  fieldMode = false; runMode = 'gallery'; clearWorld();
+  const ids = Object.keys(LIBRARY), token = ++libToken, rep = $('report'); rep.textContent = 'Chargement des modèles (à la demande)…';
+  addPad(0, 0, ids.length * 5, 9, PAD.library);
+  loadLibrary(THREE, ids).then(() => {
+    if (token !== libToken || runMode !== 'gallery' || st.biome !== 'library') return;
+    ids.forEach((id, i) => {
+      const cr = createCreature(id, { THREE }), cx = (i - (ids.length - 1) / 2) * 5, R = 1.6;
+      const it = { cr, cx, cz: 0, R, a: Math.random() * 6.28, still: false }; cr.group.position.set(cx + R, 0, 0); cr.face(1, 0); world.add(cr.group); items.push(it); addLabel(it);
+    });
+    document.body.classList.toggle('many', true);
+    const aspect = innerWidth / innerHeight, f = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    cam.dist = Math.max(ids.length * 5 * 0.55 / aspect, 5) / f * 1.15 + 3; cam.target.set(0, 1, 0); cam.el = +(Q.get('el') || 0.35);
+    applyAnim(); rep.textContent = ids.length + ' animaux de la bibliothèque (squelette, animations du pack)';
+  }).catch((e) => { rep.textContent = 'Erreur : ' + e.message; });
+}
 function buildGallery() {
+  if (st.biome === 'library') { buildLibrary(); return; }
   fieldMode = false; runMode = 'gallery'; clearWorld();
   const all = st.biome === 'all' && !st.focus, blocks = [], list = st.biome === 'all' ? BIOME_IDS : [st.biome];
   for (const b of list) {
-    const ids = b === 'ambient' ? listCreatures({ kind: 'ambient' }).map((c) => c.id) : [...listCreatures({ biome: b, kind: 'animal' }), ...listCreatures({ biome: b, kind: 'monster' })].map((c) => c.id);
+    const ids = b === 'ambient' ? listCreatures({ kind: 'ambient' }).map((c) => c.id) : [...listCreatures({ biome: b, kind: 'animal' }).filter((c) => !c.glb), ...listCreatures({ biome: b, kind: 'monster' })].map((c) => c.id);   // les animaux de la bibliothèque ont leur propre onglet (chargement à la demande)
     if (!all && b !== 'ambient') ids.push('spider');
     blocks.push({ b, ids });
   }
@@ -97,7 +115,7 @@ function applyAnim() { for (const it of items) it.cr.play(st.anim); }
 // ---------- mode « traversée » : spawnForBiome ----------
 let player = null;
 function runField(seed) {
-  const b = st.biome === 'all' || st.biome === 'ambient' ? 'taiga' : st.biome;
+  const b = st.biome === 'all' || st.biome === 'ambient' || st.biome === 'library' ? 'taiga' : st.biome;
   fieldMode = true; runMode = 'field'; clearWorld();
   addPad(0, 0, 70, 70, PAD[b]);
   player = new THREE.Group();
@@ -219,7 +237,7 @@ function seg(host, entries, get, set) {
     b.onclick = () => { set(v); [...host.children].forEach((c) => c.classList.toggle('on', c === b)); }; host.appendChild(b);
   }
 }
-seg($('biomes'), [['all', 'Tous'], ...BIOME_IDS.map((b) => [b, BIOMES[b].label]), ['ambient', 'Ambiance']], () => st.biome, (v) => { st.biome = v; st.focus = null; buildGallery(); refreshChance(); });
+seg($('biomes'), [['all', 'Tous'], ...BIOME_IDS.map((b) => [b, BIOMES[b].label]), ['ambient', 'Ambiance'], ['library', 'Bibliothèque']], () => st.biome, (v) => { st.biome = v; st.focus = null; buildGallery(); refreshChance(); });
 seg($('styles'), [['lowpoly', 'Lowpoly'], ['voxel', 'Voxel']], () => st.style, (v) => { st.style = v; runMode === 'combat' ? runCombat() : runMode === 'herd' ? runHerd() : runMode === 'crowd' ? runCrowd(st.n, st.inst) : runMode === 'ambient' ? runAmbient() : fieldMode ? runField() : buildGallery(); });
 seg($('anims'), [['idle', 'Repos'], ['walk', 'Marche'], ['run', 'Course']], () => st.anim, (v) => { st.anim = v; applyAnim(); });
 const fmt = { hour: (v) => v + ' h', speed: (v) => v + ' m/s', research: (v) => v + ' / 6', difficulty: (v) => v };
@@ -228,7 +246,7 @@ for (const k of ['hour', 'speed', 'research', 'difficulty']) {
   $(k).oninput = () => { st[k] = +$(k).value; $('v-' + k).textContent = fmt[k](st[k]); refreshChance(); };
 }
 function refreshChance() {
-  const b = st.biome === 'all' || st.biome === 'ambient' ? 'taiga' : st.biome, c = { hour: st.hour, speed: st.speed, research: st.research, difficulty: st.difficulty }, m = monsterChance(b, c), s = spiderChance(b, c), f = m.factors;
+  const b = st.biome === 'all' || st.biome === 'ambient' || st.biome === 'library' ? 'taiga' : st.biome, c = { hour: st.hour, speed: st.speed, research: st.research, difficulty: st.difficulty }, m = monsterChance(b, c), s = spiderChance(b, c), f = m.factors;
   $('chance').innerHTML = '<div class="big">' + Math.round(m.chance * 100) + ' %</div>' + BIOMES[b].label + ' : ' + listCreatures({ biome: b, kind: 'monster' })[0].name +
     '<small>base ' + Math.round(m.base * 100) + ' % × heure ' + f.time.toFixed(2) + ' × vitesse ' + f.speed.toFixed(2) + ' × recherche ' + f.research.toFixed(2) + ' × difficulté ' + f.difficulty.toFixed(2) + '</small>' +
     '<small>Araignée géante : ' + Math.round(s.chance * 100) + ' % (si pas de monstre)</small>';

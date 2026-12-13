@@ -6,6 +6,7 @@
 // `parts` (objet + géométrie partagée) pour dessiner des centaines d'instances en quelques appels de rendu.
 import { bakeParts, mergeBaked, TAU } from './geo.js';
 import { buildZones } from './combat.js';
+import { createGlbCreature } from './glb.js';
 import { batchRigidMeshes } from '../render/index.js';     // pièces rigides → un SkinnedMesh (agent 9) : 1 appel de rendu par créature au lieu de 5 à 12
 import { resolveType, META } from './registry.js';
 
@@ -62,6 +63,7 @@ export function createCreature(a, b, c) {
   const id = resolveType(type);
   if (!id) throw new Error('createCreature : type inconnu « ' + type + ' » (voir listCreatures())');
   const style = opts.style === 'voxel' ? 'voxel' : 'lowpoly', meta = META[id];
+  if (meta.glb) return createGlbCreature(THREE, id, opts);       // animal de la bibliothèque (modèle GLB animé, chargé à la demande)
   const variant = (opts.variant | 0) % meta.variants, noMesh = !!opts._noMesh;
   const baked = bakeModel(THREE, id, style, variant), def = baked.def, mat = sharedMaterial(THREE, meta.unlit);
   const scale = (opts.scale === undefined ? 1 : opts.scale) * (meta.scale || 1), shadows = opts.shadows !== false;

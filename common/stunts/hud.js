@@ -24,6 +24,8 @@ const ICONS = { barrelRoll: 'bolt', backflip: 'jump', frontflip: 'jump', spin: '
  * @param {'corner'|'top'|'left'|'right'} [opts.position='corner']  emplacement : 'corner' = petit bloc en haut à droite sous le compteur d'argent (défaut, jamais plein écran) ; 'top' = grand, au centre
  * @param {boolean} [opts.banknotes=false]  lancer des billets vers le compteur d'argent à l'atterrissage (si le jeu n'en lance pas déjà)
  * @param {Element} [opts.parent]  où l'insérer (défaut : #rw-ui)
+ * @param {'learn'|'always'|false} [opts.hints='learn']  rappel des touches de tricks pendant le vol : 'learn' = pour les 8 premiers sauts de la session, 'always' = toujours, false = jamais
+ * @param {object} [opts.keys]  libellés des touches si le jeu a d'autres commandes : { back, front, roll, spin } (défaut : S, Espace+Z, Q/D, Espace+Q/D)
  */
 export function createStuntHud(ctx, tracker, opts = {}) {
   ensureCss();
@@ -39,7 +41,9 @@ export function createStuntHud(ctx, tracker, opts = {}) {
   const est = el('div', 'rw-stunt__est rw-num'), gain = el('div', 'rw-stunt__gain rw-num'), split = el('div', 'rw-stunt__split');
   est.hidden = gain.hidden = split.hidden = true;
   const combo = el('div', 'rw-stunt__combo rw-tag rw-tag--epic'); combo.hidden = true;
-  const main = el('div', 'rw-stunt__main'); main.append(tags, distBox, est, gain, split, combo);
+  const K = Object.assign({ back: 'S', front: 'Espace+Z', roll: 'Q/D', spin: 'Espace+Q/D' }, opts.keys), hintMode = opts.hints === undefined ? 'learn' : opts.hints;
+  const hint = el('div', 'rw-stunt__hint', `${K.back} salto arrière\n${K.front} salto avant\n${K.roll} tonneau\n${K.spin} vrille`); hint.hidden = true;
+  const main = el('div', 'rw-stunt__main'); main.append(tags, distBox, est, gain, split, combo, hint);
   const feed = el('ul', 'rw-stunt__feed');
   root.append(main, feed);
   parent.appendChild(root);
@@ -91,11 +95,11 @@ export function createStuntHud(ctx, tracker, opts = {}) {
   }
 
   const offs = [
-    tracker.on('jump', () => { jumpId++; setNote(null); gain.hidden = split.hidden = true; est.hidden = true; setCombo(0); tierKey = '\0'; countT0 = -1; setDist(0); show('air'); }),
+    tracker.on('jump', () => { jumpId++; setNote(null); gain.hidden = split.hidden = true; est.hidden = true; hint.hidden = true; setCombo(0); tierKey = '\0'; countT0 = -1; setDist(0); show('air'); }),
     tracker.on('trick', pushTrick),
     tracker.on('land', (e) => {
       const hadTricks = e.tricks.length > 0;
-      est.hidden = true;
+      est.hidden = true; hint.hidden = true;
       if (!e.counted && !hadTricks && e.money === 0) { show('idle'); return; }
       setDist(e.distance); setTier(e.counted ? e.distance : 0);
       gain.hidden = e.money <= 0;
@@ -122,6 +126,7 @@ export function createStuntHud(ctx, tracker, opts = {}) {
       else {
         setDist(snap.distance); setTier(snap.distance); setCombo(snap.combo, snap.comboMult, snap.trickPoints, false);
         const showEst = H.estimate && snap.estimate > 0; est.hidden = !showEst; if (showEst) setText(est, '≈ +$' + money(snap.estimate));
+        hint.hidden = !(hintMode === 'always' || (hintMode === 'learn' && tracker.stats.jumps < 8));
       }
     } else if (countT0 >= 0) {                                              // décompte du gain (par paliers, courbe de ralentissement)
       const p = Math.min(1, (clock - countT0) / H.countTime);

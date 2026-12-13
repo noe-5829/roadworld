@@ -13933,8 +13933,14 @@ void main() {
     est.hidden = gain.hidden = split.hidden = true;
     const combo = el("div", "rw-stunt__combo rw-tag rw-tag--epic");
     combo.hidden = true;
+    const K = Object.assign({ back: "S", front: "Espace+Z", roll: "Q/D", spin: "Espace+Q/D" }, opts.keys), hintMode = opts.hints === void 0 ? "learn" : opts.hints;
+    const hint = el("div", "rw-stunt__hint", `${K.back} salto arri\xE8re
+${K.front} salto avant
+${K.roll} tonneau
+${K.spin} vrille`);
+    hint.hidden = true;
     const main = el("div", "rw-stunt__main");
-    main.append(tags, distBox, est, gain, split, combo);
+    main.append(tags, distBox, est, gain, split, combo, hint);
     const feed = el("ul", "rw-stunt__feed");
     root2.append(main, feed);
     parent.appendChild(root2);
@@ -14036,6 +14042,7 @@ void main() {
         setNote(null);
         gain.hidden = split.hidden = true;
         est.hidden = true;
+        hint.hidden = true;
         setCombo(0);
         tierKey = "\0";
         countT0 = -1;
@@ -14046,6 +14053,7 @@ void main() {
       tracker.on("land", (e2) => {
         const hadTricks = e2.tricks.length > 0;
         est.hidden = true;
+        hint.hidden = true;
         if (!e2.counted && !hadTricks && e2.money === 0) {
           show("idle");
           return;
@@ -14091,6 +14099,7 @@ void main() {
           const showEst = H.estimate && snap.estimate > 0;
           est.hidden = !showEst;
           if (showEst) setText2(est, "\u2248 +$" + money(snap.estimate));
+          hint.hidden = !(hintMode === "always" || hintMode === "learn" && tracker.stats.jumps < 8);
         }
       } else if (countT0 >= 0) {
         const p = Math.min(1, (clock - countT0) / H.countTime);
