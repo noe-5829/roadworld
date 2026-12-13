@@ -141,3 +141,21 @@ Outil de test Libre : `__rw.veh` (voiture du joueur) accessible dans la console 
 
 ## 13 déc. — lot 33
 Fusionnés dans `main` : Libre (agent 1, zips 26-28 : retouches de biomes, rivages palmiers/roseaux, lampadaires de maisons de plaine, animaux renversés par la voiture) ; agent 6 lot 3 (HUD identique dans les 3 jeux : rangée basse VIE / vitesse / NITRO ; barre de nitro enfin présente dans Arcade ; boutique Goofy) ; agent 9 lot 5 (diagnostic pop-in/z-fighting, banc `zfight.html`, aucun correctif) ; agent 5 ciel 3 : partie `common/sky` (ombres en deux zones, plan 600 s) + adaptateur `games/goofy/sky/` **non branché** sur `main`. **Non fusionnés sur `main`** (écrits pour Goofy migré) : Goofy livraison 4 (agent 2 : boutique dans Échap) et le patch de ciel de Goofy → appliqués sur la branche `goofy-common-world`. Smoke : Goofy v17, Libre, Arcade 0 erreur ; captures Goofy et Arcade vues.
+
+## 13 déc. — lot 35 : première baisse de charge du Goofy stable (chef)
+Profil du Goofy v17 (script dans la session du chef) : triangles visibles ≈ terrain 69 k + végétation instanciée ≈ 200 k + voitures/maisons ; l'ombre double les casseurs. **Terrain en deux niveaux de détail** (`world-2.js`, `cullChunks`) : maillage complet pour la case du joueur et ses 8 voisines, un sommet sur deux au-delà (4× moins de triangles, mêmes sommets donc mêmes couleurs). Smoke : 0 erreur, **423 k → 355 k triangles** (−16 %), capture identique. Reste pour l'agent 9 : la végétation (arbres ≈ 730 triangles chacun, distance d'affichage, ombres des arbres lointains).
+
+## 13 déc. — lot 36
+Libre ×3 sur demande de Noé (`games/libre/drive/car.js`) : accélération 90, vitesse max route 204 m/s (≈ 735 km/h), hors route 138, frein 96. Risque : chargement du monde devant la voiture à cette vitesse (pop-in) ; à surveiller, l'agent 1/9 peuvent proposer vue lointaine/brume. Pour revenir : accel 30, maxRoad 68, maxOff 46, brake 48.
+
+## 13 déc. (soir) — lot 37 : demandes de Noé sur Goofy
+- **Décollage aux crêtes et à-pics** (`common/vehicles/physics.js`, préréglage `goofy` : `crest: 0.3`) : avant, une voiture au sol était collée au terrain même devant un à-pic ; maintenant, si le sol s'efface plus vite que la chute (et après 0,3 s au sol), elle décolle. Test sans carte graphique : à-pic de 30 m à 60 m/s → 123 images en l'air, 35 m d'altitude (avant : collée au sol, 0 image). Libre et Arcade inchangés.
+- **Virage en vol ×2,6** (`flyTurn: 2.6`, mode vol de Goofy).
+- **Accueil sans panneaux** : plus de volet « Commandes » ni de carte « Ta progression » (les commandes et la boutique sont dans Échap) ; reste titre, Jouer, Réglages (capture vue).
+- À faire : textures de sol (agent 1), nom du jeu (choix de Noé).
+
+## 13 déc. (soir) — retour de test Libre
+Noé : Libre ×3 gardé ; vol, saut, physique, phares, compteur excellents. Reproches : routes, assets de la bibliothèque non utilisés, réparation automatique, caméra non orientable, touche « descendre en vol » introuvable, pas de modes de conduite comme Goofy. Vision : Libre = bêta de Goofy et vrai jeu. Version sauvegardée par la branche `libre-beta-v1`. Consignes écrites dans les fichiers des agents 1 et 5.
+
+## 13 déc. (soir) — retour de test Arcade
+Noé a joué longuement à Arcade : carte, menus, véhicules, hélicoptères très bien. Priorités : routes stables (vibrations/z-fighting, routes qui s'arrêtent, route coupée par l'eau), police moins étouffante (15 voitures qui poussent, pouvoir la semer), roues qui disparaissent, biome sans décor, tremplins → camions-rampes, carte cliquable, icônes. Consignes dans `docs/TRAVAIL/agent-3-arcade.md`.
