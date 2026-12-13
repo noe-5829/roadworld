@@ -4,6 +4,7 @@ import * as A from './animals.js';
 import * as M from './monsters.js';
 import * as AM from './ambient-models.js';
 import { spider } from './spider.js';
+import { LIBRARY } from './glb.js';
 
 const ALL = ['taiga', 'birch', 'desert', 'plains', 'mountain', 'city'];
 // id : [nom, genre, biomes, nb de variantes, échelle par défaut, fabrique, options { graze, habitat }]
@@ -29,6 +30,8 @@ const TABLE = {
   dragonfly: ['Libellule', 'ambient', [], 2, 1.2, AM.dragonfly, { habitat: 'air', insect: true }], firefly: ['Luciole', 'ambient', [], 1, 4, AM.firefly, { habitat: 'air', insect: true, unlit: true }],
   fish_small: ['Poisson', 'ambient', [], 3, 1, AM.fishSmall, { habitat: 'water' }], fish_big: ['Grand poisson', 'ambient', [], 2, 1, AM.fishBig, { habitat: 'water' }],
 };
+// animaux de la bibliothèque (modèles GLB animés, chargés à la demande : voir glb.js)
+for (const [id, L] of Object.entries(LIBRARY)) TABLE[id] = [L.name, 'animal', L.biomes, 1, 1, null, { glb: true }];
 const GRAZERS = ['deer', 'cow', 'sheep', 'ibex', 'dahu', 'hare'];             // brouttent au repos
 
 
@@ -56,10 +59,11 @@ const ALIASES = {};
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 for (const id of Object.keys(TABLE)) {
   const [name, kind, biomes, variants, scale, build, extra] = TABLE[id];
-  META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: (extra && extra.habitat) || 'ground', insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit) };
+  META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: (extra && extra.habitat) || 'ground', insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit), glb: !!(extra && extra.glb) };
   const cb = COMBAT[id] || {}, monster = kind === 'monster' || kind === 'spider';
-  Object.assign(META[id], { hp: cb.hp || 10, mass: cb.mass === undefined ? 10 : cb.mass, blood: cb.blood || RED, resist: cb.resist || null, hit: cb.hit || (kind === 'animal' ? 1.4 : kind === 'ambient' ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
-  ALIASES[id] = id; ALIASES[norm(name)] = id;
+  Object.assign(META[id], LIBRARY[id] ? { behaves: LIBRARY[id].behaves, legacy: LIBRARY[id].legacy, graze: !!LIBRARY[id].graze } : {});
+  Object.assign(META[id], { hp: LIBRARY[id] ? LIBRARY[id].hp : cb.hp || 10, mass: LIBRARY[id] ? LIBRARY[id].mass : cb.mass === undefined ? 10 : cb.mass, blood: cb.blood || RED, resist: cb.resist || null, hit: cb.hit || (kind === 'animal' ? 1.4 : kind === 'ambient' ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
+  ALIASES[id] = id; if (!ALIASES[norm(name)]) ALIASES[norm(name)] = id;      // un nom français garde l'animal codé d'origine ; la bibliothèque s'appelle par son id (lib_…)
 }
 Object.assign(ALIASES, { cerf: 'deer', loup: 'wolf', lievre: 'hare', renard: 'fox', lezard: 'lizard', vache: 'cow', mouton: 'sheep', bouquetin: 'ibex', chien: 'dog', araignee: 'spider', giant_spider: 'spider',
   oiseau: 'sparrow', moineau: 'sparrow', corbeau: 'crow', mouette: 'gull', aigle: 'eagle', perroquet: 'parrot', poisson: 'fish_small', papillon: 'butterfly', abeille: 'bee', libellule: 'dragonfly', luciole: 'firefly', grand_poisson: 'fish_big',
@@ -72,5 +76,5 @@ export function resolveType(type) { return ALIASES[norm(type)] || null; }
 export function listCreatures(filter) {
   const f = filter || {};
   return Object.values(META).filter((m) => (!f.kind || m.kind === f.kind) && (!f.biome || m.biomes.includes(f.biome)) && (!f.habitat || m.habitat === f.habitat) && (f.insect === undefined || m.insect === f.insect))
-    .map((m) => ({ id: m.id, name: m.name, kind: m.kind, biomes: m.biomes.slice(), variants: m.variants, habitat: m.habitat, insect: m.insect }));
+    .map((m) => ({ id: m.id, name: m.name, kind: m.kind, biomes: m.biomes.slice(), variants: m.variants, habitat: m.habitat, insect: m.insect, glb: m.glb }));
 }
