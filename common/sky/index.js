@@ -12,7 +12,7 @@ import { createShadowRig } from './shadows.js';
 import { createWeather } from './weather.js';
 import { createPrecip } from './precip.js';
 
-export { DEFAULT_PLAN } from './plan.js';
+export { DEFAULT_PLAN, SESSION_PLAN, SESSION_CYCLE } from './plan.js';
 export { WEATHER_NAMES, WEATHER_LABELS_FR, PRESETS as WEATHER_PRESETS } from './weather.js';
 export { attachSkyDebug } from './debug.js';
 
@@ -69,6 +69,7 @@ export function createSky(ctx, opts = {}) {
   weather.strike = (distance, intensity) => { if (precip) precip.strike(distance, intensity); };
 
   const rig = createShadowRig(ctx, sun, { flat, enabled: opts.shadows !== false, halfRate: !!opts.shadowsHalfRate });
+  group.add(...rig.lights);                                              // lumière à zéro de la carte d'ombre proche : ajoutée APRÈS le soleil (ordre des lumières)
   rig.configure(tier());
 
   // Fond et brouillard : leur couleur suit l'horizon du ciel, donc le décor lointain se fond dans le ciel sans couture.

@@ -1,5 +1,5 @@
 {
- "version": "bd59a2d5cf32",
+ "version": "fd4c552a3cb3",
  "files": [
   "./",
   "LICENSE",
@@ -627,6 +627,8 @@
   "games/goofy/save/cheats.js",
   "games/goofy/save/save.js",
   "games/goofy/shop/shop.js",
+  "games/goofy/sky/PATCH-goofy-ciel.patch",
+  "games/goofy/sky/sky.js",
   "games/goofy/tools/tools.js",
   "games/goofy/traffic/traffic.js",
   "games/goofy/ui/cheats-ui.js",

@@ -1954,24 +1954,25 @@
     const mkAmmo = () => h("div", { class: "h-ammo rw-num", hidden: true });
     const mkNitro = () => h("div", { class: "g-bar", hidden: true }, h("span", { class: "h-tt", text: "NITRO" }), h("div", { class: "rw-bar", style: { "--c": "var(--rw-sky)" } }, h("i")));
     const mkHint = () => h("div", { class: "h-hint", hidden: true });
+    const mkDock = (health, speed, ammo, nitro) => h("div", { class: "h-dock" }, health, h("div", { class: "h-mid" }, speed, ammo), nitro);
     const BUILD = {
       arcade() {
-        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
-        Object.assign(refs, { score, map, slots, lamps, timer, action: act, health, speed, ammo, hint });
+        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint();
+        Object.assign(refs, { score, map, slots, lamps, timer, action: act, health, speed, ammo, nitro, hint });
         return [
           h("div", { class: "a-tl" }, map, h("div", { class: "h-info" }, score, cash), slots),
           h("div", { class: "a-tc" }, lamps),
           h("div", { class: "a-tr" }, timer),
           h("div", { class: "a-br" }, act),
-          h("div", { class: "a-bl h-vital" }, health, speed, ammo),
+          mkDock(health, speed, ammo, nitro),
           hint
         ];
       },
       libre() {
-        const cash = mkCash(), map = mkMap(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), hint = mkHint(), slots = mkSlots();
-        Object.assign(refs, { map, timer, action: act, health, speed, hint, slots, lamps: mkLamps() });
+        const cash = mkCash(), map = mkMap(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), nitro = mkNitro(), hint = mkHint(), slots = mkSlots();
+        Object.assign(refs, { map, timer, action: act, health, speed, nitro, hint, slots, lamps: mkLamps() });
         act.classList.add("rw-btn--small");
-        return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), h("div", { class: "l-bl h-vital" }, health), h("div", { class: "l-br" }, speed, act), hint];
+        return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), mkDock(health, speed, null, nitro), h("div", { class: "l-br" }, act), hint];
       },
       goofy() {
         const cash = mkCash(), score = mkScore(), lamps = mkLamps(5), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
@@ -1989,7 +1990,7 @@
           panel,
           h("div", { class: "g-tc" }, lamps),
           h("div", { class: "g-top" }, cash, timer),
-          h("div", { class: "g-bc" }, health, h("div", { class: "g-mid" }, speed, ammo), nitro),
+          mkDock(health, speed, ammo, nitro),
           h("div", { class: "g-br" }, act),
           hint
         ];
@@ -3978,11 +3979,42 @@ void main() {
   });
 
   // common/sky/shadows.js
+  function installShadowShader(THREE2) {
+    if (patched.has(THREE2)) return;
+    patched.add(THREE2);
+    const C2 = THREE2.ShaderChunk;
+    const re = /directLight\.color \*= all\( bvec2\( directLight\.visible, receiveShadow \) \) \? getShadow\( directionalShadowMap\[ i \][^;]*;/;
+    if (!re.test(C2.lights_fragment_begin) || !C2.shadowmap_pars_fragment.includes("float getShadow")) return;
+    const original = C2.lights_fragment_begin.match(re)[0];
+    C2.lights_fragment_begin = C2.lights_fragment_begin.replace(re, `
+#if UNROLLED_LOOP_INDEX == 0
+	{
+		float sh = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize * 0.8, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+		sh = mix( 1.0, sh, 1.0 - smoothstep( 0.80, 1.0, skyShadowEdge( vDirectionalShadowCoord[ 0 ] ) ) );
+		#if NUM_DIR_LIGHT_SHADOWS >= 2
+		float wn = 1.0 - smoothstep( 0.72, 0.94, skyShadowEdge( vDirectionalShadowCoord[ 1 ] ) );
+		if ( wn > 0.0 ) sh = mix( sh, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize * 0.75, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), wn );
+		#endif
+		directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? sh : 1.0;
+	}
+#elif UNROLLED_LOOP_INDEX == 1 && NUM_DIR_LIGHT_SHADOWS >= 2
+	// carte proche : sa lumi\xE8re est \xE0 z\xE9ro, tout passe par la lumi\xE8re 0
+#else
+	${original}
+#endif
+`);
+    const end = C2.shadowmap_pars_fragment.lastIndexOf("#endif");
+    C2.shadowmap_pars_fragment = C2.shadowmap_pars_fragment.slice(0, end) + "	float skyShadowEdge( vec4 c ) { vec2 p = abs( c.xy / c.w * 2.0 - 1.0 ); return max( p.x, p.y ); }\n" + C2.shadowmap_pars_fragment.slice(end);
+  }
   function createShadowRig(ctx2, sun, { flat = false, enabled = true, halfRate = false } = {}) {
     const THREE2 = ctx2.THREE;
     const r = ctx2.renderer;
-    const rig2 = { enabled, halfRate, extent: 0, size: 0 };
-    const right = new THREE2.Vector3(), up = new THREE2.Vector3(), snapped = new THREE2.Vector3(), dir = new THREE2.Vector3();
+    installShadowShader(THREE2);
+    const near = new THREE2.DirectionalLight(16777215, 0);
+    near.shadow.camera.near = 1;
+    near.castShadow = false;
+    const rig2 = { enabled, halfRate, extent: 0, size: 0, near, cascade: false, nearSize: 0, lights: [near, near.target] };
+    const right = new THREE2.Vector3(), up = new THREE2.Vector3(), snapped = new THREE2.Vector3(), dir = new THREE2.Vector3(), snappedN = new THREE2.Vector3();
     const focus = new THREE2.Vector3(), pending2 = new THREE2.Vector3();
     let frame = 0, prevAuto = r.shadowMap.autoUpdate, prevEnabled = r.shadowMap.enabled, prevType = r.shadowMap.type;
     if (enabled) {
@@ -3993,8 +4025,9 @@ void main() {
     }
     rig2.configure = (tier) => {
       if (!enabled) return;
-      const size = Math.min(2048, Math.max(1024, tier.shadowMapSize || 1024));
       const extent = tier.shadowDistance || 80;
+      const cascade = !flat && extent >= 80;
+      const size = Math.min(2048, Math.max(1024, tier.shadowMapSize || 1024)) / (cascade && extent < 110 ? 2 : 1);
       const cam = sun.shadow.camera;
       cam.left = -extent;
       cam.right = extent;
@@ -4015,6 +4048,25 @@ void main() {
       sun.shadow.bias = -4e-4;
       sun.shadow.normalBias = texel * 1.6;
       sun.shadow.radius = flat ? 1 : 1.6;
+      rig2.cascade = cascade;
+      near.castShadow = cascade;
+      const nc = near.shadow.camera;
+      nc.left = -NEAR_EXTENT;
+      nc.right = NEAR_EXTENT;
+      nc.top = NEAR_EXTENT;
+      nc.bottom = -NEAR_EXTENT;
+      nc.far = NEAR_EXTENT * 4.5;
+      nc.updateProjectionMatrix();
+      if (cascade && rig2.nearSize !== 2048) {
+        rig2.nearSize = 2048;
+        near.shadow.mapSize.set(2048, 2048);
+        if (near.shadow.map) {
+          near.shadow.map.dispose();
+          near.shadow.map = null;
+        }
+      }
+      near.shadow.bias = -2e-4;
+      near.shadow.normalBias = 2 * NEAR_EXTENT / 2048 * 1.8;
     };
     rig2.set = (x, y, z, lightDir) => {
       pending2.set(x, y, z);
@@ -4038,6 +4090,13 @@ void main() {
       snapped.set(0, 0, 0).addScaledVector(right, x).addScaledVector(up, y).addScaledVector(dir, d);
       sun.target.position.copy(snapped);
       sun.position.copy(snapped).addScaledVector(dir, rig2.extent * 2.2);
+      if (rig2.cascade) {
+        const tn = 2 * NEAR_EXTENT / rig2.nearSize;
+        const xn = Math.round(focus.dot(right) / tn) * tn, yn = Math.round(focus.dot(up) / tn) * tn;
+        snappedN.set(0, 0, 0).addScaledVector(right, xn).addScaledVector(up, yn).addScaledVector(dir, d);
+        near.target.position.copy(snappedN);
+        near.position.copy(snappedN).addScaledVector(dir, NEAR_EXTENT * 2.2);
+      }
       return true;
     };
     rig2.dispose = () => {
@@ -4045,14 +4104,22 @@ void main() {
         sun.shadow.map.dispose();
         sun.shadow.map = null;
       }
+      if (near.shadow.map) {
+        near.shadow.map.dispose();
+        near.shadow.map = null;
+      }
+      near.castShadow = false;
       r.shadowMap.autoUpdate = prevAuto;
       r.shadowMap.enabled = prevEnabled;
       r.shadowMap.type = prevType;
     };
     return rig2;
   }
+  var NEAR_EXTENT, patched;
   var init_shadows = __esm({
     "common/sky/shadows.js"() {
+      NEAR_EXTENT = 40;
+      patched = /* @__PURE__ */ new WeakSet();
     }
   });
 
@@ -4655,6 +4722,7 @@ void main() {
       if (precip) precip.strike(distance, intensity);
     };
     const rig2 = createShadowRig(ctx2, sun, { flat, enabled: opts.shadows !== false, halfRate: !!opts.shadowsHalfRate });
+    group.add(...rig2.lights);
     rig2.configure(tier());
     if (!ctx2.scene.background || !ctx2.scene.background.isColor) ctx2.scene.background = new THREE2.Color();
     let ownFog = false, fogScale = 1, camDist = 0;
@@ -7708,6 +7776,9 @@ void main() {
       box(b, dx - 0.75, 0.25, d / 2 + 1.35, 0.14, 2.2, 0.14, TRIM);
       box(b, dx + 0.75, 0.25, d / 2 + 1.35, 0.14, 2.2, 0.14, TRIM);
       box(b, dx, 0.1, d / 2 + 0.75, 2.1, 0.2, 1.3, STONE3);
+      cyl(b, w / 2 + 1.1, 0.1, d / 2 + 2.4, 0.07, 0.05, 3.5, 6, DARKW);
+      box(b, w / 2 + 1.1, 3.5, d / 2 + 2.4, 0.5, 0.42, 0.5, K(16769696));
+      box(b, w / 2 + 1.1, 3.92, d / 2 + 2.4, 0.64, 0.1, 0.64, DARKW);
       for (let f = 0; f < (two ? 2 : 1); f++) {
         const y = 1.2 + f * 2.75;
         for (const sx of [-1, 1]) {
@@ -8072,7 +8143,7 @@ void main() {
       case B_SAVANNA:
         return r < 0.85 ? "acacia" : "oak";
       case B_DESERT:
-        return r < 0.85 ? "cactus" : "palm";
+        return r < 0.7 ? "cactus" : "palm";
       case B_SWAMP:
         return r < 0.65 ? "willow" : "oak";
       case B_BIRCH:
@@ -8155,6 +8226,23 @@ void main() {
       env2.circles.push(x, z, (kind === "jungle" ? 0.8 : 0.55) * sc + 0.1, y + G_T[kind].h * syy);
       count++;
     }
+    for (let t = 0, ns = 0; t < 50 && ns < 8; t++) {
+      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), s = 0.9 + rng2() * 0.6, ry = rng2() * 6.283, v = rng2();
+      if (near(x, z, 6) || !ok(x, z)) continue;
+      const y = hAt(x, z);
+      if (y < 0.5 || y > 3.4 || Math.abs(hAt(x + 2, z) - y) / 2 > 0.5) continue;
+      biomeWeights(x, z);
+      const bi = roulette(pick5);
+      if (bi <= B_TAIGA || keep > 0.4 * density) continue;
+      if ((bi === B_JUNGLE || bi === B_SAVANNA || bi === B_DESERT) && v < 0.75) {
+        put2("palm", x, z, y, s, s * (0.95 + rng2() * 0.3), s, -0.15, leafTint(bi, rng2, "palm"), ry);
+        env2.circles.push(x, z, 0.45 * s, y + G_T.palm.h * s);
+        ns++;
+      } else if (!env2.far) {
+        for (let q = 0; q < 3; q++) put2("grass", x + (rng2() - 0.5) * 2, z + (rng2() - 0.5) * 2, y, 1.1, 2.2 + rng2() * 1.2, 1.1, -0.05, leafTint(bi, rng2, "grass"), rng2() * 6.283);
+        ns++;
+      }
+    }
     if (env2.far) return;
     let nb = 0;
     for (let t = 0; t < 32 && nb < 26; t++) {
@@ -8189,7 +8277,8 @@ void main() {
       biomeWeights(x, z);
       const bi = roulette(pick5);
       if (keep > GRASSD[bi] * density) continue;
-      put2("grass", x, z, y, s, s * (0.8 + rng2() * 0.6), s, -0.05, leafTint(bi, rng2, "grass"), ry);
+      const reed = bi === B_SWAMP ? 2.3 : 1;
+      put2("grass", x, z, y, s * (reed > 1 ? 1.1 : 1), s * (0.8 + rng2() * 0.6) * reed, s * (reed > 1 ? 1.1 : 1), -0.05, leafTint(bi, rng2, "grass"), ry);
       ng++;
     }
     let nr = 0;
@@ -8215,11 +8304,11 @@ void main() {
       init_shape();
       G3 = 2.2;
       lg = (v) => Math.pow(v, G3);
-      DENS = [0.015, 0.55, 0.05, 0.75, 0.88, 0.07, 0.012, 8e-3, 0.62, 0.85];
+      DENS = [0.07, 0.55, 0.11, 0.75, 0.88, 0.13, 0.025, 8e-3, 0.62, 0.85];
       GRASSD = [0.05, 0.2, 0.85, 0.55, 0.7, 0.7, 0.02, 0.04, 0.7, 0.85];
       BUSHD = [0.02, 0.25, 0.1, 0.35, 0.5, 0.1, 0.04, 0.02, 0.35, 0.3];
-      FLOWD = [0, 0, 0.5, 0.2, 0.15, 0.1, 0, 0, 0.05, 0.6];
-      ROCKD = [0.1, 0.06, 0.04, 0.05, 0.04, 0.08, 0.22, 0.6, 0.05, 0.03];
+      FLOWD = [0.05, 0, 0.95, 0.3, 0.15, 0.1, 0, 0, 0.05, 0.6];
+      ROCKD = [0.3, 0.06, 0.04, 0.05, 0.04, 0.08, 0.22, 0.6, 0.05, 0.03];
       FLOWER_COLORS = [[1.5, 0.2, 0.2], [1.6, 1.4, 0.2], [1.3, 1.3, 1.3], [1.6, 0.8, 0.2]];
       gt = (t) => [lg(t[0]), lg(t[1]), lg(t[2])];
     }
@@ -15278,6 +15367,7 @@ void main() {
         if (tracker) tracker.dispose();
         veh = createVehicle(ctx2, { model: spec.model, style: "lowpoly", color: spec.color, physics: "realistic", detail: "high", halos: true, world: vworld });
         Object.assign(veh.P, { accel: 30, maxRoad: 68, maxOff: 46, brake: 48, steerRate: 2, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
+        Reflect.set(globalThis, "__rw", { veh });
         baseP = { accel: veh.P.accel, maxRoad: veh.P.maxRoad, maxOff: veh.P.maxOff, latOff: veh.P.latOff, restitution: veh.P.restitution };
         veh.damageScale = 0.5;
         veh.group.traverse((o) => {
@@ -18298,8 +18388,8 @@ void main() {
     }
     return {
       group,
-      /** pos : joueur (x, z) ; fast : vitesse du joueur (m/s). */
-      update(dt, px, pz, speed) {
+      /** px, pz : joueur ; speed : sa vitesse (m/s) ; byCar : vrai en voiture (une bête heurtée à plus de 5 m/s est renversée). */
+      update(dt, px, pz, speed, byCar) {
         t += dt;
         timer += dt;
         const c = cap();
@@ -18328,6 +18418,22 @@ void main() {
             continue;
           }
           if (d2 > 220 * 220) continue;
+          if (a.cr && a.cr.dead) {
+            a.dead = (a.dead || 0) + dt;
+            if (a.dead > 20) {
+              group.remove(a.mesh);
+              a.cr.dispose();
+              list.splice(i, 1);
+              continue;
+            }
+            if (d2 < 140 * 140) a.cr.update(dt);
+            continue;
+          }
+          if (a.cr && byCar && speed > 5 && d2 < 2.6 * 2.6) {
+            a.cr.damage(9999, { dir: { x: dx, z: dz } });
+            a.cr.update(0);
+            continue;
+          }
           const near = d2 < (speed > 6 ? 30 : 11) ** 2;
           if (near) {
             a.flee = 2.5;
@@ -19211,7 +19317,7 @@ void main() {
             world.water.setReflection(near2, size);
           }
           villagers.update(dt, px, pz);
-          wild.update(dt, px, pz, mode === "car" ? Math.abs(sp) : walker.s.speed);
+          wild.update(dt, px, pz, mode === "car" ? Math.abs(sp) : walker.s.speed, mode === "car");
           fx.update(dt);
           const fx_ = -Math.sin(vs.yaw), fz_ = -Math.cos(vs.yaw);
           lamp.position.set(vs.x + fx_ * 2, vs.y + 1, vs.z + fz_ * 2);
