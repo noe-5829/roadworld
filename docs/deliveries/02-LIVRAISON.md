@@ -1,19 +1,26 @@
 ## MESSAGE POUR LE CHEF
-- **Fait** : (1) **`createStars`** (`common/ui/stars.js`) : vraies étoiles à 5 branches (SVG), jaunes pleines si acquises, contour vide sinon, clignotement quand la police cherche ; Goofy 0–5, Arcade 0–6, Libre aucune ; plus aucun carré ; démo dans la vitrine (« Étoiles ») ; une section dans `common/ui/AGENT.md`. (2) **Côté Goofy refait sur la base `main`** (v17) : le panneau « Boutique » de l'écran de jeu est masqué, `games/goofy/shop/shop.js` branche la boutique complète (achats via `GS.buyShop`) et la liste de touches dans le menu Échap (onglets Boutique et Commandes déjà fusionnés dans `common/ui`).
-- **Vérifié** : `check-imports` OK, `check-licenses` OK (694), `smoke pages` 0 erreur sur Goofy, Arcade et Libre ; test réel dans Goofy (Jouer → Échap → 4 onglets → achat du Blindage 5 000 → 2 000 $, « Possédé » → Commandes 17 touches → Réglages → Retour → Reprendre) ; étoiles testées dans le HUD de Goofy (5) et d'Arcade (6), niveau 9 plafonné, clignotement actif ; captures vues.
-- **Ligne du chef gardée** : `common/ui/hud.css`, pas de `transition` sur les barres du HUD (je n'y ai pas touché).
-- **Bloquant** : aucun côté interface. À faire par l'agent 2 : touches de Goofy dans `bindings` et migration de l'accueil (`docs/requests/12-goofy-agent2-accueil-bindings.md`, déjà sur `main`).
+- **Fait** (ce zip remplace le lot 2) :
+  1. **HUD identique dans les trois jeux** (`common/ui/hud.js`, `hud.css`) : une rangée basse commune `h-dock` — VIE à gauche, vitesse (et munitions) au centre sans « km/h », NITRO à droite, mêmes dimensions. Mesuré : Libre, Goofy et Arcade ont les mêmes positions (vie x=379, vitesse centrée à 640, nitro x=748, écart de symétrie 1 px). Une jauge non utilisée garde sa place (invisible).
+  2. **Bug « barre de nitro » : cause trouvée pour Arcade.** Arcade envoyait déjà `h.set('nitro', …)` mais sa disposition de HUD n'avait aucune barre de nitro pour l'afficher. Elle s'affiche maintenant, vérifié dans le vrai jeu (nitro visible, vie visible). Le composant lui-même suit bien sa valeur (100 % → 97 %, 50 % → 49 %, 10 % → 10 %, 0 → 0 %). Pas de modification de `games/arcade/`.
+  3. **Étoiles de police** : `createStars` (`common/ui/stars.js`) — vraies étoiles à 5 branches, jaunes pleines si acquises, contour vide sinon, clignotent quand la police cherche ; Goofy 0–5, Arcade 0–6, Libre aucune ; démo « Étoiles » dans la vitrine ; section dans `AGENT.md`.
+  4. **Goofy refait sur la base `main` (v17)** : panneau « Boutique » de l'écran de jeu masqué ; `games/goofy/shop/shop.js` branche la boutique complète (achats via `GS.buyShop`) et la liste des touches dans le menu Échap (onglets déjà fusionnés dans `common/ui`).
+- **Vérifié** : `check-imports` OK, `check-licenses` OK (694), `smoke pages` 0 erreur sur Goofy, Arcade et Libre ; test réel dans Goofy (Jouer → Échap → 4 onglets → achat du Blindage 5 000 → 2 000 $, « Possédé » → Commandes 17 touches → Réglages → Retour → Reprendre) ; HUD mesuré dans les trois dispositions ; HUD vu dans le vrai Arcade ; captures vues.
+- **Ligne du chef gardée** : `common/ui/hud.css`, pas de `transition` sur les barres du HUD (non touchée).
+- **Arcade, bouton « sortie »** : déjà retiré par la mission d'Arcade (seul le bouton « Tir » reste, et il appelle bien `S.player.fire()`).
+- **Bloquant** : aucun côté interface. À faire par l'agent 2 : touches de Goofy dans `bindings`, migration de l'accueil (`docs/requests/12-goofy-agent2-accueil-bindings.md`).
 - **Assets** : aucun nouveau.
-- **Pas encore fait** : HUD identique dans Arcade (symétrie, pas de nitro), nitro de Goofy (aide à l'agent 2), page de triche, boutique « garage » (véhicules et équipements), fuite DOM `ui.card`/garage (`docs/requests/8-10-ui-garage-card-dom-detache.md`).
+- **Pas encore fait** (ordre de ma liste) : boutique commune « garage » (véhicules, équipements, avant/après), page de triche et « Effacer la partie » de Goofy, cartes et points de passage, fuite DOM `ui.card`/garage (`docs/requests/8-10-ui-garage-card-dom-detache.md`), chargement ≤ 10 s (préchargement par priorité).
 
 ## Ce qui change
-- `common/ui/stars.js` (nouveau), `hud.js` (étoiles via `createStars` : 5 pour Goofy, 6 pour Arcade ; `hud.set('wanted', n | { level, searching })`), `hud.css` (règles des étoiles à la place des anciennes « lampes »), `index.js` (export), `AGENT.md`.
+- `common/ui/hud.js` : `mkDock()` (rangée basse commune), nitro ajouté aux dispositions Arcade et Libre, étoiles via `createStars` (5 pour Goofy, 6 pour Arcade), `hud.set('wanted', n | { level, searching })`.
+- `common/ui/hud.css` : règles de la rangée `h-dock` et des étoiles ; anciennes règles `a-bl`, `l-bl`, `g-bc`, `g-mid` et « lampes » supprimées.
+- `common/ui/stars.js` (nouveau), `index.js` (export), `AGENT.md`.
 - `menu/vitrine.js` : démo « Étoiles ».
-- `games/goofy/shop/shop.js` (nouveau), `games/goofy/ui/ui-2.js` (import et appel de `installShop()`), `games/goofy/ui/style.css` (`#gshop` masqué ; règle qui réduisait les étoiles de Goofy supprimée).
+- `games/goofy/shop/shop.js` (nouveau), `ui/ui-2.js` (import et `installShop()`), `ui/style.css` (`#gshop` masqué ; règle qui réduisait les étoiles de Goofy retirée).
 
 ## Vérifications
-Voir ci-dessus. Captures : `etoiles-vitrine.png`, `etoiles-hud-arcade.png`, `goofy-jeu.png`, `goofy-boutique.png`.
+Captures : `arcade-hud-reel.png` (vrai Arcade), `hud-goofy.png`, `hud-libre.png`, `etoiles-vitrine.png`, `goofy-boutique.png`.
 
 ## Non fait
 - Test manette et tactile.
-- Pas d'étoile dans Libre (aucune par décision) : pas testé dans le jeu complet.
+- Libre : la rangée basse est vérifiée dans mon banc d'essai et par `smoke`, pas en partie réelle (Libre n'envoie pas de nitro : emplacement réservé et invisible).

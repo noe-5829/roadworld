@@ -1,27 +1,17 @@
-# Livraison — Agent 9, lot 4 (chargement de Goofy)
-
-Base : `main` au commit `309f077`. Écrit : `games/goofy/make-bundle.mjs` (nouveau) et `docs/PERFORMANCE.md`. Aucun autre fichier modifié ; rien de Goofy, du noyau ou des autres agents n'est touché.
-
 ## MESSAGE POUR LE CHEF
+- **Fait** : (1) **le ciel de Goofy** : Goofy passe sur le ciel commun (le même que Libre : nuages à relief, lune à phases, étoiles cachées par les nuages, météo, ombres en deux zones, plan de 600 s). Adaptateur dans mon dossier `games/goofy/sky/sky.js` + **un patch de 3 fichiers de l'Agent 2 déjà testé** (`games/goofy/sky/PATCH-goofy-ciel.patch`). (2) **Les ombres plus fines** (livraison 2, pas encore fusionnée : je la remets ici pour que ce zip soit complet) : zone proche ±40 m à 2048 + zone large, fondu de fin d'ombre. (3) `SESSION_PLAN` / `SESSION_CYCLE` : le plan de Libre devient le plan commun, exporté par `common/sky` (Libre et Goofy partagent le même rythme).
+- **À faire de ton côté** : (a) **appliquer le patch** : `git apply games/goofy/sky/PATCH-goofy-ciel.patch` (vérifié sur `main` propre, 309f077). Je ne touche pas aux fichiers de l'Agent 2 ; tant que le patch n'est pas appliqué, Goofy garde son ancien ciel. (b) Relancer `python3 chef/build_root.py` (`games/goofy/sky/sky.js`, `shadows.js` ont changé). (c) Dire à l'Agent 1 qu'il peut importer `SESSION_PLAN` au lieu de recopier le plan (`games/libre/game.js:25-34`). Aucun changement d'API existante.
+- **Pas fait** : tâche 2 de la vague D (nuit des villes : fenêtres allumées, lampadaires, phares du trafic) et tâche 3 (météo par biome, brume lointaine avec l'Agent 9) : prochaines livraisons. Les reflets de neige/phares sont diagnostiqués et corrigés de mon côté (livraison 1) ; les deux lignes à faire chez l'Agent 1 (`5-1-eclairage-par-pixel`) et l'adoption des faisceaux (`5-1-phares-faisceaux`) attendent sa réponse.
+- **Bloquant** : rien. **Assets** : aucun.
 
-**Fait**
-- **Chargement de Goofy ≤ 10 s : tenu en HTTP/2, pas en HTTP/1.1, et j'ai un outil qui le tient dans les deux cas.** Mesuré (3G rapide : 1,6 Mbit/s, 562 ms d'aller-retour, cache vide) : `index.html` actuel = 157 requêtes avant « Jouer », **« Jouer » à 7,5 s en HTTP/2 et 19,4 s en HTTP/1.1**. Avec `node games/goofy/make-bundle.mjs` (les 137 modules assemblés en un fichier) : **21 requêtes, « Jouer » à 6,2 s en HTTP/1.1 et 5,8 s en HTTP/2**.
-- **L'outil est vérifié, pas seulement chronométré** : `smoke.py` sur le jeu assemblé = 0 erreur, 85 appels / 76 k triangles (82 / 77 k sans assemblage) ; les 80 modèles GLB se chargent bien après le clic ; capture de Goofy en jeu **vue** (`capture-goofy-assemble.png` : biome Taïga, voiture, HUD, boutique). Un piège a été trouvé et traité : après assemblage, `import.meta.url` désignerait le fichier assemblé et les URL relatives (modèles GLB, feuille de style des cascades) partiraient du mauvais dossier, **sans erreur visible pour les modèles** dans une version naïve ; l'outil réécrit chaque occurrence.
-- **Sur l'état livré** : `check-imports` OK, `check-licenses` OK (694 fichiers), `smoke.py` Goofy 0 erreur, 83 appels de rendu (budget 350) / 80 k triangles.
+## Contrôles faits (avec le patch appliqué sur une copie propre de `main`)
+- `node tools/check-imports.mjs` : OK. `node tools/check-licenses.mjs` : OK (694 fichiers).
+- `python3 tools/smoke.py pages --only <jeu>` : **goofy** 0 erreur (appels de rendu p95 **69 → 77**, triangles p95 **75 252 → 79 711**, budget 350 appels) ; **libre** 0 erreur (56 appels, 95 k triangles) ; **arcade** 0 erreur (76 appels).
+- **Vraies captures vues**, à toutes les heures et météos (9 h, midi, 17 h 36, crépuscule, nuit, pluie, neige, brouillard, orage), pour Goofy (`captures/1`, `2`, `3`, `4`) **et** Libre (`captures/7`), sans erreur console. Ombres avant/après : `captures/5` et `6`.
+- Rendu logiciel seulement (pas de GPU ici) : aucune mesure d'images par seconde sur M1. L'ajout de la zone d'ombre proche coûte ≈ 90 000 triangles envoyés à la carte d'ombre aux paliers moyen et haut (zone large d'avant inchangée, 4 fois moins de texels au palier moyen) : à faire mesurer par le testeur sur le M1.
 
-**Pas fait**
-- **L'assemblage n'est pas activé** : `index.html` est inchangé et `bundle.js` n'est pas dans le dépôt. L'outil écrit `games/goofy/bundle.js` + `games/goofy/index.bundle.html` quand on le lance.
-- **GRAVITY de Libre** : je n'ai pas touché `ramps.js` (valeur 16) ni le tableau de `AGENT.md` : `physics.js` a toujours `realistic.gravity = 24` et l'ancienne loi de décollage, donc l'Agent 8 n'a pas encore livré. À passer à 14 après sa livraison, comme demandé.
-- Pop-in, z-fighting, moto, backflips, touches (ma fiche) : non commencés ; mesure M1 : à faire par Noé avec `common/render/demo/mesure-m1.html`.
-- La demande à l'Agent 1 sur `22-chunks.js` n'a plus d'objet : le fichier n'existe plus (Goofy utilise le monde commun).
-
-**Décisions qui vous reviennent (rien n'est bloqué)**
-1. **Adopter l'assemblage ?** Pour : « Jouer » passe de 19,4 s à 6,2 s sur un hébergement HTTP/1.1 (21 requêtes au lieu de 157). Contre : un outil de développement (`esbuild`, `npm i --no-save esbuild` ; ce n'est pas une dépendance du jeu), un fichier généré à refaire à chaque modification d'un module (comme `make-preload.py`), des erreurs qui pointent dans du code minifié (`--debug` donne une version lisible). Intégration possible dans `chef/build_root.py` (servir `index.bundle.html` à la place de `index.html` dans la racine fabriquée). Si l'hébergement est HTTP/2 (GitHub Pages), le gain est faible (7,5 → 5,8 s).
-2. **Compression des `.glb` sur l'hébergement** : les 366 fichiers GLB sous `assets/models/` se compressent à 18 % (bâtiments : 2,5 Mo → 451 Ko). Beaucoup d'hébergements ne compressent que le texte.
-3. **Précache** : rien à régénérer pour ce lot (`.mjs` exclu du précache).
-
-**Bloquant** : rien.
-
-## Vérifications
-`node tools/check-imports.mjs` OK · `node tools/check-licenses.mjs` OK · `python3 tools/smoke.py pages --only goofy` (état livré : 0 erreur, 83 appels ; jeu assemblé : 0 erreur, 85 appels) · banc de chargement (`common/render/demo/banc-chargement.py`, HTTP/1.1 et HTTP/2) · capture d'écran du jeu assemblé vue.
-Pas vérifié : toute mesure de temps ou de batterie sur M1 (aucun GPU ici) ; le chargement en « 4G lente » ; l'assemblage sur un hébergement réel.
+## Fichiers du zip
+- `games/goofy/sky/` : `sky.js`, `AGENT.md`, `PATCH-goofy-ciel.patch` (mon dossier).
+- `common/sky/` : `shadows.js`, `index.js` (lumière de la carte proche, exports `SESSION_PLAN`), `plan.js` (`SESSION_PLAN`), `AGENT.md`.
+- `docs/requests/` : `5-2-sky-goofy.md` (patch à appliquer, à l'Agent 2), réponse à `1-5-sky-ombres-fines.md`.
+- `captures/` : 7 planches. Le dépôt reste la source de vérité ; ce zip est complet et autonome.

@@ -70,11 +70,11 @@ export function makeGoofyTemplates(THREE) {
 }
 
 // ----- règles de placement de Goofy -----
-const DENS = [0.015, 0.55, 0.05, 0.75, 0.88, 0.13, 0.012, 0.008, 0.62, 0.85];
+const DENS = [0.07, 0.55, 0.11, 0.75, 0.88, 0.13, 0.025, 0.008, 0.62, 0.85];
 const GRASSD = [0.05, 0.2, 0.85, 0.55, 0.7, 0.7, 0.02, 0.04, 0.7, 0.85];
 const BUSHD = [0.02, 0.25, 0.1, 0.35, 0.5, 0.1, 0.04, 0.02, 0.35, 0.3];
-const FLOWD = [0, 0, 0.5, 0.2, 0.15, 0.1, 0, 0, 0.05, 0.6];
-const ROCKD = [0.1, 0.06, 0.04, 0.05, 0.04, 0.08, 0.22, 0.6, 0.05, 0.03];          // désert et badlands : plus de roches (Libre : paysage moins vide)
+const FLOWD = [0.05, 0, 0.95, 0.3, 0.15, 0.1, 0, 0, 0.05, 0.6];
+const ROCKD = [0.3, 0.06, 0.04, 0.05, 0.04, 0.08, 0.22, 0.6, 0.05, 0.03];          // désert et badlands : plus de roches (Libre : paysage moins vide)
 const FLOWER_COLORS = [[1.5, 0.2, 0.2], [1.6, 1.4, 0.2], [1.3, 1.3, 1.3], [1.6, 0.8, 0.2]];
 function vegKind(b, r) {
   switch (b) {
@@ -84,7 +84,7 @@ function vegKind(b, r) {
     case B_FOREST: return r < 0.5 ? 'oak' : (r < 0.65 ? 'pine' : 'birch');
     case B_JUNGLE: return r < 0.55 ? 'jungle' : (r < 0.8 ? 'palm' : 'oak');
     case B_SAVANNA: return r < 0.85 ? 'acacia' : 'oak';
-    case B_DESERT: return r < 0.85 ? 'cactus' : 'palm';
+    case B_DESERT: return r < 0.7 ? 'cactus' : 'palm';
     case B_SWAMP: return r < 0.65 ? 'willow' : 'oak';
     case B_BIRCH: return r < 0.9 ? 'birch' : 'oak';
     default: return 'cactus';
@@ -153,6 +153,21 @@ export function scatterGoofy(env, h, density, G_T) {
     env.circles.push(x, z, (kind === 'jungle' ? 0.8 : 0.55) * sc + 0.1, y + G_T[kind].h * syy);
     count++;
   }
+  for (let t = 0, ns = 0; t < 50 && ns < 8; t++) {                             // rivages : palmiers (climats chauds) ou roseaux (autres), juste au-dessus de l'eau
+    const x = x0 + rng() * CELL, z = z0 + rng() * CELL, keep = rng(), pick = rng(), s = 0.9 + rng() * 0.6, ry = rng() * 6.283, v = rng();
+    if (near(x, z, 6) || !ok(x, z)) continue;
+    const y = hAt(x, z);
+    if (y < 0.5 || y > 3.4 || Math.abs(hAt(x + 2, z) - y) / 2 > 0.5) continue;
+    biomeWeights(x, z);
+    const bi = roulette(pick);
+    if (bi <= B_TAIGA || keep > 0.4 * density) continue;
+    if ((bi === B_JUNGLE || bi === B_SAVANNA || bi === B_DESERT) && v < 0.75) {
+      put('palm', x, z, y, s, s * (0.95 + rng() * 0.3), s, -0.15, leafTint(bi, rng, 'palm'), ry); env.circles.push(x, z, 0.45 * s, y + G_T.palm.h * s); ns++;
+    } else if (!env.far) {
+      for (let q = 0; q < 3; q++) put('grass', x + (rng() - 0.5) * 2, z + (rng() - 0.5) * 2, y, 1.1, 2.2 + rng() * 1.2, 1.1, -0.05, leafTint(bi, rng, 'grass'), rng() * 6.283);
+      ns++;
+    }
+  }
   if (env.far) return;
   let nb = 0;
   for (let t = 0; t < 32 && nb < 26; t++) {                                    // buissons
@@ -185,7 +200,8 @@ export function scatterGoofy(env, h, density, G_T) {
     biomeWeights(x, z);
     const bi = roulette(pick);
     if (keep > GRASSD[bi] * density) continue;
-    put('grass', x, z, y, s, s * (0.8 + rng() * 0.6), s, -0.05, leafTint(bi, rng, 'grass'), ry); ng++;
+    const reed = bi === B_SWAMP ? 2.3 : 1;                                     // marais : roseaux (herbes hautes)
+    put('grass', x, z, y, s * (reed > 1 ? 1.1 : 1), s * (0.8 + rng() * 0.6) * reed, s * (reed > 1 ? 1.1 : 1), -0.05, leafTint(bi, rng, 'grass'), ry); ng++;
   }
   let nr = 0;
   for (let t = 0; t < 36 && nr < 14; t++) {                                    // rochers

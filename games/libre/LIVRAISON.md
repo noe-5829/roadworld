@@ -1,13 +1,11 @@
-# MESSAGE POUR LE CHEF — livraison 25 (Libre : badlands, désert, savane, marais — remplace les zips 22 à 24)
+# MESSAGE POUR LE CHEF — livraison 27 (Libre : retouches de biomes, rivages, lampadaires) — contient le zip 26
 
-**Fait**
-- Badlands : 3× plus de roches + pitons rocheux hauts ; désert : roches ×2 (`common/world/vegetation/goofy.js`). (Reprise du zip 22, pas encore fusionné.)
-- Marais : le relief est plus bas et ondulé, avec des mares (17 % de la surface sous le niveau de l'eau, jusqu'à −3 m) au lieu d'un plateau sombre à 16 m au-dessus de la mer (`common/world/relief.js`). Rives herbeuses (plus de sable) dans `common/world/terrain.js`. Captures vues : mare avec saules et arbres.
-- Concerne aussi Goofy (même relief) : son marais devient bas avec mares. Si Noé préfère l'ancien plateau, il suffit de revenir sur la ligne « marais » de `relief.js`.
+**Fait** (`common/world/vegetation/goofy.js`, `common/world/shape.js`, `common/world/houses.js`)
+- Les 5 retouches du zip 26 (toundra, plaines, roseaux de marais, désert, rives « Marais » ; savane ×1,9 d'arbres) : toujours pas fusionnées dans `main` au moment de cette livraison.
+- Nouveau — rivages : palmiers (jungle, savane, désert) ou touffes de roseaux (autres climats chauds) juste au-dessus de l'eau (0,5 à 3,4 m), là où la végétation ne poussait pas du tout.
+- Nouveau — maisons de plaine : lampadaire devant la porte (poteau + lanterne chaude).
 
-**Vérifié** : `check-imports` OK, `check-licenses` OK, smoke libre et goofy 0 erreur. Rien mesuré sur un vrai M1.
+**Vérifié** : `check-imports` OK, `check-licenses` OK, smoke libre et goofy 0 erreur. **Non vu en capture** : les rivages (aucun rivage chaud trouvé près des points testés : jungle/savane sont à l'intérieur des terres) et le lampadaire (petit, pas cadré). Rien mesuré sur un vrai M1.
 
-- Savane : arbres ×1,9 (densité 0,07 → 0,13, acacias et roches visibles sur capture).
-**Aussi** : la rive d’une mare de marais s’appelle « Marais » et non « Plage » (`shape.js`).
-**Pas fait** : roseaux/nénuphars ; rails du Train Pack abandonnés (modèle rigide).
+**Pas fait** : nénuphars, oasis du désert, lampadaires de village hors maisons de plaine, lumières réelles des lampadaires (décor seulement).
 **Bloquant** : rien.

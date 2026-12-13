@@ -1954,24 +1954,25 @@
     const mkAmmo = () => h("div", { class: "h-ammo rw-num", hidden: true });
     const mkNitro = () => h("div", { class: "g-bar", hidden: true }, h("span", { class: "h-tt", text: "NITRO" }), h("div", { class: "rw-bar", style: { "--c": "var(--rw-sky)" } }, h("i")));
     const mkHint = () => h("div", { class: "h-hint", hidden: true });
+    const mkDock = (health, speed, ammo, nitro) => h("div", { class: "h-dock" }, health, h("div", { class: "h-mid" }, speed, ammo), nitro);
     const BUILD = {
       arcade() {
-        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act2 = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
-        Object.assign(refs, { score, map, slots, lamps, timer, action: act2, health, speed, ammo, hint });
+        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act2 = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint();
+        Object.assign(refs, { score, map, slots, lamps, timer, action: act2, health, speed, ammo, nitro, hint });
         return [
           h("div", { class: "a-tl" }, map, h("div", { class: "h-info" }, score, cash), slots),
           h("div", { class: "a-tc" }, lamps),
           h("div", { class: "a-tr" }, timer),
           h("div", { class: "a-br" }, act2),
-          h("div", { class: "a-bl h-vital" }, health, speed, ammo),
+          mkDock(health, speed, ammo, nitro),
           hint
         ];
       },
       libre() {
-        const cash = mkCash(), map = mkMap(), timer = mkTimer(), act2 = mkAction(), health = mkHealth(), speed = mkSpeed(), hint = mkHint(), slots = mkSlots();
-        Object.assign(refs, { map, timer, action: act2, health, speed, hint, slots, lamps: mkLamps() });
+        const cash = mkCash(), map = mkMap(), timer = mkTimer(), act2 = mkAction(), health = mkHealth(), speed = mkSpeed(), nitro = mkNitro(), hint = mkHint(), slots = mkSlots();
+        Object.assign(refs, { map, timer, action: act2, health, speed, nitro, hint, slots, lamps: mkLamps() });
         act2.classList.add("rw-btn--small");
-        return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), h("div", { class: "l-bl h-vital" }, health), h("div", { class: "l-br" }, speed, act2), hint];
+        return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), mkDock(health, speed, null, nitro), h("div", { class: "l-br" }, act2), hint];
       },
       goofy() {
         const cash = mkCash(), score = mkScore(), lamps = mkLamps(5), timer = mkTimer(), act2 = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
@@ -1989,7 +1990,7 @@
           panel2,
           h("div", { class: "g-tc" }, lamps),
           h("div", { class: "g-top" }, cash, timer),
-          h("div", { class: "g-bc" }, health, h("div", { class: "g-mid" }, speed, ammo), nitro),
+          mkDock(health, speed, ammo, nitro),
           h("div", { class: "g-br" }, act2),
           hint
         ];

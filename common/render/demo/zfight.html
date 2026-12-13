@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Road World · banc de z-fighting</title>
+<style>body{font:14px system-ui;background:#14151a;color:#eee;margin:12px} table{border-collapse:collapse} td,th{border:1px solid #444;padding:3px 8px;text-align:right} th{background:#222} pre{background:#0c0d11;padding:8px}</style></head>
+<body><h3>Banc de z-fighting : deux plans parallèles séparés de δ, vus de 3 m de haut</h3>
+<p>Pire cas (le plan du dessous est dessiné en dernier : à égalité de profondeur quantifiée, c'est lui qui s'affiche). Part des pixels où le <b>mauvais</b> plan (le plus bas) gagne, par tranche de distance au sol. Plus petit = mieux. Fait à partir de <code>../../../vendor/three/three.min.js</code>, aucun réseau.</p>
+<canvas id="c" width="800" height="600" style="display:none"></canvas><div id="out">calcul…</div><pre id="raw"></pre>
+<script src="../../../vendor/three/three.min.js"></script>
+<script>
+(() => {
+  const W = 800, H = 600, FOV = 60, CAMH = 3, BINS = [[30, 60], [60, 120], [120, 250], [250, 500], [500, 1000]];
+  const canvas = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+  r.setSize(W, H, false); r.setClearColor(0x000000);
+  const gl = r.getContext(), depthBits = gl.getParameter(gl.DEPTH_BITS);
+  function run(near, far, delta) {
+    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, W / H, near, far);
+    const geo = new THREE.PlaneGeometry(6000, 6000); geo.rotateX(-Math.PI / 2);
+    const a = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff0000 })), b = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x00ff00 }));
+    a.position.y = 0; b.position.y = delta; a.position.z = b.position.z = -2950; scene.add(b, a);       // b est AU-DESSUS : il doit gagner partout ; pire cas : le plan du dessous est dessiné EN DERNIER (à égalité de profondeur, le dernier dessiné gagne)
+    cam.position.set(0, CAMH, 0); cam.lookAt(0, CAMH, -100); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    r.render(scene, cam);
+    const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const f = (H / 2) / Math.tan(FOV * Math.PI / 360), res = BINS.map(() => [0, 0]);
+    for (let y = 0; y < H; y++) {                                                                       // y = 0 en bas de l'image
+      const below = (H / 2 - 0.5) - y;                                                                  // pixels sous l'horizon (y = 0 en bas de l'image)
+      if (below <= 0) continue;                                                                         // rangées sous l'horizon seulement
+      const d = CAMH * f / below;                                                                       // distance au sol de cette rangée
+      const bi = BINS.findIndex(([lo, hi]) => d >= lo && d < hi); if (bi < 0) continue;
+      for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, red = px[i] > 128 && px[i + 1] < 128, green = px[i + 1] > 128 && px[i] < 128; if (red || green) { res[bi][1]++; if (red) res[bi][0]++; } }
+    }
+    scene.traverse(() => {}); geo.dispose(); a.material.dispose(); b.material.dispose();
+    return res.map(([bad, tot]) => (tot ? 100 * bad / tot : null));
+  }
+  const NEAR = [0.1, 0.3, 0.5, 1.0], FAR = [2000, 1000], DELTA = [0.02, 0.05, 0.1, 0.2], rows = [], out = [];
+  for (const far of FAR) for (const near of NEAR) for (const d of DELTA) { const v = run(near, far, d); rows.push({ near, far, delta: d, v }); }
+  let html = `<p>Tampon de profondeur : <b>${depthBits} bits</b> · caméra 60°, hauteur ${CAMH} m</p>`;
+  for (const far of FAR) {
+    html += `<h4>plan lointain = ${far} m</h4><table><tr><th>plan proche</th><th>δ (cm)</th>${BINS.map((b) => `<th>${b[0]}–${b[1]} m</th>`).join('')}</tr>`;
+    for (const x of rows.filter((q) => q.far === far)) html += `<tr><td>${x.near}</td><td>${x.delta * 100}</td>${x.v.map((p) => `<td style="color:${p == null ? '#888' : p > 5 ? '#f77' : p > 0.5 ? '#fc6' : '#7d7'}">${p == null ? '—' : p.toFixed(p < 10 ? 1 : 0) + ' %'}</td>`).join('')}</tr>`;
+    html += '</table>';
+  }
+  document.getElementById('out').innerHTML = html; document.getElementById('raw').textContent = JSON.stringify({ depthBits, rows });
+  window.__zfight = { depthBits, rows };
+})();
+</script></body></html>

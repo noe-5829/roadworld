@@ -1954,24 +1954,25 @@
     const mkAmmo = () => h("div", { class: "h-ammo rw-num", hidden: true });
     const mkNitro = () => h("div", { class: "g-bar", hidden: true }, h("span", { class: "h-tt", text: "NITRO" }), h("div", { class: "rw-bar", style: { "--c": "var(--rw-sky)" } }, h("i")));
     const mkHint = () => h("div", { class: "h-hint", hidden: true });
+    const mkDock = (health, speed, ammo, nitro) => h("div", { class: "h-dock" }, health, h("div", { class: "h-mid" }, speed, ammo), nitro);
     const BUILD = {
       arcade() {
-        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), hint = mkHint();
-        Object.assign(refs, { score, map, slots, lamps, timer, action: act, health, speed, ammo, hint });
+        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint();
+        Object.assign(refs, { score, map, slots, lamps, timer, action: act, health, speed, ammo, nitro, hint });
         return [
           h("div", { class: "a-tl" }, map, h("div", { class: "h-info" }, score, cash), slots),
           h("div", { class: "a-tc" }, lamps),
           h("div", { class: "a-tr" }, timer),
           h("div", { class: "a-br" }, act),
-          h("div", { class: "a-bl h-vital" }, health, speed, ammo),
+          mkDock(health, speed, ammo, nitro),
           hint
         ];
       },
       libre() {
-        const cash = mkCash(), map = mkMap(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), hint = mkHint(), slots = mkSlots();
-        Object.assign(refs, { map, timer, action: act, health, speed, hint, slots, lamps: mkLamps() });
+        const cash = mkCash(), map = mkMap(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), nitro = mkNitro(), hint = mkHint(), slots = mkSlots();
+        Object.assign(refs, { map, timer, action: act, health, speed, nitro, hint, slots, lamps: mkLamps() });
         act.classList.add("rw-btn--small");
-        return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), h("div", { class: "l-bl h-vital" }, health), h("div", { class: "l-br" }, speed, act), hint];
+        return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), mkDock(health, speed, null, nitro), h("div", { class: "l-br" }, act), hint];
       },
       goofy() {
         const cash = mkCash(), score = mkScore(), lamps = mkLamps(5), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
@@ -1989,7 +1990,7 @@
           panel,
           h("div", { class: "g-tc" }, lamps),
           h("div", { class: "g-top" }, cash, timer),
-          h("div", { class: "g-bc" }, health, h("div", { class: "g-mid" }, speed, ammo), nitro),
+          mkDock(health, speed, ammo, nitro),
           h("div", { class: "g-br" }, act),
           hint
         ];
@@ -3978,11 +3979,42 @@ void main() {
   });
 
   // common/sky/shadows.js
+  function installShadowShader(THREE) {
+    if (patched.has(THREE)) return;
+    patched.add(THREE);
+    const C = THREE.ShaderChunk;
+    const re = /directLight\.color \*= all\( bvec2\( directLight\.visible, receiveShadow \) \) \? getShadow\( directionalShadowMap\[ i \][^;]*;/;
+    if (!re.test(C.lights_fragment_begin) || !C.shadowmap_pars_fragment.includes("float getShadow")) return;
+    const original = C.lights_fragment_begin.match(re)[0];
+    C.lights_fragment_begin = C.lights_fragment_begin.replace(re, `
+#if UNROLLED_LOOP_INDEX == 0
+	{
+		float sh = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize * 0.8, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+		sh = mix( 1.0, sh, 1.0 - smoothstep( 0.80, 1.0, skyShadowEdge( vDirectionalShadowCoord[ 0 ] ) ) );
+		#if NUM_DIR_LIGHT_SHADOWS >= 2
+		float wn = 1.0 - smoothstep( 0.72, 0.94, skyShadowEdge( vDirectionalShadowCoord[ 1 ] ) );
+		if ( wn > 0.0 ) sh = mix( sh, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize * 0.75, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), wn );
+		#endif
+		directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? sh : 1.0;
+	}
+#elif UNROLLED_LOOP_INDEX == 1 && NUM_DIR_LIGHT_SHADOWS >= 2
+	// carte proche : sa lumi\xE8re est \xE0 z\xE9ro, tout passe par la lumi\xE8re 0
+#else
+	${original}
+#endif
+`);
+    const end = C.shadowmap_pars_fragment.lastIndexOf("#endif");
+    C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, end) + "	float skyShadowEdge( vec4 c ) { vec2 p = abs( c.xy / c.w * 2.0 - 1.0 ); return max( p.x, p.y ); }\n" + C.shadowmap_pars_fragment.slice(end);
+  }
   function createShadowRig(ctx2, sun, { flat = false, enabled = true, halfRate = false } = {}) {
     const THREE = ctx2.THREE;
     const r = ctx2.renderer;
-    const rig = { enabled, halfRate, extent: 0, size: 0 };
-    const right = new THREE.Vector3(), up = new THREE.Vector3(), snapped = new THREE.Vector3(), dir = new THREE.Vector3();
+    installShadowShader(THREE);
+    const near = new THREE.DirectionalLight(16777215, 0);
+    near.shadow.camera.near = 1;
+    near.castShadow = false;
+    const rig = { enabled, halfRate, extent: 0, size: 0, near, cascade: false, nearSize: 0, lights: [near, near.target] };
+    const right = new THREE.Vector3(), up = new THREE.Vector3(), snapped = new THREE.Vector3(), dir = new THREE.Vector3(), snappedN = new THREE.Vector3();
     const focus = new THREE.Vector3(), pending2 = new THREE.Vector3();
     let frame = 0, prevAuto = r.shadowMap.autoUpdate, prevEnabled = r.shadowMap.enabled, prevType = r.shadowMap.type;
     if (enabled) {
@@ -3993,8 +4025,9 @@ void main() {
     }
     rig.configure = (tier) => {
       if (!enabled) return;
-      const size = Math.min(2048, Math.max(1024, tier.shadowMapSize || 1024));
       const extent = tier.shadowDistance || 80;
+      const cascade = !flat && extent >= 80;
+      const size = Math.min(2048, Math.max(1024, tier.shadowMapSize || 1024)) / (cascade && extent < 110 ? 2 : 1);
       const cam = sun.shadow.camera;
       cam.left = -extent;
       cam.right = extent;
@@ -4015,6 +4048,25 @@ void main() {
       sun.shadow.bias = -4e-4;
       sun.shadow.normalBias = texel * 1.6;
       sun.shadow.radius = flat ? 1 : 1.6;
+      rig.cascade = cascade;
+      near.castShadow = cascade;
+      const nc = near.shadow.camera;
+      nc.left = -NEAR_EXTENT;
+      nc.right = NEAR_EXTENT;
+      nc.top = NEAR_EXTENT;
+      nc.bottom = -NEAR_EXTENT;
+      nc.far = NEAR_EXTENT * 4.5;
+      nc.updateProjectionMatrix();
+      if (cascade && rig.nearSize !== 2048) {
+        rig.nearSize = 2048;
+        near.shadow.mapSize.set(2048, 2048);
+        if (near.shadow.map) {
+          near.shadow.map.dispose();
+          near.shadow.map = null;
+        }
+      }
+      near.shadow.bias = -2e-4;
+      near.shadow.normalBias = 2 * NEAR_EXTENT / 2048 * 1.8;
     };
     rig.set = (x, y, z, lightDir) => {
       pending2.set(x, y, z);
@@ -4038,6 +4090,13 @@ void main() {
       snapped.set(0, 0, 0).addScaledVector(right, x).addScaledVector(up, y).addScaledVector(dir, d);
       sun.target.position.copy(snapped);
       sun.position.copy(snapped).addScaledVector(dir, rig.extent * 2.2);
+      if (rig.cascade) {
+        const tn = 2 * NEAR_EXTENT / rig.nearSize;
+        const xn = Math.round(focus.dot(right) / tn) * tn, yn = Math.round(focus.dot(up) / tn) * tn;
+        snappedN.set(0, 0, 0).addScaledVector(right, xn).addScaledVector(up, yn).addScaledVector(dir, d);
+        near.target.position.copy(snappedN);
+        near.position.copy(snappedN).addScaledVector(dir, NEAR_EXTENT * 2.2);
+      }
       return true;
     };
     rig.dispose = () => {
@@ -4045,14 +4104,22 @@ void main() {
         sun.shadow.map.dispose();
         sun.shadow.map = null;
       }
+      if (near.shadow.map) {
+        near.shadow.map.dispose();
+        near.shadow.map = null;
+      }
+      near.castShadow = false;
       r.shadowMap.autoUpdate = prevAuto;
       r.shadowMap.enabled = prevEnabled;
       r.shadowMap.type = prevType;
     };
     return rig;
   }
+  var NEAR_EXTENT, patched;
   var init_shadows = __esm({
     "common/sky/shadows.js"() {
+      NEAR_EXTENT = 40;
+      patched = /* @__PURE__ */ new WeakSet();
     }
   });
 
@@ -4549,6 +4616,7 @@ void main() {
       if (precip) precip.strike(distance, intensity);
     };
     const rig = createShadowRig(ctx2, sun, { flat, enabled: opts.shadows !== false, halfRate: !!opts.shadowsHalfRate });
+    group.add(...rig.lights);
     rig.configure(tier());
     if (!ctx2.scene.background || !ctx2.scene.background.isColor) ctx2.scene.background = new THREE.Color();
     let ownFog = false, fogScale = 1, camDist = 0;
