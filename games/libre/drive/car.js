@@ -50,8 +50,8 @@ export function createCar(ctx, world, fx) {
       if (beams) beams.dispose();
       if (stuntHud) stuntHud.destroy(); if (tracker) tracker.dispose();
       veh = createVehicle(ctx, { model: spec.model, style: 'lowpoly', color: spec.color, physics: 'realistic', detail: 'high', halos: true, world: vworld });
-      // voiture plus vive que le préréglage « realistic » brut (trop lente en jeu libre) : réglage propre à Libre, en attendant un préréglage dédié de l'Agent 8
-      Object.assign(veh.P, { accel: 30, maxRoad: 68, maxOff: 46, brake: 48, steerRate: 2.0, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
+      // ×3 sur demande de Noé (13 déc.) : accel 90, maxRoad 204 m/s (≈ 735 km/h), maxOff 138 ; voiture plus vive que le préréglage « realistic » brut : réglage propre à Libre, en attendant un préréglage dédié de l'Agent 8
+      Object.assign(veh.P, { accel: 90, maxRoad: 204, maxOff: 138, brake: 96, steerRate: 2.0, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
       Reflect.set(globalThis, '__rw', { veh });                           // outil de test (console) : __rw.veh.P.maxRoad *= 4 ; ne sert pas au jeu
       baseP = { accel: veh.P.accel, maxRoad: veh.P.maxRoad, maxOff: veh.P.maxOff, latOff: veh.P.latOff, restitution: veh.P.restitution };
       veh.damageScale = 0.5;                                              // dégâts visibles mais jamais fatals (réparation automatique)
