@@ -2,88 +2,42 @@
 import { GS } from '../engine/shared.js';
 import { addSplat, bleed } from '../fx/fx.js';
 import { $, save } from '../player/player-1.js';
-import { scene } from '../render/render.js';
-import { bgeo, paint, xform } from '../tools/tools.js';
+import { camera, renderer, scene } from '../render/render.js';
+import { LIBRARY, createCreature, isLoaded, loadLibrary } from '../../../common/creatures/index.js';
 import { biomeAt, clamp, normAngle, roadOffset, rouletteBiome, surfaceAt } from '../world/world.js';
 
 // ======== animals/52-animals.js ========
 // ================= animaux =================
 export const animals = [];
-const MAXA = 44;
+const MAXA = 14;                                                       // animaux à squelette : ~7 appels de rendu chacun
 let animalTimer = 0.25;
-const SPECIES = {
-  deer:    { col: 0x8b5a2b, dark: 0x4a3020, len: 1.5, wid: 0.5, hgt: 0.6, legH: 0.85, lw: 0.09, neck: 0.55, nw: 0.18, hw: 0.2, hh: 0.22, hl: 0.38, antlers: true },
-  cow:     { col: 0xf4f4f0, dark: 0x2a2a2a, headCol: 0x2a2a2a, len: 2.0, wid: 0.85, hgt: 0.8, legH: 0.65, lw: 0.14, neck: 0.3, nw: 0.4, hw: 0.38, hh: 0.38, hl: 0.5, spots: true },
-  sheep:   { col: 0xeeeadf, dark: 0x3a3330, headCol: 0x3a3330, len: 1.1, wid: 0.7, hgt: 0.65, legH: 0.45, lw: 0.08, neck: 0.15, nw: 0.25, hw: 0.2, hh: 0.24, hl: 0.3 },
-  camel:   { col: 0xc79a58, dark: 0x8a6a3a, len: 2.3, wid: 0.8, hgt: 0.9, legH: 1.25, lw: 0.13, neck: 1.1, nw: 0.22, hw: 0.22, hh: 0.3, hl: 0.5, hump: true },
-  zebra:   { col: 0xf0f0f0, dark: 0x222222, len: 2.0, wid: 0.6, hgt: 0.8, legH: 1.0, lw: 0.1, neck: 0.55, nw: 0.22, hw: 0.22, hh: 0.3, hl: 0.5, stripes: true },
-  bear:    { col: 0xf5f7fa, dark: 0xdfe5ea, len: 2.4, wid: 1.1, hgt: 1.1, legH: 0.7, lw: 0.3, neck: 0.3, nw: 0.6, hw: 0.55, hh: 0.5, hl: 0.7 },
-  panther: { col: 0x1d1d20, dark: 0x111113, len: 1.7, wid: 0.5, hgt: 0.5, legH: 0.55, lw: 0.12, neck: 0.25, nw: 0.3, hw: 0.3, hh: 0.3, hl: 0.4, feline: true },
-  wolf:    { col: 0x777b80, dark: 0x34383d, len: 1.8, wid: 0.62, hgt: 0.65, legH: 0.78, lw: 0.12, neck: 0.42, nw: 0.25, hw: 0.25, hh: 0.28, hl: 0.5, pointed: true },
-  fox:     { col: 0xc66a27, dark: 0x35251b, len: 1.15, wid: 0.42, hgt: 0.45, legH: 0.48, lw: 0.085, neck: 0.25, nw: 0.22, hw: 0.2, hh: 0.22, hl: 0.38, pointed: true, bushyTail: true },
-  boar:    { col: 0x57402e, dark: 0x2c211a, len: 1.55, wid: 0.78, hgt: 0.78, legH: 0.48, lw: 0.15, neck: 0.22, nw: 0.38, hw: 0.32, hh: 0.28, hl: 0.4, tusks: true },
-  rabbit:  { col: 0xb7a99a, dark: 0x65574d, len: 0.55, wid: 0.38, hgt: 0.38, legH: 0.22, lw: 0.07, neck: 0.12, nw: 0.17, hw: 0.18, hh: 0.2, hl: 0.23, longEars: true },
-  horse:   { col: 0x80502e, dark: 0x211813, len: 1.9, wid: 0.62, hgt: 0.8, legH: 1.0, lw: 0.105, neck: 0.75, nw: 0.28, hw: 0.24, hh: 0.28, hl: 0.42 },
-  bison:   { col: 0x493326, dark: 0x241a15, len: 2.0, wid: 1.0, hgt: 1.2, legH: 0.62, lw: 0.2, neck: 0.48, nw: 0.48, hw: 0.42, hh: 0.42, hl: 0.55, hump: true }
-};
+// Les animaux viennent de la BIBLIOTHÈQUE (common/creatures/glb.js : modèles animés Quaternius, squelette et animations du pack). Plus aucun animal codé à la main.
+// Chargement à la demande (~2 Mo par espèce, une ou deux à la fois, jamais tout au démarrage) ; un animal à squelette coûte 4 à 8 appels de rendu : on en garde peu
+// (MAXA) et le module fige puis masque ceux qui sont loin (niveau de détail). Biomes de Goofy : 0 toundra, 1 taïga, 2 plaine, 3 forêt, 4 jungle, 5 savane, 6 désert, 7 badlands, 8 marais, 9 bouleaux.
 const SPECIES_BY_BIOME = [
-  ['bear', 'wolf', 'rabbit'], ['deer', 'wolf', 'fox'], ['cow', 'sheep', 'horse', 'rabbit'],
-  ['deer', 'boar', 'fox'], ['panther', 'boar'], ['zebra', 'horse', 'boar'],
-  ['camel', 'rabbit'], ['camel', 'bison'], ['boar', 'deer', 'fox'], ['deer', 'rabbit', 'sheep', 'fox']
+  ['lib_wolf', 'lib_husky', 'lib_fox'], ['lib_stag', 'lib_deer', 'lib_wolf', 'lib_fox'], ['lib_cow', 'lib_bull', 'lib_horse', 'lib_horse_white'],
+  ['lib_deer', 'lib_stag', 'lib_fox', 'lib_wolf'], ['lib_fox', 'lib_wolf'], ['lib_horse', 'lib_donkey', 'lib_alpaca'],
+  ['lib_donkey', 'lib_alpaca'], ['lib_bull', 'lib_donkey', 'lib_alpaca'], ['lib_deer', 'lib_fox', 'lib_bull'], ['lib_deer', 'lib_stag', 'lib_fox']
 ];
-const HERD = { deer: 3, cow: 4, sheep: 4, camel: 2, zebra: 3, bear: 1, panther: 1, wolf: 2, fox: 2, boar: 2, rabbit: 3, horse: 3, bison: 2 };
+const HERD = { lib_deer: 3, lib_stag: 2, lib_cow: 3, lib_bull: 2, lib_horse: 3, lib_horse_white: 2, lib_donkey: 2, lib_alpaca: 3, lib_wolf: 2, lib_fox: 2, lib_husky: 2, lib_shiba: 2 };
+const LEGACY_ID = { cow: 'lib_cow', bull: 'lib_bull', deer: 'lib_deer', stag: 'lib_stag', horse: 'lib_horse', donkey: 'lib_donkey', alpaca: 'lib_alpaca', fox: 'lib_fox', wolf: 'lib_wolf', husky: 'lib_husky', shiba: 'lib_shiba' };
 
-// Chaque espèce est fusionnée en UN maillage (corps) + 4 pattes : 5 appels de dessin au lieu d'une trentaine.
-const animalMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const sphGeos = new Map();
-const animalGeos = new Map();
 export function sph(seg) { let g = sphGeos.get(seg); if (!g) { g = new THREE.SphereGeometry(1, seg, Math.max(4, Math.round(seg * 0.65))); sphGeos.set(seg, g); } return g; }
-function buildAnimal(name) {
-  let e = animalGeos.get(name); if (e) return e;
-  const o = SPECIES[name], parts = [];
-  const add = (geo, hex, x, y, z, rx, ry, rz, sx, sy, sz) => { const g = paint(GS.plain(geo), hex); xform(g, x, y, z, rx, ry, rz, sx, sy, sz); parts.push(g); };
-  const S = (sx, sy, sz, hex, x, y, z, seg, rx, ry, rz) => add(sph(seg || 10), hex, x, y, z, rx, ry, rz, sx, sy, sz);
-  const B = (w, h, d, hex, x, y, z) => add(bgeo(w, h, d), hex, x, y, z);
-  const body = o.col, dark = o.dark || o.col, hc = o.headCol || o.col;
-  const by = o.legH + o.hgt / 2, topY = o.legH + o.hgt;
-  S(o.wid * 0.57, o.hgt * 0.62, o.len * 0.56, body, 0, by, 0, 12);
-  S(o.nw * 0.62, o.neck * 0.72, o.nw * 0.62, body, 0, topY + o.neck * 0.42, -o.len / 2 + 0.18, 9);
-  const hy = topY + o.neck * 0.82 + o.hh * 0.28, hz = -o.len / 2 - o.hl * 0.28;
-  S(o.hw * 0.68, o.hh * 0.7, o.hl * 0.58, hc, 0, hy, hz, 10);
-  S(o.hw * 0.42, o.hh * 0.28, o.hl * 0.28, dark, 0, hy - o.hh * 0.16, hz - o.hl * 0.42, 8);
-  for (const sx of [-1, 1]) {
-    S(0.035, 0.035, 0.025, 0x08090a, sx * o.hw * 0.42, hy + o.hh * 0.08, hz - o.hl * 0.22, 5);
-    const earY = hy + o.hh * 0.52;
-    if (o.longEars) S(0.065, 0.23, 0.075, dark, sx * o.hw * 0.45, earY + 0.12, hz + 0.015, 6, 0, 0, sx * -0.18);
-    else S(0.095, 0.12, 0.09, dark, sx * o.hw * 0.58, earY, hz + 0.02, 6);
-  }
-  S(o.wid * 0.22, o.hgt * 0.28, o.len * 0.22, dark, 0, by + o.hgt * 0.03, o.len * 0.48, 7);
-  if (o.bushyTail) S(0.16, 0.17, 0.42, dark, 0, by + 0.05, o.len * 0.68, 8);
-  if (o.feline) S(0.07, 0.07, 0.65, dark, 0, by, o.len * 0.72, 6);
-  if (o.pointed) S(o.hw * 0.38, o.hh * 0.25, o.hl * 0.42, hc, 0, hy - 0.03, hz - o.hl * 0.52, 7, -0.12);
-  if (o.tusks) for (const sx of [-1, 1]) add(new THREE.ConeGeometry(0.055, 0.22, 6), 0xe8dfc9, sx * o.hw * 0.5, hy - 0.06, hz - 0.04, 0, 0, sx * 0.3);
-  if (o.antlers) for (const sx of [-1, 1]) { B(0.04, 0.45, 0.04, dark, sx * 0.1, topY + o.neck + o.hh + 0.05, -o.len / 2 - 0.05); B(0.04, 0.04, 0.3, dark, sx * 0.1, topY + o.neck + o.hh + 0.25, -o.len / 2 - 0.15); }
-  if (o.hump) S(0.48, 0.42, 0.52, body, 0, topY + 0.12, -0.12, 9);
-  if (o.spots) { B(o.wid + 0.02, 0.35, 0.55, dark, 0, by + 0.1, 0.25); B(o.wid + 0.02, 0.3, 0.4, dark, 0, by - 0.05, -0.55); }
-  if (o.stripes) for (let i = -3; i <= 2; i++) B(o.wid + 0.02, o.hgt + 0.02, 0.08, dark, 0, by, i * 0.3);
-  const leg = paint(GS.plain(new THREE.BoxGeometry(o.lw, o.legH, o.lw)), dark); leg.translate(0, -o.legH / 2, 0);
-  const legPos = [];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) legPos.push([sx * o.wid * 0.38, o.legH, sz * o.len * 0.36, (sx * sz > 0) ? 0 : Math.PI]);
-  e = { geo: GS.mergeGeos(parts), leg, legPos };
-  animalGeos.set(name, e);
-  return e;
+const loading = new Set();
+function ensureLoad(id) {                                            // chargement en arrière-plan, deux à la fois au plus
+  if (loading.has(id) || loading.size >= 2 || isLoaded(THREE, id)) return;
+  loading.add(id);
+  loadLibrary(THREE, [id]).then(() => {
+    try { const t = makeAnimal(id); t.g.position.set(0, -500, 0); scene.add(t.g); renderer.compile(scene, camera); scene.remove(t.g); t.glb.dispose(); } catch (e) { /* le préchauffage est facultatif */ }   // le shader des animaux est compilé ici, pas au premier animal visible
+  }).catch(() => {}).then(() => loading.delete(id));
 }
+/** Un animal de la bibliothèque (le modèle doit être chargé : voir ensureLoad). name = id « lib_… » ou nom d'espèce de la v17 (cow, deer…). */
 export function makeAnimal(name) {
-  const e = buildAnimal(name);
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(e.geo, animalMat); body.castShadow = true; g.add(body);
-  const legs = [];
-  for (const lp of e.legPos) {
-    const pv = new THREE.Group(); pv.position.set(lp[0], lp[1], lp[2]);
-    pv.add(new THREE.Mesh(e.leg, animalMat)); g.add(pv);
-    legs.push({ pv, ph: lp[3] });
-  }
-  return { g, legs, body };
+  const id = LIBRARY[name] ? name : LEGACY_ID[name] || 'lib_cow';
+  if (!isLoaded(THREE, id)) { ensureLoad(id); return { g: new THREE.Group(), legs: [], body: { castShadow: false }, glb: null, name: LIBRARY[id].legacy }; }   // pas encore chargé (le préchauffage du menu appelle makeAnimal tôt) : coquille vide, chargement lancé
+  const cr = createCreature(id, { THREE, shadows: false });
+  return { g: cr.group, legs: [], body: { castShadow: false }, glb: cr, name: LIBRARY[id].legacy };
 }
 
 export const auraGeo = new THREE.SphereGeometry(1, 14, 10);
@@ -91,7 +45,7 @@ export const auraMats = [null,
   new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }),
   new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending })];
 function spawnAnimalHerd() {
-  const ang = Math.random() * Math.PI * 2, dist = 55 + Math.random() * 420;
+  const ang = Math.random() * Math.PI * 2, dist = 55 + Math.random() * 300;
   const x = GS.P.x + Math.cos(ang) * dist, z = GS.P.z + Math.sin(ang) * dist;
   if (Math.abs(roadOffset(x, z)) < 11) return;
   if (GS.CITY.mask(x, z) > 0.05) return;
@@ -102,6 +56,7 @@ function spawnAnimalHerd() {
   const b = rouletteBiome(Math.random());
   const list = SPECIES_BY_BIOME[b];
   const name = list[Math.floor(Math.random() * list.length)];
+  if (!isLoaded(THREE, name)) { ensureLoad(name); return; }            // pas encore chargé : on le demande, l'espèce arrivera au prochain essai
   const n = Math.min(HERD[name] + (Math.random() < 0.7 ? 1 : 0), MAXA - animals.length);
   for (let i = 0; i < n; i++) {
     const m = makeAnimal(name);
@@ -110,29 +65,32 @@ function spawnAnimalHerd() {
     m.g.scale.setScalar(sc);
     let aura = null;
     if (tier) {
-      const S = SPECIES[name], H = S.legH + S.hgt + S.neck * 0.6;
+      const I = m.glb.info, H = I.height;
       aura = new THREE.Mesh(auraGeo, auraMats[tier]);
-      aura.scale.set(S.wid * 0.9 + 0.5, H * 0.62, S.len * 0.85 + 0.2);
+      aura.scale.set(I.length * 0.42 + 0.5, H * 0.62, I.length * 0.55 + 0.2);
       aura.position.y = H * 0.5;
       m.g.add(aura);
     }
     scene.add(m.g);
     animals.push({
-      tier, aura, g: m.g, body: m.body, name, legs: m.legs, x: x + (Math.random() - 0.5) * 10, z: z + (Math.random() - 0.5) * 10, y: h,
+      tier, aura, g: m.g, body: m.body, name: m.name, glb: m.glb, legs: m.legs, x: x + (Math.random() - 0.5) * 10, z: z + (Math.random() - 0.5) * 10, y: h,
       yaw: Math.random() * 6.283, tyaw: 0, sp: 0, state: 'idle', t: Math.random() * 4, phase: Math.random() * 6, sc, legsOn: true, n: 0
     });
   }
 }
 
+function removeAnimal(i) { const a = animals[i]; a.glb.dispose(); scene.remove(a.g); animals.splice(i, 1); }
+let prefetched = false;
 export function updateAnimals(dt) {
+  if (!prefetched) { prefetched = true; biomeAt(GS.P.x, GS.P.z); ensureLoad(SPECIES_BY_BIOME[rouletteBiome(Math.random())][0]); }   // UNE espèce en avance (~2 Mo, en arrière-plan) : des bêtes bientôt, sans peser sur le chargement
   animalTimer -= dt;
   if (animalTimer <= 0) { animalTimer = 0.42; if (animals.length < MAXA) spawnAnimalHerd(); }
   const pspd = GS.onFoot ? 0 : Math.hypot(GS.P.vx, GS.P.vz);     // à pied : ni écrasées ni effrayées
   for (let i = animals.length - 1; i >= 0; i--) {
     const a = animals[i];
     const dx = a.x - GS.P.x, dz = a.z - GS.P.z, pd = Math.hypot(dx, dz);
-    if (pd > 620) { scene.remove(a.g); animals.splice(i, 1); continue; }
-    if (a.dead) { updateCorpse(a, dt); if (a.age > 45) { scene.remove(a.g); animals.splice(i, 1); } continue; }
+    if (pd > 620) { removeAnimal(i); continue; }
+    if (a.dead) { updateCorpse(a, dt); a.glb.update(dt); if (a.glb.removable || a.age > 45) removeAnimal(i); continue; }
     if (pd > 180 && (++a.n & 3)) continue;           // les bêtes lointaines se mettent à jour moins souvent
     {
       const sx = GS.P.x - GS.P.px, sz = GS.P.z - GS.P.pz, l2 = sx * sx + sz * sz;
@@ -159,20 +117,23 @@ export function updateAnimals(dt) {
     // la voiture les repousse doucement
     if (pd < 2.8) { const nx = dx / (pd || 1), nz = dz / (pd || 1); a.x += nx * (2.8 - pd); a.z += nz * (2.8 - pd); }
     a.y = surfaceAt(a.x, a.z);
-    a.phase += a.sp * dt * 2.2;
-    const amp = a.sp > 0.05 ? Math.min(0.7, 0.3 + a.sp * 0.05) : 0;
-    for (const l of a.legs) l.pv.rotation.x = Math.sin(a.phase + l.ph) * amp;
+    a.glb.setSpeed(a.sp / Math.max(0.5, a.sc));                      // les animations Walk / Gallop du pack suivent la vitesse
+    a.glb.detailByDistance(pd);                                      // loin : animation figée puis masqué
+    a.glb.update(dt);
   }
 }
 
 // ================= mort des animaux =================
 GS.animalsKilled = save.a | 0;
 export function killAnimal(a, spd) {
-  const S = SPECIES[a.name], m = Math.sqrt(S.len * S.wid);
+  const m = Math.sqrt(a.glb.info.length * a.glb.info.length * 0.2);
   a.dead = true; a.age = 0; a.state = 'dead'; a.sp = 0; a.bleed = 7; a.bt = 0;
   a.kvx = GS.P.vx * 0.8 + (Math.random() - 0.5) * 4; a.kvz = GS.P.vz * 0.8 + (Math.random() - 0.5) * 4;
   a.kvy = 6 + Math.random() * 8 + Math.min(spd, 60) * 0.15; a.spin = (Math.random() - 0.5) * 12;
-  for (const l of a.legs) l.pv.rotation.x = (Math.random() - 0.5) * 1.6;
+  a.spin = 0;                                                         // l'animation Death du pack couche l'animal elle-même
+  const dd = Math.hypot(GS.P.vx, GS.P.vz) || 1, wp = { x: a.x, y: a.y + 0.8, z: a.z };
+  a.glb.kill({ dir: { x: GS.P.vx / dd, y: 0.3, z: GS.P.vz / dd } });
+  if (GS.gore && GS.gore.enabled) GS.gore.kill({ group: { position: { x: a.x, y: a.y, z: a.z } }, info: a.glb.info, blood: a.glb.blood, detach: null }, wp, { x: GS.P.vx / dd, y: 0.3, z: GS.P.vz / dd }, 'ram');   // gore violent (Goofy seulement), en repère monde
   bleed(a.x, a.y + 0.8, a.z, 1.4 * m + 0.6, GS.P.vx, GS.P.vz);
   GS.animalsKilled++;
   if (a.aura) a.aura.visible = false;
@@ -185,7 +146,7 @@ export function updateCorpse(a, dt) {
   if (a.kvy > 0 || a.y > sh + 0.05) {
     a.kvy -= 25 * dt; a.x += a.kvx * dt; a.z += a.kvz * dt; a.y += a.kvy * dt;
     a.g.rotation.z += a.spin * dt;
-    if (a.y <= sh) { a.y = sh; a.kvy = 0; a.g.rotation.z = Math.PI / 2; if (a.rain && !a.landed) { a.landed = true; bleed(a.x, a.y + 0.5, a.z, 1, 0, 0); } }
+    if (a.y <= sh) { a.y = sh; a.kvy = 0; a.g.rotation.z = 0; if (a.rain && !a.landed) { a.landed = true; bleed(a.x, a.y + 0.5, a.z, 1, 0, 0); } }
   } else {
     a.kvx *= 0.9; a.kvz *= 0.9; a.x += a.kvx * dt; a.z += a.kvz * dt; a.y = surfaceAt(a.x, a.z);
     if (a.bleed > 0) {

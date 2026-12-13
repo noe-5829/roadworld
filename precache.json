@@ -1,5 +1,5 @@
 {
- "version": "45f577ad786e",
+ "version": "13c6c50ae938",
  "files": [
   "./",
   "LICENSE",
@@ -602,6 +602,7 @@
   "games/goofy/economy/economy-1.js",
   "games/goofy/economy/economy-2.js",
   "games/goofy/economy/economy-3.js",
+  "games/goofy/economy/wildlife.js",
   "games/goofy/engine/modules.js",
   "games/goofy/engine/shared.js",
   "games/goofy/foot/foot.js",

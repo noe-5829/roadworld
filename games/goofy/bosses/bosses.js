@@ -7,7 +7,7 @@ import { scene } from '../render/render.js';
 import { lamC, mbox, mergeByMaterial } from '../tools/tools.js';
 import { destroyTraffic, traffic } from '../traffic/traffic.js';
 import { ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt } from '../world/world.js';
-import { createThreats, createCombat, createGore } from '../../../common/creatures/index.js';
+import { createThreats, createCombat, createGore, isLoaded, loadLibrary } from '../../../common/creatures/index.js';
 
 // ======== bosses/61-entities.js ========
 // ================= boss, Gabriel Vatal, araignée, météores, monstres de biome =================
@@ -319,9 +319,10 @@ export function spawnMeteors() {
   }
 }
 function spawnCowRain() {
-  for (let i = 0; i < 14; i++) {
+  if (!isLoaded(THREE, 'lib_cow')) { loadLibrary(THREE, ['lib_cow']).then(spawnCowRain).catch(() => {}); return; }   // la vache vient de la bibliothèque : chargée à la demande
+  for (let i = 0; i < 8; i++) {
     const x = GS.P.x + (Math.random() - 0.5) * 200, z = GS.P.z + (Math.random() - 0.5) * 200;
-    const m = makeAnimal('cow'); scene.add(m.g);
+    const m = makeAnimal('cow'); scene.add(m.g); m.glb.kill();
     animals.push({ tier: 0, aura: null, rain: true, g: m.g, body: m.body, legsOn: true, n: 0, name: 'cow', legs: m.legs, x, z, y: surfaceAt(x, z) + 90 + Math.random() * 70, yaw: Math.random() * 6.283, tyaw: 0, sp: 0, state: 'dead', t: 0, phase: 0, sc: 1, dead: true, age: 0, bleed: 3, bt: 0, kvx: 0, kvz: 0, kvy: 0, spin: (Math.random() - 0.5) * 6 });
   }
 }
