@@ -153,3 +153,6 @@ Libre ×3 sur demande de Noé (`games/libre/drive/car.js`) : accélération 90, 
 - **Virage en vol ×2,6** (`flyTurn: 2.6`, mode vol de Goofy).
 - **Accueil sans panneaux** : plus de volet « Commandes » ni de carte « Ta progression » (les commandes et la boutique sont dans Échap) ; reste titre, Jouer, Réglages (capture vue).
 - À faire : textures de sol (agent 1), nom du jeu (choix de Noé).
+
+## 13 déc. (soir) — retour de test Libre
+Noé : Libre ×3 gardé ; vol, saut, physique, phares, compteur excellents. Reproches : routes, assets de la bibliothèque non utilisés, réparation automatique, caméra non orientable, touche « descendre en vol » introuvable, pas de modes de conduite comme Goofy. Vision : Libre = bêta de Goofy et vrai jeu. Version sauvegardée par le tag `libre-beta-v1`. Consignes écrites dans les fichiers des agents 1 et 5.
