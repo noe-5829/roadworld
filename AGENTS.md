@@ -47,3 +47,6 @@ Le gestionnaire local « Noé Project Manager » supprime chaque zip reçu **72 
 ## Assets d'abord (décision de Noé, 9 déc.)
 Noé a téléchargé des packs de modèles 3D (Quaternius, CC0) : **ils doivent être utilisés avant que tu codes toi-même un modèle** (arbre, maison, animal, voiture, train, arme…). Avant de fabriquer quoi que ce soit : (1) ouvre `assets/bibliotheque/README.md` (packs triés de Noé) et `assets/models/README.md` + `assets/models/galerie.html` ; (2) regarde `docs/CONSIGNES-VAGUE-D.md`, section « Packs d'assets : qui les utilise » ; (3) si le modèle existe, utilise-le (chargeur commun `common/core/loader.js`) ; (4) seulement s'il n'y a vraiment rien, demande-le au chef dans `MESSAGE POUR LE CHEF` **avant** de le coder. Exception : Arcade reste en blocs voxel faits en code (décision de Noé : copie indépendante).
 
+
+## Adoption des assets (14 déc.)
+Voir `docs/ASSETS-ADOPTION.md` : qui utilise quel dossier, contraintes de rendu, et la ligne obligatoire « assets utilisés : N » dans chaque `LIVRAISON.md`. Mesure : `node tools/assets-usage.mjs`.

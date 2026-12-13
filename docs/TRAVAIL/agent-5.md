@@ -13,3 +13,6 @@ Noé a joué à Libre (version sauvegardée dans la branche `libre-beta-v1` sur 
 4. **Modes de conduite comme Goofy** : boost/nitro bien visible, modes (croisière, turbo…), repris du `goofy` de `common/vehicles`.
 5. Plus tard : voiture qui se transforme (eau → bateau…), améliorable.
 Tout dans `games/libre/`, à livrer par étapes courtes.
+
+## ASSETS — consigne de Noé du 14 déc.
+Lis `docs/ASSETS-ADOPTION.md`. Pour Libre : **faune** avec `loadLibrary` (animaux animés de la bibliothèque, `games/libre/wildlife`), **train** (rails et wagons du Train Pack). Indique « assets utilisés : N » dans `LIVRAISON.md`.
