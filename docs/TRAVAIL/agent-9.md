@@ -4,3 +4,6 @@
 
 ## Message du chef (12 déc.) — rectification
 Lot 4 fusionné (doc). **Tes mesures (83 appels, 80 k triangles) viennent de la branche migrée.** Le Goofy de `main` est la v17 : **255 appels et 425 k triangles** (`python3 tools/smoke.py pages --only goofy` sur `main`). C'est lui que Noé joue : alléger en priorité **ce** Goofy (arbres, villages, relief, ombres), cible ≤ 100 appels et ≤ 150 k triangles. Bundle : pas adopté pour l'instant (GitHub Pages est en HTTP/2).
+
+## Message du chef (13 déc.) — profil du Goofy v17
+Le chef a posé un LOD de terrain (−68 k triangles : 423 k → 355 k). **Reste** : végétation instanciée ≈ 200 k triangles (arbres ≈ 730 triangles chacun : version simplifiée au-delà de ~80 m, `render/tree-lod.js`), ombres des arbres lointains (`SHADOW_R = 112` dans `world-2.js`), voitures de trafic `vehicle:compact` ≈ 13 k triangles chacune. Cible : ≤ 150 k triangles, ≤ 100 appels. Pars de `main`.

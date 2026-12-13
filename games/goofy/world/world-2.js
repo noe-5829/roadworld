@@ -133,7 +133,19 @@ export function buildChunk(cx, cz) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  // niveaux de détail du terrain : maillage complet près du joueur, un point sur deux au loin (4× moins de triangles ; mêmes sommets, donc pas de coupure de couleur)
+  const H = SEG / 2, idx2 = new Uint16Array(H * H * 6);
+  p = 0;
+  for (let j = 0; j < H; j++) {
+    for (let i = 0; i < H; i++) {
+      const a = 2 * j * W1 + 2 * i, b = a + 2, c = a + 2 * W1, d = c + 2;
+      idx2[p++] = a; idx2[p++] = c; idx2[p++] = b;
+      idx2[p++] = b; idx2[p++] = c; idx2[p++] = d;
+    }
+  }
+  geo.userData.lodIdx = [new THREE.BufferAttribute(idx, 1), new THREE.BufferAttribute(idx2, 1)];
+  geo.userData.lod = 0;
+  geo.setIndex(geo.userData.lodIdx[0]);
   const group = new THREE.Group();
   const terrain = new THREE.Mesh(geo, terrainMat);
   terrain.receiveShadow = true;
@@ -296,6 +308,8 @@ export function cullChunks(ox, oz) {
     const dx = Math.abs(c.cx - lastCx), dz = Math.abs(c.cz - lastCz), dd = Math.max(dx, dz);
     const gx = c.cx * CH - ox, gz = c.cz * CH - oz;
     _sph.center.set(gx + CH / 2, c.cy, gz + CH / 2); _sph.radius = c.rad;
+    const lod = dd <= 1 ? 0 : 1, gu = c.geo.userData;
+    if (gu.lod !== lod && gu.lodIdx) { c.geo.setIndex(gu.lodIdx[lod]); gu.lod = lod; }
     const vis = GS.worldOn && (dd <= 1 || _fr.intersectsSphere(_sph));
     c.group.visible = vis;
     if (!vis) continue;
