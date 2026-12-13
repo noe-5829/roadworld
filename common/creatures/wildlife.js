@@ -9,6 +9,7 @@
 // Si tu passes `crowds`, c'est TOI qui appelles crowds.update(dt, camera.position, forward) (un seul appel par image pour tout le monde).
 import { createCrowdSet } from './crowd.js';
 import { createCreature } from './creature.js';
+import { META } from './registry.js';
 import { planSpawn } from './spawn.js';
 
 const TAU = Math.PI * 2, PI = Math.PI;
@@ -37,7 +38,11 @@ export function createWildlife(opts) {
 
   function makeMember(e) {
     let m = crowds.acquire(e.type, e.variant), ind = false;
-    if (!m) { if (o.individual === false) return null; m = createCreature(e.type, { THREE, style: o.style, variant: e.variant, shadows: false }); if (o.parent) o.parent.add(m.group); ind = true; }
+    if (!m) {
+      if (o.individual === false) return null;
+      try { m = createCreature(e.type, { THREE, style: o.style, variant: e.variant, shadows: false }); } catch (err) { return null; }   // modèle de la bibliothèque pas encore chargé : on saute (loadLibrary d'abord)
+      if (o.parent) o.parent.add(m.group); ind = true;
+    }
     const sc = 0.92 + rng() * 0.16; m.group.scale.set(sc, sc, sc);
     return { m, ind, x: e.x, z: e.z, h: e.yaw, sp: 0, turn: 0, st: 'graze', t: rng() * 4, ox: 0, oz: 0, lt: rng() * 3, lookF: false };
   }
@@ -47,7 +52,7 @@ export function createWildlife(opts) {
     for (const e of plan.animals) { const k = e.herd === undefined ? 'solo' + groups.size : e.herd; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
     let n = 0;
     for (const list of groups.values()) {
-      const B = BEHAVIOUR[list[0].type] || DEFAULT, members = [];
+      const B = BEHAVIOUR[list[0].type] || BEHAVIOUR[META[list[0].type] && META[list[0].type].behaves] || DEFAULT, members = [];
       for (const e of list) { const mm = makeMember(e); if (mm) members.push(mm); }
       if (!members.length) continue;
       const L = members[0], hd = { type: list[0].type, B, members, mode: 'graze', modeT: 2 + rng() * 6, wx: L.x, wz: L.z, hx: L.x, hz: L.z, state: 'calm', stateT: 0, tx: 0, tz: 0 };
@@ -157,7 +162,7 @@ export function createWildlife(opts) {
         } else {
           stepMember(hd, mm, dt, mm.h, 0, false, f, null);
         }
-        if (mm.ind) mm.m.update(dt);                                   // créature individuelle (pas en foule) : on l'anime nous-mêmes
+        if (mm.ind) { if (mm.m.detailByDistance) mm.m.detailByDistance(Math.hypot(mm.x - fx, mm.z - fz)); mm.m.update(dt); }   // individuelle (pas en foule) : niveau de détail puis animation
       }
       // séparation douce : deux bêtes ne se traversent pas
       const ms = hd.members;

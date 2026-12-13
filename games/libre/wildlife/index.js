@@ -63,7 +63,7 @@ export function createWildlife(ctx) {
       const city = settlementNear(x, z), cb = city ? 'city' : CBIOME[biome];
       if (!cb) return;
       if (!city && nearestRoad(x, z).d < 12) return;
-      const opts = FAUNA[cb] || (FAUNA[cb] = listCreatures({ biome: cb, kind: 'animal' }));
+      const opts = FAUNA[cb] || (FAUNA[cb] = listCreatures({ biome: cb, kind: 'animal' }).filter((f) => !String(f.id).startsWith('lib_')));
       if (!opts.length) return;
       const f = opts[Math.floor(rnd() * opts.length)]; kind = f.id;
       cr = createCreature(kind, { THREE, style: 'lowpoly', variant: Math.floor(rnd() * f.variants) });

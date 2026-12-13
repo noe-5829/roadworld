@@ -12,6 +12,7 @@ export { createCreature, disposeCreatureCaches, bakedModels } from './creature.j
 export { spawnForBiome, planSpawn, monsterChance, spiderChance, explainChance, createBiomeTracker, createRng } from './spawn.js';
 export { createCrowd, createCrowdSet } from './crowd.js';
 export { createWildlife, BEHAVIOUR } from './wildlife.js';
+export { LIBRARY, loadLibrary, isLoaded, libraryInfo, loadedCount, disposeLibrary } from './glb.js';
 export { createCombat, buildZones, zoneWorld } from './combat.js';
 export { createGore } from './gore.js';
 export { createThreats, AI } from './threats.js';

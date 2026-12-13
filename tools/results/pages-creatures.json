@@ -1,17 +1,17 @@
 {
  "page": "creatures",
  "url": "common/creatures/demo/",
- "date": "2026-12-11T07:16:54",
+ "date": "2026-12-13T20:27:14",
  "title": "Road World · Créatures",
  "idle": {
-  "seconds": 6.68,
-  "rafFrames": 186,
-  "renderFrames": 180,
-  "fps": 26.9,
-  "rafFps": 27.8,
+  "seconds": 6.55,
+  "rafFrames": 181,
+  "renderFrames": 174,
+  "fps": 26.6,
+  "rafFps": 27.6,
   "msP50": 33.3,
   "msP95": 50,
-  "msMax": 500,
+  "msMax": 283,
   "calls": {
    "p50": 45,
    "p95": 45,
@@ -36,25 +36,25 @@
   "audio": 0
  },
  "timing": {
-  "dom": 317,
-  "load": 659,
-  "first": 257,
+  "dom": 379,
+  "load": 509,
+  "first": 314,
   "title": null,
-  "ready_ms": 257
+  "ready_ms": 314
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 30.05,
-  "rafFrames": 800,
-  "renderFrames": 800,
-  "fps": 26.6,
-  "rafFps": 26.6,
+  "seconds": 30.07,
+  "rafFrames": 804,
+  "renderFrames": 804,
+  "fps": 26.7,
+  "rafFps": 26.7,
   "msP50": 33.4,
-  "msP95": 50.1,
-  "msMax": 67,
+  "msP95": 50,
+  "msMax": 50,
   "calls": {
    "p50": 45,
    "p95": 45,
@@ -82,8 +82,8 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "[.WebGL-0x65400facc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x65400facc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x85c003b5000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x85c003b5000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -99,6 +99,7 @@
   "common/creatures/demo/demo.css",
   "common/creatures/demo/demo.js",
   "common/creatures/geo.js",
+  "common/creatures/glb.js",
   "common/creatures/gore.js",
   "common/creatures/index.js",
   "common/creatures/monsters.js",

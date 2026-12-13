@@ -11656,9 +11656,9 @@ void main() {
       SCALE = { kenney: 1.5, quaternius: 1.05 };
       bakedStore = /* @__PURE__ */ new WeakMap();
       registered = /* @__PURE__ */ new WeakSet();
-      mapOf = (store2, THREE2) => {
-        let m = store2.get(THREE2);
-        if (!m) store2.set(THREE2, m = /* @__PURE__ */ new Map());
+      mapOf = (store3, THREE2) => {
+        let m = store3.get(THREE2);
+        if (!m) store3.set(THREE2, m = /* @__PURE__ */ new Map());
         return m;
       };
       hasGlb = (THREE2, id) => mapOf(bakedStore, THREE2).has(id);
@@ -14279,7 +14279,7 @@ void main() {
   // games/libre/drive/realism.js
   function createRealism() {
     const r = { ax: 0, pitch: 0, pv: 0, roll: 0, rv: 0, heave: 0, hv: 0, lastSpeed: 0, lastYaw: 0, lastY: 0, lastVy: 0, yawRate: 0, p0: null, ready: false, surface: "road", grip: 1, mud: 0 };
-    const clamp13 = (v, a, b) => v < a ? a : v > b ? b : v;
+    const clamp14 = (v, a, b) => v < a ? a : v > b ? b : v;
     r.base = (P3) => {
       r.p0 = { latRoad: P3.latRoad, latOff: P3.latOff, maxOff: P3.maxOff, brake: P3.brake };
     };
@@ -14302,7 +14302,7 @@ void main() {
     };
     r.visual = (dt, veh, susp = 0) => {
       const s = veh.state, g = veh.group;
-      dt = clamp13(dt, 1 / 240, 1 / 20);
+      dt = clamp14(dt, 1 / 240, 1 / 20);
       if (!r.ready) {
         r.lastSpeed = s.speed;
         r.lastYaw = s.yaw;
@@ -14318,21 +14318,21 @@ void main() {
       r.lastY = s.y;
       r.lastVy = vy;
       const f = 1 - Math.exp(-dt * 6);
-      r.ax += (clamp13(ax, -30, 30) - r.ax) * f;
-      r.yawRate += (clamp13(yr, -4, 4) - r.yawRate) * f;
+      r.ax += (clamp14(ax, -30, 30) - r.ax) * f;
+      r.yawRate += (clamp14(yr, -4, 4) - r.yawRate) * f;
       const k = 95, c = 12 + 3 * susp;
       const ground = s.onGround;
       const ay = r.yawRate * s.speed;
-      const tp = ground ? clamp13(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp13(-ay * 32e-4, -0.075, 0.075) : 0;
+      const tp = ground ? clamp14(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp14(-ay * 32e-4, -0.075, 0.075) : 0;
       r.pv += ((tp - r.pitch) * k - r.pv * c) * dt;
       r.pitch += r.pv * dt;
       r.rv += ((tr - r.roll) * k - r.rv * c) * dt;
       r.roll += r.rv * dt;
-      const forced = ground ? clamp13(-az * 0.012, -0.5, 0.5) : 0;
+      const forced = ground ? clamp14(-az * 0.012, -0.5, 0.5) : 0;
       r.hv += ((forced - r.heave) * 160 - r.hv * (14 + 4 * susp)) * dt;
       r.heave += r.hv * dt;
       if (s.landed > 1.5) r.hv -= Math.min(2.4, s.landed * 0.18) / (1 + 0.4 * susp);
-      r.heave = clamp13(r.heave, -0.16, 0.08);
+      r.heave = clamp14(r.heave, -0.16, 0.08);
       g.rotation.x += r.pitch;
       g.rotation.z += r.roll;
       g.position.y += r.heave;
@@ -15083,8 +15083,14 @@ void main() {
     est.hidden = gain.hidden = split.hidden = true;
     const combo = el("div", "rw-stunt__combo rw-tag rw-tag--epic");
     combo.hidden = true;
+    const K2 = Object.assign({ back: "S", front: "Espace+Z", roll: "Q/D", spin: "Espace+Q/D" }, opts.keys), hintMode = opts.hints === void 0 ? "learn" : opts.hints;
+    const hint = el("div", "rw-stunt__hint", `${K2.back} salto arri\xE8re
+${K2.front} salto avant
+${K2.roll} tonneau
+${K2.spin} vrille`);
+    hint.hidden = true;
     const main = el("div", "rw-stunt__main");
-    main.append(tags, distBox, est, gain, split, combo);
+    main.append(tags, distBox, est, gain, split, combo, hint);
     const feed = el("ul", "rw-stunt__feed");
     root2.append(main, feed);
     parent.appendChild(root2);
@@ -15186,6 +15192,7 @@ void main() {
         setNote(null);
         gain.hidden = split.hidden = true;
         est.hidden = true;
+        hint.hidden = true;
         setCombo(0);
         tierKey = "\0";
         countT0 = -1;
@@ -15196,6 +15203,7 @@ void main() {
       tracker.on("land", (e) => {
         const hadTricks = e.tricks.length > 0;
         est.hidden = true;
+        hint.hidden = true;
         if (!e.counted && !hadTricks && e.money === 0) {
           show("idle");
           return;
@@ -15241,6 +15249,7 @@ void main() {
           const showEst = H.estimate && snap.estimate > 0;
           est.hidden = !showEst;
           if (showEst) setText2(est, "\u2248 +$" + money(snap.estimate));
+          hint.hidden = !(hintMode === "always" || hintMode === "learn" && tracker.stats.jumps < 8);
         }
       } else if (countT0 >= 0) {
         const p = Math.min(1, (clock - countT0) / H.countTime);
@@ -17604,13 +17613,272 @@ void main() {
     }
   });
 
+  // common/creatures/glb.js
+  function cloneSkinned(THREE2, root2) {
+    const clone2 = root2.clone(true), src = [], dst = [];
+    root2.traverse((o) => {
+      if (o.isSkinnedMesh) src.push(o);
+    });
+    clone2.traverse((o) => {
+      if (o.isSkinnedMesh) dst.push(o);
+    });
+    for (let i = 0; i < src.length; i++) {
+      const s = src[i], d = dst[i], bones = s.skeleton.bones.map((b) => clone2.getObjectByName(b.name));
+      d.skeleton = new THREE2.Skeleton(bones, s.skeleton.boneInverses);
+      d.bind(d.skeleton, s.bindMatrix);
+    }
+    return clone2;
+  }
+  function createGlbCreature(THREE2, id, opts) {
+    const o = opts || {}, spec = LIBRARY[id], m = store2(THREE2).done.get(id);
+    if (!spec) throw new Error("createCreature : esp\xE8ce de biblioth\xE8que inconnue \xAB " + id + " \xBB");
+    if (!m) throw new Error("createCreature(" + id + ") : mod\xE8le pas encore charg\xE9 : appelle loadLibrary(THREE, ['" + id + "']) et attends la promesse");
+    const scale = o.scale === void 0 ? 1 : o.scale, group = new THREE2.Group();
+    group.name = "creature:" + id;
+    const holder = new THREE2.Group();
+    holder.rotation.y = m.faceFix;
+    holder.scale.setScalar(m.scale * scale);
+    holder.position.set(m.offset[0] * scale, m.offset[1] * scale, m.offset[2] * scale);
+    group.add(holder);
+    const model = cloneSkinned(THREE2, m.scene);
+    holder.add(model);
+    if (o.shadows !== false) model.traverse((q) => {
+      if (q.isMesh) q.castShadow = true;
+    });
+    const mixer = new THREE2.AnimationMixer(model), actions = /* @__PURE__ */ new Map(), pick5 = (role2) => {
+      for (const re of CLIPS[role2]) {
+        const c = m.animations.find((a) => re.test(a.name));
+        if (c) return c;
+      }
+      return null;
+    };
+    const act = (role2) => {
+      if (!actions.has(role2)) {
+        const c = pick5(role2);
+        actions.set(role2, c ? mixer.clipAction(c) : null);
+      }
+      return actions.get(role2);
+    };
+    const H = m.height * scale, L3 = m.length * scale, hit = 1.4;
+    const zones = [{ n: "body", x: 0, y: H * 0.5, z: -L3 * 0.12, r: H * 0.33 * hit, m: 1 }, { n: "body", x: 0, y: H * 0.5, z: L3 * 0.2, r: H * 0.32 * hit, m: 1 }, { n: "head", x: 0, y: H * 0.82, z: -L3 * 0.42, r: H * 0.17 * hit, m: 2 }];
+    let cur2 = null, role = "", idleT = 2 + Math.random() * 6, deadT = 0, hurtT = 0;
+    const fade = (r, ts, dur) => {
+      const a = act(r);
+      if (!a) return;
+      if (r !== role) {
+        a.reset();
+        a.enabled = true;
+        a.setEffectiveWeight(1);
+        a.play();
+        if (cur2 && cur2 !== a) cur2.crossFadeTo(a, dur === void 0 ? 0.25 : dur, false);
+        cur2 = a;
+        role = r;
+      }
+      a.timeScale = ts === void 0 ? 1 : ts;
+    };
+    const C2 = {
+      group,
+      id,
+      name: spec.name,
+      kind: "animal",
+      biomes: spec.biomes.slice(),
+      style: "glb",
+      variant: 0,
+      scale,
+      speed: 0,
+      anim: "idle",
+      bank: 0,
+      pitch: 0,
+      glide: 0,
+      alert: 0,
+      look: null,
+      parts: [],
+      zones,
+      hp: spec.hp,
+      maxHp: spec.hp,
+      dead: false,
+      deadT: 0,
+      removable: false,
+      hurt: 0,
+      resist: null,
+      mass: spec.mass,
+      blood: 10491928,
+      hitKind: "animal",
+      onDamage: null,
+      onDeath: null,
+      detail: 0,
+      glb: true,
+      legacy: spec.legacy,
+      info: { height: H, length: L3, radius: Math.max(L3, H) * 0.45, triangles: m.tris, drawCalls: m.meshes, walkSpeed: spec.walk, runSpeed: spec.run },
+      play(a, p) {
+        C2.anim = a;
+        C2.speed = p && p.speed !== void 0 ? p.speed : a === "run" ? spec.run : a === "walk" ? spec.walk : 0;
+      },
+      setSpeed(v) {
+        C2.speed = v;
+        C2.anim = v < 0.05 ? "idle" : v > spec.walk * 1.6 ? "run" : "walk";
+      },
+      face(dx, dz) {
+        group.rotation.y = Math.atan2(-dx, -dz);
+      },
+      rebase(dx, dz) {
+        group.position.x -= dx;
+        group.position.z -= dz;
+      },
+      lookAt(x, z, w) {
+        C2.look = { x, z, w: w === void 0 ? 1 : w };
+      },
+      lookOff() {
+        C2.look = null;
+      },
+      damage(amount, info) {
+        if (C2.dead || amount <= 0) return false;
+        C2.hp -= amount;
+        C2.hurt = 1;
+        hurtT = 0.7;
+        if (C2.onDamage) C2.onDamage(amount, info || null);
+        if (C2.hp <= 0) {
+          C2.kill(info);
+          return true;
+        }
+        return false;
+      },
+      /** Mort : l'animation Death du pack (reste couché), puis disparition après `corpse` secondes. */
+      kill(info) {
+        if (C2.dead) return;
+        C2.dead = true;
+        C2.hp = 0;
+        C2.speed = 0;
+        C2.alert = 0;
+        C2.look = null;
+        C2.anim = "dead";
+        deadT = 0;
+        if (C2.detail !== 0) C2.setDetail(0);
+        const a = act("death");
+        if (a) {
+          a.reset();
+          a.setLoop(THREE2.LoopOnce, 1);
+          a.clampWhenFinished = true;
+          a.enabled = true;
+          a.setEffectiveWeight(1);
+          a.play();
+          if (cur2 && cur2 !== a) cur2.crossFadeTo(a, 0.12, false);
+          cur2 = a;
+          role = "death";
+        }
+        if (C2.onDeath) C2.onDeath(info || null);
+      },
+      detach() {
+        return null;
+      },
+      detachables() {
+        return [];
+      },
+      // un modèle à squelette ne perd pas de membre (le gore garde ses gerbes et ses flaques)
+      setDetail(level) {
+        if (level === C2.detail) return;
+        C2.detail = level;
+        group.visible = level !== -1;
+      },
+      detailByDistance(d, near, far) {
+        const n = near === void 0 ? 70 : near, f = far === void 0 ? 200 : far;
+        C2.setDetail(C2.dead ? 0 : d < (C2.detail === 0 ? n * 1.12 : n) ? 0 : d < f ? 1 : -1);
+      },
+      update(dt) {
+        if (C2.detail !== 0) return;
+        if (C2.dead) {
+          deadT += dt;
+          C2.deadT = deadT;
+          mixer.update(dt);
+          const corpse = 12;
+          if (deadT > corpse - 1.5) {
+            const sh = clamp12((corpse - deadT) / 1.5, 0, 1);
+            holder.scale.setScalar(m.scale * scale * sh);
+          }
+          if (deadT > corpse) C2.removable = true;
+          return;
+        }
+        C2.hurt = C2.hurt > 0 ? Math.max(0, C2.hurt - dt * 4) : 0;
+        const sp = C2.speed;
+        if (hurtT > 0 && sp < 0.3 && act("hit")) {
+          hurtT = 0;
+          const a = act("hit");
+          a.reset();
+          a.setLoop(THREE2.LoopOnce, 1);
+          a.clampWhenFinished = false;
+          a.enabled = true;
+          a.setEffectiveWeight(1);
+          a.play();
+          if (cur2 && cur2 !== a) cur2.crossFadeTo(a, 0.1, false);
+          cur2 = a;
+          role = "hit";
+          idleT = 0.6;
+        } else if (role === "hit" && cur2 && cur2.isRunning() && sp < 0.3) {
+        } else if (sp > spec.walk * 1.6) fade("run", clamp12(sp / spec.run, 0.6, 1.7));
+        else if (sp > 0.1) fade("walk", clamp12(sp / spec.walk, 0.5, 1.8));
+        else {
+          idleT -= dt;
+          if (role === "idle" || role === "idle2" || role === "eat") {
+            if (idleT <= 0) {
+              idleT = 4 + Math.random() * 8;
+              const r = Math.random();
+              fade(spec.graze && r < 0.35 && act("eat") ? "eat" : r < 0.6 && act("idle2") ? "idle2" : "idle");
+            } else fade(role);
+          } else {
+            fade("idle");
+            idleT = 3 + Math.random() * 6;
+          }
+        }
+        mixer.update(dt);
+      },
+      dispose() {
+        mixer.stopAllAction();
+        if (group.parent) group.parent.remove(group);
+      }
+    };
+    fade("idle");
+    mixer.update(Math.random() * 3);
+    return C2;
+  }
+  var TAU4, clamp12, LIBRARY, CLIPS, stores, store2;
+  var init_glb2 = __esm({
+    "common/creatures/glb.js"() {
+      TAU4 = Math.PI * 2;
+      clamp12 = (v, a, b) => v < a ? a : v > b ? b : v;
+      LIBRARY = {
+        lib_cow: { name: "Vache", file: "assets/bibliotheque/animaux-animes/Cow.glb", len: 2.3, walk: 1.1, run: 6, hp: 110, mass: 600, graze: true, behaves: "cow", biomes: ["plains"], legacy: "cow" },
+        lib_bull: { name: "Taureau", file: "assets/bibliotheque/animaux-animes/Bull.glb", len: 2.6, walk: 1.2, run: 7, hp: 170, mass: 900, graze: true, behaves: "cow", biomes: ["plains"], legacy: "bull" },
+        lib_deer: { name: "Cerf", file: "assets/bibliotheque/animaux-animes/Deer.glb", len: 1.9, walk: 1.5, run: 9, hp: 45, mass: 90, graze: true, behaves: "deer", biomes: ["taiga", "birch"], legacy: "deer" },
+        lib_stag: { name: "Cerf majestueux", file: "assets/bibliotheque/animaux-animes/Stag.glb", len: 2.2, walk: 1.5, run: 9, hp: 70, mass: 160, graze: true, behaves: "deer", biomes: ["taiga", "birch"], legacy: "stag" },
+        lib_horse: { name: "Cheval", file: "assets/bibliotheque/animaux-animes/Horse.glb", len: 2.5, walk: 1.6, run: 9, hp: 100, mass: 450, graze: true, behaves: "deer", biomes: ["plains"], legacy: "horse" },
+        lib_horse_white: { name: "Cheval blanc", file: "assets/bibliotheque/animaux-animes/Horse_White.glb", len: 2.5, walk: 1.6, run: 9, hp: 100, mass: 450, graze: true, behaves: "deer", biomes: ["plains"], legacy: "horse" },
+        lib_donkey: { name: "\xC2ne", file: "assets/bibliotheque/animaux-animes/Donkey.glb", len: 2, walk: 1.3, run: 7, hp: 70, mass: 250, graze: true, behaves: "cow", biomes: ["desert", "plains"], legacy: "donkey" },
+        lib_alpaca: { name: "Alpaga", file: "assets/bibliotheque/animaux-animes/Alpaca.glb", len: 1.6, walk: 1.2, run: 6, hp: 55, mass: 70, graze: true, behaves: "sheep", biomes: ["mountain", "desert"], legacy: "alpaca" },
+        lib_fox: { name: "Renard", file: "assets/bibliotheque/animaux-animes/Fox.glb", len: 1.1, walk: 1.4, run: 8, hp: 16, mass: 9, graze: false, behaves: "fox", biomes: ["birch", "taiga"], legacy: "fox" },
+        lib_wolf: { name: "Loup", file: "assets/bibliotheque/animaux-animes/Wolf.glb", len: 1.5, walk: 1.7, run: 8, hp: 50, mass: 45, graze: false, behaves: "wolf", biomes: ["taiga"], legacy: "wolf" },
+        lib_husky: { name: "Husky", file: "assets/bibliotheque/animaux-animes/Husky.glb", len: 1.1, walk: 1.5, run: 7, hp: 45, mass: 25, graze: false, behaves: "dog", biomes: ["city"], legacy: "husky" },
+        lib_shiba: { name: "Shiba Inu", file: "assets/bibliotheque/animaux-animes/ShibaInu.glb", len: 0.95, walk: 1.4, run: 7, hp: 30, mass: 12, graze: false, behaves: "dog", biomes: ["city"], legacy: "shiba" }
+      };
+      CLIPS = { idle: [/^Idle$/], idle2: [/^Idle_2$/, /^Idle_Headlow$/, /^Idle_2_HeadLow$/], walk: [/^Walk$/], run: [/^Gallop$/], eat: [/^Eating$/], hit: [/HitReact1/], death: [/^Death$/], attack: [/^Attack/] };
+      stores = /* @__PURE__ */ new WeakMap();
+      store2 = (THREE2) => {
+        let s = stores.get(THREE2);
+        if (!s) {
+          s = { done: /* @__PURE__ */ new Map(), pending: /* @__PURE__ */ new Map(), loader: null, script: null };
+          stores.set(THREE2, s);
+        }
+        return s;
+      };
+    }
+  });
+
   // common/creatures/registry.js
   function resolveType(type) {
     return ALIASES[norm2(type)] || null;
   }
   function listCreatures(filter) {
     const f = filter || {};
-    return Object.values(META).filter((m) => (!f.kind || m.kind === f.kind) && (!f.biome || m.biomes.includes(f.biome)) && (!f.habitat || m.habitat === f.habitat) && (f.insect === void 0 || m.insect === f.insect)).map((m) => ({ id: m.id, name: m.name, kind: m.kind, biomes: m.biomes.slice(), variants: m.variants, habitat: m.habitat, insect: m.insect }));
+    return Object.values(META).filter((m) => (!f.kind || m.kind === f.kind) && (!f.biome || m.biomes.includes(f.biome)) && (!f.habitat || m.habitat === f.habitat) && (f.insect === void 0 || m.insect === f.insect)).map((m) => ({ id: m.id, name: m.name, kind: m.kind, biomes: m.biomes.slice(), variants: m.variants, habitat: m.habitat, insect: m.insect, glb: m.glb }));
   }
   var ALL2, TABLE, GRAZERS, RED3, COMBAT, META, ALIASES, norm2;
   var init_registry = __esm({
@@ -17619,6 +17887,7 @@ void main() {
       init_monsters();
       init_ambient_models();
       init_spider();
+      init_glb2();
       ALL2 = ["taiga", "birch", "desert", "plains", "mountain", "city"];
       TABLE = {
         // animaux
@@ -17656,6 +17925,7 @@ void main() {
         fish_small: ["Poisson", "ambient", [], 3, 1, fishSmall, { habitat: "water" }],
         fish_big: ["Grand poisson", "ambient", [], 2, 1, fishBig, { habitat: "water" }]
       };
+      for (const [id, L3] of Object.entries(LIBRARY)) TABLE[id] = [L3.name, "animal", L3.biomes, 1, 1, null, { glb: true }];
       GRAZERS = ["deer", "cow", "sheep", "ibex", "dahu", "hare"];
       RED3 = 10491928;
       COMBAT = {
@@ -17696,11 +17966,12 @@ void main() {
       norm2 = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
       for (const id of Object.keys(TABLE)) {
         const [name, kind, biomes, variants, scale, build, extra] = TABLE[id];
-        META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: extra && extra.habitat || "ground", insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit) };
+        META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: extra && extra.habitat || "ground", insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit), glb: !!(extra && extra.glb) };
         const cb = COMBAT[id] || {}, monster = kind === "monster" || kind === "spider";
-        Object.assign(META[id], { hp: cb.hp || 10, mass: cb.mass === void 0 ? 10 : cb.mass, blood: cb.blood || RED3, resist: cb.resist || null, hit: cb.hit || (kind === "animal" ? 1.4 : kind === "ambient" ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
+        Object.assign(META[id], LIBRARY[id] ? { behaves: LIBRARY[id].behaves, legacy: LIBRARY[id].legacy, graze: !!LIBRARY[id].graze } : {});
+        Object.assign(META[id], { hp: LIBRARY[id] ? LIBRARY[id].hp : cb.hp || 10, mass: LIBRARY[id] ? LIBRARY[id].mass : cb.mass === void 0 ? 10 : cb.mass, blood: cb.blood || RED3, resist: cb.resist || null, hit: cb.hit || (kind === "animal" ? 1.4 : kind === "ambient" ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
         ALIASES[id] = id;
-        ALIASES[norm2(name)] = id;
+        if (!ALIASES[norm2(name)]) ALIASES[norm2(name)] = id;
       }
       Object.assign(ALIASES, {
         cerf: "deer",
@@ -17823,6 +18094,7 @@ void main() {
     const id = resolveType(type);
     if (!id) throw new Error("createCreature : type inconnu \xAB " + type + " \xBB (voir listCreatures())");
     const style = opts.style === "voxel" ? "voxel" : "lowpoly", meta = META[id];
+    if (meta.glb) return createGlbCreature(THREE2, id, opts);
     const variant = (opts.variant | 0) % meta.variants, noMesh = !!opts._noMesh;
     const baked = bakeModel(THREE2, id, style, variant), def = baked.def, mat = sharedMaterial(THREE2, meta.unlit);
     const scale = (opts.scale === void 0 ? 1 : opts.scale) * (meta.scale || 1), shadows = opts.shadows !== false;
@@ -17926,7 +18198,7 @@ void main() {
         if (tGone) tail.scale.set(0, 0, 0);
       }
       if (C2.deadT > corpse - 1.5) {
-        const sh = clamp12((corpse - C2.deadT) / 1.5, 0, 1);
+        const sh = clamp13((corpse - C2.deadT) / 1.5, 0, 1);
         model.scale.setScalar(scale * sh);
         model.updateMatrix();
       }
@@ -18066,11 +18338,11 @@ void main() {
         t += dt;
         const sp = C2.speed, moving = sp > 0.05, flying2 = k === "fly", swimming = k === "swim";
         if (moving && !flying2 && !swimming) cycle += dt * (sp / g.stride) * TAU3;
-        amp += ((moving ? clamp12(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
+        amp += ((moving ? clamp13(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
         al += (C2.alert - al) * Math.min(1, dt * 5);
         const A = amp, idle = (1 - Math.min(1, A * 1.5)) * (1 - al * 0.7), ph = cycle, bob = g.bob * A;
-        const gal = isQuad && k === "trot" ? clamp12((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
-        const wk = isQuad && k === "trot" ? 1 - clamp12((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
+        const gal = isQuad && k === "trot" ? clamp13((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
+        const wk = isQuad && k === "trot" ? 1 - clamp13((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
         const e = Math.min(1, dt * 6);
         bk += (C2.bank - bk) * e;
         pt += (C2.pitch - pt) * e;
@@ -18115,7 +18387,7 @@ void main() {
           rig2.rotation.x = pt;
           pitch = pt;
         } else if (swimming) {
-          const sa = 0.18 + 0.32 * clamp12(sp / g.run, 0, 1);
+          const sa = 0.18 + 0.32 * clamp13(sp / g.run, 0, 1);
           rig2.rotation.y = Math.sin(sw - 1.1) * sa * 0.3;
           rig2.rotation.z = bk;
           rig2.rotation.x = pt;
@@ -18157,7 +18429,7 @@ void main() {
           head.rotation.x = hb.x - pitch * 0.8 - gr * 0.85 + (k === "bound" ? -Math.cos(ph) * 0.12 * A : Math.sin(ph * 2) * 0.05 * A) + Math.sin(t * 0.9) * 0.03 * idle;
           const lw = C2.look ? C2.look.w : 0;
           lk += (lw - lk) * Math.min(1, dt * 4);
-          if (C2.look) lyaw += (clamp12(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
+          if (C2.look) lyaw += (clamp13(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
           else lyaw -= lyaw * Math.min(1, dt * 4);
           head.rotation.y = hb.y + Math.sin(t * 0.55 + seed) * 0.2 * idle * (1 - gr) * (1 - lk) + lyaw * lk;
           head.rotation.z = hb.z;
@@ -18169,7 +18441,7 @@ void main() {
         }
         if (tail) {
           if (swimming) {
-            const sa = 0.18 + 0.32 * clamp12(sp / g.run, 0, 1);
+            const sa = 0.18 + 0.32 * clamp13(sp / g.run, 0, 1);
             tail.rotation.y = Math.sin(sw) * sa * 1.6;
           } else {
             tail.rotation.y = (k === "crawl" ? -Math.sin(ph) * 0.18 * A : Math.sin(ph * 2 - 0.9) * 0.25 * A) + Math.sin(t * 2.4 + seed) * 0.12 * idle;
@@ -18195,14 +18467,15 @@ void main() {
     C2.update(0);
     return C2;
   }
-  var clamp12, wrapA, caches;
+  var clamp13, wrapA, caches;
   var init_creature = __esm({
     "common/creatures/creature.js"() {
       init_geo3();
       init_combat();
+      init_glb2();
       init_render();
       init_registry();
-      clamp12 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp13 = (v, a, b) => v < a ? a : v > b ? b : v;
       wrapA = (a) => {
         while (a > Math.PI) a -= TAU3;
         while (a < -Math.PI) a += TAU3;
@@ -18213,13 +18486,13 @@ void main() {
   });
 
   // common/creatures/spawn.js
-  var TAU4;
+  var TAU5;
   var init_spawn = __esm({
     "common/creatures/spawn.js"() {
       init_biomes();
       init_registry();
       init_creature();
-      TAU4 = Math.PI * 2;
+      TAU5 = Math.PI * 2;
     }
   });
 
@@ -18232,42 +18505,43 @@ void main() {
   });
 
   // common/creatures/wildlife.js
-  var TAU5;
+  var TAU6;
   var init_wildlife = __esm({
     "common/creatures/wildlife.js"() {
       init_crowd2();
       init_creature();
+      init_registry();
       init_spawn();
-      TAU5 = Math.PI * 2;
-    }
-  });
-
-  // common/creatures/gore.js
-  var TAU6;
-  var init_gore = __esm({
-    "common/creatures/gore.js"() {
-      init_creature();
       TAU6 = Math.PI * 2;
     }
   });
 
-  // common/creatures/threats.js
+  // common/creatures/gore.js
   var TAU7;
-  var init_threats = __esm({
-    "common/creatures/threats.js"() {
+  var init_gore = __esm({
+    "common/creatures/gore.js"() {
       init_creature();
-      init_registry();
       TAU7 = Math.PI * 2;
     }
   });
 
-  // common/creatures/ambient.js
+  // common/creatures/threats.js
   var TAU8;
+  var init_threats = __esm({
+    "common/creatures/threats.js"() {
+      init_creature();
+      init_registry();
+      TAU8 = Math.PI * 2;
+    }
+  });
+
+  // common/creatures/ambient.js
+  var TAU9;
   var init_ambient = __esm({
     "common/creatures/ambient.js"() {
       init_crowd2();
       init_biomes();
-      TAU8 = Math.PI * 2;
+      TAU9 = Math.PI * 2;
     }
   });
 
@@ -18285,6 +18559,7 @@ void main() {
       init_spawn();
       init_crowd2();
       init_wildlife();
+      init_glb2();
       init_combat();
       init_gore();
       init_threats();
@@ -18379,7 +18654,7 @@ void main() {
         const city2 = settlementNear(x, z), cb = city2 ? "city" : CBIOME[biome];
         if (!cb) return;
         if (!city2 && nearestRoad(x, z).d < 12) return;
-        const opts = FAUNA[cb] || (FAUNA[cb] = listCreatures2({ biome: cb, kind: "animal" }));
+        const opts = FAUNA[cb] || (FAUNA[cb] = listCreatures2({ biome: cb, kind: "animal" }).filter((f2) => !String(f2.id).startsWith("lib_")));
         if (!opts.length) return;
         const f = opts[Math.floor(rnd2() * opts.length)];
         kind = f.id;
@@ -18797,9 +19072,9 @@ void main() {
     for (const n of PARTS) manifest3["train/" + n] = { type: "gltf", url: new URL(DIR + n + ".glb", window.__RW_BASE + "games/libre/trains/index.js").href };
     ctx2.loader.register(manifest3, window.__RW_BASE + "games/libre/trains/index.js");
     let ready = false;
-    ctx2.loader.load(PARTS.map((n) => "train/" + n)).then(() => {
+    setTimeout(() => ctx2.loader.load(PARTS.map((n) => "train/" + n)).then(() => {
       ready = true;
-    }, (e) => console.warn("[trains]", e.message || e));
+    }, (e) => console.warn("[trains]", e.message || e)), 6e3);
     const sizes = {};
     const part = (n) => {
       const src = ctx2.loader.get("train/" + n).scene, m = src.clone(true), box3 = new THREE2.Box3().setFromObject(m), c = box3.getCenter(new THREE2.Vector3());

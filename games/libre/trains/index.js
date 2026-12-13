@@ -65,7 +65,7 @@ export function createTrains(ctx, world) {
   const PARTS = ['Locomotive_Front', 'Locomotive_CoalTender', 'Locomotive_PassengerWagon', 'Locomotive_Wagon', 'CargoTrain_Front', 'CargoTrain_Wagon', 'CargoTrain_WagonEmpty', 'CargoTrain_WagonOpenContainer', 'CargoTrain_Container', 'CargoTrain_CoalContainer', 'HighSpeed_Front', 'HighSpeed_Wagon'];
   const manifest = {}; for (const n of PARTS) manifest['train/' + n] = { type: 'gltf', url: new URL(DIR + n + '.glb', import.meta.url).href };
   ctx.loader.register(manifest, import.meta.url);
-  let ready = false; ctx.loader.load(PARTS.map(n => 'train/' + n)).then(() => { ready = true; }, (e) => console.warn('[trains]', e.message || e));
+  let ready = false; setTimeout(() => ctx.loader.load(PARTS.map(n => 'train/' + n)).then(() => { ready = true; }, (e) => console.warn('[trains]', e.message || e)), 6000);   // 6 s après le départ : les 5 Mo de trains ne gênent pas le chargement
   const sizes = {};
   const part = (n) => {                                                          // une voiture centrée sur son milieu, tournée pour que l'avant regarde +Z
     const src = ctx.loader.get('train/' + n).scene, m = src.clone(true), box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3());
