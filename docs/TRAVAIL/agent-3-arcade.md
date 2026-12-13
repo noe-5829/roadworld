@@ -29,3 +29,14 @@ Imite au maximum Smashy Road (copie indépendante : cherche/génère des assets 
 Retire `games/arcade/cars/collide.js` : la collision voiture-voiture est maintenant dans `common/vehicles` (`docs/requests/8-jeux-collisions-vehicules.md`), sinon les dégâts sont doublés. Chargement en réseau lent : 21,7 s à 1,6 Mbit/s (`docs/requests/8-7-arcade-chargement-reseau-lent.md`) → à réduire (≤ 10 s) sans retirer de contenu.
 
 **Chef, 10 déc. (lot 20)** : Arcade v6 fusionné (sol audité à 0 objet sur route, tremplins à sens unique, boosts par hélicoptère, police qui arrête, score). Étoiles : `createStars` de l'agent 6 pas encore livré. Prochain : la police de Goofy (`games/goofy/police/`, tâche 2 de ta vague D).
+
+## Retour de test de Noé sur Arcade (13 déc. soir) — PRIORITÉS
+**Il aime** : la carte, les menus (étoiles incluses), les véhicules « extrêmement bien faits », les hélicoptères, la nuit qui tombe, casser les arbres, les sauts, la nitro, le jeu « ultra cool ». **Priorité absolue : une base stable, surtout les routes.** Dans l'ordre :
+1. **Routes** : elles vibrent, on voit la texture du dessous clignoter (z-fighting : décale/ordonne les couches, polygonOffset), certaines **s'arrêtent d'un coup**, une route ne doit jamais s'arrêter pour laisser place à l'eau : de vraies routes, continues. Bâtiments plus soignés.
+2. **Police** : à 22 000–40 000 points, 15 voitures le poussent, il reste coincé contre un mur, ça vibre et explose : la police doit gêner **moins** (plafonner le nombre qui poussent, pas de coincement, vibration contre les murs) et il faut pouvoir la **semer**. Les voitures poussées donnent une accélération absurde : à limiter.
+3. **Roues** : les roues des voitures disparaissent parfois : toujours visibles.
+4. **Un biome** n'a que des cubes noirs / pyramides noires (décor manquant) : à corriger.
+5. **Tremplins** : remplacer par des **camions qui roulent avec une rampe à l'arrière**, à prendre « subtilement » (sinon, rampes franchissables des deux côtés). Bug : arriver très lentement sur un tremplin le téléporte.
+6. **Interface** : la carte n'est toujours pas cliquable ; des éléments sortent de l'écran ; des **icônes** pour chaque objet / caisse commune et pour les objets (touche R).
+7. Passer à travers certains objets (collisions manquantes).
+Règle inchangée : copie fidèle de Smashy Road Wanted 2, mais **aucun asset ni nom ni code de l'original** ; les assets de `assets/bibliotheque/` peuvent servir si cela convient au style (Arcade reste voxel). Noé pense aussi récupérer un code tiers « copie de SWR2 » : ne l'attends pas, garde ta version.

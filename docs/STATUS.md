@@ -156,3 +156,6 @@ Libre ×3 sur demande de Noé (`games/libre/drive/car.js`) : accélération 90, 
 
 ## 13 déc. (soir) — retour de test Libre
 Noé : Libre ×3 gardé ; vol, saut, physique, phares, compteur excellents. Reproches : routes, assets de la bibliothèque non utilisés, réparation automatique, caméra non orientable, touche « descendre en vol » introuvable, pas de modes de conduite comme Goofy. Vision : Libre = bêta de Goofy et vrai jeu. Version sauvegardée par la branche `libre-beta-v1`. Consignes écrites dans les fichiers des agents 1 et 5.
+
+## 13 déc. (soir) — retour de test Arcade
+Noé a joué longuement à Arcade : carte, menus, véhicules, hélicoptères très bien. Priorités : routes stables (vibrations/z-fighting, routes qui s'arrêtent, route coupée par l'eau), police moins étouffante (15 voitures qui poussent, pouvoir la semer), roues qui disparaissent, biome sans décor, tremplins → camions-rampes, carte cliquable, icônes. Consignes dans `docs/TRAVAIL/agent-3-arcade.md`.
