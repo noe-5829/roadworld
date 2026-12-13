@@ -162,3 +162,6 @@ Noé a joué longuement à Arcade : carte, menus, véhicules, hélicoptères tr�
 
 ## 13 déc. (soir) — lot 40
 Fusionnés dans `main` : agent 9 lot 6 (rappel des touches de tricks en vol : 8 premiers sauts), agent 7 étape B 1/2 (module `common/creatures` : 12 animaux animés de la bibliothèque, `glb.js`) et agent 1 livraison 29 (modèles de trains chargés 6 s après le départ : jeu affiché en 4,4 s au lieu de 7,1 s). **Chef** : les créatures de la bibliothèque (`lib_*`) sont exclues de la faune de Libre (elles demandent un chargement préalable) en attendant que l'agent 1/5 les adopte. **Attention** : les 12 GLB d'animaux pèsent 22 Mo : précache hors connexion 22 → 45 Mo, version portable 59 Mo ; elles sont chargées à la demande (pas au démarrage). La partie Goofy de l'agent 7 (`games/goofy/animals`, `bosses`) est écrite pour Goofy migré : appliquée sur `goofy-common-world`, pas sur `main`. Smoke : Goofy, Libre, Arcade, créatures 0 erreur.
+
+## 14 déc. — adoption des assets
+Consigne de Noé : utiliser les assets au maximum. Mesure de départ : **24 / 316 modèles de la bibliothèque utilisés (8 %)**. Plan et responsabilités : `docs/ASSETS-ADOPTION.md` ; mesure : `node tools/assets-usage.mjs` ; consignes écrites dans les fichiers des agents 1, 2, 4, 5, 7, 8, 9.

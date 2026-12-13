@@ -7,3 +7,6 @@ Goofy sur `common/world` est **retiré de `main`** : routes qui disparaissent, s
 
 ## Message du chef (13 déc.)
 Livraison 4 reçue : elle est écrite pour le Goofy migré, donc **pas fusionnée dans `main`** (Goofy v17). Elle est dans la branche **`goofy-common-world`**, avec le ciel commun de l'agent 5 (patch appliqué) et `main` à jour. Smoke : 0 erreur, 115 appels, 72 k triangles. **Mais** la capture montre la voiture dans un terrain neigeux flou, loin de la route : le rendu est encore moins bon que la v17. Travaille **sur cette branche** (reclone-la) et livre quand : route nette et continue, sol sans chute, rendu comparable à la v17 en capture. Garde `PLAYER_MODEL` et `world.js` avec les biomes (`biomeWeights`, `BW`).
+
+## ASSETS — consigne de Noé du 14 déc.
+Lis `docs/ASSETS-ADOPTION.md`. Dans Goofy (branche migrée comme `main`) : plus de décors codés à la main quand la bibliothèque a l'équivalent.

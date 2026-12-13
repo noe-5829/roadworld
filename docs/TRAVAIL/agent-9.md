@@ -7,3 +7,6 @@ Lot 4 fusionné (doc). **Tes mesures (83 appels, 80 k triangles) viennent de la 
 
 ## Message du chef (13 déc.) — profil du Goofy v17
 Le chef a posé un LOD de terrain (−68 k triangles : 423 k → 355 k). **Reste** : végétation instanciée ≈ 200 k triangles (arbres ≈ 730 triangles chacun : version simplifiée au-delà de ~80 m, `render/tree-lod.js`), ombres des arbres lointains (`SHADOW_R = 112` dans `world-2.js`), voitures de trafic `vehicle:compact` ≈ 13 k triangles chacune. Cible : ≤ 150 k triangles, ≤ 100 appels. Pars de `main`.
+
+## ASSETS — consigne de Noé du 14 déc.
+Lis `docs/ASSETS-ADOPTION.md` : les modèles de la bibliothèque arrivent en masse. Fournis aux agents 1, 7 et 8 un utilitaire commun de chargement + `InstancedMesh` + LOD/billboard (dans `common/render/`), et garde le chargement ≤ 10 s.
