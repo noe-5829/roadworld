@@ -144,3 +144,6 @@ Fusionnés dans `main` : Libre (agent 1, zips 26-28 : retouches de biomes, rivag
 
 ## 13 déc. — lot 35 : première baisse de charge du Goofy stable (chef)
 Profil du Goofy v17 (script dans la session du chef) : triangles visibles ≈ terrain 69 k + végétation instanciée ≈ 200 k + voitures/maisons ; l'ombre double les casseurs. **Terrain en deux niveaux de détail** (`world-2.js`, `cullChunks`) : maillage complet pour la case du joueur et ses 8 voisines, un sommet sur deux au-delà (4× moins de triangles, mêmes sommets donc mêmes couleurs). Smoke : 0 erreur, **423 k → 355 k triangles** (−16 %), capture identique. Reste pour l'agent 9 : la végétation (arbres ≈ 730 triangles chacun, distance d'affichage, ombres des arbres lointains).
+
+## 13 déc. — lot 36
+Libre ×3 sur demande de Noé (`games/libre/drive/car.js`) : accélération 90, vitesse max route 204 m/s (≈ 735 km/h), hors route 138, frein 96. Risque : chargement du monde devant la voiture à cette vitesse (pop-in) ; à surveiller, l'agent 1/9 peuvent proposer vue lointaine/brume. Pour revenir : accel 30, maxRoad 68, maxOff 46, brake 48.
