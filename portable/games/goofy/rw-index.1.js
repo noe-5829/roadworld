@@ -8432,7 +8432,7 @@ void main() {
     if (tank) target = -s.steer * 1.05 * (1 - 0.35 * Math.min(1, Math.abs(vf) / 12));
     else {
       const fall = P2.inertia ? 1 / (1 + Math.abs(vf) / P2.steerFalloff) : 1 / (1 + Math.abs(vf) / (s.dashing ? 160 : P2.steerFalloff));
-      target = -s.steer * P2.steerRate * P2.kSteer * sf * fall * (drift ? P2.driftYaw : 1) * (0.55 + 0.45 * surf[0]) / (P2.inertia ? Math.sqrt(P2.mass) : 1);
+      target = -s.steer * P2.steerRate * P2.kSteer * sf * fall * (drift ? P2.driftYaw : 1) * (0.55 + 0.45 * surf[0]) / (P2.inertia ? Math.sqrt(P2.mass) : 1) * (s.flying && P2.flyTurn ? P2.flyTurn : 1);
     }
     target += v.pull * clamp3(vf / 20, -1, 1);
     s.yawVel += (target - s.yawVel) * Math.min(1, dt / P2.yawTau);
@@ -8607,9 +8607,15 @@ void main() {
         s.onGround = false;
         s.y = yBall;
         s.vy -= P2.gravity * dt;
+      } else if (P2.crest && (s.gt || 0) > 0.3 && yBall > gh + P2.crest) {
+        s.onGround = false;
+        s.gt = 0;
+        s.y = yBall;
+        s.vy -= P2.gravity * dt;
       } else {
         s.y = gh;
         s.vy = s.vy * 0.3 + vyG * 0.7;
+        s.gt = (s.gt || 0) + dt;
       }
     } else {
       s.vy -= P2.gravity * dt;
@@ -8619,6 +8625,7 @@ void main() {
         s.y = gh;
         s.vy = 0;
         s.onGround = true;
+        s.gt = 0;
       }
     }
     s.alt = s.y - gh;
@@ -8679,7 +8686,7 @@ void main() {
         // durability : { hp : multiplicateur de points de vie, dmg : multiplicateur des pertes } ; terrain : force de l'effet du sol (0 = aucun, 1 = plein)
         arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4, hpMul: 1.8, dmgMul: 0.6, terrain: 0.6, airSpin: true, airPitch: 4.8, airRoll: 5.6, airYaw: 2.6 },
         realistic: { maxRoad: 76, maxOff: 44, accel: 11, accelTaper: 0.8, nitroAccel: 11, nitroMax: 1, revMax: 11, brake: 17, steerRate: 1.8, steerFalloff: 32, yawTau: 0.18, latRoad: 6.8, latOff: 3.4, latDrift: 0.9, drag: 0.028, driftYaw: 1.5, restitution: 0.12, jumpV: 0, gravity: 24, nitro: false, slope: 6, speedGripLoss: 0.35, inertia: true, hpMul: 2, dmgMul: 0.55, terrain: 1, airSpin: false },
-        goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, fly: true, dash: true, hpMul: 2.4, dmgMul: 0.5, terrain: 0.35, airSpin: true, airPitch: 5.4, airRoll: 6.6, airYaw: 3 }
+        goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, crest: 0.3, flyTurn: 2.6, fly: true, dash: true, hpMul: 2.4, dmgMul: 0.5, terrain: 0.35, airSpin: true, airPitch: 5.4, airRoll: 6.6, airYaw: 3 }
       };
       SURF = {
         road: [1, 1, 1, 1],

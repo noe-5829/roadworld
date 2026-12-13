@@ -147,3 +147,9 @@ Profil du Goofy v17 (script dans la session du chef) : triangles visibles ≈ te
 
 ## 13 déc. — lot 36
 Libre ×3 sur demande de Noé (`games/libre/drive/car.js`) : accélération 90, vitesse max route 204 m/s (≈ 735 km/h), hors route 138, frein 96. Risque : chargement du monde devant la voiture à cette vitesse (pop-in) ; à surveiller, l'agent 1/9 peuvent proposer vue lointaine/brume. Pour revenir : accel 30, maxRoad 68, maxOff 46, brake 48.
+
+## 13 déc. (soir) — lot 37 : demandes de Noé sur Goofy
+- **Décollage aux crêtes et à-pics** (`common/vehicles/physics.js`, préréglage `goofy` : `crest: 0.3`) : avant, une voiture au sol était collée au terrain même devant un à-pic ; maintenant, si le sol s'efface plus vite que la chute (et après 0,3 s au sol), elle décolle. Test sans carte graphique : à-pic de 30 m à 60 m/s → 123 images en l'air, 35 m d'altitude (avant : collée au sol, 0 image). Libre et Arcade inchangés.
+- **Virage en vol ×2,6** (`flyTurn: 2.6`, mode vol de Goofy).
+- **Accueil sans panneaux** : plus de volet « Commandes » ni de carte « Ta progression » (les commandes et la boutique sont dans Échap) ; reste titre, Jouer, Réglages (capture vue).
+- À faire : textures de sol (agent 1), nom du jeu (choix de Noé).

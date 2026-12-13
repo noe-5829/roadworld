@@ -8,7 +8,7 @@ export const PRESETS = {
   // durability : { hp : multiplicateur de points de vie, dmg : multiplicateur des pertes } ; terrain : force de l'effet du sol (0 = aucun, 1 = plein)
   arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4, hpMul: 1.8, dmgMul: 0.6, terrain: 0.6, airSpin: true, airPitch: 4.8, airRoll: 5.6, airYaw: 2.6 },
   realistic: { maxRoad: 76, maxOff: 44, accel: 11, accelTaper: 0.8, nitroAccel: 11, nitroMax: 1, revMax: 11, brake: 17, steerRate: 1.8, steerFalloff: 32, yawTau: 0.18, latRoad: 6.8, latOff: 3.4, latDrift: 0.9, drag: 0.028, driftYaw: 1.5, restitution: 0.12, jumpV: 0, gravity: 24, nitro: false, slope: 6, speedGripLoss: 0.35, inertia: true, hpMul: 2.0, dmgMul: 0.55, terrain: 1, airSpin: false },
-  goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, fly: true, dash: true, hpMul: 2.4, dmgMul: 0.5, terrain: 0.35, airSpin: true, airPitch: 5.4, airRoll: 6.6, airYaw: 3.0 },
+  goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, crest: 0.3, flyTurn: 2.6, fly: true, dash: true, hpMul: 2.4, dmgMul: 0.5, terrain: 0.35, airSpin: true, airPitch: 5.4, airRoll: 6.6, airYaw: 3.0 },
 };
 // Sols : [adhérence latérale, adhérence de traction (accélération et freinage), vitesse maximale, traînée]. Valeurs « pleines » (préréglage realistic) ;
 // les autres préréglages les atténuent (arcade 0,6 ; goofy 0,35). Le monde fournit world.surface(x, z) → 'road' | 'dirt' | 'grass' | 'sand' | 'snow' | 'ice' | 'water'.
@@ -70,7 +70,7 @@ export function stepGround(v, dt, c) {
   if (tank) target = -s.steer * 1.05 * (1 - 0.35 * Math.min(1, Math.abs(vf) / 12));
   else {
     const fall = P.inertia ? 1 / (1 + Math.abs(vf) / P.steerFalloff) : 1 / (1 + Math.abs(vf) / (s.dashing ? 160 : P.steerFalloff));
-    target = -s.steer * P.steerRate * P.kSteer * sf * fall * (drift ? P.driftYaw : 1) * (0.55 + 0.45 * surf[0]) / (P.inertia ? Math.sqrt(P.mass) : 1);   // moins de prise = moins de braquage utile
+    target = -s.steer * P.steerRate * P.kSteer * sf * fall * (drift ? P.driftYaw : 1) * (0.55 + 0.45 * surf[0]) / (P.inertia ? Math.sqrt(P.mass) : 1) * (s.flying && P.flyTurn ? P.flyTurn : 1);   // moins de prise = moins de braquage utile
   }
   target += v.pull * clamp(vf / 20, -1, 1);                                  // roue perdue : la voiture tire d'un côté
   s.yawVel += (target - s.yawVel) * Math.min(1, dt / P.yawTau);
@@ -173,10 +173,11 @@ function vertical(v, dt, c, fx, fz, rx, rz, vf) {
     const yBall = s.y + s.vy * dt - 0.5 * P.gravity * dt * dt;
     if (c.jump && P.jumpV > 0 && !v.destroyed) { s.vy = P.jumpV; s.onGround = false; s.y += s.vy * dt; }
     else if (s.vy > 2 && yBall > gh + 0.08) { s.onGround = false; s.y = yBall; s.vy -= P.gravity * dt; }   // quitte la rampe
-    else { s.y = gh; s.vy = s.vy * 0.3 + vyG * 0.7; }
+    else if (P.crest && (s.gt || 0) > 0.3 && yBall > gh + P.crest) { s.onGround = false; s.gt = 0; s.y = yBall; s.vy -= P.gravity * dt; }   // le sol s'efface plus vite que la chute (crête, à-pic) : on décolle même sans montée (Goofy)
+    else { s.y = gh; s.vy = s.vy * 0.3 + vyG * 0.7; s.gt = (s.gt || 0) + dt; }
   } else {
     s.vy -= P.gravity * dt; s.y += s.vy * dt;
-    if (s.y <= gh) { s.landed = Math.max(0, -s.vy); s.y = gh; s.vy = 0; s.onGround = true; }
+    if (s.y <= gh) { s.landed = Math.max(0, -s.vy); s.y = gh; s.vy = 0; s.onGround = true; s.gt = 0; }
   }
   s.alt = s.y - gh;
   // assiette : suit le sol, ou la trajectoire en l'air
