@@ -19,6 +19,7 @@ export function applyNature(T, models) {
 
 // ----- végétation de Goofy (vegetation/goofy.js) : remplacée par les modèles de la bibliothèque de Noé (lib_<espèce>_<n>) -----
 const LIB_KINDS = ['oak', 'birch', 'pine', 'jungle', 'acacia', 'palm', 'cactus', 'willow', 'bush', 'rock'];
+const VILLAGE = ['house1', 'house2', 'house3', 'house4', 'inn', 'smith', 'mill', 'well', 'stand', 'hay', 'barrel', 'crate', 'cart'].map((n) => 'lib_v_' + n);
 const SNOW = [0.82, 0.9, 0.92];
 /** Pin enneigé = le pin de la bibliothèque dont le haut est blanchi (pas de modèle enneigé aussi léger dans les packs). */
 function snowy(t) {
@@ -43,6 +44,13 @@ function grade(t) {
 /** Remplace en place G[espèce] par les modèles de la bibliothèque (G[espèce].alt = les 3 variantes, choisies par position dans goofy.js). Une espèce incomplète garde sa version en code. */
 export function applyLibrary(G, models) {
   const out = [];
+  for (const n of VILLAGE) {                                                                // village médiéval : couleurs sombres → éclaircies une seule fois (gamma), pour rester lisibles de loin
+    const t = models.has(n) ? models.get(n) : null;
+    if (!t || t.lifted) continue;
+    const col = new Float32Array(t.col.length);
+    for (let i = 0; i < col.length; i++) col[i] = Math.min(1, 1.5 * Math.pow(t.col[i], 0.6));
+    t.col = col; t.lifted = true;
+  }
   for (const sp of LIB_KINDS) {
     const list = []; for (let i = 0; models.has('lib_' + sp + '_' + i); i++) list.push(models.get('lib_' + sp + '_' + i));
     if (!list.length || !G[sp]) continue;

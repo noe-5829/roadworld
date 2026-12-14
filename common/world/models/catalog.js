@@ -58,6 +58,20 @@ export const MODELS = {
   lib_rock_1: ['bib-nature-ultimate', 'Rock_4', 1.6],
   lib_rock_2: ['bib-nature-ultimate', 'Rock_6', 1.9],
   lib_rock_3: ['bib-nature-ultimate', 'Rock_7', 1.9],
+  // village médiéval de la bibliothèque de Noé (maisons, auberge, forge, moulin, puits, étal, props)
+  lib_v_house1: ['bib-village-medieval', 'House_1', 3.4],
+  lib_v_house2: ['bib-village-medieval', 'House_2', 3.2],
+  lib_v_house3: ['bib-village-medieval', 'House_3', 3.8],
+  lib_v_house4: ['bib-village-medieval', 'House_4', 4.0],
+  lib_v_inn: ['bib-village-medieval', 'Inn', 2.6],
+  lib_v_smith: ['bib-village-medieval', 'Blacksmith', 2.6],
+  lib_v_mill: ['bib-village-medieval', 'Mill', 2.6],
+  lib_v_well: ['bib-village-medieval', 'Well', 3.0],
+  lib_v_stand: ['bib-village-medieval', 'MarketStand_1', 3.0],
+  lib_v_hay: ['bib-village-medieval', 'Hay', 4.0],
+  lib_v_barrel: ['bib-village-medieval', 'Barrel', 3.0],
+  lib_v_crate: ['bib-village-medieval', 'Crate', 3.0],
+  lib_v_cart: ['bib-village-medieval', 'Cart', 3.0],
   log: N('log', 5), stump: N('stump_old', 5), mushroom: N('mushroom_redGroup', 4),
 };
 export const HOUSES = 'abcdefghijklmnopqrstu'.split('').map((c) => 'house_' + c);

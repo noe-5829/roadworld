@@ -1,17 +1,17 @@
 {
  "page": "menu",
  "url": "index.html",
- "date": "2026-12-13T03:41:42",
+ "date": "2026-12-14T11:30:36",
  "title": "Road World",
  "idle": {
-  "seconds": 6.23,
-  "rafFrames": 343,
+  "seconds": 6.1,
+  "rafFrames": 366,
   "renderFrames": 0,
   "fps": 0,
-  "rafFps": 55,
+  "rafFps": 60,
   "msP50": 16.7,
-  "msP95": 16.8,
-  "msMax": 300,
+  "msP95": 16.7,
+  "msMax": 17,
   "calls": {
    "p50": 0,
    "p95": 0,
@@ -28,14 +28,14 @@
   "audio": 0
  },
  "timing": {
-  "dom": 338,
-  "load": 338,
+  "dom": 190,
+  "load": 191,
   "first": null,
-  "title": 131,
-  "ready_ms": 338
+  "title": 107,
+  "ready_ms": 191
  },
  "fatal": "",
- "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "keys": {
   "seconds": 30.02,
@@ -73,6 +73,7 @@
   "common/ui/components.css",
   "common/ui/dom.js",
   "common/ui/fonts.css",
+  "common/ui/garage-shop.js",
   "common/ui/garage.css",
   "common/ui/garage.js",
   "common/ui/hud.css",
@@ -99,6 +100,6 @@
   "menu/menu.js",
   "offline.js"
  ],
- "seconds": 36.8,
- "browser": "158.0.8127.88"
+ "seconds": 36.4,
+ "browser": "158.0.8127.107"
 }

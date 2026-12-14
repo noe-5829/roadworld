@@ -73,12 +73,12 @@ function garageShop() {
 function stars() {
   const g = createStars({ max: 5 }), a = createStars({ max: 6 });
   const row = (label, st) => { const r = document.createElement('div'); r.style.cssText = 'display:flex;align-items:center;gap:16px;margin:12px 0'; const t = document.createElement('b'); t.textContent = label; t.style.minWidth = '90px'; r.append(t, st.el); return r; };
-  const body = document.createElement('div'); body.append(row('Goofy 0–5', g), row('Arcade 0–6', a));
+  const body = document.createElement('div'); body.append(row('Chaos Road 0–5', g), row('Arcade 0–6', a));
   let n = 0; const t = setInterval(() => { n = (n + 1) % 8; g.set(Math.min(n, 5), n > 5); a.set(Math.min(n, 6), n > 5); }, 900);
   ui.modal({ title: 'Étoiles de police', body, actions: [{ label: 'Fermer', kind: 'primary', onPress: () => clearInterval(t) }] });
 }
 const ACTIONS = [
-  ['HUD Arcade', () => hud('arcade', 'arcade')], ['HUD Libre', () => hud('libre', 'libre')], ['HUD Goofy', () => hud('goofy', 'goofy')], ['HUD minimal', () => hud('minimal', 'arcade')],
+  ['HUD Arcade', () => hud('arcade', 'arcade')], ['HUD Libre', () => hud('libre', 'libre')], ['HUD Chaos Road', () => hud('goofy', 'goofy')], ['HUD minimal', () => hud('minimal', 'arcade')],
   ['Photo', () => ui.hud.photo()], ['Billets', () => { ui.hud.set('cash', 12840 + Math.floor(Math.random() * 900)); ui.banknote({ x: innerWidth * 0.5, y: innerHeight * 0.6 }, 250); }],
   ['Pause', () => ctx.pause()], ['Réglages', () => ui.settings.open(() => ui.pause.close())], ['Commandes', () => ui.controls.open()],
   ['Chargement', () => { ui.loading.show('Road World'); let p = 0; const t = setInterval(() => { ui.loading.progress(p += 0.06); if (p >= 1) { clearInterval(t); setTimeout(() => ui.loading.hide(), 400); } }, 120); }],

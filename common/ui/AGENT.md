@@ -53,7 +53,7 @@ Mises en page : **arcade** = tout (mini-carte, score + argent, 2 cases, lampes, 
 import { createTitleScreen } from '../../common/ui/index.js';
 
 const title = createTitleScreen({
-  logo: 'Goofy',                                   // texte, ou un nœud SVG
+  logo: 'Chaos Road',                                   // texte, ou un nœud SVG
   tagline: 'On fait n’importe quoi. Léviathan à gagner.',
   buttons: [
     { label: 'Jouer', kind: 'primary', onPress: () => { title.hide(); startGame(); } },

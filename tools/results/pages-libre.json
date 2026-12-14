@@ -1,33 +1,33 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-14T11:23:50",
+ "date": "2026-12-14T11:38:18",
  "title": "Road World · Libre",
  "idle": {
   "seconds": 6.37,
-  "rafFrames": 92,
-  "renderFrames": 46,
-  "fps": 7.2,
-  "rafFps": 14.5,
-  "msP50": 66.6,
-  "msP95": 150,
-  "msMax": 733,
+  "rafFrames": 109,
+  "renderFrames": 60,
+  "fps": 9.4,
+  "rafFps": 17.1,
+  "msP50": 50.1,
+  "msP95": 116.7,
+  "msMax": 467,
   "calls": {
-   "p50": 39,
-   "p95": 51,
-   "max": 51
+   "p50": 49,
+   "p95": 52,
+   "max": 52
   },
   "tris": {
-   "p50": 72825,
-   "p95": 78417,
-   "max": 78417
+   "p50": 78121,
+   "p95": 78469,
+   "max": 78469
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 46,
-  "textures": 7,
-  "programs": 19,
+  "geometries": 51,
+  "textures": 8,
+  "programs": 20,
   "pixelRatio": 0.8,
   "size": [
    640,
@@ -36,41 +36,41 @@
   "audio": 0
  },
  "timing": {
-  "dom": 242,
-  "load": 243,
-  "first": 1053,
-  "title": 2514,
-  "ready_ms": 2514
+  "dom": 264,
+  "load": 266,
+  "first": 1153,
+  "title": 1770,
+  "ready_ms": 1770
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.65,
-  "rafFrames": 144,
-  "renderFrames": 144,
-  "fps": 21.7,
-  "rafFps": 21.7,
-  "msP50": 49.9,
-  "msP95": 66.7,
+  "seconds": 6.67,
+  "rafFrames": 141,
+  "renderFrames": 141,
+  "fps": 21.2,
+  "rafFps": 21.2,
+  "msP50": 50,
+  "msP95": 66.8,
   "msMax": 100,
   "calls": {
-   "p50": 49,
-   "p95": 51,
-   "max": 53
+   "p50": 53,
+   "p95": 55,
+   "max": 55
   },
   "tris": {
-   "p50": 98251,
-   "p95": 98251,
-   "max": 101251
+   "p50": 98303,
+   "p95": 101119,
+   "max": 102107
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 50,
-  "textures": 7,
-  "programs": 19,
+  "geometries": 55,
+  "textures": 8,
+  "programs": 20,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -81,29 +81,29 @@
  "fatal_start": "",
  "keys": {
   "seconds": 30.1,
-  "rafFrames": 753,
-  "renderFrames": 753,
-  "fps": 25,
-  "rafFps": 25,
+  "rafFrames": 763,
+  "renderFrames": 763,
+  "fps": 25.3,
+  "rafFps": 25.3,
   "msP50": 33.4,
-  "msP95": 50.1,
-  "msMax": 217,
+  "msP95": 66.6,
+  "msMax": 167,
   "calls": {
-   "p50": 47,
-   "p95": 72,
-   "max": 90
+   "p50": 48,
+   "p95": 74,
+   "max": 85
   },
   "tris": {
-   "p50": 81595,
-   "p95": 153829,
-   "max": 169677
+   "p50": 80859,
+   "p95": 205294,
+   "max": 237193
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 103,
-  "textures": 10,
-  "programs": 21,
+  "geometries": 99,
+  "textures": 8,
+  "programs": 22,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -122,8 +122,8 @@
  "errors": [],
  "warnings": {
   "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 77,
-  "[.WebGL-0x3e84003b4e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x3e84003b4e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x18dc00387e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x18dc00387e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/bibliotheque/arbres-stylises/Birch_2.glb",
@@ -168,6 +168,19 @@
   "assets/bibliotheque/train/Locomotive_Front.glb",
   "assets/bibliotheque/train/Locomotive_PassengerWagon.glb",
   "assets/bibliotheque/train/Locomotive_Wagon.glb",
+  "assets/bibliotheque/village-medieval/Barrel.glb",
+  "assets/bibliotheque/village-medieval/Blacksmith.glb",
+  "assets/bibliotheque/village-medieval/Cart.glb",
+  "assets/bibliotheque/village-medieval/Crate.glb",
+  "assets/bibliotheque/village-medieval/Hay.glb",
+  "assets/bibliotheque/village-medieval/House_1.glb",
+  "assets/bibliotheque/village-medieval/House_2.glb",
+  "assets/bibliotheque/village-medieval/House_3.glb",
+  "assets/bibliotheque/village-medieval/House_4.glb",
+  "assets/bibliotheque/village-medieval/Inn.glb",
+  "assets/bibliotheque/village-medieval/MarketStand_1.glb",
+  "assets/bibliotheque/village-medieval/Mill.glb",
+  "assets/bibliotheque/village-medieval/Well.glb",
   "assets/fonts/PixelifySans-Medium.woff2",
   "assets/fonts/Silkscreen-Regular.woff2",
   "assets/models/buildings/Textures/colormap.png",

@@ -1,17 +1,17 @@
 {
  "page": "ciel",
  "url": "common/sky/demo/",
- "date": "2026-12-13T03:49:23",
+ "date": "2026-12-14T11:35:05",
  "title": "Road World · Démo ciel et chargement par zones",
  "idle": {
-  "seconds": 6.2,
-  "rafFrames": 87,
-  "renderFrames": 61,
-  "fps": 9.8,
-  "rafFps": 14,
+  "seconds": 6.25,
+  "rafFrames": 268,
+  "renderFrames": 253,
+  "fps": 40.5,
+  "rafFps": 42.9,
   "msP50": 16.7,
-  "msP95": 200,
-  "msMax": 3300,
+  "msP95": 33.4,
+  "msMax": 233,
   "calls": {
    "p50": 82,
    "p95": 82,
@@ -28,53 +28,53 @@
   "geometries": 82,
   "textures": 1,
   "programs": 5,
-  "pixelRatio": 1,
+  "pixelRatio": 0.8,
   "size": [
-   800,
-   450
+   640,
+   360
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 314,
-  "load": 358,
-  "first": 558,
+  "dom": 235,
+  "load": 265,
+  "first": 386,
   "title": null,
-  "ready_ms": 558
+  "ready_ms": 386
  },
  "fatal": "",
- "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 30.07,
-  "rafFrames": 327,
-  "renderFrames": 327,
-  "fps": 10.9,
-  "rafFps": 10.9,
-  "msP50": 83.3,
-  "msP95": 183.3,
-  "msMax": 383,
+  "seconds": 30.03,
+  "rafFrames": 1545,
+  "renderFrames": 1545,
+  "fps": 51.4,
+  "rafFps": 51.4,
+  "msP50": 16.7,
+  "msP95": 33.4,
+  "msMax": 167,
   "calls": {
-   "p50": 82,
+   "p50": 85,
    "p95": 94,
-   "max": 97
+   "max": 101
   },
   "tris": {
-   "p50": 3789,
-   "p95": 4639,
-   "max": 4959
+   "p50": 4125,
+   "p95": 4717,
+   "max": 5059
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 271,
+  "geometries": 276,
   "textures": 1,
   "programs": 5,
-  "pixelRatio": 0.6000000000000001,
+  "pixelRatio": 0.8,
   "size": [
-   480,
-   270
+   640,
+   360
   ],
   "audio": 0
  },
@@ -130,6 +130,7 @@
   "common/ui/components.css",
   "common/ui/dom.js",
   "common/ui/fonts.css",
+  "common/ui/garage-shop.js",
   "common/ui/garage.css",
   "common/ui/garage.js",
   "common/ui/hud.css",
@@ -148,6 +149,6 @@
   "common/ui/tokens.css",
   "vendor/three/three.min.js"
  ],
- "seconds": 47.9,
- "browser": "158.0.8127.88"
+ "seconds": 36.9,
+ "browser": "158.0.8127.107"
 }

@@ -173,3 +173,7 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - Agent 4 livraison 3 (tests, demandes `t-*`), agent 2 livraison 5 (commandes via `ctx.input`, collisions voiture/voiture), agent 9 lot 7 (loi de vol : correctif appliqué, `crest` sans effet). Renvois en double ignorés (ciel-4, 31-arbres, agent6-lot4, 28/29/30).
 - Gardé après fusion : `PLAYER_MODEL`, Maj = nitro, panneaux cachés au départ, règles d'accueil de `style.css`, `updateSky(dt)`.
 - Smoke : Goofy 0 erreur (212 appels), Libre 0 (72), Arcade 0 (80).
+
+## 14 déc. — lot 46
+- Goofy s'appelle **Chaos Road** à l'écran (menus, titres, aides, triches, README, AGENTS.md). Dossier et identifiants inchangés.
+- Agent 1, zip 32 : villages avec les modèles de `village-medieval` (13 modèles). Adoption des assets : 67/316 (21 %). Smoke Libre 0 erreur (205 k triangles en rendu logiciel, à surveiller), Goofy 0.

@@ -7307,6 +7307,20 @@ void main() {
         lib_rock_1: ["bib-nature-ultimate", "Rock_4", 1.6],
         lib_rock_2: ["bib-nature-ultimate", "Rock_6", 1.9],
         lib_rock_3: ["bib-nature-ultimate", "Rock_7", 1.9],
+        // village médiéval de la bibliothèque de Noé (maisons, auberge, forge, moulin, puits, étal, props)
+        lib_v_house1: ["bib-village-medieval", "House_1", 3.4],
+        lib_v_house2: ["bib-village-medieval", "House_2", 3.2],
+        lib_v_house3: ["bib-village-medieval", "House_3", 3.8],
+        lib_v_house4: ["bib-village-medieval", "House_4", 4],
+        lib_v_inn: ["bib-village-medieval", "Inn", 2.6],
+        lib_v_smith: ["bib-village-medieval", "Blacksmith", 2.6],
+        lib_v_mill: ["bib-village-medieval", "Mill", 2.6],
+        lib_v_well: ["bib-village-medieval", "Well", 3],
+        lib_v_stand: ["bib-village-medieval", "MarketStand_1", 3],
+        lib_v_hay: ["bib-village-medieval", "Hay", 4],
+        lib_v_barrel: ["bib-village-medieval", "Barrel", 3],
+        lib_v_crate: ["bib-village-medieval", "Crate", 3],
+        lib_v_cart: ["bib-village-medieval", "Cart", 3],
         log: N("log", 5),
         stump: N("stump_old", 5),
         mushroom: N("mushroom_redGroup", 4)
@@ -7700,27 +7714,34 @@ void main() {
     if (put(env2, name, x, y, z, r() * 6.28, sc)) env2.circles.push(x, z, 0.5 * sc, y + t.h * sc);
   }
   function village2(env2, s) {
+    const med = MED.every((m) => env2.M.has(m)) && env2.M.has("lib_v_inn");
     const r = rng(s.seed * 7 + 5), y = s.h, n = 7 + Math.floor(r() * 4);
     for (let k = 0; k < n; k++) {
       const a = r() * 6.2832, rr = 26 + r() * 34, hx = s.x + Math.cos(a) * rr, hz = s.z + Math.sin(a) * rr;
       if (Math.abs(hx - s.x) < 14 || Math.abs(hz - s.z) < 14 || !inCell2(env2, hx, hz)) continue;
-      const nm = pick(r, HOUSES), yaw = Math.round(Math.atan2(s.x - hx, s.z - hz) / (Math.PI / 2)) * (Math.PI / 2), sc = 0.85 + r() * 0.3;
+      const nm = pick(r, med ? MED : HOUSES), yaw = Math.round(Math.atan2(s.x - hx, s.z - hz) / (Math.PI / 2)) * (Math.PI / 2), sc = med ? 0.9 + r() * 0.25 : 0.85 + r() * 0.3;
       if (put(env2, nm, hx, y, hz, yaw, sc)) {
         solid(env2, nm, hx, hz, yaw, sc, y);
-        if (hash2(Math.round(hx), Math.round(hz), 41) < 0.6) smoke(env2, hx + 1.2, y + 6.6 * sc, hz - 0.8, 0.8 * sc);
-        if (r() < 0.7) tree(env2, pick(r, ["gardenTree", "oak", "tree"]), hx + (r() < 0.5 ? -9 : 9), y, hz + (r() - 0.5) * 8, r, 0.9);
+        if (!med && hash2(Math.round(hx), Math.round(hz), 41) < 0.6) smoke(env2, hx + 1.2, y + 6.6 * sc, hz - 0.8, 0.8 * sc);
+        if (r() < 0.7) tree(env2, pick(r, med ? ["lib_oak_0", "lib_oak_1", "lib_oak_2", "lib_birch_0"] : ["gardenTree", "oak", "tree"]), hx + (r() < 0.5 ? -9 : 9), y, hz + (r() - 0.5) * 8, r, 0.9);
         if (r() < 0.55) picketFence(env2, hx, hz + 8.5, y, 12, 0);
       }
     }
-    if (put(env2, "stoneL", s.x + 17, y, s.z + 17, 0.6, 0.5)) env2.circles.push(s.x + 17, s.z + 17, 1.6, y + 1.5);
+    if (med) {
+      if (put(env2, "lib_v_well", s.x + 17, y, s.z + 17, 0, 1)) env2.circles.push(s.x + 17, s.z + 17, 1.6, y + 2);
+      if (put(env2, "lib_v_stand", s.x + 17, y, s.z - 17, Math.PI, 1)) env2.circles.push(s.x + 17, s.z - 17, 1.6, y + 3);
+      if (put(env2, "lib_v_cart", s.x - 17, y, s.z - 17, 0.7, 1)) env2.circles.push(s.x - 17, s.z - 17, 1.4, y + 2);
+      for (const [dx, dz, nm] of [[19.5, 18.5, "lib_v_barrel"], [15, 19, "lib_v_crate"], [-19, -19, "lib_v_hay"], [-15, -19.5, "lib_v_barrel"]]) put(env2, nm, s.x + dx, y, s.z + dz, dx * 7, 1);
+    } else if (put(env2, "stoneL", s.x + 17, y, s.z + 17, 0.6, 0.5)) env2.circles.push(s.x + 17, s.z + 17, 1.6, y + 1.5);
     if (inCell2(env2, s.x - 24, s.z + 26)) {
-      put(env2, "house_u", s.x - 24, y, s.z + 26, Math.PI, 1.5);
-      solid(env2, "house_u", s.x - 24, s.z + 26, Math.PI, 1.5, y);
+      const big = med ? s.seed % 3 === 0 ? "lib_v_smith" : "lib_v_inn" : "house_u", k = med ? 1 : 1.5;
+      put(env2, big, s.x - 24, y, s.z + 26, Math.PI, k);
+      solid(env2, big, s.x - 24, s.z + 26, Math.PI, k, y);
     }
     for (const [dx, dz] of [[-12, -12], [12, 12], [-12, 12], [12, -12]]) put(env2, "lamp", s.x + dx, y + Y0, s.z + dz, 0, 1);
     env2.excl.push(s.x, s.z, s.r0 + 10);
   }
-  var P2, SLAB, LAWN2, PARK2, SOIL, Y0, inCell2, pick, SMOKE;
+  var P2, SLAB, LAWN2, PARK2, SOIL, Y0, inCell2, pick, SMOKE, MED;
   var init_cities = __esm({
     "common/world/cities/index.js"() {
       init_roads();
@@ -7739,6 +7760,7 @@ void main() {
       inCell2 = (env2, x, z) => x >= env2.x0 && x < env2.x0 + env2.cell && z >= env2.z0 && z < env2.z0 + env2.cell;
       pick = (r, list) => list[Math.floor(r() * list.length) % list.length];
       SMOKE = null;
+      MED = ["lib_v_house1", "lib_v_house3", "lib_v_house4", "lib_v_house1", "lib_v_house3", "lib_v_house2"];
     }
   });
 
@@ -8833,6 +8855,20 @@ void main() {
   var init_manifest = __esm({
     "common/world/manifest.js"() {
       manifest = {
+        // village médiéval de la bibliothèque de Noé
+        "bib-village-medieval/House_1": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/House_1.glb" },
+        "bib-village-medieval/House_2": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/House_2.glb" },
+        "bib-village-medieval/House_3": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/House_3.glb" },
+        "bib-village-medieval/House_4": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/House_4.glb" },
+        "bib-village-medieval/Inn": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Inn.glb" },
+        "bib-village-medieval/Blacksmith": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Blacksmith.glb" },
+        "bib-village-medieval/Mill": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Mill.glb" },
+        "bib-village-medieval/Well": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Well.glb" },
+        "bib-village-medieval/MarketStand_1": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/MarketStand_1.glb" },
+        "bib-village-medieval/Hay": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Hay.glb" },
+        "bib-village-medieval/Barrel": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Barrel.glb" },
+        "bib-village-medieval/Crate": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Crate.glb" },
+        "bib-village-medieval/Cart": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Cart.glb" },
         // bibliothèque de Noé (Quaternius, CC0) : végétation du monde commun
         "bib-arbres-stylises/Tree_1": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Tree_1.glb" },
         "bib-arbres-stylises/Tree_10": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Tree_10.glb" },
@@ -9102,6 +9138,14 @@ void main() {
   }
   function applyLibrary(G4, models) {
     const out = [];
+    for (const n of VILLAGE) {
+      const t = models.has(n) ? models.get(n) : null;
+      if (!t || t.lifted) continue;
+      const col = new Float32Array(t.col.length);
+      for (let i = 0; i < col.length; i++) col[i] = Math.min(1, 1.5 * Math.pow(t.col[i], 0.6));
+      t.col = col;
+      t.lifted = true;
+    }
     for (const sp of LIB_KINDS) {
       const list = [];
       for (let i = 0; models.has("lib_" + sp + "_" + i); i++) list.push(models.get("lib_" + sp + "_" + i));
@@ -9117,7 +9161,7 @@ void main() {
     }
     return out;
   }
-  var MAP, TRUNK, LIB_KINDS, SNOW;
+  var MAP, TRUNK, LIB_KINDS, VILLAGE, SNOW;
   var init_nature = __esm({
     "common/world/models/nature.js"() {
       MAP = {
@@ -9135,6 +9179,7 @@ void main() {
       };
       TRUNK = { oak: 0.5, birch: 0.4, pine: 0.4, snowpine: 0.4, acacia: 0.5, jungle: 0.5, palm: 0.35, cactus: 0.5, bush: 0, drybush: 0, rock: 1 };
       LIB_KINDS = ["oak", "birch", "pine", "jungle", "acacia", "palm", "cactus", "willow", "bush", "rock"];
+      VILLAGE = ["house1", "house2", "house3", "house4", "inn", "smith", "mill", "well", "stand", "hay", "barrel", "crate", "cart"].map((n) => "lib_v_" + n);
       SNOW = [0.82, 0.9, 0.92];
     }
   });
