@@ -168,3 +168,8 @@ Consigne de Noé : utiliser les assets au maximum. Mesure de départ : **24 / 31
 
 ## 14 déc. — lot 42
 Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues** — ~62 % des autoroutes manquaient, cause principale des apparitions/disparitions ; monde chargé plus loin selon la vitesse ; **arbres de la bibliothèque** à la place des arbres codés : chêne, bouleau, pin, jungle, acacia, palmier, cactus, saule, buisson, rocher) ; ciel 4 (agent 5) : **Goofy v17 passe sur le ciel commun** (patch appliqué : nuages à relief, lune à phases, météo, plan 600 s) ; agent 6 lot 4 : boutique « garage » commune (Véhicules · Équipements · Articles), HUD, étoiles. **Chef** : style.css de Goofy (accueil sans panneaux) réappliqué après écrasement par le lot 4 ; décollage aux crêtes et virage en vol conservés. Adoption des assets : **54 / 316 (17 %)**. Smoke : Goofy 0 erreur (212 appels, 338 k triangles), Libre 0 (64 appels, 190 k), Arcade 0 ; captures Goofy et Libre vues. Goofy encore lourd ; Libre : triangles 100 k → 190 k avec les arbres (à surveiller sur M1).
+
+## 14 déc. — lot 45
+- Agent 4 livraison 3 (tests, demandes `t-*`), agent 2 livraison 5 (commandes via `ctx.input`, collisions voiture/voiture), agent 9 lot 7 (loi de vol : correctif appliqué, `crest` sans effet). Renvois en double ignorés (ciel-4, 31-arbres, agent6-lot4, 28/29/30).
+- Gardé après fusion : `PLAYER_MODEL`, Maj = nitro, panneaux cachés au départ, règles d'accueil de `style.css`, `updateSky(dt)`.
+- Smoke : Goofy 0 erreur (212 appels), Libre 0 (72), Arcade 0 (80).

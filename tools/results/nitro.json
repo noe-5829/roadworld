@@ -1,0 +1,64 @@
+{
+ "date": "2026-12-13T04:07:00",
+ "phases": {
+  "nitro tenu (Z + Maj)": {
+   "duree_s": 8,
+   "releves": 12,
+   "debut": 0.996,
+   "fin": 0.887,
+   "min": 0.887,
+   "max": 0.996,
+   "deplacement_m": 6.3,
+   "serie": [
+    0.996,
+    0.996,
+    0.952,
+    0.931,
+    0.909,
+    0.887
+   ]
+  },
+  "rien (relâché)": {
+   "duree_s": 8,
+   "releves": 12,
+   "debut": 0.887,
+   "fin": 0.995,
+   "min": 0.887,
+   "max": 0.995,
+   "deplacement_m": 22.8,
+   "serie": [
+    0.887,
+    0.911,
+    0.922,
+    0.948,
+    0.96,
+    0.983
+   ]
+  },
+  "Z seul": {
+   "duree_s": 8,
+   "releves": 10,
+   "debut": 0.995,
+   "fin": 1,
+   "min": 0.995,
+   "max": 1,
+   "deplacement_m": 26.4,
+   "serie": [
+    0.995,
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "depart": {
+  "hidden": false,
+  "v": 1,
+  "x": 0,
+  "z": 8.196423308638293
+ },
+ "erreurs": 0,
+ "plantage": false,
+ "verdict": "descend"
+}

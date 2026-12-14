@@ -6,7 +6,7 @@ import { CN, missiles } from '../cannon/cannon.js';
 import { SHOP } from '../economy/economy-2.js';
 import { blood, glow, smoke, splat, updateGoofy } from '../fx/fx.js';
 import { LOOK_COP, LOOK_PLAYER, LOOK_SWAT, animatePerson, buildPerson, pedLook, personMat, setPersonLOD } from '../people/people.js';
-import { $, applyCamMode, keys, kk, save, setMode, setR, showHint } from '../player/player-1.js';
+import { $, applyCamMode, pollInput, save, setMode, setR, showHint } from '../player/player-1.js';
 import { resetDamage } from '../player/player-2.js';
 import { hurtPlayer, killPlayer, paintCar } from '../player/player-3.js';
 import { step } from '../player/player-4.js';
@@ -39,6 +39,7 @@ function pumpChunks() {
   while (GS.pending.length && n < 8 && (n === 0 || performance.now() - t0 < 5)) { processChunks(1); n++; }
 }
 export function tick(dt) {
+  pollInput();
   if (GS.started) { step(dt); updateGoofy(dt); GS.tickProgress(dt); separateEnts(); } else GS.time += dt * 0.3;
   if (GS.started) { pumpChunks(); updateTreeLod(dt); }
   refreshChunks(false);

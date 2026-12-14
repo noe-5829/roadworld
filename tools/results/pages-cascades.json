@@ -1,25 +1,25 @@
 {
  "page": "cascades",
  "url": "common/stunts/demo/",
- "date": "2026-12-10T07:20:41",
+ "date": "2026-12-13T03:50:10",
  "title": "Road World · Cascades : sauts, tricks, distance, argent",
  "idle": {
-  "seconds": 6.2,
-  "rafFrames": 256,
-  "renderFrames": 240,
-  "fps": 38.7,
-  "rafFps": 41.3,
+  "seconds": 6.15,
+  "rafFrames": 80,
+  "renderFrames": 49,
+  "fps": 8,
+  "rafFps": 13,
   "msP50": 16.7,
-  "msP95": 33.4,
-  "msMax": 633,
+  "msP95": 433.2,
+  "msMax": 967,
   "calls": {
    "p50": 24,
-   "p95": 24,
+   "p95": 25,
    "max": 25
   },
   "tris": {
    "p50": 19375,
-   "p95": 19375,
+   "p95": 19381,
    "max": 19381
   },
   "points": 0,
@@ -28,41 +28,41 @@
   "geometries": 26,
   "textures": 4,
   "programs": 15,
-  "pixelRatio": 0.9,
+  "pixelRatio": 1,
   "size": [
-   720,
-   405
+   800,
+   450
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 163,
-  "load": 191,
-  "first": 421,
+  "dom": 295,
+  "load": 325,
+  "first": 770,
   "title": null,
-  "ready_ms": 421
+  "ready_ms": 770
  },
  "fatal": "",
- "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 30.02,
-  "rafFrames": 1720,
-  "renderFrames": 1720,
-  "fps": 57.3,
-  "rafFps": 57.3,
-  "msP50": 16.7,
-  "msP95": 16.8,
-  "msMax": 33,
+  "seconds": 29.98,
+  "rafFrames": 277,
+  "renderFrames": 277,
+  "fps": 9.2,
+  "rafFps": 9.2,
+  "msP50": 100,
+  "msP95": 200.1,
+  "msMax": 450,
   "calls": {
-   "p50": 19,
-   "p95": 26,
+   "p50": 26,
+   "p95": 28,
    "max": 28
   },
   "tris": {
-   "p50": 19813,
-   "p95": 19819,
+   "p50": 19815,
+   "p95": 19825,
    "max": 19825
   },
   "points": 0,
@@ -71,10 +71,10 @@
   "geometries": 26,
   "textures": 4,
   "programs": 15,
-  "pixelRatio": 0.9500000000000001,
+  "pixelRatio": 0.6000000000000001,
   "size": [
-   760,
-   427
+   480,
+   270
   ],
   "audio": 0
  },
@@ -103,6 +103,7 @@
   "common/core/settings.js",
   "common/fx/index.js",
   "common/fx/particles.js",
+  "common/sky/beams.js",
   "common/sky/debug.js",
   "common/sky/dome.js",
   "common/sky/flatclouds.js",
@@ -143,6 +144,7 @@
   "common/ui/screens.css",
   "common/ui/settings.js",
   "common/ui/shop.js",
+  "common/ui/stars.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
   "common/vehicles/build.js",
@@ -162,9 +164,10 @@
   "common/vehicles/physics.js",
   "common/vehicles/traffic.js",
   "common/vehicles/vehicle.js",
+  "common/vehicles/weapons.js",
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 36.7,
- "browser": "158.0.8127.107"
+ "seconds": 48.1,
+ "browser": "158.0.8127.88"
 }

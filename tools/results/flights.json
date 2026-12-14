@@ -1,0 +1,66 @@
+{
+ "date": "2026-12-13T19:00:18",
+ "minutes": 5.0,
+ "games": {
+  "libre": {
+   "init": true,
+   "erreur_page": null,
+   "analyse": {
+    "images": 2014,
+    "distance_m": 3888,
+    "repos_m": -0.13,
+    "decollages": 1,
+    "par_km": 0.3,
+    "vols": [
+     {
+      "t_s": 121.8,
+      "duree_s": 17.57,
+      "hauteur_m": 3.15,
+      "vitesse_decollage_kmh": 72,
+      "distance_m": 1472
+     }
+    ],
+    "essais_crete": [],
+    "essais": 0,
+    "echecs": 0
+   },
+   "erreurs": 0,
+   "plantage": false
+  },
+  "goofy": {
+   "init": true,
+   "erreur_page": null,
+   "analyse": {
+    "images": 616,
+    "distance_m": 414,
+    "repos_m": -0.14,
+    "decollages": 1,
+    "par_km": 2.4,
+    "vols": [
+     {
+      "t_s": 33.5,
+      "duree_s": 3.38,
+      "hauteur_m": 2.29,
+      "vitesse_decollage_kmh": 133,
+      "distance_m": 217
+     }
+    ],
+    "essais_crete": [
+     {
+      "distance_m": 108,
+      "x": -10.18,
+      "z": -101.5,
+      "vitesse_kmh": 100,
+      "pente_montee": 0.23,
+      "pente_descente": -0.12,
+      "decolle": false
+     }
+    ],
+    "essais": 1,
+    "echecs": 1
+   },
+   "erreurs": 3,
+   "plantage": false
+  }
+ }
+}

@@ -147,6 +147,13 @@ function collide(v, alt) {
   return best;
 }
 
+// vitesse verticale du sol sous la voiture = pente locale × vitesse, mesurée sur ±0,4 m (pas sur une durée : à grande vitesse une fenêtre
+// de temps déborderait sur une falaise ou une rampe voisines)
+function groundVy(s, G, dt) {
+  const sp = Math.hypot(s.vx, s.vz); if (!G || sp < 0.5) return 0;
+  const d = 0.4 / sp; return clamp((G(s.x + s.vx * d, s.z + s.vz * d) - G(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
+}
+
 function vertical(v, dt, c, fx, fz, rx, rz, vf) {
   const s = v.state, P = v.P, W = v.world, d = v.dims, G = W && W.groundAt ? W.groundAt : null;
   const hw = d.track * 0.95, hl = d.wheelBase / 2;
@@ -169,15 +176,22 @@ function vertical(v, dt, c, fx, fz, rx, rz, vf) {
     const want = Math.max(top - gh, 0) + 1.8, na = (s.y - gh) + (want - (s.y - gh)) * Math.min(1, dt * 6);
     s.vy = (gh + na - s.y) / dt; s.y = gh + na; s.onGround = false;
   } else if (s.onGround) {
-    const vyG = clamp((gh - s.y) / dt, -40, 40);
-    const yBall = s.y + s.vy * dt - 0.5 * P.gravity * dt * dt;
+    // Loi unique de décollage / adhérence (référence : common/stunts/AGENT.md). La carrosserie suit sa trajectoire balistique (vraie gravité),
+    // les roues suivent le sol ; la suspension tolère un écart de `travel` m entre les deux. L'écart s'ACCUMULE d'un pas à l'autre :
+    // rampe, rupture de pente et crête de colline décollent avec la même règle (plus de préréglage `crest` : il comparait en un seul pas),
+    // les petites bosses sont absorbées par l'inertie de la carrosserie.
+    const yBall = s.y + s.vy * dt - 0.5 * P.gravity * dt * dt, vBall = s.vy - P.gravity * dt, travel = P.travel != null ? P.travel : 0.12;
     if (c.jump && P.jumpV > 0 && !v.destroyed) { s.vy = P.jumpV; s.onGround = false; s.y += s.vy * dt; }
-    else if (s.vy > 2 && yBall > gh + 0.08) { s.onGround = false; s.y = yBall; s.vy -= P.gravity * dt; }   // quitte la rampe
-    else if (P.crest && (s.gt || 0) > 0.3 && yBall > gh + P.crest) { s.onGround = false; s.gt = 0; s.y = yBall; s.vy -= P.gravity * dt; }   // le sol s'efface plus vite que la chute (crête, à-pic) : on décolle même sans montée (Goofy)
-    else { s.y = gh; s.vy = s.vy * 0.3 + vyG * 0.7; s.gt = (s.gt || 0) + dt; }
+    else if (yBall > gh + travel) { s.onGround = false; s.y = yBall; s.vy = vBall; }                 // l'écart dépasse le débattement : en l'air
+    else if (yBall > gh) { s.y = yBall; s.vy = vBall; }                                              // sol qui s'éloigne, roues toujours au contact (suspension détendue)
+    else { s.y = gh; s.vy = groundVy(s, G, dt); }                                                    // le sol pousse la carrosserie : on suit le sol
   } else {
     s.vy -= P.gravity * dt; s.y += s.vy * dt;
-    if (s.y <= gh) { s.landed = Math.max(0, -s.vy); s.y = gh; s.vy = 0; s.onGround = true; s.gt = 0; }
+    if (s.y <= gh) {
+      const vg = groundVy(s, G, dt);
+      s.landed = Math.max(0, vg - s.vy);                                                              // choc = vitesse d'arrivée RELATIVE au sol (descente douce : rien ne casse)
+      s.y = gh; s.vy = vg; s.onGround = true;                                                         // on garde la vitesse le long du sol : pas de rebond parasite
+    }
   }
   s.alt = s.y - gh;
   // assiette : suit le sol, ou la trajectoire en l'air

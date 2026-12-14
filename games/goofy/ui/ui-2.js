@@ -8,7 +8,7 @@ import { bleed, clearParticles, flushParticles, puff } from '../fx/fx.js';
 import { $, save, updateVehicleLook } from '../player/player-1.js';
 import { hpFrac, hurtEl } from '../player/player-3.js';
 import { heatStars, syncCops } from '../police/police.js';
-import { camera, envDay, hemi, lightDir, renderer, scene, setEnv, sky, skyGroup, sun, updateSky } from '../render/render-1.js';
+import { camera, envDay, hemi, lightDir, renderer, scene, setEnv, skyGroup, sun, updateSky } from '../render/render-1.js';
 import { makeTrafficCar, traffic, wrecks } from '../traffic/traffic.js';
 import { BIOME_NAMES, CH, ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt, uOrigin } from '../world/world-1.js';
 import { chunks, cullChunks, water } from '../world/world-2.js';
@@ -28,7 +28,7 @@ export function syncScene(dt) {
     GS.car.position.set(B.x - ox, B.y, B.z - oz);
     GS.car.rotation.set(GS.onFoot ? GS.PK.pitch : GS.pitchV, B.yaw, GS.onFoot ? GS.PK.roll : GS.rollV);
   }
-  sky.follow({ x: px_, y: GS.P.y, z: pz_ });                 // le ciel suit le joueur ; il place aussi le soleil et la zone d'ombre
+  skyGroup.position.set(px_, GS.P.y, pz_);
   water.position.set(px_, WATER, pz_);
   if (GS.onFoot) { avatar.g.position.set(px_, GS.P.y, pz_); avatar.g.rotation.y = GS.P.yaw; avatar.g.visible = GS.camMode !== 0; } else avatar.g.visible = false;
 
@@ -48,6 +48,8 @@ export function syncScene(dt) {
   syncCannon(ox, oz);
   flushParticles(ox, oz);
 
+  sun.position.set(px_ + lightDir.x * 250, GS.P.y + lightDir.y * 250, pz_ + lightDir.z * 250);
+  sun.target.position.set(px_, GS.P.y, pz_);
 
   updateVehicleLook(dt);                                 // flammes du nitro, ailes, phares (le reste — roues, volant, sapin, feux — est fait par le module)
 
