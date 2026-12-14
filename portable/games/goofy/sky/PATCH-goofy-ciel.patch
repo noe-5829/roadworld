@@ -1,24 +1,24 @@
 diff --git a/games/goofy/boot/boot.js b/games/goofy/boot/boot.js
-index 0b263f1..9e17d4b 100644
+index 5115054..2ad795f 100644
 --- a/games/goofy/boot/boot.js
 +++ b/games/goofy/boot/boot.js
-@@ -25,7 +25,7 @@ export function tick(dt) {
+@@ -42,7 +42,7 @@ export function tick(dt) {
    if (GS.started) { step(dt); updateGoofy(dt); GS.tickProgress(dt); separateEnts(); } else GS.time += dt * 0.3;
-   if (GS.started) { fwd.x = -Math.sin(GS.P.yaw); fwd.z = -Math.cos(GS.P.yaw); host.world.update(camera.position, fwd, dt, GS.time, GS.daylight); }      // relief, routes, nature, villes : monde commun
-   host.world.setWetness && 0;
+   if (GS.started) { pumpChunks(); updateTreeLod(dt); }
+   refreshChunks(false);
 -  if (GS.started) updateSky(GS.time); else menuSky();
 +  if (GS.started) updateSky(dt); else menuSky();
    syncScene(dt);
    updateViewOffset(dt);
    if (GS.started) updateHud();
-diff --git a/games/goofy/render/render.js b/games/goofy/render/render.js
-index 3c909dd..3de8ec4 100644
---- a/games/goofy/render/render.js
-+++ b/games/goofy/render/render.js
+diff --git a/games/goofy/render/render-1.js b/games/goofy/render/render-1.js
+index d39351c..3de8ec4 100644
+--- a/games/goofy/render/render-1.js
++++ b/games/goofy/render/render-1.js
 @@ -1,6 +1,6 @@
  // Groupe de modules (10-rendering.js, 11-sky.js) : moins de requêtes au chargement. Voir AGENT.md.
  import { GS, host } from '../engine/shared.js';
--import { DAY, DAY_PLAN, SKY_START, clamp, ss } from '../world/world.js';
+-import { DAY, DAY_PLAN, SKY_START, clamp, ss } from '../world/world-1.js';
 +import { createGoofySky } from '../sky/sky.js';
  
  // ======== render/10-rendering.js ========
@@ -207,28 +207,28 @@ index 3c909dd..3de8ec4 100644
 -GS.envScale = 1;
 -
 diff --git a/games/goofy/ui/ui-2.js b/games/goofy/ui/ui-2.js
-index 46708d2..006c5fa 100644
+index db0f617..b6b6220 100644
 --- a/games/goofy/ui/ui-2.js
 +++ b/games/goofy/ui/ui-2.js
 @@ -8,7 +8,7 @@ import { bleed, clearParticles, flushParticles, puff } from '../fx/fx.js';
  import { $, save, updateVehicleLook } from '../player/player-1.js';
  import { hpFrac, hurtEl } from '../player/player-3.js';
  import { heatStars, syncCops } from '../police/police.js';
--import { camera, envDay, hemi, lightDir, renderer, scene, setEnv, skyGroup, sun, updateSky } from '../render/render.js';
-+import { camera, envDay, hemi, lightDir, renderer, scene, setEnv, sky, skyGroup, sun, updateSky } from '../render/render.js';
+-import { camera, envDay, hemi, lightDir, renderer, scene, setEnv, skyGroup, sun, updateSky } from '../render/render-1.js';
++import { camera, envDay, hemi, lightDir, renderer, scene, setEnv, sky, skyGroup, sun, updateSky } from '../render/render-1.js';
  import { makeTrafficCar, traffic, wrecks } from '../traffic/traffic.js';
- import { BIOME_NAMES, CH, ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt } from '../world/world.js';
- import { GOOFY } from '../config.js';
-@@ -24,7 +24,7 @@ export function syncScene(dt) {
+ import { BIOME_NAMES, CH, ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt, uOrigin } from '../world/world-1.js';
+ import { chunks, cullChunks, water } from '../world/world-2.js';
+@@ -28,7 +28,7 @@ export function syncScene(dt) {
      GS.car.position.set(B.x - ox, B.y, B.z - oz);
      GS.car.rotation.set(GS.onFoot ? GS.PK.pitch : GS.pitchV, B.yaw, GS.onFoot ? GS.PK.roll : GS.rollV);
    }
 -  skyGroup.position.set(px_, GS.P.y, pz_);
 +  sky.follow({ x: px_, y: GS.P.y, z: pz_ });                 // le ciel suit le joueur ; il place aussi le soleil et la zone d'ombre
+   water.position.set(px_, WATER, pz_);
    if (GS.onFoot) { avatar.g.position.set(px_, GS.P.y, pz_); avatar.g.rotation.y = GS.P.yaw; avatar.g.visible = GS.camMode !== 0; } else avatar.g.visible = false;
  
-   for (const T of traffic) { T.g.position.set(T.x - ox, T.y, T.z - oz); T.g.rotation.set(T.pitch, T.yaw, 0); }
-@@ -43,8 +43,6 @@ export function syncScene(dt) {
+@@ -48,8 +48,6 @@ export function syncScene(dt) {
    syncCannon(ox, oz);
    flushParticles(ox, oz);
  

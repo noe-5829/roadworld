@@ -2317,12 +2317,12 @@
   function row(label, control, extra) {
     return h("div", { class: "rw-row" }, h("span", { text: label }), control, extra);
   }
-  function slider(min, max, step, value, onInput, fmt2) {
-    const val = h("span", { class: "rw-val", text: fmt2(value) });
+  function slider(min, max, step, value, onInput, fmt3) {
+    const val = h("span", { class: "rw-val", text: fmt3(value) });
     const input = h("input", { class: "rw-range", type: "range", min, max, step, value });
     input.addEventListener("input", () => {
       const v = parseFloat(input.value);
-      setText(val, fmt2(v));
+      setText(val, fmt3(v));
       onInput(v);
     });
     return [input, val];
@@ -2533,19 +2533,179 @@
     }
   });
 
+  // common/ui/garage-shop.js
+  function totals(vehicle, equipment) {
+    const t = {};
+    for (const [k] of STATS) t[k] = vehicle && vehicle.stats && vehicle.stats[k] || 0;
+    for (const e of equipment || []) if (e.equipped) for (const [k] of STATS) t[k] += e.effect && e.effect[k] || 0;
+    for (const [k] of STATS) t[k] = clamp2(t[k]);
+    return t;
+  }
+  function buildGarageShopNode(g, articles) {
+    let tab = g.vehicles && g.vehicles.length ? "vehicules" : g.equipment && g.equipment.length ? "equipements" : "articles";
+    let preview = null;
+    const cashEl = h("p", { class: "rw-shop-cash" });
+    const tabBar = h("nav", { class: "rw-gs-tabs", attrs: { role: "tablist" } });
+    const list = h("div", { class: "rw-gs-list" });
+    const panel = h("div", { class: "rw-gs-stats" });
+    const cur2 = () => (g.vehicles || []).find((v) => v.id === g.vehicleId) || (g.vehicles || [])[0] || null;
+    const equipOf = () => g.equipment || [];
+    const apply = (ok, local) => {
+      preview = null;
+      if (!ok) return render();
+      if (g.refresh) {
+        const r = g.refresh() || {};
+        for (const k of ["cash", "vehicleId", "vehicles", "equipment"]) if (r[k] !== void 0) g[k] = r[k];
+      } else local();
+      render();
+    };
+    const hover = (btn, after) => {
+      const on = () => {
+        preview = after();
+        renderStats();
+      }, off = () => {
+        preview = null;
+        renderStats();
+      };
+      btn.addEventListener("mouseenter", on);
+      btn.addEventListener("focus", on);
+      btn.addEventListener("mouseleave", off);
+      btn.addEventListener("blur", off);
+      return btn;
+    };
+    const button = (label, can, onClick, after) => hover(h("button", {
+      class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
+      attrs: { type: "button", ...can ? {} : { disabled: "" } },
+      text: label,
+      on: { click: () => can && onClick() }
+    }), after);
+    function renderStats() {
+      clear(panel);
+      const v = cur2();
+      const before = totals(v, equipOf());
+      const after = preview || before;
+      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }));
+      for (const [k, label] of STATS) {
+        const b = before[k], a = after[k], lo = Math.min(a, b), d = Math.abs(a - b);
+        panel.append(h(
+          "div",
+          { class: "rw-gs-stat" },
+          h("span", { class: "rw-gs-label", text: label }),
+          h("div", { class: "rw-gs-bar" }, h("i", { class: "f", style: { width: lo + "%" } }), d ? h("i", { class: "d " + (a > b ? "up" : "down"), style: { left: lo + "%", width: d + "%" } }) : null),
+          h("span", { class: "rw-gs-num" + (a > b ? " is-up" : a < b ? " is-down" : ""), text: a === b ? String(b) : b + " \u2192 " + a })
+        ));
+      }
+    }
+    function vehicleRows() {
+      for (const v of g.vehicles || []) {
+        const mine = v.id === g.vehicleId;
+        const eq = equipOf();
+        const actions = [];
+        if (!v.owned) actions.push(button("Acheter " + fmt(v.price), g.cash >= v.price, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
+          v.owned = true;
+          g.cash -= v.price;
+        }), () => totals(v, eq)));
+        else if (!mine) actions.push(button("Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
+          g.vehicleId = v.id;
+        }), () => totals(v, eq)));
+        else actions.push(h("span", { class: "rw-sub", text: "Choisi" }));
+        if (v.owned && mine) {
+          const maxed = v.maxLevel && (v.level || 1) >= v.maxLevel;
+          actions.push(maxed ? h("span", { class: "rw-sub", text: "Niveau max" }) : button(
+            "Am\xE9liorer " + fmt(v.upgradePrice),
+            g.cash >= v.upgradePrice,
+            () => apply(g.onUpgrade && g.onUpgrade(v), () => {
+              v.level = (v.level || 1) + 1;
+              if (v.statsNext) v.stats = v.statsNext;
+              g.cash -= v.upgradePrice;
+            }),
+            () => totals({ ...v, stats: v.statsNext || v.stats }, eq)
+          ));
+        }
+        list.append(h(
+          "div",
+          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") },
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
+          h("span", { class: "rw-gs-actions" }, actions)
+        ));
+      }
+    }
+    function equipmentRows() {
+      const v = cur2();
+      for (const e of equipOf()) {
+        const eff = STATS.filter(([k]) => e.effect && e.effect[k]).map(([k, l]) => (e.effect[k] > 0 ? "+" : "") + e.effect[k] + " " + l).join(" \xB7 ");
+        const toggled = (on) => totals(v, equipOf().map((x) => x.id === e.id ? { ...x, equipped: on } : x));
+        let act;
+        if (!e.owned) act = button("Acheter " + fmt(e.price), g.cash >= e.price, () => apply(g.onBuyEquip && g.onBuyEquip(e), () => {
+          e.owned = true;
+          g.cash -= e.price;
+        }), () => toggled(true));
+        else if (!e.equipped) act = button("\xC9quiper", true, () => apply(g.onEquip && g.onEquip(e, true), () => {
+          e.equipped = true;
+        }), () => toggled(true));
+        else act = button("Retirer", true, () => apply(g.onEquip && g.onEquip(e, false), () => {
+          e.equipped = false;
+        }), () => toggled(false));
+        list.append(h(
+          "div",
+          { class: "rw-row rw-gs-row" + (e.equipped ? " is-current" : "") },
+          h("span", { class: "rw-ico-lg", html: e.icon ? icon(e.icon) : "" }),
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: e.name }), h("small", { class: "rw-sub", text: eff || e.note || "" })),
+          h("span", { class: "rw-gs-actions" }, act)
+        ));
+      }
+    }
+    function render() {
+      clear(cashEl);
+      cashEl.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt(g.cash) }));
+      clear(tabBar);
+      const T5 = [];
+      if (g.vehicles && g.vehicles.length) T5.push(["vehicules", "V\xE9hicules"]);
+      if (g.equipment && g.equipment.length) T5.push(["equipements", "\xC9quipements"]);
+      if (articles) T5.push(["articles", "Articles"]);
+      for (const [id, label] of T5) tabBar.append(h("button", { class: "rw-btn rw-btn--small" + (id === tab ? " is-current" : " rw-btn--secondary"), attrs: { type: "button", role: "tab" }, text: label, on: { click: () => {
+        tab = id;
+        preview = null;
+        render();
+      } } }));
+      clear(list);
+      if (tab === "vehicules") vehicleRows();
+      else if (tab === "equipements") equipmentRows();
+      else if (articles) list.append(articles);
+      renderStats();
+      panel.hidden = tab === "articles";
+    }
+    render();
+    return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list, panel));
+  }
+  var STATS, fmt, clamp2;
+  var init_garage_shop = __esm({
+    "common/ui/garage-shop.js"() {
+      init_dom();
+      init_icons();
+      STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
+      fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+      clamp2 = (n) => Math.max(0, Math.min(100, Math.round(n)));
+    }
+  });
+
   // common/ui/shop.js
   function buildShopNode(o = {}) {
+    if (o.garage) return buildGarageShopNode(o.garage, o.items && o.items.length ? buildItemsNode({ ...o, garage: null }) : null);
+    return buildItemsNode(o);
+  }
+  function buildItemsNode(o = {}) {
     let items = (o.items || []).map((x) => ({ ...x }));
     let cash = Number(o.cash) || 0;
     const head = h("p", { class: "rw-shop-cash" });
     const body = h("div", { class: "rw-shop" });
     const render = () => {
       clear(head);
-      head.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt(cash) }));
+      head.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt2(cash) }));
       clear(body);
       for (const it of items) {
         const can = !it.owned && !it.locked && cash >= (it.price || 0);
-        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt(it.price) : "Gratuit";
+        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt2(it.price) : "Gratuit";
         const priceCls = it.owned || it.locked ? "rw-sub" : can || !it.price ? "rw-num rw-money" : "rw-num rw-bad";
         const btn = h("button", {
           class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
@@ -2591,12 +2751,13 @@
       }
     };
   }
-  var fmt;
+  var fmt2;
   var init_shop = __esm({
     "common/ui/shop.js"() {
       init_dom();
       init_icons();
-      fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+      init_garage_shop();
+      fmt2 = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
     }
   });
 
@@ -4690,7 +4851,7 @@ void main() {
       if (ctx2.events) ctx2.events.emit(name, data);
     };
     const weather = createWeather({ initial: opts.weather || "partly", seed: opts.weatherSeed, emit });
-    if (opts.cloudCover !== void 0) weather.setParam("cover", clamp2(opts.cloudCover, 0, 1));
+    if (opts.cloudCover !== void 0) weather.setParam("cover", clamp3(opts.cloudCover, 0, 1));
     if (opts.weatherAuto) weather.auto(opts.weatherAuto);
     const group = new THREE2.Group();
     group.name = "sky";
@@ -4747,7 +4908,7 @@ void main() {
     const tmpCol = new THREE2.Color(), fogCol = new THREE2.Color();
     const look = { color: new THREE2.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
-    const moonPhase = clamp2(opts.moonPhase ?? 0.8, 0, 1);
+    const moonPhase = clamp3(opts.moonPhase ?? 0.8, 0, 1);
     const MOON_WARM = new THREE2.Color(1, 0.8, 0.58);
     const U = dome.uniforms;
     U.uGlow.value.copy(pal.glow);
@@ -4773,9 +4934,9 @@ void main() {
       setDir(sunDir, a, flat);
       setDir(moonDir, a - Math.PI * Math.max(moonPhase, 0.04), flat);
       daylight = ss(-0.15, 0.25, s - 0.08);
-      const dusk = clamp2(1 - Math.abs(s) / 0.32, 0, 1);
+      const dusk = clamp3(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
-      const W = weather.params, ov = W.overcast, dk = W.dark, fogAmt = clamp2(1 - W.fog, 0, 1);
+      const W = weather.params, ov = W.overcast, dk = W.dark, fogAmt = clamp3(1 - W.fog, 0, 1);
       if (ov > 1e-3 || dk > 1e-3) {
         const lt = lum(p.top), lh = lum(p.hor), lc = lum(p.cloudLit), ls = lum(p.cloudShade);
         toGrey(p.top, ov, (lt + lh) * 0.5, 0.97, 1, 1.06);
@@ -4812,7 +4973,7 @@ void main() {
       U.uSoft.value = W.soft;
       U.uFlat.value = W.flat;
       U.uDark.value = W.dark;
-      const mEl = clamp2(moonDir.y, 0, 1);
+      const mEl = clamp3(moonDir.y, 0, 1);
       const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov) * (0.62 + 0.38 * Math.sqrt(mEl));
       U.uMoonCol.value.copy(pal.moon).lerp(MOON_WARM, Math.pow(1 - mEl, 3) * 0.6);
       U.uMoonR.value = 0.028 * (1 + 0.1 * (1 - mEl));
@@ -4826,7 +4987,7 @@ void main() {
       U.uMoonUp.value.copy(moonUp);
       U.uMoonLight.value.set(sunDir.dot(moonRight), sunDir.dot(moonUp), -sunDir.dot(moonDir)).normalize();
       if (stars) {
-        const v = (1 - ss(-0.2, 0, s)) * clamp2(1 - ss(0.35, 0.9, W.cover) * 0.97 - fogAmt, 0, 1);
+        const v = (1 - ss(-0.2, 0, s)) * clamp3(1 - ss(0.35, 0.9, W.cover) * 0.97 - fogAmt, 0, 1);
         stars.uniforms.uVis.value = v;
         stars.points.visible = v > 0.01;
       }
@@ -4835,11 +4996,11 @@ void main() {
         flatClouds.setCover(W.cover);
       }
       fogCol.copy(p.hor);
-      if (fogAmt > 1e-3) toGrey(fogCol, clamp2(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
+      if (fogAmt > 1e-3) toGrey(fogCol, clamp3(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
       fogCol.multiplyScalar(1 - 0.3 * dk);
       if (!flat) fogCol.lerp(pal.glow, dusk * 0.14 * (1 - fogAmt));
       U.uFogCol.value.copy(fogCol);
-      U.uFog.value = clamp2(fogAmt * 1.1, 0, 1);
+      U.uFog.value = clamp3(fogAmt * 1.1, 0, 1);
       pal.work(p.hor, ctx2.scene.background);
       if (ctx2.scene.fog) pal.work(fogCol, ctx2.scene.fog.color);
       fogScale = W.fog;
@@ -4945,7 +5106,7 @@ void main() {
       },
       /** Règle la couverture nuageuse (0 = ciel vide, 0,45 = éclaircies, 1 = couvert) sans changer d'état météo. */
       setCloudCover(c) {
-        weather.setParam("cover", clamp2(c, 0, 1));
+        weather.setParam("cover", clamp3(c, 0, 1));
         dirty = true;
       },
       setShadowsHalfRate(on) {
@@ -5013,7 +5174,7 @@ void main() {
     };
     return api;
   }
-  var clamp2, ss, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
+  var clamp3, ss, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
   var init_sky = __esm({
     "common/sky/index.js"() {
       init_plan();
@@ -5028,9 +5189,9 @@ void main() {
       init_weather();
       init_debug2();
       init_beams();
-      clamp2 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss = (a, b, x) => {
-        const t = clamp2((x - a) / (b - a), 0, 1);
+        const t = clamp3((x - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
       };
       lum = (c) => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
@@ -6317,13 +6478,13 @@ void main() {
       return ((r ^ r >>> 14) >>> 0) / 4294967296;
     };
   }
-  var clamp3, lerp, ss3, SEED;
+  var clamp4, lerp, ss3, SEED;
   var init_noise = __esm({
     "common/world/noise.js"() {
-      clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
       lerp = (a, b, t) => a + (b - a) * t;
       ss3 = (a, b, x) => {
-        const t = clamp3((x - a) / (b - a), 0, 1);
+        const t = clamp4((x - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
       };
       SEED = 0;
@@ -6404,7 +6565,7 @@ void main() {
   function reliefHeight(x, z) {
     const n = gfbm(x * 35e-4, z * 35e-4), m = vn(x * 7e-4 + 100, z * 7e-4 + 50);
     let t = (n - 0.5) * 80;
-    t += Math.pow(Math.max(0, m - 0.5) * 2, 1.5) * 300;
+    t += mountainRise(x, z);
     biomeWeights(x, z);
     const wd = BW[B_DESERT], wb = BW[B_BADLANDS], wsw = BW[B_SWAMP];
     if (wsw > 1e-3) t += (0.6 - LIFT + (vn(x * 0.018 + 31, z * 0.018 + 77) - 0.5) * 10 + (vn(x * 0.06, z * 0.06) - 0.5) * 1.2 - t) * wsw * 0.9;
@@ -6415,20 +6576,23 @@ void main() {
     }
     return t + LIFT;
   }
+  function mountainRise(x, z) {
+    return Math.pow(Math.max(0, vn(x * 7e-4 + 100, z * 7e-4 + 50) - 0.5) * 2, 1.5) * 300;
+  }
   function baseHeight(x, z) {
     return (gfbm(x * 35e-4, z * 35e-4) - 0.5) * 80 + LIFT;
   }
   function mountainMass(x, z) {
     return ss4(0.47, 0.56, vn(x * 7e-4 + 100, z * 7e-4 + 50));
   }
-  var LIFT, clamp4, ss4, mixv, B_TUNDRA, B_TAIGA, B_PLAINS, B_FOREST, B_JUNGLE, B_SAVANNA, B_DESERT, B_BADLANDS, B_SWAMP, B_BIRCH, BW;
+  var LIFT, clamp5, ss4, mixv, B_TUNDRA, B_TAIGA, B_PLAINS, B_FOREST, B_JUNGLE, B_SAVANNA, B_DESERT, B_BADLANDS, B_SWAMP, B_BIRCH, BW;
   var init_relief = __esm({
     "common/world/relief.js"() {
       init_noise();
       LIFT = 13;
-      clamp4 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp5 = (v, a, b) => Math.max(a, Math.min(b, v));
       ss4 = (a, b, x) => {
-        const t = clamp4((x - a) / (b - a), 0, 1);
+        const t = clamp5((x - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
       };
       mixv = (a, b, t) => a + (b - a) * t;
@@ -6448,9 +6612,12 @@ void main() {
 
   // common/world/shape.js
   function smoothHeight(x, z) {
-    return Math.max(1.4, baseHeight(x, z) * 0.85 + 1.5);
+    return Math.max(1.4, baseHeight(x, z) * 0.85 + 1.5) + mountainRise(x, z);
   }
-  function roadAllowed(x, z) {
+  function roadAllowed() {
+    return 1;
+  }
+  function flatLand(x, z) {
     return (1 - mountainMass(x, z)) * ss4(3, 8, baseHeight(x, z));
   }
   function biomeAt(x, z, h2) {
@@ -6540,9 +6707,9 @@ void main() {
     let s = null;
     const x = i * S, z = j * S;
     const h0 = hash2(i, j, 77);
-    if (roadAllowed(x, z) > 0.98 && smoothHeight(x, z) < 60) {
+    if (flatLand(x, z) > 0.98 && smoothHeight(x, z) < 60) {
       const both = isHwy(i) && isHwy(j);
-      if (both && h0 < 0.35 && [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([a, b]) => roadAllowed(x + a * 330, z + b * 330) > 0.6)) s = { kind: "city", x, z, r0: 470, r1: 560, size: 2, seed: Math.floor(h0 * 1e6) };
+      if (both && h0 < 0.35 && [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([a, b]) => flatLand(x + a * 330, z + b * 330) > 0.6)) s = { kind: "city", x, z, r0: 470, r1: 560, size: 2, seed: Math.floor(h0 * 1e6) };
       else if (h0 < 0.7) s = { kind: "village", x, z, r0: 60, r1: 110, size: 1, seed: Math.floor(h0 * 1e6) };
       if (s) s.h = Math.max(1.8, smoothHeight(x, z));
     }
@@ -6612,7 +6779,7 @@ void main() {
   }
   function addRamp(f, x, z, vertical2, idx, tc2, x0, x1, z0, z1, t, hr) {
     if (x < x0 || x >= x1 || z < z0 || z >= z1) return;
-    if (roadAllowed(x, z) < 0.97) return;
+    if (flatLand(x, z) < 0.97) return;
     if (settlementNear(x, z) || settlementNear(x + (vertical2 ? 0 : 70), z + (vertical2 ? 70 : 0)) || settlementNear(x - (vertical2 ? 0 : 70), z - (vertical2 ? 70 : 0))) return;
     roadTangent(vertical2, idx, tc2, t);
     const yaw = Math.atan2(-t.x, -t.z);
@@ -7109,6 +7276,37 @@ void main() {
         flowerR: N("flower_redA", 3),
         flowerY: N("flower_yellowA", 3),
         flowerP: N("flower_purpleA", 3),
+        // bibliothèque de Noé (Quaternius, CC0) : arbres, cactus, palmiers, buissons, rochers ; clé « lib_<espèce>_<n> »
+        lib_oak_0: ["bib-arbres-stylises", "Tree_1", 1.3],
+        lib_oak_1: ["bib-arbres-stylises", "Tree_10", 1.6],
+        lib_oak_2: ["bib-nature-simple", "Tree3", 1.7],
+        lib_birch_0: ["bib-arbres-stylises", "Birch_2", 1],
+        lib_birch_1: ["bib-arbres-stylises", "Birch_9", 1],
+        lib_birch_2: ["bib-arbres-stylises", "Birch_4", 1],
+        lib_pine_0: ["bib-arbres-stylises", "Pine_4", 1.8],
+        lib_pine_1: ["bib-arbres-stylises", "Pine_3", 1.25],
+        lib_pine_2: ["bib-arbres-stylises", "Pine_2", 1.2],
+        lib_jungle_0: ["bib-arbres-stylises", "Tree_5", 2.2],
+        lib_jungle_1: ["bib-arbres-stylises", "Tree_3", 2.4],
+        lib_jungle_2: ["bib-arbres-stylises", "Tree_6", 1.7],
+        lib_acacia_0: ["bib-nature-simple", "Tree2", 1.2],
+        lib_acacia_1: ["bib-nature-simple", "Tree4", 0.9],
+        lib_acacia_2: ["bib-arbres-stylises", "Tree_8", 1.1],
+        lib_palm_0: ["bib-nature-ultimate", "PalmTree_2", 3.4],
+        lib_palm_1: ["bib-nature-ultimate", "PalmTree_4", 3],
+        lib_palm_2: ["bib-nature-ultimate", "PalmTree_3", 2.6],
+        lib_cactus_0: ["bib-nature-ultimate", "Cactus_2", 2.4],
+        lib_cactus_1: ["bib-nature-ultimate", "Cactus_3", 3],
+        lib_cactus_2: ["bib-nature-ultimate", "Cactus_1", 4],
+        lib_willow_0: ["bib-nature-ultimate", "Willow_1", 3],
+        lib_willow_1: ["bib-nature-ultimate", "Willow_2", 3],
+        lib_bush_0: ["bib-nature-simple", "Bush1", 3],
+        lib_bush_1: ["bib-nature-simple", "Bush2", 4.5],
+        lib_bush_2: ["bib-nature-simple", "Bush3", 3.5],
+        lib_rock_0: ["bib-nature-ultimate", "Rock_2", 3.3],
+        lib_rock_1: ["bib-nature-ultimate", "Rock_4", 1.6],
+        lib_rock_2: ["bib-nature-ultimate", "Rock_6", 1.9],
+        lib_rock_3: ["bib-nature-ultimate", "Rock_7", 1.9],
         log: N("log", 5),
         stump: N("stump_old", 5),
         mushroom: N("mushroom_redGroup", 4)
@@ -7411,7 +7609,7 @@ void main() {
       for (let i = 0; i < 2; i++) box(b, lx + (tw1 * (i + 1) % 1 - 0.5) * 12, top, lz + (tw2 * (i + 2) % 1 - 0.5) * 12, 2.4, 1.4, 2.4, [0.2, 0.21, 0.22]);
     };
     for (const side of [-1, 1]) for (let n = 0; n < 4; n++) for (let r = -4; r <= 4; r++) {
-      const bu = side * (60 + 80 * n), bv = 80 * r, cf = 1 - clamp4(Math.hypot(bu * 0.8, bv) / 420, 0, 1);
+      const bu = side * (60 + 80 * n), bv = 80 * r, cf = 1 - clamp5(Math.hypot(bu * 0.8, bv) / 420, 0, 1);
       const bx = s.x + bu, bz = s.z + bv;
       const lamps = [];
       for (const sU of [-1, 1]) for (const sV of [-1, 1]) lamps.push([bu + sU * 31, bv + sV * 20]);
@@ -7793,7 +7991,7 @@ void main() {
     });
     return { t, hx: w / 2 + 0.3, hz: d / 2 + 0.3, top: wh + 2.4 };
   }
-  function cabin(s, snowy) {
+  function cabin(s, snowy2) {
     const h2 = (k) => hash2(s, k, 902);
     const w = 6.6 + h2(1) * 1.4, d = 5.2 + h2(2), wh = 2.7, logs = [K(7227948), K(8016947), K(6439466), K(8675388)];
     const t = template((b) => {
@@ -7805,7 +8003,7 @@ void main() {
       }
       box(b, 0, 0.25, 0, w + 0.62, 0.3, d + 0.62, shade(logs[0], 0.7));
       gable(b, 0, wh + 0.25, 0, w, d, 2.3, DARKW, 0, 0.7);
-      if (snowy) gable(b, 0, wh + 0.4, 0, w + 0.2, d + 0.2, 2.3, K(15660023), 0, 0.72);
+      if (snowy2) gable(b, 0, wh + 0.4, 0, w + 0.2, d + 0.2, 2.3, K(15660023), 0, 0.72);
       box(b, w * 0.3, wh, -d * 0.2, 0.9, 3, 0.9, K(8223346));
       box(b, w * 0.3, wh + 3, -d * 0.2, 1.1, 0.16, 1.1, K(6117972));
       box(b, 0, 0.25, d / 2 + 0.3, 1, 2, 0.14, DARKW);
@@ -7982,7 +8180,7 @@ void main() {
       const off = (isHwy(idx) ? HWY_HALF : 3.3) + 16 + 18 * hash2(idx, k, 814), px = x + -tz * off * side, pz = z + tx * off * side;
       if (px < x0 + 6 || px >= x0 + cell - 6 || pz < z0 + 6 || pz >= z0 + cell - 6) return;
       const y = heightAt(px, pz);
-      if (y < SEA + 1.6 || roadAllowed(px, pz) < 0.5) return;
+      if (y < SEA + 1.6 || flatLand(px, pz) < 0.5) return;
       const biome = biomeAt(px, pz, y), kind = kindFor(biome, hash2(idx, k, 815), village3);
       if (!kind) return;
       if (settlementNear(px, pz) || settlementNear(px + 40, pz) || settlementNear(px - 40, pz) || settlementNear(px, pz + 40) || settlementNear(px, pz - 40)) return;
@@ -8075,7 +8273,7 @@ void main() {
           for (let v = 0; v < 3; v++) {
             const y = a.getY(t + v);
             pos.push(a.getX(t + v), y, a.getZ(t + v));
-            const k = (0.62 + 0.55 * clamp4((y - minY) / H, 0, 1)) * rf;
+            const k = (0.62 + 0.55 * clamp5((y - minY) / H, 0, 1)) * rf;
             col.push(lg(part.c[0] * k), lg(part.c[1] * k), lg(part.c[2] * k));
           }
         }
@@ -8199,7 +8397,7 @@ void main() {
       return true;
     };
     const hAt = (x, z) => {
-      const fi = (x - x0) / STEP4, fj = (z - z0) / STEP4, i = clamp4(Math.floor(fi), 0, N2 - 1), j = clamp4(Math.floor(fj), 0, N2 - 1), u = fi - i, v = fj - j;
+      const fi = (x - x0) / STEP4, fj = (z - z0) / STEP4, i = clamp5(Math.floor(fi), 0, N2 - 1), j = clamp5(Math.floor(fj), 0, N2 - 1), u = fi - i, v = fj - j;
       const A = h2(i, j), B3 = h2(i + 1, j), C2 = h2(i, j + 1);
       return u + v <= 1 ? A + (B3 - A) * u + (C2 - A) * v : h2(i + 1, j + 1) + (B3 - h2(i + 1, j + 1)) * (1 - v) + (C2 - h2(i + 1, j + 1)) * (1 - u);
     };
@@ -8209,7 +8407,10 @@ void main() {
       const s = settlementNear(x, z);
       return !!(s && settlementWeight(x, z, s) > 0.02);
     };
-    const put2 = (kind, x, z, y, sx, sy, sz, dy, tint2, yaw) => b.add(G_T[kind], x - x0, y + dy, z - z0, yaw, sx, sy, tint2 ? gt(tint2) : null, sz);
+    const put2 = (kind, x, z, y, sx, sy, sz, dy, tint2, yaw) => {
+      const tp = G_T[kind], m = tp.alt ? tp.alt[Math.floor(gh2(Math.floor(x * 3.1), Math.floor(z * 3.1)) * tp.alt.length)] : tp;
+      b.add(m, x - x0, y + dy, z - z0, yaw, sx, sy, tint2 ? m.lib ? gtl(tint2) : gt(tint2) : null, sz);
+    };
     let count = 0;
     for (let t = 0; t < 70 && count < 38; t++) {
       const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), kr = rng2(), s = 0.75 + rng2() * 0.85, ry = rng2() * 6.283;
@@ -8296,7 +8497,7 @@ void main() {
       if (s > 1.4) env2.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy * tall - 0.25) * s);
     }
   }
-  var G3, lg, DENS, GRASSD, BUSHD, FLOWD, ROCKD, FLOWER_COLORS, gt;
+  var G3, lg, DENS, GRASSD, BUSHD, FLOWD, ROCKD, FLOWER_COLORS, gtl, gt;
   var init_goofy2 = __esm({
     "common/world/vegetation/goofy.js"() {
       init_relief();
@@ -8310,6 +8511,7 @@ void main() {
       FLOWD = [0.05, 0, 0.95, 0.3, 0.15, 0.1, 0, 0, 0.05, 0.6];
       ROCKD = [0.3, 0.06, 0.04, 0.05, 0.04, 0.08, 0.22, 0.6, 0.05, 0.03];
       FLOWER_COLORS = [[1.5, 0.2, 0.2], [1.6, 1.4, 0.2], [1.3, 1.3, 1.3], [1.6, 0.8, 0.2]];
+      gtl = (t) => [lg(1 + (t[0] - 1) * 0.45), lg(1 + (t[1] - 1) * 0.45), lg(1 + (t[2] - 1) * 0.45)];
       gt = (t) => [lg(t[0]), lg(t[1]), lg(t[2])];
     }
   });
@@ -8631,6 +8833,37 @@ void main() {
   var init_manifest = __esm({
     "common/world/manifest.js"() {
       manifest = {
+        // bibliothèque de Noé (Quaternius, CC0) : végétation du monde commun
+        "bib-arbres-stylises/Tree_1": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Tree_1.glb" },
+        "bib-arbres-stylises/Tree_10": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Tree_10.glb" },
+        "bib-nature-simple/Tree3": { type: "gltf", url: "../../assets/bibliotheque/nature-simple/Tree3.glb" },
+        "bib-arbres-stylises/Birch_2": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Birch_2.glb" },
+        "bib-arbres-stylises/Birch_9": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Birch_9.glb" },
+        "bib-arbres-stylises/Birch_4": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Birch_4.glb" },
+        "bib-arbres-stylises/Pine_4": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Pine_4.glb" },
+        "bib-arbres-stylises/Pine_3": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Pine_3.glb" },
+        "bib-arbres-stylises/Pine_2": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Pine_2.glb" },
+        "bib-arbres-stylises/Tree_5": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Tree_5.glb" },
+        "bib-arbres-stylises/Tree_3": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Tree_3.glb" },
+        "bib-arbres-stylises/Tree_6": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Tree_6.glb" },
+        "bib-nature-simple/Tree2": { type: "gltf", url: "../../assets/bibliotheque/nature-simple/Tree2.glb" },
+        "bib-nature-simple/Tree4": { type: "gltf", url: "../../assets/bibliotheque/nature-simple/Tree4.glb" },
+        "bib-arbres-stylises/Tree_8": { type: "gltf", url: "../../assets/bibliotheque/arbres-stylises/Tree_8.glb" },
+        "bib-nature-ultimate/PalmTree_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/PalmTree_2.glb" },
+        "bib-nature-ultimate/PalmTree_4": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/PalmTree_4.glb" },
+        "bib-nature-ultimate/PalmTree_3": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/PalmTree_3.glb" },
+        "bib-nature-ultimate/Cactus_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Cactus_2.glb" },
+        "bib-nature-ultimate/Cactus_3": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Cactus_3.glb" },
+        "bib-nature-ultimate/Cactus_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Cactus_1.glb" },
+        "bib-nature-ultimate/Willow_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Willow_1.glb" },
+        "bib-nature-ultimate/Willow_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Willow_2.glb" },
+        "bib-nature-simple/Bush1": { type: "gltf", url: "../../assets/bibliotheque/nature-simple/Bush1.glb" },
+        "bib-nature-simple/Bush2": { type: "gltf", url: "../../assets/bibliotheque/nature-simple/Bush2.glb" },
+        "bib-nature-simple/Bush3": { type: "gltf", url: "../../assets/bibliotheque/nature-simple/Bush3.glb" },
+        "bib-nature-ultimate/Rock_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_2.glb" },
+        "bib-nature-ultimate/Rock_4": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_4.glb" },
+        "bib-nature-ultimate/Rock_6": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_6.glb" },
+        "bib-nature-ultimate/Rock_7": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_7.glb" },
         "textures/world-detail": { type: "texture", data: true, url: "../../assets/textures/world-detail.png" },
         // grain du sol, bitume, taches (fabriquée par assets/textures/make-world-textures.py)
         "roads/road-straight": { type: "gltf", url: "../../assets/models/roads/road-straight.glb" },
@@ -8793,7 +9026,7 @@ void main() {
       start: START,
       roads: fam("roads").filter((n) => !START.includes(n)),
       houses: fam("buildings").filter((n) => !START.includes(n)),
-      nature: fam("nature")
+      nature: names.filter((n) => MODELS[n][0] === "nature" || MODELS[n][0].startsWith("bib-"))
     };
     const pending2 = /* @__PURE__ */ new Set();
     api.load = async (onProgress, only) => {
@@ -8847,7 +9080,44 @@ void main() {
       T5[sp] = list.map((t) => ({ ...t, r: sp === "rock" ? Math.min(t.w, t.d) * 0.35 : TRUNK[sp], h: t.h }));
     }
   }
-  var MAP, TRUNK;
+  function snowy(t) {
+    const col = new Float32Array(t.col.length);
+    for (let i = 0; i < t.n; i++) {
+      const f = Math.min(1, Math.max(0, t.pos[i * 3 + 1] / Math.max(0.01, t.h) * 1.5 - 0.35)), k = 0.2 + 0.5 * f;
+      for (let c = 0; c < 3; c++) col[i * 3 + c] = t.col[i * 3 + c] * (1 - k) + SNOW[c] * k;
+    }
+    return { ...t, col };
+  }
+  function grade(t) {
+    const col = new Float32Array(t.col);
+    for (let i = 0; i < t.n; i++) {
+      const r = col[i * 3], g = col[i * 3 + 1], b = col[i * 3 + 2];
+      if (!(g > r * 1.05 && g >= b * 1.1)) continue;
+      const l = 0.3 * r + 0.55 * g + 0.15 * b;
+      col[i * 3] = Math.max(0, l + (r - l) * 1.7) * 0.62;
+      col[i * 3 + 1] = Math.max(0, l + (g - l) * 1.7) * 0.66;
+      col[i * 3 + 2] = Math.max(0, l + (b - l) * 1.7) * 0.6;
+    }
+    return { ...t, col };
+  }
+  function applyLibrary(G4, models) {
+    const out = [];
+    for (const sp of LIB_KINDS) {
+      const list = [];
+      for (let i = 0; models.has("lib_" + sp + "_" + i); i++) list.push(models.get("lib_" + sp + "_" + i));
+      if (!list.length || !G4[sp]) continue;
+      const base = G4[sp].orig || G4[sp];
+      const alt = list.map((t) => ({ ...sp === "rock" || sp === "cactus" || sp === "palm" ? t : grade(t), r: base.r, h: t.h, lib: true }));
+      G4[sp] = { ...alt[0], alt, orig: base };
+      if (sp === "pine") {
+        const sa = alt.map((t) => ({ ...snowy(t), lib: true }));
+        G4.snowpine = { ...sa[0], alt: sa, orig: G4.snowpine.orig || G4.snowpine };
+      }
+      out.push(sp);
+    }
+    return out;
+  }
+  var MAP, TRUNK, LIB_KINDS, SNOW;
   var init_nature = __esm({
     "common/world/models/nature.js"() {
       MAP = {
@@ -8864,6 +9134,8 @@ void main() {
         rock: ["rockL_a", "rockL_b", "rockT_a"]
       };
       TRUNK = { oak: 0.5, birch: 0.4, pine: 0.4, snowpine: 0.4, acacia: 0.5, jungle: 0.5, palm: 0.35, cactus: 0.5, bush: 0, drybush: 0, rock: 1 };
+      LIB_KINDS = ["oak", "birch", "pine", "jungle", "acacia", "palm", "cactus", "willow", "bush", "rock"];
+      SNOW = [0.82, 0.9, 0.92];
     }
   });
 
@@ -9124,8 +9396,9 @@ void main() {
       decorate: hooks.decorate
     });
     const vdist = () => ctx2.perf && ctx2.perf.tier && ctx2.perf.tier.viewDistance || 600;
-    const nearR = () => Math.max(140, Math.min(420, vdist() * 0.55 * profile.view));
-    const farR = () => vdist() * 0.95;
+    const ahead = { lead: 0, v: 0, px: 0, pz: 0 };
+    const nearR = () => Math.max(140, Math.min(420, vdist() * 0.55 * profile.view)) + ahead.lead;
+    const farR = () => vdist() * 0.95 + ahead.lead * 1.5;
     const streamer = createStreamer(ctx2, {
       cell: CELL,
       get loadRadius() {
@@ -9142,7 +9415,7 @@ void main() {
       onUnload(obj, cx, cz) {
         colliders.remove(cx, cz);
       },
-      maxQueue: 6
+      maxQueue: 10
     });
     const farMat = new THREE2.MeshPhongMaterial({ vertexColors: true, specular: 0, shininess: 0, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
     const farBuild = createCellBuilder(ctx2, {
@@ -9185,13 +9458,16 @@ void main() {
         });
         farFix(obj, cx, cz);
       },
-      maxQueue: 4
+      maxQueue: 6
     });
     const water = createWater(ctx2);
     water.mesh.visible = features2.water;
     ctx2.scene.add(water.mesh);
     function finishModels(g) {
-      if (models.ready) applyNature(templates2, models);
+      if (models.ready) {
+        applyNature(templates2, models);
+        applyLibrary(gtemplates, models);
+      }
       if (g === void 0 || g === "roads" || g === "houses") gen.set++;
       if (g === void 0 || g === "nature") gen.nat++;
       if (g === void 0) {
@@ -9406,13 +9682,22 @@ void main() {
           streamer.refresh();
           farStreamer.refresh();
         }
-        streamer.update(camPos, forward);
+        if (dt > 0 && dt < 0.5) {
+          const sp = Math.hypot(camPos.x - ahead.px, camPos.z - ahead.pz) / dt;
+          if (sp < 400) ahead.v += (sp - ahead.v) * Math.min(1, dt * 2);
+          ahead.lead = Math.min(260, Math.max(0, ahead.v - 25) * 1.3);
+        }
+        ahead.px = camPos.x;
+        ahead.pz = camPos.z;
+        const fl = Math.hypot(forward.x, forward.z) || 1, sh = ahead.lead * 0.5;
+        const aheadPos = { x: camPos.x + forward.x / fl * sh, z: camPos.z + forward.z / fl * sh };
+        streamer.update(aheadPos, forward);
         if (gen.set || gen.nat) restream(camPos);
         if ((farT -= dt) <= 0) {
           farT = 0.35;
           farStreamer.forEachLoaded((obj, cx, cz) => farFix(obj, cx, cz));
         }
-        farStreamer.update(camPos, forward);
+        farStreamer.update(aheadPos, forward);
         water.update(camPos, time);
         const k = 1 - daylight;
         windows2.color.setRGB(0.22 + 0.78 * k, 0.32 + 0.68 * k, 0.5 + 0.5 * k);
@@ -9795,7 +10080,7 @@ void main() {
       const i = 2 * Math.round(Math.cos(a0) * (260 + k * 190) / (2 * S)), zc = Math.sin(a0) * (260 + k * 190), t = { x: 0, z: 0 };
       for (let n = 0; n < 900; n++) {
         const z = zc + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 18, x = roadX(i, z);
-        if (roadAllowed(x, z) < 0.99 || settlementNear(x, z) || settlementNear(x, z + 60) || settlementNear(x, z - 60)) continue;
+        if (flatLand(x, z) < 0.99 || settlementNear(x, z) || settlementNear(x, z + 60) || settlementNear(x, z - 60)) continue;
         const near = Math.abs(z - Math.round(z / S) * S);
         if (near < 120) continue;
         roadTangent(true, i, z, t);
@@ -12217,7 +12502,7 @@ void main() {
   }
   function stepGround(v, dt, c) {
     const s = v.state, P3 = v.P, W = v.world, d = v.dims, dead = v.destroyed, tank = v.spec.kind === "tank";
-    const thrIn = dead ? 0 : clamp5(c.throttle || 0, -1, 1), brk0 = dead ? 0.35 : clamp5(c.brake || 0, 0, 1), st = dead ? 0 : clamp5(c.steer || 0, -1, 1);
+    const thrIn = dead ? 0 : clamp6(c.throttle || 0, -1, 1), brk0 = dead ? 0.35 : clamp6(c.brake || 0, 0, 1), st = dead ? 0 : clamp6(c.steer || 0, -1, 1);
     const grounded = s.onGround && !s.flying;
     const hb = !dead && !!c.handbrake && grounded && !tank;
     const brk = s.onGround && !s.flying || dead ? brk0 : 0;
@@ -12236,7 +12521,7 @@ void main() {
         s.surface = SURF[nm] ? nm : "road";
       }
     } else if (!W || !W.surface) s.surface = "road";
-    const base = SURF[s.surface] || SURF.road, K2 = P3.terrain ?? 1, steep = clamp5(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K2;
+    const base = SURF[s.surface] || SURF.road, K2 = P3.terrain ?? 1, steep = clamp6(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K2;
     const surf = [mixTo(base[0], K2) * (1 - steep * 0.6), mixTo(base[1], K2) * (1 - steep), mixTo(base[2], K2), 1 + (base[3] - 1) * K2];
     s.grip = surf[0];
     const road = s.surface === "road", air = !s.onGround || s.flying;
@@ -12253,7 +12538,7 @@ void main() {
       if (s.nitro <= 0) s.nitroLock = true;
     } else s.nitro = Math.min(100, s.nitro + (c.nitro ? 5 : 14) * dt);
     s.nitroOn = wantNit;
-    const sf = clamp5(vf / 6, -1, 1), drift = hb && vf > 8;
+    const sf = clamp6(vf / 6, -1, 1), drift = hb && vf > 8;
     s.drifting = drift;
     let target;
     if (tank) target = -s.steer * 1.05 * (1 - 0.35 * Math.min(1, Math.abs(vf) / 12));
@@ -12261,7 +12546,7 @@ void main() {
       const fall = P3.inertia ? 1 / (1 + Math.abs(vf) / P3.steerFalloff) : 1 / (1 + Math.abs(vf) / (s.dashing ? 160 : P3.steerFalloff));
       target = -s.steer * P3.steerRate * P3.kSteer * sf * fall * (drift ? P3.driftYaw : 1) * (0.55 + 0.45 * surf[0]) / (P3.inertia ? Math.sqrt(P3.mass) : 1) * (s.flying && P3.flyTurn ? P3.flyTurn : 1);
     }
-    target += v.pull * clamp5(vf / 20, -1, 1);
+    target += v.pull * clamp6(vf / 20, -1, 1);
     s.yawVel += (target - s.yawVel) * Math.min(1, dt / P3.yawTau);
     s.yaw += s.yawVel * dt * (air ? 0.25 : 1);
     const fx22 = -Math.sin(s.yaw), fz2 = -Math.cos(s.yaw);
@@ -12302,7 +12587,7 @@ void main() {
     if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (drift ? 5 : 18) * dt);
     let grip = hb ? P3.latDrift * (0.5 + 0.5 * surf[0]) : air ? 1.5 : (road ? P3.latRoad : Math.min(P3.latRoad, P3.latOff + (P3.latRoad - P3.latOff) * 0.35)) * surf[0];
     grip *= P3.kGrip * (tank ? 1.8 : 1);
-    if (P3.speedGripLoss && !hb) grip *= 1 - P3.speedGripLoss * clamp5(Math.abs(vf) / 55, 0, 1);
+    if (P3.speedGripLoss && !hb) grip *= 1 - P3.speedGripLoss * clamp6(Math.abs(vf) / 55, 0, 1);
     vl *= Math.exp(-grip * dt);
     s.vx = fx22 * vf + rx * vl;
     s.vz = fz2 * vf + rz * vl;
@@ -12331,7 +12616,7 @@ void main() {
   }
   function collide(v, alt) {
     const s = v.state, W = v.world, d = v.dims, r = Math.max(0.45, d.width * 0.46);
-    const n = clamp5(Math.ceil(d.length / (1.7 * r)), 2, 5), z0 = d.zFront + r, z1 = d.zBack - r, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+    const n = clamp6(Math.ceil(d.length / (1.7 * r)), 2, 5), z0 = d.zFront + r, z1 = d.zBack - r, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
     let best = null;
     for (let i = 0; i < n; i++) {
       const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -12424,7 +12709,7 @@ void main() {
       s.y = gh + na;
       s.onGround = false;
     } else if (s.onGround) {
-      const vyG = clamp5((gh - s.y) / dt, -40, 40);
+      const vyG = clamp6((gh - s.y) / dt, -40, 40);
       const yBall = s.y + s.vy * dt - 0.5 * P3.gravity * dt * dt;
       if (c.jump && P3.jumpV > 0 && !v.destroyed) {
         s.vy = P3.jumpV;
@@ -12456,18 +12741,18 @@ void main() {
       }
     }
     s.alt = s.y - gh;
-    const k = Math.min(1, dt * 12), ground = clamp5(1 - s.alt / 3, 0, 1);
+    const k = Math.min(1, dt * 12), ground = clamp6(1 - s.alt / 3, 0, 1);
     const wbase = Math.max(1, d.wheelBase);
-    const tp = Math.atan2(hF - hR, wbase) * ground + clamp5(s.vy / Math.max(30, Math.abs(vf)), -0.6, 0.6) * (1 - ground);
+    const tp = Math.atan2(hF - hR, wbase) * ground + clamp6(s.vy / Math.max(30, Math.abs(vf)), -0.6, 0.6) * (1 - ground);
     let tr = Math.atan2(hRt - hL, hw * 2) * ground + s.steer * 0.45 * (1 - ground);
-    if (v.spec.bike) tr = -s.steer * 0.5 * clamp5(Math.abs(vf) / 15, 0, 1) + tr * 0.3;
+    if (v.spec.bike) tr = -s.steer * 0.5 * clamp6(Math.abs(vf) / 15, 0, 1) + tr * 0.3;
     else if (s.flying) tr = -s.steer * 0.5;
     s.pitch += (tp - s.pitch) * k;
     s.roll += (tr - s.roll) * k;
   }
   function stepHeli(v, dt, c) {
     const s = v.state, P3 = v.P, W = v.world, dead = v.destroyed, G4 = W && W.groundAt;
-    const thr = dead ? 0 : clamp5(c.throttle || 0, -1, 1), st = dead ? 0 : clamp5(c.steer || 0, -1, 1);
+    const thr = dead ? 0 : clamp6(c.throttle || 0, -1, 1), st = dead ? 0 : clamp6(c.steer || 0, -1, 1);
     const lift = dead ? -1 : c.lift !== void 0 ? c.lift : (c.nitro ? 1 : 0) - (c.handbrake ? 1 : 0);
     s.steer += (st - s.steer) * Math.min(1, dt * 5);
     s.yawVel += (-s.steer * 1.6 - s.yawVel) * Math.min(1, dt * 4);
@@ -12482,13 +12767,13 @@ void main() {
     vl *= Math.exp(-2.2 * dt);
     s.vx = fx2 * vf + rx * vl;
     s.vz = fz * vf + rz * vl;
-    s.targetAlt = clamp5(s.targetAlt + lift * 14 * dt, 1.5, 70);
+    s.targetAlt = clamp6(s.targetAlt + lift * 14 * dt, 1.5, 70);
     let hit = null;
     s.x += s.vx * dt;
     s.z += s.vz * dt;
     if (W && W.blocked && s.alt < 12) hit = collide(v, s.alt);
     const gh = G4 ? G4(s.x, s.z) : 0, want = gh + (dead ? 0 : s.targetAlt);
-    s.vy = clamp5((want - s.y) * 1.6, -12, 12);
+    s.vy = clamp6((want - s.y) * 1.6, -12, 12);
     if (dead) s.vy = -10;
     s.y += s.vy * dt;
     if (s.y < gh + (dead ? 0 : 1)) {
@@ -12499,16 +12784,16 @@ void main() {
     s.onGround = s.alt < 1.1;
     s.speed = vf;
     const k = Math.min(1, dt * 4);
-    s.pitch += (-thr * 0.22 - clamp5(vf / 200, -0.2, 0.2) - s.pitch) * k;
+    s.pitch += (-thr * 0.22 - clamp6(vf / 200, -0.2, 0.2) - s.pitch) * k;
     s.roll += (-s.steer * 0.4 - s.roll) * k;
     s.rotorSpeed = (dead ? 4 : 38) * (1 - (dead && s.onGround ? 0.8 : 0));
     s.rotor += dt * s.rotorSpeed;
     return hit;
   }
-  var clamp5, PRESETS2, SURF, ALIAS, mixTo, tmpHit;
+  var clamp6, PRESETS2, SURF, ALIAS, mixTo, tmpHit;
   var init_physics = __esm({
     "common/vehicles/physics.js"() {
-      clamp5 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
       PRESETS2 = {
         // durability : { hp : multiplicateur de points de vie, dmg : multiplicateur des pertes } ; terrain : force de l'effet du sol (0 = aucun, 1 = plein)
         arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4, hpMul: 1.8, dmgMul: 0.6, terrain: 0.6, airSpin: true, airPitch: 4.8, airRoll: 5.6, airYaw: 2.6 },
@@ -12548,7 +12833,7 @@ void main() {
     let ptr = 0;
     const circ = [];
     function circlesOf(v) {
-      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp6(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp7(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
       circ.length = 0;
       for (let i = 0; i < n; i++) {
         const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -12577,7 +12862,7 @@ void main() {
       for (const t of targetsNear(x, y, z, R2 + 4, owner, near)) {
         const dx = t.x - x, dz = t.z - z, d = Math.hypot(dx, dz) - (t.isVehicle ? t.v.dims.width * 0.5 : t.r || 0.5);
         if (d > R2) continue;
-        const k = 1 - clamp6(d, 0, R2) / R2, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
+        const k = 1 - clamp7(d, 0, R2) / R2, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
         const was = t.isVehicle ? t.v.destroyed : false;
         hurtAt(t, hp, info);
         if (t.isVehicle) {
@@ -12857,7 +13142,7 @@ void main() {
     const w = {
       type,
       slot: opts.slot || DEFAULT_SLOT[type],
-      level: clamp6(opts.level | 0 || 1, 1, 5),
+      level: clamp7(opts.level | 0 || 1, 1, 5),
       ammo: 0,
       mag: 0,
       reloading: 0,
@@ -12948,7 +13233,7 @@ void main() {
       if (type === "canon") {
         const g = 14, vv = st.speed, h2 = Math.hypot(wd.x, wd.z) || 1, lock = lastAimRange > 0 ? { d: lastAimRange } : sys.nearestAhead(muz.x, muz.z, wd.x / h2, wd.z / h2, st.range, 0.25, v);
         if (lock) {
-          const th = 0.5 * Math.asin(clamp6(g * lock.d / (vv * vv), 0, 1));
+          const th = 0.5 * Math.asin(clamp7(g * lock.d / (vv * vv), 0, 1));
           const hdir = Math.atan2(-wd.x, -wd.z);
           wd.set(-Math.sin(hdir) * Math.cos(th), Math.sin(th), -Math.cos(hdir) * Math.cos(th));
         }
@@ -12984,11 +13269,11 @@ void main() {
         const want2 = c.aim !== void 0 ? c.aim - v.state.yaw : 0;
         let dd = want2 - w.aim;
         dd = Math.atan2(Math.sin(dd), Math.cos(dd));
-        w.aim += clamp6(dd, -6 * dt, 6 * dt);
+        w.aim += clamp7(dd, -6 * dt, 6 * dt);
         model.turret.rotation.y = w.aim;
         if (type === "canon") {
           lastAimRange = c.aimRange || 0;
-          if (c.aimPitch !== void 0) model.turret.userData.barrel.rotation.x = clamp6(c.aimPitch, 0, 0.7);
+          if (c.aimPitch !== void 0) model.turret.userData.barrel.rotation.x = clamp7(c.aimPitch, 0, 0.7);
         }
       }
       for (const g of model.spin) g.rotation.x += (v.destroyed ? 0 : 14 + Math.abs(v.state.speed) * 0.6) * dt;
@@ -13024,12 +13309,12 @@ void main() {
     w.ammo = w.mag;
     return w;
   }
-  var clamp6, WEAPON_TYPES, DEFAULT_SLOT, GUN, WEAPON_STATS, systems;
+  var clamp7, WEAPON_TYPES, DEFAULT_SLOT, GUN, WEAPON_STATS, systems;
   var init_weapons = __esm({
     "common/vehicles/weapons.js"() {
       init_fx();
       init_geo();
-      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
       WEAPON_TYPES = ["mitrailleuse", "roquettes", "canon", "lames", "pointes"];
       DEFAULT_SLOT = { mitrailleuse: "toit", roquettes: "capot", canon: "arriere", lames: "flancs", pointes: "avant" };
       GUN = { color: 3816772, steel: 9278617, dark: 2303531, olive: 4872750, red: 14033691 };
@@ -13051,7 +13336,7 @@ void main() {
     const set = /* @__PURE__ */ new Set(), cool = /* @__PURE__ */ new Map();
     const tmp = { x: 0, y: 0, z: 0 }, nrm = { x: 0, y: 0, z: 0 };
     function circles(v, out) {
-      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp7(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp8(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
       out.length = 0;
       for (let i = 0; i < n; i++) {
         const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -13140,7 +13425,7 @@ void main() {
           if (v === from) continue;
           const s = v.state, dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) - v.dims.width * 0.5;
           if (d > radius) continue;
-          const k = 1 - clamp7(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
+          const k = 1 - clamp8(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
           s.vx += nx * imp * 0.6 / Math.sqrt(v.mass);
           s.vz += nz * imp * 0.6 / Math.sqrt(v.mass);
           if (s.onGround) s.vy = Math.max(s.vy, imp * 0.18 / Math.sqrt(v.mass));
@@ -13151,12 +13436,12 @@ void main() {
     regs.set(ctx2, r);
     return r;
   }
-  var regs, clamp7;
+  var regs, clamp8;
   var init_collisions = __esm({
     "common/vehicles/collisions.js"() {
       init_weapons();
       regs = /* @__PURE__ */ new WeakMap();
-      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
     }
   });
 
@@ -13164,7 +13449,7 @@ void main() {
   function installDamage(R2) {
     const { THREE: THREE2, ctx: ctx2, v, tpl: tpl2, fx: fx2 } = R2;
     const tmpP = new THREE2.Vector3(), tmpN = new THREE2.Vector3(), tmpQ = new THREE2.Quaternion(), tmpC = new THREE2.Vector3(), tmpB = new THREE2.Vector3();
-    const sizeK = clamp8(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
+    const sizeK = clamp9(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
     const center = new THREE2.Vector3(0, tpl2.dims.height * 0.45, (tpl2.dims.zFront + tpl2.dims.zBack) / 2);
     const partCenters = {};
     if (tpl2.glb) {
@@ -13347,7 +13632,7 @@ void main() {
       tmpN.y *= 0.5;
       tmpN.normalize();
       if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();
-      const depth = clamp8((0.03 + impulse * 7e-3) * sizeK, 0.04, R2.maxDepth), radius = clamp8((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+      const depth = clamp9((0.03 + impulse * 7e-3) * sizeK, 0.04, R2.maxDepth), radius = clamp9((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
       if (impulse < 4.5 && !info.force) {
       } else if (!v.destroyed || info.force) R2.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
       v.dent = R2.deformer.total;
@@ -13362,7 +13647,7 @@ void main() {
       if (impulse > 8) for (const tag of DETACH) {
         const pc = partCenters[tag];
         if (!pc || v.parts[tag] === false) continue;
-        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp8((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
+        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp9((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
       }
       if (impulse > 9 && R2.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
       if (impulse > 22) for (let i = 0; i < R2.wheels.length; i++) {
@@ -13396,7 +13681,7 @@ void main() {
       if (v.invulnerable || v.destroyed || hp <= 0) return 0;
       const loss = hp * v.damageScale, before = v.hp;
       v.hp = Math.max(0, v.hp - loss);
-      if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp8(4.5 + hp * 0.12, 4.5, 14), hp: false });
+      if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp9(4.5 + hp * 0.12, 4.5, 14), hp: false });
       refreshHealth();
       if (ctx2.events) ctx2.events.emit("vehicle:hurt", { vehicle: v, amount: before - v.hp, source: info.source, weapon: info.weapon });
       if (v.hp <= 0) v.explode();
@@ -13409,7 +13694,7 @@ void main() {
       v.perfK = 0.4;
       v.group.updateMatrixWorld(true);
       const wp = v.group.localToWorld(tmpC.copy(center)).clone();
-      fx2.explosion(wp, clamp8(power * (0.8 + tpl2.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
+      fx2.explosion(wp, clamp9(power * (0.8 + tpl2.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
       fx2.debris(wp, [v.color, 1382170, 10134944, 16437836], 18, { style: v.style === "voxel" ? "cubes" : "shards", speed: 9, size: 1.1 });
       for (const tag of ["hood", "door_l", "door_r", "mirror_l", "mirror_r"]) if (Math.random() < 0.85) detach(tag, 6, 1.4);
       if (Math.random() < 0.6) detach("bumper_f", 5);
@@ -13427,7 +13712,7 @@ void main() {
       v.state.vx *= 0.6;
       v.state.vz *= 0.6;
       v.state.flying = false;
-      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp8(power, 0.8, 2), 24 * clamp8(power, 0.8, 2), v);
+      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp9(power, 0.8, 2), 24 * clamp9(power, 0.8, 2), v);
       ctx2.events.emit("vehicle:destroyed", { vehicle: v });
     };
     v.repair = function repair(amount = v.maxHp) {
@@ -13435,7 +13720,7 @@ void main() {
       v.hp = Math.min(v.maxHp, v.hp + amount);
       if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
       else if (v.hp > before) {
-        R2.deformer.relax(clamp8((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
+        R2.deformer.relax(clamp9((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
         v.dent = R2.deformer.total;
         refreshHealth();
       }
@@ -13602,12 +13887,12 @@ void main() {
     R2.setGlass = setGlass;
     R2.setBurn = setBurn;
   }
-  var clamp8, GLASS_COL, DETACH;
+  var clamp9, GLASS_COL, DETACH;
   var init_damage = __esm({
     "common/vehicles/damage.js"() {
       init_geo();
       init_collisions();
-      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp9 = (v, a, b) => v < a ? a : v > b ? b : v;
       GLASS_COL = { ok: 989992, cracked: 11122884, burnt: 460551 };
       DETACH = ["hood", "door_l", "door_r", "bumper_f", "bumper_r", "mirror_l", "mirror_r"];
     }
@@ -13795,7 +14080,7 @@ void main() {
         hi[k] = Math.max(hi[k], L3.pos[i + k]);
       }
     }
-    R2.maxDepth = clamp9(tpl2.dims.width * 0.12, 0.1, 0.24);
+    R2.maxDepth = clamp10(tpl2.dims.width * 0.12, 0.1, 0.24);
     R2.deformer = createDeformer(R2.layerNames.map((n) => R2.meshes[n]), { scuff: tpl2.glb && !tpl2.paintable ? [0, 1] : [0], glass: tpl2.layers.fixed.regions.get("glass") || [], maxDepth: R2.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
     const ww = rs.wheelW ?? (style === "voxel" ? 0.34 : 0.3);
     tpl2.wheels.forEach(([x, z, front, r], wi) => {
@@ -14047,8 +14332,8 @@ void main() {
       s.yaw = eul.y;
       const ok = upright > 0.3;
       if (ok) {
-        s.pitch = clamp9(pitch, -1.2, 1.2);
-        s.roll = clamp9(roll, -1.2, 1.2);
+        s.pitch = clamp10(pitch, -1.2, 1.2);
+        s.roll = clamp10(roll, -1.2, 1.2);
       } else {
         s.pitch = 0;
         s.roll = 0;
@@ -14104,7 +14389,7 @@ void main() {
           const want = c.aim !== void 0 ? c.aim - s.yaw : 0;
           let d = want - R2.turret;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          R2.turret += clamp9(d, -2.2 * dt, 2.2 * dt);
+          R2.turret += clamp10(d, -2.2 * dt, 2.2 * dt);
           p.pivot.rotation.y = R2.turret;
         }
       }
@@ -14173,7 +14458,7 @@ void main() {
     v._R = R2;
     return v;
   }
-  var clamp9, LAMP;
+  var clamp10, LAMP;
   var init_vehicle = __esm({
     "common/vehicles/vehicle.js"() {
       init_core();
@@ -14188,7 +14473,7 @@ void main() {
       init_collisions();
       init_weapons();
       init_glb();
-      clamp9 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp10 = (v, a, b) => v < a ? a : v > b ? b : v;
       LAMP = { headOn: 16774869, headOff: 12170138, tailOn: 14031386, tailBrake: 16734788, revOff: 3485740, revOn: 16777215, sirenA: [16724016, 5903380], sirenB: [3824383, 1317978], dead: 1579032 };
     }
   });
@@ -14279,7 +14564,7 @@ void main() {
   // games/libre/drive/realism.js
   function createRealism() {
     const r = { ax: 0, pitch: 0, pv: 0, roll: 0, rv: 0, heave: 0, hv: 0, lastSpeed: 0, lastYaw: 0, lastY: 0, lastVy: 0, yawRate: 0, p0: null, ready: false, surface: "road", grip: 1, mud: 0 };
-    const clamp14 = (v, a, b) => v < a ? a : v > b ? b : v;
+    const clamp15 = (v, a, b) => v < a ? a : v > b ? b : v;
     r.base = (P3) => {
       r.p0 = { latRoad: P3.latRoad, latOff: P3.latOff, maxOff: P3.maxOff, brake: P3.brake };
     };
@@ -14302,7 +14587,7 @@ void main() {
     };
     r.visual = (dt, veh, susp = 0) => {
       const s = veh.state, g = veh.group;
-      dt = clamp14(dt, 1 / 240, 1 / 20);
+      dt = clamp15(dt, 1 / 240, 1 / 20);
       if (!r.ready) {
         r.lastSpeed = s.speed;
         r.lastYaw = s.yaw;
@@ -14318,21 +14603,21 @@ void main() {
       r.lastY = s.y;
       r.lastVy = vy;
       const f = 1 - Math.exp(-dt * 6);
-      r.ax += (clamp14(ax, -30, 30) - r.ax) * f;
-      r.yawRate += (clamp14(yr, -4, 4) - r.yawRate) * f;
+      r.ax += (clamp15(ax, -30, 30) - r.ax) * f;
+      r.yawRate += (clamp15(yr, -4, 4) - r.yawRate) * f;
       const k = 95, c = 12 + 3 * susp;
       const ground = s.onGround;
       const ay = r.yawRate * s.speed;
-      const tp = ground ? clamp14(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp14(-ay * 32e-4, -0.075, 0.075) : 0;
+      const tp = ground ? clamp15(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp15(-ay * 32e-4, -0.075, 0.075) : 0;
       r.pv += ((tp - r.pitch) * k - r.pv * c) * dt;
       r.pitch += r.pv * dt;
       r.rv += ((tr - r.roll) * k - r.rv * c) * dt;
       r.roll += r.rv * dt;
-      const forced = ground ? clamp14(-az * 0.012, -0.5, 0.5) : 0;
+      const forced = ground ? clamp15(-az * 0.012, -0.5, 0.5) : 0;
       r.hv += ((forced - r.heave) * 160 - r.hv * (14 + 4 * susp)) * dt;
       r.heave += r.hv * dt;
       if (s.landed > 1.5) r.hv -= Math.min(2.4, s.landed * 0.18) / (1 + 0.4 * susp);
-      r.heave = clamp14(r.heave, -0.16, 0.08);
+      r.heave = clamp15(r.heave, -0.16, 0.08);
       g.rotation.x += r.pitch;
       g.rotation.z += r.roll;
       g.position.y += r.heave;
@@ -14678,7 +14963,7 @@ void main() {
       bump("spin", Math.abs(a.y), Math.PI, tol.spin, a.y > 0 ? "left" : "right");
     }
     function twoWheelsStep(dt, s) {
-      const L3 = cfg.landing, lean = Math.abs(Math.asin(clamp10(ax.rightY, -1, 1))) * DEG;
+      const L3 = cfg.landing, lean = Math.abs(Math.asin(clamp11(ax.rightY, -1, 1))) * DEG;
       const sp = Math.hypot(s.vx || 0, s.vz || 0) || Math.abs(s.speed || 0);
       const ok = lean >= L3.twoWheelsMin && lean <= L3.twoWheelsMax && ax.upY > 0.1 && sp >= L3.twoWheelsMinSpeed;
       if (ok && tw.armed) {
@@ -14723,7 +15008,7 @@ void main() {
       if (!a.confirmed) return;
       const J = cfg.jump, L3 = cfg.landing;
       const distance = Math.hypot(s.x - a.x0, s.z - a.z0), impact = Math.max(0, -a.lastVy);
-      const tilt = Math.acos(clamp10(ax.upY, -1, 1)) * DEG, bail = tilt > L3.bailTilt;
+      const tilt = Math.acos(clamp11(ax.upY, -1, 1)) * DEG, bail = tilt > L3.bailTilt;
       const counted = distance >= J.minDistance && a.t >= J.minAirTime;
       if (cfg.tricks.enabled && !bail && counted && tilt <= L3.perfectTilt && impact <= L3.perfectImpact) {
         air = a;
@@ -14787,7 +15072,7 @@ void main() {
         snap.height = 0;
         snap.rotation.pitch = snap.rotation.roll = snap.rotation.yaw = 0;
       }
-      snap.tilt = Math.acos(clamp10(ax.upY, -1, 1)) * DEG;
+      snap.tilt = Math.acos(clamp11(ax.upY, -1, 1)) * DEG;
       for (const fn of observers) fn(snap);
     }
     function update(dt) {
@@ -14922,7 +15207,7 @@ void main() {
       }
     };
   }
-  var TAU, DEG, clamp10, LABELS, ROTATION_TRICKS;
+  var TAU, DEG, clamp11, LABELS, ROTATION_TRICKS;
   var init_tracker = __esm({
     "common/stunts/tracker.js"() {
       init_config();
@@ -14930,7 +15215,7 @@ void main() {
       init_money2();
       TAU = Math.PI * 2;
       DEG = 180 / Math.PI;
-      clamp10 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp11 = (v, a, b) => Math.max(a, Math.min(b, v));
       LABELS = { barrelRoll: "Tonneau", backflip: "Saut en arri\xE8re", frontflip: "Saut en avant", spin: "Vrille", twoWheels: "Deux roues", perfectLanding: "Atterrissage parfait" };
       ROTATION_TRICKS = ["barrelRoll", "backflip", "frontflip", "spin"];
     }
@@ -14962,11 +15247,11 @@ void main() {
         let pitch, roll, yaw;
         const T5 = controls.trick;
         if (T5) {
-          pitch = clamp11(T5.pitch || 0, -1, 1);
-          roll = clamp11(T5.roll || 0, -1, 1);
-          yaw = clamp11(T5.yaw || 0, -1, 1);
+          pitch = clamp12(T5.pitch || 0, -1, 1);
+          roll = clamp12(T5.roll || 0, -1, 1);
+          yaw = clamp12(T5.yaw || 0, -1, 1);
         } else {
-          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp11(controls.steer, -1, 1);
+          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp12(controls.steer, -1, 1);
           pitch = thr < -0.5 || (controls.brake || 0) > 0.5 ? 1 : spin && thr > 0.5 ? -1 : 0;
           roll = spin ? 0 : st;
           yaw = spin ? st : 0;
@@ -14988,7 +15273,7 @@ void main() {
         w.x = w.y = w.z = 0;
         apply(g);
         axes(g.quaternion, ax);
-        const tiltDeg = Math.acos(clamp11(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp11(ax.rightY, -1, 1))) * DEG2;
+        const tiltDeg = Math.acos(clamp12(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp12(ax.rightY, -1, 1))) * DEG2;
         hold = tiltDeg > L3.bailTilt ? A.bailHold : lean >= L3.twoWheelsMin && lean <= L3.twoWheelsMax && ax.upY > 0.1 ? A.holdTwoWheels : 0;
         return;
       }
@@ -15033,13 +15318,13 @@ void main() {
       }
     };
   }
-  var DEG2, clamp11;
+  var DEG2, clamp12;
   var init_air = __esm({
     "common/stunts/air.js"() {
       init_config();
       init_quat();
       DEG2 = 180 / Math.PI;
-      clamp11 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp12 = (v, a, b) => Math.max(a, Math.min(b, v));
     }
   });
 
@@ -17792,7 +18077,7 @@ ${K2.spin} vrille`);
           mixer.update(dt);
           const corpse = 12;
           if (deadT > corpse - 1.5) {
-            const sh = clamp12((corpse - deadT) / 1.5, 0, 1);
+            const sh = clamp13((corpse - deadT) / 1.5, 0, 1);
             holder.scale.setScalar(m.scale * scale * sh);
           }
           if (deadT > corpse) C2.removable = true;
@@ -17814,8 +18099,8 @@ ${K2.spin} vrille`);
           role = "hit";
           idleT = 0.6;
         } else if (role === "hit" && cur2 && cur2.isRunning() && sp < 0.3) {
-        } else if (sp > spec.walk * 1.6) fade("run", clamp12(sp / spec.run, 0.6, 1.7));
-        else if (sp > 0.1) fade("walk", clamp12(sp / spec.walk, 0.5, 1.8));
+        } else if (sp > spec.walk * 1.6) fade("run", clamp13(sp / spec.run, 0.6, 1.7));
+        else if (sp > 0.1) fade("walk", clamp13(sp / spec.walk, 0.5, 1.8));
         else {
           idleT -= dt;
           if (role === "idle" || role === "idle2" || role === "eat") {
@@ -17840,11 +18125,11 @@ ${K2.spin} vrille`);
     mixer.update(Math.random() * 3);
     return C2;
   }
-  var TAU4, clamp12, LIBRARY, CLIPS, stores, store2;
+  var TAU4, clamp13, LIBRARY, CLIPS, stores, store2;
   var init_glb2 = __esm({
     "common/creatures/glb.js"() {
       TAU4 = Math.PI * 2;
-      clamp12 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp13 = (v, a, b) => v < a ? a : v > b ? b : v;
       LIBRARY = {
         lib_cow: { name: "Vache", file: "assets/bibliotheque/animaux-animes/Cow.glb", len: 2.3, walk: 1.1, run: 6, hp: 110, mass: 600, graze: true, behaves: "cow", biomes: ["plains"], legacy: "cow" },
         lib_bull: { name: "Taureau", file: "assets/bibliotheque/animaux-animes/Bull.glb", len: 2.6, walk: 1.2, run: 7, hp: 170, mass: 900, graze: true, behaves: "cow", biomes: ["plains"], legacy: "bull" },
@@ -18198,7 +18483,7 @@ ${K2.spin} vrille`);
         if (tGone) tail.scale.set(0, 0, 0);
       }
       if (C2.deadT > corpse - 1.5) {
-        const sh = clamp13((corpse - C2.deadT) / 1.5, 0, 1);
+        const sh = clamp14((corpse - C2.deadT) / 1.5, 0, 1);
         model.scale.setScalar(scale * sh);
         model.updateMatrix();
       }
@@ -18338,11 +18623,11 @@ ${K2.spin} vrille`);
         t += dt;
         const sp = C2.speed, moving = sp > 0.05, flying2 = k === "fly", swimming = k === "swim";
         if (moving && !flying2 && !swimming) cycle += dt * (sp / g.stride) * TAU3;
-        amp += ((moving ? clamp13(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
+        amp += ((moving ? clamp14(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
         al += (C2.alert - al) * Math.min(1, dt * 5);
         const A = amp, idle = (1 - Math.min(1, A * 1.5)) * (1 - al * 0.7), ph = cycle, bob = g.bob * A;
-        const gal = isQuad && k === "trot" ? clamp13((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
-        const wk = isQuad && k === "trot" ? 1 - clamp13((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
+        const gal = isQuad && k === "trot" ? clamp14((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
+        const wk = isQuad && k === "trot" ? 1 - clamp14((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
         const e = Math.min(1, dt * 6);
         bk += (C2.bank - bk) * e;
         pt += (C2.pitch - pt) * e;
@@ -18387,7 +18672,7 @@ ${K2.spin} vrille`);
           rig2.rotation.x = pt;
           pitch = pt;
         } else if (swimming) {
-          const sa = 0.18 + 0.32 * clamp13(sp / g.run, 0, 1);
+          const sa = 0.18 + 0.32 * clamp14(sp / g.run, 0, 1);
           rig2.rotation.y = Math.sin(sw - 1.1) * sa * 0.3;
           rig2.rotation.z = bk;
           rig2.rotation.x = pt;
@@ -18429,7 +18714,7 @@ ${K2.spin} vrille`);
           head.rotation.x = hb.x - pitch * 0.8 - gr * 0.85 + (k === "bound" ? -Math.cos(ph) * 0.12 * A : Math.sin(ph * 2) * 0.05 * A) + Math.sin(t * 0.9) * 0.03 * idle;
           const lw = C2.look ? C2.look.w : 0;
           lk += (lw - lk) * Math.min(1, dt * 4);
-          if (C2.look) lyaw += (clamp13(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
+          if (C2.look) lyaw += (clamp14(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
           else lyaw -= lyaw * Math.min(1, dt * 4);
           head.rotation.y = hb.y + Math.sin(t * 0.55 + seed) * 0.2 * idle * (1 - gr) * (1 - lk) + lyaw * lk;
           head.rotation.z = hb.z;
@@ -18441,7 +18726,7 @@ ${K2.spin} vrille`);
         }
         if (tail) {
           if (swimming) {
-            const sa = 0.18 + 0.32 * clamp13(sp / g.run, 0, 1);
+            const sa = 0.18 + 0.32 * clamp14(sp / g.run, 0, 1);
             tail.rotation.y = Math.sin(sw) * sa * 1.6;
           } else {
             tail.rotation.y = (k === "crawl" ? -Math.sin(ph) * 0.18 * A : Math.sin(ph * 2 - 0.9) * 0.25 * A) + Math.sin(t * 2.4 + seed) * 0.12 * idle;
@@ -18467,7 +18752,7 @@ ${K2.spin} vrille`);
     C2.update(0);
     return C2;
   }
-  var clamp13, wrapA, caches;
+  var clamp14, wrapA, caches;
   var init_creature = __esm({
     "common/creatures/creature.js"() {
       init_geo3();
@@ -18475,7 +18760,7 @@ ${K2.spin} vrille`);
       init_glb2();
       init_render();
       init_registry();
-      clamp13 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp14 = (v, a, b) => v < a ? a : v > b ? b : v;
       wrapA = (a) => {
         while (a > Math.PI) a -= TAU3;
         while (a < -Math.PI) a += TAU3;
@@ -18989,7 +19274,7 @@ ${K2.spin} vrille`);
       let best = -1, side = 1;
       for (const sd of [1, -1]) {
         let n = 0;
-        for (let z = -6e3; z < 6e3; z += 40) if (roadAllowed(roadX(idx, z), z) >= 0.95 && roadAllowed(roadX(idx, z) + OFF * sd, z) > 0.3) n++;
+        for (let z = -6e3; z < 6e3; z += 40) if (flatLand(roadX(idx, z), z) >= 0.95 && flatLand(roadX(idx, z) + OFF * sd, z) > 0.3) n++;
         if (n > best) {
           best = n;
           side = sd;
@@ -19000,7 +19285,7 @@ ${K2.spin} vrille`);
     };
     const trackX = (idx, z) => roadX(idx, z) + OFF * trackSide(idx);
     const segOk = (idx, k) => {
-      for (let z = k * SEG3 + MARGIN - 40; z <= (k + 1) * SEG3 - MARGIN + 40; z += 30) if (roadAllowed(roadX(idx, z), z) < 0.95 || settlementNear(trackX(idx, z), z) || settlementNear(roadX(idx, z), z)) return false;
+      for (let z = k * SEG3 + MARGIN - 40; z <= (k + 1) * SEG3 - MARGIN + 40; z += 30) if (flatLand(roadX(idx, z), z) < 0.95 || settlementNear(trackX(idx, z), z) || settlementNear(roadX(idx, z), z)) return false;
       return true;
     };
     const nearestHwy = (x) => {
@@ -19201,7 +19486,7 @@ ${K2.spin} vrille`);
   function findSpawn() {
     for (let n = 0; n < 200; n++) {
       const z = (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 40, x = roadX(0, z);
-      if ([-400, -250, -120, 0, 120, 250, 400].every((d) => roadAllowed(roadX(0, z + d), z + d) > 0.98) && !settlementNear(x, z) && !settlementNear(x, z - 60) && !settlementNear(x, z + 60)) return { x: x + 2.6, z, yaw: 0 };
+      if ([-400, -250, -120, 0, 120, 250, 400].every((d) => flatLand(roadX(0, z + d), z + d) > 0.98) && !settlementNear(x, z) && !settlementNear(x, z - 60) && !settlementNear(x, z + 60)) return { x: x + 2.6, z, yaw: 0 };
     }
     return { x: 2.6, z: 0, yaw: 0 };
   }

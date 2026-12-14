@@ -1,33 +1,33 @@
 {
  "page": "goofy",
  "url": "games/goofy/",
- "date": "2026-12-13T20:24:42",
+ "date": "2026-12-14T07:11:54",
  "title": "Road World · Goofy",
  "idle": {
-  "seconds": 6.17,
-  "rafFrames": 297,
+  "seconds": 6.15,
+  "rafFrames": 302,
   "renderFrames": 1,
   "fps": 0.2,
-  "rafFps": 48.2,
+  "rafFps": 49.1,
   "msP50": 16.7,
-  "msP95": 16.7,
-  "msMax": 1167,
+  "msP95": 16.8,
+  "msMax": 1117,
   "calls": {
-   "p50": 979,
-   "p95": 979,
-   "max": 979
+   "p50": 947,
+   "p95": 947,
+   "max": 947
   },
   "tris": {
-   "p50": 2477920,
-   "p95": 2477920,
-   "max": 2477920
+   "p50": 2473845,
+   "p95": 2473845,
+   "max": 2473845
   },
-  "points": 800,
+  "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 155,
+  "geometries": 129,
   "textures": 4,
-  "programs": 28,
+  "programs": 30,
   "pixelRatio": 1,
   "size": [
    800,
@@ -36,11 +36,11 @@
   "audio": 0
  },
  "timing": {
-  "dom": 450,
-  "load": 452,
-  "first": 1288,
-  "title": 1744,
-  "ready_ms": 1744
+  "dom": 385,
+  "load": 385,
+  "first": 1309,
+  "title": 1662,
+  "ready_ms": 1662
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
@@ -48,29 +48,29 @@
  "started_via": "Jouer",
  "start": {
   "seconds": 6.02,
-  "rafFrames": 62,
-  "renderFrames": 58,
-  "fps": 9.6,
-  "rafFps": 10.3,
-  "msP50": 100,
-  "msP95": 133.3,
-  "msMax": 233,
+  "rafFrames": 84,
+  "renderFrames": 80,
+  "fps": 13.3,
+  "rafFps": 14,
+  "msP50": 66.7,
+  "msP95": 100,
+  "msMax": 183,
   "calls": {
-   "p50": 188,
-   "p95": 189,
-   "max": 189
+   "p50": 182,
+   "p95": 192,
+   "max": 192
   },
   "tris": {
-   "p50": 334746,
-   "p95": 454880,
-   "max": 454880
+   "p50": 331097,
+   "p95": 454149,
+   "max": 455721
   },
-  "points": 800,
+  "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 156,
+  "geometries": 133,
   "textures": 8,
-  "programs": 30,
+  "programs": 32,
   "pixelRatio": 0.7000000000000001,
   "size": [
    560,
@@ -80,30 +80,30 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.13,
-  "rafFrames": 388,
-  "renderFrames": 388,
-  "fps": 12.9,
-  "rafFps": 12.9,
-  "msP50": 83.3,
-  "msP95": 100,
-  "msMax": 133,
+  "seconds": 30.1,
+  "rafFrames": 576,
+  "renderFrames": 576,
+  "fps": 19.1,
+  "rafFps": 19.1,
+  "msP50": 50,
+  "msP95": 66.7,
+  "msMax": 84,
   "calls": {
-   "p50": 184,
-   "p95": 232,
-   "max": 251
+   "p50": 192,
+   "p95": 212,
+   "max": 240
   },
   "tris": {
-   "p50": 305460,
-   "p95": 341378,
-   "max": 353994
+   "p50": 317457,
+   "p95": 337715,
+   "max": 359641
   },
-  "points": 800,
+  "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 184,
+  "geometries": 155,
   "textures": 8,
-  "programs": 30,
+  "programs": 32,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -121,8 +121,8 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "[.WebGL-0x2bd400cc6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x2bd400cc6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x50c00367c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x50c00367c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -174,6 +174,17 @@
   "common/render/rig.js",
   "common/render/streamer.js",
   "common/render/warm.js",
+  "common/sky/beams.js",
+  "common/sky/debug.js",
+  "common/sky/dome.js",
+  "common/sky/flatclouds.js",
+  "common/sky/index.js",
+  "common/sky/palette.js",
+  "common/sky/plan.js",
+  "common/sky/precip.js",
+  "common/sky/shadows.js",
+  "common/sky/stars.js",
+  "common/sky/weather.js",
   "common/stunts/air.js",
   "common/stunts/config.js",
   "common/stunts/guide.js",
@@ -189,6 +200,7 @@
   "common/ui/components.css",
   "common/ui/dom.js",
   "common/ui/fonts.css",
+  "common/ui/garage-shop.js",
   "common/ui/garage.css",
   "common/ui/garage.js",
   "common/ui/hud.css",
@@ -249,6 +261,7 @@
   "games/goofy/render/render-2.js",
   "games/goofy/save/save.js",
   "games/goofy/shop/shop.js",
+  "games/goofy/sky/sky.js",
   "games/goofy/tools/tools.js",
   "games/goofy/traffic/traffic.js",
   "games/goofy/ui/style.css",
@@ -261,6 +274,6 @@
   "games/goofy/world/world-5.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 50.4,
+ "seconds": 49.8,
  "browser": "158.0.8127.107"
 }

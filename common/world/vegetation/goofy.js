@@ -120,6 +120,7 @@ function leafTint(b, rng, kind) {                                              /
   if (v < 0.3) return [0.75, 0.95, 0.9];
   return [s, s * (1 + rng() * 0.1), s * 0.95];
 }
+const gtl = (t) => [lg(1 + (t[0] - 1) * 0.45), lg(1 + (t[1] - 1) * 0.45), lg(1 + (t[2] - 1) * 0.45)];   // modèles de la bibliothèque (déjà colorés) : teinte de biome atténuée
 const gt = (t) => [lg(t[0]), lg(t[1]), lg(t[2])];                              // teinte brute → teinte en linéaire (même résultat que Goofy)
 
 /**
@@ -136,7 +137,10 @@ export function scatterGoofy(env, h, density, G_T) {
     return u + v <= 1 ? A + (B - A) * u + (C - A) * v : h(i + 1, j + 1) + (B - h(i + 1, j + 1)) * (1 - v) + (C - h(i + 1, j + 1)) * (1 - u);
   };
   const near = (x, z, margin) => { const r = nearestRoad(x, z); if (r.d < r.half + margin && roadAllowed(x, z) > 0.2) return true; const s = settlementNear(x, z); return !!(s && settlementWeight(x, z, s) > 0.02); };
-  const put = (kind, x, z, y, sx, sy, sz, dy, tint, yaw) => b.add(G_T[kind], x - x0, y + dy, z - z0, yaw, sx, sy, tint ? gt(tint) : null, sz);
+  const put = (kind, x, z, y, sx, sy, sz, dy, tint, yaw) => {
+    const tp = G_T[kind], m = tp.alt ? tp.alt[Math.floor(gh2(Math.floor(x * 3.1), Math.floor(z * 3.1)) * tp.alt.length)] : tp;     // modèles de la bibliothèque : 3 variantes, choisies par position
+    b.add(m, x - x0, y + dy, z - z0, yaw, sx, sy, tint ? (m.lib ? gtl(tint) : gt(tint)) : null, sz);
+  };
   let count = 0;
   for (let t = 0; t < 70 && count < 38; t++) {                                 // arbres
     const x = x0 + rng() * CELL, z = z0 + rng() * CELL, keep = rng(), pick = rng(), kr = rng(), s = 0.75 + rng() * 0.85, ry = rng() * 6.283;

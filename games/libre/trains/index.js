@@ -1,7 +1,7 @@
 // Train de Libre : DÉCOR seulement. Une ligne à côté de chaque grande route (à 18 m), un train (modèles du Train Pack) qui traverse chaque tronçon libre, toujours dans le même sens.
 // Pas de gare, on ne peut pas monter. Il a une vraie collision pour les voitures. Voie construite en code ; trains = modèles GLB du Train Pack (aucun son).
 // L'horaire ne dépend que de l'horloge du jeu : le train est toujours au même endroit pour tout le monde, sans état à sauvegarder.
-import { roadX, isHwy, roadAllowed, settlementNear, lin } from '../../../common/world/index.js';
+import { roadX, isHwy, flatLand, settlementNear, lin } from '../../../common/world/index.js';
 
 const OFF = 18, SEG = 700, V = 26, MARGIN = 150, HALF_W = 1.5;
 const sideCache = new Map();
@@ -17,11 +17,11 @@ export function createTrains(ctx, world) {
   const trackSide = (idx) => {                                                  // côté de la route où la voie a le plus de terrain praticable (fixe pour toute la ligne)
     if (sideCache.has(idx)) return sideCache.get(idx);
     let best = -1, side = 1;
-    for (const sd of [1, -1]) { let n = 0; for (let z = -6000; z < 6000; z += 40) if (roadAllowed(roadX(idx, z), z) >= 0.95 && roadAllowed(roadX(idx, z) + OFF * sd, z) > 0.3) n++; if (n > best) { best = n; side = sd; } }
+    for (const sd of [1, -1]) { let n = 0; for (let z = -6000; z < 6000; z += 40) if (flatLand(roadX(idx, z), z) >= 0.95 && flatLand(roadX(idx, z) + OFF * sd, z) > 0.3) n++; if (n > best) { best = n; side = sd; } }
     sideCache.set(idx, side); return side;
   };
   const trackX = (idx, z) => roadX(idx, z) + OFF * trackSide(idx);
-  const segOk = (idx, k) => { for (let z = k * SEG + MARGIN - 40; z <= (k + 1) * SEG - MARGIN + 40; z += 30) if (roadAllowed(roadX(idx, z), z) < 0.95 || settlementNear(trackX(idx, z), z) || settlementNear(roadX(idx, z), z)) return false; return true; };
+  const segOk = (idx, k) => { for (let z = k * SEG + MARGIN - 40; z <= (k + 1) * SEG - MARGIN + 40; z += 30) if (flatLand(roadX(idx, z), z) < 0.95 || settlementNear(trackX(idx, z), z) || settlementNear(roadX(idx, z), z)) return false; return true; };
   const nearestHwy = (x) => { let best = 0, bd = 1e9; for (let i = Math.floor(x / 700) - 2; i <= Math.ceil(x / 700) + 2; i++) if (isHwy(i)) { const d = Math.abs(roadX(i, 0) - x); if (d < bd) { bd = d; best = i; } } return best; };
 
   // ----- horaire : le train traverse le tronçon dans UN SEUL sens (fixe pour ce tronçon), puis disparaît hors de vue un moment et repart du même bout -----

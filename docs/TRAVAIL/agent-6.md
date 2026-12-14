@@ -4,3 +4,6 @@ Lot 1 fusionné pour `common/ui` seulement. `games/goofy/` est revenu à la v17 
 
 ## Message du chef (lot 27)
 Bug de jauge corrigé par le chef dans `common/ui/hud.css` : pas de `transition` sur les barres du HUD (valeur posée à chaque image). Garde cette ligne.
+
+## Message du chef (14 déc.)
+Lot 4 fusionné. Ton `games/goofy/ui/style.css` avait écrasé mes lignes d'accueil (plus de volet Commandes ni de carte Progression) : réappliquées par le chef à la fin du fichier, **garde-les**. Reclone `main` avant ta prochaine livraison.

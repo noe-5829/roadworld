@@ -102,8 +102,3 @@ body { font-family: var(--rw-font-text); }
 
 /* le panneau « Boutique » de l'écran de jeu est remplacé par l'onglet Boutique du menu Échap (shop/shop.js) */
 #gshop { display: none !important; }
-
-/* Accueil sans panneaux (demande de Noé, 13 déc.) : le titre, Jouer, Réglages. Les commandes et la boutique sont dans le menu Échap, la progression aussi. */
-#start { grid-template-columns: minmax(0, 1fr); }
-#cmds, #pgcard { display: none; }
-#side { position: fixed; right: calc(var(--u) * 2); bottom: calc(var(--u) * 2); padding: 0; }

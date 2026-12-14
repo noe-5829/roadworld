@@ -7,7 +7,7 @@ import { createCellBuilder, CELL } from './cell.js';
 import { makeTemplates } from './vegetation/templates.js';
 import { makeGoofyTemplates } from './vegetation/goofy.js';
 import { createModels } from './models/index.js';
-import { applyNature } from './models/nature.js';
+import { applyNature, applyLibrary } from './models/nature.js';
 import { heightAt, biomeOf } from './terrain.js';
 import { SEA, BIOME_FR } from './shape.js';
 import { createWater } from './water.js';
@@ -19,7 +19,7 @@ import { createVehicleWorld } from './vehicle-world.js';
 export { heightAt, biomeOf, normalAt } from './terrain.js';
 export { biomeAt } from './shape.js';
 export { biomeWeights, dominant, BW } from './relief.js';        // climat « pur » (10 biomes, poids mélangés) : Goofy lit le biome ici, sans l'altitude ni les villes
-export { S, WARP, HWY_HALF, LANE_HALF, isHwy, halfWidth, roadX, roadZ, roadTangent, nearestRoad, roadAllowed, roadFeatures, settlementAt, settlementNear, settlementWeight } from './roads.js';
+export { S, WARP, HWY_HALF, LANE_HALF, isHwy, halfWidth, roadX, roadZ, roadTangent, nearestRoad, roadAllowed, flatLand, roadFeatures, settlementAt, settlementNear, settlementWeight } from './roads.js';
 export { MeshBuilder, template, box, cyl, blob, gable, wedge, lin, mix, shade } from './builder.js';
 export { hash2, noise2, fbm, rng } from './noise.js';
 export { CELL, SEA, BIOME_FR };
@@ -78,14 +78,15 @@ export function createWorld(ctx, opts = {}) {
     models, gen: () => gen, thin: () => state.thin, templates, gtemplates, profile, features, materials: { world, windows }, colliders, decorate: hooks.decorate,
   });
   const vdist = () => (ctx.perf && ctx.perf.tier && ctx.perf.tier.viewDistance) || 600;
-  const nearR = () => Math.max(140, Math.min(420, vdist() * 0.55 * profile.view));          // autour de la voiture : tout le détail (rayon réduit, chargement rapide)
-  const farR = () => vdist() * 0.95;                                                         // au-delà : relief grossier seul (vue lointaine, jusqu'où le brouillard la fond)
+  const ahead = { lead: 0, v: 0, px: 0, pz: 0 };                                                            // anticipation : plus on roule vite, plus on charge loin devant (la voiture va jusqu'à 200 m/s)
+  const nearR = () => Math.max(140, Math.min(420, vdist() * 0.55 * profile.view)) + ahead.lead;          // autour de la voiture : tout le détail (rayon réduit, chargement rapide)
+  const farR = () => vdist() * 0.95 + ahead.lead * 1.5;                                                         // au-delà : relief grossier seul (vue lointaine, jusqu'où le brouillard la fond)
   const streamer = createStreamer(ctx, {
     cell: CELL,
     get loadRadius() { return nearR(); },
     build(cx, cz) { const k = cx + ',' + cz, p = prebuilt.get(k); if (p) { prebuilt.delete(k); return p; } return build(cx, cz); },
     onUnload(obj, cx, cz) { colliders.remove(cx, cz); },
-    maxQueue: 6,
+    maxQueue: 10,
   });
   // vue lointaine : mêmes cellules de 128 m, mais très peu de points, sans objets ni collisions ; légèrement repoussée en profondeur pour ne jamais passer devant le décor détaillé
   const farMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 0, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
@@ -101,14 +102,14 @@ export function createWorld(ctx, opts = {}) {
     backFactor: 0.7,
     build(cx, cz) { const k = cx + ',' + cz, p = farPre.get(k); if (p) { farPre.delete(k); return p; } return farBuild(cx, cz); },
     onLoad(obj, cx, cz) { obj.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); farFix(obj, cx, cz); },
-    maxQueue: 4,
+    maxQueue: 6,
   });
   const water = createWater(ctx);
   water.mesh.visible = features.water;
   ctx.scene.add(water.mesh);
 
   function finishModels(g) {
-    if (models.ready) applyNature(templates, models);
+    if (models.ready) { applyNature(templates, models); applyLibrary(gtemplates, models); }
     if (g === undefined || g === 'roads' || g === 'houses') gen.set++;
     if (g === undefined || g === 'nature') gen.nat++;
     if (g === undefined) { gen.set = 0; gen.nat = 0; }                // chargement complet avant le jeu : rien à refaire
@@ -249,10 +250,18 @@ export function createWorld(ctx, opts = {}) {
       if (Math.abs(camPos.x - lastCam.x) + Math.abs(camPos.z - lastCam.z) > CELL * 2) lastCam.n = 120;          // téléportation / premier appel : on réévalue (sinon les cellules demandées pour l'ancien endroit bloquent la file)
       lastCam.x = camPos.x; lastCam.z = camPos.z;
       if (lastCam.n > 0) { lastCam.n--; streamer.refresh(); farStreamer.refresh(); }                 // pendant 2 s les demandes sont réévaluées à chaque image
-      streamer.update(camPos, forward);
+      if (dt > 0 && dt < 0.5) {                                                                   // vitesse de la caméra → distance d'anticipation (0 en dessous de 25 m/s, jusqu'à 260 m)
+        const sp = Math.hypot(camPos.x - ahead.px, camPos.z - ahead.pz) / dt;
+        if (sp < 400) ahead.v += (sp - ahead.v) * Math.min(1, dt * 2);
+        ahead.lead = Math.min(260, Math.max(0, ahead.v - 25) * 1.3);
+      }
+      ahead.px = camPos.x; ahead.pz = camPos.z;
+      const fl = Math.hypot(forward.x, forward.z) || 1, sh = ahead.lead * 0.5;
+      const aheadPos = { x: camPos.x + forward.x / fl * sh, z: camPos.z + forward.z / fl * sh };       // centre de chargement décalé devant
+      streamer.update(aheadPos, forward);
       if (gen.set || gen.nat) restream(camPos);
       if ((farT -= dt) <= 0) { farT = 0.35; farStreamer.forEachLoaded((obj, cx, cz) => farFix(obj, cx, cz)); }
-      farStreamer.update(camPos, forward);
+      farStreamer.update(aheadPos, forward);
       water.update(camPos, time);
       const k = 1 - daylight;                                       // fenêtres : sombres le jour, allumées la nuit
       windows.color.setRGB(0.22 + 0.78 * k, 0.32 + 0.68 * k, 0.5 + 0.5 * k);

@@ -74,7 +74,7 @@ export function createModels(ctx) {
     start: START,
     roads: fam('roads').filter((n) => !START.includes(n)),
     houses: fam('buildings').filter((n) => !START.includes(n)),
-    nature: fam('nature'),
+    nature: names.filter((n) => MODELS[n][0] === 'nature' || MODELS[n][0].startsWith('bib-')),
   };
   const pending = new Set();
 

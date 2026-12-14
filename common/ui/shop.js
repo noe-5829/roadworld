@@ -3,6 +3,7 @@
 // (Possédé · Verrouillé · Acheter). Prix vert si abordable, rouge sinon. Le jeu décide de l'achat dans onBuy.
 import { h, clear } from './dom.js';
 import { icon } from './icons.js';
+import { buildGarageShopNode } from './garage-shop.js';
 
 const fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' $';
 
@@ -12,7 +13,13 @@ const fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\
  * onBuy renvoie true si l'achat est fait. Sans refresh : l'article passe « Possédé » et l'argent baisse du prix affiché.
  * Avec refresh : la boutique relit l'argent et les articles du jeu (prix réel payé, réparation partielle, articles qui se débloquent).
  */
+/** Avec o.garage (véhicules, équipements) : boutique « garage » (garage-shop.js), la liste d'articles devient l'onglet « Articles ». */
 export function buildShopNode(o = {}) {
+  if (o.garage) return buildGarageShopNode(o.garage, o.items && o.items.length ? buildItemsNode({ ...o, garage: null }) : null);
+  return buildItemsNode(o);
+}
+
+function buildItemsNode(o = {}) {
   let items = (o.items || []).map((x) => ({ ...x }));
   let cash = Number(o.cash) || 0;
   const head = h('p', { class: 'rw-shop-cash' });

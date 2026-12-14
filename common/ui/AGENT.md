@@ -177,3 +177,17 @@ Donner à Road World une identité visuelle forte, **au plus près de la directi
 
 ## Étoiles de police (`stars.js`)
 `createStars({ max: 5 | 6, level, searching })` → `{ el, set(level, searching?), max }`. Vraies étoiles à 5 branches (SVG) : jaunes pleines si acquises, contour clair vide sinon ; elles clignotent quand la police cherche (`set(3, true)`). Goofy 0–5, Arcade 0–6, Libre aucune. Le HUD l'utilise : `ui.hud.set('wanted', n)` ou `ui.hud.set('wanted', { level, searching })`. Démo : vitrine → « Étoiles ». Plus aucun carré bleu/rouge.
+
+## Boutique « garage » (`garage-shop.js`) : véhicules, améliorations, équipements
+Sous-onglets **Véhicules · Équipements · Articles** dans l'onglet Boutique du menu Échap (ou `ui.shop.show({ garage })` en fenêtre). Les valeurs (vitesse, puissance, vie, nitro) = véhicule + équipements équipés. Au survol ou au focus d'une action, le panneau affiche « avant → après » (barre verte si ça monte, rouge si ça baisse). Démo : vitrine → « Boutique garage ».
+`ctx.getShop()` renvoie `{ title, cash, items?, onBuy?, garage }` avec :
+```js
+garage = {
+  cash, vehicleId,
+  vehicles:  [{ id, name, price, owned, level, maxLevel, upgradePrice, stats:{speed,power,life,nitro}, statsNext? }],
+  equipment: [{ id, name, icon?, price, owned, equipped, effect:{speed?,power?,life?,nitro?}, note? }],
+  onBuyVehicle(v), onSelectVehicle(v), onUpgrade(v), onBuyEquip(e), onEquip(e, on)   // → true si fait
+  refresh?() // → { cash, vehicleId, vehicles, equipment } : relit l'état du jeu après chaque action
+}
+```
+Les valeurs vont de 0 à 100. Les équipements ajoutent leurs `effect` (négatifs permis). `items` reste la liste d'achats simples (onglet « Articles »).
