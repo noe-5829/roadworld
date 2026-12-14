@@ -115,3 +115,6 @@
 .h-dock .h-health, .h-dock .g-bar { width: calc(var(--u) * 12); }
 .h-dock .h-health[hidden], .h-dock .g-bar[hidden] { display: block; visibility: hidden; }
 .h-dock .h-mid { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .6); min-width: calc(var(--u) * 12); }
+
+/* bandeau d'aide : retour à la ligne au lieu de déborder de l'écran (chef, 14 déc.) */
+.h-hint { white-space: normal; width: max-content; max-width: calc(100vw - var(--u) * 4); text-align: center; }
