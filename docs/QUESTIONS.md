@@ -1,31 +1,31 @@
-# Questions pour Noé
+# Questions du chef et choses à valider par Noé (14 déc. soir)
 
-Le chef les range ici ; Noé répond quand il peut, le chef met à jour. Les questions résolues passent en bas.
+Le chef met ce fichier à jour à chaque lot. Noé peut demander « ressors-moi tous les fichiers » : demandes brutes `docs/DEMANDES-BRUT.md`, à-faire `docs/DEMANDES-A-FAIRE.md`, et ce fichier.
 
-## Ouvertes
-1. **Étoiles de police dans Goofy** : on les garde (avec un interrupteur simple) ou on les enlève ?
-2. **Mise en ligne de `next`** : proposition : on fusionne `next` dans `main` quand Goofy sera migré et jouable (même mécaniques que la v17). D'ici là, les amis gardent la v17. D'accord ?
-3. **Mission 6, deux agents** : quand les deux livraisons arrivent, le chef compare. Préférence si elles sont proches : garder celle qui passe par le contrat (modules), et reprendre les easter eggs de l'autre.
-4. **Ressources** (paquets Kenney, Quaternius, captures de référence) : les agents 4 à 7 les ont-ils reçues dans `inputs/` ? Sinon ils construisent en code.
-5. **Page de triche de Goofy** : quelles triches veux-tu ? (1 million, vitesse, invincibilité, vol permanent, météo, heure, boss, explosions, balles explosives, apparition de véhicules…)
-6. **Le petit bug de l'interface** que tu as vu : lequel ?
-7. **Performances** : peux-tu dire si ça saccade sur ton MacBook M1 (Zen ou Helium), surtout avec le ciel et la météo ? Touche F3 = infos.
-8. **Icône** : le gros « R » te convient-il ? Sinon : couleur, petite voiture, autre fond.
+## Questions ouvertes
+1. **« Les vies »** dans ton dernier message sur Chaos Road (« les vies là j'ai un peu du mal à charger ») : tu voulais dire les **villes**, ou les **vies** (barre de vie) ?
+2. **Libre, vitesse** : tu veux « Tab pour aller plus vite et la voiture un peu moins vite à la base ». Actuellement la vitesse est ×3 (que tu avais trouvée bien). On baisse la vitesse de base (par exemple ×2) et Tab redonne ×3 ?
+3. **Clic droit pour tourner la vue** dans Libre : on le teste en vrai, tu valides l'essai ?
+4. **Hors connexion** : les 22 Mo d'animaux de bibliothèque sont dans le précache (le site hors connexion pèse 51 Mo). On les enlève du hors connexion pour alléger, ou on garde ?
+5. **Étoiles de police** invisibles à 0 dans Chaos Road : on les laisse comme ça ?
+6. **Chaos Road sur le monde commun** : migration plus tard, quand c'est aussi propre que la v17. D'accord ?
+7. **Code d'un tiers copiant Smashy Road 2** : tu veux toujours le télécharger ? Il faudra d'abord vérifier sa licence.
+8. **Mesure M1** : peux-tu lancer `common/render/demo/mesure-m1.html` sur ton Mac et coller le JSON ici ?
+9. **Train de Libre** : navette automatique sans conduire, ou train à conduire ? Rails de ville en ville ou boucle ?
 
-9. **Train dans Libre** (demande de l'agent 5) : 1) à conduire, ou navette automatique qu'on prend comme passager ? 2) rails de ville en ville le long des grandes routes, ou boucle autour d'une ville ? 3) des gares avec un arrêt où l'on monte ? Proposition de l'agent : navette automatique de 3 wagons, voie le long des grandes routes, arrêt de 20 s en gare, montée à pied (touche F), sans bruit.
+## À valider (tu testes en ligne, tu dis ok ou pas)
+- Nom **Chaos Road** à la place de Goofy (fait, lot 46).
+- Menu pause sans boutons qui se chevauchent (lot 50) : Chaos Road et Libre.
+- Triche argent jusqu'à 10 M, bouton « 3 M » (lot 49) : l'argent reste-t-il après rechargement ?
+- Villages de Libre avec les modèles de la bibliothèque (lot 46) : plus beaux ? pas trop lourd sur M1 ?
+- Décollage dans les descentes raides en Chaos Road (loi de vol de l'agent 9, lot 45).
+- Bandeau d'aide de Libre sur plusieurs lignes (lot 48).
+- Étiquette de largage d'Arcade entière à l'écran (lot 52).
+- « Arcade » reste le nom (pas le nom de l'autre jeu).
 
 ## Résolues
-- Sauvegarde par jeu, sans compte : oui. Licence : MIT. Son : désactivé partout. Caméra d'Arcade : isométrique voxel (défaut).
-- Polices : Silkscreen (titres) et Pixelify Sans (texte long), validées.
-
-
-## Direction des jeux — RÉPONDU le 5 déc. : voir `docs/DIRECTION.md`
-Arcade à part ; Libre et Goofy partagent le même monde (`common/world/`), pas la progression ; Goofy à finir en premier ; Libre sans concession graphique, Goofy peut baisser la qualité.
-
-## Nouvelles questions (à poser à Noé quand il veut)
-1. ~~Police~~ : réglé, Goofy garde les étoiles ET la police à tuer.
-0. ~~Carte~~ : réglé le 6 déc., la base est la carte de Goofy.
-2. ~~Monstres~~ : réglé (araignée géante + un monstre par biome).
-3. ~~Progression~~ : réglé (argent, améliorations, voitures par touche, difficulté croissante).
-4. ~~Chargement~~ : réglé, 10 s maximum, vue lointaine sans tout charger.
-5. ~~Train~~ : réglé, oui (reste à décider : conduit ou monté dedans).
+- Sauvegarde par jeu sans compte : oui. Licence : MIT. Polices : Silkscreen et Pixelify Sans.
+- Direction : Libre et Chaos Road partagent le monde (`common/world/`), Arcade à part (voir `docs/DIRECTION.md`).
+- Police de Chaos Road : étoiles ET police à tuer. Monstres : araignée géante + un par biome. Chargement ≤ 10 s.
+- Étoiles : vraies étoiles à 5 branches (Chaos Road 0–5, Arcade 0–6, Libre aucune).
+- Le chef avance seul, sans s'arrêter ; les questions vont dans le chat **et** dans ce fichier.
