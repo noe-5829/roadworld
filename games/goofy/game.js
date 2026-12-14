@@ -7,7 +7,7 @@ let M = null;                                   // modules du jeu (chargés dans
 
 export default defineGame({
   id: 'goofy',
-  title: 'Goofy',
+  title: 'Chaos Road',
   saveSchema: 1,
   // Goofy repart de zéro : pas de reprise de la sauvegarde de la v17 (décision de Noé).
   bindings: {

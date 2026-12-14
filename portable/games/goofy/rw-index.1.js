@@ -21594,7 +21594,7 @@ ${K2.spin} vrille`);
       M = null;
       game_default = defineGame({
         id: "goofy",
-        title: "Goofy",
+        title: "Chaos Road",
         saveSchema: 1,
         // Goofy repart de zéro : pas de reprise de la sauvegarde de la v17 (décision de Noé).
         bindings: {
@@ -21657,5 +21657,5 @@ ${K2.spin} vrille`);
 
   // games/goofy/.portable-entry.js
   init_core();
-  boot(() => Promise.resolve().then(() => (init_game(), game_exports)), { gameId: "goofy", title: "Goofy" });
+  boot(() => Promise.resolve().then(() => (init_game(), game_exports)), { gameId: "goofy", title: "Chaos Road" });
 })();

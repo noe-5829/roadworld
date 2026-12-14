@@ -3,7 +3,7 @@
 Jeux de conduite 3D jouables dans le navigateur (PC), open source et gratuits. Trois jeux, un menu :
 
 - **Libre** : monde ouvert réaliste et beau, sans police.
-- **Goofy** : la « Route Infinie » : on peut faire n'importe quoi.
+- **Chaos Road** (dossier `games/goofy`, ancien nom Goofy) : la « Route Infinie » : on peut faire n'importe quoi.
 - **Arcade** : poursuites, missions, véhicules à débloquer, dans l'esprit des jeux d'arcade de destruction.
 
 **Jouer en ligne : https://noe-5829.github.io/roadworld/**

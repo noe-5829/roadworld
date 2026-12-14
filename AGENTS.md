@@ -50,3 +50,6 @@ Noé a téléchargé des packs de modèles 3D (Quaternius, CC0) : **ils doivent 
 
 ## Adoption des assets (14 déc.)
 Voir `docs/ASSETS-ADOPTION.md` : qui utilise quel dossier, contraintes de rendu, et la ligne obligatoire « assets utilisés : N » dans chaque `LIVRAISON.md`. Mesure : `node tools/assets-usage.mjs`.
+
+## Nom de Goofy : « Chaos Road » (décision de Noé, 14 déc.)
+Le jeu s'appelle **Chaos Road** à l'écran (menus, titres, aides, page de triche). Le dossier `games/goofy/`, l'identifiant `gameId: 'goofy'`, les thèmes CSS et les noms de code ne changent pas. Dans tes textes visibles par le joueur, écris « Chaos Road ».

@@ -1,25 +1,25 @@
 {
  "page": "cascades",
  "url": "common/stunts/demo/",
- "date": "2026-12-13T03:50:10",
+ "date": "2026-12-14T11:35:42",
  "title": "Road World · Cascades : sauts, tricks, distance, argent",
  "idle": {
-  "seconds": 6.15,
-  "rafFrames": 80,
-  "renderFrames": 49,
-  "fps": 8,
-  "rafFps": 13,
+  "seconds": 6.25,
+  "rafFrames": 228,
+  "renderFrames": 207,
+  "fps": 33.1,
+  "rafFps": 36.5,
   "msP50": 16.7,
-  "msP95": 433.2,
-  "msMax": 967,
+  "msP95": 33.4,
+  "msMax": 717,
   "calls": {
    "p50": 24,
-   "p95": 25,
+   "p95": 24,
    "max": 25
   },
   "tris": {
    "p50": 19375,
-   "p95": 19381,
+   "p95": 19375,
    "max": 19381
   },
   "points": 0,
@@ -28,41 +28,41 @@
   "geometries": 26,
   "textures": 4,
   "programs": 15,
-  "pixelRatio": 1,
+  "pixelRatio": 0.7000000000000001,
   "size": [
-   800,
-   450
+   560,
+   315
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 295,
-  "load": 325,
-  "first": 770,
+  "dom": 214,
+  "load": 246,
+  "first": 504,
   "title": null,
-  "ready_ms": 770
+  "ready_ms": 504
  },
  "fatal": "",
- "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 29.98,
-  "rafFrames": 277,
-  "renderFrames": 277,
-  "fps": 9.2,
-  "rafFps": 9.2,
-  "msP50": 100,
-  "msP95": 200.1,
-  "msMax": 450,
+  "seconds": 30.03,
+  "rafFrames": 1710,
+  "renderFrames": 1710,
+  "fps": 56.9,
+  "rafFps": 56.9,
+  "msP50": 16.7,
+  "msP95": 33.3,
+  "msMax": 34,
   "calls": {
-   "p50": 26,
-   "p95": 28,
+   "p50": 19,
+   "p95": 26,
    "max": 28
   },
   "tris": {
    "p50": 19815,
-   "p95": 19825,
+   "p95": 19819,
    "max": 19825
   },
   "points": 0,
@@ -71,10 +71,10 @@
   "geometries": 26,
   "textures": 4,
   "programs": 15,
-  "pixelRatio": 0.6000000000000001,
+  "pixelRatio": 0.7500000000000001,
   "size": [
-   480,
-   270
+   600,
+   337
   ],
   "audio": 0
  },
@@ -131,6 +131,7 @@
   "common/ui/components.css",
   "common/ui/dom.js",
   "common/ui/fonts.css",
+  "common/ui/garage-shop.js",
   "common/ui/garage.css",
   "common/ui/garage.js",
   "common/ui/hud.css",
@@ -168,6 +169,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 48.1,
- "browser": "158.0.8127.88"
+ "seconds": 36.8,
+ "browser": "158.0.8127.107"
 }
