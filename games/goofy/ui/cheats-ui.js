@@ -25,7 +25,7 @@ function paint() { $('ch-moneyv').textContent = fmt($('ch-money').value) + ' $';
 function build() {
   built = true;
   $('ch-vmax').value = GS.cheat.vmax; $('ch-god').checked = GS.cheat.god;
-  $('ch-nitro').checked = GS.cheat.nitro; $('ch-nopolice').checked = GS.cheat.nopolice; $('ch-money').value = Math.min(1e6, GS.money);
+  $('ch-nitro').checked = GS.cheat.nitro; $('ch-nopolice').checked = GS.cheat.nopolice; $('ch-money').value = Math.min(1e7, GS.money);
   for (const s of GOOFY_STUFF) {
     const b = document.createElement('button'); b.className = 'rw-btn rw-btn--small'; b.textContent = s.label;
     b.onclick = () => { if (!GS.started) { say('Lance la partie d’abord (Jouer).'); return; } close(); GS.spawnGoofy(s.id); };
@@ -34,7 +34,7 @@ function build() {
   panel.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { $('ch-money').value = b.dataset.m; paint(); });
   panel.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { $('ch-vmax').value = b.dataset.v; GS.cheat.vmax = +b.dataset.v; persist(); paint(); say('Vitesse enregistrée.'); });
   $('ch-money').addEventListener('input', paint);
-  $('ch-givemoney').onclick = () => { GS.money = Math.min(1e6, +$('ch-money').value); GS.setMoney(); GS.saveSoon(); say('Argent : ' + fmt(GS.money) + ' $'); };
+  $('ch-givemoney').onclick = () => { GS.money = Math.min(1e7, +$('ch-money').value); GS.setMoney(); GS.saveSoon(); say('Argent : ' + fmt(GS.money) + ' $'); };
   $('ch-vmax').addEventListener('input', () => { GS.cheat.vmax = +$('ch-vmax').value; persist(); paint(); });
   for (const [id, key] of [['ch-god', 'god'], ['ch-nitro', 'nitro'], ['ch-nopolice', 'nopolice']]) $(id).addEventListener('input', () => { GS.cheat[key] = $(id).checked; persist(); });
   $('ch-remlev').onclick = () => {                         // retire le Léviathan (acheté ou offert) et le canon
@@ -52,7 +52,7 @@ function build() {
 }
 function open() {
   if (!built) build();
-  $('ch-money').value = Math.min(1e6, GS.money); paint(); say('');
+  $('ch-money').value = Math.min(1e7, GS.money); paint(); say('');
   panel.hidden = false; GS.modalOpen = true; $('ch-close').focus();
 }
 function close() { panel.hidden = true; GS.modalOpen = false; }
