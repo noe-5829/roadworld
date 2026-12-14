@@ -4,3 +4,5 @@ Armes montées (agent « véhicules ») fusionnées : `common/vehicles/weapons.j
 
 ## ASSETS — consigne de Noé du 14 déc.
 Lis `docs/ASSETS-ADOPTION.md`. Le trafic (Libre, Goofy) utilise `assets/bibliotheque/transports/` : bus, bus scolaire, taxi, ambulance, tram, vélos, feux, panneaux, cônes. Les voitures restent celles de `vehicles-quaternius`.
+
+## Note du chef, 14 déc. soir : lis `docs/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 8 »). Utilise les assets de la bibliothèque.

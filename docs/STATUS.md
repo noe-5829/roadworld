@@ -177,3 +177,7 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 ## 14 déc. — lot 46
 - Goofy s'appelle **Chaos Road** à l'écran (menus, titres, aides, triches, README, AGENTS.md). Dossier et identifiants inchangés.
 - Agent 1, zip 32 : villages avec les modèles de `village-medieval` (13 modèles). Adoption des assets : 67/316 (21 %). Smoke Libre 0 erreur (205 k triangles en rendu logiciel, à surveiller), Goofy 0.
+
+## 14 déc. soir — lots 47 à 51
+- Lot 48 : bandeau d'aide de Libre à la ligne. Lot 49 : triche argent jusqu'à 10 M. Lot 50 : menu pause sans débordement.
+- Lot 51 : nouveaux retours de Noé triés par agent dans `docs/RETOURS-NOE-14-DEC-SOIR.md` (triches « tout débloquer », menus, hélicoptère + boost, vol plus rapide que la route, raretés, nuit, météo, menu triche Libre, flèches = sauts, eau, train, maisons, PNJ communs, compteur).

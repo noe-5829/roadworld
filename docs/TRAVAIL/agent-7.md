@@ -7,3 +7,5 @@
 
 ## ASSETS — consigne de Noé du 14 déc.
 Lis `docs/ASSETS-ADOPTION.md`. Tu es responsable des 3 packs d'animaux : animés (Goofy puis Libre via l'agent 5), **fermes statiques** et **dinosaures statiques** (monstres/boss de Goofy, animés par le code). Aucun animal codé à la main tant qu'un modèle équivalent existe.
+
+## Note du chef, 14 déc. soir : lis `docs/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 7 »). Utilise les assets de la bibliothèque.

@@ -24,3 +24,5 @@ Boutique « garage » commune prête (agent 6) : fournis `garage` dans `ctx.getS
 - Le bandeau d'aide des touches en bas de Libre déborde de l'écran à 800×450 (texte coupé des deux côtés). À mettre sur deux lignes ou à raccourcir.
 - Goofy s'appelle « Chaos Road » à l'écran (voir AGENTS.md).
 - Les villages utilisent maintenant `village-medieval` (agent 1, zip 32) : Libre est monté à 205 k triangles au smoke. Évite d'ajouter du poids dans Libre sans passer par les instances.
+
+## Note du chef, 14 déc. soir : lis `docs/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 5 »). Utilise les assets de la bibliothèque.
