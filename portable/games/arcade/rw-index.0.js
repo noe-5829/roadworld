@@ -15460,7 +15460,9 @@ ${K.spin} vrille`);
       }
       const W2 = window.innerWidth, H = window.innerHeight, behind = v3.z > 1;
       let sx = (v3.x * 0.5 + 0.5) * W2, sy = (-v3.y * 0.5 + 0.5) * H;
-      sx = Math.max(110, Math.min(W2 - 230, behind ? W2 - sx : sx));
+      label.textContent = txt;
+      const hw = (label.offsetWidth || 240) / 2 + 8;
+      sx = Math.max(hw, Math.min(W2 - hw, behind ? W2 - sx : sx));
       sy = Math.max(130, Math.min(H - 130, sy));
       label.style.left = sx + "px";
       label.style.top = sy + "px";

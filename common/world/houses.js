@@ -167,6 +167,15 @@ function kindFor(biome, a, village) {
   }
 }
 const SPACING = 120;
+// modèles de la bibliothèque de Noé (village-medieval, ferme-batiments) à la place des maisons et granges codées ; cabanes, igloos, adobe, huttes, far west, pilotis restent en code (aucun équivalent)
+const LIBH = { house: ['lib_v_house1', 'lib_v_house3', 'lib_v_house4', 'lib_v_house2'], cabin: ['lib_v_house3', 'lib_v_house1'], cabinS: ['lib_v_house3', 'lib_v_house1'],
+  barn: ['lib_f_barn', 'lib_f_small', 'lib_f_open', 'lib_f_barn', 'lib_f_silo', 'lib_f_siloh', 'lib_f_mill', 'lib_f_coop'] };
+function libTpl(M, kind, h) {
+  const list = LIBH[kind];
+  if (!M || !M.ready || !list || !list.every((n) => M.has(n))) return null;
+  const t = M.get(list[Math.floor(h * list.length) % list.length]);
+  return { t, hx: t.w / 2, hz: t.d / 2, top: t.h, r: 0 };
+}
 
 /** Pose les maisons de la cellule le long des routes. */
 export function roadsideHouses(env) {
@@ -190,7 +199,7 @@ export function roadsideHouses(env) {
     const n = nearestRoad(px, pz);
     if (n.d < off * 0.7 || n.d > off + 6) return;                                          // pas au bord d'une autre route
     for (const [ex, ez] of [[8, 0], [-8, 0], [0, 8], [0, -8]]) if (Math.abs(heightAt(px + ex, pz + ez) - y) > 2.2) return;   // terrain trop pentu
-    const tpl = get(kind, Math.floor(hash2(idx, k, 816) * 4));
+    const tpl = libTpl(env.M, kind, hash2(idx, k, 816)) || get(kind, Math.floor(hash2(idx, k, 816) * 4));
     const qx = -tz * side, qz = tx * side;                                                  // direction route → maison (la façade regarde donc la route)
     const yaw = Math.round(Math.atan2(-qx, -qz) / (Math.PI / 2)) * (Math.PI / 2);          // 4 orientations : colliders alignés sur les axes (façade vers +z local)
     const ca = Math.round(Math.sin(yaw)), sa = Math.round(Math.cos(yaw));

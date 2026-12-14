@@ -3781,7 +3781,36 @@ float vno(vec2 p, float per) {
   float fB = 1.0 - smoothstep(40.0, 190.0, dist);
   float fC = 1.0 - smoothstep(12.0, 75.0, dist);
   float detail = 1.0 + 0.28 * (nA - 0.5) + 0.42 * (nB - 0.5) * fB + 0.58 * (nC - 0.5) * fC + 0.22 * (nD - 0.5) * fC + 0.12 * (nE - 0.5) * fC;
+  vec3 bc = diffuseColor.rgb;
   diffuseColor.rgb *= detail;
+  // D\xE9tail propre \xE0 chaque mati\xE8re (reconnue \xE0 la couleur de base du sommet) : herbe en brins, neige souffl\xE9e, sable rid\xE9, roche fissur\xE9e, terre grumeleuse. Aucun triangle en plus.
+  float nearK = 1.0 - smoothstep(30.0, 130.0, dist);
+  if (nearK > 0.0) {
+    float lum = dot(bc, vec3(0.3, 0.55, 0.15));
+    float mxc = max(bc.r, max(bc.g, bc.b)), mnc = min(bc.r, min(bc.g, bc.b));
+    float sat = (mxc - mnc) / max(mxc, 0.001);
+    float snowW = smoothstep(0.7, 0.86, lum) * (1.0 - smoothstep(0.05, 0.16, sat));
+    float grassW = smoothstep(0.015, 0.1, bc.g - max(bc.r * 1.05, bc.b * 1.1)) * (1.0 - snowW);
+    float sandW = smoothstep(0.1, 0.3, bc.r - bc.b) * smoothstep(0.5, 0.65, lum) * smoothstep(0.05, 0.0, bc.g - bc.r - 0.02) * (1.0 - snowW);
+    float rockW = (1.0 - smoothstep(0.06, 0.16, sat)) * smoothstep(0.2, 0.3, lum) * (1.0 - smoothstep(0.55, 0.7, lum));
+    float dirtW = clamp(1.0 - grassW - sandW - rockW - snowW, 0.0, 1.0) * smoothstep(0.08, 0.3, sat);
+    float blade = vno(vec2(q.x * 40.0, q.y * 6.0) + nB * 9.0, 40960.0);      // brins d'herbe : bruit \xE9tir\xE9
+    float tuft = vno(q * 4.0, 4096.0);
+    vec3 g = vec3(1.0) + (blade - 0.5) * vec3(0.30, 0.34, 0.20) * 1.9 + (tuft - 0.5) * vec3(0.18, 0.10, -0.12);
+    float rip = 0.5 + 0.5 * sin((q.x * 1.7 + q.y * 0.55) * 3.2 + nA * 9.0 + nB * 2.0);      // sable : rides de dune
+    vec3 sd = vec3(1.0) + (rip - 0.5) * 0.26 + (nE - 0.5) * 0.14;
+    float wind = 0.5 + 0.5 * sin((q.x * 0.9 - q.y * 0.35) * 2.4 + nA * 7.0);               // neige : dunes souffl\xE9es, creux bleut\xE9s, quelques \xE9clats
+    vec3 sn = vec3(1.0) + (wind - 0.5) * 0.12 - (1.0 - smoothstep(0.25, 0.55, nB)) * vec3(0.10, 0.04, -0.05) + step(0.95, nD) * 0.10;
+    float crack = 1.0 - smoothstep(0.0, 0.05, abs(vno(q * 3.0, 3072.0) - 0.5));             // roche : fissures et strates
+    float strata = 0.5 + 0.5 * sin(q.y * 4.0 + nB * 6.0 + q.x * 1.1);
+    vec3 rk = vec3(1.0) - crack * 0.42 + (strata - 0.5) * 0.12 + (nC - 0.5) * 0.12;
+    float clod = vno(q * 7.0, 7168.0);                                                       // terre : mottes et cailloux
+    vec3 dt = vec3(1.0) + (clod - 0.5) * 0.46 + (nD - 0.5) * 0.2 - step(0.965, nE) * 0.35 + step(0.985, nD) * 0.25;
+    vec3 mat = g * grassW + sd * sandW + sn * snowW + rk * rockW + dt * dirtW;
+    float used = grassW + sandW + snowW + rockW + dirtW;
+    mat = mix(vec3(1.0), mat / max(used, 0.001), clamp(used, 0.0, 1.0));
+    diffuseColor.rgb *= mix(vec3(1.0), mat, nearK);
+  }
 
   float rk = floor(vWPos.x / 1500.0 + 0.5);
   float rc = rk * 1500.0 + wig(vWPos.y, rk);
@@ -20726,7 +20755,7 @@ ${K2.spin} vrille`);
     $2("ch-god").checked = GS.cheat.god;
     $2("ch-nitro").checked = GS.cheat.nitro;
     $2("ch-nopolice").checked = GS.cheat.nopolice;
-    $2("ch-money").value = Math.min(1e6, GS.money);
+    $2("ch-money").value = Math.min(1e7, GS.money);
     $2("ch-disco").onclick = () => {
       if (!GS.started) {
         say("Lance la partie d\u2019abord (Jouer).");
@@ -20748,7 +20777,7 @@ ${K2.spin} vrille`);
     });
     $2("ch-money").addEventListener("input", paint2);
     $2("ch-givemoney").onclick = () => {
-      GS.money = Math.min(1e6, +$2("ch-money").value);
+      GS.money = Math.min(1e7, +$2("ch-money").value);
       GS.setMoney();
       GS.saveSoon();
       say("Argent : " + fmt4(GS.money) + " $");
@@ -20793,7 +20822,7 @@ ${K2.spin} vrille`);
   }
   function open() {
     if (!built) build();
-    $2("ch-money").value = Math.min(1e6, GS.money);
+    $2("ch-money").value = Math.min(1e7, GS.money);
     paint2();
     say("");
     panel.hidden = false;

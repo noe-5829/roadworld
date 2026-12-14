@@ -58,6 +58,7 @@ export function makeGoofyTemplates(THREE) {
   T.jungle = merged([{ geo: Cyl(0.5, 0.85, 11, 7), m: TR(0, 5.5, 0), c: BROWN }, { geo: perturb(Ico(4.4, 1), 0.12, 2.0), m: M4(0, 11.6, 0, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }, { geo: perturb(Ico(3.4, 1), 0.12, 3.0), m: M4(3.4, 10.2, 1.4, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }, { geo: perturb(Ico(3.2, 1), 0.12, 4.0), m: M4(-3.1, 10.6, -1.4, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }], 0, 14, 0.8);
   T.acacia = merged([{ geo: Cyl(0.25, 0.4, 5.5, 6), m: M4(0, 2.7, 0, 0, 0, 0.1), c: BROWN }, { geo: perturb(Ico(3.8, 1), 0.12, 5.0), m: M4(0.5, 5.9, 0, 0, 0, 0, 1.4, 0.28, 1.4), c: [0.42, 0.5, 0.18] }, { geo: perturb(Ico(2.4, 1), 0.12, 6.0), m: M4(-1.5, 5.3, 0.8, 0, 0, 0, 1, 0.3, 1), c: [0.42, 0.5, 0.18] }], 0, 7, 0.5);
   T.rock = merged([{ geo: perturb(Ico(1, 0), 0.35, 5.5), m: TR(0, 0.4, 0), c: [0.48, 0.47, 0.46] }], -0.6, 2, 0);
+  T.dead = T.cactus; T.stump = T.rock; T.log = T.rock; T.snowstump = T.rock; T.bushS = T.oak; T.rockS = T.rock; T.rockM = T.rock;     // espèces de la bibliothèque (models/nature.js) : en attendant les modèles, une version simple
   T.flower = merged([{ geo: Cyl(0.03, 0.04, 0.5, 4), m: TR(0, 0.25, 0), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.2, 0), m: TR(0, 0.55, 0), c: [1, 1, 1] }, { geo: Cyl(0.03, 0.04, 0.4, 4), m: TR(0.3, 0.2, 0.15), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.17, 0), m: TR(0.3, 0.45, 0.15), c: [1, 1, 1] }, { geo: Cyl(0.03, 0.04, 0.35, 4), m: TR(-0.25, 0.17, -0.2), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.16, 0), m: TR(-0.25, 0.4, -0.2), c: [1, 1, 1] }], 0, 0.8, 0);
   { const parts = [{ geo: Cyl(0.4, 0.65, 4.2, 7), m: M4(0, 2.1, 0, 0, 0, 0.06), c: [0.28, 0.2, 0.14] }, { geo: perturb(Ico(3.7, 1), 0.12, 5.0), m: M4(0.2, 5.4, 0, 0, 0, 0, 1.2, 0.55, 1.2), c: [0.2, 0.36, 0.15] }];
     for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; parts.push({ geo: Cyl(0.05, 0.08, 3.0, 4), m: TR(Math.cos(a) * 3.3, 3.5, Math.sin(a) * 3.3), c: [0.22, 0.4, 0.16] }); }
@@ -75,6 +76,7 @@ const GRASSD = [0.05, 0.2, 0.85, 0.55, 0.7, 0.7, 0.02, 0.04, 0.7, 0.85];
 const BUSHD = [0.02, 0.25, 0.1, 0.35, 0.5, 0.1, 0.04, 0.02, 0.35, 0.3];
 const FLOWD = [0.05, 0, 0.95, 0.3, 0.15, 0.1, 0, 0, 0.05, 0.6];
 const ROCKD = [0.3, 0.06, 0.04, 0.05, 0.04, 0.08, 0.22, 0.6, 0.05, 0.03];          // désert et badlands : plus de roches (Libre : paysage moins vide)
+const LOGD = [0.1, 0.3, 0.05, 0.35, 0.1, 0, 0, 0, 0.3, 0.3];                  // souches et troncs par biome
 const FLOWER_COLORS = [[1.5, 0.2, 0.2], [1.6, 1.4, 0.2], [1.3, 1.3, 1.3], [1.6, 0.8, 0.2]];
 function vegKind(b, r) {
   switch (b) {
@@ -84,8 +86,9 @@ function vegKind(b, r) {
     case B_FOREST: return r < 0.5 ? 'oak' : (r < 0.65 ? 'pine' : 'birch');
     case B_JUNGLE: return r < 0.55 ? 'jungle' : (r < 0.8 ? 'palm' : 'oak');
     case B_SAVANNA: return r < 0.85 ? 'acacia' : 'oak';
-    case B_DESERT: return r < 0.7 ? 'cactus' : 'palm';
-    case B_SWAMP: return r < 0.65 ? 'willow' : 'oak';
+    case B_DESERT: return r < 0.6 ? 'cactus' : (r < 0.75 ? 'dead' : 'palm');
+    case B_SWAMP: return r < 0.6 ? 'willow' : (r < 0.75 ? 'dead' : 'oak');
+    case B_BADLANDS: return r < 0.5 ? 'dead' : 'cactus';
     case B_BIRCH: return r < 0.9 ? 'birch' : 'oak';
     default: return 'cactus';
   }
@@ -152,8 +155,8 @@ export function scatterGoofy(env, h, density, G_T) {
     const bi = roulette(pick);
     if (keep > DENS[bi] * 1.25 * density) continue;
     const kind = hg > 38 && bi !== B_DESERT && bi !== B_BADLANDS ? (bi <= B_TAIGA ? 'snowpine' : 'pine') : vegKind(bi, kr);
-    const sc = kind === 'jungle' ? s * 1.15 : (kind === 'cactus' ? 0.7 + rng() * 0.7 : s), syy = sc * (0.9 + rng() * 0.3);
-    put(kind, x, z, y, sc, syy, sc, -0.15, leafTint(bi, rng, kind), ry);
+    const sc = kind === 'jungle' ? s * 1.15 : (kind === 'cactus' || kind === 'dead' ? 0.7 + rng() * 0.7 : s), syy = sc * (0.9 + rng() * 0.3);
+    put(kind, x, z, y, sc, syy, sc, -0.15, kind === 'dead' ? null : leafTint(bi, rng, kind), ry);
     env.circles.push(x, z, (kind === 'jungle' ? 0.8 : 0.55) * sc + 0.1, y + G_T[kind].h * syy);
     count++;
   }
@@ -182,7 +185,7 @@ export function scatterGoofy(env, h, density, G_T) {
     biomeWeights(x, z);
     const bi = roulette(pick);
     if (keep > BUSHD[bi] * density) continue;
-    put('bush', x, z, y, s * 1.5, s, s * 1.5, -0.1, leafTint(bi, rng, 'oak'), ry); nb++;
+    put(bi <= B_TAIGA ? 'bushS' : 'bush', x, z, y, s * 1.5, s, s * 1.5, -0.1, bi <= B_TAIGA ? null : leafTint(bi, rng, 'oak'), ry); nb++;
   }
   let nf = 0;
   for (let t = 0; t < 51 && nf < 29; t++) {                                    // fleurs
@@ -217,7 +220,19 @@ export function scatterGoofy(env, h, density, G_T) {
     const bi = roulette(pick);
     if (keep > (hg > 35 ? 0.55 : ROCKD[bi]) * Math.max(density, 0.5)) continue;
     const tall = bi === B_BADLANDS ? 1.8 + rng() * 2.4 : 1;                    // badlands : pitons rocheux hauts
-    put('rock', x, z, y, s, s * sy * tall, s * sz, -0.25 * s, leafTint(bi, rng, 'rock'), ry); nr++;
+    const rk = bi <= B_TAIGA || hg > 38 ? 'rockS' : (bi === B_FOREST || bi === B_JUNGLE || bi === B_SWAMP || bi === B_BIRCH) && keep < 0.02 ? 'rockM' : 'rock';       // neige / mousse / roche nue
+    put(rk, x, z, y, s, s * sy * tall, s * sz, -0.25 * s, leafTint(bi, rng, 'rock'), ry); nr++;
     if (s > 1.4) env.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy * tall - 0.25) * s);
+  }
+  for (let t = 0, nl = 0; t < 30 && nl < 8; t++) {                             // souches et troncs couchés (forêts, taïga, marais)
+    const x = x0 + rng() * CELL, z = z0 + rng() * CELL, keep = rng(), pick = rng(), s = 0.8 + rng() * 0.7, ry = rng() * 6.283, kd = rng();
+    if (near(x, z, 3.5) || !ok(x, z)) continue;
+    const y = hAt(x, z);
+    biomeWeights(x, z);
+    const bi = roulette(pick);
+    if (keep > LOGD[bi] * density) continue;
+    const kind = bi <= B_TAIGA ? 'snowstump' : (kd < 0.5 ? 'stump' : 'log');
+    put(kind, x, z, y, s, s, s, -0.05, null, ry); nl++;
+    if (kind === 'stump') env.circles.push(x, z, 0.6 * s, y + 0.7 * s);
   }
 }

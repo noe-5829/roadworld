@@ -181,3 +181,9 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 ## 14 déc. soir — lots 47 à 51
 - Lot 48 : bandeau d'aide de Libre à la ligne. Lot 49 : triche argent jusqu'à 10 M. Lot 50 : menu pause sans débordement.
 - Lot 51 : nouveaux retours de Noé triés par agent dans `docs/RETOURS-NOE-14-DEC-SOIR.md` (triches « tout débloquer », menus, hélicoptère + boost, vol plus rapide que la route, raretés, nuit, météo, menu triche Libre, flèches = sauts, eau, train, maisons, PNJ communs, compteur).
+
+## 14 déc. nuit — lot 53
+- Trois fichiers de suivi demandés par Noé : `docs/DEMANDES-BRUT.md` (ses mots, datés), `docs/DEMANDES-A-FAIRE.md` (reste à faire, reformulé), `docs/QUESTIONS.md` (questions et validations). Dictées entières dans `docs/DICTEES-NOE/`.
+- Agent 1, zip 34 : sol de Chaos Road (détail par matière dans le shader), fermes et maisons de bord de route en assets, pins enneigés, arbres morts, rochers. Adoption : 95/316 (30 %).
+- Agent 9, lot 8 : loi de vol vérifiée dans `physics.js` (décollage Chaos Road 3/30, 16/30, 29/30 trajets à 90, 144, 198 km/h). Reste à l'agent 8 : retirer `crest`, gravité de Libre à 14.
+- Smoke : Chaos Road 0 erreur (229 appels), Libre 0 (68, 206 k triangles), Arcade 0 (72).

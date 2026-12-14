@@ -1,3 +1,5 @@
+> **État (11 déc.) : appliquée dans `physics.js` au lot 45.** Reste : retirer `crest: 0.3` du préréglage `goofy` (sans effet), la gravité de Libre (14 décidé, `physics.js` a 24) et le seuil des dégâts d'atterrissage. Le texte ci-dessous est l'historique de la demande.
+
 # Demande 9 → 8 (copie 1 et 2) : une seule loi de décollage et d'adhérence dans `physics.js`
 
 **Pourquoi** (fiche Agent 9, tâches 1 et 2 ; demandes de Noé « sauter plus facilement des collines », « parfois collé au sol, parfois envolé sans raison »). `common/vehicles/physics.js` est à l'Agent 8, donc je ne le modifie pas : le correctif est prêt et testé.
