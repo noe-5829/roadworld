@@ -19,3 +19,8 @@ Lis `docs/ASSETS-ADOPTION.md`. Pour Libre : **faune** avec `loadLibrary` (animau
 
 ## Demande en attente (14 déc.)
 Boutique « garage » commune prête (agent 6) : fournis `garage` dans `ctx.getShop()` de ton jeu (véhicules avec valeurs 0–100 tirées de la vraie physique, équipements, actions d'achat) : voir `docs/requests/12-boutique-garage-donnees.md`. Goofy d'abord (agent 2, sur la v17 de `main`), Libre ensuite (agent 5, qui reprend le rôle de l'agent 1 sur le jeu), Arcade en dernier.
+
+## Note du chef, 14 déc. (lot 47)
+- Le bandeau d'aide des touches en bas de Libre déborde de l'écran à 800×450 (texte coupé des deux côtés). À mettre sur deux lignes ou à raccourcir.
+- Goofy s'appelle « Chaos Road » à l'écran (voir AGENTS.md).
+- Les villages utilisent maintenant `village-medieval` (agent 1, zip 32) : Libre est monté à 205 k triangles au smoke. Évite d'ajouter du poids dans Libre sans passer par les instances.
