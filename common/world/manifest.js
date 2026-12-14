@@ -1,6 +1,20 @@
 // Manifeste des ressources de common/world : les modèles GLB (Kenney, CC0) du monde commun. Ids « dossier/nom », URL relatives à CE fichier.
 // Rien d'autre n'est chargé (terrain, arbres, train : tout est construit en code). Hors connexion : fichiers locaux seulement.
 export const manifest = {
+  // village médiéval de la bibliothèque de Noé
+  'bib-village-medieval/House_1': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/House_1.glb' },
+  'bib-village-medieval/House_2': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/House_2.glb' },
+  'bib-village-medieval/House_3': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/House_3.glb' },
+  'bib-village-medieval/House_4': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/House_4.glb' },
+  'bib-village-medieval/Inn': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Inn.glb' },
+  'bib-village-medieval/Blacksmith': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Blacksmith.glb' },
+  'bib-village-medieval/Mill': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Mill.glb' },
+  'bib-village-medieval/Well': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Well.glb' },
+  'bib-village-medieval/MarketStand_1': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/MarketStand_1.glb' },
+  'bib-village-medieval/Hay': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Hay.glb' },
+  'bib-village-medieval/Barrel': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Barrel.glb' },
+  'bib-village-medieval/Crate': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Crate.glb' },
+  'bib-village-medieval/Cart': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Cart.glb' },
   // bibliothèque de Noé (Quaternius, CC0) : végétation du monde commun
   'bib-arbres-stylises/Tree_1': { type: 'gltf', url: '../../assets/bibliotheque/arbres-stylises/Tree_1.glb' },
   'bib-arbres-stylises/Tree_10': { type: 'gltf', url: '../../assets/bibliotheque/arbres-stylises/Tree_10.glb' },

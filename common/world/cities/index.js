@@ -109,21 +109,28 @@ function city(env, s) {
   env.excl.push(s.x, s.z, s.r0 + 30);
 }
 
+const MED = ['lib_v_house1', 'lib_v_house3', 'lib_v_house4', 'lib_v_house1', 'lib_v_house3', 'lib_v_house2'];     // village médiéval de la bibliothèque de Noé
 function village(env, s) {
+  const med = MED.every((m) => env.M.has(m)) && env.M.has('lib_v_inn');
   const r = rng(s.seed * 7 + 5), y = s.h, n = 7 + Math.floor(r() * 4);
   for (let k = 0; k < n; k++) {
     const a = r() * 6.2832, rr = 26 + r() * 34, hx = s.x + Math.cos(a) * rr, hz = s.z + Math.sin(a) * rr;
     if (Math.abs(hx - s.x) < 14 || Math.abs(hz - s.z) < 14 || !inCell(env, hx, hz)) continue;
-    const nm = pick(r, HOUSES), yaw = Math.round(Math.atan2(s.x - hx, s.z - hz) / (Math.PI / 2)) * (Math.PI / 2), sc = 0.85 + r() * 0.3;
+    const nm = pick(r, med ? MED : HOUSES), yaw = Math.round(Math.atan2(s.x - hx, s.z - hz) / (Math.PI / 2)) * (Math.PI / 2), sc = med ? 0.9 + r() * 0.25 : 0.85 + r() * 0.3;
     if (put(env, nm, hx, y, hz, yaw, sc)) {
       solid(env, nm, hx, hz, yaw, sc, y);
-      if (hash2(Math.round(hx), Math.round(hz), 41) < 0.6) smoke(env, hx + 1.2, y + 6.6 * sc, hz - 0.8, 0.8 * sc);   // cheminée
-      if (r() < 0.7) tree(env, pick(r, ['gardenTree', 'oak', 'tree']), hx + (r() < 0.5 ? -9 : 9), y, hz + (r() - 0.5) * 8, r, 0.9);
+      if (!med && hash2(Math.round(hx), Math.round(hz), 41) < 0.6) smoke(env, hx + 1.2, y + 6.6 * sc, hz - 0.8, 0.8 * sc);   // cheminée
+      if (r() < 0.7) tree(env, pick(r, med ? ['lib_oak_0', 'lib_oak_1', 'lib_oak_2', 'lib_birch_0'] : ['gardenTree', 'oak', 'tree']), hx + (r() < 0.5 ? -9 : 9), y, hz + (r() - 0.5) * 8, r, 0.9);
       if (r() < 0.55) picketFence(env, hx, hz + 8.5, y, 12, 0);                          // clôture blanche de Goofy devant la maison
     }
   }
-  if (put(env, 'stoneL', s.x + 17, y, s.z + 17, 0.6, 0.5)) env.circles.push(s.x + 17, s.z + 17, 1.6, y + 1.5);       // pierre du village
-  if (inCell(env, s.x - 24, s.z + 26)) { put(env, 'house_u', s.x - 24, y, s.z + 26, Math.PI, 1.5); solid(env, 'house_u', s.x - 24, s.z + 26, Math.PI, 1.5, y); }   // la « mairie »
+  if (med) {                                                                             // puits, étal, forge, tonneaux et foin autour de la place
+    if (put(env, 'lib_v_well', s.x + 17, y, s.z + 17, 0, 1)) env.circles.push(s.x + 17, s.z + 17, 1.6, y + 2);
+    if (put(env, 'lib_v_stand', s.x + 17, y, s.z - 17, Math.PI, 1)) env.circles.push(s.x + 17, s.z - 17, 1.6, y + 3);
+    if (put(env, 'lib_v_cart', s.x - 17, y, s.z - 17, 0.7, 1)) env.circles.push(s.x - 17, s.z - 17, 1.4, y + 2);
+    for (const [dx, dz, nm] of [[19.5, 18.5, 'lib_v_barrel'], [15, 19, 'lib_v_crate'], [-19, -19, 'lib_v_hay'], [-15, -19.5, 'lib_v_barrel']]) put(env, nm, s.x + dx, y, s.z + dz, dx * 7, 1);
+  } else if (put(env, 'stoneL', s.x + 17, y, s.z + 17, 0.6, 0.5)) env.circles.push(s.x + 17, s.z + 17, 1.6, y + 1.5);       // pierre du village
+  if (inCell(env, s.x - 24, s.z + 26)) { const big = med ? (s.seed % 3 === 0 ? 'lib_v_smith' : 'lib_v_inn') : 'house_u', k = med ? 1 : 1.5; put(env, big, s.x - 24, y, s.z + 26, Math.PI, k); solid(env, big, s.x - 24, s.z + 26, Math.PI, k, y); }       // la « mairie » (auberge ou forge)   // la « mairie »
   for (const [dx, dz] of [[-12, -12], [12, 12], [-12, 12], [12, -12]]) put(env, 'lamp', s.x + dx, y + Y0, s.z + dz, 0, 1);
   env.excl.push(s.x, s.z, s.r0 + 10);
 }
