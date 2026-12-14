@@ -7321,6 +7321,35 @@ void main() {
         lib_v_barrel: ["bib-village-medieval", "Barrel", 3],
         lib_v_crate: ["bib-village-medieval", "Crate", 3],
         lib_v_cart: ["bib-village-medieval", "Cart", 3],
+        // lot 33 : pins enneigés, arbres morts, souches, troncs, rochers de neige/mousse, buissons de neige (nature-ultimate) et fermes (ferme-batiments)
+        lib_snowpine_0: ["bib-nature-ultimate", "PineTree_Snow_1", 3.4],
+        lib_snowpine_1: ["bib-nature-ultimate", "PineTree_Snow_2", 2.8],
+        lib_snowpine_2: ["bib-nature-ultimate", "PineTree_Snow_3", 3],
+        lib_dead_0: ["bib-nature-ultimate", "CommonTree_Dead_1", 3.4],
+        lib_dead_1: ["bib-nature-ultimate", "CommonTree_Dead_2", 2.8],
+        lib_dead_2: ["bib-nature-ultimate", "CommonTree_Dead_3", 2.6],
+        lib_stump_0: ["bib-nature-ultimate", "TreeStump", 1.3],
+        lib_stump_1: ["bib-nature-ultimate", "TreeStump_Moss", 1.3],
+        lib_log_0: ["bib-nature-ultimate", "WoodLog", 1.2],
+        lib_log_1: ["bib-nature-ultimate", "WoodLog_Moss", 1.2],
+        lib_snowstump_0: ["bib-nature-ultimate", "TreeStump_Snow", 1.3],
+        lib_snowstump_1: ["bib-nature-ultimate", "WoodLog_Snow", 1.2],
+        lib_rockS_0: ["bib-nature-ultimate", "Rock_Snow_1", 3.4],
+        lib_rockS_1: ["bib-nature-ultimate", "Rock_Snow_2", 2.6],
+        lib_rockS_2: ["bib-nature-ultimate", "Rock_Snow_3", 2.4],
+        lib_rockM_0: ["bib-nature-ultimate", "Rock_Moss_1", 3.4],
+        lib_rockM_1: ["bib-nature-ultimate", "Rock_Moss_2", 2.6],
+        lib_rockM_2: ["bib-nature-ultimate", "Rock_Moss_3", 2.4],
+        lib_bushS_0: ["bib-nature-ultimate", "Bush_Snow_1", 3.2],
+        lib_bushS_1: ["bib-nature-ultimate", "Bush_Snow_2", 3.4],
+        lib_f_barn: ["bib-ferme-batiments", "Barn", 1],
+        lib_f_small: ["bib-ferme-batiments", "SmallBarn", 1],
+        lib_f_open: ["bib-ferme-batiments", "OpenBarn", 1],
+        lib_f_silo: ["bib-ferme-batiments", "Silo", 1],
+        lib_f_siloh: ["bib-ferme-batiments", "Silo_House", 1],
+        lib_f_mill: ["bib-ferme-batiments", "Windmill", 1],
+        lib_f_coop: ["bib-ferme-batiments", "ChickenCoop", 1.3],
+        lib_f_tower: ["bib-ferme-batiments", "WaterTower", 1],
         log: N("log", 5),
         stump: N("stump_old", 5),
         mushroom: N("mushroom_redGroup", 4)
@@ -8013,7 +8042,7 @@ void main() {
     });
     return { t, hx: w / 2 + 0.3, hz: d / 2 + 0.3, top: wh + 2.4 };
   }
-  function cabin(s, snowy2) {
+  function cabin(s, snowy) {
     const h2 = (k) => hash2(s, k, 902);
     const w = 6.6 + h2(1) * 1.4, d = 5.2 + h2(2), wh = 2.7, logs = [K(7227948), K(8016947), K(6439466), K(8675388)];
     const t = template((b) => {
@@ -8025,7 +8054,7 @@ void main() {
       }
       box(b, 0, 0.25, 0, w + 0.62, 0.3, d + 0.62, shade(logs[0], 0.7));
       gable(b, 0, wh + 0.25, 0, w, d, 2.3, DARKW, 0, 0.7);
-      if (snowy2) gable(b, 0, wh + 0.4, 0, w + 0.2, d + 0.2, 2.3, K(15660023), 0, 0.72);
+      if (snowy) gable(b, 0, wh + 0.4, 0, w + 0.2, d + 0.2, 2.3, K(15660023), 0, 0.72);
       box(b, w * 0.3, wh, -d * 0.2, 0.9, 3, 0.9, K(8223346));
       box(b, w * 0.3, wh + 3, -d * 0.2, 1.1, 0.16, 1.1, K(6117972));
       box(b, 0, 0.25, d / 2 + 0.3, 1, 2, 0.14, DARKW);
@@ -8177,6 +8206,12 @@ void main() {
         return null;
     }
   }
+  function libTpl(M, kind, h2) {
+    const list = LIBH[kind];
+    if (!M || !M.ready || !list || !list.every((n) => M.has(n))) return null;
+    const t = M.get(list[Math.floor(h2 * list.length) % list.length]);
+    return { t, hx: t.w / 2, hz: t.d / 2, top: t.h, r: 0 };
+  }
   function roadsideHouses(env2) {
     const { b, x0, z0, cell } = env2;
     const put2 = (idx, k, vertical2) => {
@@ -8209,7 +8244,7 @@ void main() {
       const n = nearestRoad(px, pz);
       if (n.d < off * 0.7 || n.d > off + 6) return;
       for (const [ex, ez] of [[8, 0], [-8, 0], [0, 8], [0, -8]]) if (Math.abs(heightAt(px + ex, pz + ez) - y) > 2.2) return;
-      const tpl2 = get(kind, Math.floor(hash2(idx, k, 816) * 4));
+      const tpl2 = libTpl(env2.M, kind, hash2(idx, k, 816)) || get(kind, Math.floor(hash2(idx, k, 816) * 4));
       const qx = -tz * side, qz = tx * side;
       const yaw = Math.round(Math.atan2(-qx, -qz) / (Math.PI / 2)) * (Math.PI / 2);
       const ca = Math.round(Math.sin(yaw)), sa = Math.round(Math.cos(yaw));
@@ -8229,7 +8264,7 @@ void main() {
     for (let i = Math.floor((x0 - 60) / S); i <= Math.ceil((x0 + cell + 60) / S); i++) run(true, i);
     for (let j = Math.floor((z0 - 60) / S); j <= Math.ceil((z0 + cell + 60) / S); j++) run(false, j);
   }
-  var K, pick2, TRIM, STONE3, DARKW, GLASS3, DOOR, WALLS2, ROOFS2, win, cache3, get, SPACING2;
+  var K, pick2, TRIM, STONE3, DARKW, GLASS3, DOOR, WALLS2, ROOFS2, win, cache3, get, SPACING2, LIBH;
   var init_houses = __esm({
     "common/world/houses.js"() {
       init_builder();
@@ -8261,6 +8296,12 @@ void main() {
         return v;
       };
       SPACING2 = 120;
+      LIBH = {
+        house: ["lib_v_house1", "lib_v_house3", "lib_v_house4", "lib_v_house2"],
+        cabin: ["lib_v_house3", "lib_v_house1"],
+        cabinS: ["lib_v_house3", "lib_v_house1"],
+        barn: ["lib_f_barn", "lib_f_small", "lib_f_open", "lib_f_barn", "lib_f_silo", "lib_f_siloh", "lib_f_mill", "lib_f_coop"]
+      };
     }
   });
 
@@ -8327,6 +8368,13 @@ void main() {
     T5.jungle = merged([{ geo: Cyl(0.5, 0.85, 11, 7), m: TR(0, 5.5, 0), c: BROWN }, { geo: perturb(Ico(4.4, 1), 0.12, 2), m: M4(0, 11.6, 0, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }, { geo: perturb(Ico(3.4, 1), 0.12, 3), m: M4(3.4, 10.2, 1.4, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }, { geo: perturb(Ico(3.2, 1), 0.12, 4), m: M4(-3.1, 10.6, -1.4, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }], 0, 14, 0.8);
     T5.acacia = merged([{ geo: Cyl(0.25, 0.4, 5.5, 6), m: M4(0, 2.7, 0, 0, 0, 0.1), c: BROWN }, { geo: perturb(Ico(3.8, 1), 0.12, 5), m: M4(0.5, 5.9, 0, 0, 0, 0, 1.4, 0.28, 1.4), c: [0.42, 0.5, 0.18] }, { geo: perturb(Ico(2.4, 1), 0.12, 6), m: M4(-1.5, 5.3, 0.8, 0, 0, 0, 1, 0.3, 1), c: [0.42, 0.5, 0.18] }], 0, 7, 0.5);
     T5.rock = merged([{ geo: perturb(Ico(1, 0), 0.35, 5.5), m: TR(0, 0.4, 0), c: [0.48, 0.47, 0.46] }], -0.6, 2, 0);
+    T5.dead = T5.cactus;
+    T5.stump = T5.rock;
+    T5.log = T5.rock;
+    T5.snowstump = T5.rock;
+    T5.bushS = T5.oak;
+    T5.rockS = T5.rock;
+    T5.rockM = T5.rock;
     T5.flower = merged([{ geo: Cyl(0.03, 0.04, 0.5, 4), m: TR(0, 0.25, 0), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.2, 0), m: TR(0, 0.55, 0), c: [1, 1, 1] }, { geo: Cyl(0.03, 0.04, 0.4, 4), m: TR(0.3, 0.2, 0.15), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.17, 0), m: TR(0.3, 0.45, 0.15), c: [1, 1, 1] }, { geo: Cyl(0.03, 0.04, 0.35, 4), m: TR(-0.25, 0.17, -0.2), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.16, 0), m: TR(-0.25, 0.4, -0.2), c: [1, 1, 1] }], 0, 0.8, 0);
     {
       const parts = [{ geo: Cyl(0.4, 0.65, 4.2, 7), m: M4(0, 2.1, 0, 0, 0, 0.06), c: [0.28, 0.2, 0.14] }, { geo: perturb(Ico(3.7, 1), 0.12, 5), m: M4(0.2, 5.4, 0, 0, 0, 0, 1.2, 0.55, 1.2), c: [0.2, 0.36, 0.15] }];
@@ -8363,9 +8411,11 @@ void main() {
       case B_SAVANNA:
         return r < 0.85 ? "acacia" : "oak";
       case B_DESERT:
-        return r < 0.7 ? "cactus" : "palm";
+        return r < 0.6 ? "cactus" : r < 0.75 ? "dead" : "palm";
       case B_SWAMP:
-        return r < 0.65 ? "willow" : "oak";
+        return r < 0.6 ? "willow" : r < 0.75 ? "dead" : "oak";
+      case B_BADLANDS:
+        return r < 0.5 ? "dead" : "cactus";
       case B_BIRCH:
         return r < 0.9 ? "birch" : "oak";
       default:
@@ -8444,8 +8494,8 @@ void main() {
       const bi = roulette(pick5);
       if (keep > DENS[bi] * 1.25 * density) continue;
       const kind = hg > 38 && bi !== B_DESERT && bi !== B_BADLANDS ? bi <= B_TAIGA ? "snowpine" : "pine" : vegKind(bi, kr);
-      const sc = kind === "jungle" ? s * 1.15 : kind === "cactus" ? 0.7 + rng2() * 0.7 : s, syy = sc * (0.9 + rng2() * 0.3);
-      put2(kind, x, z, y, sc, syy, sc, -0.15, leafTint(bi, rng2, kind), ry);
+      const sc = kind === "jungle" ? s * 1.15 : kind === "cactus" || kind === "dead" ? 0.7 + rng2() * 0.7 : s, syy = sc * (0.9 + rng2() * 0.3);
+      put2(kind, x, z, y, sc, syy, sc, -0.15, kind === "dead" ? null : leafTint(bi, rng2, kind), ry);
       env2.circles.push(x, z, (kind === "jungle" ? 0.8 : 0.55) * sc + 0.1, y + G_T[kind].h * syy);
       count++;
     }
@@ -8476,7 +8526,7 @@ void main() {
       biomeWeights(x, z);
       const bi = roulette(pick5);
       if (keep > BUSHD[bi] * density) continue;
-      put2("bush", x, z, y, s * 1.5, s, s * 1.5, -0.1, leafTint(bi, rng2, "oak"), ry);
+      put2(bi <= B_TAIGA ? "bushS" : "bush", x, z, y, s * 1.5, s, s * 1.5, -0.1, bi <= B_TAIGA ? null : leafTint(bi, rng2, "oak"), ry);
       nb++;
     }
     let nf = 0;
@@ -8514,12 +8564,25 @@ void main() {
       const bi = roulette(pick5);
       if (keep > (hg > 35 ? 0.55 : ROCKD[bi]) * Math.max(density, 0.5)) continue;
       const tall = bi === B_BADLANDS ? 1.8 + rng2() * 2.4 : 1;
-      put2("rock", x, z, y, s, s * sy * tall, s * sz, -0.25 * s, leafTint(bi, rng2, "rock"), ry);
+      const rk = bi <= B_TAIGA || hg > 38 ? "rockS" : (bi === B_FOREST || bi === B_JUNGLE || bi === B_SWAMP || bi === B_BIRCH) && keep < 0.02 ? "rockM" : "rock";
+      put2(rk, x, z, y, s, s * sy * tall, s * sz, -0.25 * s, leafTint(bi, rng2, "rock"), ry);
       nr++;
       if (s > 1.4) env2.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy * tall - 0.25) * s);
     }
+    for (let t = 0, nl = 0; t < 30 && nl < 8; t++) {
+      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), s = 0.8 + rng2() * 0.7, ry = rng2() * 6.283, kd = rng2();
+      if (near(x, z, 3.5) || !ok(x, z)) continue;
+      const y = hAt(x, z);
+      biomeWeights(x, z);
+      const bi = roulette(pick5);
+      if (keep > LOGD[bi] * density) continue;
+      const kind = bi <= B_TAIGA ? "snowstump" : kd < 0.5 ? "stump" : "log";
+      put2(kind, x, z, y, s, s, s, -0.05, null, ry);
+      nl++;
+      if (kind === "stump") env2.circles.push(x, z, 0.6 * s, y + 0.7 * s);
+    }
   }
-  var G3, lg, DENS, GRASSD, BUSHD, FLOWD, ROCKD, FLOWER_COLORS, gtl, gt;
+  var G3, lg, DENS, GRASSD, BUSHD, FLOWD, ROCKD, LOGD, FLOWER_COLORS, gtl, gt;
   var init_goofy2 = __esm({
     "common/world/vegetation/goofy.js"() {
       init_relief();
@@ -8532,6 +8595,7 @@ void main() {
       BUSHD = [0.02, 0.25, 0.1, 0.35, 0.5, 0.1, 0.04, 0.02, 0.35, 0.3];
       FLOWD = [0.05, 0, 0.95, 0.3, 0.15, 0.1, 0, 0, 0.05, 0.6];
       ROCKD = [0.3, 0.06, 0.04, 0.05, 0.04, 0.08, 0.22, 0.6, 0.05, 0.03];
+      LOGD = [0.1, 0.3, 0.05, 0.35, 0.1, 0, 0, 0, 0.3, 0.3];
       FLOWER_COLORS = [[1.5, 0.2, 0.2], [1.6, 1.4, 0.2], [1.3, 1.3, 1.3], [1.6, 0.8, 0.2]];
       gtl = (t) => [lg(1 + (t[0] - 1) * 0.45), lg(1 + (t[1] - 1) * 0.45), lg(1 + (t[2] - 1) * 0.45)];
       gt = (t) => [lg(t[0]), lg(t[1]), lg(t[2])];
@@ -8855,6 +8919,35 @@ void main() {
   var init_manifest = __esm({
     "common/world/manifest.js"() {
       manifest = {
+        // lot 33 : nature-ultimate (neige, morts, souches) et ferme-batiments
+        "bib-nature-ultimate/PineTree_Snow_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/PineTree_Snow_1.glb" },
+        "bib-nature-ultimate/PineTree_Snow_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/PineTree_Snow_2.glb" },
+        "bib-nature-ultimate/PineTree_Snow_3": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/PineTree_Snow_3.glb" },
+        "bib-nature-ultimate/CommonTree_Dead_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/CommonTree_Dead_1.glb" },
+        "bib-nature-ultimate/CommonTree_Dead_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/CommonTree_Dead_2.glb" },
+        "bib-nature-ultimate/CommonTree_Dead_3": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/CommonTree_Dead_3.glb" },
+        "bib-nature-ultimate/TreeStump": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/TreeStump.glb" },
+        "bib-nature-ultimate/TreeStump_Moss": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/TreeStump_Moss.glb" },
+        "bib-nature-ultimate/WoodLog": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/WoodLog.glb" },
+        "bib-nature-ultimate/WoodLog_Moss": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/WoodLog_Moss.glb" },
+        "bib-nature-ultimate/TreeStump_Snow": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/TreeStump_Snow.glb" },
+        "bib-nature-ultimate/WoodLog_Snow": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/WoodLog_Snow.glb" },
+        "bib-nature-ultimate/Rock_Snow_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Snow_1.glb" },
+        "bib-nature-ultimate/Rock_Snow_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Snow_2.glb" },
+        "bib-nature-ultimate/Rock_Snow_3": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Snow_3.glb" },
+        "bib-nature-ultimate/Rock_Moss_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Moss_1.glb" },
+        "bib-nature-ultimate/Rock_Moss_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Moss_2.glb" },
+        "bib-nature-ultimate/Rock_Moss_3": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Moss_3.glb" },
+        "bib-nature-ultimate/Bush_Snow_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Bush_Snow_1.glb" },
+        "bib-nature-ultimate/Bush_Snow_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Bush_Snow_2.glb" },
+        "bib-ferme-batiments/Barn": { type: "gltf", url: "../../assets/bibliotheque/ferme-batiments/Barn.glb" },
+        "bib-ferme-batiments/SmallBarn": { type: "gltf", url: "../../assets/bibliotheque/ferme-batiments/SmallBarn.glb" },
+        "bib-ferme-batiments/OpenBarn": { type: "gltf", url: "../../assets/bibliotheque/ferme-batiments/OpenBarn.glb" },
+        "bib-ferme-batiments/Silo": { type: "gltf", url: "../../assets/bibliotheque/ferme-batiments/Silo.glb" },
+        "bib-ferme-batiments/Silo_House": { type: "gltf", url: "../../assets/bibliotheque/ferme-batiments/Silo_House.glb" },
+        "bib-ferme-batiments/Windmill": { type: "gltf", url: "../../assets/bibliotheque/ferme-batiments/Windmill.glb" },
+        "bib-ferme-batiments/ChickenCoop": { type: "gltf", url: "../../assets/bibliotheque/ferme-batiments/ChickenCoop.glb" },
+        "bib-ferme-batiments/WaterTower": { type: "gltf", url: "../../assets/bibliotheque/ferme-batiments/WaterTower.glb" },
         // village médiéval de la bibliothèque de Noé
         "bib-village-medieval/House_1": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/House_1.glb" },
         "bib-village-medieval/House_2": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/House_2.glb" },
@@ -9116,14 +9209,6 @@ void main() {
       T5[sp] = list.map((t) => ({ ...t, r: sp === "rock" ? Math.min(t.w, t.d) * 0.35 : TRUNK[sp], h: t.h }));
     }
   }
-  function snowy(t) {
-    const col = new Float32Array(t.col.length);
-    for (let i = 0; i < t.n; i++) {
-      const f = Math.min(1, Math.max(0, t.pos[i * 3 + 1] / Math.max(0.01, t.h) * 1.5 - 0.35)), k = 0.2 + 0.5 * f;
-      for (let c = 0; c < 3; c++) col[i * 3 + c] = t.col[i * 3 + c] * (1 - k) + SNOW[c] * k;
-    }
-    return { ...t, col };
-  }
   function grade(t) {
     const col = new Float32Array(t.col);
     for (let i = 0; i < t.n; i++) {
@@ -9151,17 +9236,13 @@ void main() {
       for (let i = 0; models.has("lib_" + sp + "_" + i); i++) list.push(models.get("lib_" + sp + "_" + i));
       if (!list.length || !G4[sp]) continue;
       const base = G4[sp].orig || G4[sp];
-      const alt = list.map((t) => ({ ...sp === "rock" || sp === "cactus" || sp === "palm" ? t : grade(t), r: base.r, h: t.h, lib: true }));
+      const alt = list.map((t) => ({ ...["rock", "cactus", "palm", "snowpine", "dead", "stump", "log", "snowstump", "rockS", "rockM", "bushS"].includes(sp) ? t : grade(t), r: base.r, h: t.h, lib: true }));
       G4[sp] = { ...alt[0], alt, orig: base };
-      if (sp === "pine") {
-        const sa = alt.map((t) => ({ ...snowy(t), lib: true }));
-        G4.snowpine = { ...sa[0], alt: sa, orig: G4.snowpine.orig || G4.snowpine };
-      }
       out.push(sp);
     }
     return out;
   }
-  var MAP, TRUNK, LIB_KINDS, VILLAGE, SNOW;
+  var MAP, TRUNK, LIB_KINDS, VILLAGE;
   var init_nature = __esm({
     "common/world/models/nature.js"() {
       MAP = {
@@ -9178,9 +9259,8 @@ void main() {
         rock: ["rockL_a", "rockL_b", "rockT_a"]
       };
       TRUNK = { oak: 0.5, birch: 0.4, pine: 0.4, snowpine: 0.4, acacia: 0.5, jungle: 0.5, palm: 0.35, cactus: 0.5, bush: 0, drybush: 0, rock: 1 };
-      LIB_KINDS = ["oak", "birch", "pine", "jungle", "acacia", "palm", "cactus", "willow", "bush", "rock"];
-      VILLAGE = ["house1", "house2", "house3", "house4", "inn", "smith", "mill", "well", "stand", "hay", "barrel", "crate", "cart"].map((n) => "lib_v_" + n);
-      SNOW = [0.82, 0.9, 0.92];
+      LIB_KINDS = ["oak", "birch", "pine", "jungle", "acacia", "palm", "cactus", "willow", "bush", "rock", "snowpine", "dead", "stump", "log", "snowstump", "rockS", "rockM", "bushS"];
+      VILLAGE = ["house1", "house2", "house3", "house4", "inn", "smith", "mill", "well", "stand", "hay", "barrel", "crate", "cart"].map((n) => "lib_v_" + n).concat(["barn", "small", "open", "silo", "siloh", "mill", "coop", "tower"].map((n) => "lib_f_" + n));
     }
   });
 

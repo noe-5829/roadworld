@@ -137,3 +137,8 @@ body:has(.rw-screen.rw-dim:not([hidden])) .rw-toasts { top: auto; bottom: calc(v
 .rw-row.rw-gs-row > .rw-ico-lg { flex: 0 0 auto; }   /* plus spécifique que « .rw-row > span:first-child » */
 .rw-gs-row .rw-gs-name { flex: 1 1 0; }
 .rw-gs-row .rw-gs-actions { flex: 0 0 auto; }
+
+/* pause à onglets : quatre boutons côte à côte sans débordement (chef, 14 déc.) */
+.rw-pause:has(.m-pause-tabs) { width: min(calc(var(--u) * 58), 94vw); }
+.m-pause-tabs .rw-btn { flex: 1 1 auto; white-space: nowrap; overflow: hidden; letter-spacing: 0; font-size: calc(var(--u) * 1.4); padding-left: calc(var(--u) * .8); padding-right: calc(var(--u) * .8); }
+@media (max-width: 720px) { .m-pause-tabs { flex-wrap: wrap; } .m-pause-tabs .rw-btn { flex: 1 1 40%; } }

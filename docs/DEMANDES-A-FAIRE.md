@@ -15,9 +15,9 @@ Statuts : **en cours** = un agent y travaille ; **à lancer** = rien n'est fait 
 | Mode vol plus rapide que la route, quel que soit le véhicule | à lancer (loi de vol faite par agent 9) | agent 8 |
 | Nuit trop noire | à lancer | agent 5 |
 | Flèches = sauts et figures uniquement | à lancer | agents 2, 8 |
-| Alléger : ≤ 150 k triangles, ≤ 100 appels | en cours (agent 9, lot 8 reçu) | agent 9 |
+| Alléger : ≤ 150 k triangles, ≤ 100 appels | à lancer (agent 9 a rendu la vérification de la loi de vol, pas l allègement) | agent 9 |
 | Décollage dans les descentes raides, virage plus rapide en vol | fait (loi de vol de l'agent 9, à retester par Noé) | — |
-| Meilleures textures de sol | livré (agent 1, zip 34, en fusion) | agent 1 |
+| Meilleures textures de sol | fait (agent 1, zip 34, lot 53), à juger par Noé | agent 1 |
 | Armes dans Chaos Road, gravité, trafic de ville | à lancer | agents 8, 2 |
 | Retour sur le monde commun (`common/world`) | en attente : seulement quand c'est aussi propre que la v17 | agent 2 |
 | Étoiles de police à 0 invisibles | tel quel, à valider | — |

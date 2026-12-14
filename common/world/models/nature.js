@@ -18,18 +18,8 @@ export function applyNature(T, models) {
 }
 
 // ----- végétation de Goofy (vegetation/goofy.js) : remplacée par les modèles de la bibliothèque de Noé (lib_<espèce>_<n>) -----
-const LIB_KINDS = ['oak', 'birch', 'pine', 'jungle', 'acacia', 'palm', 'cactus', 'willow', 'bush', 'rock'];
-const VILLAGE = ['house1', 'house2', 'house3', 'house4', 'inn', 'smith', 'mill', 'well', 'stand', 'hay', 'barrel', 'crate', 'cart'].map((n) => 'lib_v_' + n);
-const SNOW = [0.82, 0.9, 0.92];
-/** Pin enneigé = le pin de la bibliothèque dont le haut est blanchi (pas de modèle enneigé aussi léger dans les packs). */
-function snowy(t) {
-  const col = new Float32Array(t.col.length);
-  for (let i = 0; i < t.n; i++) {
-    const f = Math.min(1, Math.max(0, t.pos[i * 3 + 1] / Math.max(0.01, t.h) * 1.5 - 0.35)), k = 0.2 + 0.5 * f;     // 0,2 en bas → 0,7 en haut
-    for (let c = 0; c < 3; c++) col[i * 3 + c] = t.col[i * 3 + c] * (1 - k) + SNOW[c] * k;
-  }
-  return { ...t, col };
-}
+const LIB_KINDS = ['oak', 'birch', 'pine', 'jungle', 'acacia', 'palm', 'cactus', 'willow', 'bush', 'rock', 'snowpine', 'dead', 'stump', 'log', 'snowstump', 'rockS', 'rockM', 'bushS'];
+const VILLAGE = ['house1', 'house2', 'house3', 'house4', 'inn', 'smith', 'mill', 'well', 'stand', 'hay', 'barrel', 'crate', 'cart'].map((n) => 'lib_v_' + n).concat(['barn', 'small', 'open', 'silo', 'siloh', 'mill', 'coop', 'tower'].map((n) => 'lib_f_' + n));
 /** Feuillage des arbres stylisés : couleurs pâles (moyenne de textures) → verts plus saturés et plus profonds, comme le reste du monde. Troncs et roches intacts. */
 function grade(t) {
   const col = new Float32Array(t.col);
@@ -55,12 +45,8 @@ export function applyLibrary(G, models) {
     const list = []; for (let i = 0; models.has('lib_' + sp + '_' + i); i++) list.push(models.get('lib_' + sp + '_' + i));
     if (!list.length || !G[sp]) continue;
     const base = G[sp].orig || G[sp];
-    const alt = list.map((t) => ({ ...(sp === 'rock' || sp === 'cactus' || sp === 'palm' ? t : grade(t)), r: base.r, h: t.h, lib: true }));
+    const alt = list.map((t) => ({ ...(['rock', 'cactus', 'palm', 'snowpine', 'dead', 'stump', 'log', 'snowstump', 'rockS', 'rockM', 'bushS'].includes(sp) ? t : grade(t)), r: base.r, h: t.h, lib: true }));
     G[sp] = { ...alt[0], alt, orig: base };
-    if (sp === 'pine') {
-      const sa = alt.map((t) => ({ ...snowy(t), lib: true }));
-      G.snowpine = { ...sa[0], alt: sa, orig: G.snowpine.orig || G.snowpine };
-    }
     out.push(sp);
   }
   return out;

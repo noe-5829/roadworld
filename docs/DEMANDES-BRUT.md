@@ -66,3 +66,6 @@ Extraits conservés par le résumé, cités tels quels (dates approximatives) :
 
 ### 14 déc. vers 20:37 et 21:02 (images)
 > Captures d'écran jointes : menu pause de Chaos Road (boutons qui se chevauchent) ; Arcade en pause avec l'étiquette « CAISSE COMMUNE 38 M » coupée à gauche.
+
+### 14 déc. 22:11
+> (pièces jointes : `a285d366-RoadWorld-34-sol-goofy.zip` et `0bba2eef-roadworld-agent9-lot8.zip`, sans texte)

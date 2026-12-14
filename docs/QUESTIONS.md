@@ -29,3 +29,7 @@ Le chef met ce fichier à jour à chaque lot. Noé peut demander « ressors-moi 
 - Police de Chaos Road : étoiles ET police à tuer. Monstres : araignée géante + un par biome. Chargement ≤ 10 s.
 - Étoiles : vraies étoiles à 5 branches (Chaos Road 0–5, Arcade 0–6, Libre aucune).
 - Le chef avance seul, sans s'arrêter ; les questions vont dans le chat **et** dans ce fichier.
+
+## À valider, ajouts du lot 53
+- Sol de Chaos Road : herbe, neige, sable, roche, terre avec du détail (fondu entre 30 et 130 m). Plus beau ? Dis-moi ce qui ne va pas.
+- Libre : fermes, granges, silos, moulin et maisons de bord de route en assets de bibliothèque ; pins enneigés et arbres morts réels. Libre monte à 206 k triangles au smoke : ça saccade sur ton M1 ?
