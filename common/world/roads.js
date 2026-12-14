@@ -1,7 +1,7 @@
 // Réseau routier : un quadrillage infini de grandes routes (« autoroutes ») et de chemins, légèrement sinueux,
 // droits près des carrefours (où se posent villes et villages). Tout se calcule à la volée, sans stockage.
 import { hash2, ss, clamp } from './noise.js';
-import { smoothHeight, roadAllowed } from './shape.js';
+import { smoothHeight, roadAllowed, flatLand } from './shape.js';
 
 export const S = 700;                         // pas du quadrillage (m)
 export const WARP = 46;                       // sinuosité maximale (m)
@@ -49,7 +49,7 @@ export function roadTangent(vertical, idx, t, out) {
 
 /** Poids d'aplatissement du terrain par la route (0..1) et hauteur de la route en (x, z). */
 export function roadHeight(x, z) { return smoothHeight(x, z); }
-export { roadAllowed };
+export { roadAllowed, flatLand };
 
 // ----- Carrefours : villes et villages ------------------------------------------------------------------------------
 const cache = new Map();
@@ -63,9 +63,9 @@ export function settlementAt(i, j) {
   let s = null;
   const x = i * S, z = j * S;
   const h0 = hash2(i, j, 77);
-  if (roadAllowed(x, z) > 0.98 && smoothHeight(x, z) < 60) {
+  if (flatLand(x, z) > 0.98 && smoothHeight(x, z) < 60) {
     const both = isHwy(i) && isHwy(j);
-    if (both && h0 < 0.35 && [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([a, b]) => roadAllowed(x + a * 330, z + b * 330) > 0.6)) s = { kind: 'city', x, z, r0: 470, r1: 560, size: 2, seed: Math.floor(h0 * 1e6) };      // ville de Goofy : 720 × 744 m, posée sur un sol plat
+    if (both && h0 < 0.35 && [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([a, b]) => flatLand(x + a * 330, z + b * 330) > 0.6)) s = { kind: 'city', x, z, r0: 470, r1: 560, size: 2, seed: Math.floor(h0 * 1e6) };      // ville de Goofy : 720 × 744 m, posée sur un sol plat
     else if (h0 < 0.7) s = { kind: 'village', x, z, r0: 60, r1: 110, size: 1, seed: Math.floor(h0 * 1e6) };
     if (s) s.h = Math.max(1.8, smoothHeight(x, z));
   }
@@ -133,7 +133,7 @@ export function roadFeatures(cx, cz, cell) {
 }
 function addRamp(f, x, z, vertical, idx, tc, x0, x1, z0, z1, t, hr) {
   if (x < x0 || x >= x1 || z < z0 || z >= z1) return;
-  if (roadAllowed(x, z) < 0.97) return;
+  if (flatLand(x, z) < 0.97) return;
   if (settlementNear(x, z) || settlementNear(x + (vertical ? 0 : 70), z + (vertical ? 70 : 0)) || settlementNear(x - (vertical ? 0 : 70), z - (vertical ? 70 : 0))) return;
   roadTangent(vertical, idx, tc, t);
   const yaw = Math.atan2(-t.x, -t.z);                  // yaw 0 = vers −Z ; la tangente pointe vers +z/+x

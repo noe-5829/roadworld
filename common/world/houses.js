@@ -6,7 +6,7 @@ import { template, cyl, box, gable, lin, shade } from './builder.js';
 import { heightAt } from './terrain.js';
 import { SEA, biomeAt } from './shape.js';
 import { hash2 } from './noise.js';
-import { roadX, roadZ, isHwy, settlementNear, nearestRoad, roadAllowed, S, HWY_HALF } from './roads.js';
+import { roadX, roadZ, isHwy, settlementNear, nearestRoad, flatLand, S, HWY_HALF } from './roads.js';
 
 const K = lin, pick = (a, h) => a[Math.floor(h * a.length) % a.length];
 const TRIM = K(0xeee8da), STONE = K(0x8a8780), DARKW = K(0x3a291e), GLASS = K(0x6f93a8), DOOR = [K(0x7a3b2a), K(0x2f5d7c), K(0x35603f), K(0x5a3a22)];
@@ -183,7 +183,7 @@ export function roadsideHouses(env) {
     const off = (isHwy(idx) ? HWY_HALF : 3.3) + 16 + 18 * hash2(idx, k, 814), px = x + (-tz) * off * side, pz = z + tx * off * side;
     if (px < x0 + 6 || px >= x0 + cell - 6 || pz < z0 + 6 || pz >= z0 + cell - 6) return;
     const y = heightAt(px, pz);
-    if (y < SEA + 1.6 || roadAllowed(px, pz) < 0.5) return;
+    if (y < SEA + 1.6 || flatLand(px, pz) < 0.5) return;
     const biome = biomeAt(px, pz, y), kind = kindFor(biome, hash2(idx, k, 815), village);
     if (!kind) return;
     if (settlementNear(px, pz) || settlementNear(px + 40, pz) || settlementNear(px - 40, pz) || settlementNear(px, pz + 40) || settlementNear(px, pz - 40)) return;

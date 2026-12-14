@@ -736,12 +736,12 @@
   function row(label, control, extra) {
     return h("div", { class: "rw-row" }, h("span", { text: label }), control, extra);
   }
-  function slider(min, max, step, value, onInput, fmt2) {
-    const val = h("span", { class: "rw-val", text: fmt2(value) });
+  function slider(min, max, step, value, onInput, fmt3) {
+    const val = h("span", { class: "rw-val", text: fmt3(value) });
     const input = h("input", { class: "rw-range", type: "range", min, max, step, value });
     input.addEventListener("input", () => {
       const v = parseFloat(input.value);
-      setText(val, fmt2(v));
+      setText(val, fmt3(v));
       onInput(v);
     });
     return [input, val];
@@ -952,19 +952,179 @@
     }
   });
 
+  // common/ui/garage-shop.js
+  function totals(vehicle, equipment) {
+    const t = {};
+    for (const [k] of STATS) t[k] = vehicle && vehicle.stats && vehicle.stats[k] || 0;
+    for (const e of equipment || []) if (e.equipped) for (const [k] of STATS) t[k] += e.effect && e.effect[k] || 0;
+    for (const [k] of STATS) t[k] = clamp2(t[k]);
+    return t;
+  }
+  function buildGarageShopNode(g, articles) {
+    let tab = g.vehicles && g.vehicles.length ? "vehicules" : g.equipment && g.equipment.length ? "equipements" : "articles";
+    let preview = null;
+    const cashEl = h("p", { class: "rw-shop-cash" });
+    const tabBar = h("nav", { class: "rw-gs-tabs", attrs: { role: "tablist" } });
+    const list = h("div", { class: "rw-gs-list" });
+    const panel = h("div", { class: "rw-gs-stats" });
+    const cur = () => (g.vehicles || []).find((v) => v.id === g.vehicleId) || (g.vehicles || [])[0] || null;
+    const equipOf = () => g.equipment || [];
+    const apply = (ok, local) => {
+      preview = null;
+      if (!ok) return render();
+      if (g.refresh) {
+        const r = g.refresh() || {};
+        for (const k of ["cash", "vehicleId", "vehicles", "equipment"]) if (r[k] !== void 0) g[k] = r[k];
+      } else local();
+      render();
+    };
+    const hover = (btn, after) => {
+      const on = () => {
+        preview = after();
+        renderStats();
+      }, off = () => {
+        preview = null;
+        renderStats();
+      };
+      btn.addEventListener("mouseenter", on);
+      btn.addEventListener("focus", on);
+      btn.addEventListener("mouseleave", off);
+      btn.addEventListener("blur", off);
+      return btn;
+    };
+    const button = (label, can, onClick, after) => hover(h("button", {
+      class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
+      attrs: { type: "button", ...can ? {} : { disabled: "" } },
+      text: label,
+      on: { click: () => can && onClick() }
+    }), after);
+    function renderStats() {
+      clear(panel);
+      const v = cur();
+      const before = totals(v, equipOf());
+      const after = preview || before;
+      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }));
+      for (const [k, label] of STATS) {
+        const b = before[k], a = after[k], lo = Math.min(a, b), d = Math.abs(a - b);
+        panel.append(h(
+          "div",
+          { class: "rw-gs-stat" },
+          h("span", { class: "rw-gs-label", text: label }),
+          h("div", { class: "rw-gs-bar" }, h("i", { class: "f", style: { width: lo + "%" } }), d ? h("i", { class: "d " + (a > b ? "up" : "down"), style: { left: lo + "%", width: d + "%" } }) : null),
+          h("span", { class: "rw-gs-num" + (a > b ? " is-up" : a < b ? " is-down" : ""), text: a === b ? String(b) : b + " \u2192 " + a })
+        ));
+      }
+    }
+    function vehicleRows() {
+      for (const v of g.vehicles || []) {
+        const mine = v.id === g.vehicleId;
+        const eq = equipOf();
+        const actions = [];
+        if (!v.owned) actions.push(button("Acheter " + fmt(v.price), g.cash >= v.price, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
+          v.owned = true;
+          g.cash -= v.price;
+        }), () => totals(v, eq)));
+        else if (!mine) actions.push(button("Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
+          g.vehicleId = v.id;
+        }), () => totals(v, eq)));
+        else actions.push(h("span", { class: "rw-sub", text: "Choisi" }));
+        if (v.owned && mine) {
+          const maxed = v.maxLevel && (v.level || 1) >= v.maxLevel;
+          actions.push(maxed ? h("span", { class: "rw-sub", text: "Niveau max" }) : button(
+            "Am\xE9liorer " + fmt(v.upgradePrice),
+            g.cash >= v.upgradePrice,
+            () => apply(g.onUpgrade && g.onUpgrade(v), () => {
+              v.level = (v.level || 1) + 1;
+              if (v.statsNext) v.stats = v.statsNext;
+              g.cash -= v.upgradePrice;
+            }),
+            () => totals({ ...v, stats: v.statsNext || v.stats }, eq)
+          ));
+        }
+        list.append(h(
+          "div",
+          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") },
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
+          h("span", { class: "rw-gs-actions" }, actions)
+        ));
+      }
+    }
+    function equipmentRows() {
+      const v = cur();
+      for (const e of equipOf()) {
+        const eff = STATS.filter(([k]) => e.effect && e.effect[k]).map(([k, l]) => (e.effect[k] > 0 ? "+" : "") + e.effect[k] + " " + l).join(" \xB7 ");
+        const toggled = (on) => totals(v, equipOf().map((x) => x.id === e.id ? { ...x, equipped: on } : x));
+        let act;
+        if (!e.owned) act = button("Acheter " + fmt(e.price), g.cash >= e.price, () => apply(g.onBuyEquip && g.onBuyEquip(e), () => {
+          e.owned = true;
+          g.cash -= e.price;
+        }), () => toggled(true));
+        else if (!e.equipped) act = button("\xC9quiper", true, () => apply(g.onEquip && g.onEquip(e, true), () => {
+          e.equipped = true;
+        }), () => toggled(true));
+        else act = button("Retirer", true, () => apply(g.onEquip && g.onEquip(e, false), () => {
+          e.equipped = false;
+        }), () => toggled(false));
+        list.append(h(
+          "div",
+          { class: "rw-row rw-gs-row" + (e.equipped ? " is-current" : "") },
+          h("span", { class: "rw-ico-lg", html: e.icon ? icon(e.icon) : "" }),
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: e.name }), h("small", { class: "rw-sub", text: eff || e.note || "" })),
+          h("span", { class: "rw-gs-actions" }, act)
+        ));
+      }
+    }
+    function render() {
+      clear(cashEl);
+      cashEl.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt(g.cash) }));
+      clear(tabBar);
+      const T = [];
+      if (g.vehicles && g.vehicles.length) T.push(["vehicules", "V\xE9hicules"]);
+      if (g.equipment && g.equipment.length) T.push(["equipements", "\xC9quipements"]);
+      if (articles) T.push(["articles", "Articles"]);
+      for (const [id, label] of T) tabBar.append(h("button", { class: "rw-btn rw-btn--small" + (id === tab ? " is-current" : " rw-btn--secondary"), attrs: { type: "button", role: "tab" }, text: label, on: { click: () => {
+        tab = id;
+        preview = null;
+        render();
+      } } }));
+      clear(list);
+      if (tab === "vehicules") vehicleRows();
+      else if (tab === "equipements") equipmentRows();
+      else if (articles) list.append(articles);
+      renderStats();
+      panel.hidden = tab === "articles";
+    }
+    render();
+    return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list, panel));
+  }
+  var STATS, fmt, clamp2;
+  var init_garage_shop = __esm({
+    "common/ui/garage-shop.js"() {
+      init_dom();
+      init_icons();
+      STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
+      fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+      clamp2 = (n) => Math.max(0, Math.min(100, Math.round(n)));
+    }
+  });
+
   // common/ui/shop.js
   function buildShopNode(o = {}) {
+    if (o.garage) return buildGarageShopNode(o.garage, o.items && o.items.length ? buildItemsNode({ ...o, garage: null }) : null);
+    return buildItemsNode(o);
+  }
+  function buildItemsNode(o = {}) {
     let items = (o.items || []).map((x) => ({ ...x }));
     let cash = Number(o.cash) || 0;
     const head = h("p", { class: "rw-shop-cash" });
     const body = h("div", { class: "rw-shop" });
     const render = () => {
       clear(head);
-      head.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt(cash) }));
+      head.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt2(cash) }));
       clear(body);
       for (const it of items) {
         const can = !it.owned && !it.locked && cash >= (it.price || 0);
-        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt(it.price) : "Gratuit";
+        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt2(it.price) : "Gratuit";
         const priceCls = it.owned || it.locked ? "rw-sub" : can || !it.price ? "rw-num rw-money" : "rw-num rw-bad";
         const btn = h("button", {
           class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
@@ -1010,12 +1170,13 @@
       }
     };
   }
-  var fmt;
+  var fmt2;
   var init_shop = __esm({
     "common/ui/shop.js"() {
       init_dom();
       init_icons();
-      fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+      init_garage_shop();
+      fmt2 = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
     }
   });
 

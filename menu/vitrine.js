@@ -44,6 +44,31 @@ function fiches() {
     { name: 'Dragster', rarity: 'legendary', stats: { engine: 1, armor: .2, health: .3 }, canvas: draw('#cbb166') },
   ], onSelect: (it) => ui.toast(it.name), onBack: () => ui.card.close() });
 }
+// Démo de la boutique « garage » : véhicules, améliorations, équipements ; au survol, les valeurs montrent « avant → après ».
+function garageShop() {
+  const g = {
+    cash: 1500, vehicleId: 'citadine',
+    vehicles: [
+      { id: 'citadine', name: 'Citadine', owned: true, level: 2, maxLevel: 5, upgradePrice: 400, stats: { speed: 40, power: 35, life: 50, nitro: 20 }, statsNext: { speed: 46, power: 41, life: 56, nitro: 26 } },
+      { id: 'pickup', name: 'Pick-up', price: 800, level: 1, maxLevel: 5, upgradePrice: 600, stats: { speed: 45, power: 55, life: 70, nitro: 15 }, statsNext: { speed: 51, power: 61, life: 76, nitro: 21 } },
+      { id: 'bolide', name: 'Bolide', price: 2500, level: 1, maxLevel: 5, upgradePrice: 900, stats: { speed: 85, power: 70, life: 30, nitro: 60 }, statsNext: { speed: 91, power: 76, life: 36, nitro: 66 } },
+    ],
+    equipment: [
+      { id: 'blindage', name: 'Blindage', icon: 'shield', price: 600, effect: { life: 20, speed: -4 } },
+      { id: 'moteur', name: 'Moteur renforcé', icon: 'engine', price: 900, effect: { power: 15, speed: 8 } },
+      { id: 'nitro', name: 'Réservoir de nitro', icon: 'bolt', price: 500, effect: { nitro: 25 } },
+      { id: 'pneus', name: 'Pneus sport', icon: 'car', price: 350, effect: { speed: 6 } },
+    ],
+    refresh() { return g; },
+    onBuyVehicle(v) { if (g.cash < v.price) return false; g.cash -= v.price; v.owned = true; return true; },
+    onSelectVehicle(v) { g.vehicleId = v.id; return true; },
+    onUpgrade(v) { if (g.cash < v.upgradePrice) return false; g.cash -= v.upgradePrice; v.level += 1; v.stats = v.statsNext; v.statsNext = Object.fromEntries(Object.entries(v.stats).map(([k, x]) => [k, x + 6])); return true; },
+    onBuyEquip(e) { if (g.cash < e.price) return false; g.cash -= e.price; e.owned = true; return true; },
+    onEquip(e, on) { e.equipped = on; return true; },
+  };
+  ui.shop.show({ title: 'Garage', garage: g });
+}
+
 // Démo des étoiles de police : Goofy (0 à 5) et Arcade (0 à 6) montent une à une, puis clignotent (la police cherche).
 function stars() {
   const g = createStars({ max: 5 }), a = createStars({ max: 6 });
@@ -60,7 +85,7 @@ const ACTIONS = [
   ['Toast', () => { ui.toast('Mission terminée', { kind: 'good' }); ui.toast('Voiture endommagée', { kind: 'bad' }); }],
   ['Modale', () => ui.modal({ title: 'Acheter ?', body: 'Moteur renforcé pour 25 000 $.', actions: [{ label: 'Non', kind: 'secondary' }, { label: 'Acheter', kind: 'good' }] })],
   ['Fin de partie', () => ui.gameOver({ title: 'Voiture détruite', rows: [{ label: 'Score', value: 3969 }, { label: 'Argent gagné', value: '1 240 $' }], actions: [{ label: 'Rejouer' }, { label: 'Menu', kind: 'secondary' }] })],
-  ['Garage', garage], ['Fiches', fiches], ['Étoiles', stars],
+  ['Garage', garage], ['Fiches', fiches], ['Étoiles', stars], ['Boutique garage', garageShop],
 ];
 const bench = document.getElementById('bench');
 for (const [label, fn] of ACTIONS) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; bench.appendChild(b); }

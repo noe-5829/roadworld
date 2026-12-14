@@ -42,7 +42,7 @@ export function tick(dt) {
   if (GS.started) { step(dt); updateGoofy(dt); GS.tickProgress(dt); separateEnts(); } else GS.time += dt * 0.3;
   if (GS.started) { pumpChunks(); updateTreeLod(dt); }
   refreshChunks(false);
-  if (GS.started) updateSky(GS.time); else menuSky();
+  if (GS.started) updateSky(dt); else menuSky();
   syncScene(dt);
   updateViewOffset(dt);
   if (GS.started) updateHud();

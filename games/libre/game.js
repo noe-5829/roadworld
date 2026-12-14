@@ -16,7 +16,7 @@ import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
 import { loadUpgrades, nextPrice, ORDER, UPGRADES, MAX_LEVEL } from './drive/upgrades.js';
 import { createTrains } from './trains/index.js';
-import { createWorld, heightAt, SEA, roadAllowed, roadX, settlementNear } from '../../common/world/index.js';
+import { createWorld, heightAt, SEA, flatLand, roadX, settlementNear } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
 const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj ou Tab turbo · A avancer sans arrêt · E voler (Espace monter, X descendre) · C caméra · F descendre · P photo · J journal · G garage · B boutique';
@@ -45,7 +45,7 @@ const money = { total: 0, shown: -1 };
 function findSpawn() {
   for (let n = 0; n < 200; n++) {
     const z = (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 40, x = roadX(0, z);
-    if ([-400, -250, -120, 0, 120, 250, 400].every((d) => roadAllowed(roadX(0, z + d), z + d) > 0.98) && !settlementNear(x, z) && !settlementNear(x, z - 60) && !settlementNear(x, z + 60)) return { x: x + 2.6, z, yaw: 0 };
+    if ([-400, -250, -120, 0, 120, 250, 400].every((d) => flatLand(roadX(0, z + d), z + d) > 0.98) && !settlementNear(x, z) && !settlementNear(x, z - 60) && !settlementNear(x, z + 60)) return { x: x + 2.6, z, yaw: 0 };
   }
   return { x: 2.6, z: 0, yaw: 0 };
 }

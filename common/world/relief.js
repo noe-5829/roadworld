@@ -61,7 +61,7 @@ export function roulette(u) { let acc = 0; for (let i = 0; i < 10; i++) { acc +=
 export function reliefHeight(x, z) {
   const n = gfbm(x * 0.0035, z * 0.0035), m = vn(x * 0.0007 + 100, z * 0.0007 + 50);
   let t = (n - 0.5) * 80;
-  t += Math.pow(Math.max(0, m - 0.5) * 2, 1.5) * 300;                       // montagnes
+  t += mountainRise(x, z);                                                  // montagnes
   biomeWeights(x, z);
   const wd = BW[B_DESERT], wb = BW[B_BADLANDS], wsw = BW[B_SWAMP];
   if (wsw > 0.001) t += ((0.6 - LIFT + (vn(x * 0.018 + 31, z * 0.018 + 77) - 0.5) * 10 + (vn(x * 0.06, z * 0.06) - 0.5) * 1.2) - t) * wsw * 0.9;   // marais : plat, bas, avec des mares (le relief passe sous le niveau de l'eau)
@@ -69,6 +69,8 @@ export function reliefHeight(x, z) {
   if (wb > 0.001) { const s = t / 7, f = Math.floor(s), fr = s - f; t += ((f + ss(0.3, 0.7, fr)) * 7 - t) * wb * 0.85; }   // mesas en terrasses
   return t + LIFT;
 }
+/** Hauteur que les montagnes ajoutent au relief (très douce : les routes la suivent et traversent donc les massifs au lieu de s'arrêter). */
+export function mountainRise(x, z) { return Math.pow(Math.max(0, vn(x * 0.0007 + 100, z * 0.0007 + 50) - 0.5) * 2, 1.5) * 300; }
 /** Relief doux sans montagnes, lacs compris : sert de base aux routes. */
 export function baseHeight(x, z) { return (gfbm(x * 0.0035, z * 0.0035) - 0.5) * 80 + LIFT; }
 /** Masse montagneuse 0..1 (là où les routes s'effacent). */

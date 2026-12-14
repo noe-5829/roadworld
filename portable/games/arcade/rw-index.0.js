@@ -2317,12 +2317,12 @@
   function row(label, control, extra) {
     return h("div", { class: "rw-row" }, h("span", { text: label }), control, extra);
   }
-  function slider(min, max, step, value, onInput, fmt3) {
-    const val = h("span", { class: "rw-val", text: fmt3(value) });
+  function slider(min, max, step, value, onInput, fmt4) {
+    const val = h("span", { class: "rw-val", text: fmt4(value) });
     const input = h("input", { class: "rw-range", type: "range", min, max, step, value });
     input.addEventListener("input", () => {
       const v = parseFloat(input.value);
-      setText(val, fmt3(v));
+      setText(val, fmt4(v));
       onInput(v);
     });
     return [input, val];
@@ -2533,19 +2533,179 @@
     }
   });
 
+  // common/ui/garage-shop.js
+  function totals(vehicle, equipment) {
+    const t = {};
+    for (const [k] of STATS) t[k] = vehicle && vehicle.stats && vehicle.stats[k] || 0;
+    for (const e2 of equipment || []) if (e2.equipped) for (const [k] of STATS) t[k] += e2.effect && e2.effect[k] || 0;
+    for (const [k] of STATS) t[k] = clamp2(t[k]);
+    return t;
+  }
+  function buildGarageShopNode(g, articles) {
+    let tab = g.vehicles && g.vehicles.length ? "vehicules" : g.equipment && g.equipment.length ? "equipements" : "articles";
+    let preview = null;
+    const cashEl = h("p", { class: "rw-shop-cash" });
+    const tabBar = h("nav", { class: "rw-gs-tabs", attrs: { role: "tablist" } });
+    const list = h("div", { class: "rw-gs-list" });
+    const panel = h("div", { class: "rw-gs-stats" });
+    const cur = () => (g.vehicles || []).find((v) => v.id === g.vehicleId) || (g.vehicles || [])[0] || null;
+    const equipOf = () => g.equipment || [];
+    const apply = (ok, local) => {
+      preview = null;
+      if (!ok) return render();
+      if (g.refresh) {
+        const r = g.refresh() || {};
+        for (const k of ["cash", "vehicleId", "vehicles", "equipment"]) if (r[k] !== void 0) g[k] = r[k];
+      } else local();
+      render();
+    };
+    const hover = (btn, after) => {
+      const on = () => {
+        preview = after();
+        renderStats();
+      }, off = () => {
+        preview = null;
+        renderStats();
+      };
+      btn.addEventListener("mouseenter", on);
+      btn.addEventListener("focus", on);
+      btn.addEventListener("mouseleave", off);
+      btn.addEventListener("blur", off);
+      return btn;
+    };
+    const button = (label, can, onClick, after) => hover(h("button", {
+      class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
+      attrs: { type: "button", ...can ? {} : { disabled: "" } },
+      text: label,
+      on: { click: () => can && onClick() }
+    }), after);
+    function renderStats() {
+      clear(panel);
+      const v = cur();
+      const before = totals(v, equipOf());
+      const after = preview || before;
+      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }));
+      for (const [k, label] of STATS) {
+        const b = before[k], a = after[k], lo = Math.min(a, b), d = Math.abs(a - b);
+        panel.append(h(
+          "div",
+          { class: "rw-gs-stat" },
+          h("span", { class: "rw-gs-label", text: label }),
+          h("div", { class: "rw-gs-bar" }, h("i", { class: "f", style: { width: lo + "%" } }), d ? h("i", { class: "d " + (a > b ? "up" : "down"), style: { left: lo + "%", width: d + "%" } }) : null),
+          h("span", { class: "rw-gs-num" + (a > b ? " is-up" : a < b ? " is-down" : ""), text: a === b ? String(b) : b + " \u2192 " + a })
+        ));
+      }
+    }
+    function vehicleRows() {
+      for (const v of g.vehicles || []) {
+        const mine = v.id === g.vehicleId;
+        const eq = equipOf();
+        const actions = [];
+        if (!v.owned) actions.push(button("Acheter " + fmt(v.price), g.cash >= v.price, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
+          v.owned = true;
+          g.cash -= v.price;
+        }), () => totals(v, eq)));
+        else if (!mine) actions.push(button("Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
+          g.vehicleId = v.id;
+        }), () => totals(v, eq)));
+        else actions.push(h("span", { class: "rw-sub", text: "Choisi" }));
+        if (v.owned && mine) {
+          const maxed = v.maxLevel && (v.level || 1) >= v.maxLevel;
+          actions.push(maxed ? h("span", { class: "rw-sub", text: "Niveau max" }) : button(
+            "Am\xE9liorer " + fmt(v.upgradePrice),
+            g.cash >= v.upgradePrice,
+            () => apply(g.onUpgrade && g.onUpgrade(v), () => {
+              v.level = (v.level || 1) + 1;
+              if (v.statsNext) v.stats = v.statsNext;
+              g.cash -= v.upgradePrice;
+            }),
+            () => totals({ ...v, stats: v.statsNext || v.stats }, eq)
+          ));
+        }
+        list.append(h(
+          "div",
+          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") },
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
+          h("span", { class: "rw-gs-actions" }, actions)
+        ));
+      }
+    }
+    function equipmentRows() {
+      const v = cur();
+      for (const e2 of equipOf()) {
+        const eff = STATS.filter(([k]) => e2.effect && e2.effect[k]).map(([k, l]) => (e2.effect[k] > 0 ? "+" : "") + e2.effect[k] + " " + l).join(" \xB7 ");
+        const toggled = (on) => totals(v, equipOf().map((x) => x.id === e2.id ? { ...x, equipped: on } : x));
+        let act;
+        if (!e2.owned) act = button("Acheter " + fmt(e2.price), g.cash >= e2.price, () => apply(g.onBuyEquip && g.onBuyEquip(e2), () => {
+          e2.owned = true;
+          g.cash -= e2.price;
+        }), () => toggled(true));
+        else if (!e2.equipped) act = button("\xC9quiper", true, () => apply(g.onEquip && g.onEquip(e2, true), () => {
+          e2.equipped = true;
+        }), () => toggled(true));
+        else act = button("Retirer", true, () => apply(g.onEquip && g.onEquip(e2, false), () => {
+          e2.equipped = false;
+        }), () => toggled(false));
+        list.append(h(
+          "div",
+          { class: "rw-row rw-gs-row" + (e2.equipped ? " is-current" : "") },
+          h("span", { class: "rw-ico-lg", html: e2.icon ? icon(e2.icon) : "" }),
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: e2.name }), h("small", { class: "rw-sub", text: eff || e2.note || "" })),
+          h("span", { class: "rw-gs-actions" }, act)
+        ));
+      }
+    }
+    function render() {
+      clear(cashEl);
+      cashEl.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt(g.cash) }));
+      clear(tabBar);
+      const T3 = [];
+      if (g.vehicles && g.vehicles.length) T3.push(["vehicules", "V\xE9hicules"]);
+      if (g.equipment && g.equipment.length) T3.push(["equipements", "\xC9quipements"]);
+      if (articles) T3.push(["articles", "Articles"]);
+      for (const [id, label] of T3) tabBar.append(h("button", { class: "rw-btn rw-btn--small" + (id === tab ? " is-current" : " rw-btn--secondary"), attrs: { type: "button", role: "tab" }, text: label, on: { click: () => {
+        tab = id;
+        preview = null;
+        render();
+      } } }));
+      clear(list);
+      if (tab === "vehicules") vehicleRows();
+      else if (tab === "equipements") equipmentRows();
+      else if (articles) list.append(articles);
+      renderStats();
+      panel.hidden = tab === "articles";
+    }
+    render();
+    return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list, panel));
+  }
+  var STATS, fmt, clamp2;
+  var init_garage_shop = __esm({
+    "common/ui/garage-shop.js"() {
+      init_dom();
+      init_icons();
+      STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
+      fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+      clamp2 = (n) => Math.max(0, Math.min(100, Math.round(n)));
+    }
+  });
+
   // common/ui/shop.js
   function buildShopNode(o = {}) {
+    if (o.garage) return buildGarageShopNode(o.garage, o.items && o.items.length ? buildItemsNode({ ...o, garage: null }) : null);
+    return buildItemsNode(o);
+  }
+  function buildItemsNode(o = {}) {
     let items = (o.items || []).map((x) => ({ ...x }));
     let cash = Number(o.cash) || 0;
     const head = h("p", { class: "rw-shop-cash" });
     const body = h("div", { class: "rw-shop" });
     const render = () => {
       clear(head);
-      head.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt(cash) }));
+      head.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt2(cash) }));
       clear(body);
       for (const it of items) {
         const can = !it.owned && !it.locked && cash >= (it.price || 0);
-        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt(it.price) : "Gratuit";
+        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt2(it.price) : "Gratuit";
         const priceCls = it.owned || it.locked ? "rw-sub" : can || !it.price ? "rw-num rw-money" : "rw-num rw-bad";
         const btn = h("button", {
           class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
@@ -2591,12 +2751,13 @@
       }
     };
   }
-  var fmt;
+  var fmt2;
   var init_shop = __esm({
     "common/ui/shop.js"() {
       init_dom();
       init_icons();
-      fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+      init_garage_shop();
+      fmt2 = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
     }
   });
 
@@ -4584,7 +4745,7 @@ void main() {
       if (ctx2.events) ctx2.events.emit(name, data);
     };
     const weather = createWeather({ initial: opts.weather || "partly", seed: opts.weatherSeed, emit });
-    if (opts.cloudCover !== void 0) weather.setParam("cover", clamp2(opts.cloudCover, 0, 1));
+    if (opts.cloudCover !== void 0) weather.setParam("cover", clamp3(opts.cloudCover, 0, 1));
     if (opts.weatherAuto) weather.auto(opts.weatherAuto);
     const group = new THREE.Group();
     group.name = "sky";
@@ -4641,7 +4802,7 @@ void main() {
     const tmpCol = new THREE.Color(), fogCol = new THREE.Color();
     const look = { color: new THREE.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
-    const moonPhase = clamp2(opts.moonPhase ?? 0.8, 0, 1);
+    const moonPhase = clamp3(opts.moonPhase ?? 0.8, 0, 1);
     const MOON_WARM = new THREE.Color(1, 0.8, 0.58);
     const U = dome.uniforms;
     U.uGlow.value.copy(pal.glow);
@@ -4667,9 +4828,9 @@ void main() {
       setDir(sunDir, a, flat);
       setDir(moonDir, a - Math.PI * Math.max(moonPhase, 0.04), flat);
       daylight = ss(-0.15, 0.25, s - 0.08);
-      const dusk = clamp2(1 - Math.abs(s) / 0.32, 0, 1);
+      const dusk = clamp3(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
-      const W2 = weather.params, ov = W2.overcast, dk = W2.dark, fogAmt = clamp2(1 - W2.fog, 0, 1);
+      const W2 = weather.params, ov = W2.overcast, dk = W2.dark, fogAmt = clamp3(1 - W2.fog, 0, 1);
       if (ov > 1e-3 || dk > 1e-3) {
         const lt = lum(p.top), lh = lum(p.hor), lc = lum(p.cloudLit), ls = lum(p.cloudShade);
         toGrey(p.top, ov, (lt + lh) * 0.5, 0.97, 1, 1.06);
@@ -4706,7 +4867,7 @@ void main() {
       U.uSoft.value = W2.soft;
       U.uFlat.value = W2.flat;
       U.uDark.value = W2.dark;
-      const mEl = clamp2(moonDir.y, 0, 1);
+      const mEl = clamp3(moonDir.y, 0, 1);
       const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov) * (0.62 + 0.38 * Math.sqrt(mEl));
       U.uMoonCol.value.copy(pal.moon).lerp(MOON_WARM, Math.pow(1 - mEl, 3) * 0.6);
       U.uMoonR.value = 0.028 * (1 + 0.1 * (1 - mEl));
@@ -4720,7 +4881,7 @@ void main() {
       U.uMoonUp.value.copy(moonUp);
       U.uMoonLight.value.set(sunDir.dot(moonRight), sunDir.dot(moonUp), -sunDir.dot(moonDir)).normalize();
       if (stars) {
-        const v = (1 - ss(-0.2, 0, s)) * clamp2(1 - ss(0.35, 0.9, W2.cover) * 0.97 - fogAmt, 0, 1);
+        const v = (1 - ss(-0.2, 0, s)) * clamp3(1 - ss(0.35, 0.9, W2.cover) * 0.97 - fogAmt, 0, 1);
         stars.uniforms.uVis.value = v;
         stars.points.visible = v > 0.01;
       }
@@ -4729,11 +4890,11 @@ void main() {
         flatClouds.setCover(W2.cover);
       }
       fogCol.copy(p.hor);
-      if (fogAmt > 1e-3) toGrey(fogCol, clamp2(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
+      if (fogAmt > 1e-3) toGrey(fogCol, clamp3(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
       fogCol.multiplyScalar(1 - 0.3 * dk);
       if (!flat) fogCol.lerp(pal.glow, dusk * 0.14 * (1 - fogAmt));
       U.uFogCol.value.copy(fogCol);
-      U.uFog.value = clamp2(fogAmt * 1.1, 0, 1);
+      U.uFog.value = clamp3(fogAmt * 1.1, 0, 1);
       pal.work(p.hor, ctx2.scene.background);
       if (ctx2.scene.fog) pal.work(fogCol, ctx2.scene.fog.color);
       fogScale = W2.fog;
@@ -4839,7 +5000,7 @@ void main() {
       },
       /** Règle la couverture nuageuse (0 = ciel vide, 0,45 = éclaircies, 1 = couvert) sans changer d'état météo. */
       setCloudCover(c) {
-        weather.setParam("cover", clamp2(c, 0, 1));
+        weather.setParam("cover", clamp3(c, 0, 1));
         dirty = true;
       },
       setShadowsHalfRate(on) {
@@ -4907,7 +5068,7 @@ void main() {
     };
     return api;
   }
-  var clamp2, ss, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
+  var clamp3, ss, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
   var init_sky = __esm({
     "common/sky/index.js"() {
       init_plan();
@@ -4922,9 +5083,9 @@ void main() {
       init_weather();
       init_debug2();
       init_beams();
-      clamp2 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss = (a, b, x) => {
-        const t = clamp2((x - a) / (b - a), 0, 1);
+        const t = clamp3((x - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
       };
       lum = (c) => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
@@ -9168,7 +9329,7 @@ void main() {
   }
   function stepGround(v, dt, c) {
     const s = v.state, P2 = v.P, W2 = v.world, d = v.dims, dead = v.destroyed, tank = v.spec.kind === "tank";
-    const thrIn = dead ? 0 : clamp3(c.throttle || 0, -1, 1), brk0 = dead ? 0.35 : clamp3(c.brake || 0, 0, 1), st = dead ? 0 : clamp3(c.steer || 0, -1, 1);
+    const thrIn = dead ? 0 : clamp4(c.throttle || 0, -1, 1), brk0 = dead ? 0.35 : clamp4(c.brake || 0, 0, 1), st = dead ? 0 : clamp4(c.steer || 0, -1, 1);
     const grounded = s.onGround && !s.flying;
     const hb = !dead && !!c.handbrake && grounded && !tank;
     const brk = s.onGround && !s.flying || dead ? brk0 : 0;
@@ -9187,7 +9348,7 @@ void main() {
         s.surface = SURF[nm] ? nm : "road";
       }
     } else if (!W2 || !W2.surface) s.surface = "road";
-    const base2 = SURF[s.surface] || SURF.road, K = P2.terrain ?? 1, steep = clamp3(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K;
+    const base2 = SURF[s.surface] || SURF.road, K = P2.terrain ?? 1, steep = clamp4(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K;
     const surf = [mixTo(base2[0], K) * (1 - steep * 0.6), mixTo(base2[1], K) * (1 - steep), mixTo(base2[2], K), 1 + (base2[3] - 1) * K];
     s.grip = surf[0];
     const road = s.surface === "road", air = !s.onGround || s.flying;
@@ -9204,7 +9365,7 @@ void main() {
       if (s.nitro <= 0) s.nitroLock = true;
     } else s.nitro = Math.min(100, s.nitro + (c.nitro ? 5 : 14) * dt);
     s.nitroOn = wantNit;
-    const sf = clamp3(vf / 6, -1, 1), drift = hb && vf > 8;
+    const sf = clamp4(vf / 6, -1, 1), drift = hb && vf > 8;
     s.drifting = drift;
     let target;
     if (tank) target = -s.steer * 1.05 * (1 - 0.35 * Math.min(1, Math.abs(vf) / 12));
@@ -9212,7 +9373,7 @@ void main() {
       const fall = P2.inertia ? 1 / (1 + Math.abs(vf) / P2.steerFalloff) : 1 / (1 + Math.abs(vf) / (s.dashing ? 160 : P2.steerFalloff));
       target = -s.steer * P2.steerRate * P2.kSteer * sf * fall * (drift ? P2.driftYaw : 1) * (0.55 + 0.45 * surf[0]) / (P2.inertia ? Math.sqrt(P2.mass) : 1) * (s.flying && P2.flyTurn ? P2.flyTurn : 1);
     }
-    target += v.pull * clamp3(vf / 20, -1, 1);
+    target += v.pull * clamp4(vf / 20, -1, 1);
     s.yawVel += (target - s.yawVel) * Math.min(1, dt / P2.yawTau);
     s.yaw += s.yawVel * dt * (air ? 0.25 : 1);
     const fx2 = -Math.sin(s.yaw), fz2 = -Math.cos(s.yaw);
@@ -9253,7 +9414,7 @@ void main() {
     if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (drift ? 5 : 18) * dt);
     let grip = hb ? P2.latDrift * (0.5 + 0.5 * surf[0]) : air ? 1.5 : (road ? P2.latRoad : Math.min(P2.latRoad, P2.latOff + (P2.latRoad - P2.latOff) * 0.35)) * surf[0];
     grip *= P2.kGrip * (tank ? 1.8 : 1);
-    if (P2.speedGripLoss && !hb) grip *= 1 - P2.speedGripLoss * clamp3(Math.abs(vf) / 55, 0, 1);
+    if (P2.speedGripLoss && !hb) grip *= 1 - P2.speedGripLoss * clamp4(Math.abs(vf) / 55, 0, 1);
     vl *= Math.exp(-grip * dt);
     s.vx = fx2 * vf + rx * vl;
     s.vz = fz2 * vf + rz * vl;
@@ -9282,7 +9443,7 @@ void main() {
   }
   function collide(v, alt) {
     const s = v.state, W2 = v.world, d = v.dims, r = Math.max(0.45, d.width * 0.46);
-    const n = clamp3(Math.ceil(d.length / (1.7 * r)), 2, 5), z0 = d.zFront + r, z1 = d.zBack - r, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+    const n = clamp4(Math.ceil(d.length / (1.7 * r)), 2, 5), z0 = d.zFront + r, z1 = d.zBack - r, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
     let best = null;
     for (let i = 0; i < n; i++) {
       const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -9375,7 +9536,7 @@ void main() {
       s.y = gh + na;
       s.onGround = false;
     } else if (s.onGround) {
-      const vyG = clamp3((gh - s.y) / dt, -40, 40);
+      const vyG = clamp4((gh - s.y) / dt, -40, 40);
       const yBall = s.y + s.vy * dt - 0.5 * P2.gravity * dt * dt;
       if (c.jump && P2.jumpV > 0 && !v.destroyed) {
         s.vy = P2.jumpV;
@@ -9407,18 +9568,18 @@ void main() {
       }
     }
     s.alt = s.y - gh;
-    const k = Math.min(1, dt * 12), ground = clamp3(1 - s.alt / 3, 0, 1);
+    const k = Math.min(1, dt * 12), ground = clamp4(1 - s.alt / 3, 0, 1);
     const wbase = Math.max(1, d.wheelBase);
-    const tp = Math.atan2(hF - hR, wbase) * ground + clamp3(s.vy / Math.max(30, Math.abs(vf)), -0.6, 0.6) * (1 - ground);
+    const tp = Math.atan2(hF - hR, wbase) * ground + clamp4(s.vy / Math.max(30, Math.abs(vf)), -0.6, 0.6) * (1 - ground);
     let tr = Math.atan2(hRt - hL, hw * 2) * ground + s.steer * 0.45 * (1 - ground);
-    if (v.spec.bike) tr = -s.steer * 0.5 * clamp3(Math.abs(vf) / 15, 0, 1) + tr * 0.3;
+    if (v.spec.bike) tr = -s.steer * 0.5 * clamp4(Math.abs(vf) / 15, 0, 1) + tr * 0.3;
     else if (s.flying) tr = -s.steer * 0.5;
     s.pitch += (tp - s.pitch) * k;
     s.roll += (tr - s.roll) * k;
   }
   function stepHeli(v, dt, c) {
     const s = v.state, P2 = v.P, W2 = v.world, dead = v.destroyed, G3 = W2 && W2.groundAt;
-    const thr = dead ? 0 : clamp3(c.throttle || 0, -1, 1), st = dead ? 0 : clamp3(c.steer || 0, -1, 1);
+    const thr = dead ? 0 : clamp4(c.throttle || 0, -1, 1), st = dead ? 0 : clamp4(c.steer || 0, -1, 1);
     const lift = dead ? -1 : c.lift !== void 0 ? c.lift : (c.nitro ? 1 : 0) - (c.handbrake ? 1 : 0);
     s.steer += (st - s.steer) * Math.min(1, dt * 5);
     s.yawVel += (-s.steer * 1.6 - s.yawVel) * Math.min(1, dt * 4);
@@ -9433,13 +9594,13 @@ void main() {
     vl *= Math.exp(-2.2 * dt);
     s.vx = fx * vf + rx * vl;
     s.vz = fz * vf + rz * vl;
-    s.targetAlt = clamp3(s.targetAlt + lift * 14 * dt, 1.5, 70);
+    s.targetAlt = clamp4(s.targetAlt + lift * 14 * dt, 1.5, 70);
     let hit = null;
     s.x += s.vx * dt;
     s.z += s.vz * dt;
     if (W2 && W2.blocked && s.alt < 12) hit = collide(v, s.alt);
     const gh = G3 ? G3(s.x, s.z) : 0, want = gh + (dead ? 0 : s.targetAlt);
-    s.vy = clamp3((want - s.y) * 1.6, -12, 12);
+    s.vy = clamp4((want - s.y) * 1.6, -12, 12);
     if (dead) s.vy = -10;
     s.y += s.vy * dt;
     if (s.y < gh + (dead ? 0 : 1)) {
@@ -9450,16 +9611,16 @@ void main() {
     s.onGround = s.alt < 1.1;
     s.speed = vf;
     const k = Math.min(1, dt * 4);
-    s.pitch += (-thr * 0.22 - clamp3(vf / 200, -0.2, 0.2) - s.pitch) * k;
+    s.pitch += (-thr * 0.22 - clamp4(vf / 200, -0.2, 0.2) - s.pitch) * k;
     s.roll += (-s.steer * 0.4 - s.roll) * k;
     s.rotorSpeed = (dead ? 4 : 38) * (1 - (dead && s.onGround ? 0.8 : 0));
     s.rotor += dt * s.rotorSpeed;
     return hit;
   }
-  var clamp3, PRESETS2, SURF, ALIAS, mixTo, tmpHit;
+  var clamp4, PRESETS2, SURF, ALIAS, mixTo, tmpHit;
   var init_physics = __esm({
     "common/vehicles/physics.js"() {
-      clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
       PRESETS2 = {
         // durability : { hp : multiplicateur de points de vie, dmg : multiplicateur des pertes } ; terrain : force de l'effet du sol (0 = aucun, 1 = plein)
         arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4, hpMul: 1.8, dmgMul: 0.6, terrain: 0.6, airSpin: true, airPitch: 4.8, airRoll: 5.6, airYaw: 2.6 },
@@ -9499,7 +9660,7 @@ void main() {
     let ptr = 0;
     const circ = [];
     function circlesOf(v) {
-      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp4(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp5(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
       circ.length = 0;
       for (let i = 0; i < n; i++) {
         const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -9528,7 +9689,7 @@ void main() {
       for (const t of targetsNear(x, y, z, R3 + 4, owner, near)) {
         const dx = t.x - x, dz = t.z - z, d = Math.hypot(dx, dz) - (t.isVehicle ? t.v.dims.width * 0.5 : t.r || 0.5);
         if (d > R3) continue;
-        const k = 1 - clamp4(d, 0, R3) / R3, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
+        const k = 1 - clamp5(d, 0, R3) / R3, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
         const was = t.isVehicle ? t.v.destroyed : false;
         hurtAt(t, hp, info);
         if (t.isVehicle) {
@@ -9808,7 +9969,7 @@ void main() {
     const w = {
       type,
       slot: opts.slot || DEFAULT_SLOT[type],
-      level: clamp4(opts.level | 0 || 1, 1, 5),
+      level: clamp5(opts.level | 0 || 1, 1, 5),
       ammo: 0,
       mag: 0,
       reloading: 0,
@@ -9899,7 +10060,7 @@ void main() {
       if (type === "canon") {
         const g = 14, vv = st.speed, h2 = Math.hypot(wd.x, wd.z) || 1, lock = lastAimRange > 0 ? { d: lastAimRange } : sys.nearestAhead(muz.x, muz.z, wd.x / h2, wd.z / h2, st.range, 0.25, v);
         if (lock) {
-          const th = 0.5 * Math.asin(clamp4(g * lock.d / (vv * vv), 0, 1));
+          const th = 0.5 * Math.asin(clamp5(g * lock.d / (vv * vv), 0, 1));
           const hdir = Math.atan2(-wd.x, -wd.z);
           wd.set(-Math.sin(hdir) * Math.cos(th), Math.sin(th), -Math.cos(hdir) * Math.cos(th));
         }
@@ -9935,11 +10096,11 @@ void main() {
         const want2 = c.aim !== void 0 ? c.aim - v.state.yaw : 0;
         let dd = want2 - w.aim;
         dd = Math.atan2(Math.sin(dd), Math.cos(dd));
-        w.aim += clamp4(dd, -6 * dt, 6 * dt);
+        w.aim += clamp5(dd, -6 * dt, 6 * dt);
         model.turret.rotation.y = w.aim;
         if (type === "canon") {
           lastAimRange = c.aimRange || 0;
-          if (c.aimPitch !== void 0) model.turret.userData.barrel.rotation.x = clamp4(c.aimPitch, 0, 0.7);
+          if (c.aimPitch !== void 0) model.turret.userData.barrel.rotation.x = clamp5(c.aimPitch, 0, 0.7);
         }
       }
       for (const g of model.spin) g.rotation.x += (v.destroyed ? 0 : 14 + Math.abs(v.state.speed) * 0.6) * dt;
@@ -9975,12 +10136,12 @@ void main() {
     w.ammo = w.mag;
     return w;
   }
-  var clamp4, WEAPON_TYPES, DEFAULT_SLOT, GUN, WEAPON_STATS, systems;
+  var clamp5, WEAPON_TYPES, DEFAULT_SLOT, GUN, WEAPON_STATS, systems;
   var init_weapons = __esm({
     "common/vehicles/weapons.js"() {
       init_fx();
       init_geo();
-      clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp5 = (v, a, b) => v < a ? a : v > b ? b : v;
       WEAPON_TYPES = ["mitrailleuse", "roquettes", "canon", "lames", "pointes"];
       DEFAULT_SLOT = { mitrailleuse: "toit", roquettes: "capot", canon: "arriere", lames: "flancs", pointes: "avant" };
       GUN = { color: 3816772, steel: 9278617, dark: 2303531, olive: 4872750, red: 14033691 };
@@ -10002,7 +10163,7 @@ void main() {
     const set = /* @__PURE__ */ new Set(), cool = /* @__PURE__ */ new Map();
     const tmp = { x: 0, y: 0, z: 0 }, nrm = { x: 0, y: 0, z: 0 };
     function circles(v, out) {
-      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp5(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp6(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
       out.length = 0;
       for (let i = 0; i < n; i++) {
         const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -10091,7 +10252,7 @@ void main() {
           if (v === from) continue;
           const s = v.state, dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) - v.dims.width * 0.5;
           if (d > radius) continue;
-          const k = 1 - clamp5(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
+          const k = 1 - clamp6(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
           s.vx += nx * imp * 0.6 / Math.sqrt(v.mass);
           s.vz += nz * imp * 0.6 / Math.sqrt(v.mass);
           if (s.onGround) s.vy = Math.max(s.vy, imp * 0.18 / Math.sqrt(v.mass));
@@ -10102,12 +10263,12 @@ void main() {
     regs.set(ctx2, r);
     return r;
   }
-  var regs, clamp5;
+  var regs, clamp6;
   var init_collisions = __esm({
     "common/vehicles/collisions.js"() {
       init_weapons();
       regs = /* @__PURE__ */ new WeakMap();
-      clamp5 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
     }
   });
 
@@ -10115,7 +10276,7 @@ void main() {
   function installDamage(R3) {
     const { THREE, ctx: ctx2, v, tpl, fx } = R3;
     const tmpP = new THREE.Vector3(), tmpN = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpC = new THREE.Vector3(), tmpB = new THREE.Vector3();
-    const sizeK = clamp6(Math.sqrt(tpl.dims.length / 4.2), 0.7, 1.5), W2 = tpl.dims.width;
+    const sizeK = clamp7(Math.sqrt(tpl.dims.length / 4.2), 0.7, 1.5), W2 = tpl.dims.width;
     const center = new THREE.Vector3(0, tpl.dims.height * 0.45, (tpl.dims.zFront + tpl.dims.zBack) / 2);
     const partCenters = {};
     if (tpl.glb) {
@@ -10298,7 +10459,7 @@ void main() {
       tmpN.y *= 0.5;
       tmpN.normalize();
       if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();
-      const depth = clamp6((0.03 + impulse * 7e-3) * sizeK, 0.04, R3.maxDepth), radius = clamp6((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+      const depth = clamp7((0.03 + impulse * 7e-3) * sizeK, 0.04, R3.maxDepth), radius = clamp7((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
       if (impulse < 4.5 && !info.force) {
       } else if (!v.destroyed || info.force) R3.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
       v.dent = R3.deformer.total;
@@ -10313,7 +10474,7 @@ void main() {
       if (impulse > 8) for (const tag of DETACH) {
         const pc = partCenters[tag];
         if (!pc || v.parts[tag] === false) continue;
-        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp6((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
+        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp7((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
       }
       if (impulse > 9 && R3.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
       if (impulse > 22) for (let i = 0; i < R3.wheels.length; i++) {
@@ -10347,7 +10508,7 @@ void main() {
       if (v.invulnerable || v.destroyed || hp <= 0) return 0;
       const loss = hp * v.damageScale, before = v.hp;
       v.hp = Math.max(0, v.hp - loss);
-      if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp6(4.5 + hp * 0.12, 4.5, 14), hp: false });
+      if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp7(4.5 + hp * 0.12, 4.5, 14), hp: false });
       refreshHealth();
       if (ctx2.events) ctx2.events.emit("vehicle:hurt", { vehicle: v, amount: before - v.hp, source: info.source, weapon: info.weapon });
       if (v.hp <= 0) v.explode();
@@ -10360,7 +10521,7 @@ void main() {
       v.perfK = 0.4;
       v.group.updateMatrixWorld(true);
       const wp = v.group.localToWorld(tmpC.copy(center)).clone();
-      fx.explosion(wp, clamp6(power * (0.8 + tpl.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
+      fx.explosion(wp, clamp7(power * (0.8 + tpl.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
       fx.debris(wp, [v.color, 1382170, 10134944, 16437836], 18, { style: v.style === "voxel" ? "cubes" : "shards", speed: 9, size: 1.1 });
       for (const tag of ["hood", "door_l", "door_r", "mirror_l", "mirror_r"]) if (Math.random() < 0.85) detach(tag, 6, 1.4);
       if (Math.random() < 0.6) detach("bumper_f", 5);
@@ -10378,7 +10539,7 @@ void main() {
       v.state.vx *= 0.6;
       v.state.vz *= 0.6;
       v.state.flying = false;
-      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp6(power, 0.8, 2), 24 * clamp6(power, 0.8, 2), v);
+      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp7(power, 0.8, 2), 24 * clamp7(power, 0.8, 2), v);
       ctx2.events.emit("vehicle:destroyed", { vehicle: v });
     };
     v.repair = function repair(amount = v.maxHp) {
@@ -10386,7 +10547,7 @@ void main() {
       v.hp = Math.min(v.maxHp, v.hp + amount);
       if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
       else if (v.hp > before) {
-        R3.deformer.relax(clamp6((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
+        R3.deformer.relax(clamp7((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
         v.dent = R3.deformer.total;
         refreshHealth();
       }
@@ -10553,12 +10714,12 @@ void main() {
     R3.setGlass = setGlass;
     R3.setBurn = setBurn;
   }
-  var clamp6, GLASS_COL, DETACH;
+  var clamp7, GLASS_COL, DETACH;
   var init_damage = __esm({
     "common/vehicles/damage.js"() {
       init_geo();
       init_collisions();
-      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
       GLASS_COL = { ok: 989992, cracked: 11122884, burnt: 460551 };
       DETACH = ["hood", "door_l", "door_r", "bumper_f", "bumper_r", "mirror_l", "mirror_r"];
     }
@@ -10716,7 +10877,7 @@ void main() {
         hi[k] = Math.max(hi[k], L.pos[i + k]);
       }
     }
-    R3.maxDepth = clamp7(tpl.dims.width * 0.12, 0.1, 0.24);
+    R3.maxDepth = clamp8(tpl.dims.width * 0.12, 0.1, 0.24);
     R3.deformer = createDeformer(R3.layerNames.map((n) => R3.meshes[n]), { scuff: tpl.glb && !tpl.paintable ? [0, 1] : [0], glass: tpl.layers.fixed.regions.get("glass") || [], maxDepth: R3.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
     const ww = rs.wheelW ?? (style === "voxel" ? 0.34 : 0.3);
     tpl.wheels.forEach(([x, z, front, r], wi) => {
@@ -10968,8 +11129,8 @@ void main() {
       s.yaw = eul.y;
       const ok = upright > 0.3;
       if (ok) {
-        s.pitch = clamp7(pitch, -1.2, 1.2);
-        s.roll = clamp7(roll, -1.2, 1.2);
+        s.pitch = clamp8(pitch, -1.2, 1.2);
+        s.roll = clamp8(roll, -1.2, 1.2);
       } else {
         s.pitch = 0;
         s.roll = 0;
@@ -11025,7 +11186,7 @@ void main() {
           const want = c.aim !== void 0 ? c.aim - s.yaw : 0;
           let d = want - R3.turret;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          R3.turret += clamp7(d, -2.2 * dt, 2.2 * dt);
+          R3.turret += clamp8(d, -2.2 * dt, 2.2 * dt);
           p.pivot.rotation.y = R3.turret;
         }
       }
@@ -11094,7 +11255,7 @@ void main() {
     v._R = R3;
     return v;
   }
-  var clamp7, LAMP;
+  var clamp8, LAMP;
   var init_vehicle = __esm({
     "common/vehicles/vehicle.js"() {
       init_core();
@@ -11109,7 +11270,7 @@ void main() {
       init_collisions();
       init_weapons();
       init_glb();
-      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
       LAMP = { headOn: 16774869, headOff: 12170138, tailOn: 14031386, tailBrake: 16734788, revOff: 3485740, revOn: 16777215, sirenA: [16724016, 5903380], sirenB: [3824383, 1317978], dead: 1579032 };
     }
   });
@@ -13528,7 +13689,7 @@ void main() {
       bump("spin", Math.abs(a.y), Math.PI, tol.spin, a.y > 0 ? "left" : "right");
     }
     function twoWheelsStep(dt, s) {
-      const L = cfg.landing, lean = Math.abs(Math.asin(clamp8(ax.rightY, -1, 1))) * DEG;
+      const L = cfg.landing, lean = Math.abs(Math.asin(clamp9(ax.rightY, -1, 1))) * DEG;
       const sp = Math.hypot(s.vx || 0, s.vz || 0) || Math.abs(s.speed || 0);
       const ok = lean >= L.twoWheelsMin && lean <= L.twoWheelsMax && ax.upY > 0.1 && sp >= L.twoWheelsMinSpeed;
       if (ok && tw.armed) {
@@ -13573,7 +13734,7 @@ void main() {
       if (!a.confirmed) return;
       const J = cfg.jump, L = cfg.landing;
       const distance = Math.hypot(s.x - a.x0, s.z - a.z0), impact = Math.max(0, -a.lastVy);
-      const tilt = Math.acos(clamp8(ax.upY, -1, 1)) * DEG, bail = tilt > L.bailTilt;
+      const tilt = Math.acos(clamp9(ax.upY, -1, 1)) * DEG, bail = tilt > L.bailTilt;
       const counted = distance >= J.minDistance && a.t >= J.minAirTime;
       if (cfg.tricks.enabled && !bail && counted && tilt <= L.perfectTilt && impact <= L.perfectImpact) {
         air = a;
@@ -13637,7 +13798,7 @@ void main() {
         snap.height = 0;
         snap.rotation.pitch = snap.rotation.roll = snap.rotation.yaw = 0;
       }
-      snap.tilt = Math.acos(clamp8(ax.upY, -1, 1)) * DEG;
+      snap.tilt = Math.acos(clamp9(ax.upY, -1, 1)) * DEG;
       for (const fn of observers) fn(snap);
     }
     function update(dt) {
@@ -13772,7 +13933,7 @@ void main() {
       }
     };
   }
-  var TAU, DEG, clamp8, LABELS, ROTATION_TRICKS;
+  var TAU, DEG, clamp9, LABELS, ROTATION_TRICKS;
   var init_tracker = __esm({
     "common/stunts/tracker.js"() {
       init_config();
@@ -13780,7 +13941,7 @@ void main() {
       init_money2();
       TAU = Math.PI * 2;
       DEG = 180 / Math.PI;
-      clamp8 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp9 = (v, a, b) => Math.max(a, Math.min(b, v));
       LABELS = { barrelRoll: "Tonneau", backflip: "Saut en arri\xE8re", frontflip: "Saut en avant", spin: "Vrille", twoWheels: "Deux roues", perfectLanding: "Atterrissage parfait" };
       ROTATION_TRICKS = ["barrelRoll", "backflip", "frontflip", "spin"];
     }
@@ -13812,11 +13973,11 @@ void main() {
         let pitch, roll, yaw;
         const T3 = controls.trick;
         if (T3) {
-          pitch = clamp9(T3.pitch || 0, -1, 1);
-          roll = clamp9(T3.roll || 0, -1, 1);
-          yaw = clamp9(T3.yaw || 0, -1, 1);
+          pitch = clamp10(T3.pitch || 0, -1, 1);
+          roll = clamp10(T3.roll || 0, -1, 1);
+          yaw = clamp10(T3.yaw || 0, -1, 1);
         } else {
-          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp9(controls.steer, -1, 1);
+          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp10(controls.steer, -1, 1);
           pitch = thr < -0.5 || (controls.brake || 0) > 0.5 ? 1 : spin && thr > 0.5 ? -1 : 0;
           roll = spin ? 0 : st;
           yaw = spin ? st : 0;
@@ -13838,7 +13999,7 @@ void main() {
         w.x = w.y = w.z = 0;
         apply(g);
         axes(g.quaternion, ax);
-        const tiltDeg = Math.acos(clamp9(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp9(ax.rightY, -1, 1))) * DEG2;
+        const tiltDeg = Math.acos(clamp10(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp10(ax.rightY, -1, 1))) * DEG2;
         hold = tiltDeg > L.bailTilt ? A.bailHold : lean >= L.twoWheelsMin && lean <= L.twoWheelsMax && ax.upY > 0.1 ? A.holdTwoWheels : 0;
         return;
       }
@@ -13883,13 +14044,13 @@ void main() {
       }
     };
   }
-  var DEG2, clamp9;
+  var DEG2, clamp10;
   var init_air = __esm({
     "common/stunts/air.js"() {
       init_config();
       init_quat();
       DEG2 = 180 / Math.PI;
-      clamp9 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp10 = (v, a, b) => Math.max(a, Math.min(b, v));
     }
   });
 
@@ -15690,14 +15851,14 @@ ${K.spin} vrille`);
         cashEl = null;
       }
     };
-    const fmt3 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    const fmt4 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     function showCash() {
       if (!cashEl) {
         cashEl = document.createElement("div");
         cashEl.className = "ar-cash";
         document.getElementById("rw-ui").append(cashEl);
       }
-      cashEl.textContent = "$ " + fmt3(S2.save.cash);
+      cashEl.textContent = "$ " + fmt4(S2.save.cash);
     }
     const thumbCache = /* @__PURE__ */ new Map();
     const thumb = (v, paint, locked) => {
@@ -15892,7 +16053,7 @@ ${K.spin} vrille`);
             mk("Menu", "secondary", h2.quit),
             mk(spec ? "Spectateur : oui" : "Spectateur : non", spec ? "good" : "secondary", null)
           ],
-          footer: `${fmt2(S2.save.cash)} $   \xB7   Record ${fmt2(S2.save.best)}   \xB7   Missions ${S2.missions.completed()}/${S2.missions.total}`
+          footer: `${fmt3(S2.save.cash)} $   \xB7   Record ${fmt3(S2.save.best)}   \xB7   Missions ${S2.missions.completed()}/${S2.missions.total}`
         });
         title.el.classList.add("ar-title");
         const sp = title.buttons[7];
@@ -15926,8 +16087,8 @@ ${K.spin} vrille`);
         const body = el2("div", "ar-board");
         for (const m of S2.missions.view()) {
           const row2 = el2("div", "ar-mission" + (m.done ? " is-done" : ""));
-          row2.append(el2("b", "", `${m.title}  \xB7  palier ${Math.min(3, m.tier + (m.done ? 0 : 1))}/3`), el2("span", "rw-num", m.done ? "\u2714" : `+${fmt2(m.reward)} $`), el2("span", "", m.text));
-          const pc = el2("span", "rw-num", m.done ? "" : `${fmt2(m.prog)} / ${fmt2(m.goal)}`);
+          row2.append(el2("b", "", `${m.title}  \xB7  palier ${Math.min(3, m.tier + (m.done ? 0 : 1))}/3`), el2("span", "rw-num", m.done ? "\u2714" : `+${fmt3(m.reward)} $`), el2("span", "", m.text));
+          const pc = el2("span", "rw-num", m.done ? "" : `${fmt3(m.prog)} / ${fmt3(m.goal)}`);
           const bar = el2("div", "rw-bar");
           bar.style.setProperty("--v", m.done ? 1 : Math.min(1, m.prog / m.goal));
           row2.append(pc, bar);
@@ -15949,8 +16110,8 @@ ${K.spin} vrille`);
         ui.gameOver({
           title: info.title,
           rows: [
-            { label: "Score", value: fmt2(info.score) },
-            { label: "Argent gagn\xE9", value: fmt2(info.cash) + " $" },
+            { label: "Score", value: fmt3(info.score) },
+            { label: "Argent gagn\xE9", value: fmt3(info.cash) + " $" },
             { label: "V\xE9hicules d\xE9truits", value: info.destroyed },
             { label: "Temps", value: Math.floor(info.time / 60) + " min " + String(Math.floor(info.time % 60)).padStart(2, "0") + " s" },
             { label: "Recherche max", value: "\u2605".repeat(info.maxWanted) || "\u2014" },
@@ -15962,7 +16123,7 @@ ${K.spin} vrille`);
     };
     return api;
   }
-  var el2, fmt2;
+  var el2, fmt3;
   var init_screens = __esm({
     "games/arcade/screens/index.js"() {
       init_vehicles2();
@@ -15974,7 +16135,7 @@ ${K.spin} vrille`);
         if (text != null) e2.textContent = text;
         return e2;
       };
-      fmt2 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      fmt3 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     }
   });
 

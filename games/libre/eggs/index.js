@@ -2,7 +2,7 @@
 // dessin des monuments dans les cellules, découverte à l'approche, récompenses cosmétiques, journal.
 import { EGGS, COLORS, VEHICLES, START_COLORS, START_VEHICLES } from './list.js';
 import { props } from './props.js';
-import { S, SEA, biomeAt, heightAt, nearestRoad, roadAllowed, roadTangent, roadX, settlementNear, wedge } from '../../../common/world/index.js';
+import { S, SEA, biomeAt, heightAt, nearestRoad, roadAllowed, flatLand, roadTangent, roadX, settlementNear, wedge } from '../../../common/world/index.js';
 
 export { COLORS, VEHICLES };
 const RADIUS = { pyramid: 22, henge: 18, billboard: 16, leviathan: 22, windmill: 16, rooftop: 22, rooftop2: 22, dino: 20, islet: 14, waterfall: 14, treehouse: 16, gate: 14 };
@@ -40,7 +40,7 @@ function findSite(def, k, taken) {
     const i = 2 * Math.round((Math.cos(a0) * (260 + k * 190)) / (2 * S)), zc = Math.sin(a0) * (260 + k * 190), t = { x: 0, z: 0 };
     for (let n = 0; n < 900; n++) {
       const z = zc + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 18, x = roadX(i, z);
-      if (roadAllowed(x, z) < 0.99 || settlementNear(x, z) || settlementNear(x, z + 60) || settlementNear(x, z - 60)) continue;
+      if (flatLand(x, z) < 0.99 || settlementNear(x, z) || settlementNear(x, z + 60) || settlementNear(x, z - 60)) continue;
       const near = Math.abs(z - Math.round(z / S) * S); if (near < 120) continue;
       roadTangent(true, i, z, t);
       const nx = -t.z, nz = t.x, side = k % 2 ? 1 : -1, off = def.kind === 'gate' ? 0 : 16;      // n = perpendiculaire à la route

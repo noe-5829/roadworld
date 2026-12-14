@@ -107,3 +107,33 @@
 .rw-shop-row { padding-top: calc(var(--u) * .5); padding-bottom: calc(var(--u) * .5); }
 /* menu ouvert (pause, réglages…) : les notifications passent en bas pour ne pas couvrir les onglets */
 body:has(.rw-screen.rw-dim:not([hidden])) .rw-toasts { top: auto; bottom: calc(var(--u) * 3); }
+
+/* boutique « garage » (garage-shop.js) : véhicules, équipements, valeurs avant → après */
+.rw-gs { display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); }
+.rw-gs-tabs { display: flex; gap: calc(var(--u) * .8); }
+.rw-gs-body { display: grid; grid-template-columns: 1fr; gap: calc(var(--u) * 1.4); align-items: start; }
+.rw-panel-wide .rw-gs-body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.rw-gs-list { display: flex; flex-direction: column; gap: calc(var(--u) * .8); }
+.rw-gs-row { display: flex; align-items: center; gap: calc(var(--u) * 1); padding-top: calc(var(--u) * .5); padding-bottom: calc(var(--u) * .5); }
+.rw-gs-row.is-current { outline: 3px solid var(--rw-accent); outline-offset: -3px; }
+.rw-gs-row.is-locked { opacity: .85; }
+.rw-gs-name { flex: 1; display: flex; flex-direction: column; gap: calc(var(--u) * .3); min-width: 0; }
+.rw-gs-actions { display: flex; align-items: center; gap: calc(var(--u) * .6); flex-wrap: wrap; justify-content: flex-end; }
+.rw-gs-stats { background: var(--rw-surface-2); border: var(--rw-outline) solid var(--rw-ink); padding: calc(var(--u) * 1.2); display: flex; flex-direction: column; gap: calc(var(--u) * .9); }
+.rw-gs-stat { display: grid; grid-template-columns: calc(var(--u) * 8) minmax(calc(var(--u) * 6), 1fr) calc(var(--u) * 9); align-items: center; gap: calc(var(--u) * .8); font: 400 calc(var(--u) * 1.3) / 1 var(--rw-font-text); }
+.rw-gs-bar { position: relative; height: calc(var(--u) * 1.4); background: var(--rw-night); border: 2px solid var(--rw-ink); }
+.rw-gs-bar i { position: absolute; top: 0; bottom: 0; }
+.rw-gs-bar .f { left: 0; background: var(--rw-accent); }
+.rw-gs-bar .d.up { background: var(--rw-money); }
+.rw-gs-bar .d.down { background: var(--rw-red-light); }
+.rw-gs-num { text-align: right; }
+.rw-gs-num.is-up { color: var(--rw-money); }
+.rw-gs-num.is-down { color: var(--rw-red-light); }
+@media (max-width: 720px) { .rw-panel-wide .rw-gs-body { grid-template-columns: 1fr; } }
+
+/* en-tête collant (argent + onglets) : reste visible quand la fenêtre défile */
+.rw-gs-head { position: sticky; top: 0; z-index: 2; display: flex; flex-direction: column; gap: calc(var(--u) * 1); padding-bottom: calc(var(--u) * .8); background: var(--rw-surface); }
+/* boutique garage : l'icône garde sa taille, le nom prend la place restante */
+.rw-row.rw-gs-row > .rw-ico-lg { flex: 0 0 auto; }   /* plus spécifique que « .rw-row > span:first-child » */
+.rw-gs-row .rw-gs-name { flex: 1 1 0; }
+.rw-gs-row .rw-gs-actions { flex: 0 0 auto; }
