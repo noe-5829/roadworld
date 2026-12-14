@@ -48,7 +48,7 @@ export function createAirdrop(S) {
     S.camera.updateMatrixWorld(); v3.set(x, 3, z).project(S.camera);
     if (!label) { label = document.createElement('div'); label.className = 'ar-beacon-label'; document.getElementById('rw-ui').append(label); }
     const W = window.innerWidth, H = window.innerHeight, behind = v3.z > 1; let sx = (v3.x * 0.5 + 0.5) * W, sy = (-v3.y * 0.5 + 0.5) * H;
-    sx = Math.max(110, Math.min(W - 230, behind ? W - sx : sx)); sy = Math.max(130, Math.min(H - 130, sy));
+    label.textContent = txt; const hw = (label.offsetWidth || 240) / 2 + 8; sx = Math.max(hw, Math.min(W - hw, behind ? W - sx : sx)); sy = Math.max(130, Math.min(H - 130, sy));
     label.style.left = sx + 'px'; label.style.top = sy + 'px'; label.style.background = css; label.textContent = txt;
   };
   function showBadge() {                                                  // boosts actifs, sous la mini-carte

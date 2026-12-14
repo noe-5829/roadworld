@@ -40,3 +40,16 @@ Retire `games/arcade/cars/collide.js` : la collision voiture-voiture est mainten
 6. **Interface** : la carte n'est toujours pas cliquable ; des éléments sortent de l'écran ; des **icônes** pour chaque objet / caisse commune et pour les objets (touche R).
 7. Passer à travers certains objets (collisions manquantes).
 Règle inchangée : copie fidèle de Smashy Road Wanted 2, mais **aucun asset ni nom ni code de l'original** ; les assets de `assets/bibliotheque/` peuvent servir si cela convient au style (Arcade reste voxel). Noé pense aussi récupérer un code tiers « copie de SWR2 » : ne l'attends pas, garde ta version.
+
+## Retours de Noé, 14 déc. soir (Arcade)
+Il redit que ces points ne sont toujours pas faits :
+- **Tremplins → camions qui roulent dans la carte** et servent de rampes (pas de rampes fixes).
+- **Camion citerne** : il doit **exploser** (le camion haut n'explose pas, très gênant).
+- **Police** toujours trop pénible (voir sa critique détaillée plus haut). Escalade voulue : petite voiture blanche et bleue → SWAT → BRI → armée → **extraterrestres**, longtemps après.
+- **Touche A** (avance sans arrêt) doit marcher aussi dans Arcade.
+- **Mêmes biomes** que Chaos Road.
+- **Icônes** pour voir les éléments (toujours absentes, « insupportable »), et les objets qui descendent avec R ne se voient toujours pas.
+- **Nitro** : il préfère Tab (Maj fonctionne aussi, on garde les deux).
+- Routes réparées : bien.
+- Bug vu en capture : l'étiquette « CAISSE COMMUNE 38 M » (balise de largage) sortait de l'écran à gauche → corrigé par le chef (largeur mesurée).
+Nom : « Arcade » reste (pas le nom de l'autre jeu).
