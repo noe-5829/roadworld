@@ -7,3 +7,5 @@ Bug de jauge corrigé par le chef dans `common/ui/hud.css` : pas de `transition`
 
 ## Message du chef (14 déc.)
 Lot 4 fusionné. Ton `games/goofy/ui/style.css` avait écrasé mes lignes d'accueil (plus de volet Commandes ni de carte Progression) : réappliquées par le chef à la fin du fichier, **garde-les**. Reclone `main` avant ta prochaine livraison.
+
+## Note du chef, 14 déc. soir : lis `docs/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 6 »). Utilise les assets de la bibliothèque.
