@@ -7,7 +7,9 @@
 - Rampes douces ou lentes (`pente × vitesse < 2`) : pas de décollage. Petites bosses : sautillements.
 - `landed = −vy` en absolu : un atterrissage doux sur une descente compte comme un choc.
 
-**Correctif** : `common/stunts/demo/patches/loi-de-vol-physics.patch` (`git apply`, 20 lignes ajoutées, 5 retirées, uniquement `vertical()` + une fonction `groundVy`). Carrosserie balistique, roues sur le sol, écart toléré `travel` (défaut 0,12 m, réglable par préréglage : `P.travel`) qui s'accumule ; vitesse verticale du sol sur ±0,4 m ; choc d'atterrissage relatif au sol.
+**Mise à jour du 11 déc.** : `physics.js` a changé depuis ma première version (`P.crest`, `flyTurn`) : le correctif a été **refait sur le fichier actuel** (`git apply` testé sur `main`, 20 lignes ajoutées, 6 retirées, uniquement `vertical()` + une fonction `groundVy`) ; il **remplace** la branche de décollage d'origine et la loi `P.crest`, qui compare la trajectoire au sol en un seul pas (marge 0,3 m) et **ne fait décoller aucune voiture sur le terrain réel** (0 trajet sur 30 à 90, 144 et 198 km/h dans le banc, préréglage `goofy` compris ; avec ma loi : 1, 9 et 27 sur 30).
+
+**Correctif** : `common/stunts/demo/patches/loi-de-vol-physics.patch`. Carrosserie balistique, roues sur le sol, écart toléré `travel` (défaut 0,12 m, réglable par préréglage : `P.travel`) qui s'accumule ; vitesse verticale du sol sur ±0,4 m ; choc d'atterrissage relatif au sol.
 **Vérifié** : rampes = mêmes distances qu'avant dans le vrai moteur (Goofy 47 / 137 / 99 m, combo ×1,75 ; Libre 60 m ; Arcade 144 m), le jeu Libre charge sans erreur. Banc : `node common/stunts/demo/patches/banc/banc.mjs reel` (compare l'ancienne et la nouvelle loi sur 30 trajets du monde réel).
 
 **Décisions qui vous reviennent** (je ne les prends pas)

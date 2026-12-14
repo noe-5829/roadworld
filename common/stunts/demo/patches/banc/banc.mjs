@@ -52,7 +52,7 @@ if (mode === 'simple') {
     for (const [n, h] of cases) { let l = n.padEnd(24); for (const v0 of [20, 35, 50, 60]) { const G = (x, z) => h(-z), a = run(A, preset, G, 0, 0, 0, v0, 450), b = run(B, preset, G, 0, 0, 0, v0, 450); l += `${v0} m/s  A ${f(a)}`.padEnd(30) + `B ${f(b)}`.padEnd(26); } console.log(l); }
   }
 } else if (mode === 'reel') {
-  for (const preset of ['arcade', 'realistic']) for (const v0 of [25, 40, 55]) {
+  for (const preset of (process.env.PRESETS || 'arcade,realistic').split(',')) for (const v0 of [25, 40, 55]) {
     console.log(`\n${preset} · ${v0} m/s (${(v0 * 3.6).toFixed(0)} km/h) · 30 trajets de 700 m sur le terrain réel`);
     const out = {}; for (const [n, ph] of [['A actuelle', A], ['B corrigée', B]]) { const s = realStats(ph, preset, v0); out[n] = { 'vols/km': s.vk, 'trajets avec vol': s.tr + '/30', 'vol max (m)': s.vmax, 'hauteur max (m)': s.alt, 'choc max (m/s)': s.choc }; } console.table(out);
   }

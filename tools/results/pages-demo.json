@@ -1,69 +1,69 @@
 {
  "page": "demo",
  "url": "common/vehicles/demo/",
- "date": "2026-12-10T07:18:43",
+ "date": "2026-12-13T03:47:28",
  "title": "Road World · Garage des véhicules, dégâts, personnages et effets",
  "idle": {
-  "seconds": 6.23,
-  "rafFrames": 201,
-  "renderFrames": 184,
-  "fps": 29.5,
-  "rafFps": 32.2,
-  "msP50": 33.3,
-  "msP95": 33.4,
-  "msMax": 600,
+  "seconds": 6.07,
+  "rafFrames": 69,
+  "renderFrames": 42,
+  "fps": 6.9,
+  "rafFps": 11.4,
+  "msP50": 16.7,
+  "msP95": 283.3,
+  "msMax": 833,
   "calls": {
    "p50": 103,
    "p95": 105,
-   "max": 105
+   "max": 107
   },
   "tris": {
-   "p50": 68473,
-   "p95": 68473,
-   "max": 68473
+   "p50": 70729,
+   "p95": 70729,
+   "max": 70729
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 73,
+  "geometries": 74,
   "textures": 3,
   "programs": 12,
-  "pixelRatio": 0.7000000000000001,
+  "pixelRatio": 1,
   "size": [
-   560,
-   315
+   800,
+   450
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 190,
-  "load": 225,
-  "first": 665,
+  "dom": 291,
+  "load": 328,
+  "first": 1121,
   "title": null,
-  "ready_ms": 665
+  "ready_ms": 1121
  },
  "fatal": "",
- "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 30.03,
-  "rafFrames": 1718,
-  "renderFrames": 1718,
-  "fps": 57.2,
-  "rafFps": 57.2,
-  "msP50": 16.7,
-  "msP95": 16.8,
-  "msMax": 50,
+  "seconds": 29.93,
+  "rafFrames": 232,
+  "renderFrames": 232,
+  "fps": 7.8,
+  "rafFps": 7.8,
+  "msP50": 116.6,
+  "msP95": 250,
+  "msMax": 650,
   "calls": {
-   "p50": 40,
-   "p95": 104,
-   "max": 111
+   "p50": 38,
+   "p95": 109,
+   "max": 113
   },
   "tris": {
-   "p50": 39877,
-   "p95": 68857,
-   "max": 69365
+   "p50": 39373,
+   "p95": 71649,
+   "max": 71661
   },
   "points": 0,
   "lines": 0,
@@ -71,10 +71,10 @@
   "geometries": 76,
   "textures": 3,
   "programs": 12,
-  "pixelRatio": 0.6500000000000001,
+  "pixelRatio": 0.6000000000000001,
   "size": [
-   520,
-   292
+   480,
+   270
   ],
   "audio": 0
  },
@@ -121,6 +121,7 @@
   "common/people/index.js",
   "common/people/looks.js",
   "common/people/person.js",
+  "common/sky/beams.js",
   "common/sky/debug.js",
   "common/sky/dome.js",
   "common/sky/flatclouds.js",
@@ -149,6 +150,7 @@
   "common/ui/screens.css",
   "common/ui/settings.js",
   "common/ui/shop.js",
+  "common/ui/stars.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
   "common/vehicles/build.js",
@@ -170,9 +172,10 @@
   "common/vehicles/physics.js",
   "common/vehicles/traffic.js",
   "common/vehicles/vehicle.js",
+  "common/vehicles/weapons.js",
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 43.3,
- "browser": "158.0.8127.107"
+ "seconds": 66.8,
+ "browser": "158.0.8127.88"
 }

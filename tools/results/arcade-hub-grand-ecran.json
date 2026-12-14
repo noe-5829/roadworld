@@ -1,0 +1,44 @@
+{
+ "1280x720": {
+  "haut": 71,
+  "bas": 649,
+  "statut_bas": 649,
+  "coupe_bas_px": 0
+ },
+ "1440x780": {
+  "haut": 77,
+  "bas": 703,
+  "statut_bas": 703,
+  "coupe_bas_px": 0
+ },
+ "1440x800": {
+  "haut": 79,
+  "bas": 721,
+  "statut_bas": 721,
+  "coupe_bas_px": 0
+ },
+ "1440x900": {
+  "haut": -10,
+  "bas": 858,
+  "statut_bas": 910,
+  "coupe_bas_px": 10
+ },
+ "1512x860": {
+  "haut": -52,
+  "bas": 859,
+  "statut_bas": 913,
+  "coupe_bas_px": 53
+ },
+ "1680x900": {
+  "haut": -61,
+  "bas": 904,
+  "statut_bas": 961,
+  "coupe_bas_px": 61
+ },
+ "1920x1000": {
+  "haut": -67,
+  "bas": 1004,
+  "statut_bas": 1067,
+  "coupe_bas_px": 67
+ }
+}

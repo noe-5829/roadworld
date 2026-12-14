@@ -10184,6 +10184,12 @@ void main() {
     }
     return best;
   }
+  function groundVy(s, G2, dt) {
+    const sp = Math.hypot(s.vx, s.vz);
+    if (!G2 || sp < 0.5) return 0;
+    const d = 0.4 / sp;
+    return clamp5((G2(s.x + s.vx * d, s.z + s.vz * d) - G2(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
+  }
   function vertical(v, dt, c, fx2, fz, rx, rz, vf) {
     const s = v.state, P2 = v.P, W = v.world, d = v.dims, G2 = W && W.groundAt ? W.groundAt : null;
     const hw = d.track * 0.95, hl = d.wheelBase / 2;
@@ -10215,35 +10221,31 @@ void main() {
       s.y = gh + na;
       s.onGround = false;
     } else if (s.onGround) {
-      const vyG = clamp5((gh - s.y) / dt, -40, 40);
-      const yBall = s.y + s.vy * dt - 0.5 * P2.gravity * dt * dt;
+      const yBall = s.y + s.vy * dt - 0.5 * P2.gravity * dt * dt, vBall = s.vy - P2.gravity * dt, travel = P2.travel != null ? P2.travel : 0.12;
       if (c.jump && P2.jumpV > 0 && !v.destroyed) {
         s.vy = P2.jumpV;
         s.onGround = false;
         s.y += s.vy * dt;
-      } else if (s.vy > 2 && yBall > gh + 0.08) {
+      } else if (yBall > gh + travel) {
         s.onGround = false;
         s.y = yBall;
-        s.vy -= P2.gravity * dt;
-      } else if (P2.crest && (s.gt || 0) > 0.3 && yBall > gh + P2.crest) {
-        s.onGround = false;
-        s.gt = 0;
+        s.vy = vBall;
+      } else if (yBall > gh) {
         s.y = yBall;
-        s.vy -= P2.gravity * dt;
+        s.vy = vBall;
       } else {
         s.y = gh;
-        s.vy = s.vy * 0.3 + vyG * 0.7;
-        s.gt = (s.gt || 0) + dt;
+        s.vy = groundVy(s, G2, dt);
       }
     } else {
       s.vy -= P2.gravity * dt;
       s.y += s.vy * dt;
       if (s.y <= gh) {
-        s.landed = Math.max(0, -s.vy);
+        const vg = groundVy(s, G2, dt);
+        s.landed = Math.max(0, vg - s.vy);
         s.y = gh;
-        s.vy = 0;
+        s.vy = vg;
         s.onGround = true;
-        s.gt = 0;
       }
     }
     s.alt = s.y - gh;
@@ -13014,18 +13016,34 @@ ${K2.spin} vrille`);
     clearTimeout(hintT);
     hintT = setTimeout(() => hud.set("hint", null), ms || 2600);
   }
-  function setPanels(mode) {
-    GS.panelMode = mode;
-    const left = mode === 0 || mode === 1, shop = mode === 0 || mode === 2;
-    GS.hudOn = left;
-    host.ctx.ui.hud.panel(left);
-    $("gshop").hidden = !shop;
-    vo.tgt = left ? GS.panelPx() : 0;
-    host.ctx.ui.hud.set("hint", mode === 3 ? "H : r\xE9afficher les panneaux" : null);
-    if (mode === 3) {
-      clearTimeout(hintT);
-      hintT = setTimeout(() => host.ctx.ui.hud.set("hint", null), 2400);
+  function pollInput() {
+    const inp = host.ctx.input;
+    if (host.ctx.paused || GS.modalOpen) return;
+    if (!GS.started) {
+      if (inp.pressed("confirm")) $("play").click();
+      return;
     }
+    if (GS.gameOver) {
+      if (inp.pressed("confirm")) GS.respawn();
+      return;
+    }
+    for (let i = 0; i < 10; i++) if (inp.pressed("shop" + i)) {
+      GS.buyShop((i + 9) % 10);
+      return;
+    }
+    if (inp.pressed("cruise")) GS.cruise = !GS.cruise;
+    if (inp.pressed("brake") && !GS.flying && !GS.dashing) GS.cruise = false;
+    if (inp.pressed("normal")) setMode(0);
+    if (inp.pressed("fly")) setMode(GS.flying ? 0 : 1);
+    if (inp.pressed("turbo")) setMode(GS.dashing ? 0 : 2);
+    if (inp.pressed("garage")) GS.toggleGarage();
+    if (inp.pressed("upgrade")) GS.buyUpgrade();
+    if (inp.pressed("view")) {
+      GS.camMode = (GS.camMode + 1) % 3;
+      applyCamMode();
+    }
+    if (inp.pressed("dismount")) GS.toggleCar();
+    if (inp.pressed("recall")) GS.callCar();
   }
   function vehicleInfoSafe(id) {
     try {
@@ -13205,8 +13223,10 @@ ${K2.spin} vrille`);
       lastHp = 0;
       return;
     }
-    if (want > lastHp + 1e-4) veh.repair((want - lastHp) * veh.maxHp);
-    else if (Math.abs(want - lastHp) > 1e-4) {
+    if (want > lastHp + 1e-4) {
+      veh.repair((want - lastHp) * veh.maxHp);
+      if (want >= 0.999) veh.fix("all");
+    } else if (Math.abs(want - lastHp) > 1e-4) {
       veh.hp = want * veh.maxHp;
       if (veh._R && veh._R.refreshHealth) veh._R.refreshHealth();
     }
@@ -13273,6 +13293,7 @@ ${K2.spin} vrille`);
     veh.step(dt, stunt.air.filter(ctl));
     stunt.air.update(dt, ctl);
     stunt.tracker.update(dt);
+    collisions.update(dt);
     if (veh.view === "interior") cabinShadows();
     if (need > s.alt && s.dashing) {
       s.y += (need - s.alt) * Math.min(1, dt * 6);
@@ -13311,7 +13332,7 @@ ${K2.spin} vrille`);
     updateWings(dt, GS.flying);
     veh.setHeadlights(GS.daylight < 0.55);
   }
-  var save, P, keys, $, vo, kk, hintT, plainHint, ctx2, OWN, PLAYER_MODEL, realModel, GOLD, ORX, ORZ, world, fx, veh, dims, P0, head, headTarget, cabinLight, boost, wingsRig, modelId, modelColor, stunt, lastHp;
+  var save, P, keys, $, vo, hintT, plainHint, ctx2, OWN, PLAYER_MODEL, realModel, GOLD, ORX, ORZ, world, fx, collisions, veh, dims, P0, head, headTarget, cabinLight, boost, wingsRig, modelId, modelColor, stunt, lastHp;
   var init_player_1 = __esm({
     "games/goofy/player/player-1.js"() {
       init_shared();
@@ -13357,71 +13378,25 @@ ${K2.spin} vrille`);
       P.pz = 0;
       P.nitLock = false;
       GS.viewR = () => host.ctx.perf.tier && host.ctx.perf.tier.viewDistance < 400 ? 3 : 4;
-      keys = {};
+      keys = {
+        get Space() {
+          return host.ctx.input.down("handbrake");
+        },
+        get Tab() {
+          return host.ctx.input.down("nitro");
+        }
+      };
       $ = (id) => document.getElementById(id);
       vo = { cur: 0, tgt: 0, on: false };
       GS.vo = vo;
-      kk = {};
       GS.hudOn = true;
       hintT = null;
       plainHint = (html) => String(html).replace(/<kbd>(.*?)<\/kbd>/g, "[$1]").replace(/<[^>]+>/g, "");
       GS.panelMode = 0;
-      GS.isFwd = () => !!(kk.z || keys.ArrowUp);
-      GS.isBack = () => !!(kk.s || keys.ArrowDown);
-      GS.isLeft = () => !!(kk.q || keys.ArrowLeft);
-      GS.isRight = () => !!(kk.d || keys.ArrowRight);
-      addEventListener("keydown", (e) => {
-        if ((e.key || "").toLowerCase() !== "h" || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-        e.stopImmediatePropagation();
-        if (!e.repeat && GS.started && !host.ctx.paused) setPanels((GS.panelMode + 1) % 4);
-      }, true);
-      addEventListener("keydown", (e) => {
-        const key = (e.key || "").toLowerCase();
-        if (e.metaKey || e.ctrlKey || e.altKey) return;
-        if (host.ctx.paused || GS.modalOpen) return;
-        keys[e.code] = true;
-        kk[key] = true;
-        if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
-        if (e.repeat) return;
-        if (key === "g") {
-          if (e.shiftKey) GS.clearGabrielImage();
-          return;
-        }
-        if (!GS.started) {
-          if (e.code === "Enter" || e.code === "NumpadEnter") $("play").click();
-          return;
-        }
-        if (GS.gameOver) {
-          if (e.code === "Enter" || e.code === "NumpadEnter") GS.respawn();
-          return;
-        }
-        const dm = /^(Digit|Numpad)([0-9])$/.exec(e.code);
-        if (dm) {
-          GS.buyShop((+dm[2] + 9) % 10);
-          return;
-        }
-        if (key === "a") GS.cruise = !GS.cruise;
-        if ((key === "s" || e.code === "ArrowDown") && !GS.flying && !GS.dashing) GS.cruise = false;
-        if (key === "x") setMode(0);
-        if (key === "e") setMode(GS.flying ? 0 : 1);
-        if (key === "r") setMode(GS.dashing ? 0 : 2);
-        if (key === "k") GS.toggleGarage();
-        if (key === "u") GS.buyUpgrade();
-        if (key === "v") {
-          GS.camMode = (GS.camMode + 1) % 3;
-          applyCamMode();
-        }
-        if (key === "f") GS.toggleCar();
-        if (key === "c") GS.callCar();
-      });
-      addEventListener("keyup", (e) => {
-        keys[e.code] = false;
-        kk[(e.key || "").toLowerCase()] = false;
-      });
-      addEventListener("blur", () => {
-        for (const k in keys) keys[k] = false;
-        for (const k in kk) kk[k] = false;
-      });
+      GS.isFwd = () => host.ctx.input.down("accelerate");
+      GS.isBack = () => host.ctx.input.down("brake");
+      GS.isLeft = () => host.ctx.input.down("left");
+      GS.isRight = () => host.ctx.input.down("right");
       host.ctx.events.on("perf:quality", () => setR(GS.viewR()));
       ctx2 = host.ctx;
       OWN = [
@@ -13469,6 +13444,7 @@ ${K2.spin} vrille`);
         }
       };
       fx = createFx(ctx2);
+      collisions = vehicleCollisions(ctx2);
       fx.ground = world.groundAt;
       veh = null;
       dims = null;
@@ -21042,7 +21018,7 @@ ${K2.spin} vrille`);
       GS.car.position.set(B2.x - ox, B2.y, B2.z - oz);
       GS.car.rotation.set(GS.onFoot ? GS.PK.pitch : GS.pitchV, B2.yaw, GS.onFoot ? GS.PK.roll : GS.rollV);
     }
-    sky.follow({ x: px_, y: GS.P.y, z: pz_ });
+    skyGroup.position.set(px_, GS.P.y, pz_);
     water.position.set(px_, WATER, pz_);
     if (GS.onFoot) {
       avatar.g.position.set(px_, GS.P.y, pz_);
@@ -21082,6 +21058,8 @@ ${K2.spin} vrille`);
     syncCops(ox, oz);
     syncCannon(ox, oz);
     flushParticles(ox, oz);
+    sun.position.set(px_ + lightDir.x * 250, GS.P.y + lightDir.y * 250, pz_ + lightDir.z * 250);
+    sun.target.position.set(px_, GS.P.y, pz_);
     updateVehicleLook(dt);
     const spd = Math.hypot(GS.P.vx, GS.P.vz);
     if (GS.gameOver) GS.camYaw += dt * 0.3;
@@ -21458,6 +21436,7 @@ ${K2.spin} vrille`);
     }
   }
   function tick(dt) {
+    pollInput();
     if (GS.started) {
       step(dt);
       updateGoofy(dt);
@@ -21618,7 +21597,36 @@ ${K2.spin} vrille`);
         title: "Goofy",
         saveSchema: 1,
         // Goofy repart de zéro : pas de reprise de la sauvegarde de la v17 (décision de Noé).
-        bindings: { pause: ["Escape", "p"] },
+        bindings: {
+          accelerate: ["z", "ArrowUp"],
+          brake: ["s", "ArrowDown"],
+          left: ["q", "ArrowLeft"],
+          right: ["d", "ArrowRight"],
+          // Z Q S D + flèches, voiture et à pied
+          handbrake: [" "],
+          nitro: ["Tab", "Shift"],
+          cruise: ["a"],
+          fly: ["e"],
+          turbo: ["r"],
+          normal: ["x"],
+          dismount: ["f"],
+          recall: ["c"],
+          view: ["v"],
+          garage: ["k"],
+          upgrade: ["u"],
+          confirm: ["Enter"],
+          shop1: ["1"],
+          shop2: ["2"],
+          shop3: ["3"],
+          shop4: ["4"],
+          shop5: ["5"],
+          shop6: ["6"],
+          shop7: ["7"],
+          shop8: ["8"],
+          shop9: ["9"],
+          shop0: ["0"],
+          pause: ["Escape", "p"]
+        },
         // les touches de conduite sont lues au clavier brut (player/30-state.js) : dette, voir AGENT.md
         async init(ctx3) {
           host.ctx = ctx3;

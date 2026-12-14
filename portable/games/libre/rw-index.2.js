@@ -12678,6 +12678,12 @@ void main() {
     }
     return best;
   }
+  function groundVy(s, G4, dt) {
+    const sp = Math.hypot(s.vx, s.vz);
+    if (!G4 || sp < 0.5) return 0;
+    const d = 0.4 / sp;
+    return clamp6((G4(s.x + s.vx * d, s.z + s.vz * d) - G4(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
+  }
   function vertical(v, dt, c, fx2, fz, rx, rz, vf) {
     const s = v.state, P3 = v.P, W = v.world, d = v.dims, G4 = W && W.groundAt ? W.groundAt : null;
     const hw = d.track * 0.95, hl = d.wheelBase / 2;
@@ -12709,35 +12715,31 @@ void main() {
       s.y = gh + na;
       s.onGround = false;
     } else if (s.onGround) {
-      const vyG = clamp6((gh - s.y) / dt, -40, 40);
-      const yBall = s.y + s.vy * dt - 0.5 * P3.gravity * dt * dt;
+      const yBall = s.y + s.vy * dt - 0.5 * P3.gravity * dt * dt, vBall = s.vy - P3.gravity * dt, travel = P3.travel != null ? P3.travel : 0.12;
       if (c.jump && P3.jumpV > 0 && !v.destroyed) {
         s.vy = P3.jumpV;
         s.onGround = false;
         s.y += s.vy * dt;
-      } else if (s.vy > 2 && yBall > gh + 0.08) {
+      } else if (yBall > gh + travel) {
         s.onGround = false;
         s.y = yBall;
-        s.vy -= P3.gravity * dt;
-      } else if (P3.crest && (s.gt || 0) > 0.3 && yBall > gh + P3.crest) {
-        s.onGround = false;
-        s.gt = 0;
+        s.vy = vBall;
+      } else if (yBall > gh) {
         s.y = yBall;
-        s.vy -= P3.gravity * dt;
+        s.vy = vBall;
       } else {
         s.y = gh;
-        s.vy = s.vy * 0.3 + vyG * 0.7;
-        s.gt = (s.gt || 0) + dt;
+        s.vy = groundVy(s, G4, dt);
       }
     } else {
       s.vy -= P3.gravity * dt;
       s.y += s.vy * dt;
       if (s.y <= gh) {
-        s.landed = Math.max(0, -s.vy);
+        const vg = groundVy(s, G4, dt);
+        s.landed = Math.max(0, vg - s.vy);
         s.y = gh;
-        s.vy = 0;
+        s.vy = vg;
         s.onGround = true;
-        s.gt = 0;
       }
     }
     s.alt = s.y - gh;
