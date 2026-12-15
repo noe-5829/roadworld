@@ -149,6 +149,40 @@ function roads(b, x0, z0, mh) {
   };
   for (let i = Math.floor((x0 - 60) / S); i <= Math.ceil((x0 + CELL + 60) / S); i++) run(true, i);
   for (let j = Math.floor((z0 - 60) / S); j <= Math.ceil((z0 + CELL + 60) / S); j++) run(false, j);
+  fillets(b, x0, z0, mh);
+}
+// Arrondis de carrefour : chaque coin reçoit un raccord (rayon R) entre le bord de la route verticale et celui de l'horizontale.
+function fillets(b, x0, z0, mh) {
+  const t1 = { x: 0, z: 0 }, t2 = { x: 0, z: 0 };
+  for (let i = Math.floor((x0 - 80) / S); i <= Math.ceil((x0 + CELL + 80) / S); i++) {
+    for (let j = Math.floor((z0 - 80) / S); j <= Math.ceil((z0 + CELL + 80) / S); j++) {
+      const hV = isHwy(i), hH = isHwy(j);
+      if (!hV && !hH) continue;                                   // deux chemins de terre : on laisse les angles
+      let px = roadX(i, j * S), pz = roadZ(j, px);
+      px = roadX(i, pz); pz = roadZ(j, px);
+      if (px < x0 || px >= x0 + CELL || pz < z0 || pz >= z0 + CELL) continue;
+      roadTangent(true, i, pz, t1); roadTangent(false, j, px, t2);
+      const wV = halfWidth(i), wH = halfWidth(j), R = hV && hH ? 9 : 5.5, road = hV && hH ? ASPHALT : DIRT, dy = hV && hH ? 0 : -0.06;
+      const lx = -t1.z, lz = t1.x, mx = -t2.z, mz = t2.x;           // axes latéraux de chaque route
+      for (const su of [-1, 1]) for (const sv of [-1, 1]) {
+        const Kx = px + lx * su * wV + mx * sv * wH, Kz = pz + lz * su * wV + mz * sv * wH;
+        // direction sortante le long du bord vertical : du côté sv de la route horizontale ; le long du bord horizontal : du côté su
+        const eVx = t1.x * (mx * t1.x + mz * t1.z >= 0 ? sv : -sv), eVz = t1.z * (mx * t1.x + mz * t1.z >= 0 ? sv : -sv);
+        const eHx = t2.x * (lx * t2.x + lz * t2.z >= 0 ? su : -su), eHz = t2.z * (lx * t2.x + lz * t2.z >= 0 ? su : -su);
+        const Ox = Kx + (eVx + eHx) * R, Oz = Kz + (eVz + eHz) * R;  // centre du cercle de raccord
+        const P = (x, z, yy = 0) => [x - x0, mh(x - x0, z - z0) + ROAD_Y + dy + yy, z - z0];
+        const K = P(Kx, Kz), under = [K[0], K[1] - 5, K[2]], N = 6;
+        let prev = P(Kx + eVx * R, Kz + eVz * R);
+        for (let q = 1; q <= N; q++) {
+          const a0 = Math.atan2(-eHz, -eHx), a1 = Math.atan2(-eVz, -eVx);   // du bord vertical au bord horizontal, autour de O
+          let d = a1 - a0; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+          const ang = a0 + d * (q / N), cur = P(Ox + Math.cos(ang) * R, Oz + Math.sin(ang) * R);
+          b.triOut(K, prev, cur, road, under);
+          prev = cur;
+        }
+      }
+    }
+  }
 }
 
 // ----- tremplins (montée, vide, descente) et plaques de vitesse -----------------------------------------------------

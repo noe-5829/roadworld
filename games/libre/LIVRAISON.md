@@ -1,17 +1,11 @@
-# MESSAGE POUR LE CHEF
+# Livraison Libre — lot 57 (bloc A : routes + train)
 
-**Fait (assets, étape 2 : villages)**
-- Villages : maisons, auberge, forge, puits, étal, charrette, tonneaux, caisses et foin viennent de `assets/bibliotheque/village-medieval/` (plus de maisons Kenney dans les villages). Arbres de jardin = ceux de la bibliothèque. Couleurs sombres éclaircies une fois au chargement.
-- Chargés après le départ (groupe « nature ») : un village déjà construit se refait tout seul. Si un fichier manque : ancien village Kenney.
-- Coût : triangles p95 du smoke Libre 146 k → 194 k (rendu logiciel, pas M1). Les modèles du pack font 3 à 8 k triangles chacun ; le clocher (12 k) n'est pas utilisé.
-- Capture : Avant-apres-village.png (gauche = avant).
-- Code : `common/world/cities/index.js`, `models/{catalog,nature}.js`, `manifest.js`.
-
+## MESSAGE POUR LE CHEF
+**Fait**
+- Routes (`common/world/cell.js`, fonction `fillets`) : carrefours arrondis (raccords de 9 m entre autoroutes, 5,5 m autoroute/chemin), vus en capture en (1400,50). Valable pour Libre et Chaos Road (code commun).
+- Train (`games/libre/trains/index.js`, lot 36 enfin repris) : il entre/sort sous terre aux deux bouts (plus de disparition brutale), rails et trains posés sur le relief dessiné, choix du tronçon avec hystérésis (plus de saut), plus de traversée de route.
+- Contrôles : check-imports OK, check-licenses OK, smoke libre 0 erreur (tris p95 212 k), smoke arcade lancé.
 **Pas fait**
-- Fermes (ferme-batiments : 1,5 à 8 k triangles par bâtiment, lourd), panneaux, véhicules de décor, maisons de bord de route (toujours en code).
-- Routes : largeur, raccords de carrefours, courbes, marquages, écart route lointaine/proche. Textures de sol Goofy.
-- Fumée de cheminée des maisons médiévales (cheminée de position inconnue, retirée).
-
-**Bloquant** : rien. Aucune mesure sur vrai M1.
-
-Checks : check-imports OK, check-licenses OK, smoke libre 0 erreur.
+- Blocs A (largeur, marquages aux carrefours, ponts/tunnels, écart route proche/lointaine), B (assets), C (≤150 k tris), D : à enchaîner dans les lots suivants.
+- Aucune mesure sur vrai M1 (rendu logiciel).
+**Bloquant** : rien.
