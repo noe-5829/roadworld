@@ -8578,6 +8578,42 @@ void main() {
     };
     for (let i = Math.floor((x0 - 60) / S); i <= Math.ceil((x0 + CELL + 60) / S); i++) run(true, i);
     for (let j = Math.floor((z0 - 60) / S); j <= Math.ceil((z0 + CELL + 60) / S); j++) run(false, j);
+    fillets(b, x0, z0, mh);
+  }
+  function fillets(b, x0, z0, mh) {
+    const t1 = { x: 0, z: 0 }, t2 = { x: 0, z: 0 };
+    for (let i = Math.floor((x0 - 80) / S); i <= Math.ceil((x0 + CELL + 80) / S); i++) {
+      for (let j = Math.floor((z0 - 80) / S); j <= Math.ceil((z0 + CELL + 80) / S); j++) {
+        const hV = isHwy(i), hH = isHwy(j);
+        if (!hV && !hH) continue;
+        let px = roadX(i, j * S), pz = roadZ(j, px);
+        px = roadX(i, pz);
+        pz = roadZ(j, px);
+        if (px < x0 || px >= x0 + CELL || pz < z0 || pz >= z0 + CELL) continue;
+        roadTangent(true, i, pz, t1);
+        roadTangent(false, j, px, t2);
+        const wV = halfWidth(i), wH = halfWidth(j), R2 = hV && hH ? 9 : 5.5, road = hV && hH ? ASPHALT2 : DIRT, dy = hV && hH ? 0 : -0.06;
+        const lx = -t1.z, lz = t1.x, mx = -t2.z, mz = t2.x;
+        for (const su of [-1, 1]) for (const sv of [-1, 1]) {
+          const Kx = px + lx * su * wV + mx * sv * wH, Kz = pz + lz * su * wV + mz * sv * wH;
+          const eVx = t1.x * (mx * t1.x + mz * t1.z >= 0 ? sv : -sv), eVz = t1.z * (mx * t1.x + mz * t1.z >= 0 ? sv : -sv);
+          const eHx = t2.x * (lx * t2.x + lz * t2.z >= 0 ? su : -su), eHz = t2.z * (lx * t2.x + lz * t2.z >= 0 ? su : -su);
+          const Ox = Kx + (eVx + eHx) * R2, Oz = Kz + (eVz + eHz) * R2;
+          const P3 = (x, z, yy = 0) => [x - x0, mh(x - x0, z - z0) + ROAD_Y + dy + yy, z - z0];
+          const K = P3(Kx, Kz), under = [K[0], K[1] - 5, K[2]], N2 = 6;
+          let prev = P3(Kx + eVx * R2, Kz + eVz * R2);
+          for (let q = 1; q <= N2; q++) {
+            const a0 = Math.atan2(-eHz, -eHx), a1 = Math.atan2(-eVz, -eVx);
+            let d = a1 - a0;
+            if (d > Math.PI) d -= 2 * Math.PI;
+            if (d < -Math.PI) d += 2 * Math.PI;
+            const ang = a0 + d * (q / N2), cur2 = P3(Ox + Math.cos(ang) * R2, Oz + Math.sin(ang) * R2);
+            b.triOut(K, prev, cur2, road, under);
+            prev = cur2;
+          }
+        }
+      }
+    }
   }
   function features(env2, cx, cz, F) {
     const f = roadFeatures(cx, cz, CELL), { b, x0, z0 } = env2;
@@ -17887,6 +17923,19 @@ ${K.spin} vrille`);
     group.add(holder);
     const model = cloneSkinned(THREE2, m.scene);
     holder.add(model);
+    if (m.merged) {
+      let carrier = null;
+      const drop = [];
+      model.traverse((q) => {
+        if (q.isSkinnedMesh) {
+          if (!carrier) carrier = q;
+          else drop.push(q);
+        }
+      });
+      for (const q of drop) q.parent.remove(q);
+      carrier.geometry = m.merged.geometry;
+      carrier.material = m.merged.material;
+    }
     if (o.shadows !== false) model.traverse((q) => {
       if (q.isMesh) q.castShadow = true;
     });
@@ -17954,7 +18003,7 @@ ${K.spin} vrille`);
       detail: 0,
       glb: true,
       legacy: spec.legacy,
-      info: { height: H, length: L3, radius: Math.max(L3, H) * 0.45, triangles: m.tris, drawCalls: m.meshes, walkSpeed: spec.walk, runSpeed: spec.run },
+      info: { height: H, length: L3, radius: Math.max(L3, H) * 0.45, triangles: m.tris, drawCalls: m.merged ? 1 : m.meshes, walkSpeed: spec.walk, runSpeed: spec.run },
       play(a, p) {
         C2.anim = a;
         C2.speed = p && p.speed !== void 0 ? p.speed : a === "run" ? spec.run : a === "walk" ? spec.walk : 0;
@@ -19259,10 +19308,10 @@ ${K.spin} vrille`);
       }
       return best;
     };
-    const WAIT = 25, TL = (len) => (SEG3 - 2 * MARGIN - len) / V2;
+    const WAIT = 25, TL = (len) => (SEG3 - 2 * MARGIN + len) / V2;
     function schedule(idx, k, now, len) {
       const run = TL(len), cyc = run + WAIT, c = (now + hash(idx, k) * cyc) % cyc, zA = k * SEG3 + MARGIN, span = SEG3 - 2 * MARGIN;
-      const dir = hash(k, idx + 7) < 0.5 ? 1 : -1, visible = c < run, s = len / 2 + (visible ? V2 * c : 0);
+      const dir = hash(k, idx + 7) < 0.5 ? 1 : -1, visible = c < run, s = -len / 2 + (visible ? V2 * c : 0);
       return { z: dir > 0 ? zA + s : zA + span - s, dir, visible };
     }
     function rebuild(idx, kc) {
@@ -19369,13 +19418,16 @@ ${K.spin} vrille`);
       tr.boxes.length = 0;
       tr.g.visible = st.visible;
       if (!st.visible) return;
+      const zA = k * SEG3 + MARGIN, span = SEG3 - 2 * MARGIN;
       for (const w of tr.wag) {
         const z = st.z + st.dir * w.userData.off, x = trackX(idx, z), z2 = z + 2 * st.dir, x2 = trackX(idx, z2);
-        const y = world2.terrainAt(x, z) + 0.5, y2 = world2.terrainAt(x2, z2) + 0.5;
+        const dEnd = Math.min(z - zA, zA + span - z), u = Math.min(1, Math.max(0, dEnd / 30)), sink = 5 * (1 - u * u * (3 - 2 * u));
+        const y = world2.terrainAt(x, z) + 0.5 - sink, y2 = world2.terrainAt(x2, z2) + 0.5 - sink;
         w.position.set(x, y, z);
         w.rotation.set(0, 0, 0);
         w.lookAt(x2, y2, z2);
-        tr.boxes.push({ x, z, hl: w.userData.len / 2, y });
+        w.visible = sink < 4.9;
+        if (sink < 1.5) tr.boxes.push({ x, z, hl: w.userData.len / 2, y });
       }
     }
     const api = {

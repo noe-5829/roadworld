@@ -99,12 +99,7 @@ export function createHub(ctx) {
     const src = v.lastHitBy, byPlayer = !!src && (src.isPlayer || src.team === 'player' || src === S.player.vehicle);
     const cid = v.chainId || (v.chainId = S.nextChain()), big = Math.min(2.6, 0.6 + v.m.l * 0.14);
     S.shakeAt(v.x, v.z, 0.6 * big);
-    S.grid.forEachInRadius(v.x, v.z, 8, (o) => {
-      if (o === v || o.destroyed || o.dead) return;
-      const dx = o.x - v.x, dz = o.z - v.z, d = Math.hypot(dx, dz) || 1, k = 1 - d / 8;
-      o.chainId = cid; if (!o.fly) { o.vx += dx / d * 9 * k / Math.max(0.5, o.mass); o.vz += dz / d * 9 * k / Math.max(0.5, o.mass); o.vy = Math.max(o.vy, 3 * k); o.air = true; }
-      S.hurt(o, (30 + big * 22) * k, src);
-    });
+    S.grid.forEachInRadius(v.x, v.z, 8, (o) => { if (o !== v && !o.destroyed && !o.dead) o.chainId = cid; });   // les dégâts et le souffle viennent du module ; ici on ne propage que l'identifiant de chaîne (missions)
     S.blast(v.x, v.z, 8 * big / 1.4, src, cid);
     if (v.model === 'citerne') {                                           // la citerne explose en grand : boule de feu, onde de choc, voitures proches soufflées
       for (let k = 0; k < 4; k++) S.fx.explosion(v.x + (Math.random() - 0.5) * 5, 0.6 + k * 0.5, v.z + (Math.random() - 0.5) * 6, 1.4 + k * 0.2);

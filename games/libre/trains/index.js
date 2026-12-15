@@ -25,10 +25,10 @@ export function createTrains(ctx, world) {
   const nearestHwy = (x) => { let best = 0, bd = 1e9; for (let i = Math.floor(x / 700) - 2; i <= Math.ceil(x / 700) + 2; i++) if (isHwy(i)) { const d = Math.abs(roadX(i, 0) - x); if (d < bd) { bd = d; best = i; } } return best; };
 
   // ----- horaire : le train traverse le tronçon dans UN SEUL sens (fixe pour ce tronçon), puis disparaît hors de vue un moment et repart du même bout -----
-  const WAIT = 25, TL = (len) => (SEG - 2 * MARGIN - len) / V;
+  const WAIT = 25, TL = (len) => (SEG - 2 * MARGIN + len) / V;
   function schedule(idx, k, now, len) {
     const run = TL(len), cyc = run + WAIT, c = (now + hash(idx, k) * cyc) % cyc, zA = k * SEG + MARGIN, span = SEG - 2 * MARGIN;
-    const dir = hash(k, idx + 7) < 0.5 ? 1 : -1, visible = c < run, s = len / 2 + (visible ? V * c : 0);
+    const dir = hash(k, idx + 7) < 0.5 ? 1 : -1, visible = c < run, s = -len / 2 + (visible ? V * c : 0);     // le train entre entièrement hors de la voie (sous terre) et en ressort de l'autre côté
     return { z: dir > 0 ? zA + s : zA + span - s, dir, visible };
   }
 
@@ -91,11 +91,13 @@ export function createTrains(ctx, world) {
   function place(tr, idx, k, now) {
     const st = schedule(idx, k, now, tr.total); tr.st = st; tr.boxes.length = 0; tr.g.visible = st.visible;
     if (!st.visible) return;
+    const zA = k * SEG + MARGIN, span = SEG - 2 * MARGIN;
     for (const w of tr.wag) {
       const z = st.z + st.dir * w.userData.off, x = trackX(idx, z), z2 = z + 2 * st.dir, x2 = trackX(idx, z2);
-      const y = world.terrainAt(x, z) + 0.5, y2 = world.terrainAt(x2, z2) + 0.5;     // le relief DESSINÉ (pas la formule) : ni rails flottants ni rails enterrés
-      w.position.set(x, y, z); w.rotation.set(0, 0, 0); w.lookAt(x2, y2, z2);
-      tr.boxes.push({ x, z, hl: w.userData.len / 2, y });
+      const dEnd = Math.min(z - zA, zA + span - z), u = Math.min(1, Math.max(0, dEnd / 30)), sink = 5 * (1 - u * u * (3 - 2 * u));     // aux deux bouts de la voie le train sort de terre (plus d'apparition en plein air)
+      const y = world.terrainAt(x, z) + 0.5 - sink, y2 = world.terrainAt(x2, z2) + 0.5 - sink;     // le relief DESSINÉ (pas la formule) : ni rails flottants ni rails enterrés
+      w.position.set(x, y, z); w.rotation.set(0, 0, 0); w.lookAt(x2, y2, z2); w.visible = sink < 4.9;
+      if (sink < 1.5) tr.boxes.push({ x, z, hl: w.userData.len / 2, y });                   // pas de collision tant qu'il est sous terre
     }
   }
 

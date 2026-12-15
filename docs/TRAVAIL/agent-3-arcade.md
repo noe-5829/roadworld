@@ -53,3 +53,8 @@ Il redit que ces points ne sont toujours pas faits :
 - Routes réparées : bien.
 - Bug vu en capture : l'étiquette « CAISSE COMMUNE 38 M » (balise de largage) sortait de l'écran à gauche → corrigé par le chef (largeur mesurée).
 Nom : « Arcade » reste (pas le nom de l'autre jeu).
+
+## Retour du chef sur ta v7 (15 déc.)
+Fusionné : tout `games/arcade` (chocs via `vehicleCollisions`, préchargement). **Pas fusionné : `games/goofy/police/police.js`** (5 étoiles + Blindé), car il importe `render/render.js` et `world/world.js` (monde commun) alors que `main` a Chaos Road v17 avec `render-1.js`, `world-1.js`, `world-2.js` (pas de `hwyK` ni `solidPushObj`). Ton fichier est conservé dans `docs/requests/police-goofy-agent3-v7-monde-commun.js.txt`. **À faire :** repars de `games/goofy/police/police.js` actuel de `main`, applique seulement le passage à 5 étoiles et le Blindé, garde les imports v17, vérifie avec le smoke.
+Le chef a remis dans Arcade : étiquette de largage (`eggs/airdrop.js`), touche A et nitro Tab (`game.js`, `onfoot/player.js`), citerne qui explose en grand (`hub.js`). **Reclone `main` avant de livrer** pour ne pas les écraser.
+Toujours attendus : camions-rampes, police (escalade jusqu'aux extraterrestres), icônes, biomes, carte cliquable, roues, cubes noirs.

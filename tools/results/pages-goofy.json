@@ -1,17 +1,17 @@
 {
  "page": "goofy",
  "url": "games/goofy/",
- "date": "2026-12-15T07:06:12",
+ "date": "2026-12-15T13:24:07",
  "title": "Road World · Chaos Road",
  "idle": {
-  "seconds": 6.2,
-  "rafFrames": 271,
+  "seconds": 6.17,
+  "rafFrames": 285,
   "renderFrames": 1,
   "fps": 0.2,
-  "rafFps": 43.7,
+  "rafFps": 46.2,
   "msP50": 16.7,
   "msP95": 16.8,
-  "msMax": 1650,
+  "msMax": 1233,
   "calls": {
    "p50": 947,
    "p95": 947,
@@ -25,9 +25,9 @@
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 129,
-  "textures": 4,
-  "programs": 30,
+  "geometries": 131,
+  "textures": 5,
+  "programs": 61,
   "pixelRatio": 1,
   "size": [
    800,
@@ -36,11 +36,11 @@
   "audio": 0
  },
  "timing": {
-  "dom": 477,
-  "load": 480,
-  "first": 1337,
-  "title": 2225,
-  "ready_ms": 2225
+  "dom": 397,
+  "load": 398,
+  "first": 1294,
+  "title": 1703,
+  "ready_ms": 1703
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
@@ -48,29 +48,29 @@
  "started_via": "Jouer",
  "start": {
   "seconds": 6.03,
-  "rafFrames": 91,
-  "renderFrames": 86,
-  "fps": 14.3,
-  "rafFps": 15.1,
-  "msP50": 66.7,
-  "msP95": 99.9,
+  "rafFrames": 68,
+  "renderFrames": 64,
+  "fps": 10.6,
+  "rafFps": 11.3,
+  "msP50": 99.9,
+  "msP95": 133.3,
   "msMax": 167,
   "calls": {
-   "p50": 177,
-   "p95": 181,
-   "max": 183
+   "p50": 173,
+   "p95": 177,
+   "max": 177
   },
   "tris": {
-   "p50": 312047,
-   "p95": 312575,
-   "max": 433329
+   "p50": 308641,
+   "p95": 432225,
+   "max": 433797
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 134,
-  "textures": 8,
-  "programs": 31,
+  "geometries": 130,
+  "textures": 9,
+  "programs": 62,
   "pixelRatio": 0.7000000000000001,
   "size": [
    560,
@@ -80,30 +80,30 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.1,
-  "rafFrames": 672,
-  "renderFrames": 672,
-  "fps": 22.3,
-  "rafFps": 22.3,
-  "msP50": 50,
-  "msP95": 50.1,
-  "msMax": 117,
+  "seconds": 30.12,
+  "rafFrames": 501,
+  "renderFrames": 501,
+  "fps": 16.6,
+  "rafFps": 16.6,
+  "msP50": 50.1,
+  "msP95": 83.4,
+  "msMax": 133,
   "calls": {
-   "p50": 179,
-   "p95": 206,
-   "max": 240
+   "p50": 175,
+   "p95": 195,
+   "max": 213
   },
   "tris": {
-   "p50": 295167,
-   "p95": 335369,
-   "max": 361549
+   "p50": 283841,
+   "p95": 323517,
+   "max": 344605
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 159,
-  "textures": 8,
-  "programs": 31,
+  "geometries": 145,
+  "textures": 23,
+  "programs": 62,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -121,10 +121,14 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "[.WebGL-0x36dc00dddc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x36dc00dddc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x1cec00da9c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x1cec00da9c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
+  "assets/bibliotheque/animaux-animes/Deer.glb",
+  "assets/bibliotheque/animaux-animes/Fox.glb",
+  "assets/bibliotheque/animaux-animes/Stag.glb",
+  "assets/bibliotheque/animaux-animes/Wolf.glb",
   "assets/fonts/PixelifySans-Medium.woff2",
   "assets/fonts/Silkscreen-Regular.woff2",
   "common/core/api-version.js",
@@ -273,6 +277,7 @@
   "games/goofy/world/world-3.js",
   "games/goofy/world/world-4.js",
   "games/goofy/world/world-5.js",
+  "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
  "seconds": 50.0,

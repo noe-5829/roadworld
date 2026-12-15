@@ -199,3 +199,9 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 15 déc. — lot 56
 - Arcade : la **citerne** explose en grand quand elle est détruite (4 boules de feu, onde de choc de 14 m, voitures proches soufflées, +150 points). Non testé en jeu (aucun moyen d'en faire apparaître une à la main) ; smoke 0 erreur. Le « camion haut qui n'explose pas » de Noé n'est pas identifié : à préciser (quel véhicule ?).
+
+## 15 déc. — lot 58
+- Agent 7 vague D : monstres de biome, boss, araignée et animaux de bibliothèque (12 animés) remis sur Chaos Road v17 (via `common/creatures`, chargement à la demande). Smoke Chaos Road 0 erreur (199 appels, 327 k tris).
+- Agent 3 v7 : Arcade fusionné (chocs via le module, préchargement, `collide.js` supprimé). **Police Chaos Road 5 étoiles non fusionnée** (imports du monde commun ; fichier gardé dans `docs/requests/`, agent 3 doit la refaire sur la v17).
+- Agent 1 zip 57 : carrefours arrondis (`cell.js`, valable Libre et Chaos Road), train qui entre et sort sous terre, rails sur le relief. Libre 0 erreur (212 k tris).
+- Remis après fusion : étiquette de largage, touche A, nitro Tab, citerne (Arcade).

@@ -1,5 +1,5 @@
 {
- "version": "cda77e3c883b",
+ "version": "7ffe7fba444a",
  "files": [
   "./",
   "LICENSE",
@@ -635,7 +635,7 @@
   "common/world/vehicle-world.js",
   "common/world/water.js",
   "games/arcade/",
-  "games/arcade/cars/collide.js",
+  "games/arcade/cars/hit-peds.js",
   "games/arcade/cars/track.js",
   "games/arcade/cars/vehicle.js",
   "games/arcade/data/characters.js",
