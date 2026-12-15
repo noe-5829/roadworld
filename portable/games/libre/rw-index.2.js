@@ -7799,7 +7799,7 @@ void main() {
       inCell2 = (env2, x, z) => x >= env2.x0 && x < env2.x0 + env2.cell && z >= env2.z0 && z < env2.z0 + env2.cell;
       pick = (r, list) => list[Math.floor(r() * list.length) % list.length];
       SMOKE = null;
-      MED = ["lib_v_house1", "lib_v_house3", "lib_v_house4", "lib_v_house1", "lib_v_house3", "lib_v_house2"];
+      MED = ["lib_v_house4", "lib_v_house3", "lib_v_house4", "lib_v_house3", "lib_v_house1", "lib_v_house4"];
     }
   });
 
@@ -8111,15 +8111,15 @@ void main() {
       init_roads();
       SPACING2 = 120;
       LIBH = {
-        house: ["lib_v_house1", "lib_v_house3", "lib_v_house4", "lib_v_house2"],
+        house: ["lib_v_house4", "lib_v_house3", "lib_v_house1", "lib_v_house4"],
         cabin: ["lib_v_house3", "lib_v_house1"],
         cabinS: ["lib_v_house3", "lib_v_house1"],
         barn: ["lib_f_barn", "lib_f_small", "lib_f_open", "lib_f_barn", "lib_f_silo", "lib_f_siloh", "lib_f_mill", "lib_f_coop"],
-        igloo: ["lib_v_stable", "lib_v_house4"],
-        adobe: ["lib_v_house2", "lib_v_house4", "lib_v_house1"],
-        hut: ["lib_v_stable", "lib_v_gazebo", "lib_v_house4"],
-        hutJ: ["lib_v_gazebo", "lib_v_stable"],
-        west: ["lib_v_sawmill", "lib_f_open", "lib_v_stable", "lib_f_coop", "lib_v_house2"],
+        igloo: ["lib_v_house4", "lib_v_house3"],
+        adobe: ["lib_v_house4", "lib_v_house3", "lib_v_house1"],
+        hut: ["lib_v_gazebo", "lib_v_house4"],
+        hutJ: ["lib_v_gazebo"],
+        west: ["lib_f_open", "lib_f_coop", "lib_v_house4", "lib_f_open"],
         stilt: ["lib_v_house4", "lib_v_gazebo"]
       };
     }

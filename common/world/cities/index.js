@@ -109,7 +109,7 @@ function city(env, s) {
   env.excl.push(s.x, s.z, s.r0 + 30);
 }
 
-const MED = ['lib_v_house1', 'lib_v_house3', 'lib_v_house4', 'lib_v_house1', 'lib_v_house3', 'lib_v_house2'];     // village médiéval de la bibliothèque de Noé
+const MED = ['lib_v_house4', 'lib_v_house3', 'lib_v_house4', 'lib_v_house3', 'lib_v_house1', 'lib_v_house4'];     // village médiéval de la bibliothèque de Noé
 function village(env, s) {
   const med = MED.every((m) => env.M.has(m)) && env.M.has('lib_v_inn');
   const r = rng(s.seed * 7 + 5), y = s.h, n = 7 + Math.floor(r() * 4);
