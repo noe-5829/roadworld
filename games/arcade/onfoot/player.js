@@ -91,7 +91,9 @@ export function createPlayer(S) {
       const v = P.vehicle, p = P.person;
       if (v && !v.destroyed) {
         const c = v.ctrl;
-        c.throttle = i.down('accelerate') ? 1 : i.down('brake') ? -1 : 0;
+        if (i.pressed('cruise')) P.autoRun = !P.autoRun;                // touche A : accélération automatique (comme dans Chaos Road)
+        if (i.down('brake')) P.autoRun = false;
+        c.throttle = i.down('accelerate') || P.autoRun ? 1 : i.down('brake') ? -1 : 0;
         c.steer = i.axis('left', 'right'); c.handbrake = i.down('handbrake'); c.nitro = i.down('nitro'); c.jump = false;
         if (i.pressed('fire')) P.fire(false); else if (i.down('fire') && v.def.armed) P.fire(true);
       } else if (p && p.state === 'walk') {

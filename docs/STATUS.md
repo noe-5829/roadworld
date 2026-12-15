@@ -193,3 +193,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - L'agent 6 a de nouveau écrasé mes lignes (pause, bandeau d'aide, accueil Chaos Road, triche 10 M) : remises. À lui rappeler.
 - Grandes missions écrites pour les agents 2 et 1 (`docs/TRAVAIL/agent-2.md`, `agent-1.md`).
 - Smoke : Chaos Road 0 erreur (206 appels, 335 k tris), Libre 0 (68, 221 k), Arcade 0 (84). Assets 98/316 (31 %).
+
+## 15 déc. — lot 55
+- Arcade : touche **A** = accélération automatique (se coupe en freinant), nitro sur **Tab** (Maj et 1 gardés), rappel dans la barre d'aide. Testé en jeu : après A, la vitesse monte à 188 et la mission « Pied au plancher » se valide. 0 erreur.
