@@ -1,3 +1,21 @@
+# Livraison — Agent 3 (Arcade + police de Goofy), v7 — 11 déc.
+
+## MESSAGE POUR LE CHEF
+**Fait**
+- **Police de Goofy** (`games/goofy/police/police.js`, seul fichier touché dans Goofy) : **5 étoiles** (`STAR_MAX = 5`, seuils 18 / 50 / 100 / 170 / 260), renforts à chaque niveau, nouveau véhicule lourd **« Blindé »** au 5e niveau (4 hommes d'équipage, fusils, 520 PV, plaques de blindage et pare-buffle ; jusqu'à 9 voitures à la fois), éperonnages de police plus violents (seuil 4, ×0,62, plafonné à 36). Les agents sortent, tirent et remontent, les policiers se tuent, comme avant. Vérifié : page Goofy sans erreur (smoke), 5 étoiles forcées → un Blindé et un intercepteur en poursuite, Blindé et agents vus en capture.
+- **Arcade, chocs voiture contre voiture** : mon code (`cars/collide.js`) est supprimé, le jeu utilise `vehicleCollisions` de `common/vehicles` (plus de dégâts doublés) ; il reste seulement `cars/hit-peds.js` (voitures contre piétons).
+- **Arcade, chargement réseau lent** (`docs/requests/8-7-arcade-chargement-reseau-lent.md`) : tous les modules sont préchargés en parallèle (`games/arcade/make-preload.py` régénère la liste dans `index.html`). Mesure officielle `smoke.py network --only arcade` : **réseau lent 9,4 s sans gzip, 5,4 s avec gzip** (cible ≤ 10 s), réseau correct 2,5 s ; 1,4 Mo (dont 589 Ko de three.min.js, hors de mon dossier), 139 requêtes, 0 erreur. Aucun contenu retiré.
+- **Arcade, lot du 9 déc.** (déjà dans la v6 : audit du sol, tremplins à sens unique, début protégé, boosts largués avec raretés, score, arrestation, maisons cubiques) conservé.
+- Contrôles passés : `check-imports` OK, `check-licenses` OK (694 fichiers), `smoke pages --only arcade` et `--only goofy` : 0 erreur ; capture d'écran d'Arcade et de Goofy regardées.
+
+**Pas fait**
+- Les **vraies étoiles** de l'agent 6 (5 branches, jaune pleine / contour) ne sont pas encore dans `common/ui` : Arcade et Goofy envoient `hud.set('wanted', n)` ; Goofy affiche aujourd'hui 6 emplacements pour 5 étoiles (réglage du HUD commun, pas de mon dossier).
+- Arcade reste en 9,4 s en réseau lent sans gzip : la marge est faible, le gros poste est `three.min.js` (589 Ko) et le total commun ; un serveur avec gzip donne 5,4 s.
+- Terrain d'Arcade plat, pas de test sur vraie carte graphique ni au tactile.
+
+**Bloquant** : rien. (À noter : `precache.json` / `sw.js` doivent contenir les nouveaux fichiers d'Arcade et ne plus citer `games/arcade/cars/collide.js`.)
+
+---
 # Livraison — Arcade (« Agent 3 » des issues / mission 7), v6 (consignes du 9 déc. + vague D)
 
 ## Cette livraison (v6)

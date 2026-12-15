@@ -7,10 +7,11 @@ import { createWorld } from './world/index.js';
 import { biomeOf, CELL, roadAt, isWater } from './world/layout.js';
 import { createFx } from './gfx/fx.js';
 import { createHub } from './hub.js';
-import { collideVehicles, collidePeds } from './cars/collide.js';
+import { collidePeds } from './cars/hit-peds.js';
 import { removeVehicle } from './cars/vehicle.js';
 import { track } from './cars/track.js';
 import { createCrowd } from '../../common/people/index.js';
+import { vehicleCollisions } from '../../common/vehicles/index.js';
 import { syncPed, removePed } from './people/ped.js';
 import { createTraffic } from './traffic/index.js';
 import { createPolice } from './police/index.js';
@@ -69,6 +70,8 @@ export default defineGame({
       loadRadius: 118,
     });
     S.fx.module.ground = (x, z) => world.groundAt(x, z, 0);
+    S.vcol = vehicleCollisions(ctx);                           // chocs voiture contre voiture : dans le module (dégâts, rebond, explosion en chaîne)
+    ctx.events.on('vehicle:collision', (e) => { const rel = e.relSpeed || 0; e.a.lastHitBy = e.b; e.b.lastHitBy = e.a; S.onVehicleHit(e.a, e.b, rel); const law = e.a.team === 'law' ? e.a : e.b.team === 'law' ? e.b : null, pl = e.a.isPlayer ? e.a : e.b.isPlayer ? e.b : null; if (law && pl && rel > 4) S.hurt(pl, (rel - 4) * 1.2, law); if (pl) S.shake(Math.min(0.8, rel / 20)); });
     ctx.events.on('vehicle:crash', (e) => { if (e.vehicle.isPlayer) S.shake(Math.min(0.8, e.impulse / 22)); });
     stage = createStage(ctx);
     garage = createGarage(S, stage);
@@ -124,7 +127,7 @@ export default defineGame({
       if (!v.fly && !v.destroyed && v.state.onGround && S.wif.surface(v.x, v.z) === 'water') S.hurt(v, 22 * dt, null);
       S.grid.update(v, v.x, v.z);
     }
-    for (const v of list) if (!v.dead && !v.fly) collideVehicles(S, v);
+    S.vcol.update(dt);
     for (const v of list) if (!v.dead && !v.fly && (Math.abs(v.vx) + Math.abs(v.vz) > 3) && !(v.team === 'law' && S.peds.length === 0)) collidePeds(S, v);
     for (const p of S.peds.slice()) { if (p.hitCd > 0) p.hitCd -= dt; if (p.state !== 'fly') syncPed(S, p, dt); }
     if (S.player.person && S.player.person.hitCd === undefined) S.player.person.hitCd = 0;

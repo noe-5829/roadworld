@@ -6,6 +6,10 @@ Jeu de destruction et de poursuites, vue isométrique, police à 6 niveaux, insp
 ## Jouer
 **Z Q S D** ou **flèches** (au volant **comme à pied** : Z/↑ avancer, S/↓ frein puis marche arrière / reculer, Q/← et D/→ tourner : à pied le personnage avance dans le sens où il regarde) · **Espace** frein à main (dérapage ; à pied : saut) · **Maj** ou **1** nitro (à pied : courir) · **E** sortir / monter (vole n'importe quel véhicule proche) · **F** ou **Entrée** tirer — **seuls le Char (obus, appui) et le Camion Lance-Flammes (jet de feu, maintenu) sont armés** ; les autres véhicules affichent une explication · **R** (ou **2**) kit de réparation · **M** carte (cliquer pour poser une destination ; bouton Missions) · **C** zoom caméra · **Échap/P** pause. Le gros bouton rouge fait comme E (ou F si le véhicule est armé). Commandes réassignables dans Réglages. Les feux arrière (module véhicules) s'allument au freinage et en marche arrière.
 
+## Fait (11 déc.)
+- Chocs voiture contre voiture : `vehicleCollisions` de `common/vehicles` (mon `cars/collide.js` est supprimé ; `cars/hit-peds.js` garde les piétons). Chargement : `make-preload.py` génère les `<link rel="modulepreload">` de `index.html` (à relancer quand les imports changent) → 9,4 s en réseau lent sans gzip, 5,4 s avec.
+- Police de Goofy (`games/goofy/police/police.js`) : 5 étoiles + Blindé.
+
 ## Fait (9 déc., `docs/TRAVAIL/agent-3-arcade.md` + vague D) — ne pas refaire
 - **Sol et collisions** : audit de 6 400 cellules (immeubles / décor sur la chaussée) → les blocs commencent maintenant après la route DE CHAQUE CÔTÉ (autoroute 18 m, rue 12 m), le décor est borné au bloc (`G.prop`), les rangées de commerces tiennent dans le bloc. Plus aucun objet sur une route dans l'audit.
 - **Camions tremplins à sens unique** (`G.ramp` + `world/iface.js`) : on monte par le bas ; le bout haut est un mur pour qui arrive par le mauvais côté (véhicules PNJ compris, qui font alors demi-tour) ; flancs pleins en châssis de camion avec roues. Testé dans les deux sens.

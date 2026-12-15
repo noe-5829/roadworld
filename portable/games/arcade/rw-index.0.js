@@ -5,8 +5,8 @@
     if (err) throw err[0];
     try {
       return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-    } catch (e2) {
-      throw err = [e2], e2;
+    } catch (e) {
+      throw err = [e], e;
     }
   };
   var __export = (target, all) => {
@@ -34,8 +34,8 @@
         for (const fn of [...set]) {
           try {
             fn(payload);
-          } catch (e2) {
-            report(e2);
+          } catch (e) {
+            report(e);
           }
         }
       }
@@ -45,10 +45,10 @@
   var report;
   var init_events = __esm({
     "common/core/events.js"() {
-      report = (e2) => {
-        if (typeof reportError === "function") reportError(e2);
+      report = (e) => {
+        if (typeof reportError === "function") reportError(e);
         else setTimeout(() => {
-          throw e2;
+          throw e;
         });
       };
     }
@@ -58,7 +58,7 @@
   function store() {
     try {
       return window.localStorage;
-    } catch (e2) {
+    } catch (e) {
       return null;
     }
   }
@@ -68,14 +68,14 @@
     const legacyMarked = (l) => {
       try {
         return l.getItem(legacyMark) === "1";
-      } catch (e2) {
+      } catch (e) {
         return true;
       }
     };
     const markLegacy = (l) => {
       try {
         l.setItem(legacyMark, "1");
-      } catch (e2) {
+      } catch (e) {
       }
     };
     const status = { recovered: false, newerThanGame: false, error: "", bytes: 0 };
@@ -97,8 +97,8 @@
       }
       try {
         for (let v = from; v < schema; v++) if (migrations[v + 1]) d = migrations[v + 1](d) || d;
-      } catch (e2) {
-        fail("migration impossible (" + (e2 && e2.message) + ")");
+      } catch (e) {
+        fail("migration impossible (" + (e && e.message) + ")");
         return null;
       }
       return d;
@@ -108,7 +108,7 @@
       let j = null, raw = null;
       try {
         raw = ls.getItem(key4);
-      } catch (e2) {
+      } catch (e) {
       }
       if (raw) j = parse(raw);
       if (raw && !j) fail("sauvegarde principale illisible, tentative avec la copie de secours");
@@ -117,7 +117,7 @@
         let braw = null;
         try {
           braw = ls.getItem(bak);
-        } catch (e2) {
+        } catch (e) {
         }
         const jb = braw && parse(braw);
         migrated = jb && migrate(jb);
@@ -135,7 +135,7 @@
           if (v == null) continue;
           data[l.into] = l.raw ? v : JSON.parse(v);
           any = true;
-        } catch (e2) {
+        } catch (e) {
         }
       }
       if (any) {
@@ -162,17 +162,17 @@
         if (prev && prev !== payload && parse(prev)) {
           try {
             l.setItem(bak, prev);
-          } catch (e2) {
+          } catch (e) {
           }
         }
         l.setItem(key4, payload);
         return true;
-      } catch (e2) {
+      } catch (e) {
         try {
           l.removeItem(bak);
           l.setItem(key4, payload);
           return true;
-        } catch (e22) {
+        } catch (e2) {
           fail("\xE9criture refus\xE9e (espace plein ou stockage bloqu\xE9)");
           return false;
         }
@@ -210,7 +210,7 @@
         let j;
         try {
           j = JSON.parse(json);
-        } catch (e2) {
+        } catch (e) {
           throw new Error("Ce fichier n'est pas une sauvegarde Road World valide.");
         }
         if (!j || typeof j !== "object" || !j.data || typeof j.data !== "object") throw new Error("Ce fichier n'est pas une sauvegarde Road World valide.");
@@ -227,7 +227,7 @@
         let braw = null;
         try {
           braw = l && l.getItem(bak);
-        } catch (e2) {
+        } catch (e) {
         }
         const jb = braw && parse(braw);
         const d = jb && migrate(jb);
@@ -250,7 +250,7 @@
             for (const x of legacyList) if (x && x.key) l.removeItem(x.key);
             markLegacy(l);
           }
-        } catch (e2) {
+        } catch (e) {
         }
       },
       status: () => ({ ...status })
@@ -264,7 +264,7 @@
         try {
           const j = JSON.parse(raw);
           return j && typeof j === "object" && j.data && typeof j.data === "object" ? j : null;
-        } catch (e2) {
+        } catch (e) {
           return null;
         }
       };
@@ -311,14 +311,14 @@
         const j = JSON.parse(raw);
         if (j && typeof j === "object") for (const k of Object.keys(j)) s[k] = sanitize(k, j[k]);
       }
-    } catch (e2) {
+    } catch (e) {
     }
     let timer = 0;
     const persist = () => {
       timer = 0;
       try {
         localStorage.setItem(KEY, JSON.stringify(s));
-      } catch (e2) {
+      } catch (e) {
       }
     };
     const later = () => {
@@ -368,7 +368,7 @@
       systemReducedMotion = () => {
         try {
           return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-        } catch (e2) {
+        } catch (e) {
           return false;
         }
       };
@@ -403,29 +403,29 @@
     let binds = {}, defaults = {};
     let listener = null;
     const mouse = { x: 0, y: 0, dx: 0, dy: 0, buttons: 0 };
-    const norm2 = (e2) => e2.key.length === 1 ? e2.key.toLowerCase() : e2.key;
+    const norm2 = (e) => e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const press = (k) => {
       if (!down.has(k)) edge.add(k);
       down.add(k);
     };
-    target.addEventListener("keydown", (e2) => {
-      if (e2.metaKey || e2.ctrlKey || e2.altKey || isTyping(e2.target)) return;
-      const k = norm2(e2);
+    target.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+      const k = norm2(e);
       if (listener) {
-        e2.preventDefault();
+        e.preventDefault();
         const fn = listener;
         listener = null;
         fn(k);
         return;
       }
-      if (BLOCK.has(k)) e2.preventDefault();
+      if (BLOCK.has(k)) e.preventDefault();
       press(k);
-      const d = digitOf(e2);
+      const d = digitOf(e);
       if (d && d !== k) press(d);
     });
-    target.addEventListener("keyup", (e2) => {
-      down.delete(norm2(e2));
-      const d = digitOf(e2);
+    target.addEventListener("keyup", (e) => {
+      down.delete(norm2(e));
+      const d = digitOf(e);
       if (d) down.delete(d);
     });
     const releaseAll = () => {
@@ -436,20 +436,20 @@
       mouse.buttons = 0;
     };
     addEventListener("blur", releaseAll);
-    target.addEventListener("mousemove", (e2) => {
-      mouse.dx += e2.movementX || 0;
-      mouse.dy += e2.movementY || 0;
-      mouse.x = e2.clientX;
-      mouse.y = e2.clientY;
+    target.addEventListener("mousemove", (e) => {
+      mouse.dx += e.movementX || 0;
+      mouse.dy += e.movementY || 0;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
     });
-    target.addEventListener("mousedown", (e2) => {
-      mouse.buttons |= 1 << e2.button;
+    target.addEventListener("mousedown", (e) => {
+      mouse.buttons |= 1 << e.button;
     });
-    target.addEventListener("mouseup", (e2) => {
-      mouse.buttons &= ~(1 << e2.button);
+    target.addEventListener("mouseup", (e) => {
+      mouse.buttons &= ~(1 << e.button);
     });
-    target.addEventListener("contextmenu", (e2) => {
-      if (!isTyping(e2.target) && api.pointerLocked) e2.preventDefault();
+    target.addEventListener("contextmenu", (e) => {
+      if (!isTyping(e.target) && api.pointerLocked) e.preventDefault();
     });
     document.addEventListener("pointerlockchange", () => {
       if (opts.onPointerLock) opts.onPointerLock(api.pointerLocked);
@@ -486,7 +486,7 @@
           const p = list[i];
           if (p && p.connected && p.mapping === "standard") return p;
         }
-      } catch (e2) {
+      } catch (e) {
       }
       return null;
     }
@@ -558,13 +558,13 @@
           const p = t.requestPointerLock && t.requestPointerLock();
           if (p && p.catch) p.catch(() => {
           });
-        } catch (e2) {
+        } catch (e) {
         }
       },
       unlockPointer() {
         try {
           document.exitPointerLock && document.exitPointerLock();
-        } catch (e2) {
+        } catch (e) {
         }
       },
       get pointerLocked() {
@@ -627,7 +627,7 @@
       EMPTY = Object.freeze([]);
       PAD_BUTTONS = { jump: 0, handbrake: 1, interact: 2, camera: 3, nitro: 4, fire: 5, brake: 6, accelerate: 7, map: 8, pause: 9, up: 12, down: 13, left: 14, right: 15 };
       PAD_LIST = Object.entries(PAD_BUTTONS);
-      PAD_ACTIONS = PAD_LIST.map((e2) => e2[0]);
+      PAD_ACTIONS = PAD_LIST.map((e) => e[0]);
       DEAD = 0.18;
       ACTION_LABELS = {
         accelerate: "Acc\xE9l\xE9rer",
@@ -663,7 +663,7 @@
         right: "Stick G \u2192"
       };
       isTyping = (t) => !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]'));
-      digitOf = (e2) => e2.code && e2.code.length === 6 && e2.code.startsWith("Digit") ? e2.code[5] : "";
+      digitOf = (e) => e.code && e.code.length === 6 && e.code.startsWith("Digit") ? e.code[5] : "";
     }
   });
 
@@ -683,7 +683,7 @@
             images.set(url, p);
             p.catch(() => images.delete(url));
           }
-          p.then((img) => onLoad && onLoad(img), (e2) => onError && onError(e2));
+          p.then((img) => onLoad && onLoad(img), (e) => onError && onError(e));
           return null;
         };
       }
@@ -695,7 +695,7 @@
     const texLoader = new THREE.TextureLoader();
     let gltfLoaderPromise = null;
     const maxAniso = renderer && renderer.capabilities ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1;
-    const describe2 = (e2) => e2 && e2.message || e2 && e2.type || String(e2);
+    const describe2 = (e) => e && e.message || e && e.type || String(e);
     function ensureGLTFLoader() {
       if (THREE.GLTFLoader) return Promise.resolve();
       if (!gltfLoaderPromise) {
@@ -717,14 +717,14 @@
       return r;
     });
     function start(id) {
-      const e2 = registry.get(id);
-      if (!e2) return Promise.reject(new Error("ressource inconnue : \xAB " + id + " \xBB (pas enregistr\xE9e avec loader.register)"));
+      const e = registry.get(id);
+      if (!e) return Promise.reject(new Error("ressource inconnue : \xAB " + id + " \xBB (pas enregistr\xE9e avec loader.register)"));
       let p;
-      switch (e2.type) {
+      switch (e.type) {
         case "texture":
-          p = new Promise((res, rej) => texLoader.load(e2.url, (t) => {
+          p = new Promise((res, rej) => texLoader.load(e.url, (t) => {
             try {
-              if (!e2.data) t.encoding = THREE.sRGBEncoding;
+              if (!e.data) t.encoding = THREE.sRGBEncoding;
               t.anisotropy = maxAniso;
               t.name = id;
               res(t);
@@ -734,25 +734,25 @@
           }, void 0, () => rej(new Error("texture introuvable ou illisible"))));
           break;
         case "json":
-          p = fetchOk(e2.url, "fichier JSON").then((r) => r.json());
+          p = fetchOk(e.url, "fichier JSON").then((r) => r.json());
           break;
         case "audio":
           if (!deps.decodeAudio) {
             p = Promise.reject(new Error("audio indisponible"));
             break;
           }
-          p = fetchOk(e2.url, "son").then((r) => r.arrayBuffer()).then((b) => deps.decodeAudio(b));
+          p = fetchOk(e.url, "son").then((r) => r.arrayBuffer()).then((b) => deps.decodeAudio(b));
           break;
         case "gltf":
           p = ensureGLTFLoader().then(() => new Promise((res, rej) => new THREE.GLTFLoader().load(
-            e2.url,
+            e.url,
             res,
             void 0,
             (err) => rej(new Error("mod\xE8le introuvable ou illisible" + (err && err.message ? " : " + err.message : "")))
           )));
           break;
         default:
-          return Promise.reject(new Error("type de ressource inconnu : \xAB " + e2.type + " \xBB"));
+          return Promise.reject(new Error("type de ressource inconnu : \xAB " + e.type + " \xBB"));
       }
       return p.then(
         (v) => {
@@ -760,7 +760,7 @@
           return v;
         },
         (err) => {
-          throw new Error("Impossible de charger \xAB " + id + " \xBB (" + e2.url + ") : " + describe2(err));
+          throw new Error("Impossible de charger \xAB " + id + " \xBB (" + e.url + ") : " + describe2(err));
         }
       );
     }
@@ -789,7 +789,7 @@
     const api = {
       /** @param {Object<string,{type:string,url:string,data?:boolean}>} manifest  @param {string} baseUrl  URL de référence des chemins relatifs */
       register(manifest2, baseUrl = location.href) {
-        for (const [id, e2] of Object.entries(manifest2)) registry.set(id, { ...e2, url: new URL(e2.url, baseUrl).href });
+        for (const [id, e] of Object.entries(manifest2)) registry.set(id, { ...e, url: new URL(e.url, baseUrl).href });
       },
       has: (id) => registry.has(id),
       /**
@@ -806,9 +806,9 @@
             if (!promises.has(id)) promises.set(id, start(id));
             try {
               await promises.get(id);
-            } catch (e2) {
+            } catch (e) {
               promises.delete(id);
-              errors.push(e2.message);
+              errors.push(e.message);
             }
             if (onProgress) onProgress(++n / list.length, id);
           }
@@ -918,8 +918,8 @@
             const o = list.shift();
             try {
               api.warm(o, camera2);
-            } catch (e2) {
-              console.warn("[roadworld] pr\xE9chauffage ignor\xE9 :", e2);
+            } catch (e) {
+              console.warn("[roadworld] pr\xE9chauffage ignor\xE9 :", e);
             }
             if (onProgress) onProgress(1 - list.length / total);
             if (!list.length) resolve();
@@ -1126,8 +1126,8 @@
           let again = false;
           try {
             again = t.fn() === true;
-          } catch (e2) {
-            console.error("[roadworld] t\xE2che planifi\xE9e en \xE9chec :", e2);
+          } catch (e) {
+            console.error("[roadworld] t\xE2che planifi\xE9e en \xE9chec :", e);
           }
           if (again && !t.dead) {
             queue.push(t);
@@ -1304,7 +1304,7 @@
       info.vendor = String(ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR) || "");
       const lose = gl.getExtension("WEBGL_lose_context");
       if (lose) lose.loseContext();
-    } catch (e2) {
+    } catch (e) {
       return info;
     }
     return { ...info, ...classifyGpu(info.renderer) };
@@ -1374,8 +1374,8 @@
           wasPaused = true;
           input.endStep();
         }
-      } catch (e2) {
-        h2.onError(e2);
+      } catch (e) {
+        h2.onError(e);
       }
       try {
         if (perf.runScheduled(3)) dirty = true;
@@ -1386,8 +1386,8 @@
           perf.afterRender();
           overlay.update(now);
         }
-      } catch (e2) {
-        h2.onError(e2);
+      } catch (e) {
+        h2.onError(e);
       }
     }
     return {
@@ -1459,12 +1459,12 @@
       box2.textContent = lines.map((l) => (l.n > 1 ? "(\xD7" + l.n + ") " : "") + l.msg).join("\n\n");
       if (!logged) console.error("[roadworld]", msg);
     }
-    const text = (e2) => {
-      if (e2 && e2.stack && debug) return String(e2.stack).split("\n").slice(0, 7).join("\n");
-      return String(e2 && (e2.message || e2.reason) || e2);
+    const text = (e) => {
+      if (e && e.stack && debug) return String(e.stack).split("\n").slice(0, 7).join("\n");
+      return String(e && (e.message || e.reason) || e);
     };
-    addEventListener("error", (e2) => show(text(e2.error || e2.message), true));
-    addEventListener("unhandledrejection", (e2) => show(text(e2.reason), true));
+    addEventListener("error", (e) => show(text(e.error || e.message), true));
+    addEventListener("unhandledrejection", (e) => show(text(e.reason), true));
     return { show, text };
   }
   function showFatal(title, detail) {
@@ -1543,9 +1543,9 @@
       document.body.appendChild(el3);
       return el3;
     }
-    addEventListener("keydown", (e2) => {
-      if (e2.key !== "F3") return;
-      e2.preventDefault();
+    addEventListener("keydown", (e) => {
+      if (e.key !== "F3") return;
+      e.preventDefault();
       ctx2.settings.set("showFps", !ctx2.settings.get("showFps"));
     });
     return {
@@ -1557,8 +1557,8 @@
         }
         if (now < nextText) return;
         nextText = now + 250;
-        const e2 = ensure();
-        if (e2.style.display === "none") e2.style.display = "block";
+        const e = ensure();
+        if (e.style.display === "none") e.style.display = "block";
         const p = ctx2.perf, s = p.stats;
         if (now >= nextMem) {
           nextMem = now + 2e3;
@@ -1580,7 +1580,7 @@
         const txt = rows.join("\n");
         if (txt !== last) {
           last = txt;
-          e2.textContent = txt;
+          e.textContent = txt;
         }
       }
     };
@@ -1644,8 +1644,8 @@
     let r = document.getElementById("rw-ui");
     if (!r) {
       r = h("div", { attrs: { id: "rw-ui" } });
-      r.addEventListener("keydown", (e2) => {
-        if (NAV_KEYS.has(e2.key)) e2.stopPropagation();
+      r.addEventListener("keydown", (e) => {
+        if (NAV_KEYS.has(e.key)) e.stopPropagation();
       });
       document.body.appendChild(r);
     }
@@ -1657,16 +1657,16 @@
     if (id === "arcade" || id === "libre" || id === "goofy") document.body.dataset.theme = id;
   }
   function arrowNav(container) {
-    container.addEventListener("keydown", (e2) => {
-      const d = e2.key === "ArrowDown" || e2.key === "s" ? 1 : e2.key === "ArrowUp" || e2.key === "z" ? -1 : 0;
-      if (!d || e2.target instanceof HTMLInputElement && !["checkbox", "range"].includes(e2.target.type)) return;
+    container.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowDown" || e.key === "s" ? 1 : e.key === "ArrowUp" || e.key === "z" ? -1 : 0;
+      if (!d || e.target instanceof HTMLInputElement && !["checkbox", "range"].includes(e.target.type)) return;
       const items = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.hidden);
       const i = items.indexOf(document.activeElement);
       const next = items[(i + d + items.length) % items.length];
       if (next) {
         next.focus();
-        e2.preventDefault();
-        e2.stopPropagation();
+        e.preventDefault();
+        e.stopPropagation();
       }
     });
   }
@@ -1690,10 +1690,10 @@
           x++;
           continue;
         }
-        let e2 = x;
-        while (row2[e2] === "X") e2++;
-        d += `M${x} ${y}h${e2 - x}v1h-${e2 - x}z`;
-        x = e2;
+        let e = x;
+        while (row2[e] === "X") e++;
+        d += `M${x} ${y}h${e - x}v1h-${e - x}z`;
+        x = e;
       }
     });
     s = `<svg class="${cls}" viewBox="0 0 ${w} ${hh}" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
@@ -1932,8 +1932,8 @@
     const mkSlots = () => h("div", { class: "h-slots" });
     const mkAction = () => {
       const b = h("button", { class: "rw-btn rw-btn--square h-action", attrs: { type: "button", "aria-label": "Action" }, hidden: true });
-      b.addEventListener("pointerdown", (e2) => {
-        e2.preventDefault();
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
         b.classList.add("is-down");
         handlers.action && handlers.action();
       });
@@ -2057,10 +2057,10 @@
         if (v != null) setVar(n.lastChild.firstChild, "--v", clamp(Number(v), 0, 1).toFixed(3));
       },
       hint(v) {
-        const e2 = refs.hint;
-        if (!e2) return;
-        e2.hidden = !v;
-        if (v) setText(e2, v);
+        const e = refs.hint;
+        if (!e) return;
+        e.hidden = !v;
+        if (v) setText(e, v);
       },
       slots(list) {
         const box2 = refs.slots;
@@ -2139,8 +2139,8 @@
     function applyAll() {
       for (const k in values) APPLY[k] && APPLY[k](values[k]);
     }
-    const onKey = (e2) => {
-      if ((e2.key === "h" || e2.key === "H") && layout === "goofy" && !/INPUT|TEXTAREA/.test(e2.target.tagName) && !e2.metaKey && !e2.ctrlKey) api.panel();
+    const onKey = (e) => {
+      if ((e.key === "h" || e.key === "H") && layout === "goofy" && !/INPUT|TEXTAREA/.test(e.target.tagName) && !e.metaKey && !e.ctrlKey) api.panel();
     };
     const api = {
       /** Monte la mise en page (remplace la précédente). Les valeurs déjà données sont réappliquées. */
@@ -2257,9 +2257,9 @@
         removeEventListener("keydown", onKey, true);
         prevFocus && prevFocus.focus && prevFocus.focus();
       };
-      const onKey = (e2) => {
-        if (e2.key === "Escape" && dismissable) {
-          e2.stopPropagation();
+      const onKey = (e) => {
+        if (e.key === "Escape" && dismissable) {
+          e.stopPropagation();
           close();
         }
       };
@@ -2356,7 +2356,7 @@
       row("Plein \xE9cran", h("button", { class: "rw-btn rw-btn--secondary rw-btn--small", attrs: { type: "button" }, text: "Plein \xE9cran", on: { click: () => {
         try {
           document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-        } catch (e2) {
+        } catch (e) {
         }
       } } })),
       row("Mouvement r\xE9duit", toggle(S2.get("reducedMotion"), (v) => {
@@ -2378,7 +2378,7 @@
         try {
           text = await f.text();
           data = JSON.parse(text);
-        } catch (e2) {
+        } catch (e) {
           return fail("Ce fichier n\u2019est pas un JSON lisible. Choisis le fichier export\xE9 depuis les r\xE9glages.");
         }
         if (!data || typeof data !== "object" || Array.isArray(data)) return fail("Ce fichier ne contient pas une sauvegarde de Road World.");
@@ -2388,7 +2388,7 @@
             let ok = false;
             try {
               ok = ctx2.save.import(text) !== false;
-            } catch (e2) {
+            } catch (e) {
               ok = false;
             }
             if (!ok) return fail("La sauvegarde n\u2019a pas pu \xEAtre import\xE9e. Ta partie actuelle n\u2019a pas \xE9t\xE9 modifi\xE9e.");
@@ -2406,7 +2406,7 @@
               ctx2.save.flush && ctx2.save.flush();
               download("roadworld-" + (ctx2.game && ctx2.game.id || "sauvegarde") + ".json", ctx2.save.export());
               tell("Sauvegarde export\xE9e.", "good");
-            } catch (e2) {
+            } catch (e) {
               fail("L\u2019export a \xE9chou\xE9. Ta partie n\u2019a pas \xE9t\xE9 modifi\xE9e.");
             }
           } } }),
@@ -2414,7 +2414,7 @@
           h("button", { class: "rw-btn rw-btn--danger rw-btn--small", attrs: { type: "button" }, text: "Effacer", on: { click: () => confirmModal(ctx2, { title: "Effacer la partie ?", body: "Tout ton avancement dans ce jeu sera perdu.", actions: [{ label: "Garder", kind: "secondary" }, { label: "Effacer", kind: "danger", onPress: () => {
             try {
               ctx2.save.clear();
-            } catch (e2) {
+            } catch (e) {
               return fail("L\u2019effacement a \xE9chou\xE9 : le stockage du navigateur est indisponible. Ta partie n\u2019a pas \xE9t\xE9 effac\xE9e.");
             }
             location.reload();
@@ -2442,7 +2442,7 @@
         { class: "rw-foot" },
         h("button", { class: "rw-btn rw-btn--secondary", attrs: { type: "button" }, html: icon("back"), on: { click: onBack } }, "Retour"),
         resetBtn,
-        ...(ctx2.hiddenSettingsEntries || []).map((e2) => h("button", { class: "rw-hidden-entry", attrs: { type: "button", "aria-label": e2.label || "Entr\xE9e discr\xE8te" }, on: { click: () => e2.onOpen && e2.onOpen() } }))
+        ...(ctx2.hiddenSettingsEntries || []).map((e) => h("button", { class: "rw-hidden-entry", attrs: { type: "button", "aria-label": e.label || "Entr\xE9e discr\xE8te" }, on: { click: () => e.onOpen && e.onOpen() } }))
       )
     );
   }
@@ -2488,15 +2488,15 @@
       const rowEl = list.children[idx], k = rowEl.querySelector(".rw-keys");
       k.textContent = "";
       k.appendChild(h("kbd", { class: "is-listening", text: "Appuie sur une touche\u2026" }));
-      const fn = (e2) => {
-        e2.preventDefault();
-        e2.stopPropagation();
-        if (e2.key === "Escape") {
+      const fn = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === "Escape") {
           render();
           return;
         }
-        if (["Shift", "Control", "Alt", "Meta"].includes(e2.key) && e2.key !== "Shift") return;
-        const key4 = e2.key.length === 1 ? e2.key.toLowerCase() : e2.key;
+        if (["Shift", "Control", "Alt", "Meta"].includes(e.key) && e.key !== "Shift") return;
+        const key4 = e.key.length === 1 ? e.key.toLowerCase() : e.key;
         const hit = Object.keys(rawBindings()).find((a) => a !== r.action && (rawBindings()[a] || []).includes(key4));
         const other = hit && (describe(ctx2).find((x) => x.action === hit) || { action: hit, label: hit });
         save(r.action, [key4]);
@@ -2537,7 +2537,7 @@
   function totals(vehicle, equipment) {
     const t = {};
     for (const [k] of STATS) t[k] = vehicle && vehicle.stats && vehicle.stats[k] || 0;
-    for (const e2 of equipment || []) if (e2.equipped) for (const [k] of STATS) t[k] += e2.effect && e2.effect[k] || 0;
+    for (const e of equipment || []) if (e.equipped) for (const [k] of STATS) t[k] += e.effect && e.effect[k] || 0;
     for (const [k] of STATS) t[k] = clamp2(t[k]);
     return t;
   }
@@ -2632,25 +2632,25 @@
     }
     function equipmentRows() {
       const v = cur();
-      for (const e2 of equipOf()) {
-        const eff = STATS.filter(([k]) => e2.effect && e2.effect[k]).map(([k, l]) => (e2.effect[k] > 0 ? "+" : "") + e2.effect[k] + " " + l).join(" \xB7 ");
-        const toggled = (on) => totals(v, equipOf().map((x) => x.id === e2.id ? { ...x, equipped: on } : x));
+      for (const e of equipOf()) {
+        const eff = STATS.filter(([k]) => e.effect && e.effect[k]).map(([k, l]) => (e.effect[k] > 0 ? "+" : "") + e.effect[k] + " " + l).join(" \xB7 ");
+        const toggled = (on) => totals(v, equipOf().map((x) => x.id === e.id ? { ...x, equipped: on } : x));
         let act;
-        if (!e2.owned) act = button("Acheter " + fmt(e2.price), g.cash >= e2.price, () => apply(g.onBuyEquip && g.onBuyEquip(e2), () => {
-          e2.owned = true;
-          g.cash -= e2.price;
+        if (!e.owned) act = button("Acheter " + fmt(e.price), g.cash >= e.price, () => apply(g.onBuyEquip && g.onBuyEquip(e), () => {
+          e.owned = true;
+          g.cash -= e.price;
         }), () => toggled(true));
-        else if (!e2.equipped) act = button("\xC9quiper", true, () => apply(g.onEquip && g.onEquip(e2, true), () => {
-          e2.equipped = true;
+        else if (!e.equipped) act = button("\xC9quiper", true, () => apply(g.onEquip && g.onEquip(e, true), () => {
+          e.equipped = true;
         }), () => toggled(true));
-        else act = button("Retirer", true, () => apply(g.onEquip && g.onEquip(e2, false), () => {
-          e2.equipped = false;
+        else act = button("Retirer", true, () => apply(g.onEquip && g.onEquip(e, false), () => {
+          e.equipped = false;
         }), () => toggled(false));
         list.append(h(
           "div",
-          { class: "rw-row rw-gs-row" + (e2.equipped ? " is-current" : "") },
-          h("span", { class: "rw-ico-lg", html: e2.icon ? icon(e2.icon) : "" }),
-          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: e2.name }), h("small", { class: "rw-sub", text: eff || e2.note || "" })),
+          { class: "rw-row rw-gs-row" + (e.equipped ? " is-current" : "") },
+          h("span", { class: "rw-ico-lg", html: e.icon ? icon(e.icon) : "" }),
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: e.name }), h("small", { class: "rw-sub", text: eff || e.note || "" })),
           h("span", { class: "rw-gs-actions" }, act)
         ));
       }
@@ -2927,13 +2927,13 @@
         el3 = h("div", { class: "rw-screen rw-fiches", attrs: { role: "listbox" } });
         root().appendChild(el3);
         build();
-        onKey = (e2) => {
-          if (e2.key === "ArrowRight" || e2.key === "d") select(index + 1, true);
-          else if (e2.key === "ArrowLeft" || e2.key === "q") select(index - 1, true);
-          else if (e2.key === "Enter") opts.onSelect && opts.onSelect(opts.items[index], index);
-          else if (e2.key === "Escape" && opts.onBack) opts.onBack();
+        onKey = (e) => {
+          if (e.key === "ArrowRight" || e.key === "d") select(index + 1, true);
+          else if (e.key === "ArrowLeft" || e.key === "q") select(index - 1, true);
+          else if (e.key === "Enter") opts.onSelect && opts.onSelect(opts.items[index], index);
+          else if (e.key === "Escape" && opts.onBack) opts.onBack();
           else return;
-          e2.stopPropagation();
+          e.stopPropagation();
         };
         addEventListener("keydown", onKey, true);
         return this;
@@ -3089,24 +3089,24 @@
         refresh();
         opts.onSelect && opts.onSelect(items[index], index);
         R3.ready = true;
-        onKey = (e2) => {
-          if (e2.target && e2.target.closest && e2.target.closest(".rw-modal")) return;
-          const k = e2.key;
+        onKey = (e) => {
+          if (e.target && e.target.closest && e.target.closest(".rw-modal")) return;
+          const k = e.key;
           if (k === "ArrowDown" || k === "s") select(index + 1);
           else if (k === "ArrowUp" || k === "z") select(index - 1);
           else if (k === "Enter") opts.onPlay && opts.onPlay(items[index]);
           else if (k === "Escape") opts.onBack && opts.onBack();
           else return;
-          e2.preventDefault();
-          e2.stopPropagation();
+          e.preventDefault();
+          e.stopPropagation();
         };
         addEventListener("keydown", onKey, true);
         let wheelLock = 0;
-        onWheel = (e2) => {
+        onWheel = (e) => {
           const t = performance.now();
           if (t - wheelLock < 120) return;
           wheelLock = t;
-          select(index + (e2.deltaY > 0 ? 1 : -1));
+          select(index + (e.deltaY > 0 ? 1 : -1));
         };
         el3.addEventListener("wheel", onWheel, { passive: true });
         return this;
@@ -3212,8 +3212,8 @@
     root();
     if (ctx2.settings) {
       applyMotion(ctx2.settings);
-      ctx2.events && ctx2.events.on && ctx2.events.on("settings:change", (e2) => {
-        if (!e2 || e2.key === "reducedMotion" || e2.key === "*") applyMotion(ctx2.settings);
+      ctx2.events && ctx2.events.on && ctx2.events.on("settings:change", (e) => {
+        if (!e || e.key === "reducedMotion" || e.key === "*") applyMotion(ctx2.settings);
       });
     }
     const overlays = createOverlays(ctx2);
@@ -3307,13 +3307,13 @@
         // « default » évite de réveiller un GPU dédié inutilement
       });
       if (renderer.getContext().isContextLost()) throw new Error("contexte perdu au d\xE9marrage");
-    } catch (e2) {
+    } catch (e) {
       canvas.remove();
       showFatal(
         "Ton navigateur ne peut pas afficher le jeu",
         "WebGL (l'affichage 3D) est indisponible ou d\xE9sactiv\xE9.\n\nEssaie : mettre \xE0 jour le navigateur, activer \xAB l'acc\xE9l\xE9ration mat\xE9rielle \xBB dans ses r\xE9glages, ou changer de navigateur (Chrome, Firefox, Edge, Safari)."
       );
-      console.error("[roadworld] WebGL indisponible :", e2);
+      console.error("[roadworld] WebGL indisponible :", e);
       return null;
     }
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -3481,7 +3481,7 @@
         input,
         overlay,
         isSuspended: () => ctxLost,
-        onError: (e2) => banner.show(banner.text(e2)),
+        onError: (e) => banner.show(banner.text(e)),
         onFrameStart: () => {
           if (resizePending) {
             resizePending = false;
@@ -3495,10 +3495,10 @@
       loop.start();
       if (gpu.software) ctx2.ui.toast("Acc\xE9l\xE9ration graphique d\xE9sactiv\xE9e : le jeu sera lent. Active l'acc\xE9l\xE9ration mat\xE9rielle du navigateur.", { kind: "bad", duration: 8e3 });
       if (debug) ctx2.log("GPU :", gpu.renderer, "\xB7 palier de d\xE9part :", perf.quality, "\xB7 API", API_VERSION);
-    } catch (e2) {
+    } catch (e) {
       ctx2.ui.loading.hide();
-      showFatal("Impossible de lancer le jeu", banner.text(e2));
-      console.error("[roadworld]", e2);
+      showFatal("Impossible de lancer le jeu", banner.text(e));
+      console.error("[roadworld]", e);
       return null;
     }
     return ctx2;
@@ -4395,8 +4395,8 @@ void main() {
       update(dt) {
         if (t < 1) {
           t = Math.min(1, t + dt / duration);
-          const e2 = smooth2(t);
-          for (const k of KEYS) cur[k] = from[k] + (to[k] - from[k]) * e2;
+          const e = smooth2(t);
+          for (const k of KEYS) cur[k] = from[k] + (to[k] - from[k]) * e;
           if (t >= 0.5 && state !== target) state = target;
           if (t >= 1) emit("sky:weather", { state: target, from: state, duration, done: true });
         } else if (autoOn) {
@@ -4601,8 +4601,8 @@ void main() {
         fx.x = focus.x;
         fx.y = focus.y;
         fx.z = focus.z;
-        const e2 = camera2.matrixWorld.elements;
-        camYaw = Math.atan2(-e2[8], -e2[10]);
+        const e = camera2.matrixWorld.elements;
+        camYaw = Math.atan2(-e[8], -e[10]);
         const tm = time % 1e3;
         rain.visible = W2.rain > 0.02;
         snow.visible = W2.snow > 0.02;
@@ -5024,21 +5024,21 @@ void main() {
           if (stars) stars.uniforms.uRot.value.makeRotationAxis(starAxis, clock.u * Math.PI * 2);
         }
         if (stars) stars.uniforms.uTime.value = elapsed % 1e3;
-        const e2 = ctx2.camera.matrixWorld.elements;
+        const e = ctx2.camera.matrixWorld.elements;
         if (!hasFollow && opts.autoFollow !== false) {
-          const fy = -e2[9];
-          if (fy < -0.25 && e2[13] > 0.5) {
-            const t = Math.min(300, e2[13] / -fy);
-            fp.x = e2[12] - e2[8] * t;
+          const fy = -e[9];
+          if (fy < -0.25 && e[13] > 0.5) {
+            const t = Math.min(300, e[13] / -fy);
+            fp.x = e[12] - e[8] * t;
             fp.y = 0;
-            fp.z = e2[14] - e2[10] * t;
+            fp.z = e[14] - e[10] * t;
           } else {
-            fp.x = e2[12];
-            fp.y = e2[13];
-            fp.z = e2[14];
+            fp.x = e[12];
+            fp.y = e[13];
+            fp.z = e[14];
           }
         }
-        camDist += (Math.hypot(e2[12] - fp.x, e2[13] - fp.y, e2[14] - fp.z) - camDist) * Math.min(1, dt * 3);
+        camDist += (Math.hypot(e[12] - fp.x, e[13] - fp.y, e[14] - fp.z) - camDist) * Math.min(1, dt * 3);
         let flash = 0;
         if (precip) {
           precip.update(dt, weather.params, fp, ctx2.camera, look);
@@ -5189,13 +5189,13 @@ void main() {
         let res;
         try {
           res = c.gen || opts.build(c.cx, c.cz);
-        } catch (e2) {
+        } catch (e) {
           queued--;
           c.building = false;
           stats.pending--;
           c.state = "dead";
           cells.delete(key(c.cx, c.cz));
-          console.error("[streamer] build", e2);
+          console.error("[streamer] build", e);
           return;
         }
         if (res && typeof res.next === "function") {
@@ -5214,12 +5214,12 @@ void main() {
           finish(c, step.value);
         } else if (res && typeof res.then === "function") {
           queued--;
-          res.then((o) => finish(c, o), (e2) => {
+          res.then((o) => finish(c, o), (e) => {
             c.building = false;
             stats.pending--;
             c.state = "dead";
             cells.delete(key(c.cx, c.cz));
-            console.error("[streamer] build", e2);
+            console.error("[streamer] build", e);
           });
         } else {
           queued--;
@@ -5473,8 +5473,8 @@ void main() {
           const b = buckets.get(key2(cx, cz));
           if (!b) continue;
           for (let i = 0; i < b.length; i++) {
-            const e2 = b[i], dx = e2.x - x, dz = e2.z - z, d2 = dx * dx + dz * dz;
-            if (d2 <= r2) fn(e2.item, d2);
+            const e = b[i], dx = e.x - x, dz = e.z - z, d2 = dx * dx + dz * dz;
+            if (d2 <= r2) fn(e.item, d2);
           }
         }
       },
@@ -6394,7 +6394,7 @@ void main() {
 
   // games/arcade/world/pool.js
   function createPool(ctx2) {
-    const THREE = ctx2.THREE, meshes = /* @__PURE__ */ new Map(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e2 = new THREE.Euler(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
+    const THREE = ctx2.THREE, meshes = /* @__PURE__ */ new Map(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
     const zero = new THREE.Matrix4().makeScale(0, 0, 0);
     const dirty = /* @__PURE__ */ new Set();
     const group = new THREE.Group();
@@ -6421,8 +6421,8 @@ void main() {
         if (!m) return -1;
         const i = m.free.length ? m.free.pop() : m.top < m.cap ? m.top++ : -1;
         if (i < 0) return -1;
-        e2.set(0, yaw, 0);
-        q.setFromEuler(e2);
+        e.set(0, yaw, 0);
+        q.setFromEuler(e);
         m.im.setMatrixAt(i, m4.compose(p3.set(x, y, z), q, s3.set(sx, sy, sz)));
         m.im.count = m.top;
         dirty.add(m);
@@ -6633,9 +6633,9 @@ void main() {
       const v = (j + 0.5) / H;
       const half = Math.pow(1 - v, 0.85) * (0.12 + 0.88 * Math.sin(Math.min(1, v / 0.22) * Math.PI / 2)) * 0.5, c = 0.5 + 0.09 * Math.sin(v * 5.2) * v;
       for (let i = 0; i < W2; i++) {
-        const x = (i + 0.5) / W2, e2 = Math.abs(x - c) / Math.max(1e-4, half);
-        const a = e2 >= 1 ? 0 : Math.pow(1 - e2 * e2, 1.15) * Math.min(1, (1 - v) * 3.2) * Math.min(1, v * 14 + 0.25);
-        const rgb2 = col(Math.min(1, v * 0.95 + e2 * 0.5)), k = (j * W2 + i) * 4;
+        const x = (i + 0.5) / W2, e = Math.abs(x - c) / Math.max(1e-4, half);
+        const a = e >= 1 ? 0 : Math.pow(1 - e * e, 1.15) * Math.min(1, (1 - v) * 3.2) * Math.min(1, v * 14 + 0.25);
+        const rgb2 = col(Math.min(1, v * 0.95 + e * 0.5)), k = (j * W2 + i) * 4;
         d[k] = Math.round(rgb2[0] * 255);
         d[k + 1] = Math.round(rgb2[1] * 255);
         d[k + 2] = Math.round(rgb2[2] * 255);
@@ -6969,21 +6969,21 @@ void main() {
         const k = tier();
         sets.forEach((s, i) => s.setCap(caps[i] * k));
         for (let i = emitters.length - 1; i >= 0; i--) {
-          const e2 = emitters[i];
-          if (!e2.on) {
+          const e = emitters[i];
+          if (!e.on) {
             emitters.splice(i, 1);
             continue;
           }
-          if (!e2.obj.parent && !e2.obj.isScene) {
-            if ((e2.lost += dt) > 0.5) {
-              e2.on = false;
+          if (!e.obj.parent && !e.obj.isScene) {
+            if ((e.lost += dt) > 0.5) {
+              e.on = false;
               emitters.splice(i, 1);
               continue;
             }
-          } else e2.lost = 0;
-          e2.obj.updateWorldMatrix(true, false);
-          e2.obj.matrixWorld.toArray(mats3, e2.slot * 16);
-          fx._emit(e2, dt, k);
+          } else e.lost = 0;
+          e.obj.updateWorldMatrix(true, false);
+          e.obj.matrixWorld.toArray(mats3, e.slot * 16);
+          fx._emit(e, dt, k);
         }
         const g = (x, z) => fx.ground(x, z);
         cubes.update(dt, g);
@@ -6994,25 +6994,25 @@ void main() {
         for (const s of sets) s.flush();
       },
       /** Langues de feu sur l'emplacement du capot : variées en taille, légèrement teintées, piquées de braises. */
-      _emit(e2, dt, k) {
-        e2.acc += dt * 20 * e2.size * k;
-        while (e2.acc >= 1) {
-          e2.acc -= 1;
-          const big = rnd() < 0.35, h2 = e2.size * (big ? 0.85 + rnd() * 0.5 : 0.45 + rnd() * 0.4);
+      _emit(e, dt, k) {
+        e.acc += dt * 20 * e.size * k;
+        while (e.acc >= 1) {
+          e.acc -= 1;
+          const big = rnd() < 0.35, h2 = e.size * (big ? 0.85 + rnd() * 0.5 : 0.45 + rnd() * 0.4);
           const warm = 0.88 + rnd() * 0.12;
-          flames.spawn(e2.off.x + (rnd() - 0.5) * e2.ext[0], e2.off.y, e2.off.z + (rnd() - 0.5) * e2.ext[1], (rnd() - 0.5) * 0.5, 0.5 + rnd() * 0.6, (rnd() - 0.5) * 0.3, h2, 0.34 + rnd() * 0.3, 1, warm, warm * 0.85, { aspect: 0.46 + rnd() * 0.18, own: e2.slot, alpha: big ? 0.95 : 0.85 });
+          flames.spawn(e.off.x + (rnd() - 0.5) * e.ext[0], e.off.y, e.off.z + (rnd() - 0.5) * e.ext[1], (rnd() - 0.5) * 0.5, 0.5 + rnd() * 0.6, (rnd() - 0.5) * 0.3, h2, 0.34 + rnd() * 0.3, 1, warm, warm * 0.85, { aspect: 0.46 + rnd() * 0.18, own: e.slot, alpha: big ? 0.95 : 0.85 });
         }
-        e2.glow -= dt;
-        if (e2.glow <= 0) {
-          e2.glow = 0.18;
+        e.glow -= dt;
+        if (e.glow <= 0) {
+          e.glow = 0.18;
           lin(16734740, tmp);
-          glows.spawn(e2.off.x, e2.off.y + 0.08 * e2.size, e2.off.z, 0, 0, 0, 0.9 * e2.size, 0.4, tmp[0], tmp[1], tmp[2], { alpha: 0.24, own: e2.slot });
+          glows.spawn(e.off.x, e.off.y + 0.08 * e.size, e.off.z, 0, 0, 0, 0.9 * e.size, 0.4, tmp[0], tmp[1], tmp[2], { alpha: 0.24, own: e.slot });
         }
-        e2.ember -= dt;
-        if (e2.ember <= 0) {
-          e2.ember = 0.22 / Math.max(0.4, k);
+        e.ember -= dt;
+        if (e.ember <= 0) {
+          e.ember = 0.22 / Math.max(0.4, k);
           lin(16757575, tmp);
-          glows.spawn(e2.off.x + (rnd() - 0.5) * e2.ext[0], e2.off.y + 0.15, e2.off.z + (rnd() - 0.5) * e2.ext[1], (rnd() - 0.5) * 0.9, 1.2 + rnd() * 1.4, (rnd() - 0.5) * 0.9, 0.07, 0.8 + rnd() * 0.5, tmp[0], tmp[1], tmp[2], { alpha: 0.9, own: e2.slot });
+          glows.spawn(e.off.x + (rnd() - 0.5) * e.ext[0], e.off.y + 0.15, e.off.z + (rnd() - 0.5) * e.ext[1], (rnd() - 0.5) * 0.9, 1.2 + rnd() * 1.4, (rnd() - 0.5) * 0.9, 0.07, 0.8 + rnd() * 0.5, tmp[0], tmp[1], tmp[2], { alpha: 0.9, own: e.slot });
         }
       },
       /** Explosion : éclair bref de taille fixe, langues de feu qui jaillissent, éclats ; jamais de boule qui gonfle.
@@ -7084,18 +7084,18 @@ void main() {
           const old = emitters.shift();
           old.on = false;
         }
-        const used = new Set(emitters.map((e3) => e3.slot));
+        const used = new Set(emitters.map((e2) => e2.slot));
         let slot = 0;
         while (used.has(slot)) slot++;
         const off2 = localOffset || { x: 0, y: 0, z: 0 };
-        const e2 = { obj: object3D, off: { x: off2.x || 0, y: off2.y || 0, z: off2.z || 0 }, ext: opts && opts.extent || [0.9 * size, 0.7 * size], size, slot, acc: 0, glow: 0, ember: 0, lost: 0, on: true };
-        emitters.push(e2);
+        const e = { obj: object3D, off: { x: off2.x || 0, y: off2.y || 0, z: off2.z || 0 }, ext: opts && opts.extent || [0.9 * size, 0.7 * size], size, slot, acc: 0, glow: 0, ember: 0, lost: 0, on: true };
+        emitters.push(e);
         return { stop() {
-          e2.on = false;
+          e.on = false;
         }, setSize(n) {
-          e2.size = n;
+          e.size = n;
         }, get active() {
-          return e2.on;
+          return e.on;
         } };
       },
       /** Mince filet de fumée (n'est plus utilisé par les flammes ni par l'explosion) : monte < 8 m, invisible près de la caméra, absent en vue intérieure. */
@@ -8189,14 +8189,14 @@ void main() {
     for (let t = P2.length / 9 - 1; t >= 0; t--) stack.push([Array.from(P2.subarray(t * 9, t * 9 + 9)), Array.from(N.subarray(t * 9, t * 9 + 9)), 0]);
     while (stack.length) {
       const [p, nn, d] = stack.pop();
-      const e2 = [0, 1, 2].map((i) => {
+      const e = [0, 1, 2].map((i) => {
         const j = (i + 1) % 3;
         return (p[i * 3] - p[j * 3]) ** 2 + (p[i * 3 + 1] - p[j * 3 + 1]) ** 2 + (p[i * 3 + 2] - p[j * 3 + 2]) ** 2;
       });
       let w = 0;
-      if (e2[1] > e2[w]) w = 1;
-      if (e2[2] > e2[w]) w = 2;
-      if (e2[w] <= L2 || d > 10) {
+      if (e[1] > e[w]) w = 1;
+      if (e[2] > e[w]) w = 2;
+      if (e[w] <= L2 || d > 10) {
         outP.push(...p);
         outN.push(...nn);
         continue;
@@ -8293,7 +8293,7 @@ void main() {
       }
       return { mn, mx, vol: (mx[0] - mn[0]) * (mx[1] - mn[1]) * (mx[2] - mn[2]) };
     };
-    const bx = parts.map((p) => ({ p, b: p.layer === "lamp" ? null : box2(p) })).filter((e2) => e2.b);
+    const bx = parts.map((p) => ({ p, b: p.layer === "lamp" ? null : box2(p) })).filter((e) => e.b);
     for (let pass = 0; pass < 3; pass++) {
       let moved = false;
       for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) for (let ax = 0; ax < 3; ax++) for (const hi of [0, 1]) {
@@ -8495,12 +8495,12 @@ void main() {
             drop.add(i);
             const t = T3[i], P2 = [], N = t.N;
             for (let k = 0; k < 9; k += 3) P2.push(t.P[k] - cx, t.P[k + 1] - cy, t.P[k + 2] - cz);
-            let e2 = g.get(t.hex);
-            if (!e2) g.set(t.hex, e2 = { pos: [], nor: [] });
-            e2.pos.push(...P2);
-            e2.nor.push(...N);
+            let e = g.get(t.hex);
+            if (!e) g.set(t.hex, e = { pos: [], nor: [] });
+            e.pos.push(...P2);
+            e.nor.push(...N);
           }
-          quatWheels.push({ x: cx, y: cy, z: cz, front: cz < zc, r: (c.mx[1] - c.mn[1]) / 2, parts: [...g.entries()].map(([hex3, e2]) => ({ pos: Float32Array.from(e2.pos), nor: Float32Array.from(e2.nor), hex: hex3, tag: "", layer: "fixed" })) });
+          quatWheels.push({ x: cx, y: cy, z: cz, front: cz < zc, r: (c.mx[1] - c.mn[1]) / 2, parts: [...g.entries()].map(([hex3, e]) => ({ pos: Float32Array.from(e.pos), nor: Float32Array.from(e.nor), hex: hex3, tag: "", layer: "fixed" })) });
         }
         T3 = T3.filter((_, i) => !drop.has(i));
       }
@@ -8620,12 +8620,12 @@ void main() {
     for (const w of wheelMeshes) {
       const cx = X(w.c.x), cy = w.c.y * s + lift, cz = Z(w.c.z), wt = w.tris.map((t) => conv(t, cx, cy - lift, cz)), g = /* @__PURE__ */ new Map();
       for (const t of wt) {
-        let e2 = g.get(t.hex);
-        if (!e2) g.set(t.hex, e2 = { pos: [], nor: [] });
-        e2.pos.push(...t.P);
-        e2.nor.push(...t.N);
+        let e = g.get(t.hex);
+        if (!e) g.set(t.hex, e = { pos: [], nor: [] });
+        e.pos.push(...t.P);
+        e.nor.push(...t.N);
       }
-      const wp = [...g.entries()].map(([hex3, e2]) => ({ pos: Float32Array.from(e2.pos), nor: Float32Array.from(e2.nor), hex: hex3, tag: "", layer: "fixed" }));
+      const wp = [...g.entries()].map(([hex3, e]) => ({ pos: Float32Array.from(e.pos), nor: Float32Array.from(e.nor), hex: hex3, tag: "", layer: "fixed" }));
       let ymax = -9;
       for (const t of wt) for (let i = 1; i < 9; i += 3) ymax = Math.max(ymax, t.P[i]);
       wheels.push({ x: cx, y: cy, z: cz, front: /front/.test(w.name), r: ymax, parts: wp });
@@ -8719,8 +8719,8 @@ void main() {
     let loadErr = null;
     try {
       await ctx2.loader.load(keys, onProgress);
-    } catch (e2) {
-      loadErr = e2.message;
+    } catch (e) {
+      loadErr = e.message;
     }
     const loaded = [];
     for (const id of ids) {
@@ -8736,8 +8736,8 @@ void main() {
       try {
         storeBaked(THREE, id, v.scene);
         loaded.push(id);
-      } catch (e2) {
-        failed.push({ id, reason: e2.message });
+      } catch (e) {
+        failed.push({ id, reason: e.message });
       }
     }
     return { loaded, failed };
@@ -9493,9 +9493,9 @@ void main() {
       }
       const vn = s.vx * nx + s.vz * nz;
       if (vn < 0) {
-        const e2 = v.P.restitution;
-        s.vx -= (1 + e2) * vn * nx;
-        s.vz -= (1 + e2) * vn * nz;
+        const e = v.P.restitution;
+        s.vx -= (1 + e) * vn * nx;
+        s.vz -= (1 + e) * vn * nz;
         const tx = -nz, tz = nx, vt = s.vx * tx + s.vz * tz;
         s.vx -= vt * 0.03 * tx;
         s.vz -= vt * 0.03 * tz;
@@ -10213,7 +10213,7 @@ void main() {
       sb.z -= nz * pb;
       const vn = (sa.vx - sb.vx) * nx + (sa.vz - sb.vz) * nz;
       if (vn < 0) {
-        const e2 = (a.P.restitution + b.P.restitution) / 2, j = -(1 + e2) * vn / (ia + ib);
+        const e = (a.P.restitution + b.P.restitution) / 2, j = -(1 + e) * vn / (ia + ib);
         sa.vx += j * ia * nx;
         sa.vz += j * ia * nz;
         sb.vx -= j * ib * nx;
@@ -11723,11 +11723,11 @@ void main() {
     let m = cache6.get(THREE);
     if (!m) cache6.set(THREE, m = /* @__PURE__ */ new Map());
     const key4 = style + JSON.stringify(o);
-    let e2 = m.get(key4);
-    if (e2) return e2;
-    e2 = style === "voxel" ? buildVoxel(THREE, o) : buildLowpoly(THREE, o);
-    m.set(key4, e2);
-    return e2;
+    let e = m.get(key4);
+    if (e) return e;
+    e = style === "voxel" ? buildVoxel(THREE, o) : buildLowpoly(THREE, o);
+    m.set(key4, e);
+    return e;
   }
   function buildLowpoly(THREE, o) {
     const HIP = 0.9, SH = 1.47, B2 = (w, h2, d, hex3, x, y, z) => box(THREE, w, h2, d, hex3, x, y, z);
@@ -11800,11 +11800,11 @@ void main() {
   }
   function createPerson(ctx2, spec = {}) {
     const THREE = ctx2.THREE, style = spec.style === "voxel" ? "voxel" : "lowpoly";
-    const look = resolveLook(spec), e2 = personGeos(THREE, look, style), mat = material(THREE, style);
+    const look = resolveLook(spec), e = personGeos(THREE, look, style), mat = material(THREE, style);
     const group = new THREE.Group(), root2 = new THREE.Group();
     group.add(root2);
     group.rotation.order = "YXZ";
-    const body = new THREE.Mesh(e2.body, mat);
+    const body = new THREE.Mesh(e.body, mat);
     body.castShadow = true;
     root2.add(body);
     const mk = (geo, x, y) => {
@@ -11816,13 +11816,13 @@ void main() {
       root2.add(pv);
       return pv;
     };
-    const legs = [mk(e2.leg, -e2.hipX, e2.hip), mk(e2.leg, e2.hipX, e2.hip)];
-    const arms = [mk(e2.arm, -e2.shX, e2.sh), mk(e2.arm, e2.shX, e2.sh)];
+    const legs = [mk(e.leg, -e.hipX, e.hip), mk(e.leg, e.hipX, e.hip)];
+    const arms = [mk(e.arm, -e.shX, e.sh), mk(e.arm, e.shX, e.sh)];
     let wp = null;
-    if (e2.wp) {
+    if (e.wp) {
       wp = new THREE.Group();
-      wp.position.set(0, -e2.armLen, 0);
-      wp.add(new THREE.Mesh(e2.wp, mat));
+      wp.position.set(0, -e.armLen, 0);
+      wp.add(new THREE.Mesh(e.wp, mat));
       wp.visible = false;
       arms[1].add(wp);
     }
@@ -11830,7 +11830,7 @@ void main() {
       group,
       look: spec.look || "civil",
       style,
-      height: e2.h,
+      height: e.h,
       dead: false,
       anim: "idle",
       speed: 0,
@@ -11975,7 +11975,7 @@ void main() {
     const group = new THREE.Group();
     group.name = "crowd";
     ctx2.scene.add(group);
-    const poseGeo = (e2, s) => {
+    const poseGeo = (e, s) => {
       const mk = (geo, x, y, rx) => {
         const g = geo.clone();
         g.rotateX(rx);
@@ -11983,13 +11983,13 @@ void main() {
         return g;
       };
       const a = 0.55 * s;
-      return merge(THREE, [e2.body, mk(e2.leg, -e2.hipX, e2.hip, a), mk(e2.leg, e2.hipX, e2.hip, -a), mk(e2.arm, -e2.shX, e2.sh, -a * 0.9), mk(e2.arm, e2.shX, e2.sh, a * 0.9)]);
+      return merge(THREE, [e.body, mk(e.leg, -e.hipX, e.hip, a), mk(e.leg, e.hipX, e.hip, -a), mk(e.arm, -e.shX, e.sh, -a * 0.9), mk(e.arm, e.shX, e.sh, a * 0.9)]);
     };
     const sets = [];
     for (let v = 0; v < nv; v++) {
-      const e2 = personGeos(THREE, civilLook(v), style), row2 = [];
+      const e = personGeos(THREE, civilLook(v), style), row2 = [];
       for (const s of [1, -1]) {
-        const mesh = new THREE.InstancedMesh(poseGeo(e2, s), mat, max);
+        const mesh = new THREE.InstancedMesh(poseGeo(e, s), mat, max);
         mesh.count = 0;
         mesh.visible = false;
         mesh.frustumCulled = false;
@@ -12508,16 +12508,7 @@ void main() {
       const cid = v.chainId || (v.chainId = S2.nextChain()), big = Math.min(2.6, 0.6 + v.m.l * 0.14);
       S2.shakeAt(v.x, v.z, 0.6 * big);
       S2.grid.forEachInRadius(v.x, v.z, 8, (o) => {
-        if (o === v || o.destroyed || o.dead) return;
-        const dx = o.x - v.x, dz = o.z - v.z, d = Math.hypot(dx, dz) || 1, k = 1 - d / 8;
-        o.chainId = cid;
-        if (!o.fly) {
-          o.vx += dx / d * 9 * k / Math.max(0.5, o.mass);
-          o.vz += dz / d * 9 * k / Math.max(0.5, o.mass);
-          o.vy = Math.max(o.vy, 3 * k);
-          o.air = true;
-        }
-        S2.hurt(o, (30 + big * 22) * k, src);
+        if (o !== v && !o.destroyed && !o.dead) o.chainId = cid;
       });
       S2.blast(v.x, v.z, 8 * big / 1.4, src, cid);
       if (v.model === "citerne") {
@@ -12571,7 +12562,7 @@ void main() {
     }
   });
 
-  // games/arcade/cars/collide.js
+  // games/arcade/cars/hit-peds.js
   function spine(v) {
     const n = Math.max(2, Math.min(5, Math.ceil(v.m.l / (v.r * 1.7)))), out = [], fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
     for (let i = 0; i < n; i++) {
@@ -12579,49 +12570,6 @@ void main() {
       out.push(v.x + fx * t, v.z + fz * t);
     }
     return out;
-  }
-  function collideVehicles(S2, v) {
-    if (v.destroyed && Math.hypot(v.vx, v.vz) < 0.4) return;
-    S2.grid.forEachInRadius(v.x, v.z, 9, (o) => {
-      if (o === v || o.id < v.id || v.fly || o.fly || o.dead) return;
-      if (Math.abs(o.y - v.y) > 1.8) return;
-      const SA = spine(v), SB = spine(o);
-      for (let ia = 0; ia < SA.length; ia += 2) for (let ib = 0; ib < SB.length; ib += 2) {
-        const ax = SA[ia], az = SA[ia + 1], bx = SB[ib], bz = SB[ib + 1];
-        let dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz);
-        const rr = v.r + o.r;
-        if (d >= rr) continue;
-        if (d < 1e-4) {
-          dx = 1;
-          dz = 0;
-          d = 1;
-        }
-        const nx = dx / d, nz = dz / d, pen = rr - d;
-        const im1 = 1 / v.mass, im2 = 1 / o.mass, tot = im1 + im2;
-        v.x -= nx * pen * (im1 / tot);
-        v.z -= nz * pen * (im1 / tot);
-        o.x += nx * pen * (im2 / tot);
-        o.z += nz * pen * (im2 / tot);
-        const rvn = (o.vx - v.vx) * nx + (o.vz - v.vz) * nz;
-        if (rvn >= 0) continue;
-        const j = -(1 + e + 0.15) * rvn / tot;
-        v.vx -= nx * j * im1;
-        v.vz -= nz * j * im1;
-        o.vx += nx * j * im2;
-        o.vz += nz * j * im2;
-        const imp = -rvn;
-        if (imp > 3 && v.hitCd <= 0 && o.hitCd <= 0) {
-          v.hitCd = o.hitCd = 0.2;
-          const mx = (ax + bx) / 2, mz = (az + bz) / 2, pt = { x: mx, y: Math.max(v.y, o.y) + 0.7, z: mz };
-          const boost = (att, vic) => (att.team === "law" && vic.team === "player" ? 1.25 : 1) * (1 + (att.def.crush || 0) * 0.8) * (1 - (vic.def.crush || 0) * 0.6);
-          v.lastHitBy = o;
-          o.lastHitBy = v;
-          v.ram(o, pt, { x: nx, y: 0, z: nz }, imp * boost(o, v) * 0.5 + imp * boost(v, o) * 0.5);
-          S2.onVehicleHit(v, o, imp);
-          if (v.isPlayer || o.isPlayer) S2.shake(Math.min(0.8, imp / 20));
-        }
-      }
-    });
   }
   function collidePeds(S2, v) {
     const sp = Math.hypot(v.vx, v.vz);
@@ -12643,10 +12591,8 @@ void main() {
       }
     });
   }
-  var e;
-  var init_collide = __esm({
-    "games/arcade/cars/collide.js"() {
-      e = 0.3;
+  var init_hit_peds = __esm({
+    "games/arcade/cars/hit-peds.js"() {
     }
   });
 
@@ -13592,16 +13538,16 @@ void main() {
       if (set) for (const fn of [...set]) {
         try {
           fn(payload);
-        } catch (e2) {
-          reportError2(e2);
+        } catch (e) {
+          reportError2(e);
         }
       }
       if (bus) bus.emit("stunts:" + name, payload);
     }
-    function reportError2(e2) {
-      if (typeof globalThis.reportError === "function") globalThis.reportError(e2);
+    function reportError2(e) {
+      if (typeof globalThis.reportError === "function") globalThis.reportError(e);
       else setTimeout(() => {
-        throw e2;
+        throw e;
       });
     }
     let paidStep = 0, lastJump = null;
@@ -14081,10 +14027,10 @@ void main() {
     document.head.appendChild(l);
   }
   function el(tag, cls, text) {
-    const e2 = document.createElement(tag);
-    if (cls) e2.className = cls;
-    if (text != null) e2.textContent = text;
-    return e2;
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
   }
   function setText2(node, t) {
     t = String(t);
@@ -14188,12 +14134,12 @@ ${K.spin} vrille`);
         combo.style.animationName = comboFlip ? "rw-stunt-pop2" : "rw-pop";
       }
     }
-    function pushTrick(e2) {
-      const key4 = e2.type === "twoWheels" ? "tw" + ++pops : e2.type + ":" + jumpId;
+    function pushTrick(e) {
+      const key4 = e.type === "twoWheels" ? "tw" + ++pops : e.type + ":" + jumpId;
       let it = byKey.get(key4);
       if (!it) {
         const li = el("li", "rw-stunt__trick"), ic = el("span", "rw-stunt__ic"), b = el("b"), p = el("i");
-        ic.innerHTML = icon(ICONS[e2.type] || "star");
+        ic.innerHTML = icon(ICONS[e.type] || "star");
         li.append(ic, b, p);
         feed.appendChild(li);
         it = { key: key4, li, label: b, pts: p, expire: 0, flip: false };
@@ -14204,8 +14150,8 @@ ${K.spin} vrille`);
         it.flip = !it.flip;
         it.li.style.animationName = it.flip ? "rw-stunt-pop2" : "rw-pop";
       }
-      setText2(it.label, e2.label);
-      setText2(it.pts, "+" + e2.total);
+      setText2(it.label, e.label);
+      setText2(it.pts, "+" + e.total);
       it.expire = state === "air" ? Infinity : clock + H.trickTime;
       if (state === "idle") {
         until = clock + H.trickTime;
@@ -14226,41 +14172,41 @@ ${K.spin} vrille`);
         show("air");
       }),
       tracker.on("trick", pushTrick),
-      tracker.on("land", (e2) => {
-        const hadTricks = e2.tricks.length > 0;
+      tracker.on("land", (e) => {
+        const hadTricks = e.tricks.length > 0;
         est.hidden = true;
         hint.hidden = true;
-        if (!e2.counted && !hadTricks && e2.money === 0) {
+        if (!e.counted && !hadTricks && e.money === 0) {
           show("idle");
           return;
         }
-        setDist(e2.distance);
-        setTier(e2.counted ? e2.distance : 0);
-        gain.hidden = e2.money <= 0;
-        if (e2.money > 0) {
-          countTarget = e2.money;
+        setDist(e.distance);
+        setTier(e.counted ? e.distance : 0);
+        gain.hidden = e.money <= 0;
+        if (e.money > 0) {
+          countTarget = e.money;
           countT0 = clock;
           setText2(gain, "+$0");
         }
         const parts = [];
-        if (e2.jumpMoney > 0 && e2.trickMoney > 0) parts.push(`saut $${money(e2.jumpMoney)}`, `tricks $${money(e2.trickMoney)}`);
-        if (e2.farm < 1 && e2.counted) parts.push(`encha\xEEn\xE9 \xD7${dec(e2.farm)}`);
+        if (e.jumpMoney > 0 && e.trickMoney > 0) parts.push(`saut $${money(e.jumpMoney)}`, `tricks $${money(e.trickMoney)}`);
+        if (e.farm < 1 && e.counted) parts.push(`encha\xEEn\xE9 \xD7${dec(e.farm)}`);
         split.hidden = !parts.length;
         if (parts.length) setText2(split, parts.join(" \xB7 "));
-        setCombo(e2.combo, e2.comboMult, e2.trickPoints, e2.bail && e2.combo >= 2);
-        if (e2.bail) {
+        setCombo(e.combo, e.comboMult, e.trickPoints, e.bail && e.combo >= 2);
+        if (e.bail) {
           setNote("bad", "Rat\xE9");
           for (const it of items) it.li.classList.add("is-lost");
-        } else if (e2.record.distance && best > 0) setNote("legendary", "Record");
-        else if (e2.perfect) setNote("good", "Parfait");
+        } else if (e.record.distance && best > 0) setNote("legendary", "Record");
+        else if (e.perfect) setNote("good", "Parfait");
         else setNote(null);
-        if (e2.counted) best = Math.max(best, e2.distance);
+        if (e.counted) best = Math.max(best, e.distance);
         until = clock + H.holdTime;
         for (const it of items) it.expire = clock + H.trickTime;
         show("land");
-        if (opts.banknotes && e2.money > 0 && ctx2 && ctx2.ui && ctx2.ui.banknote) {
+        if (opts.banknotes && e.money > 0 && ctx2 && ctx2.ui && ctx2.ui.banknote) {
           const r = main.getBoundingClientRect();
-          ctx2.ui.banknote({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, e2.money);
+          ctx2.ui.banknote({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, e.money);
         }
       })
     ];
@@ -14369,13 +14315,13 @@ ${K.spin} vrille`);
       fireCd: 0,
       lastVeh: null,
       pos() {
-        const e2 = P2.vehicle || P2.person;
-        return e2 ? { x: e2.x, z: e2.z, y: e2.y } : S2.camFocus;
+        const e = P2.vehicle || P2.person;
+        return e ? { x: e.x, z: e.z, y: e.y } : S2.camFocus;
       },
       target() {
-        const e2 = P2.vehicle || P2.person;
-        if (!e2) return { x: S2.camFocus.x, z: S2.camFocus.z, vx: 0, vz: 0, r: 1 };
-        return { x: e2.x, z: e2.z, vx: e2.vx, vz: e2.vz, r: e2.r || 0.4 };
+        const e = P2.vehicle || P2.person;
+        if (!e) return { x: S2.camFocus.x, z: S2.camFocus.z, vx: 0, vz: 0, r: 1 };
+        return { x: e.x, z: e.z, vx: e.vx, vz: e.vz, r: e.r || 0.4 };
       },
       /** Crée le véhicule choisi dans le garage (niveau d'amélioration et peinture compris). */
       spawn(x, z, yaw) {
@@ -14590,31 +14536,31 @@ ${K.spin} vrille`);
   var init_defs = __esm({
     "games/arcade/missions/defs.js"() {
       T = (id, title, desc, kind, goals, rewards, extra) => ({ id, title, desc, kind, goals, rewards, ...extra });
-      byP = (e2) => e2.byPlayer;
-      prop = (types) => (e2) => types.includes(e2.type) ? 1 : 0;
+      byP = (e) => e.byPlayer;
+      prop = (types) => (e) => types.includes(e.type) ? 1 : 0;
       MISSIONS = [
-        T("demo", "D\xE9molisseur", (g) => `D\xE9truis ${g} v\xE9hicules`, "sum", [8, 40, 150], [400, 1500, 5e3], { on: { "arcade:destroyed": (e2) => byP(e2) ? 1 : 0 } }),
-        T("antipolice", "Anti-flics", (g) => `D\xE9truis ${g} v\xE9hicules de police`, "sum", [4, 20, 80], [600, 2500, 8e3], { on: { "arcade:destroyed": (e2) => byP(e2) && e2.kind === "cop" ? 1 : 0 } }),
+        T("demo", "D\xE9molisseur", (g) => `D\xE9truis ${g} v\xE9hicules`, "sum", [8, 40, 150], [400, 1500, 5e3], { on: { "arcade:destroyed": (e) => byP(e) ? 1 : 0 } }),
+        T("antipolice", "Anti-flics", (g) => `D\xE9truis ${g} v\xE9hicules de police`, "sum", [4, 20, 80], [600, 2500, 8e3], { on: { "arcade:destroyed": (e) => byP(e) && e.kind === "cop" ? 1 : 0 } }),
         T("casse", "Casse-tout", (g) => `Brise ${g} \xE9l\xE9ments de d\xE9cor`, "sum", [30, 150, 600], [300, 1200, 4e3], { on: { "arcade:prop": () => 1 } }),
         T("arbres", "B\xFBcheron", (g) => `Abats ${g} arbres`, "sum", [12, 60, 250], [300, 1200, 4e3], { on: { "arcade:prop": prop(["tree", "pine", "palm", "cactus"]) } }),
-        T("pompiste", "Pompiste distrait", (g) => `Fais exploser ${g} pompes ou bidons`, "sum", [4, 20, 70], [500, 2e3, 6e3], { on: { "arcade:prop": (e2) => e2.explosive ? 1 : 0 } }),
+        T("pompiste", "Pompiste distrait", (g) => `Fais exploser ${g} pompes ou bidons`, "sum", [4, 20, 70], [500, 2e3, 6e3], { on: { "arcade:prop": (e) => e.explosive ? 1 : 0 } }),
         T("caisses", "Chasseur de caisses", (g) => `Ouvre ${g} caisses d'argent`, "sum", [6, 30, 120], [400, 1500, 5e3], { on: { "arcade:prop": prop(["crate"]) } }),
-        T("cascadeur", "Cascadeur", (g) => `Saute sur ${g} m d'un seul bond`, "max", [30, 60, 100], [500, 2e3, 6e3], { on: { "arcade:jump": (e2) => Math.round(e2.dist) } }),
-        T("altitude", "T\xEAte dans les nuages", (g) => `Monte \xE0 ${g} m de haut en sautant`, "max", [4, 8, 14], [500, 2e3, 6e3], { on: { "arcade:jump": (e2) => Math.round(e2.height * 10) / 10 } }),
-        T("toits", "Roi des toits", (g) => `Atterris ${g} fois sur un toit`, "sum", [3, 15, 50], [600, 2500, 7e3], { on: { "arcade:jump": (e2) => e2.onRoof ? 1 : 0 } }),
-        T("drift", "D\xE9rapeur fou", (g) => `D\xE9rape sur ${g} m d'affil\xE9e`, "max", [40, 120, 300], [400, 1800, 6e3], { on: { "arcade:drift": (e2) => Math.round(e2.dist) } }),
+        T("cascadeur", "Cascadeur", (g) => `Saute sur ${g} m d'un seul bond`, "max", [30, 60, 100], [500, 2e3, 6e3], { on: { "arcade:jump": (e) => Math.round(e.dist) } }),
+        T("altitude", "T\xEAte dans les nuages", (g) => `Monte \xE0 ${g} m de haut en sautant`, "max", [4, 8, 14], [500, 2e3, 6e3], { on: { "arcade:jump": (e) => Math.round(e.height * 10) / 10 } }),
+        T("toits", "Roi des toits", (g) => `Atterris ${g} fois sur un toit`, "sum", [3, 15, 50], [600, 2500, 7e3], { on: { "arcade:jump": (e) => e.onRoof ? 1 : 0 } }),
+        T("drift", "D\xE9rapeur fou", (g) => `D\xE9rape sur ${g} m d'affil\xE9e`, "max", [40, 120, 300], [400, 1800, 6e3], { on: { "arcade:drift": (e) => Math.round(e.dist) } }),
         T("vitesse", "Pied au plancher", (g) => `Atteins ${g} km/h`, "max", [100, 160, 220], [400, 1600, 6e3], { tick: (S2) => S2.player.vehicle ? Math.round(Math.abs(S2.player.vehicle.speed) * 3.6) : 0 }),
-        T("fugitif", "Ennemi public", (g) => `Atteins le niveau de recherche ${g}`, "max", [3, 5, 6], [800, 3500, 12e3], { on: { "arcade:wanted": (e2) => e2.level } }),
+        T("fugitif", "Ennemi public", (g) => `Atteins le niveau de recherche ${g}`, "max", [3, 5, 6], [800, 3500, 12e3], { on: { "arcade:wanted": (e) => e.level } }),
         T("insaisissable", "Insaisissable", (g) => `Tiens ${g} s avec 3 \xE9toiles ou plus`, "run", [30, 90, 240], [900, 3e3, 9e3], { tick: (S2, M) => S2.wanted.level >= 3 ? (M.runVal.insaisissable || 0) + 1 : M.runVal.insaisissable || 0 }),
         T("fortune", "Fortune express", (g) => `Gagne ${g} $ en une partie`, "run", [3e3, 12e3, 4e4], [800, 3e3, 9e3], { tick: (S2) => S2.run.cash }),
         T("routard", "Routard", (g) => `Parcours ${g} km au total`, "sum", [3, 15, 60], [400, 1800, 6e3], { tick: (S2, M) => S2.player.vehicle ? Math.hypot(S2.player.vehicle.vx, S2.player.vehicle.vz) / 1e3 : 0, fractional: true }),
         T("nitro", "Accro au nitro", (g) => `Utilise le nitro pendant ${g} s au total`, "sum", [20, 90, 300], [300, 1200, 4e3], { tick: (S2) => S2.player.vehicle && S2.player.vehicle.boosting ? 1 : 0 }),
-        T("chaine", "R\xE9action en cha\xEEne", (g) => `D\xE9truis ${g} v\xE9hicules d'une seule explosion`, "max", [2, 4, 6], [700, 3e3, 9e3], { on: { "arcade:chain": (e2) => e2.count } }),
-        T("helico", "Chasseur d'h\xE9licos", (g) => `Abats ${g} h\xE9licopt\xE8res`, "sum", [1, 5, 20], [900, 3500, 11e3], { on: { "arcade:destroyed": (e2) => byP(e2) && e2.model === "heli_police" ? 1 : 0 } }),
-        T("char", "Briseur de chars", (g) => `D\xE9truis ${g} chars de l'arm\xE9e`, "sum", [1, 4, 15], [1200, 4500, 14e3], { on: { "arcade:destroyed": (e2) => byP(e2) && e2.model === "char" && e2.kind === "cop" ? 1 : 0 } }),
+        T("chaine", "R\xE9action en cha\xEEne", (g) => `D\xE9truis ${g} v\xE9hicules d'une seule explosion`, "max", [2, 4, 6], [700, 3e3, 9e3], { on: { "arcade:chain": (e) => e.count } }),
+        T("helico", "Chasseur d'h\xE9licos", (g) => `Abats ${g} h\xE9licopt\xE8res`, "sum", [1, 5, 20], [900, 3500, 11e3], { on: { "arcade:destroyed": (e) => byP(e) && e.model === "heli_police" ? 1 : 0 } }),
+        T("char", "Briseur de chars", (g) => `D\xE9truis ${g} chars de l'arm\xE9e`, "sum", [1, 4, 15], [1200, 4500, 14e3], { on: { "arcade:destroyed": (e) => byP(e) && e.model === "char" && e.kind === "cop" ? 1 : 0 } }),
         T("voleur", "Voleur de voitures", (g) => `Vole ${g} v\xE9hicules`, "sum", [3, 15, 50], [400, 1600, 5e3], { on: { "arcade:steal": () => 1 } }),
-        T("passants", "Pi\xE9ton press\xE9", (g) => `Bouscule ${g} passants`, "sum", [10, 50, 200], [300, 1200, 4e3], { on: { "arcade:ped": (e2) => e2.kind === "civil" ? 1 : 0 } }),
-        T("betail", "Meuh !", (g) => `Percute ${g} vaches ou moutons`, "sum", [3, 15, 50], [300, 1200, 4e3], { on: { "arcade:ped": (e2) => e2.kind === "animal" ? 1 : 0 } }),
+        T("passants", "Pi\xE9ton press\xE9", (g) => `Bouscule ${g} passants`, "sum", [10, 50, 200], [300, 1200, 4e3], { on: { "arcade:ped": (e) => e.kind === "civil" ? 1 : 0 } }),
+        T("betail", "Meuh !", (g) => `Percute ${g} vaches ou moutons`, "sum", [3, 15, 50], [300, 1200, 4e3], { on: { "arcade:ped": (e) => e.kind === "animal" ? 1 : 0 } }),
         T("voyage", "Tour du monde", (g) => `Visite ${g} biomes diff\xE9rents en une partie`, "run", [3, 5, 6], [600, 2500, 8e3], { tick: (S2) => S2.run.biomes.size }),
         T("endurance", "Survivant", (g) => `Survis ${g} s en une partie`, "run", [120, 400, 1e3], [500, 2e3, 7e3], { tick: (S2) => Math.floor(S2.run.time) }),
         T("explorateur", "Chasseur d'\u0153ufs", (g) => `Trouve ${g} easter eggs`, "sum", [2, 8, 20], [800, 3500, 12e3], { on: { "arcade:egg": () => 1 } }),
@@ -14623,7 +14569,7 @@ ${K.spin} vrille`);
         T("livraisons", "Livreur express", (g) => `Livre ${g} v\xE9hicules \xE0 bon port`, "sum", [1, 5, 15], [700, 2800, 9e3], { on: { "arcade:delivery": () => 1 } }),
         T("sauveteur", "Ange gardien", (g) => `Sauve ${g} personnes (emm\xE8ne-les \xE0 l'h\xF4pital)`, "sum", [1, 5, 15], [700, 2800, 9e3], { on: { "arcade:rescue": () => 1 } }),
         T("cibles", "Chasseur de primes", (g) => `D\xE9truis ${g} voitures cibles marqu\xE9es`, "sum", [1, 5, 15], [800, 3e3, 9500], { on: { "arcade:target": () => 1 } }),
-        T("agents", "Maintien de l'ordre invers\xE9", (g) => `Mets ${g} agents hors d'\xE9tat de nuire`, "sum", [5, 25, 90], [500, 2e3, 7e3], { on: { "arcade:ped": (e2) => e2.kind === "law" ? 1 : 0 } })
+        T("agents", "Maintien de l'ordre invers\xE9", (g) => `Mets ${g} agents hors d'\xE9tat de nuire`, "sum", [5, 25, 90], [500, 2e3, 7e3], { on: { "arcade:ped": (e) => e.kind === "law" ? 1 : 0 } })
       ];
       MISSION_TYPES = MISSIONS.length;
     }
@@ -14670,8 +14616,8 @@ ${K.spin} vrille`);
         S2.events.emit("arcade:mission", { id: d.id, tier: r.tier });
       }
     }
-    for (const d of MISSIONS) if (d.on) for (const ev in d.on) S2.events.on(ev, (e2) => {
-      if (S2.mode === "play" || ev === "arcade:egg") progress(d, d.on[ev](e2, S2));
+    for (const d of MISSIONS) if (d.on) for (const ev in d.on) S2.events.on(ev, (e) => {
+      if (S2.mode === "play" || ev === "arcade:egg") progress(d, d.on[ev](e, S2));
     });
     M.tick = (dt) => {
       pump(dt);
@@ -14927,17 +14873,17 @@ ${K.spin} vrille`);
         }
       },
       update(dt, t) {
-        const e2 = S2.player.vehicle || S2.player.person;
+        const e = S2.player.vehicle || S2.player.person;
         for (let i = markers.length - 1; i >= 0; i--) {
           const k = markers[i];
           k.t += dt;
           k.m.rotation.y = k.t * 2;
           k.m.rotation.x = 0.6;
           k.m.position.y = k.d.h + Math.sin(k.t * 2.4) * 0.25;
-          if (e2) {
-            const dx = e2.x - k.x, dz = e2.z - k.z, d2 = dx * dx + dz * dz;
+          if (e) {
+            const dx = e.x - k.x, dz = e.z - k.z, d2 = dx * dx + dz * dz;
             if (d2 < 3600 && Math.random() < 0.06) S2.fx.sparks(k.x + (Math.random() - 0.5) * 2, k.d.h + Math.random() * 1.5, k.z + (Math.random() - 0.5) * 2, 1);
-            if (d2 < 11 && Math.abs(e2.y + (S2.player.vehicle ? 1.1 : 0.9) - k.d.h) < 2.8) {
+            if (d2 < 11 && Math.abs(e.y + (S2.player.vehicle ? 1.1 : 0.9) - k.d.h) < 2.8) {
               S2.fx.explosion(k.x, k.d.h - 0.5, k.z, 0.5);
               S2.fx.debris(k.x, k.d.h, k.z, [16437836, 16777215], 18, 1.2);
               S2.scene.remove(k.m);
@@ -14986,25 +14932,25 @@ ${K.spin} vrille`);
         return [...PLACES.map((d) => ({ id: d.id, name: d.name, found: found(d.id), hint: "Une cachette quelque part dans le monde\u2026" })), ...EVENTS.map((d) => ({ id: d.id, name: d.name, found: found(d.id), hint: d.hint }))];
       }
     };
-    S2.events.on("arcade:drift", (e2) => {
-      if (e2.dist >= 200) grant("drift200");
+    S2.events.on("arcade:drift", (e) => {
+      if (e.dist >= 200) grant("drift200");
     });
-    S2.events.on("arcade:jump", (e2) => {
-      if (e2.dist >= 60) grant("saut60");
-      if (e2.onRoof && ++st.roof >= 3) grant("trio");
+    S2.events.on("arcade:jump", (e) => {
+      if (e.dist >= 60) grant("saut60");
+      if (e.onRoof && ++st.roof >= 3) grant("trio");
     });
-    S2.events.on("arcade:chain", (e2) => {
-      if (e2.count >= 5) grant("carambolage");
+    S2.events.on("arcade:chain", (e) => {
+      if (e.count >= 5) grant("carambolage");
     });
-    S2.events.on("arcade:wanted", (e2) => {
-      if (e2.level >= 6) grant("max");
+    S2.events.on("arcade:wanted", (e) => {
+      if (e.level >= 6) grant("max");
     });
-    S2.events.on("arcade:destroyed", (e2) => {
-      if (e2.byPlayer) st.lastDestroy = S2.run.time;
+    S2.events.on("arcade:destroyed", (e) => {
+      if (e.byPlayer) st.lastDestroy = S2.run.time;
     });
-    S2.events.on("arcade:prop", (e2) => {
+    S2.events.on("arcade:prop", (e) => {
       st.lastDestroy = S2.run.time;
-      if (e2.type === "pump") {
+      if (e.type === "pump") {
         const t = S2.run.time;
         st.pumps = st.pumps.filter((x) => t - x < 6);
         st.pumps.push(t);
@@ -15083,7 +15029,7 @@ ${K.spin} vrille`);
     return Object.assign(P2, {
       start: (k) => startChallenge(k),
       update(dt, t) {
-        const pp = S2.player.pos(), e2 = S2.player.vehicle || S2.player.person;
+        const pp = S2.player.pos(), e = S2.player.vehicle || S2.player.person;
         spawnT -= dt;
         if (spawnT <= 0 && list.length < 5) {
           spawnT = 8 + Math.random() * 6;
@@ -15104,7 +15050,7 @@ ${K.spin} vrille`);
             list.splice(i, 1);
             continue;
           }
-          if (e2 && d < 2.6) {
+          if (e && d < 2.6) {
             if (k.kind === "repair") {
               S2.items.repair = Math.min(3, S2.items.repair + 1);
               S2.ctx.ui.toast("Kit de r\xE9paration +1", { kind: "good" });
@@ -15306,12 +15252,12 @@ ${K.spin} vrille`);
       S2.ctx.ui.hud.set("timer", null);
       if (msg) S2.ctx.ui.toast(msg, { kind: ok ? "good" : "bad", duration: 3e3 });
     };
-    S2.events.on("arcade:destroyed", (e2) => {
-      if (!st || e2.vehicle !== st.v) return;
-      if (e2.byPlayer) {
+    S2.events.on("arcade:destroyed", (e) => {
+      if (!st || e.vehicle !== st.v) return;
+      if (e.byPlayer) {
         const gain = 380 + Math.round(st.left * 7);
         S2.events.emit("arcade:target", {});
-        S2.econ.earn(gain, { x: e2.vehicle.x, y: 1, z: e2.vehicle.z });
+        S2.econ.earn(gain, { x: e.vehicle.x, y: 1, z: e.vehicle.z });
         end(true, `Cible d\xE9truite ! +${gain} $`);
       } else end(false, "Cible perdue : elle a \xE9t\xE9 d\xE9truite par un autre.");
     });
@@ -15510,7 +15456,7 @@ ${K.spin} vrille`);
         b.speed = Math.max(0, b.speed - dt);
         showBadge();
         if (S2.mode !== "play") return;
-        const pl = S2.player.pos(), e2 = S2.player.vehicle || S2.player.person;
+        const pl = S2.player.pos(), e = S2.player.vehicle || S2.player.person;
         timer -= dt;
         if (timer <= 0 && !heli && !crate && S2.player.vehicle) {
           newHeli();
@@ -15547,8 +15493,8 @@ ${K.spin} vrille`);
           }
           c.m.position.set(c.x, c.landed ? 0.9 + Math.sin(c.t * 3) * 0.12 : c.y, c.z);
           c.m.rotation.y += dt * (c.landed ? 1.2 : 0.3);
-          const d = e2 ? Math.hypot(e2.x - c.x, e2.z - c.z) : 999;
-          if (c.landed && e2 && d < 3.6 && Math.abs(e2.y - 0) < 3) {
+          const d = e ? Math.hypot(e.x - c.x, e.z - c.z) : 999;
+          if (c.landed && e && d < 3.6 && Math.abs(e.y - 0) < 3) {
             applyBoost(c.r, S2.player.vehicle);
             S2.fx.debris(c.x, 1.2, c.z, [c.r.col, 16777215], 22, 1.2);
             S2.ctx.ui.toast(c.r.id === "common" ? "Caisse commune : +1 kit de soin, nitro +50 %" : c.r.id === "rare" ? "Caisse RARE : nitro plein, vitesse +12 % (15 s)" : c.r.id === "epic" ? "Caisse \xC9PIQUE : bouclier 12 s, r\xE9paration 50 %, nitro plein" : "Caisse L\xC9GENDAIRE : bouclier 20 s, vitesse +20 %, r\xE9paration totale, +600 $", { kind: "good", duration: 4500 });
@@ -15594,8 +15540,8 @@ ${K.spin} vrille`);
     return {
       progress: () => Math.min(1, t / 2.4),
       update(dt) {
-        const v = S2.player.vehicle, p = S2.player.person, e2 = v || p;
-        if (S2.mode !== "play" || !e2 || S2.save.spectator || S2.protect || S2.wanted.level < 2 || v && v.destroyed) {
+        const v = S2.player.vehicle, p = S2.player.person, e = v || p;
+        if (S2.mode !== "play" || !e || S2.save.spectator || S2.protect || S2.wanted.level < 2 || v && v.destroyed) {
           if (t > 0) {
             t = 0;
             drop();
@@ -15606,14 +15552,14 @@ ${K.spin} vrille`);
         let near = 0, nearest = null, nd = 1e9;
         for (const c of S2.vehicles) {
           if (c.team !== "law" || c.destroyed || c.fly || c.dead) continue;
-          const d = Math.hypot(c.x - e2.x, c.z - e2.z);
+          const d = Math.hypot(c.x - e.x, c.z - e.z);
           if (d < 9) near++;
           if (d < nd) {
             nd = d;
             nearest = c;
           }
         }
-        for (const q of S2.peds) if (q.team === "law" && q.state === "walk" && !q.arrest && Math.hypot(q.x - e2.x, q.z - e2.z) < 3) near++;
+        for (const q of S2.peds) if (q.team === "law" && q.state === "walk" && !q.arrest && Math.hypot(q.x - e.x, q.z - e.z) < 3) near++;
         if (speed < 3.5 && near >= 2) {
           t += dt;
           if (!warned && t > 0.4) {
@@ -15635,8 +15581,8 @@ ${K.spin} vrille`);
           }
         }
         if (cop && !cop.dead) {
-          movePed(S2, cop, e2.x - cop.x, e2.z - cop.z, 1.2, dt);
-          if (Math.hypot(e2.x - cop.x, e2.z - cop.z) < (v ? v.m.w * 0.5 + 1.6 : 1.6) && t > 1.4) {
+          movePed(S2, cop, e.x - cop.x, e.z - cop.z, 1.2, dt);
+          if (Math.hypot(e.x - cop.x, e.z - cop.z) < (v ? v.m.w * 0.5 + 1.6 : 1.6) && t > 1.4) {
             if (v) {
               cop.group.visible = false;
               S2.fx.debris(v.x, 1.5, v.z, [1916810, 16052969], 8, 0.5);
@@ -15740,7 +15686,7 @@ ${K.spin} vrille`);
         canvas.className = "ar-stage";
         try {
           r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
-        } catch (e2) {
+        } catch (e) {
           r = null;
           return false;
         }
@@ -16118,9 +16064,9 @@ ${K.spin} vrille`);
       showEggs(onClose) {
         const body = el2("div", "ar-board");
         body.append(el2("div", "ar-note", `${Object.keys(S2.save.eggs).length} / ${EGG_TOTAL} trouv\xE9s. Les cachettes sont dans le monde \u2014 cherche des cubes dor\xE9s ; les exploits se r\xE9alisent en jouant.`));
-        for (const e2 of S2.eggs.view()) {
-          const row2 = el2("div", "ar-mission" + (e2.found ? " is-done" : ""));
-          row2.append(el2("b", "", e2.found ? e2.name : "? ? ?"), el2("span", "rw-num", e2.found ? "\u2714" : ""), el2("span", "", e2.found ? "Trouv\xE9 !" : e2.hint));
+        for (const e of S2.eggs.view()) {
+          const row2 = el2("div", "ar-mission" + (e.found ? " is-done" : ""));
+          row2.append(el2("b", "", e.found ? e.name : "? ? ?"), el2("span", "rw-num", e.found ? "\u2714" : ""), el2("span", "", e.found ? "Trouv\xE9 !" : e.hint));
           body.append(row2);
         }
         return ui.modal({ title: "Easter eggs", body, actions: [{ label: "Fermer", kind: "primary", onPress: () => onClose && onClose() }], dismissable: true });
@@ -16149,10 +16095,10 @@ ${K.spin} vrille`);
       init_defs2();
       init_ui();
       el2 = (tag, cls, text) => {
-        const e2 = document.createElement(tag);
-        if (cls) e2.className = cls;
-        if (text != null) e2.textContent = text;
-        return e2;
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
       };
       fmt3 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     }
@@ -16269,13 +16215,13 @@ ${K.spin} vrille`);
         const upd = () => {
           info.textContent = S2.dest ? `Destination pos\xE9e \xE0 ${Math.round(Math.hypot(S2.dest.x - S2.player.pos().x, S2.dest.z - S2.player.pos().z))} m \u2014 clique ailleurs pour la d\xE9placer.` : "Clique sur la carte pour poser une destination. Les \xAB ? \xBB sont des easter eggs \xE0 d\xE9couvrir.";
         };
-        const at = (e2) => {
+        const at = (e) => {
           const r = cv.getBoundingClientRect();
-          return mapToWorld((e2.clientX - r.left) / r.width * 2 * R2 * PX, (e2.clientY - r.top) / r.height * 2 * R2 * PX);
+          return mapToWorld((e.clientX - r.left) / r.width * 2 * R2 * PX, (e.clientY - r.top) / r.height * 2 * R2 * PX);
         };
-        cv.addEventListener("mousemove", (e2) => draw(cv, at(e2)));
-        cv.addEventListener("click", (e2) => {
-          const [x, z] = at(e2);
+        cv.addEventListener("mousemove", (e) => draw(cv, at(e)));
+        cv.addEventListener("click", (e) => {
+          const [x, z] = at(e);
           S2.dest = { x, z };
           upd();
           draw(cv);
@@ -16498,13 +16444,13 @@ ${K.spin} vrille`);
     });
   }
   function camera(dt) {
-    const c = S.cam, f = S.camFocus, v = S.player.vehicle, e2 = v || S.player.person;
+    const c = S.cam, f = S.camFocus, v = S.player.vehicle, e = v || S.player.person;
     let tx = f.x, tz = f.z, dist = 58;
-    if (e2 && S.mode !== "title") {
-      const lead = Math.min(10, Math.hypot(e2.vx, e2.vz) * 0.28);
-      const sp = Math.hypot(e2.vx, e2.vz) || 1;
-      tx += e2.vx / sp * lead;
-      tz += e2.vz / sp * lead;
+    if (e && S.mode !== "title") {
+      const lead = Math.min(10, Math.hypot(e.vx, e.vz) * 0.28);
+      const sp = Math.hypot(e.vx, e.vz) || 1;
+      tx += e.vx / sp * lead;
+      tz += e.vz / sp * lead;
       dist = v ? 58 + Math.min(16, Math.abs(v.speed) * 0.35) : 44;
     }
     if (S.mode === "title") dist = 80;
@@ -16513,7 +16459,7 @@ ${K.spin} vrille`);
     c.z += (tz - c.z) * k;
     c.d += (dist * [1, 0.8, 1.25][S.cam.zoom || 0] - c.d) * Math.min(1, 2 * dt);
     c.shake = Math.max(0, c.shake - dt * 2.2);
-    const sx = (Math.random() - 0.5) * c.shake * 1.6, sz = (Math.random() - 0.5) * c.shake * 1.6, ty = e2 && !S.player.vehicle ? 0 : v ? v.y * 0.6 : 0;
+    const sx = (Math.random() - 0.5) * c.shake * 1.6, sz = (Math.random() - 0.5) * c.shake * 1.6, ty = e && !S.player.vehicle ? 0 : v ? v.y * 0.6 : 0;
     const cam = ctx.camera, cosT = Math.cos(c.tilt), sinT = Math.sin(c.tilt);
     cam.position.set(c.x + c.sin * cosT * c.d + sx, ty + sinT * c.d, c.z + c.cos * cosT * c.d + sz);
     cam.lookAt(c.x + sx, ty, c.z + sz);
@@ -16584,10 +16530,11 @@ ${K.spin} vrille`);
       init_layout();
       init_fx2();
       init_hub();
-      init_collide();
+      init_hit_peds();
       init_vehicle2();
       init_track();
       init_people2();
+      init_vehicles();
       init_ped();
       init_traffic2();
       init_police();
@@ -16669,8 +16616,18 @@ ${K.spin} vrille`);
             loadRadius: 118
           });
           S.fx.module.ground = (x, z) => world.groundAt(x, z, 0);
-          ctx.events.on("vehicle:crash", (e2) => {
-            if (e2.vehicle.isPlayer) S.shake(Math.min(0.8, e2.impulse / 22));
+          S.vcol = vehicleCollisions(ctx);
+          ctx.events.on("vehicle:collision", (e) => {
+            const rel = e.relSpeed || 0;
+            e.a.lastHitBy = e.b;
+            e.b.lastHitBy = e.a;
+            S.onVehicleHit(e.a, e.b, rel);
+            const law = e.a.team === "law" ? e.a : e.b.team === "law" ? e.b : null, pl = e.a.isPlayer ? e.a : e.b.isPlayer ? e.b : null;
+            if (law && pl && rel > 4) S.hurt(pl, (rel - 4) * 1.2, law);
+            if (pl) S.shake(Math.min(0.8, rel / 20));
+          });
+          ctx.events.on("vehicle:crash", (e) => {
+            if (e.vehicle.isPlayer) S.shake(Math.min(0.8, e.impulse / 22));
           });
           stage = createStage(ctx);
           garage = createGarage2(S, stage);
@@ -16778,7 +16735,7 @@ ${K.spin} vrille`);
             if (!v.fly && !v.destroyed && v.state.onGround && S.wif.surface(v.x, v.z) === "water") S.hurt(v, 22 * dt, null);
             S.grid.update(v, v.x, v.z);
           }
-          for (const v of list) if (!v.dead && !v.fly) collideVehicles(S, v);
+          S.vcol.update(dt);
           for (const v of list) if (!v.dead && !v.fly && Math.abs(v.vx) + Math.abs(v.vz) > 3 && !(v.team === "law" && S.peds.length === 0)) collidePeds(S, v);
           for (const p of S.peds.slice()) {
             if (p.hitCd > 0) p.hitCd -= dt;

@@ -1,17 +1,17 @@
 {
  "page": "goofy",
  "url": "games/goofy/",
- "date": "2026-12-15T13:16:29",
+ "date": "2026-12-15T13:22:13",
  "title": "Road World · Chaos Road",
  "idle": {
-  "seconds": 6.2,
-  "rafFrames": 260,
+  "seconds": 6.22,
+  "rafFrames": 286,
   "renderFrames": 1,
   "fps": 0.2,
-  "rafFps": 41.9,
+  "rafFps": 46,
   "msP50": 16.7,
   "msP95": 16.8,
-  "msMax": 1550,
+  "msMax": 1233,
   "calls": {
    "p50": 947,
    "p95": 947,
@@ -36,40 +36,40 @@
   "audio": 0
  },
  "timing": {
-  "dom": 608,
-  "load": 611,
-  "first": 1698,
-  "title": 2277,
-  "ready_ms": 2277
+  "dom": 567,
+  "load": 568,
+  "first": 1524,
+  "title": 1908,
+  "ready_ms": 1908
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.07,
-  "rafFrames": 73,
-  "renderFrames": 69,
-  "fps": 11.4,
-  "rafFps": 12,
+  "seconds": 6,
+  "rafFrames": 75,
+  "renderFrames": 71,
+  "fps": 11.8,
+  "rafFps": 12.5,
   "msP50": 83.3,
-  "msP95": 133.3,
-  "msMax": 217,
+  "msP95": 116.7,
+  "msMax": 200,
   "calls": {
-   "p50": 174,
-   "p95": 176,
-   "max": 176
+   "p50": 175,
+   "p95": 175,
+   "max": 175
   },
   "tris": {
-   "p50": 307369,
-   "p95": 429153,
-   "max": 430725
+   "p50": 307837,
+   "p95": 431157,
+   "max": 432729
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 130,
-  "textures": 8,
+  "geometries": 129,
+  "textures": 9,
   "programs": 62,
   "pixelRatio": 0.7000000000000001,
   "size": [
@@ -80,28 +80,28 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.17,
-  "rafFrames": 555,
-  "renderFrames": 555,
-  "fps": 18.4,
-  "rafFps": 18.4,
+  "seconds": 30.12,
+  "rafFrames": 539,
+  "renderFrames": 539,
+  "fps": 17.9,
+  "rafFps": 17.9,
   "msP50": 50,
-  "msP95": 66.8,
-  "msMax": 150,
+  "msP95": 83.3,
+  "msMax": 100,
   "calls": {
-   "p50": 177,
-   "p95": 210,
-   "max": 229
+   "p50": 182,
+   "p95": 199,
+   "max": 213
   },
   "tris": {
-   "p50": 287881,
-   "p95": 328737,
-   "max": 374052
+   "p50": 291669,
+   "p95": 326765,
+   "max": 341117
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 156,
+  "geometries": 149,
   "textures": 23,
   "programs": 62,
   "pixelRatio": 0.6000000000000001,
@@ -121,8 +121,8 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "[.WebGL-0x2c3c003b6200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x2c3c003b6200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x3f1c00388200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x3f1c00388200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/bibliotheque/animaux-animes/Deer.glb",
@@ -280,6 +280,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 50.4,
+ "seconds": 50.3,
  "browser": "158.0.8127.107"
 }
