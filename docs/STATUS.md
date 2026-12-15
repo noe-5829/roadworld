@@ -196,3 +196,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 15 déc. — lot 55
 - Arcade : touche **A** = accélération automatique (se coupe en freinant), nitro sur **Tab** (Maj et 1 gardés), rappel dans la barre d'aide. Testé en jeu : après A, la vitesse monte à 188 et la mission « Pied au plancher » se valide. 0 erreur.
+
+## 15 déc. — lot 56
+- Arcade : la **citerne** explose en grand quand elle est détruite (4 boules de feu, onde de choc de 14 m, voitures proches soufflées, +150 points). Non testé en jeu (aucun moyen d'en faire apparaître une à la main) ; smoke 0 erreur. Le « camion haut qui n'explose pas » de Noé n'est pas identifié : à préciser (quel véhicule ?).

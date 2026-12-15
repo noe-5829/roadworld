@@ -33,3 +33,6 @@ Le chef met ce fichier à jour à chaque lot. Noé peut demander « ressors-moi 
 ## À valider, ajouts du lot 53
 - Sol de Chaos Road : herbe, neige, sable, roche, terre avec du détail (fondu entre 30 et 130 m). Plus beau ? Dis-moi ce qui ne va pas.
 - Libre : fermes, granges, silos, moulin et maisons de bord de route en assets de bibliothèque ; pins enneigés et arbres morts réels. Libre monte à 206 k triangles au smoke : ça saccade sur ton M1 ?
+
+## Question ajoutée le 15 déc.
+- **Arcade, le camion qui n'explose pas** : tu parles du camion citerne, ou d'un autre camion haut (benne, camion militaire, bus) ? Le chef a renforcé l'explosion de la citerne (lot 56) sans pouvoir la tester en jeu : dis-moi si elle explose bien maintenant.

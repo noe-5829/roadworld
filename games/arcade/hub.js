@@ -106,6 +106,10 @@ export function createHub(ctx) {
       S.hurt(o, (30 + big * 22) * k, src);
     });
     S.blast(v.x, v.z, 8 * big / 1.4, src, cid);
+    if (v.model === 'citerne') {                                           // la citerne explose en grand : boule de feu, onde de choc, voitures proches soufflées
+      for (let k = 0; k < 4; k++) S.fx.explosion(v.x + (Math.random() - 0.5) * 5, 0.6 + k * 0.5, v.z + (Math.random() - 0.5) * 6, 1.4 + k * 0.2);
+      S.shakeAt(v.x, v.z, 1.4); S.blast(v.x, v.z, 14, src, cid, 60, true); if (S.mode === 'play') S.run.score += 150;
+    }
     S.events.emit('arcade:destroyed', { vehicle: v, kind: v.role, model: v.model, byPlayer, src, chain: cid });
     if (v.isPlayer) { S.onPlayerDeath('Épave'); return; }
     if (byPlayer && S.mode === 'play') {
