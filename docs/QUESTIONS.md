@@ -36,3 +36,6 @@ Le chef met ce fichier à jour à chaque lot. Noé peut demander « ressors-moi 
 
 ## Question ajoutée le 15 déc.
 - **Arcade, le camion qui n'explose pas** : tu parles du camion citerne, ou d'un autre camion haut (benne, camion militaire, bus) ? Le chef a renforcé l'explosion de la citerne (lot 56) sans pouvoir la tester en jeu : dis-moi si elle explose bien maintenant.
+
+## Demande de l'agent 9 à Noé (10 minutes, seulement toi peux le faire)
+Le rendu n'est mesurable que sur ton Mac (le test du chef n'a pas de carte graphique). Mode d'emploi dans `docs/PERFORMANCE.md` : ouvre `common/render/demo/mesure-m1.html` dans Zen/Helium, ne touche à rien environ 3 minutes, colle le résultat dans la conversation ; idem avec `zfight.html`. Sans ces chiffres, l'agent 9 ne règle pas le palier de qualité de Libre. Dis simplement « non » si tu ne veux pas le faire.
