@@ -62,6 +62,37 @@ function cloneSkinned(THREE, root) {
   return clone;
 }
 
+/**
+ * Fusionne les maillages à squelette d'un animal en UN seul (1 appel de rendu au lieu de 4 à 8) : couleurs de matériau cuites dans les sommets, un seul matériau
+ * Lambert. Possible quand tous les maillages partagent les mêmes os (mêmes noms) et la même transformation ; sinon on garde les maillages d'origine (repli).
+ */
+function mergeSkinned(THREE, scene) {
+  const meshes = []; scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); });
+  if (meshes.length < 2) return null;
+  const master = meshes[0].skeleton.bones, index = new Map(master.map((b, i) => [b.name, i])), maps = [];
+  for (const m of meshes) {
+    const map = m.skeleton.bones.map((b) => index.get(b.name));
+    if (map.some((v) => v === undefined) || !m.matrix.equals(meshes[0].matrix) || !m.bindMatrix.equals(meshes[0].bindMatrix) || !m.geometry.index) return null;
+    maps.push(map);
+  }
+  let nv = 0, ni = 0; for (const m of meshes) { nv += m.geometry.attributes.position.count; ni += m.geometry.index.count; }
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), sw = new Float32Array(nv * 4), si = new Uint16Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  let ov = 0, oi = 0;
+  meshes.forEach((m, k) => {
+    const gm = m.geometry, a = gm.attributes, n = a.position.count, c = (Array.isArray(m.material) ? m.material[0] : m.material).color, map = maps[k];
+    pos.set(a.position.array, ov * 3); nor.set(a.normal.array, ov * 3); sw.set(a.skinWeight.array, ov * 4);
+    for (let i = 0; i < n; i++) { col[(ov + i) * 3] = c.r; col[(ov + i) * 3 + 1] = c.g; col[(ov + i) * 3 + 2] = c.b; for (let j = 0; j < 4; j++) si[(ov + i) * 4 + j] = map[a.skinIndex.array[i * 4 + j]]; }
+    for (let i = 0; i < gm.index.count; i++) idx[oi + i] = gm.index.array[i] + ov;
+    ov += n; oi += gm.index.count;
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeBoundingSphere(); geo.computeBoundingBox();
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); mat.skinning = true;
+  return { geometry: geo, material: mat, carrierName: meshes[0].name };
+}
+
 function prepare(THREE, id, gltf) {                                 // taille, centrage, orientation (l'avant d'un modèle de la bibliothèque est à repérer : on cherche la tête)
   const spec = LIBRARY[id], scene = gltf.scene;
   scene.updateMatrixWorld(true);
@@ -72,7 +103,8 @@ function prepare(THREE, id, gltf) {                                 // taille, c
   const s = spec.len / Math.max(0.01, size.z), c = Math.cos(faceFix);                // c = ±1 : rotation de π (ou rien) autour de Y
   let tris = 0, meshes = 0;
   scene.traverse((o) => { if (o.isMesh) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
-  return { scene, animations: gltf.animations, scale: s, faceFix, offset: [-c * ctr.x * s, -box.min.y * s, -c * ctr.z * s], length: spec.len, height: size.y * s, width: size.x * s, tris: tris | 0, meshes };
+  const merged = mergeSkinned(THREE, scene);
+  return { scene, merged, animations: gltf.animations, scale: s, faceFix, offset: [-c * ctr.x * s, -box.min.y * s, -c * ctr.z * s], length: spec.len, height: size.y * s, width: size.x * s, tris: tris | 0, meshes };
 }
 
 /** Charge (une seule fois) les modèles demandés ; promesse résolue quand tous sont prêts. N'écrit rien dans la scène. */
@@ -111,6 +143,12 @@ export function createGlbCreature(THREE, id, opts) {
   const scale = o.scale === undefined ? 1 : o.scale, group = new THREE.Group(); group.name = 'creature:' + id;
   const holder = new THREE.Group(); holder.rotation.y = m.faceFix; holder.scale.setScalar(m.scale * scale); holder.position.set(m.offset[0] * scale, m.offset[1] * scale, m.offset[2] * scale); group.add(holder);
   const model = cloneSkinned(THREE, m.scene); holder.add(model);
+  if (m.merged) {                                                    // un seul maillage à squelette : le premier sert de support, les autres disparaissent
+    let carrier = null; const drop = [];
+    model.traverse((q) => { if (q.isSkinnedMesh) { if (!carrier) carrier = q; else drop.push(q); } });
+    for (const q of drop) q.parent.remove(q);
+    carrier.geometry = m.merged.geometry; carrier.material = m.merged.material;
+  }
   if (o.shadows !== false) model.traverse((q) => { if (q.isMesh) q.castShadow = true; });
   const mixer = new THREE.AnimationMixer(model), actions = new Map(), pick = (role) => { for (const re of CLIPS[role]) { const c = m.animations.find((a) => re.test(a.name)); if (c) return c; } return null; };
   const act = (role) => { if (!actions.has(role)) { const c = pick(role); actions.set(role, c ? mixer.clipAction(c) : null); } return actions.get(role); };
@@ -125,7 +163,7 @@ export function createGlbCreature(THREE, id, opts) {
   const C = {
     group, id, name: spec.name, kind: 'animal', biomes: spec.biomes.slice(), style: 'glb', variant: 0, scale, speed: 0, anim: 'idle', bank: 0, pitch: 0, glide: 0, alert: 0, look: null, parts: [],
     zones, hp: spec.hp, maxHp: spec.hp, dead: false, deadT: 0, removable: false, hurt: 0, resist: null, mass: spec.mass, blood: 0xa01818, hitKind: 'animal', onDamage: null, onDeath: null, detail: 0, glb: true, legacy: spec.legacy,
-    info: { height: H, length: L, radius: Math.max(L, H) * 0.45, triangles: m.tris, drawCalls: m.meshes, walkSpeed: spec.walk, runSpeed: spec.run },
+    info: { height: H, length: L, radius: Math.max(L, H) * 0.45, triangles: m.tris, drawCalls: m.merged ? 1 : m.meshes, walkSpeed: spec.walk, runSpeed: spec.run },
     play(a, p) { C.anim = a; C.speed = p && p.speed !== undefined ? p.speed : a === 'run' ? spec.run : a === 'walk' ? spec.walk : 0; },
     setSpeed(v) { C.speed = v; C.anim = v < 0.05 ? 'idle' : v > spec.walk * 1.6 ? 'run' : 'walk'; },
     face(dx, dz) { group.rotation.y = Math.atan2(-dx, -dz); },

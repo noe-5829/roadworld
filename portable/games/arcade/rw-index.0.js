@@ -12520,6 +12520,12 @@ void main() {
         S2.hurt(o, (30 + big * 22) * k, src);
       });
       S2.blast(v.x, v.z, 8 * big / 1.4, src, cid);
+      if (v.model === "citerne") {
+        for (let k = 0; k < 4; k++) S2.fx.explosion(v.x + (Math.random() - 0.5) * 5, 0.6 + k * 0.5, v.z + (Math.random() - 0.5) * 6, 1.4 + k * 0.2);
+        S2.shakeAt(v.x, v.z, 1.4);
+        S2.blast(v.x, v.z, 14, src, cid, 60, true);
+        if (S2.mode === "play") S2.run.score += 150;
+      }
       S2.events.emit("arcade:destroyed", { vehicle: v, kind: v.role, model: v.model, byPlayer, src, chain: cid });
       if (v.isPlayer) {
         S2.onPlayerDeath("\xC9pave");
@@ -14530,7 +14536,9 @@ ${K.spin} vrille`);
         const v = P2.vehicle, p = P2.person;
         if (v && !v.destroyed) {
           const c = v.ctrl;
-          c.throttle = i.down("accelerate") ? 1 : i.down("brake") ? -1 : 0;
+          if (i.pressed("cruise")) P2.autoRun = !P2.autoRun;
+          if (i.down("brake")) P2.autoRun = false;
+          c.throttle = i.down("accelerate") || P2.autoRun ? 1 : i.down("brake") ? -1 : 0;
           c.steer = i.axis("left", "right");
           c.handbrake = i.down("handbrake");
           c.nitro = i.down("nitro");
@@ -16463,7 +16471,7 @@ ${K.spin} vrille`);
     if (!document.querySelector(".ar-slotcap")) {
       const c = document.createElement("div");
       c.className = "ar-slotcap";
-      c.innerHTML = "<b>1</b> NITRO (Maj) &nbsp; <b>2</b> KIT DE SOIN (R)";
+      c.innerHTML = "<b>1</b> NITRO (Tab ou Maj) &nbsp; <b>A</b> AUTO &nbsp; <b>2</b> KIT DE SOIN (R)";
       document.getElementById("rw-ui").append(c);
     }
   }
@@ -16617,7 +16625,8 @@ ${K.spin} vrille`);
           right: ["d", "ArrowRight"],
           handbrake: [" "],
           jump: [" "],
-          nitro: ["Shift", "1"],
+          nitro: ["Tab", "Shift", "1"],
+          cruise: ["a"],
           fire: ["f", "Enter"],
           interact: ["e"],
           map: ["m"],

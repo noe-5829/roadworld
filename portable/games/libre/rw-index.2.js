@@ -17887,6 +17887,19 @@ ${K.spin} vrille`);
     group.add(holder);
     const model = cloneSkinned(THREE2, m.scene);
     holder.add(model);
+    if (m.merged) {
+      let carrier = null;
+      const drop = [];
+      model.traverse((q) => {
+        if (q.isSkinnedMesh) {
+          if (!carrier) carrier = q;
+          else drop.push(q);
+        }
+      });
+      for (const q of drop) q.parent.remove(q);
+      carrier.geometry = m.merged.geometry;
+      carrier.material = m.merged.material;
+    }
     if (o.shadows !== false) model.traverse((q) => {
       if (q.isMesh) q.castShadow = true;
     });
@@ -17954,7 +17967,7 @@ ${K.spin} vrille`);
       detail: 0,
       glb: true,
       legacy: spec.legacy,
-      info: { height: H, length: L3, radius: Math.max(L3, H) * 0.45, triangles: m.tris, drawCalls: m.meshes, walkSpeed: spec.walk, runSpeed: spec.run },
+      info: { height: H, length: L3, radius: Math.max(L3, H) * 0.45, triangles: m.tris, drawCalls: m.merged ? 1 : m.meshes, walkSpeed: spec.walk, runSpeed: spec.run },
       play(a, p) {
         C2.anim = a;
         C2.speed = p && p.speed !== void 0 ? p.speed : a === "run" ? spec.run : a === "walk" ? spec.walk : 0;
