@@ -92,7 +92,7 @@ function city(env, s) {
     if (!inCell(env, px, pz)) continue;
     const [lx, lz] = L(env, px, pz);
     cyl(b, lx, y, lz, 0.14, 0.1, 6.2, 4, lin(0x4a4f55)); box(b, lx - 0.5, y + 6.1, lz, 1.4, 0.18, 0.35, lin(0x4a4f55));
-    circles.push(px, pz, 0.25, y + 6);
+    circles.push(px, pz, 0.25, y + 6); env.lamps.push(px, y, pz);
   }
   env.excl.push(s.x, s.z, s.r0 + 30);
 }

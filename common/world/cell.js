@@ -23,7 +23,7 @@ export function createCellBuilder(ctx, deps) {
   return function* build(cx, cz) {
     const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;     // version des modèles au DÉBUT de la construction
     const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T, excl: [], G: deps.gtemplates, M: deps.models, N, STEP };
+    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T, excl: [], G: deps.gtemplates, M: deps.models, N, STEP };
     // 1) hauteurs (grille avec marge, pour des normales sans couture entre cellules)
     const H = new Float32Array(M * M);
     for (let j = 0; j < M; j++) {
@@ -85,6 +85,7 @@ export function createCellBuilder(ctx, deps) {
     group.userData.tris = b.n / 3 + win.n / 3; if (gv) { group.userData.genSet = gv.set; group.userData.genNat = gv.nat; }
     group.userData.colliders = { circles: env.circles, boxes: env.boxes, wedges: env.wedges };
     deps.colliders.set(cx, cz, group.userData.colliders);
+    if (deps.lamps && env.lamps.length) deps.lamps.set(cx + ',' + cz, env.lamps);
     return group;
   };
 }

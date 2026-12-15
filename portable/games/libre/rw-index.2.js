@@ -4840,6 +4840,183 @@ void main() {
   });
 
   // common/sky/nightlights.js
+  function createStreetLights(ctx2, o = {}) {
+    const THREE2 = ctx2.THREE, max = o.max ?? 192, height = o.height ?? 6.2, radius = o.radius ?? 5.5, range = o.range ?? 150;
+    const cells = /* @__PURE__ */ new Map();
+    const color2 = new THREE2.Color(o.color ?? 16766106);
+    const aPos = new THREE2.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+    aPos.setUsage(THREE2.DynamicDrawUsage);
+    const shared = { uNight: { value: 0 }, uColor: { value: color2 }, uFogNear: { value: 1e5 }, uFogFar: { value: 2e5 }, uRange: { value: range }, uHeight: { value: height }, uRadius: { value: radius } };
+    const fogFn = `uniform float uFogNear; uniform float uFogFar; uniform float uRange; uniform float uNight; uniform vec3 uColor;
+    float lightFade(float dist) { return (1.0 - smoothstep(uRange * 0.55, uRange, dist)) * (1.0 - smoothstep(uFogNear, uFogFar, dist)) * smoothstep(0.30, 0.70, uNight); }`;
+    const glowGeo = new THREE2.InstancedBufferGeometry();
+    glowGeo.index = new THREE2.PlaneGeometry(2, 2).index;
+    glowGeo.setAttribute("position", new THREE2.PlaneGeometry(2, 2).getAttribute("position"));
+    glowGeo.setAttribute("aPos", aPos);
+    const glow = new THREE2.Mesh(glowGeo, new THREE2.ShaderMaterial({
+      uniforms: shared,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE2.AdditiveBlending,
+      vertexShader: `attribute vec3 aPos; uniform float uHeight; varying vec2 vUv; varying float vDist;
+      void main() { vec4 mv = viewMatrix * vec4(aPos + vec3(0.0, uHeight, 0.0), 1.0); vDist = -mv.z; vUv = position.xy; mv.xy += position.xy * (0.8 + 0.10 * vDist); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `${fogFn} varying vec2 vUv; varying float vDist;
+      void main() { float d = length(vUv); float g = exp(-d * d * 4.5) + 0.22 * exp(-d * 2.2); float edge = 1.0 - smoothstep(0.45, 1.0, d); gl_FragColor = vec4(uColor, min(1.0, g * 0.85) * edge * edge * lightFade(vDist)); }`
+    }));
+    const poolGeo = new THREE2.InstancedBufferGeometry();
+    const quad = new THREE2.PlaneGeometry(2, 2);
+    quad.rotateX(-Math.PI / 2);
+    poolGeo.index = quad.index;
+    poolGeo.setAttribute("position", quad.getAttribute("position"));
+    poolGeo.setAttribute("aPos", aPos);
+    const pool = new THREE2.Mesh(poolGeo, new THREE2.ShaderMaterial({
+      uniforms: shared,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE2.AdditiveBlending,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+      vertexShader: `attribute vec3 aPos; uniform float uRadius; varying vec2 vUv; varying float vDist;
+      void main() { vec3 p = aPos + vec3(position.x * uRadius, 0.08, position.z * uRadius); vec4 mv = viewMatrix * vec4(p, 1.0); vDist = -mv.z; vUv = position.xz; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `${fogFn} varying vec2 vUv; varying float vDist;
+      void main() { float d = length(vUv); float g = (1.0 - smoothstep(0.0, 1.0, d)); gl_FragColor = vec4(uColor, g * g * 0.42 * lightFade(vDist)); }`
+    }));
+    for (const m of [glow, pool]) {
+      m.frustumCulled = false;
+      m.renderOrder = 4;
+      m.visible = false;
+      m.geometry.instanceCount = 0;
+      ctx2.scene.add(m);
+    }
+    let dirty = true, lastX = 1e9, lastZ = 1e9;
+    const tmp = [];
+    function rebuild(cx, cz) {
+      tmp.length = 0;
+      const r2 = range * range;
+      for (const arr of cells.values()) for (let i = 0; i < arr.length; i += 3) {
+        const dx = arr[i] - cx, dz = arr[i + 2] - cz, d = dx * dx + dz * dz;
+        if (d < r2) tmp.push(d, arr[i], arr[i + 1], arr[i + 2]);
+      }
+      const n = tmp.length / 4, idx = [];
+      for (let i = 0; i < n; i++) idx.push(i);
+      idx.sort((a2, b) => tmp[a2 * 4] - tmp[b * 4]);
+      const m = Math.min(n, max), a = aPos.array;
+      for (let k = 0; k < m; k++) {
+        const t = idx[k] * 4;
+        a[k * 3] = tmp[t + 1];
+        a[k * 3 + 1] = tmp[t + 2];
+        a[k * 3 + 2] = tmp[t + 3];
+      }
+      aPos.needsUpdate = true;
+      glow.geometry.instanceCount = pool.geometry.instanceCount = m;
+    }
+    return {
+      glow,
+      pool,
+      /** Lampadaires d'une cellule : [x, ySol, z, …] (remplace ceux de la même clé). */
+      set(key2, positions) {
+        cells.set(key2, Float32Array.from(positions));
+        dirty = true;
+      },
+      drop(key2) {
+        if (cells.delete(key2)) dirty = true;
+      },
+      /** night 0..1 ; camPos : position de la caméra (pour ne garder que les lampadaires proches). */
+      update(night, camPos) {
+        shared.uNight.value = night;
+        const f = ctx2.scene.fog;
+        if (f) {
+          shared.uFogNear.value = f.near ?? 1e5;
+          shared.uFogFar.value = f.far ?? 2e5;
+        }
+        const on = night > 0.28 && cells.size > 0;
+        glow.visible = pool.visible = on;
+        if (!on) return;
+        if (dirty || Math.abs(camPos.x - lastX) + Math.abs(camPos.z - lastZ) > 14) {
+          dirty = false;
+          lastX = camPos.x;
+          lastZ = camPos.z;
+          rebuild(camPos.x, camPos.z);
+        }
+      },
+      dispose() {
+        for (const m of [glow, pool]) {
+          ctx2.scene.remove(m);
+          m.geometry.dispose();
+          m.material.dispose();
+        }
+        cells.clear();
+      }
+    };
+  }
+  function createCarLights(ctx2, o = {}) {
+    const THREE2 = ctx2.THREE, max = o.max ?? 24;
+    const aCar = new THREE2.InstancedBufferAttribute(new Float32Array(max * 4), 4);
+    aCar.setUsage(THREE2.DynamicDrawUsage);
+    const U = { uNight: { value: 0 }, uColor: { value: new THREE2.Color(o.color ?? 16773330) }, uFogNear: { value: 1e5 }, uFogFar: { value: 2e5 } };
+    const head = `uniform float uNight; uniform float uFogNear; uniform float uFogFar; uniform vec3 uColor;
+    float carFade(float dist) { return (1.0 - smoothstep(90.0, 150.0, dist)) * (1.0 - smoothstep(uFogNear, uFogFar, dist)) * smoothstep(0.35, 0.75, uNight); }`;
+    const quad = new THREE2.PlaneGeometry(2, 2);
+    quad.rotateX(-Math.PI / 2);
+    const geo2 = new THREE2.InstancedBufferGeometry();
+    geo2.index = quad.index;
+    geo2.setAttribute("position", quad.getAttribute("position"));
+    geo2.setAttribute("aCar", aCar);
+    const pool = new THREE2.Mesh(geo2, new THREE2.ShaderMaterial({
+      uniforms: U,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE2.AdditiveBlending,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+      vertexShader: `attribute vec4 aCar; varying vec2 vUv; varying float vDist;
+      void main() {
+        float c = cos(aCar.w), s = sin(aCar.w);
+        vec2 q = vec2(position.x * 3.6, position.z * 9.0 - 9.5);              // largeur 7 m, longueur 18 m, centr\xE9e 9,5 m devant (avant = \u2212Z)
+        vec3 p = vec3(aCar.x + q.x * c + q.y * s, aCar.y + 0.08, aCar.z - q.x * s + q.y * c);
+        vec4 mv = viewMatrix * vec4(p, 1.0); vDist = -mv.z; vUv = position.xz; gl_Position = projectionMatrix * mv;
+      }`,
+      fragmentShader: `${head} varying vec2 vUv; varying float vDist;
+      void main() { float d = length(vUv * vec2(1.0, 1.0)); float g = 1.0 - smoothstep(0.0, 1.0, d); float front = 0.55 + 0.45 * smoothstep(1.0, -1.0, vUv.y); gl_FragColor = vec4(uColor, g * g * 0.40 * front * carFade(vDist)); }`
+    }));
+    pool.frustumCulled = false;
+    pool.renderOrder = 4;
+    pool.visible = false;
+    pool.geometry.instanceCount = 0;
+    ctx2.scene.add(pool);
+    return {
+      pool,
+      /** cars : [{ x, y, z, yaw }, …] (les `max` premières). */
+      update(night, cars) {
+        U.uNight.value = night;
+        const f = ctx2.scene.fog;
+        if (f) {
+          U.uFogNear.value = f.near ?? 1e5;
+          U.uFogFar.value = f.far ?? 2e5;
+        }
+        const n = night > 0.3 ? Math.min(cars.length, max) : 0;
+        pool.visible = n > 0;
+        pool.geometry.instanceCount = n;
+        if (!n) return;
+        const a = aCar.array;
+        for (let i = 0; i < n; i++) {
+          const c = cars[i];
+          a[i * 4] = c.x;
+          a[i * 4 + 1] = c.y;
+          a[i * 4 + 2] = c.z;
+          a[i * 4 + 3] = c.yaw || 0;
+        }
+        aCar.needsUpdate = true;
+      },
+      dispose() {
+        ctx2.scene.remove(pool);
+        geo2.dispose();
+        pool.material.dispose();
+      }
+    };
+  }
   var init_nightlights = __esm({
     "common/sky/nightlights.js"() {
     }
@@ -7512,6 +7689,7 @@ void main() {
       cyl(b, lx, y, lz, 0.14, 0.1, 6.2, 4, lin(4869973));
       box(b, lx - 0.5, y + 6.1, lz, 1.4, 0.18, 0.35, lin(4869973));
       circles.push(px, pz, 0.25, y + 6);
+      env2.lamps.push(px, y, pz);
     }
     env2.excl.push(s.x, s.z, s.r0 + 30);
   }
@@ -7777,7 +7955,9 @@ void main() {
       put(env2, big, s.x - 24, y, s.z + 26, Math.PI, k);
       solid(env2, big, s.x - 24, s.z + 26, Math.PI, k, y);
     }
-    for (const [dx, dz] of [[-12, -12], [12, 12], [-12, 12], [12, -12]]) put(env2, "lamp", s.x + dx, y + Y0, s.z + dz, 0, 1);
+    for (const [dx, dz] of [[-12, -12], [12, 12], [-12, 12], [12, -12]]) {
+      if (put(env2, "lamp", s.x + dx, y + Y0, s.z + dz, 0, 1)) env2.lamps.push(s.x + dx, y + Y0, s.z + dz);
+    }
     env2.excl.push(s.x, s.z, s.r0 + 10);
   }
   var P2, SLAB, LAWN2, PARK2, SOIL, Y0, inCell2, pick, SMOKE, MED;
@@ -7799,7 +7979,7 @@ void main() {
       inCell2 = (env2, x, z) => x >= env2.x0 && x < env2.x0 + env2.cell && z >= env2.z0 && z < env2.z0 + env2.cell;
       pick = (r, list) => list[Math.floor(r() * list.length) % list.length];
       SMOKE = null;
-      MED = ["lib_v_house4", "lib_v_house3", "lib_v_house4", "lib_v_house3", "lib_v_house1", "lib_v_house4"];
+      MED = ["lib_v_house1", "lib_v_house3", "lib_v_house4", "lib_v_house1", "lib_v_house3", "lib_v_house2"];
     }
   });
 
@@ -8431,7 +8611,7 @@ void main() {
     return function* build(cx, cz) {
       const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;
       const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, N: N2, STEP: STEP4 };
+      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, N: N2, STEP: STEP4 };
       const H = new Float32Array(M * M);
       for (let j = 0; j < M; j++) {
         for (let i = 0; i < M; i++) H[j * M + i] = heightAt(x0 + (i - 1) * STEP4, z0 + (j - 1) * STEP4);
@@ -8498,6 +8678,7 @@ void main() {
       }
       group.userData.colliders = { circles: env2.circles, boxes: env2.boxes, wedges: env2.wedges };
       deps.colliders.set(cx, cz, group.userData.colliders);
+      if (deps.lamps && env2.lamps.length) deps.lamps.set(cx + "," + cz, env2.lamps);
       return group;
     };
   }
@@ -9377,7 +9558,11 @@ void main() {
     const models = createModels(ctx2);
     const gen = { set: 0, nat: 0 };
     const state = { thin: 1 };
+    const lampSink = { set() {
+    }, drop() {
+    } };
     const build = createCellBuilder(ctx2, {
+      lamps: lampSink,
       models,
       gen: () => gen,
       thin: () => state.thin,
@@ -9408,6 +9593,7 @@ void main() {
       },
       onUnload(obj, cx, cz) {
         colliders.remove(cx, cz);
+        lampSink.drop(cx + "," + cz);
       },
       maxQueue: 10
     });
@@ -9562,6 +9748,7 @@ void main() {
     const api = {
       quality,
       config: { seed: opts.seed || 0, quality, features: features2, profile },
+      lamps: lampSink,
       colliders,
       streamer,
       farStreamer,
@@ -19556,7 +19743,7 @@ ${K.spin} vrille`);
     ctx.save.set("vehicle", cur.vehicle);
     ctx.save.set("color", cur.color);
   }
-  var MODE_FR, HELP, NIGHT_CYCLE, NIGHT_PLAN, skyT, mirT, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, thin, thinT, towT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, ICONS2, fmtDmg, game_default;
+  var MODE_FR, HELP, NIGHT_CYCLE, NIGHT_PLAN, skyT, mirT, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL, thin, thinT, towT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, ICONS2, fmtDmg, game_default;
   var init_game = __esm({
     "games/libre/game.js"() {
       init_core();
@@ -19669,6 +19856,10 @@ ${K.spin} vrille`);
           eggs = createEggs(ctx);
           const qp = new URLSearchParams(location.search).get("q"), tn = ctx.perf.tier.viewDistance;
           world = createWorld(ctx, { quality: ["max", "standard", "light"].includes(qp) ? qp : tn >= 700 ? "max" : tn >= 400 ? "standard" : "light", hooks: { decorate: (env2, h2) => eggs.draw(env2, h2) } });
+          streetL = createStreetLights(ctx);
+          carL = createCarLights(ctx);
+          world.lamps.set = (k, a) => streetL.set(k, a);
+          world.lamps.drop = (k) => streetL.drop(k);
           {
             const vwOrig = world.vehicleWorld;
             world.vehicleWorld = (o) => {
@@ -19841,6 +20032,7 @@ ${K.spin} vrille`);
           world.update(cam.position, fwd, dt, ctx.time.now, sky.daylight);
           sky.update(dt);
           sky.follow(cam.position);
+          streetL.update(1 - sky.daylight, cam.position);
           skyT -= dt;
           if (skyT <= 0) {
             skyT = 0.5;
@@ -19853,6 +20045,7 @@ ${K.spin} vrille`);
           car.haze = Math.max(sky.weather.rain, sky.weather.snow, 1 - Math.min(1, sky.weather.fog));
           world.setWetness(car.wet);
           traffic.update(dt, car.vehicle, car.night);
+          carL.update(1 - sky.daylight, traffic.cars.map((o) => ({ x: o.v.state.x, y: world.groundAt(o.v.state.x, o.v.state.z), z: o.v.state.z, yaw: o.v.state.yaw })));
           if (car.vehicle.destroyed) {
             towT += dt;
             if (towT > 4) {

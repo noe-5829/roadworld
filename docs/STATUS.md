@@ -208,3 +208,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 15 déc. soir — lot 59
 - Agent 1 zip 58 : maisons de village plus légères (House_3/House_4 au lieu de House_2 et des écuries). Libre : 212 k → 196 k triangles au smoke (objectif 150 k). Constat : les véhicules pèsent lourd (joueur 18 k) ; demande transmise à l'agent 8.
+
+## 15 déc. soir — lot 60
+- Agent 1 zip 59 : lampadaires de nuit dans Libre (par cellule, halos et phares du trafic, sans lumière dynamique en plus). Libre 0 erreur (209 k tris, +13 k par rapport au lot 59). Le message collé de l'agent 3 (v7) était déjà fusionné au lot 58 ; la police 5 étoiles reste à refaire sur la v17.
