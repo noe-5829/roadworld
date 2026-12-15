@@ -24,11 +24,11 @@ function kindFor(biome, a, village) {
 }
 const SPACING = 120;
 const LIBH = {
-  house: ['lib_v_house1', 'lib_v_house3', 'lib_v_house4', 'lib_v_house2'],
+  house: ['lib_v_house4', 'lib_v_house3', 'lib_v_house1', 'lib_v_house4'],
   cabin: ['lib_v_house3', 'lib_v_house1'], cabinS: ['lib_v_house3', 'lib_v_house1'],
   barn: ['lib_f_barn', 'lib_f_small', 'lib_f_open', 'lib_f_barn', 'lib_f_silo', 'lib_f_siloh', 'lib_f_mill', 'lib_f_coop'],
-  igloo: ['lib_v_stable', 'lib_v_house4'], adobe: ['lib_v_house2', 'lib_v_house4', 'lib_v_house1'], hut: ['lib_v_stable', 'lib_v_gazebo', 'lib_v_house4'],
-  hutJ: ['lib_v_gazebo', 'lib_v_stable'], west: ['lib_v_sawmill', 'lib_f_open', 'lib_v_stable', 'lib_f_coop', 'lib_v_house2'], stilt: ['lib_v_house4', 'lib_v_gazebo'],
+  igloo: ['lib_v_house4', 'lib_v_house3'], adobe: ['lib_v_house4', 'lib_v_house3', 'lib_v_house1'], hut: ['lib_v_gazebo', 'lib_v_house4'],
+  hutJ: ['lib_v_gazebo'], west: ['lib_f_open', 'lib_f_coop', 'lib_v_house4', 'lib_f_open'], stilt: ['lib_v_house4', 'lib_v_gazebo'],
 };
 function libTpl(M, kind, h) {
   const list = LIBH[kind];

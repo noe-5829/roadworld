@@ -205,3 +205,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - Agent 3 v7 : Arcade fusionné (chocs via le module, préchargement, `collide.js` supprimé). **Police Chaos Road 5 étoiles non fusionnée** (imports du monde commun ; fichier gardé dans `docs/requests/`, agent 3 doit la refaire sur la v17).
 - Agent 1 zip 57 : carrefours arrondis (`cell.js`, valable Libre et Chaos Road), train qui entre et sort sous terre, rails sur le relief. Libre 0 erreur (212 k tris).
 - Remis après fusion : étiquette de largage, touche A, nitro Tab, citerne (Arcade).
+
+## 15 déc. soir — lot 59
+- Agent 1 zip 58 : maisons de village plus légères (House_3/House_4 au lieu de House_2 et des écuries). Libre : 212 k → 196 k triangles au smoke (objectif 150 k). Constat : les véhicules pèsent lourd (joueur 18 k) ; demande transmise à l'agent 8.
