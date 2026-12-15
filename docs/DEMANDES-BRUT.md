@@ -69,3 +69,9 @@ Extraits conservés par le résumé, cités tels quels (dates approximatives) :
 
 ### 14 déc. 22:11
 > (pièces jointes : `a285d366-RoadWorld-34-sol-goofy.zip` et `0bba2eef-roadworld-agent9-lot8.zip`, sans texte)
+
+### 15 déc. 07:05
+> (pièces jointes : `099a8a1a-livraison-agent5-ciel-5.zip`, `33619417-RoadWorld-35-eau-maisons.zip`, `4a0334aa-roadworld-agent6-lot5.zip`, `6586d716-roadworld-agent9-lot9.zip`, sans texte)
+
+### 15 déc. 07:08
+> [Message de l'agent 2 collé : plus de tâche en attente, pas de nouvelle livraison, reste « armes, vraies étoiles, trafic de ville, ciel ».] Goofy dit qu'il n'a plus rien à faire alors que putain il en a des trucs à faire, à mon avis. Et aussi l'agent 1, à chaque fois, il fait un truc à la... Genre il fait un truc et puis il s'arrête. Alors qu'il lui reste des tokens, genre... Il faut lui donner des plus grandes tâches.

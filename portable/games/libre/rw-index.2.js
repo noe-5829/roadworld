@@ -4305,7 +4305,7 @@ void main() {
     let t = 1, duration = 1;
     let autoOn = false, autoCfg = { minSec: 70, maxSec: 200, snow: false }, hold = 0;
     let wetness = 0, snowCover = 0;
-    function pick5(table) {
+    function pick4(table) {
       let sum = 0;
       for (const k in table) if (k !== "snow" || autoCfg.snow) sum += table[k];
       let r = rnd2() * sum;
@@ -4402,7 +4402,7 @@ void main() {
         } else if (autoOn) {
           hold -= dt;
           if (hold <= 0) {
-            w.set(pick5(NEXT[target]), { duration: 20 + rnd2() * 25 });
+            w.set(pick4(NEXT[target]), { duration: 20 + rnd2() * 25 });
             hold = autoCfg.minSec + rnd2() * (autoCfg.maxSec - autoCfg.minSec);
           }
         }
@@ -4839,6 +4839,12 @@ void main() {
     }
   });
 
+  // common/sky/nightlights.js
+  var init_nightlights = __esm({
+    "common/sky/nightlights.js"() {
+    }
+  });
+
   // common/sky/index.js
   function createSky(ctx2, opts = {}) {
     const THREE2 = ctx2.THREE;
@@ -5189,6 +5195,7 @@ void main() {
       init_weather();
       init_debug2();
       init_beams();
+      init_nightlights();
       clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss = (a, b, x) => {
         const t = clamp3((x - a) / (b - a), 0, 1);
@@ -6369,7 +6376,7 @@ void main() {
     const inv = 1 / cell;
     const out = { x: 0, z: 0, nx: 0, nz: 0, hit: false };
     const EMPTY2 = [];
-    const get2 = (cx, cz) => map.get(key2(cx, cz));
+    const get = (cx, cz) => map.get(key2(cx, cz));
     return {
       /** Enregistre la cellule (cx, cz) : { circles:[x,z,r,top,…], boxes:[x,z,hw,hd,top,…], wedges:[x,z,fx,fz,len,wid,h0,h1,…] }. */
       set(cx, cz, data) {
@@ -6392,7 +6399,7 @@ void main() {
         out.nz = 0;
         const ccx = Math.floor(x * inv), ccz = Math.floor(z * inv);
         for (let a = ccx - 1; a <= ccx + 1; a++) for (let b = ccz - 1; b <= ccz + 1; b++) {
-          const d = get2(a, b);
+          const d = get(a, b);
           if (!d) continue;
           const C2 = d.circles || EMPTY2;
           for (let i = 0; i < C2.length; i += 4) {
@@ -6435,7 +6442,7 @@ void main() {
         let best = -Infinity;
         const ccx = Math.floor(x * inv), ccz = Math.floor(z * inv);
         for (let a = ccx - 1; a <= ccx + 1; a++) for (let b = ccz - 1; b <= ccz + 1; b++) {
-          const d = get2(a, b);
+          const d = get(a, b);
           if (!d) continue;
           const B3 = d.boxes || EMPTY2;
           for (let i = 0; i < B3.length; i += 5) {
@@ -7350,6 +7357,9 @@ void main() {
         lib_f_mill: ["bib-ferme-batiments", "Windmill", 1],
         lib_f_coop: ["bib-ferme-batiments", "ChickenCoop", 1.3],
         lib_f_tower: ["bib-ferme-batiments", "WaterTower", 1],
+        lib_v_stable: ["bib-village-medieval", "Stable", 2.2],
+        lib_v_sawmill: ["bib-village-medieval", "Sawmill", 2.4],
+        lib_v_gazebo: ["bib-village-medieval", "Gazebo", 5],
         log: N("log", 5),
         stump: N("stump_old", 5),
         mushroom: N("mushroom_redGroup", 4)
@@ -7359,7 +7369,7 @@ void main() {
   });
 
   // common/world/cities/buildings.js
-  function windows(win2, cx, cz, w, d, y0, h2, r, step = 3.4, density = 0.4) {
+  function windows(win, cx, cz, w, d, y0, h2, r, step = 3.4, density = 0.4) {
     const rows0 = Math.max(1, Math.floor((h2 - 3) / step));
     let k = 1;
     const cols0 = Math.floor(Math.max(w, d) / step);
@@ -7373,7 +7383,7 @@ void main() {
           const lit = r() < density, col = lit ? WIN_LIT : WIN_OFF, hw = 0.85 * (1 + (k - 1) * 0.3);
           const px = ox + ax * u + nx * 0.07, pz = oz + az * u + nz * 0.07;
           const a = [px - ax * hw, y, pz - az * hw], b = [px + ax * hw, y, pz + az * hw], c2 = [px + ax * hw, y + 1.9, pz + az * hw], e = [px - ax * hw, y + 1.9, pz - az * hw];
-          win2.quad(a, b, c2, e, col);
+          win.quad(a, b, c2, e, col);
         }
       }
     };
@@ -7382,30 +7392,30 @@ void main() {
     face(cx + w / 2, cz, 0, -1, 1, 0, d);
     face(cx - w / 2, cz, 0, 1, -1, 0, d);
   }
-  function tower(b, win2, x, y, z, w, d, h2, r) {
+  function tower(b, win, x, y, z, w, d, h2, r) {
     const glass = r() < 0.6, wall = glass ? GLASS[Math.floor(r() * GLASS.length)] : WALLS[Math.floor(r() * 5)];
     box(b, x, y, z, w + 5, 5, d + 5, shade(wall, 1.15));
     box(b, x, y + 5, z, w, h2 - 5, d, wall, 0, shade(wall, 0.7));
     box(b, x, y + h2, z, w * 0.55, 3.5, d * 0.55, shade(wall, 0.8));
     if (h2 > 60) cyl(b, x, y + h2 + 3.5, z, 0.25, 0.1, 12, 4, lin(11580600));
-    windows(win2, x, z, w, d, y + 5, h2 - 5, r, 3.6, 0.28);
+    windows(win, x, z, w, d, y + 5, h2 - 5, r, 3.6, 0.28);
     return h2;
   }
-  function block(b, win2, x, y, z, w, d, h2, r) {
+  function block(b, win, x, y, z, w, d, h2, r) {
     const wall = WALLS[Math.floor(r() * WALLS.length)];
     box(b, x, y, z, w, h2, d, wall, 0, shade(wall, 0.72));
     box(b, x, y + h2, z, w + 0.5, 0.6, d + 0.5, shade(wall, 0.85));
     if (r() < 0.6) box(b, x + (r() - 0.5) * w * 0.4, y + h2 + 0.6, z + (r() - 0.5) * d * 0.4, 3.5, 2.2, 3, lin(9343640));
-    windows(win2, x, z, w, d, y, h2, r, 3.3, 0.35);
+    windows(win, x, z, w, d, y, h2, r, 3.3, 0.35);
     return h2;
   }
-  function house(b, win2, x, y, z, w, d, h2, yaw, r) {
+  function house(b, win, x, y, z, w, d, h2, yaw, r) {
     const wall = WALLS[Math.floor(r() * 5)], roof2 = ROOFS[Math.floor(r() * ROOFS.length)];
     box(b, x, y, z, w, h2, d, wall, yaw);
     gable(b, x, y + h2, z, w, d, Math.min(w, d) * 0.45 + 0.4, roof2, yaw);
     box(b, x + Math.cos(yaw) * w * 0.28, y + h2 + 0.8, z - Math.sin(yaw) * w * 0.28, 0.9, 2.2, 0.9, lin(9071448));
     const turned = Math.abs(Math.sin(yaw)) > 0.5;
-    windows(win2, x, z, turned ? d : w, turned ? w : d, y + 0.2, h2 - 0.2, r, 3.4, 0.45);
+    windows(win, x, z, turned ? d : w, turned ? w : d, y + 0.2, h2 - 0.2, r, 3.4, 0.45);
     return h2 + Math.min(w, d) * 0.45 + 0.4;
   }
   var WALLS, GLASS, ROOFS, WIN_LIT, WIN_OFF;
@@ -7439,7 +7449,7 @@ void main() {
     b.quad([x1 - env2.x0, y, z2 - env2.z0], [x2 - env2.x0, y, z2 - env2.z0], [x2 - env2.x0, y, z1 - env2.z0], [x1 - env2.x0, y, z1 - env2.z0], col);
   }
   function city(env2, s) {
-    const { b, win: win2, boxes, circles, T: T5 } = env2;
+    const { b, win, boxes, circles, T: T5 } = env2;
     const R2 = P_CODE * 3, y = s.h;
     for (let k = -3; k <= 3; k++) {
       if (k === 0) continue;
@@ -7477,7 +7487,7 @@ void main() {
         for (let a = 0; a < 2; a++) for (let c = 0; c < 2; c++) {
           const hx = lx + (a - 0.5) * 21 + (r() - 0.5) * 2, hz = lz + (c - 0.5) * 21 + (r() - 0.5) * 2;
           const hw = 11 + r() * 4, hd = 8 + r() * 3, h2 = 3.6 + r() * 1.2, yaw = r() < 0.5 ? 0 : Math.PI / 2;
-          house(b, win2, hx, y + 0.28, hz, hw, hd, h2, yaw, r);
+          house(b, win, hx, y + 0.28, hz, hw, hd, h2, yaw, r);
           const turned = yaw > 1;
           boxes.push(hx + env2.x0, hz + env2.z0, (turned ? hd : hw) / 2, (turned ? hw : hd) / 2, y + h2 + 4.5);
           if (r() < 0.7) {
@@ -7490,8 +7500,8 @@ void main() {
         const core = q < 0.28 ? 1 : q < 0.5 ? 0.5 : 0;
         const bw = 24 + r() * 10, bd = 24 + r() * 10;
         let h2;
-        if (core === 1 || core === 0.5 && r() < 0.25) h2 = tower(b, win2, lx, y + 0.28, lz, bw * 0.85, bd * 0.85, 42 + r() * (core === 1 ? 62 : 30), r);
-        else h2 = block(b, win2, lx, y + 0.28, lz, bw, bd, 11 + r() * (core ? 22 : 12), r);
+        if (core === 1 || core === 0.5 && r() < 0.25) h2 = tower(b, win, lx, y + 0.28, lz, bw * 0.85, bd * 0.85, 42 + r() * (core === 1 ? 62 : 30), r);
+        else h2 = block(b, win, lx, y + 0.28, lz, bw, bd, 11 + r() * (core ? 22 : 12), r);
         boxes.push(cx, cz, (core === 1 ? bw * 0.85 + 5 : bw) / 2, (core === 1 ? bd * 0.85 + 5 : bd) / 2, y + 0.28 + (core === 1 ? 5 : h2));
       }
     }
@@ -7506,7 +7516,7 @@ void main() {
     env2.excl.push(s.x, s.z, s.r0 + 30);
   }
   function village(env2, s) {
-    const { b, win: win2, boxes, circles, T: T5 } = env2;
+    const { b, win, boxes, circles, T: T5 } = env2;
     const r = rng(s.seed * 7 + 5), y = s.h;
     const n = 6 + Math.floor(r() * 4);
     for (let k = 0; k < n; k++) {
@@ -7516,7 +7526,7 @@ void main() {
       if (!inCell(env2, hx, hz)) continue;
       const w = 7 + r() * 4, d = 6 + r() * 3, h2 = 3 + r() * 0.8, yaw = r() < 0.5 ? 0 : Math.PI / 2;
       const [lx, lz] = L(env2, hx, hz);
-      house(b, win2, lx, y, lz, w, d, h2, yaw, r);
+      house(b, win, lx, y, lz, w, d, h2, yaw, r);
       const turned = yaw > 1;
       boxes.push(hx, hz, (turned ? d : w) / 2, (turned ? w : d) / 2, y + h2 + 3);
     }
@@ -7562,7 +7572,7 @@ void main() {
 
   // common/world/cities/goofy.js
   function goofyCity(env2, s) {
-    const { b, win: win2, x0, z0, cell } = env2, y = s.h;
+    const { b, win, x0, z0, cell } = env2, y = s.h;
     const rng2 = mulberry322(s.seed * 2654435761 >>> 0);
     const inC = (x, z) => x >= x0 && x < x0 + cell && z >= z0 && z < z0 + cell;
     const near = (x, z, m) => x > x0 - m && x < x0 + cell + m && z > z0 - m && z < z0 + cell + m;
@@ -7599,10 +7609,10 @@ void main() {
         const y0 = ya + 1.2 + f * 3.6, y1 = y0 + 1.6, ins = [cx, y0, cz];
         if (y1 > yb - 0.4) break;
         const c = lit && (f * 7 + Math.floor(cx) & 3) === 0 ? WIN_DARK : col;
-        win2.quadOut([cx - hw + 1, y0, cz + hd + 0.06], [cx + hw - 1, y0, cz + hd + 0.06], [cx + hw - 1, y1, cz + hd + 0.06], [cx - hw + 1, y1, cz + hd + 0.06], c, ins);
-        win2.quadOut([cx + hw - 1, y0, cz - hd - 0.06], [cx - hw + 1, y0, cz - hd - 0.06], [cx - hw + 1, y1, cz - hd - 0.06], [cx + hw - 1, y1, cz - hd - 0.06], c, ins);
-        win2.quadOut([cx + hw + 0.06, y0, cz + hd - 1], [cx + hw + 0.06, y0, cz - hd + 1], [cx + hw + 0.06, y1, cz - hd + 1], [cx + hw + 0.06, y1, cz + hd - 1], c, ins);
-        win2.quadOut([cx - hw - 0.06, y0, cz - hd + 1], [cx - hw - 0.06, y0, cz + hd - 1], [cx - hw - 0.06, y1, cz + hd - 1], [cx - hw - 0.06, y1, cz - hd + 1], c, ins);
+        win.quadOut([cx - hw + 1, y0, cz + hd + 0.06], [cx + hw - 1, y0, cz + hd + 0.06], [cx + hw - 1, y1, cz + hd + 0.06], [cx - hw + 1, y1, cz + hd + 0.06], c, ins);
+        win.quadOut([cx + hw - 1, y0, cz - hd - 0.06], [cx - hw + 1, y0, cz - hd - 0.06], [cx - hw + 1, y1, cz - hd - 0.06], [cx + hw - 1, y1, cz - hd - 0.06], c, ins);
+        win.quadOut([cx + hw + 0.06, y0, cz + hd - 1], [cx + hw + 0.06, y0, cz - hd + 1], [cx + hw + 0.06, y1, cz - hd + 1], [cx + hw + 0.06, y1, cz + hd - 1], c, ins);
+        win.quadOut([cx - hw - 0.06, y0, cz - hd + 1], [cx - hw - 0.06, y0, cz + hd - 1], [cx - hw - 0.06, y1, cz + hd - 1], [cx - hw - 0.06, y1, cz - hd + 1], c, ins);
       }
     };
     const lot = (cu, cv, cf, sv) => {
@@ -7644,8 +7654,8 @@ void main() {
         box(b, lx, y, lz, 27, H, 27, col);
         windows2(lx, lz, 13.5, 13.5, y, y + H, true);
         const zf = lz + sv * 13.8;
-        win2.quadOut([lx - 4, y + 4, zf], [lx + 4, y + 4, zf], [lx + 4, y + 5.6, zf], [lx - 4, y + 5.6, zf], neon, [lx, y + 4, zf - sv * 6]);
-        win2.quadOut([lx + 4, y + 4, zf], [lx - 4, y + 4, zf], [lx - 4, y + 5.6, zf], [lx + 4, y + 5.6, zf], neon, [lx, y + 4, zf + sv * 6]);
+        win.quadOut([lx - 4, y + 4, zf], [lx + 4, y + 4, zf], [lx + 4, y + 5.6, zf], [lx - 4, y + 5.6, zf], neon, [lx, y + 4, zf - sv * 6]);
+        win.quadOut([lx + 4, y + 4, zf], [lx - 4, y + 4, zf], [lx - 4, y + 5.6, zf], [lx + 4, y + 5.6, zf], neon, [lx, y + 4, zf + sv * 6]);
         env2.boxes.push(wx, wz, 13.5, 13.5, y + H);
         top = y + H;
       }
@@ -8008,179 +8018,6 @@ void main() {
   });
 
   // common/world/houses.js
-  function house2(s) {
-    const h2 = (k) => hash2(s, k, 901);
-    const w = 8 + h2(1) * 2, d = 6.4 + h2(2) * 1.2, two = h2(3) < 0.45, wh = two ? 5.6 : 3, wall = pick2(WALLS2, h2(4)), roof2 = pick2(ROOFS2, h2(5)), door = pick2(DOOR, h2(6));
-    const t = template((b) => {
-      box(b, 0, -0.7, 0, w + 0.4, 0.95, d + 0.4, shade(STONE3, 0.85));
-      box(b, 0, 0.25, 0, w, wh, d, wall);
-      box(b, 0, 0.25, 0, w + 0.18, 0.22, d + 0.18, TRIM);
-      if (two) box(b, 0, 2.95, 0, w + 0.14, 0.2, d + 0.14, TRIM);
-      gable(b, 0, wh + 0.25, 0, w, d, (d / 2 + 0.5) * 0.65, roof2, 0, 0.5);
-      box(b, w * 0.28, wh + 0.2, -d * 0.12, 0.8, 2.4, 0.8, K(9062970));
-      box(b, w * 0.28, wh + 2.6, -d * 0.12, 1, 0.18, 1, STONE3);
-      const dx = h2(7) < 0.5 ? 0 : h2(8) < 0.5 ? -w * 0.18 : w * 0.18;
-      box(b, dx, 0.25, d / 2 + 0.05, 1.05, 2.15, 0.16, door);
-      box(b, dx, 2.4, d / 2 + 0.7, 1.7, 0.2, 1.5, TRIM);
-      box(b, dx - 0.75, 0.25, d / 2 + 1.35, 0.14, 2.2, 0.14, TRIM);
-      box(b, dx + 0.75, 0.25, d / 2 + 1.35, 0.14, 2.2, 0.14, TRIM);
-      box(b, dx, 0.1, d / 2 + 0.75, 2.1, 0.2, 1.3, STONE3);
-      cyl(b, w / 2 + 1.1, 0.1, d / 2 + 2.4, 0.07, 0.05, 3.5, 6, DARKW);
-      box(b, w / 2 + 1.1, 3.5, d / 2 + 2.4, 0.5, 0.42, 0.5, K(16769696));
-      box(b, w / 2 + 1.1, 3.92, d / 2 + 2.4, 0.64, 0.1, 0.64, DARKW);
-      for (let f = 0; f < (two ? 2 : 1); f++) {
-        const y = 1.2 + f * 2.75;
-        for (const sx of [-1, 1]) {
-          const px = sx * w * 0.3;
-          if (f === 0 && Math.abs(px - dx) < 1.5) continue;
-          win(b, px, y, d / 2, 1.05, 1.3, 1);
-        }
-        if (two && f === 1) win(b, dx, y, d / 2, 1.05, 1.3, 1);
-        win(b, -w * 0.25, y, -d / 2, 1, 1.3, -1);
-        win(b, w * 0.25, y, -d / 2, 1, 1.3, -1);
-      }
-    });
-    return { t, hx: w / 2 + 0.3, hz: d / 2 + 0.3, top: wh + 2.4 };
-  }
-  function cabin(s, snowy) {
-    const h2 = (k) => hash2(s, k, 902);
-    const w = 6.6 + h2(1) * 1.4, d = 5.2 + h2(2), wh = 2.7, logs = [K(7227948), K(8016947), K(6439466), K(8675388)];
-    const t = template((b) => {
-      box(b, 0, -0.6, 0, w + 0.5, 0.85, d + 0.5, shade(STONE3, 0.8));
-      const n = 9, lh = wh / n;
-      for (let i = 0; i < n; i++) {
-        const c = logs[(i * 5 + s) % 4], y = 0.25 + i * lh;
-        box(b, 0, y, 0, w + 0.45, lh * 0.94, d + 0.45, c);
-      }
-      box(b, 0, 0.25, 0, w + 0.62, 0.3, d + 0.62, shade(logs[0], 0.7));
-      gable(b, 0, wh + 0.25, 0, w, d, 2.3, DARKW, 0, 0.7);
-      if (snowy) gable(b, 0, wh + 0.4, 0, w + 0.2, d + 0.2, 2.3, K(15660023), 0, 0.72);
-      box(b, w * 0.3, wh, -d * 0.2, 0.9, 3, 0.9, K(8223346));
-      box(b, w * 0.3, wh + 3, -d * 0.2, 1.1, 0.16, 1.1, K(6117972));
-      box(b, 0, 0.25, d / 2 + 0.3, 1, 2, 0.14, DARKW);
-      win(b, -w * 0.3, 1.1, d / 2 + 0.25, 1.1, 1, 1, K(15779952));
-      win(b, w * 0.28, 1.1, d / 2 + 0.25, 1.1, 1, 1);
-      box(b, 0, 0.1, d / 2 + 1.2, w * 0.6, 0.18, 1.7, K(6111526));
-      box(b, -w * 0.28, 0.25, d / 2 + 1.9, 0.2, 2.45, 0.2, K(6111526));
-      box(b, w * 0.28, 0.25, d / 2 + 1.9, 0.2, 2.45, 0.2, K(6111526));
-      box(b, 0, 2.7, d / 2 + 1.2, w * 0.66, 0.16, 2, DARKW);
-      for (let i = 0; i < 3; i++) box(b, -w / 2 - 0.9, 0.05 + i * 0.3, -d * 0.2 - 0.5, 0.9, 0.28, 1.5 - i * 0.25, K(9071172));
-    });
-    return { t, hx: w / 2 + 0.6, hz: d / 2 + 0.6, top: wh + 2.6 };
-  }
-  function adobe(s) {
-    const h2 = (k) => hash2(s, k, 903);
-    const w = 7 + h2(1) * 2, d = 6 + h2(2) * 1.5, sand = pick2([K(14267779), K(13608047), K(14729622), K(13079906)], h2(3)), wood = K(7031343);
-    const t = template((b) => {
-      box(b, 0, -0.6, 0, w + 0.3, 0.85, d + 0.3, shade(sand, 0.8));
-      box(b, 0, 0.25, 0, w, 3.2, d, sand);
-      box(b, 0, 3.45, 0, w + 0.3, 0.25, d + 0.3, shade(sand, 1.06));
-      box(b, -w * 0.12, 3.7, -d * 0.1, w * 0.5, 2.3, d * 0.55, shade(sand, 1.04));
-      box(b, -w * 0.12, 6, -d * 0.1, w * 0.5 + 0.3, 0.22, d * 0.55 + 0.3, shade(sand, 1.1));
-      for (let i = 0; i < 5; i++) {
-        box(b, -w / 2 - 0.45, 3, -d / 2 + 0.8 + i * (d - 1.6) / 4, 0.9, 0.22, 0.22, wood);
-        box(b, w / 2 - 0.45, 3, -d / 2 + 0.8 + i * (d - 1.6) / 4, 0.9, 0.22, 0.22, wood);
-      }
-      box(b, 0.8, 0.25, d / 2 + 0.05, 1.1, 2.1, 0.16, K(3108748));
-      box(b, 0.8, 2.35, d / 2 + 0.1, 1.5, 0.18, 0.3, wood);
-      win(b, -w * 0.28, 1.5, d / 2, 0.9, 1, 1, K(3162186));
-      win(b, w * 0.32, 1.5, -d / 2, 0.9, 1, -1, K(3162186));
-      for (let i = 0; i < 6; i++) box(b, -0.9 + i * 0.28, 2.1 - i % 2 * 0.18, d / 2 + 0.2, 0.14, 0.5, 0.1, K(12071466));
-      cyl(b, w / 2 + 1.1, 0, -d / 2 + 0.6, 0.55, 0.5, 0.9, 8, K(10115642));
-      cyl(b, w / 2 + 1.1, 0.9, -d / 2 + 0.6, 0.55, 0.3, 0.3, 8, K(9062954));
-    });
-    return { t, hx: w / 2 + 0.8, hz: d / 2 + 0.3, top: 6.2 };
-  }
-  function hut(s, stilts) {
-    const h2 = (k) => hash2(s, k, 904);
-    const r = 2.5 + h2(1) * 0.5, lift = stilts ? 1.5 : 0, wallc = pick2([K(11569754), K(12755050), K(10516560)], h2(2)), thatch = pick2([K(13214805), K(12096330), K(13807712)], h2(3));
-    const t = template((b) => {
-      if (stilts) {
-        for (let i = 0; i < 6; i++) {
-          const a = i / 6 * 6.2832;
-          cyl(b, Math.cos(a) * (r - 0.2), -0.5, Math.sin(a) * (r - 0.2), 0.2, 0.2, lift + 0.6, 6, K(6111526));
-        }
-        cyl(b, 0, lift - 0.12, 0, r + 0.5, r + 0.5, 0.18, 10, K(7031343));
-      } else cyl(b, 0, -0.4, 0, r + 0.15, r + 0.15, 0.6, 10, shade(wallc, 0.7));
-      cyl(b, 0, lift, 0, r, r, 2.1, 10, wallc);
-      cyl(b, 0, lift + 2, 0, r + 1, 0, 2.9, 10, thatch);
-      cyl(b, 0, lift + 2, 0, r + 1.04, r + 0.9, 0.35, 10, shade(thatch, 0.8));
-      box(b, 0, lift, r - 0.05, 1, 1.7, 0.12, DARKW);
-      if (stilts) {
-        for (let i = 0; i < 5; i++) box(b, 0, 0.1 + i * (lift / 5), r + 0.7 + (5 - i) * 0.22 * 0, 0.9, 0.1, 0.2, K(7031343));
-      }
-    });
-    return { t, r: r + 0.7, top: lift + 4.8 };
-  }
-  function igloo(s) {
-    const r = 3 + hash2(s, 1, 905) * 0.6;
-    const t = template((b) => {
-      const rings = 5;
-      for (let i = 0; i < rings; i++) {
-        const a0 = i / rings * 1.35, a1 = (i + 1) / rings * 1.35;
-        const r0 = Math.cos(a0) * r, r1 = i === rings - 1 ? 0 : Math.cos(a1) * r, y0 = Math.sin(a0) * r * 0.9, y1 = Math.sin(a1) * r * 0.9;
-        cyl(b, 0, y0, 0, r0, r1, y1 - y0, 12, i & 1 ? K(15857401) : K(14543086), i * 0.26);
-      }
-      box(b, 0, 0, r - 0.2, 1.7, 1.5, 2.4, K(15134450));
-      box(b, 0, 0, r + 1, 1, 1.2, 0.1, K(2898502));
-    });
-    return { t, r: r + 0.8, top: r * 0.9 };
-  }
-  function west(s) {
-    const h2 = (k) => hash2(s, k, 906);
-    const w = 8.4 + h2(1) * 2, d = 7, wh = 3.6, wood = pick2([K(10121288), K(9069632), K(11043418)], h2(2)), dk = shade(wood, 0.7);
-    const t = template((b) => {
-      box(b, 0, -0.6, 0, w + 0.3, 0.85, d + 0.3, shade(wood, 0.6));
-      box(b, 0, 0.25, 0, w, wh, d, wood);
-      for (let i = 0; i < 12; i++) box(b, -w / 2 + 0.35 + i * (w - 0.7) / 11, 0.3, d / 2 + 0.02, 0.06, wh - 0.1, 0.06, dk);
-      box(b, 0, wh + 0.25, d / 2 - 0.3, w, 1.7, 0.3, wood);
-      box(b, 0, wh + 1.95, d / 2 - 0.3, w + 0.3, 0.18, 0.4, dk);
-      box(b, 0, wh + 0.65, d / 2 - 0.1, w * 0.6, 0.6, 0.1, K(15129013));
-      box(b, 0, wh + 0.85, d / 2 - 0.02, w * 0.46, 0.16, 0.06, DARKW);
-      box(b, 0, wh, -0.5, w + 0.2, 0.25, d - 0.7, dk);
-      box(b, 0, 0.1, d / 2 + 1.5, w + 0.6, 0.2, 2.6, shade(wood, 0.85));
-      for (const sx of [-1, 1]) box(b, sx * (w / 2 - 0.2), 0.25, d / 2 + 2.6, 0.22, wh - 0.2, 0.22, dk);
-      box(b, 0, wh - 0.3, d / 2 + 1.6, w + 0.6, 0.18, 2.8, dk);
-      box(b, 0, 0.3, d / 2 + 0.06, 1.3, 2.2, 0.14, DARKW);
-      win(b, -w * 0.3, 1.4, d / 2, 1.2, 1.3, 1, K(4016722));
-      win(b, w * 0.3, 1.4, d / 2, 1.2, 1.3, 1, K(4016722));
-      for (let i = 0; i < 2; i++) cyl(b, w / 2 + 1, 0, d / 2 + 1.2 + i * 1, 0.45, 0.45, 0.9, 8, K(7031343));
-    });
-    return { t, hx: w / 2 + 0.4, hz: d / 2 + 0.4 + 1.5, top: wh + 2.1 };
-  }
-  function barn(s) {
-    const w = 12.5, d = 9.2, wh = 4.6, red = pick2([K(10169634), K(9054752), K(11028270)], hash2(s, 1, 907));
-    const t = template((b) => {
-      box(b, 0, -0.7, 0, w + 0.4, 0.95, d + 0.4, shade(STONE3, 0.7));
-      box(b, 0, 0.25, 0, w, wh, d, red);
-      gable(b, 0, wh + 0.25, 0, w, d, 3.6, K(4869458), 0, 0.5);
-      box(b, 0, 0.25, d / 2 + 0.05, 4.2, 3.4, 0.14, TRIM);
-      box(b, 0, 0.3, d / 2 + 0.1, 3.8, 3.1, 0.16, K(8003608));
-      for (const sg of [-1, 1]) box(b, sg * 1, 0.3, d / 2 + 0.2, 0.12, 3.6, 0.1, TRIM, sg * 0.74);
-      box(b, 0, wh + 0.4, d / 2 + 0.06, 1.6, 1.3, 0.14, TRIM);
-      box(b, 0, wh + 0.55, d / 2 + 0.1, 1.2, 1, 0.14, DARKW);
-      const sx = w / 2 + 2.6, sz = -d / 2 + 2.2;
-      cyl(b, sx, 0, sz, 1.95, 1.95, 10.5, 12, K(10463662));
-      cyl(b, sx, 10.5, sz, 2.15, 0, 1.7, 12, K(5068122));
-      for (let i = 1; i < 7; i++) cyl(b, sx, i * 1.5, sz, 2, 2, 0.12, 12, K(8226700));
-      for (let i = 0; i < 3; i++) box(b, -w / 2 - 3 + i % 2 * 1.5, 0, d / 2 + 1.5 + (i >> 1) * 1.3, 1.2, 1.2, 1.2, K(14137434));
-    });
-    return { t, hx: w / 2 + 4.6, hz: d / 2 + 0.3, top: wh + 3.6 };
-  }
-  function stilt(s) {
-    const h2 = (k) => hash2(s, k, 908);
-    const w = 5 + h2(1) * 1.2, d = 4.4 + h2(2), lift = 1.6, wood = K(6244917);
-    const t = template((b) => {
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(b, sx * (w / 2 - 0.3), -1.2, sz * (d / 2 - 0.3), 0.22, 0.2, lift + 1.4, 6, K(4864554));
-      box(b, 0, lift, 0, w + 1.4, 0.2, d + 1.4, K(7033400));
-      box(b, 0, lift + 0.2, 0, w, 2.4, d, wood);
-      gable(b, 0, lift + 2.6, 0, w, d, 1.8, K(4016690), 0, 0.6);
-      box(b, 0.8, lift + 0.2, d / 2 + 0.05, 0.95, 1.9, 0.12, DARKW);
-      win(b, -w * 0.25, lift + 1.2, d / 2, 0.9, 0.9, 1, K(14205040));
-      for (let i = 0; i < 6; i++) box(b, w / 2 + 0.7 + 0, 0.1 + i * (lift / 6), -d * 0.2, 0.7, 0.1, 0.18, K(6111526), 0);
-    });
-    return { t, hx: w / 2 + 0.8, hz: d / 2 + 0.8, top: lift + 4.4 };
-  }
   function kindFor(biome, a, village3) {
     switch (biome) {
       case "plains":
@@ -8244,7 +8081,8 @@ void main() {
       const n = nearestRoad(px, pz);
       if (n.d < off * 0.7 || n.d > off + 6) return;
       for (const [ex, ez] of [[8, 0], [-8, 0], [0, 8], [0, -8]]) if (Math.abs(heightAt(px + ex, pz + ez) - y) > 2.2) return;
-      const tpl2 = libTpl(env2.M, kind, hash2(idx, k, 816)) || get(kind, Math.floor(hash2(idx, k, 816) * 4));
+      const tpl2 = libTpl(env2.M, kind, hash2(idx, k, 816));
+      if (!tpl2) return;
       const qx = -tz * side, qz = tx * side;
       const yaw = Math.round(Math.atan2(-qx, -qz) / (Math.PI / 2)) * (Math.PI / 2);
       const ca = Math.round(Math.sin(yaw)), sa = Math.round(Math.cos(yaw));
@@ -8264,43 +8102,25 @@ void main() {
     for (let i = Math.floor((x0 - 60) / S); i <= Math.ceil((x0 + cell + 60) / S); i++) run(true, i);
     for (let j = Math.floor((z0 - 60) / S); j <= Math.ceil((z0 + cell + 60) / S); j++) run(false, j);
   }
-  var K, pick2, TRIM, STONE3, DARKW, GLASS3, DOOR, WALLS2, ROOFS2, win, cache3, get, SPACING2, LIBH;
+  var SPACING2, LIBH;
   var init_houses = __esm({
     "common/world/houses.js"() {
-      init_builder();
       init_terrain();
       init_shape();
       init_noise();
       init_roads();
-      K = lin;
-      pick2 = (a, h2) => a[Math.floor(h2 * a.length) % a.length];
-      TRIM = K(15657178);
-      STONE3 = K(9078656);
-      DARKW = K(3811614);
-      GLASS3 = K(7312296);
-      DOOR = [K(8010538), K(3104124), K(3498047), K(5913122)];
-      WALLS2 = [K(15260864), K(14271626), K(13226966), K(15789282), K(13208940), K(10467232)];
-      ROOFS2 = [K(9386540), K(4935768), K(6965812), K(3099235)];
-      win = (b, x, y, z, w, h2, side, col = GLASS3) => {
-        box(b, x, y, z + side * 0.04, w + 0.24, h2 + 0.24, 0.08, TRIM);
-        box(b, x, y, z + side * 0.07, w, h2, 0.08, col);
-      };
-      cache3 = /* @__PURE__ */ new Map();
-      get = (kind, s) => {
-        const k = kind + s;
-        let v = cache3.get(k);
-        if (!v) {
-          v = kind === "house" ? house2(s) : kind === "cabin" ? cabin(s, false) : kind === "cabinS" ? cabin(s, true) : kind === "adobe" ? adobe(s) : kind === "hut" ? hut(s, false) : kind === "hutJ" ? hut(s, true) : kind === "igloo" ? igloo(s) : kind === "west" ? west(s) : kind === "barn" ? barn(s) : stilt(s);
-          cache3.set(k, v);
-        }
-        return v;
-      };
       SPACING2 = 120;
       LIBH = {
         house: ["lib_v_house1", "lib_v_house3", "lib_v_house4", "lib_v_house2"],
         cabin: ["lib_v_house3", "lib_v_house1"],
         cabinS: ["lib_v_house3", "lib_v_house1"],
-        barn: ["lib_f_barn", "lib_f_small", "lib_f_open", "lib_f_barn", "lib_f_silo", "lib_f_siloh", "lib_f_mill", "lib_f_coop"]
+        barn: ["lib_f_barn", "lib_f_small", "lib_f_open", "lib_f_barn", "lib_f_silo", "lib_f_siloh", "lib_f_mill", "lib_f_coop"],
+        igloo: ["lib_v_stable", "lib_v_house4"],
+        adobe: ["lib_v_house2", "lib_v_house4", "lib_v_house1"],
+        hut: ["lib_v_stable", "lib_v_gazebo", "lib_v_house4"],
+        hutJ: ["lib_v_gazebo", "lib_v_stable"],
+        west: ["lib_v_sawmill", "lib_f_open", "lib_v_stable", "lib_f_coop", "lib_v_house2"],
+        stilt: ["lib_v_house4", "lib_v_gazebo"]
       };
     }
   });
@@ -8485,13 +8305,13 @@ void main() {
     };
     let count = 0;
     for (let t = 0; t < 70 && count < 38; t++) {
-      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), kr = rng2(), s = 0.75 + rng2() * 0.85, ry = rng2() * 6.283;
+      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), kr = rng2(), s = 0.75 + rng2() * 0.85, ry = rng2() * 6.283;
       if (near(x, z, 6.5) || !ok(x, z)) continue;
       const y = hAt(x, z), hg = y - LIFT;
       if (hg < -9 || hg > 66) continue;
       if (Math.abs(hAt(x + 2, z) - y) / 2 > 0.7) continue;
       biomeWeights(x, z);
-      const bi = roulette(pick5);
+      const bi = roulette(pick4);
       if (keep > DENS[bi] * 1.25 * density) continue;
       const kind = hg > 38 && bi !== B_DESERT && bi !== B_BADLANDS ? bi <= B_TAIGA ? "snowpine" : "pine" : vegKind(bi, kr);
       const sc = kind === "jungle" ? s * 1.15 : kind === "cactus" || kind === "dead" ? 0.7 + rng2() * 0.7 : s, syy = sc * (0.9 + rng2() * 0.3);
@@ -8500,12 +8320,12 @@ void main() {
       count++;
     }
     for (let t = 0, ns = 0; t < 50 && ns < 8; t++) {
-      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), s = 0.9 + rng2() * 0.6, ry = rng2() * 6.283, v = rng2();
+      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), s = 0.9 + rng2() * 0.6, ry = rng2() * 6.283, v = rng2();
       if (near(x, z, 6) || !ok(x, z)) continue;
       const y = hAt(x, z);
       if (y < 0.5 || y > 3.4 || Math.abs(hAt(x + 2, z) - y) / 2 > 0.5) continue;
       biomeWeights(x, z);
-      const bi = roulette(pick5);
+      const bi = roulette(pick4);
       if (bi <= B_TAIGA || keep > 0.4 * density) continue;
       if ((bi === B_JUNGLE || bi === B_SAVANNA || bi === B_DESERT) && v < 0.75) {
         put2("palm", x, z, y, s, s * (0.95 + rng2() * 0.3), s, -0.15, leafTint(bi, rng2, "palm"), ry);
@@ -8519,36 +8339,36 @@ void main() {
     if (env2.far) return;
     let nb = 0;
     for (let t = 0; t < 32 && nb < 26; t++) {
-      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), s = 0.28 + rng2() * 0.3, ry = rng2() * 6.283;
+      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), s = 0.28 + rng2() * 0.3, ry = rng2() * 6.283;
       if (near(x, z, 3.5) || !ok(x, z)) continue;
       const y = hAt(x, z), hg = y - LIFT;
       if (hg < -9 || hg > 60) continue;
       biomeWeights(x, z);
-      const bi = roulette(pick5);
+      const bi = roulette(pick4);
       if (keep > BUSHD[bi] * density) continue;
       put2(bi <= B_TAIGA ? "bushS" : "bush", x, z, y, s * 1.5, s, s * 1.5, -0.1, bi <= B_TAIGA ? null : leafTint(bi, rng2, "oak"), ry);
       nb++;
     }
     let nf = 0;
     for (let t = 0; t < 51 && nf < 29; t++) {
-      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), s = 0.9 + rng2() * 0.9, ry = rng2() * 6.283, ci = Math.floor(rng2() * FLOWER_COLORS.length);
+      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), s = 0.9 + rng2() * 0.9, ry = rng2() * 6.283, ci = Math.floor(rng2() * FLOWER_COLORS.length);
       if (near(x, z, 1.5) || !ok(x, z)) continue;
       const y = hAt(x, z), hg = y - LIFT;
       if (hg < -8 || hg > 55) continue;
       biomeWeights(x, z);
-      const bi = roulette(pick5);
+      const bi = roulette(pick4);
       if (keep > FLOWD[bi] * density) continue;
       put2("flower", x, z, y, s, s, s, -0.05, FLOWER_COLORS[ci], ry);
       nf++;
     }
     let ng = 0;
     for (let t = 0; t < 90 && ng < 58; t++) {
-      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), s = 0.8 + rng2() * 0.9, ry = rng2() * 6.283;
+      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), s = 0.8 + rng2() * 0.9, ry = rng2() * 6.283;
       if (near(x, z, 1.5) || !ok(x, z)) continue;
       const y = hAt(x, z), hg = y - LIFT;
       if (hg < -8 || hg > 50) continue;
       biomeWeights(x, z);
-      const bi = roulette(pick5);
+      const bi = roulette(pick4);
       if (keep > GRASSD[bi] * density) continue;
       const reed = bi === B_SWAMP ? 2.3 : 1;
       put2("grass", x, z, y, s * (reed > 1 ? 1.1 : 1), s * (0.8 + rng2() * 0.6) * reed, s * (reed > 1 ? 1.1 : 1), -0.05, leafTint(bi, rng2, "grass"), ry);
@@ -8556,12 +8376,12 @@ void main() {
     }
     let nr = 0;
     for (let t = 0; t < 36 && nr < 14; t++) {
-      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), s = 0.7 + rng2() * 2.6, ry = rng2() * 6.283, sy = 0.55 + rng2() * 0.5, sz = 0.8 + rng2() * 0.5;
+      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), s = 0.7 + rng2() * 2.6, ry = rng2() * 6.283, sy = 0.55 + rng2() * 0.5, sz = 0.8 + rng2() * 0.5;
       if (near(x, z, 3.5) || !ok(x, z)) continue;
       const y = hAt(x, z), hg = y - LIFT;
       if (hg < -9) continue;
       biomeWeights(x, z);
-      const bi = roulette(pick5);
+      const bi = roulette(pick4);
       if (keep > (hg > 35 ? 0.55 : ROCKD[bi]) * Math.max(density, 0.5)) continue;
       const tall = bi === B_BADLANDS ? 1.8 + rng2() * 2.4 : 1;
       const rk = bi <= B_TAIGA || hg > 38 ? "rockS" : (bi === B_FOREST || bi === B_JUNGLE || bi === B_SWAMP || bi === B_BIRCH) && keep < 0.02 ? "rockM" : "rock";
@@ -8570,11 +8390,11 @@ void main() {
       if (s > 1.4) env2.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy * tall - 0.25) * s);
     }
     for (let t = 0, nl = 0; t < 30 && nl < 8; t++) {
-      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick5 = rng2(), s = 0.8 + rng2() * 0.7, ry = rng2() * 6.283, kd = rng2();
+      const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), s = 0.8 + rng2() * 0.7, ry = rng2() * 6.283, kd = rng2();
       if (near(x, z, 3.5) || !ok(x, z)) continue;
       const y = hAt(x, z);
       biomeWeights(x, z);
-      const bi = roulette(pick5);
+      const bi = roulette(pick4);
       if (keep > LOGD[bi] * density) continue;
       const kind = bi <= B_TAIGA ? "snowstump" : kd < 0.5 ? "stump" : "log";
       put2(kind, x, z, y, s, s, s, -0.05, null, ry);
@@ -8610,8 +8430,8 @@ void main() {
     const N2 = prof.res, STEP4 = CELL / N2, M = N2 + 3;
     return function* build(cx, cz) {
       const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;
-      const b = new MeshBuilder(8192), win2 = new MeshBuilder(256);
-      const env2 = { b, win: win2, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, N: N2, STEP: STEP4 };
+      const b = new MeshBuilder(8192), win = new MeshBuilder(256);
+      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, N: N2, STEP: STEP4 };
       const H = new Float32Array(M * M);
       for (let j = 0; j < M; j++) {
         for (let i = 0; i < M; i++) H[j * M + i] = heightAt(x0 + (i - 1) * STEP4, z0 + (j - 1) * STEP4);
@@ -8666,12 +8486,12 @@ void main() {
       mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
       group.add(mesh);
-      if (win2.n) {
-        const w = new THREE2.Mesh(win2.build(THREE2), mat.windows);
+      if (win.n) {
+        const w = new THREE2.Mesh(win.build(THREE2), mat.windows);
         w.matrixAutoUpdate = false;
         group.add(w);
       }
-      group.userData.tris = b.n / 3 + win2.n / 3;
+      group.userData.tris = b.n / 3 + win.n / 3;
       if (gv) {
         group.userData.genSet = gv.set;
         group.userData.genNat = gv.nat;
@@ -8818,38 +8638,38 @@ void main() {
       }
     };
     make("oak", 0.55, 7, (b, i) => {
-      const bark = pick3(BARK, i, 1), g = pick3(OAK, i, 2), h2 = 2.6 + rnd(i, 3) * 1.2;
+      const bark = pick2(BARK, i, 1), g = pick2(OAK, i, 2), h2 = 2.6 + rnd(i, 3) * 1.2;
       cyl(b, 0, 0, 0, 0.42, 0.28, h2, 5, bark);
       blob(b, 0, h2 + 1.6, 0, 3.2, 2.5, 3.2, g, i * 2 + 1);
       blob(b, 1.4, h2 + 0.7, 0.6, 2.1, 1.7, 2.1, shade(g, 0.94), i * 2 + 2);
     });
     make("birch", 0.4, 9, (b, i) => {
-      const h2 = 5 + rnd(i, 4) * 1.5, g = pick3(BIRCH, i, 5);
+      const h2 = 5 + rnd(i, 4) * 1.5, g = pick2(BIRCH, i, 5);
       cyl(b, 0, 0, 0, 0.26, 0.2, h2, 5, BIRCH_BARK);
       for (let k = 0; k < 3; k++) box(b, 0, 0.8 + k * 1.5, 0, 0.5, 0.12, 0.5, lin(3815990));
       blob(b, 0, h2 + 1.2, 0, 1.9, 2.8, 1.9, g, i + 7, 0.14);
     });
     make("pine", 0.45, 10, (b, i) => {
-      const g = pick3(PINE, i, 6), s = 0.9 + rnd(i, 7) * 0.4;
-      cyl(b, 0, 0, 0, 0.35, 0.25, 2.2, 4, pick3(BARK, i, 8));
+      const g = pick2(PINE, i, 6), s = 0.9 + rnd(i, 7) * 0.4;
+      cyl(b, 0, 0, 0, 0.35, 0.25, 2.2, 4, pick2(BARK, i, 8));
       cyl(b, 0, 1.6, 0, 2.7 * s, 0, 3.6, 6, g);
       cyl(b, 0, 3.6, 0, 2.1 * s, 0, 3.2, 6, shade(g, 1.06));
       cyl(b, 0, 5.5, 0, 1.4 * s, 0, 3, 6, shade(g, 1.12));
     });
     make("snowpine", 0.45, 10, (b, i) => {
-      const g = pick3(PINE, i, 9), s = 0.9 + rnd(i, 10) * 0.4;
-      cyl(b, 0, 0, 0, 0.35, 0.25, 2.2, 4, pick3(BARK, i, 8));
+      const g = pick2(PINE, i, 9), s = 0.9 + rnd(i, 10) * 0.4;
+      cyl(b, 0, 0, 0, 0.35, 0.25, 2.2, 4, pick2(BARK, i, 8));
       cyl(b, 0, 1.6, 0, 2.7 * s, 0, 3.6, 6, mix(g, SNOWCAP, 0.45));
       cyl(b, 0, 3.6, 0, 2.1 * s, 0, 3.2, 6, mix(g, SNOWCAP, 0.6));
       cyl(b, 0, 5.5, 0, 1.4 * s, 0, 3, 6, SNOWCAP);
     });
     make("acacia", 0.4, 6, (b, i) => {
-      const h2 = 3.6 + rnd(i, 11) * 1.4, g = pick3(ACACIA, i, 12);
+      const h2 = 3.6 + rnd(i, 11) * 1.4, g = pick2(ACACIA, i, 12);
       cyl(b, 0, 0, 0, 0.3, 0.2, h2, 5, lin(8018490));
       blob(b, 0, h2 + 0.5, 0, 4.4, 1, 4.4, g, i + 3, 0.12);
     });
     make("jungle", 0.7, 14, (b, i) => {
-      const h2 = 6 + rnd(i, 13) * 3, g = pick3(JUNGLE, i, 14);
+      const h2 = 6 + rnd(i, 13) * 3, g = pick2(JUNGLE, i, 14);
       cyl(b, 0, 0, 0, 0.6, 0.38, h2, 6, lin(6243888));
       blob(b, 0, h2 + 2.2, 0, 4.2, 3.1, 4.2, g, i + 5);
       blob(b, 2.6, h2 + 0.6, 1, 2.6, 2.1, 2.6, shade(g, 1.08), i + 6);
@@ -8876,10 +8696,10 @@ void main() {
         cyl(b, -0.5, h2 * 0.6, 0, 0.18, 0.18, 0.5, 5, CACTUS);
       }
     });
-    make("bush", 0, 1.4, (b, i) => blob(b, 0, 0.55, 0, 1.2 + rnd(i, 18) * 0.5, 0.85, 1.2, pick3(BUSH, i, 19), i + 20, 0.2));
+    make("bush", 0, 1.4, (b, i) => blob(b, 0, 0.55, 0, 1.2 + rnd(i, 18) * 0.5, 0.85, 1.2, pick2(BUSH, i, 19), i + 20, 0.2));
     make("drybush", 0, 1, (b, i) => blob(b, 0, 0.4, 0, 1 + rnd(i, 21) * 0.4, 0.6, 1, shade(DRY, 0.9 + rnd(i, 22) * 0.2), i + 30, 0.25));
     make("rock", 1.2, 2, (b, i) => {
-      const g = pick3(ROCK, i, 23), s = 1 + rnd(i, 24) * 1.2;
+      const g = pick2(ROCK, i, 23), s = 1 + rnd(i, 24) * 1.2;
       blob(b, 0, 0.5 * s, 0, 1.6 * s, 1 * s, 1.3 * s, g, i + 40, 0.3);
       if (i !== 0) blob(b, 1.3 * s, 0.3 * s, 0.5, 0.9 * s, 0.6 * s, 0.8 * s, shade(g, 1.08), i + 50, 0.3);
     });
@@ -8888,7 +8708,7 @@ void main() {
     });
     return T5;
   }
-  var V, rnd, pick3, BARK, OAK, BIRCH_BARK, BIRCH, PINE, SNOWCAP, ACACIA, JUNGLE, FROND, CACTUS, ROCK, BUSH, DRY;
+  var V, rnd, pick2, BARK, OAK, BIRCH_BARK, BIRCH, PINE, SNOWCAP, ACACIA, JUNGLE, FROND, CACTUS, ROCK, BUSH, DRY;
   var init_templates = __esm({
     "common/world/vegetation/templates.js"() {
       init_builder();
@@ -8897,7 +8717,7 @@ void main() {
         const s = Math.sin((i + 1) * 91.7 + k * 17.3) * 43758.5453;
         return s - Math.floor(s);
       };
-      pick3 = (arr, i, k) => arr[Math.floor(rnd(i, k) * arr.length) % arr.length];
+      pick2 = (arr, i, k) => arr[Math.floor(rnd(i, k) * arr.length) % arr.length];
       BARK = [lin(7031343), lin(6111529), lin(7886138)];
       OAK = [lin(5216830), lin(5940806), lin(4425782), lin(6991946)];
       BIRCH_BARK = lin(15328988);
@@ -8919,6 +8739,9 @@ void main() {
   var init_manifest = __esm({
     "common/world/manifest.js"() {
       manifest = {
+        "bib-village-medieval/Stable": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Stable.glb" },
+        "bib-village-medieval/Sawmill": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Sawmill.glb" },
+        "bib-village-medieval/Gazebo": { type: "gltf", url: "../../assets/bibliotheque/village-medieval/Gazebo.glb" },
         // lot 33 : nature-ultimate (neige, morts, souches) et ferme-batiments
         "bib-nature-ultimate/PineTree_Snow_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/PineTree_Snow_1.glb" },
         "bib-nature-ultimate/PineTree_Snow_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/PineTree_Snow_2.glb" },
@@ -9260,7 +9083,7 @@ void main() {
       };
       TRUNK = { oak: 0.5, birch: 0.4, pine: 0.4, snowpine: 0.4, acacia: 0.5, jungle: 0.5, palm: 0.35, cactus: 0.5, bush: 0, drybush: 0, rock: 1 };
       LIB_KINDS = ["oak", "birch", "pine", "jungle", "acacia", "palm", "cactus", "willow", "bush", "rock", "snowpine", "dead", "stump", "log", "snowstump", "rockS", "rockM", "bushS"];
-      VILLAGE = ["house1", "house2", "house3", "house4", "inn", "smith", "mill", "well", "stand", "hay", "barrel", "crate", "cart"].map((n) => "lib_v_" + n).concat(["barn", "small", "open", "silo", "siloh", "mill", "coop", "tower"].map((n) => "lib_f_" + n));
+      VILLAGE = ["house1", "house2", "house3", "house4", "inn", "smith", "mill", "well", "stand", "hay", "barrel", "crate", "cart", "stable", "sawmill", "gazebo"].map((n) => "lib_v_" + n).concat(["barn", "small", "open", "silo", "siloh", "mill", "coop", "tower"].map((n) => "lib_f_" + n));
     }
   });
 
@@ -9354,7 +9177,8 @@ void main() {
     mesh.position.y = SEA - 0.05;
     mesh.renderOrder = 2;
     mesh.frustumCulled = false;
-    const mir = { on: false, size: 384, rt: null, cam: new THREE2.PerspectiveCamera(), frame: 0, busy: false, tm: new THREE2.Matrix4(), plane: new THREE2.Plane(new THREE2.Vector3(0, 1, 0), -SEA + 0.02) };
+    const mir = { on: false, size: 384, rt: null, cam: new THREE2.PerspectiveCamera(), frame: 0, busy: false, tm: new THREE2.Matrix4() };
+    const mp = new THREE2.Plane(), mq = new THREE2.Vector3(), mv = new THREE2.Vector4(), mq4 = new THREE2.Vector4();
     const v1 = new THREE2.Vector3(), v2 = new THREE2.Vector3(), v3 = new THREE2.Vector3(), nrm = new THREE2.Vector3(0, 1, 0), rot = new THREE2.Matrix4();
     mesh.onBeforeRender = (renderer, scene, camera) => {
       if (!mir.on || mir.busy || camera === mir.cam) return;
@@ -9387,18 +9211,27 @@ void main() {
       c.updateProjectionMatrix();
       c.updateMatrixWorld();
       c.matrixWorldInverse.copy(c.matrixWorld).invert();
+      {
+        const P3 = c.projectionMatrix, e = P3.elements;
+        mp.setFromNormalAndCoplanarPoint(nrm, mq.set(0, SEA - 0.02, 0)).applyMatrix4(c.matrixWorldInverse);
+        mv.set(mp.normal.x, mp.normal.y, mp.normal.z, mp.constant);
+        mq4.set((Math.sign(mv.x) + e[8]) / e[0], (Math.sign(mv.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]);
+        mv.multiplyScalar(2 / mv.dot(mq4));
+        e[2] = mv.x;
+        e[6] = mv.y;
+        e[10] = mv.z + 1 - 3e-3;
+        e[14] = mv.w;
+      }
       U.uTexMat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse).multiply(mesh.matrixWorld);
-      const prevRT = renderer.getRenderTarget(), shAuto = renderer.shadowMap.autoUpdate, prevClip = renderer.clippingPlanes, xr = renderer.xr.enabled;
+      const prevRT = renderer.getRenderTarget(), shAuto = renderer.shadowMap.autoUpdate, xr = renderer.xr.enabled;
       mir.busy = true;
       mesh.visible = false;
       renderer.shadowMap.autoUpdate = false;
       renderer.xr.enabled = false;
-      renderer.clippingPlanes = [mir.plane];
       renderer.setRenderTarget(mir.rt);
       renderer.clear();
       renderer.render(scene, c);
       renderer.setRenderTarget(prevRT);
-      renderer.clippingPlanes = prevClip;
       renderer.shadowMap.autoUpdate = shAuto;
       renderer.xr.enabled = xr;
       mesh.visible = true;
@@ -9873,12 +9706,12 @@ void main() {
     p.rect(0, 0, w / 2, w / 2, y + h2);
     p.ramp(h2 / 0.27, 6, h2, w / 2);
   }
-  var GOLD, STONE4, SAND, WHITE4, RED2, BLUE2, WOOD2, DARK2, ring, props;
+  var GOLD, STONE3, SAND, WHITE4, RED2, BLUE2, WOOD2, DARK2, ring, props;
   var init_props = __esm({
     "games/libre/eggs/props.js"() {
       init_world();
       GOLD = lin(15251747);
-      STONE4 = lin(10197653);
+      STONE3 = lin(10197653);
       SAND = lin(14272928);
       WHITE4 = lin(15855592);
       RED2 = lin(13777195);
@@ -9895,7 +9728,7 @@ void main() {
       props = {
         duck(p) {
           const { b, lx, lz, y } = p;
-          cyl(b, lx, y, lz, 4.4, 4, 0.9, 10, STONE4);
+          cyl(b, lx, y, lz, 4.4, 4, 0.9, 10, STONE3);
           blob(b, lx, y + 3.6, lz, 3.4, 2.7, 4, GOLD, 1, 0.08);
           blob(b, lx, y + 3.3, lz - 3.4, 1.6, 1.5, 1.6, shade(GOLD, 0.95), 2, 0.08);
           blob(b, lx, y + 6.4, lz + 2.4, 1.9, 1.9, 1.9, GOLD, 3, 0.06);
@@ -9923,12 +9756,12 @@ void main() {
           const { b, lx, lz, y, R: R2 } = p;
           for (let i = 0; i < 9; i++) {
             const a = i / 9 * 6.2832, x = Math.cos(a) * 8, z = Math.sin(a) * 8, h2 = 4 + R2() * 1.2;
-            box(b, lx + x, y - 0.3, lz + z, 1.5, h2, 1.1, shade(STONE4, 0.9 + R2() * 0.2), -a);
+            box(b, lx + x, y - 0.3, lz + z, 1.5, h2, 1.1, shade(STONE3, 0.9 + R2() * 0.2), -a);
             p.circle(x, z, 0.95, y + h2);
           }
           for (const i of [0, 3, 6]) {
             const a0 = i / 9 * 6.2832, a1 = (i + 1) / 9 * 6.2832, am = (a0 + a1) / 2;
-            box(b, lx + Math.cos(am) * 7.9, y + 4, lz + Math.sin(am) * 7.9, 5.6, 0.8, 1.3, shade(STONE4, 1.05), -am - 1.5708);
+            box(b, lx + Math.cos(am) * 7.9, y + 4, lz + Math.sin(am) * 7.9, 5.6, 0.8, 1.3, shade(STONE3, 1.05), -am - 1.5708);
           }
         },
         obelisk(p) {
@@ -10048,7 +9881,7 @@ void main() {
           box(b, lx - 14.3, y + 2.2, lz + 0.8, 0.4, 0.4, 0.4, lin(15913802));
         },
         engine(p) {
-          const { b, lx, lz, y } = p, ST = shade(STONE4, 0.8);
+          const { b, lx, lz, y } = p, ST = shade(STONE3, 0.8);
           box(b, lx, y - 0.2, lz, 6, 1.2, 4, ST);
           box(b, lx, y + 1, lz, 4.4, 1.8, 2.6, GOLD, 0, shade(GOLD, 1.1));
           for (let i = 0; i < 4; i++) cyl(b, lx - 1.65 + i * 1.1, y + 2.8, lz, 0.38, 0.32, 1.1, 6, shade(GOLD, 1.12));
@@ -10057,11 +9890,11 @@ void main() {
         },
         statue(p) {
           const { b, lx, lz, y } = p;
-          box(b, lx, y - 0.2, lz, 3.4, 1.4, 3.4, shade(STONE4, 0.85));
-          box(b, lx - 0.7, y + 1.2, lz - 0.4, 1.4, 2.6, 0.9, STONE4);
-          blob(b, lx, y + 4.4, lz - 0.4, 0.8, 0.85, 0.8, shade(STONE4, 1.1), 30, 0.05);
-          box(b, lx - 1.3, y + 3, lz + 0.2, 0.4, 0.4, 1.2, STONE4);
-          box(b, lx + 0.9, y + 3, lz + 0.2, 0.4, 0.4, 1.2, STONE4);
+          box(b, lx, y - 0.2, lz, 3.4, 1.4, 3.4, shade(STONE3, 0.85));
+          box(b, lx - 0.7, y + 1.2, lz - 0.4, 1.4, 2.6, 0.9, STONE3);
+          blob(b, lx, y + 4.4, lz - 0.4, 0.8, 0.85, 0.8, shade(STONE3, 1.1), 30, 0.05);
+          box(b, lx - 1.3, y + 3, lz + 0.2, 0.4, 0.4, 1.2, STONE3);
+          box(b, lx + 0.9, y + 3, lz + 0.2, 0.4, 0.4, 1.2, STONE3);
           ring(b, lx, y + 3.2, lz + 1.2, 0.8, 0.18, lin(5988198), 8, 0);
           p.circle(0, 0, 1.9, y + 5);
         },
@@ -10078,10 +9911,10 @@ void main() {
         },
         fountain(p) {
           const { b, lx, lz, y } = p;
-          cyl(b, lx, y - 0.2, lz, 4.4, 4.2, 1, 12, STONE4);
+          cyl(b, lx, y - 0.2, lz, 4.4, 4.2, 1, 12, STONE3);
           cyl(b, lx, y + 0.78, lz, 3.8, 3.8, 0.1, 12, lin(6141664));
-          cyl(b, lx, y + 0.8, lz, 0.6, 0.45, 2.4, 7, shade(STONE4, 1.05));
-          cyl(b, lx, y + 3, lz, 1.7, 0.7, 0.5, 8, shade(STONE4, 1.05));
+          cyl(b, lx, y + 0.8, lz, 0.6, 0.45, 2.4, 7, shade(STONE3, 1.05));
+          cyl(b, lx, y + 3, lz, 1.7, 0.7, 0.5, 8, shade(STONE3, 1.05));
           box(b, lx + 1.6, y + 0.9, lz + 1.2, 0.5, 0.06, 0.5, GOLD);
           p.circle(0, 0, 4.4, y + 1);
         },
@@ -10501,15 +10334,15 @@ void main() {
 
   // common/vehicles/catalog.js
   function lightBar(add, y, z, w = 0.9) {
-    add(0, y, z, w + 0.1, 0.07, 0.3, TRIM2, "", "fixed");
+    add(0, y, z, w + 0.1, 0.07, 0.3, TRIM, "", "fixed");
     add(-w / 4, y + 0.08, z, w / 2 - 0.02, 0.1, 0.24, 16722474, "siren_a", "lamp");
     add(w / 4, y + 0.08, z, w / 2 - 0.02, 0.1, 0.24, 2771711, "siren_b", "lamp");
   }
-  var GLASS4, TRIM2, WHITE5, REGULAR, REGULAR_IDS;
+  var GLASS3, TRIM, WHITE5, REGULAR, REGULAR_IDS;
   var init_catalog2 = __esm({
     "common/vehicles/catalog.js"() {
-      GLASS4 = 989992;
-      TRIM2 = 1382170;
+      GLASS3 = 989992;
+      TRIM = 1382170;
       WHITE5 = 15921900;
       REGULAR = {
         compact: {
@@ -10553,7 +10386,7 @@ void main() {
           stats: { engine: 3, protection: 2, life: 3 },
           extras(add, S3) {
             for (let i = 0; i < 12; i++) for (const s of [-1, 1]) add(s * (S3.w / 2 + 0.01), 0.62, -1.15 + i * 0.22, 0.04, 0.1, 0.2, i & 1 ? 1315860 : 16053486, "door_" + (s < 0 ? "l" : "r"), "fixed");
-            add(0, 1.4, 0.35, 0.5, 0.05, 0.22, TRIM2);
+            add(0, 1.4, 0.35, 0.5, 0.05, 0.22, TRIM);
             add(0, 1.51, 0.35, 0.56, 0.17, 0.26, 16770186, "", "lamp");
           }
         },
@@ -10574,9 +10407,9 @@ void main() {
           stats: { engine: 5, protection: 1, life: 1 },
           handling: { speed: 1.18, accel: 1.25, steer: 1.12, grip: 1.15, mass: 0.85 },
           extras(add, S3) {
-            add(0, 0.76, -1.3, 0.5, 0.06, 0.9, TRIM2);
-            add(0, 1.04, 1.84, 1.7, 0.05, 0.3, TRIM2, "spoiler");
-            for (const sx of [-1, 1]) add(sx * 0.7, 0.9, 1.82, 0.06, 0.26, 0.1, TRIM2);
+            add(0, 0.76, -1.3, 0.5, 0.06, 0.9, TRIM);
+            add(0, 1.04, 1.84, 1.7, 0.05, 0.3, TRIM, "spoiler");
+            for (const sx of [-1, 1]) add(sx * 0.7, 0.9, 1.82, 0.06, 0.26, 0.1, TRIM);
           }
         },
         suv: {
@@ -10595,7 +10428,7 @@ void main() {
           stats: { engine: 3, protection: 4, life: 4 },
           handling: { speed: 0.97, accel: 0.95, steer: 0.92, grip: 1, mass: 1.35 },
           extras(add, S3) {
-            for (const sx of [-1, 1]) add(sx * 0.8, 1.7, 0.7, 0.05, 0.05, 2, TRIM2);
+            for (const sx of [-1, 1]) add(sx * 0.8, 1.7, 0.7, 0.05, 0.05, 2, TRIM);
           }
         },
         pickup: {
@@ -10635,7 +10468,7 @@ void main() {
           stats: { engine: 2, protection: 2, life: 3 },
           handling: { speed: 0.88, accel: 0.8, steer: 0.9, grip: 0.9, mass: 1.5 },
           extras(add, S3) {
-            for (const s of [-1, 1]) add(s * 1, 1.42, -0.2, 0.03, 0.42, 1, GLASS4);
+            for (const s of [-1, 1]) add(s * 1, 1.42, -0.2, 0.03, 0.42, 1, GLASS3);
           }
         },
         ambulance: {
@@ -10671,9 +10504,9 @@ void main() {
           boxed: true,
           parts(add, S3) {
             add(0, 1.7, -4, 2.3, 2.1, 2.2, S3.hex, "", "paint");
-            add(0, 2.3, -5.12, 2.1, 0.7, 0.06, GLASS4, "glass");
+            add(0, 2.3, -5.12, 2.1, 0.7, 0.06, GLASS3, "glass");
             add(0, 2.2, 0.6, 2.5, 2.8, 6.4, 14474460, "", "fixed");
-            add(0, 0.8, -0.2, 2.2, 0.4, 9.4, TRIM2);
+            add(0, 0.8, -0.2, 2.2, 0.4, 9.4, TRIM);
           },
           len: [-5.2, 4.2],
           lights: { hz: -5.16, tz: 4.24, y: 0.9, x: 0.8, w: 0.4 },
@@ -10696,17 +10529,17 @@ void main() {
           boxed: true,
           parts(add, S3) {
             add(0, 1.75, 0, 2.4, 1.9, 9, S3.hex, "", "paint");
-            add(0, 0.7, 0, 2.1, 0.5, 9, TRIM2);
+            add(0, 0.7, 0, 2.1, 0.5, 9, TRIM);
             add(0, 2.74, 0, 2.46, 0.14, 9.06, 15527921);
             add(0, 1.12, 0, 2.46, 0.12, 9.06, 15527921);
             for (const sx of [-1, 1]) {
-              add(sx * 1.21, 2.1, 0.5, 0.04, 0.8, 7.6, GLASS4, "glass");
+              add(sx * 1.21, 2.1, 0.5, 0.04, 0.8, 7.6, GLASS3, "glass");
               for (let i = 0; i < 6; i++) add(sx * 1.215, 2.1, -3.2 + i * 1.45, 0.06, 0.82, 0.12, S3.hex, "", "paint");
             }
             add(1.21, 1.7, -3.55, 0.04, 1.6, 1, 1777959);
-            add(0, 2.15, -4.52, 2.1, 1, 0.05, GLASS4, "glass");
+            add(0, 2.15, -4.52, 2.1, 1, 0.05, GLASS3, "glass");
             add(0, 2.62, -4.53, 1.5, 0.24, 0.05, 16757575, "", "lamp");
-            add(0, 2.1, 4.52, 1.9, 0.7, 0.05, GLASS4, "glass");
+            add(0, 2.1, 4.52, 1.9, 0.7, 0.05, GLASS3, "glass");
           },
           len: [-4.6, 4.6],
           lights: { hz: -4.6, tz: 4.6, y: 0.9, x: 0.9, w: 0.4 },
@@ -10742,7 +10575,7 @@ void main() {
           extras(add, S3) {
             add(0, 0.82, -1.2, 0.12, 0.03, 1.8, WHITE5);
             add(0, 0.835, 1.7, 0.12, 0.03, 0.5, WHITE5);
-            add(0, 0.42, -2.1, 1.7, 0.22, 0.16, TRIM2, "bumper_f");
+            add(0, 0.42, -2.1, 1.7, 0.22, 0.16, TRIM, "bumper_f");
             lightBar(add, 1.14, 0.2, 0.8);
           }
         },
@@ -10761,7 +10594,7 @@ void main() {
               add(sx * 1, 1.2, 0.4, 0.03, 0.28, 2.6, WHITE5);
               add(sx * 1, 0.7, 0.1, 0.03, 0.14, 3.9, 15120176);
             }
-            add(0, 0.5, -2.3, 2, 0.3, 0.2, TRIM2, "bumper_f");
+            add(0, 0.5, -2.3, 2, 0.3, 0.2, TRIM, "bumper_f");
             lightBar(add, 1.84, -1, 1.1);
           }
         }
@@ -10771,11 +10604,11 @@ void main() {
   });
 
   // common/vehicles/catalog-voxel.js
-  var GLASS5, TRIM3, STEEL, OLIVE, DARK3, WHITE6, YEL4, ORIGINALS, ORIGINAL_IDS;
+  var GLASS4, TRIM2, STEEL, OLIVE, DARK3, WHITE6, YEL4, ORIGINALS, ORIGINAL_IDS;
   var init_catalog_voxel = __esm({
     "common/vehicles/catalog-voxel.js"() {
-      GLASS5 = 989992;
-      TRIM3 = 1382170;
+      GLASS4 = 989992;
+      TRIM2 = 1382170;
       STEEL = 9278617;
       OLIVE = 5995066;
       DARK3 = 2303531;
@@ -10799,15 +10632,15 @@ void main() {
           // feux au bout de la queue et au nez (plus de feux qui flottent sous la poutre)
           parts(add, S3) {
             add(0, 1.4, -0.1, 1.8, 1.2, 3.2, S3.hex, "", "paint");
-            add(0, 1.3, -2, 1.4, 0.9, 0.9, GLASS5, "glass");
-            add(0, 1.55, -1.7, 1.6, 0.7, 0.5, GLASS5, "glass");
+            add(0, 1.3, -2, 1.4, 0.9, 0.9, GLASS4, "glass");
+            add(0, 1.55, -1.7, 1.6, 0.7, 0.5, GLASS4, "glass");
             add(0, 1.55, 3, 0.5, 0.45, 3.4, S3.hex, "", "paint");
             add(0, 2.35, 4.6, 0.12, 1.3, 0.8, S3.hex, "", "paint");
             add(0, 1.85, 4.3, 1.3, 0.08, 0.6, S3.hex, "", "paint");
             for (const sx of [-1, 1]) {
-              add(sx * 0.9, 0.18, -0.2, 0.12, 0.12, 3.6, TRIM3);
-              add(sx * 0.7, 0.62, -1, 0.1, 0.9, 0.1, TRIM3);
-              add(sx * 0.7, 0.62, 0.8, 0.1, 0.9, 0.1, TRIM3);
+              add(sx * 0.9, 0.18, -0.2, 0.12, 0.12, 3.6, TRIM2);
+              add(sx * 0.7, 0.62, -1, 0.1, 0.9, 0.1, TRIM2);
+              add(sx * 0.7, 0.62, 0.8, 0.1, 0.9, 0.1, TRIM2);
             }
             add(0, 2.12, -0.1, 0.5, 0.28, 0.9, DARK3);
             add(-0.3, 2.3, 0.8, 0.3, 0.1, 0.2, 16722474, "siren_a", "lamp");
@@ -10851,13 +10684,13 @@ void main() {
             add(0, 0.95, 0, 2.5, 0.8, 5.2, S3.hex, "", "paint");
             add(0, 1.4, -1.9, 2.3, 0.4, 1.2, S3.hex, "", "paint");
             for (const sx of [-1, 1]) {
-              add(sx * 1.55, 0.55, 0, 0.8, 1.1, 5.8, TRIM3);
+              add(sx * 1.55, 0.55, 0, 0.8, 1.1, 5.8, TRIM2);
               add(sx * 1.55, 1.18, -2.7, 0.8, 0.3, 0.5, DARK3);
               add(sx * 1.55, 1.18, 2.7, 0.8, 0.3, 0.5, DARK3);
               for (let i = 0; i < 5; i++) add(sx * 1.97, 0.55, -2.2 + i * 1.1, 0.06, 0.7, 0.7, STEEL);
             }
-            add(0, 0.4, 3, 2.4, 0.3, 0.2, TRIM3, "bumper_r");
-            add(0, 0.55, -3, 2.4, 0.5, 0.2, TRIM3, "bumper_f");
+            add(0, 0.4, 3, 2.4, 0.3, 0.2, TRIM2, "bumper_r");
+            add(0, 0.55, -3, 2.4, 0.5, 0.2, TRIM2, "bumper_f");
             add(-0.7, 1, -2.95, 0.4, 0.2, 0.06, 16774869, "head", "lamp");
             add(0.7, 1, -2.95, 0.4, 0.2, 0.06, 16774869, "head", "lamp");
             add(-0.7, 1, 2.62, 0.4, 0.2, 0.06, 12852252, "tail", "lamp");
@@ -10888,9 +10721,9 @@ void main() {
           parts(add, S3) {
             add(0, 1.2, -3.1, 2.2, 1.4, 1.9, S3.hex, "", "paint");
             add(0, 1.55, -4, 2.2, 0.9, 0.3, S3.hex, "", "paint");
-            add(0, 1.85, -3.05, 1.9, 0.6, 1.6, GLASS5, "glass");
+            add(0, 1.85, -3.05, 1.9, 0.6, 1.6, GLASS4, "glass");
             add(0, 1.85, 0.8, 2.3, 1.9, 5.8, 12037770);
-            add(0, 0.8, 0.5, 2, 0.4, 7.2, TRIM3);
+            add(0, 0.8, 0.5, 2, 0.4, 7.2, TRIM2);
             add(0, 2.9, 0.8, 2.1, 0.2, 5.5, 10721912);
           },
           lights: { hz: -4.1, tz: 3.9, y: 1, x: 0.8, w: 0.3 },
@@ -10914,14 +10747,14 @@ void main() {
           parts(add, S3) {
             add(0, 0.55, -0.1, 1.2, 0.35, 3.4, S3.hex, "", "paint");
             add(0, 0.72, -1.4, 1, 0.15, 1, S3.hex, "hood", "paint");
-            add(0, 0.9, 0.35, 0.8, 0.5, 0.2, TRIM3);
+            add(0, 0.9, 0.35, 0.8, 0.5, 0.2, TRIM2);
             add(0, 0.75, 0.6, 0.8, 0.12, 0.6, 2895928);
             for (const sx of [-1, 1]) {
               add(sx * 0.62, 1.2, -0.25, 0.08, 1.1, 0.08, DARK3);
               add(sx * 0.62, 1.2, 1.15, 0.08, 1.1, 0.08, DARK3);
               add(sx * 0.62, 1.72, 0.45, 0.08, 0.08, 1.5, DARK3);
             }
-            add(0, 1, -0.55, 0.9, 0.08, 0.08, TRIM3);
+            add(0, 1, -0.55, 0.9, 0.08, 0.08, TRIM2);
             add(0, 0.9, 1.7, 1.3, 0.3, 0.3, DARK3, "bumper_r");
           },
           lights: { hz: -1.95, tz: 1.85, y: 0.62, x: 0.38, w: 0.28 },
@@ -10953,7 +10786,7 @@ void main() {
             add(0, 0.92, 0.5, 0.34, 0.12, 0.8, 2895928);
             add(0, 0.86, 1.02, 0.3, 0.06, 0.5, S3.hex, "", "paint");
             add(0, 0.75, -0.95, 0.1, 0.9, 0.12, STEEL);
-            add(0, 1.22, -0.85, 0.9, 0.07, 0.07, TRIM3);
+            add(0, 1.22, -0.85, 0.9, 0.07, 0.07, TRIM2);
             add(0, 1.08, -1.05, 0.3, 0.3, 0.2, 14014942);
             for (const sx of [-1, 1]) {
               add(sx * 0.15, 1, 0.25, 0.14, 0.5, 0.34, 1915530);
@@ -10961,7 +10794,7 @@ void main() {
             }
             add(0, 1.52, 0.1, 0.4, 0.6, 0.3, 12597547);
             add(0, 2, 0, 0.36, 0.36, 0.36, 2303531);
-            add(0, 1.98, -0.19, 0.3, 0.12, 0.04, GLASS5);
+            add(0, 1.98, -0.19, 0.3, 0.12, 0.04, GLASS4);
           },
           lights: { hz: -1, tz: 1.3, y: 0.9, x: 0, w: 0.2 },
           stats: { engine: 4, protection: 1, life: 1 },
@@ -10990,8 +10823,8 @@ void main() {
               add(sx * 0.8, 2.2, 0.3, 0.1, 0.9, 0.1, DARK3);
               add(sx * 0.8, 2.2, 1.7, 0.1, 0.9, 0.1, DARK3);
             }
-            add(0, 1.6, 1, 1.3, 0.5, 1.3, GLASS5, "glass");
-            add(-0.45, 2.3, -1.9, 0.14, 1, 0.14, TRIM3);
+            add(0, 1.6, 1, 1.3, 0.5, 1.3, GLASS4, "glass");
+            add(-0.45, 2.3, -1.9, 0.14, 1, 0.14, TRIM2);
           },
           lights: { hz: -2.6, tz: 2.1, y: 1.4, x: 0.4, w: 0.3 },
           stats: { engine: 1, protection: 3, life: 4 },
@@ -11012,15 +10845,15 @@ void main() {
           parts(add, S3) {
             add(0, 1.1, -0.3, 1.8, 0.9, 3.2, S3.hex, "", "paint");
             add(0, 1.9, 0.8, 1.6, 1.1, 1.8, S3.hex, "", "paint");
-            add(0, 2, 0.55, 1.4, 0.7, 1.3, GLASS5, "glass");
+            add(0, 2, 0.55, 1.4, 0.7, 1.3, GLASS4, "glass");
             add(0, 2.55, 0.8, 1.8, 0.1, 2, DARK3);
             for (const sx of [-1, 1]) {
-              add(sx * 1.35, 0.55, 0.2, 0.7, 1.1, 4.8, TRIM3);
+              add(sx * 1.35, 0.55, 0.2, 0.7, 1.1, 4.8, TRIM2);
               add(sx * 1.2, 1, -1.9, 0.18, 0.18, 2, DARK3);
             }
             add(0, 0.95, -3.2, 3.3, 1.3, 0.35, DARK3, "bumper_f");
             add(0, 0.4, -3.35, 3.3, 0.15, 0.2, STEEL);
-            add(0.6, 2.4, -0.4, 0.14, 0.9, 0.14, TRIM3);
+            add(0.6, 2.4, -0.4, 0.14, 0.9, 0.14, TRIM2);
           },
           stats: { engine: 2, protection: 5, life: 5 },
           handling: { speed: 0.3, accel: 0.5, steer: 1, grip: 1, mass: 8 }
@@ -11042,16 +10875,16 @@ void main() {
           siren: true,
           parts(add, S3) {
             add(0, 1.55, -3.2, 2.3, 1.9, 1.9, S3.hex, "", "paint");
-            add(0, 1.95, -3.73, 2, 0.8, 0.96, GLASS5, "glass");
+            add(0, 1.95, -3.73, 2, 0.8, 0.96, GLASS4, "glass");
             add(0, 1.5, 0.8, 2.4, 1.5, 6.4, S3.hex, "", "paint");
-            add(0, 0.8, 0.4, 2.2, 0.4, 8.2, TRIM3);
+            add(0, 0.8, 0.4, 2.2, 0.4, 8.2, TRIM2);
             for (const sx of [-1, 1]) {
               add(sx * 1.21, 1.5, 0.8, 0.05, 0.3, 6.2, WHITE6);
               add(sx * 1.21, 0.95, -3.2, 0.05, 0.25, 1.8, WHITE6);
             }
             add(0, 2.45, 1.2, 0.5, 0.18, 5.6, STEEL);
             for (let i = 0; i < 7; i++) add(0, 2.6, -1.4 + i * 0.8, 0.9, 0.06, 0.08, STEEL);
-            add(0, 2.55, -3.1, 1.6, 0.08, 0.3, TRIM3);
+            add(0, 2.55, -3.1, 1.6, 0.08, 0.3, TRIM2);
             add(-0.4, 2.65, -3.1, 0.6, 0.1, 0.24, 16722474, "siren_a", "lamp");
             add(0.4, 2.65, -3.1, 0.6, 0.1, 0.24, 2771711, "siren_b", "lamp");
           },
@@ -11075,12 +10908,12 @@ void main() {
           door: false,
           parts(add, S3) {
             add(0, 1.55, -3.6, 2.2, 1.7, 1.7, S3.hex, "", "paint");
-            add(0, 1.9, -4.5, 1.9, 0.7, 0.12, GLASS5, "glass");
-            add(0, 0.8, 0.4, 2, 0.4, 8.4, TRIM3);
+            add(0, 1.9, -4.5, 1.9, 0.7, 0.12, GLASS4, "glass");
+            add(0, 0.8, 0.4, 2, 0.4, 8.4, TRIM2);
             add(0, 1.55, 1, 1.7, 1.9, 6.2, STEEL);
             add(0, 2.2, 1, 1.3, 1.3, 6.2, 11844802);
             add(0, 1, 1, 1.9, 0.4, 6, 7041912);
-            add(0, 2.95, 0.4, 0.5, 0.25, 0.6, TRIM3);
+            add(0, 2.95, 0.4, 0.5, 0.25, 0.6, TRIM2);
             add(0, 2.2, 4.15, 0.7, 0.7, 0.1, 14829082);
           },
           lights: { hz: -4.6, tz: 4.2, y: 0.9, x: 0.85, w: 0.4 },
@@ -11123,10 +10956,10 @@ void main() {
           hood: false,
           door: false,
           parts(add, S3) {
-            add(0, 1.4, 0, 1.8, 0.5, 5.6, TRIM3);
+            add(0, 1.4, 0, 1.8, 0.5, 5.6, TRIM2);
             add(0, 2, 0.2, 2.2, 1, 4.8, S3.hex, "", "paint");
             add(0, 2.3, -2.6, 2, 0.6, 1, S3.hex, "hood", "paint");
-            add(0, 2.7, 0.8, 1.9, 0.8, 1.9, GLASS5, "glass");
+            add(0, 2.7, 0.8, 1.9, 0.8, 1.9, GLASS4, "glass");
             add(0, 3.15, 0.8, 2, 0.14, 2, S3.hex, "", "paint");
             for (const sx of [-1, 1]) {
               add(sx * 1, 1.1, -2, 0.14, 1, 0.14, STEEL);
@@ -11170,13 +11003,13 @@ void main() {
             add(0.2, 0.84, 0.95, 0.1, 0.22, 0.1, STEEL);
             add(0, 0.5, 0.3, 0.5, 0.1, 0.5, 2895928);
             add(0, 0.82, 0.58, 0.5, 0.5, 0.1, 2895928);
-            add(0, 0.7, -0.35, 0.06, 0.36, 0.06, TRIM3);
-            add(0, 0.9, -0.42, 0.36, 0.05, 0.05, TRIM3);
-            add(0, 0.9, -0.42, 0.05, 0.05, 0.3, TRIM3);
+            add(0, 0.7, -0.35, 0.06, 0.36, 0.06, TRIM2);
+            add(0, 0.9, -0.42, 0.36, 0.05, 0.05, TRIM2);
+            add(0, 0.9, -0.42, 0.05, 0.05, 0.3, TRIM2);
             add(0, 0.98, 0.34, 0.34, 0.4, 0.22, 12597547);
             add(0, 1.34, 0.34, 0.3, 0.3, 0.3, 14724201);
             add(0, 1.56, 0.34, 0.36, 0.2, 0.36, 1447963);
-            add(0, 1.4, 0.14, 0.26, 0.1, 0.04, GLASS5);
+            add(0, 1.4, 0.14, 0.26, 0.1, 0.04, GLASS4);
           },
           lights: { hz: -1.3, tz: 1.3, y: 0.46, x: 0.28, w: 0.2 },
           stats: { engine: 2, protection: 1, life: 1 },
@@ -11200,11 +11033,11 @@ void main() {
             add(0, 1.4, 0, 2.5, 1.2, 7.4, S3.hex, "", "paint");
             add(0, 1.2, -3.6, 2.3, 0.8, 0.5, S3.hex, "", "paint");
             add(0, 2.2, -1.2, 2.4, 0.5, 3.6, S3.hex, "", "paint");
-            add(0, 2, -3.2, 2, 0.4, 0.1, GLASS5, "glass");
-            for (const sx of [-1, 1]) add(sx * 1.27, 1.9, -0.6, 0.04, 0.3, 0.5, GLASS5, "glass");
-            add(0, 0.85, 0, 2.2, 0.4, 7.6, TRIM3);
+            add(0, 2, -3.2, 2, 0.4, 0.1, GLASS4, "glass");
+            for (const sx of [-1, 1]) add(sx * 1.27, 1.9, -0.6, 0.04, 0.3, 0.5, GLASS4, "glass");
+            add(0, 0.85, 0, 2.2, 0.4, 7.6, TRIM2);
             add(0, 2.65, 0.4, 0.9, 0.3, 0.9, DARK3);
-            add(0, 2.65, -0.2, 0.14, 0.14, 1.4, TRIM3);
+            add(0, 2.65, -0.2, 0.14, 0.14, 1.4, TRIM2);
           },
           lights: { hz: -3.9, tz: 3.8, y: 1, x: 0.9, w: 0.4 },
           stats: { engine: 2, protection: 5, life: 5 },
@@ -11257,7 +11090,7 @@ void main() {
           parts(add, S3) {
             add(0, 1.2, -0.2, 2, 1.7, 4, S3.hex, "", "paint");
             add(0, 0.75, -2, 1.9, 0.9, 0.9, S3.hex, "", "paint");
-            add(0, 1.6, -1.7, 1.7, 0.7, 0.1, GLASS5, "glass");
+            add(0, 1.6, -1.7, 1.7, 0.7, 0.1, GLASS4, "glass");
             add(0.99, 1.5, 0.3, 0.05, 0.7, 1.6, WHITE6);
             add(1.15, 1.2, 0.3, 0.3, 0.06, 1.7, 14829082);
             for (let i = 0; i < 5; i++) add(0, 2.2 + i * 0.12, 0.2, 2.1, 0.12, 4.1, i % 2 ? WHITE6 : 14837848);
@@ -11287,10 +11120,10 @@ void main() {
   });
 
   // common/vehicles/catalog-evo.js
-  var TRIM4, WHITE7, BLACK3, YEL5, RUST, TAPE, EVOLUTION, EVOLUTION_IDS;
+  var TRIM3, WHITE7, BLACK3, YEL5, RUST, TAPE, EVOLUTION, EVOLUTION_IDS;
   var init_catalog_evo = __esm({
     "common/vehicles/catalog-evo.js"() {
-      TRIM4 = 1382170;
+      TRIM3 = 1382170;
       WHITE7 = 15921900;
       BLACK3 = 1052948;
       YEL5 = 16761856;
@@ -11340,8 +11173,8 @@ void main() {
               extras(add, S3) {
                 add(0, 0.85, -1.22, 0.34, 0.03, 1.1, WHITE7);
                 add(0, 0.862, 1.75, 0.34, 0.03, 0.5, WHITE7);
-                add(0, 1.05, 1.86, 1.62, 0.05, 0.3, TRIM4, "spoiler");
-                for (const sx of [-1, 1]) add(sx * 0.68, 0.9, 1.84, 0.06, 0.26, 0.1, TRIM4);
+                add(0, 1.05, 1.86, 1.62, 0.05, 0.3, TRIM3, "spoiler");
+                for (const sx of [-1, 1]) add(sx * 0.68, 0.9, 1.84, 0.06, 0.26, 0.1, TRIM3);
                 for (const sx of [-1, 1]) add(sx * 0.98, 0.58, 0.1, 0.04, 0.1, 1.5, BLACK3);
               }
             },
@@ -11685,10 +11518,10 @@ void main() {
         tcol.copy(mat.color).convertLinearToSRGB();
         matHex = tcol.getHex();
       }
-      const n = idx ? idx.count : P3.count, get2 = (i) => idx ? idx.getX(i) : i;
+      const n = idx ? idx.count : P3.count, get = (i) => idx ? idx.getX(i) : i;
       const list = isWheel ? [] : tris;
       for (let t = 0; t < n; t += 3) {
-        const a = get2(t), b = get2(t + 1), c = get2(t + 2), pp = [], nn = [];
+        const a = get(t), b = get(t + 1), c = get(t + 2), pp = [], nn = [];
         for (const i of [a, b, c]) {
           v3.fromBufferAttribute(P3, i).applyMatrix4(M);
           pp.push(v3.x, v3.y, v3.z);
@@ -12096,8 +11929,8 @@ void main() {
     return spec;
   }
   function getTemplate(THREE2, id, style, detail = "normal", source = "auto", tier = 0) {
-    let m = cache4.get(THREE2);
-    if (!m) cache4.set(THREE2, m = /* @__PURE__ */ new Map());
+    let m = cache3.get(THREE2);
+    if (!m) cache3.set(THREE2, m = /* @__PURE__ */ new Map());
     const spec = resolveSpec(id, tier), dl = DETAIL[detail] || DETAIL.normal;
     if (source !== "code" && style === "lowpoly") {
       const key3 = id + "|glb|" + detail;
@@ -12129,7 +11962,7 @@ void main() {
       const shape = [[zf, sill], ...body, [zb, sill]];
       if (!vox) {
         parts.push(profilePart(THREE2, shape, w, 0.1, 16777215, "", "paint", 40));
-        if (spec.cabin) parts.push(profilePart(THREE2, spec.cabin, spec.cabW, 0.04, GLASS6, "glass", "fixed", 40));
+        if (spec.cabin) parts.push(profilePart(THREE2, spec.cabin, spec.cabW, 0.04, GLASS5, "glass", "fixed", 40));
         if (spec.cabin) {
           const top = spec.cabin.reduce((a, p) => Math.max(a, p[1]), 0);
           const roofZ = spec.cabin.filter((p) => p[1] > top - 0.06).map((p) => p[0]);
@@ -12149,7 +11982,7 @@ void main() {
             const zc = Math.min(z1, z + cc / 2), r = columnRange(spec.cabin, zc);
             if (!r) continue;
             const d = Math.min(cc, z1 - z);
-            add(0, (r[0] + r[1]) / 2, zc, spec.cabW, r[1] - r[0], d + 1e-3, GLASS6, "glass", "fixed");
+            add(0, (r[0] + r[1]) / 2, zc, spec.cabW, r[1] - r[0], d + 1e-3, GLASS5, "glass", "fixed");
             topAll = Math.max(topAll, r[1]);
           }
           add(0, topAll + 0.05, (z0 + z1) / 2, spec.cabW + 0.04, 0.1, z1 - z0 - 0.1, 16777215, "roof", "paint");
@@ -12179,11 +12012,11 @@ void main() {
     }
     if (spec.bumper !== false) {
       const bh = 0.22, by = sill + bh / 2 - 0.06, bw = (spec.boxed ? w : w) * 0.96;
-      parts.push(boxPart(THREE2, [0, by, zf - 0.06], [bw, bh, 0.16], TRIM5, "bumper_f", "fixed"), boxPart(THREE2, [0, by, zb + 0.06], [bw, bh, 0.16], TRIM5, "bumper_r", "fixed"));
+      parts.push(boxPart(THREE2, [0, by, zf - 0.06], [bw, bh, 0.16], TRIM4, "bumper_f", "fixed"), boxPart(THREE2, [0, by, zb + 0.06], [bw, bh, 0.16], TRIM4, "bumper_r", "fixed"));
     }
     if (spec.mirrors !== false && body && spec.cabin) {
       const zm = Math.min(...spec.cabin.map((p) => p[0])) + 0.2, ym = sideTop(zm) + 0.2;
-      for (const s of [-1, 1]) parts.push(boxPart(THREE2, [s * (w / 2 + 0.1), ym, zm], [0.14, 0.11, 0.07], TRIM5, "mirror_" + (s < 0 ? "l" : "r"), "fixed"));
+      for (const s of [-1, 1]) parts.push(boxPart(THREE2, [s * (w / 2 + 0.1), ym, zm], [0.14, 0.11, 0.07], TRIM4, "mirror_" + (s < 0 ? "l" : "r"), "fixed"));
     }
     const L3 = spec.lights || {}, lx = L3.x ?? w * 0.31, lw = L3.w ?? 0.36;
     const hz = L3.hz ?? (body ? zf - 0.115 : zf - 0.03), tz = L3.tz ?? (body ? zb + 0.115 : zb + 0.03), ly = L3.y ?? (body ? topAt(body, zf + 0.25) - 0.15 : sill + 0.5);
@@ -12271,7 +12104,7 @@ void main() {
     g.computeBoundingSphere();
     return g;
   }
-  var GLASS6, TRIM5, HEADC, TAILC, REVC, ALL, MODEL_IDS, cache4, wheelCache;
+  var GLASS5, TRIM4, HEADC, TAILC, REVC, ALL, MODEL_IDS, cache3, wheelCache;
   var init_build = __esm({
     "common/vehicles/build.js"() {
       init_catalog2();
@@ -12280,22 +12113,22 @@ void main() {
       init_catalog_evo();
       init_geo();
       init_glb();
-      GLASS6 = 989992;
-      TRIM5 = 1382170;
+      GLASS5 = 989992;
+      TRIM4 = 1382170;
       HEADC = 16773577;
       TAILC = 12852252;
       REVC = 3485740;
       ALL = { ...REGULAR, ...ORIGINALS, ...GLB_ONLY, ...EVOLUTION };
       MODEL_IDS = Object.keys(ALL);
-      cache4 = /* @__PURE__ */ new WeakMap();
+      cache3 = /* @__PURE__ */ new WeakMap();
       wheelCache = /* @__PURE__ */ new WeakMap();
     }
   });
 
   // common/vehicles/materials.js
   function sharedMaterials(THREE2, style) {
-    let m = cache5.get(THREE2);
-    if (!m) cache5.set(THREE2, m = {});
+    let m = cache4.get(THREE2);
+    if (!m) cache4.set(THREE2, m = {});
     if (m[style]) return m[style];
     const paints = /* @__PURE__ */ new Map();
     const shared = {
@@ -12319,11 +12152,11 @@ void main() {
     m[style] = shared;
     return shared;
   }
-  var cache5, mix2;
+  var cache4, mix2;
   var init_materials = __esm({
     "common/vehicles/materials.js"() {
       init_core();
-      cache5 = /* @__PURE__ */ new WeakMap();
+      cache4 = /* @__PURE__ */ new WeakMap();
       mix2 = (a, b, k) => {
         const f = (s) => (a >> s & 255) * (1 - k) + (b >> s & 255) * k | 0;
         return f(16) << 16 | f(8) << 8 | f(0);
@@ -12646,8 +12479,8 @@ void main() {
         s.surface = SURF[nm] ? nm : "road";
       }
     } else if (!W || !W.surface) s.surface = "road";
-    const base = SURF[s.surface] || SURF.road, K2 = P3.terrain ?? 1, steep = clamp6(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K2;
-    const surf = [mixTo(base[0], K2) * (1 - steep * 0.6), mixTo(base[1], K2) * (1 - steep), mixTo(base[2], K2), 1 + (base[3] - 1) * K2];
+    const base = SURF[s.surface] || SURF.road, K = P3.terrain ?? 1, steep = clamp6(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K;
+    const surf = [mixTo(base[0], K) * (1 - steep * 0.6), mixTo(base[1], K) * (1 - steep), mixTo(base[2], K), 1 + (base[3] - 1) * K];
     s.grip = surf[0];
     const road = s.surface === "road", air = !s.onGround || s.flying;
     const fx2 = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
@@ -15495,11 +15328,11 @@ void main() {
     est.hidden = gain.hidden = split.hidden = true;
     const combo = el("div", "rw-stunt__combo rw-tag rw-tag--epic");
     combo.hidden = true;
-    const K2 = Object.assign({ back: "S", front: "Espace+Z", roll: "Q/D", spin: "Espace+Q/D" }, opts.keys), hintMode = opts.hints === void 0 ? "learn" : opts.hints;
-    const hint = el("div", "rw-stunt__hint", `${K2.back} salto arri\xE8re
-${K2.front} salto avant
-${K2.roll} tonneau
-${K2.spin} vrille`);
+    const K = Object.assign({ back: "S", front: "Espace+Z", roll: "Q/D", spin: "Espace+Q/D" }, opts.keys), hintMode = opts.hints === void 0 ? "learn" : opts.hints;
+    const hint = el("div", "rw-stunt__hint", `${K.back} salto arri\xE8re
+${K.front} salto avant
+${K.roll} tonneau
+${K.spin} vrille`);
     hint.hidden = true;
     const main = el("div", "rw-stunt__main");
     main.append(tags, distBox, est, gain, split, combo, hint);
@@ -15985,8 +15818,8 @@ ${K2.spin} vrille`);
 
   // common/people/build.js
   function personGeos(THREE2, o, style) {
-    let m = cache6.get(THREE2);
-    if (!m) cache6.set(THREE2, m = /* @__PURE__ */ new Map());
+    let m = cache5.get(THREE2);
+    if (!m) cache5.set(THREE2, m = /* @__PURE__ */ new Map());
     const key2 = style + JSON.stringify(o);
     let e = m.get(key2);
     if (e) return e;
@@ -16049,11 +15882,11 @@ ${K2.spin} vrille`);
     const wp = o.weapon === "rifle" ? limb([[0.08, 0.12, 0.6, 1184534, 0, 0.02, -0.25]]) : o.weapon === "pistol" ? limb([[0.07, 0.1, 0.24, 1316119, 0, 0.02, -0.12]]) : null;
     return { body: merge(THREE2, parts), leg, arm, wp, hip: HIP, sh: SH, hipX: 0.13, shX: 0.34, armLen: 0.57, h: 1.5 };
   }
-  var cache6;
+  var cache5;
   var init_build2 = __esm({
     "common/people/build.js"() {
       init_geo2();
-      cache6 = /* @__PURE__ */ new WeakMap();
+      cache5 = /* @__PURE__ */ new WeakMap();
     }
   });
 
@@ -16637,8 +16470,8 @@ ${K2.spin} vrille`);
       pointAt(c, along, P3);
       if (roadAllowed(P3.x, P3.z) < 0.97 || Math.hypot(P3.x - px, P3.z - pz) < 110) return;
       for (const o of cars) if (Math.hypot(o.v.state.x - P3.x, o.v.state.z - P3.z) < 30) return;
-      const pick5 = picker.next();
-      const v = createVehicle(ctx2, { model: pick5.model, style: "lowpoly", color: pick5.color, physics: "realistic", detail: "low", world: vworld });
+      const pick4 = picker.next();
+      const v = createVehicle(ctx2, { model: pick4.model, style: "lowpoly", color: pick4.color, physics: "realistic", detail: "low", world: vworld });
       v.damageScale = 0.4;
       roadTangent(vertical2, base, along, tt);
       v.place(P3.x, P3.z, Math.atan2(-tt.x * dir, -tt.z * dir), world2.groundAt(P3.x, P3.z));
@@ -16844,12 +16677,12 @@ ${K2.spin} vrille`);
   function bakeParts(THREE2, parts, style, unit) {
     const voxel = style === "voxel";
     const u = unit || 0.1;
-    const P3 = [], K2 = [];
+    const P3 = [], K = [];
     const tc2 = new THREE2.Color(), eu = new THREE2.Euler(), mm = new THREE2.Matrix4(), q = new THREE2.Quaternion();
     const vA = new THREE2.Vector3(), vB = new THREE2.Vector3(), UP = new THREE2.Vector3(0, 1, 0);
     const paint = (hex3, n) => {
       tc2.set(hex3).convertSRGBToLinear();
-      for (let i = 0; i < n; i++) K2.push(tc2.r, tc2.g, tc2.b);
+      for (let i = 0; i < n; i++) K.push(tc2.r, tc2.g, tc2.b);
     };
     const pushGeo = (g, hex3) => {
       const geo3 = g.index ? g.toNonIndexed() : g, a = geo3.attributes.position.array;
@@ -16968,7 +16801,7 @@ ${K2.spin} vrille`);
     }
     const geo2 = new THREE2.BufferGeometry();
     geo2.setAttribute("position", new THREE2.BufferAttribute(new Float32Array(P3), 3));
-    geo2.setAttribute("color", new THREE2.BufferAttribute(new Float32Array(K2), 3));
+    geo2.setAttribute("color", new THREE2.BufferAttribute(new Float32Array(K), 3));
     geo2.computeVertexNormals();
     geo2.computeBoundingSphere();
     geo2.computeBoundingBox();
@@ -16976,7 +16809,7 @@ ${K2.spin} vrille`);
     return geo2;
   }
   function mergeBaked(THREE2, items) {
-    const P3 = [], N2 = [], K2 = [], v = new THREE2.Vector3(), nm = new THREE2.Matrix3();
+    const P3 = [], N2 = [], K = [], v = new THREE2.Vector3(), nm = new THREE2.Matrix3();
     for (const it of items) {
       const pos = it.geo.attributes.position.array, nor = it.geo.attributes.normal.array, col = it.geo.attributes.color.array;
       nm.getNormalMatrix(it.m);
@@ -16985,13 +16818,13 @@ ${K2.spin} vrille`);
         P3.push(v.x, v.y, v.z);
         v.set(nor[i], nor[i + 1], nor[i + 2]).applyMatrix3(nm).normalize();
         N2.push(v.x, v.y, v.z);
-        K2.push(col[i], col[i + 1], col[i + 2]);
+        K.push(col[i], col[i + 1], col[i + 2]);
       }
     }
     const geo2 = new THREE2.BufferGeometry();
     geo2.setAttribute("position", new THREE2.BufferAttribute(new Float32Array(P3), 3));
     geo2.setAttribute("normal", new THREE2.BufferAttribute(new Float32Array(N2), 3));
-    geo2.setAttribute("color", new THREE2.BufferAttribute(new Float32Array(K2), 3));
+    geo2.setAttribute("color", new THREE2.BufferAttribute(new Float32Array(K), 3));
     geo2.computeBoundingSphere();
     geo2.computeBoundingBox();
     return geo2;
@@ -17143,7 +16976,7 @@ ${K2.spin} vrille`);
     return quadruped({ len, wid: 0.5, hgt: 0.55, legH: 0.85, neck: 0.55, nw: 0.2, hw: 0.2, hh: 0.22, hl: 0.4, lw: 0.09, col, dark: 5913378, belly: 14271648, legCol: tint(col, 0.82), snout: "pointy", snoutCol: 7031344, ears: "round", earCol: 7031344, reach: 0.1, headExtra: head, bodyExtra: body, tailParts: [S2(0.1, 0.14, 0.1, cream, 0, -0.04, 0.05)], walk: 1.6, run: 8, stride: 2.2, height: stag ? 2.35 : 1.75 });
   }
   function wolf(v) {
-    const col = pick4([7830400, 3422269, 14474456], v), len = 1.3, by = 0.6 + 0.25;
+    const col = pick3([7830400, 3422269, 14474456], v), len = 1.3, by = 0.6 + 0.25;
     return quadruped({
       len,
       wid: 0.42,
@@ -17328,7 +17161,7 @@ ${K2.spin} vrille`);
     });
   }
   function sheep(v) {
-    const wool = pick4([15657695, 3815221, 13154458], v), by = 0.45 + 0.3, face = 3879984;
+    const wool = pick3([15657695, 3815221, 13154458], v), by = 0.45 + 0.3, face = 3879984;
     const puffs = [[0.2, 0.12, -0.2], [-0.2, 0.12, -0.2], [0.2, 0.1, 0.25], [-0.2, 0.1, 0.25], [0, 0.3, 0], [0, 0.15, -0.45], [0, 0.12, 0.48]].map((p) => S2(0.42, 0.4, 0.42, wool, p[0], by + p[1], p[2]));
     return quadruped({
       len: 1,
@@ -17438,7 +17271,7 @@ ${K2.spin} vrille`);
     });
   }
   function dog(v) {
-    const col = pick4([14262858, 3090984, 15854816], v), tan = 12024637, brown = 9067061, by = 0.4 + 0.17;
+    const col = pick3([14262858, 3090984, 15854816], v), tan = 12024637, brown = 9067061, by = 0.4 + 0.17;
     const extra = [B2(0.24, 0.11, 0.1, 12339787, 0, by + 0.05, -0.28)];
     if ((v | 0) % 3 === 1) extra.push(S2(0.2, 0.2, 0.3, tan, 0, by - 0.12, -0.2));
     if ((v | 0) % 3 === 2) extra.push(S2(0.34, 0.2, 0.3, brown, 0.04, by + 0.08, 0.15), S2(0.3, 0.2, 0.2, brown, -0.02, by + 0.04, -0.12));
@@ -17510,13 +17343,13 @@ ${K2.spin} vrille`);
     });
     return d;
   }
-  var PI2, pick4;
+  var PI2, pick3;
   var init_animals = __esm({
     "common/creatures/animals.js"() {
       init_geo3();
       init_rigs();
       PI2 = Math.PI;
-      pick4 = (list, v) => list[(v | 0) % list.length];
+      pick3 = (list, v) => list[(v | 0) % list.length];
     }
   });
 
@@ -18057,7 +17890,7 @@ ${K2.spin} vrille`);
     if (o.shadows !== false) model.traverse((q) => {
       if (q.isMesh) q.castShadow = true;
     });
-    const mixer = new THREE2.AnimationMixer(model), actions = /* @__PURE__ */ new Map(), pick5 = (role2) => {
+    const mixer = new THREE2.AnimationMixer(model), actions = /* @__PURE__ */ new Map(), pick4 = (role2) => {
       for (const re of CLIPS[role2]) {
         const c = m.animations.find((a) => re.test(a.name));
         if (c) return c;
@@ -18066,7 +17899,7 @@ ${K2.spin} vrille`);
     };
     const act = (role2) => {
       if (!actions.has(role2)) {
-        const c = pick5(role2);
+        const c = pick4(role2);
         actions.set(role2, c ? mixer.clipAction(c) : null);
       }
       return actions.get(role2);
@@ -19460,7 +19293,7 @@ ${K2.spin} vrille`);
         if (!segOk(idx, k)) continue;
         const z1 = k * SEG3 + MARGIN - 32, z2 = (k + 1) * SEG3 - MARGIN + 32;
         for (let z = z1; z < z2; z += 8) {
-          const xa = trackX(idx, z), xb = trackX(idx, z + 8), ya = world2.heightAt(xa, z) + 0.45, yb = world2.heightAt(xb, z + 8) + 0.45;
+          const xa = trackX(idx, z), xb = trackX(idx, z + 8), ya = world2.terrainAt(xa, z) + 0.45, yb = world2.terrainAt(xb, z + 8) + 0.45;
           quad([xa - 2.1, ya, z], [xa + 2.1, ya, z], [xb + 2.1, yb, z + 8], [xb - 2.1, yb, z + 8], g0);
           for (const sd of [-0.72, 0.72]) quad([xa + sd - 0.09, ya + 0.1, z], [xa + sd + 0.09, ya + 0.1, z], [xb + sd + 0.09, yb + 0.1, z + 8], [xb + sd - 0.09, yb + 0.1, z + 8], r0);
           for (let q = 0; q < 8; q += 2) {
@@ -19538,7 +19371,7 @@ ${K2.spin} vrille`);
       if (!st.visible) return;
       for (const w of tr.wag) {
         const z = st.z + st.dir * w.userData.off, x = trackX(idx, z), z2 = z + 2 * st.dir, x2 = trackX(idx, z2);
-        const y = world2.heightAt(x, z) + 0.5, y2 = world2.heightAt(x2, z2) + 0.5;
+        const y = world2.terrainAt(x, z) + 0.5, y2 = world2.terrainAt(x2, z2) + 0.5;
         w.position.set(x, y, z);
         w.rotation.set(0, 0, 0);
         w.lookAt(x2, y2, z2);
@@ -19548,7 +19381,9 @@ ${K2.spin} vrille`);
     const api = {
       /** Appelé à chaque pas. */
       update(dt, px, pz, now) {
-        const idx = nearestHwy(px), kc = Math.floor(pz / SEG3);
+        let idx = nearestHwy(px);
+        const kc = Math.floor(pz / SEG3);
+        if (state.idx !== null && idx !== state.idx && Math.abs(roadX(state.idx, pz) - px) < Math.abs(roadX(idx, pz) - px) + 60) idx = state.idx;
         if (state.win.idx !== idx || state.win.k !== kc) rebuild(idx, kc);
         for (let k = kc - 1; k <= kc + 1; k++) {
           const key2 = idx + ":" + k;

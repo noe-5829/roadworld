@@ -19,7 +19,7 @@ export function applyNature(T, models) {
 
 // ----- végétation de Goofy (vegetation/goofy.js) : remplacée par les modèles de la bibliothèque de Noé (lib_<espèce>_<n>) -----
 const LIB_KINDS = ['oak', 'birch', 'pine', 'jungle', 'acacia', 'palm', 'cactus', 'willow', 'bush', 'rock', 'snowpine', 'dead', 'stump', 'log', 'snowstump', 'rockS', 'rockM', 'bushS'];
-const VILLAGE = ['house1', 'house2', 'house3', 'house4', 'inn', 'smith', 'mill', 'well', 'stand', 'hay', 'barrel', 'crate', 'cart'].map((n) => 'lib_v_' + n).concat(['barn', 'small', 'open', 'silo', 'siloh', 'mill', 'coop', 'tower'].map((n) => 'lib_f_' + n));
+const VILLAGE = ['house1', 'house2', 'house3', 'house4', 'inn', 'smith', 'mill', 'well', 'stand', 'hay', 'barrel', 'crate', 'cart', 'stable', 'sawmill', 'gazebo'].map((n) => 'lib_v_' + n).concat(['barn', 'small', 'open', 'silo', 'siloh', 'mill', 'coop', 'tower'].map((n) => 'lib_f_' + n));
 /** Feuillage des arbres stylisés : couleurs pâles (moyenne de textures) → verts plus saturés et plus profonds, comme le reste du monde. Troncs et roches intacts. */
 function grade(t) {
   const col = new Float32Array(t.col);

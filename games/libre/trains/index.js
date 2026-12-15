@@ -47,7 +47,7 @@ export function createTrains(ctx, world) {
       if (!segOk(idx, k)) continue;
       const z1 = k * SEG + MARGIN - 32, z2 = (k + 1) * SEG - MARGIN + 32;
       for (let z = z1; z < z2; z += 8) {
-        const xa = trackX(idx, z), xb = trackX(idx, z + 8), ya = world.heightAt(xa, z) + 0.45, yb = world.heightAt(xb, z + 8) + 0.45;
+        const xa = trackX(idx, z), xb = trackX(idx, z + 8), ya = world.terrainAt(xa, z) + 0.45, yb = world.terrainAt(xb, z + 8) + 0.45;
         quad([xa - 2.1, ya, z], [xa + 2.1, ya, z], [xb + 2.1, yb, z + 8], [xb - 2.1, yb, z + 8], g0);
         for (const sd of [-0.72, 0.72]) quad([xa + sd - 0.09, ya + 0.1, z], [xa + sd + 0.09, ya + 0.1, z], [xb + sd + 0.09, yb + 0.1, z + 8], [xb + sd - 0.09, yb + 0.1, z + 8], r0);
         for (let q = 0; q < 8; q += 2) { const t = q / 8, x = xa + (xb - xa) * t, y = ya + (yb - ya) * t + 0.06, zz = z + q; quad([x - 1.4, y, zz], [x + 1.4, y, zz], [x + 1.4, y, zz + 0.45], [x - 1.4, y, zz + 0.45], s0); }
@@ -93,7 +93,7 @@ export function createTrains(ctx, world) {
     if (!st.visible) return;
     for (const w of tr.wag) {
       const z = st.z + st.dir * w.userData.off, x = trackX(idx, z), z2 = z + 2 * st.dir, x2 = trackX(idx, z2);
-      const y = world.heightAt(x, z) + 0.5, y2 = world.heightAt(x2, z2) + 0.5;
+      const y = world.terrainAt(x, z) + 0.5, y2 = world.terrainAt(x2, z2) + 0.5;     // le relief DESSINÉ (pas la formule) : ni rails flottants ni rails enterrés
       w.position.set(x, y, z); w.rotation.set(0, 0, 0); w.lookAt(x2, y2, z2);
       tr.boxes.push({ x, z, hl: w.userData.len / 2, y });
     }
@@ -102,7 +102,8 @@ export function createTrains(ctx, world) {
   const api = {
     /** Appelé à chaque pas. */
     update(dt, px, pz, now) {
-      const idx = nearestHwy(px), kc = Math.floor(pz / SEG);
+      let idx = nearestHwy(px); const kc = Math.floor(pz / SEG);
+      if (state.idx !== null && idx !== state.idx && Math.abs(roadX(state.idx, pz) - px) < Math.abs(roadX(idx, pz) - px) + 60) idx = state.idx;     // hystérésis : pas de va-et-vient de la voie entre deux autoroutes
       if (state.win.idx !== idx || state.win.k !== kc) rebuild(idx, kc);
       for (let k = kc - 1; k <= kc + 1; k++) {
         const key = idx + ':' + k;

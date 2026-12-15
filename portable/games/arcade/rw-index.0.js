@@ -4733,6 +4733,12 @@ void main() {
     }
   });
 
+  // common/sky/nightlights.js
+  var init_nightlights = __esm({
+    "common/sky/nightlights.js"() {
+    }
+  });
+
   // common/sky/index.js
   function createSky(ctx2, opts = {}) {
     const THREE = ctx2.THREE;
@@ -5083,6 +5089,7 @@ void main() {
       init_weather();
       init_debug2();
       init_beams();
+      init_nightlights();
       clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss = (a, b, x) => {
         const t = clamp3((x - a) / (b - a), 0, 1);

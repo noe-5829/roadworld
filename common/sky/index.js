@@ -35,6 +35,7 @@ const FALLBACK_TIER = { shadowMapSize: 1024, shadowDistance: 80, viewDistance: 5
  *   sunAzimuth?:number, moonPhase?:number, sunIntensity?:number, hemiIntensity?:number, nightLevel?:number, autoFollow?:boolean, toneMapped?:boolean}} opts
  */
 export { createHeadlightBeams } from './beams.js';
+export { createStreetLights, createCarLights } from './nightlights.js';
 export function createSky(ctx, opts = {}) {
   const THREE = ctx.THREE;
   const flat = opts.style === 'flat';

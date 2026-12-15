@@ -187,3 +187,9 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - Agent 1, zip 34 : sol de Chaos Road (détail par matière dans le shader), fermes et maisons de bord de route en assets, pins enneigés, arbres morts, rochers. Adoption : 95/316 (30 %).
 - Agent 9, lot 8 : loi de vol vérifiée dans `physics.js` (décollage Chaos Road 3/30, 16/30, 29/30 trajets à 90, 144, 198 km/h). Reste à l'agent 8 : retirer `crest`, gravité de Libre à 14.
 - Smoke : Chaos Road 0 erreur (229 appels), Libre 0 (68, 206 k triangles), Arcade 0 (72).
+
+## 15 déc. — lot 54
+- Fusionnés : agent 1 zip 35 (eau qui clignote corrigée : plan de coupe du miroir, plus aucune maison codée à la main, rails sur le relief dessiné), agent 6 lot 5 (page de triche, garage commun, HUD, étoiles, effacer la partie), agent 5 ciel 5 (ombres plus fines, lampadaires de nuit ; le ciel de Chaos Road était déjà en place), agent 9 lot 9 (mode d'emploi de la mesure M1).
+- L'agent 6 a de nouveau écrasé mes lignes (pause, bandeau d'aide, accueil Chaos Road, triche 10 M) : remises. À lui rappeler.
+- Grandes missions écrites pour les agents 2 et 1 (`docs/TRAVAIL/agent-2.md`, `agent-1.md`).
+- Smoke : Chaos Road 0 erreur (206 appels, 335 k tris), Libre 0 (68, 221 k), Arcade 0 (84). Assets 98/316 (31 %).
