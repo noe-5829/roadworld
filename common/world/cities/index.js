@@ -103,13 +103,13 @@ function city(env, s) {
   // lampadaires et panneaux aux carrefours
   for (let kx = -K; kx <= K; kx++) for (let kz = -K; kz <= K; kz++) {
     const px = s.x + kx * P + 6, pz = s.z + kz * P + 6;
-    if (put(env, kx & 1 ? 'lamp' : 'lampDouble', px, y + Y0, pz, Math.PI / 2 * ((kx + kz) & 3), 1)) env.circles.push(px, pz, 0.3, y + 6);
+    if (put(env, kx & 1 ? 'lamp' : 'lampDouble', px, y + Y0, pz, Math.PI / 2 * ((kx + kz) & 3), 1)) { env.circles.push(px, pz, 0.3, y + 6); env.lamps.push(px, y + Y0, pz); }
     if (kx && kz && ((kx + kz) & 1)) put(env, 'stopSign', px - 12, y + Y0, pz - 12, 0, 1);
   }
   env.excl.push(s.x, s.z, s.r0 + 30);
 }
 
-const MED = ['lib_v_house4', 'lib_v_house3', 'lib_v_house4', 'lib_v_house3', 'lib_v_house1', 'lib_v_house4'];     // village médiéval de la bibliothèque de Noé
+const MED = ['lib_v_house1', 'lib_v_house3', 'lib_v_house4', 'lib_v_house1', 'lib_v_house3', 'lib_v_house2'];     // village médiéval de la bibliothèque de Noé
 function village(env, s) {
   const med = MED.every((m) => env.M.has(m)) && env.M.has('lib_v_inn');
   const r = rng(s.seed * 7 + 5), y = s.h, n = 7 + Math.floor(r() * 4);
@@ -131,6 +131,6 @@ function village(env, s) {
     for (const [dx, dz, nm] of [[19.5, 18.5, 'lib_v_barrel'], [15, 19, 'lib_v_crate'], [-19, -19, 'lib_v_hay'], [-15, -19.5, 'lib_v_barrel']]) put(env, nm, s.x + dx, y, s.z + dz, dx * 7, 1);
   } else if (put(env, 'stoneL', s.x + 17, y, s.z + 17, 0.6, 0.5)) env.circles.push(s.x + 17, s.z + 17, 1.6, y + 1.5);       // pierre du village
   if (inCell(env, s.x - 24, s.z + 26)) { const big = med ? (s.seed % 3 === 0 ? 'lib_v_smith' : 'lib_v_inn') : 'house_u', k = med ? 1 : 1.5; put(env, big, s.x - 24, y, s.z + 26, Math.PI, k); solid(env, big, s.x - 24, s.z + 26, Math.PI, k, y); }       // la « mairie » (auberge ou forge)   // la « mairie »
-  for (const [dx, dz] of [[-12, -12], [12, 12], [-12, 12], [12, -12]]) put(env, 'lamp', s.x + dx, y + Y0, s.z + dz, 0, 1);
+  for (const [dx, dz] of [[-12, -12], [12, 12], [-12, 12], [12, -12]]) { if (put(env, 'lamp', s.x + dx, y + Y0, s.z + dz, 0, 1)) env.lamps.push(s.x + dx, y + Y0, s.z + dz); }
   env.excl.push(s.x, s.z, s.r0 + 10);
 }

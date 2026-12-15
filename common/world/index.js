@@ -74,8 +74,9 @@ export function createWorld(ctx, opts = {}) {
   const models = createModels(ctx);
   const gen = { set: 0, nat: 0 };                                // versions des modèles : une cellule construite avant leur arrivée est refaite en jeu
   const state = { thin: 1 };                                      // 1 = tout ; plus bas = moins d'objets (végétation) quand le jeu rame
+  const lampSink = { set() {}, drop() {} };                        // le jeu y branche les lampadaires de nuit (common/sky) : set(clé, [x, y, z, …]) / drop(clé)
   const build = createCellBuilder(ctx, {
-    models, gen: () => gen, thin: () => state.thin, templates, gtemplates, profile, features, materials: { world, windows }, colliders, decorate: hooks.decorate,
+    lamps: lampSink, models, gen: () => gen, thin: () => state.thin, templates, gtemplates, profile, features, materials: { world, windows }, colliders, decorate: hooks.decorate,
   });
   const vdist = () => (ctx.perf && ctx.perf.tier && ctx.perf.tier.viewDistance) || 600;
   const ahead = { lead: 0, v: 0, px: 0, pz: 0 };                                                            // anticipation : plus on roule vite, plus on charge loin devant (la voiture va jusqu'à 200 m/s)
@@ -85,7 +86,7 @@ export function createWorld(ctx, opts = {}) {
     cell: CELL,
     get loadRadius() { return nearR(); },
     build(cx, cz) { const k = cx + ',' + cz, p = prebuilt.get(k); if (p) { prebuilt.delete(k); return p; } return build(cx, cz); },
-    onUnload(obj, cx, cz) { colliders.remove(cx, cz); },
+    onUnload(obj, cx, cz) { colliders.remove(cx, cz); lampSink.drop(cx + ',' + cz); },
     maxQueue: 10,
   });
   // vue lointaine : mêmes cellules de 128 m, mais très peu de points, sans objets ni collisions ; légèrement repoussée en profondeur pour ne jamais passer devant le décor détaillé
@@ -173,7 +174,7 @@ export function createWorld(ctx, opts = {}) {
   let surf = null, wetK = 1;
   const api = {
     quality, config: { seed: opts.seed || 0, quality, features, profile },
-    colliders, streamer, farStreamer, water, state, models, materials: { world, windows },
+    lamps: lampSink, colliders, streamer, farStreamer, water, state, models, materials: { world, windows },
     heightAt, biomeOf,
     /** Avant « Jouer » : la texture de détail + SEULEMENT les modèles de la zone de départ (zone = { x, z, r } ; un village dans le rayon → le minimum de routes et de maisons, sinon rien : le sol, l'eau et la nature en code suffisent).
      *  Sans zone : tout est chargé (ancien comportement). Un échec laisse les modèles de secours en code. À appeler avant prebuild ; le reste : loadRest(). */

@@ -2,7 +2,7 @@
 // Pas de police, pas de violence, pas de son, pas de triche (ni téléportation ni changement d'heure) ; tout fonctionne hors connexion.
 // Organisation : world/ (relief, routes, cellules) · vegetation/ · cities/ · wildlife/ · eggs/ · drive/ · camera/ · hud/ — voir AGENT.md.
 import { defineGame } from '../../common/core/index.js';
-import { createSky } from '../../common/sky/index.js';
+import { createSky, createStreetLights, createCarLights } from '../../common/sky/index.js';
 import { warmCameraModes } from '../../common/render/index.js';
 import { createFx } from '../../common/fx/index.js';
 import { createTitleScreen } from '../../common/ui/index.js';
@@ -33,7 +33,7 @@ const NIGHT_PLAN = [
   { at: 1.00, hour: 29.6 },   // = 5,6 h le lendemain
 ];
 let skyT = 0, mirT = 0;
-let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains;
+let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
 let towT = 0, mode = 'car', flying = false, cruise = false, photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
 const cur = { vehicle: 'vieille', color: 'creme' };
@@ -136,6 +136,7 @@ export default defineGame({
     // le monde est commun à Libre et Goofy (common/world) : qualité maximale ici ; les easter eggs sont dessinés par notre crochet decorate
     const qp = new URLSearchParams(location.search).get('q'), tn = ctx.perf.tier.viewDistance;           // niveau de détail : choisi selon la machine (?q=max|standard|light pour forcer)
     world = createWorld(ctx, { quality: ['max', 'standard', 'light'].includes(qp) ? qp : tn >= 700 ? 'max' : tn >= 400 ? 'standard' : 'light', hooks: { decorate: (env, h) => eggs.draw(env, h) } });
+    streetL = createStreetLights(ctx); carL = createCarLights(ctx); world.lamps.set = (k, a) => streetL.set(k, a); world.lamps.drop = (k) => streetL.drop(k);
     // les voitures du joueur butent sur le train (collision dynamique) ; la circulation, elle, l'ignore
     { const vwOrig = world.vehicleWorld; world.vehicleWorld = (o) => { const w = vwOrig(o); if (o && o.solid === false) return w; const b = w.blocked; w.blocked = (x, z, r, a) => b(x, z, r, a) || (trains ? trains.blocked(x, z, r) : false) || (villagers ? villagers.blocked(x, z, r) : false); return w; }; }
     const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);          // ?at=x,z,yaw : départ forcé (vérifications)
@@ -265,7 +266,7 @@ export default defineGame({
     const cam = ctx.camera;
     rig.forward(fwd);
     world.update(cam.position, fwd, dt, ctx.time.now, sky.daylight);
-    sky.update(dt); sky.follow(cam.position);
+    sky.update(dt); sky.follow(cam.position); streetL.update(1 - sky.daylight, cam.position);
     skyT -= dt;
     if (skyT <= 0) {                                                // reflets de l'eau : on repeint le ciel reflété deux fois par seconde
       skyT = 0.5; const day = sky.daylight, fog = ctx.scene.fog ? ctx.scene.fog.color : new THREE.Color(0xbcd6ee), cover = Math.max(typeof sky.cloudCover === 'number' ? sky.cloudCover : 0.3, sky.weather ? sky.weather.rain : 0);
@@ -274,6 +275,7 @@ export default defineGame({
     }
     car.night = 1 - sky.daylight; car.wet = sky.weather.wetness; car.haze = Math.max(sky.weather.rain, sky.weather.snow, 1 - Math.min(1, sky.weather.fog)); world.setWetness(car.wet);
     traffic.update(dt, car.vehicle, car.night);
+    carL.update(1 - sky.daylight, traffic.cars.map((o) => ({ x: o.v.state.x, y: world.groundAt(o.v.state.x, o.v.state.z), z: o.v.state.z, yaw: o.v.state.yaw })));
     if (car.vehicle.destroyed) {                                    // voiture détruite : après 4 s la dépanneuse la remet en état (remorquage payant, au plus 150 $)
       towT += dt;
       if (towT > 4) {
