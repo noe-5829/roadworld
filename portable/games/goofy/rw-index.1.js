@@ -5168,6 +5168,12 @@ void main() {
     }
   });
 
+  // common/sky/nightlights.js
+  var init_nightlights = __esm({
+    "common/sky/nightlights.js"() {
+    }
+  });
+
   // common/sky/index.js
   function createSky(ctx3, opts = {}) {
     const THREE2 = ctx3.THREE;
@@ -5518,6 +5524,7 @@ void main() {
       init_weather();
       init_debug2();
       init_beams();
+      init_nightlights();
       clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss2 = (a, b, x) => {
         const t = clamp4((x - a) / (b - a), 0, 1);
@@ -20827,7 +20834,8 @@ ${K2.spin} vrille`);
     say("");
     panel.hidden = false;
     GS.modalOpen = true;
-    $2("ch-close").focus();
+    $2("ch-close").focus({ preventScroll: true });
+    panel.scrollTop = 0;
   }
   function close() {
     panel.hidden = true;

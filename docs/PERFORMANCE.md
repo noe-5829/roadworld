@@ -107,3 +107,11 @@ Signalement de départ (`STATUS.md`) : « bande de sol rayée à grande vitesse 
 - **Plan proche de la caméra** (noyau : `near = 0,1`, `far = 2000`) : `common/render/demo/zfight.html` mesure, par tranche de distance, la part de pixels où le mauvais de deux plans parallèles (écart 2 à 20 cm) s'affiche, selon le plan proche (0,1 à 1 m) et le plan lointain (1000 ou 2000 m). Dans mon environnement sans GPU **aucun pixel faux n'apparaît** (0,0 % partout, même quand le plan du dessous est dessiné en dernier) : je ne peux donc ni reproduire le défaut ni prouver qu'un autre plan proche l'améliorerait, et **je ne propose pas de changer `near`** sans mesure. **À ouvrir sur le Mac de Noé** : la table dira, pour son GPU, à partir de quelle distance un écart de X cm se met à scintiller.
 - **Brume et distance de vue** : le ciel règle déjà la brume par palier (`far = 0,97 × viewDistance`, `near = 0,38 × viewDistance`) : le bord de l'anneau de cellules reste dans la brume. Pas de changement proposé.
 
+## Pour Noé : mesurer sur ton Mac (10 minutes, deux pages)
+Ce sont les seules mesures de temps qui comptent ; celles de `tools/smoke.py` n'ont pas de GPU et ne valent que pour les appels de rendu et les triangles.
+1. Lance le jeu comme d'habitude : double-clic sur `LANCER.command` (le jeu s'ouvre sur `http://localhost:8000/`, ou 8001, 8002… si le port est pris : l'adresse est affichée dans la fenêtre noire).
+2. Dans **le navigateur avec lequel tu joues** (Zen ou Helium), ouvre `http://localhost:8000/common/render/demo/mesure-m1.html`. Garde cet onglet au premier plan, **ne touche ni au clavier ni à la souris**. Choisis « Les trois », qualité « automatique », durée 30 s, clique sur **Lancer** (≈ 3 minutes). À la fin : **Copier le résultat** et colle-le dans la conversation.
+3. Refais-le une fois **sur batterie** (débranché) si tu veux voir la différence ; dis-le en collant.
+4. Ouvre `http://localhost:8000/common/render/demo/zfight.html`, attends l'affichage des tableaux (quelques secondes) et colle-les aussi : ils disent si ton écran scintille sur les surfaces superposées.
+Ce que je regarde dans le résultat : `fpsMoyen` (visé 60), `msImage.p95` (visé ≤ 20 ms), `imagesLentesPct` (images à plus de 20 ms), `appels` et `triangles` (budgets 350 et 1,2 M), `jouerVisibleS` (chargement visé ≤ 10 s), `batterie` au début et à la fin.
+

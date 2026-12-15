@@ -103,6 +103,15 @@ body { font-family: var(--rw-font-text); }
 /* le panneau « Boutique » de l'écran de jeu est remplacé par l'onglet Boutique du menu Échap (shop/shop.js) */
 #gshop { display: none !important; }
 
+/* page de triche : défile depuis le haut (au lieu de couper le haut quand le contenu est trop grand) ; cases à cocher dans le style du jeu */
+#cheats { place-items: start center; }
+#cheats main { margin-block: auto; }
+#cheats .chk { display: flex; align-items: center; gap: calc(var(--u) * .9); cursor: pointer; font: 400 calc(var(--u) * 1.5)/1.2 var(--rw-font-text); color: var(--rw-paper); }
+#cheats .chk input[type=checkbox] { appearance: none; -webkit-appearance: none; margin: 0; flex: 0 0 auto; width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); background: var(--rw-night); border: var(--rw-outline) solid var(--rw-ink); box-shadow: inset 2px 2px 0 rgba(255,255,255,.18); cursor: pointer; display: grid; place-items: center; }
+#cheats .chk input[type=checkbox]:checked { background: var(--rw-accent); box-shadow: inset 2px 2px 0 rgba(255,255,255,.4); }
+#cheats .chk input[type=checkbox]:checked::after { content: ''; width: 55%; height: 30%; border-left: calc(var(--u) * .5) solid var(--rw-ink); border-bottom: calc(var(--u) * .5) solid var(--rw-ink); transform: translateY(-15%) rotate(-45deg); }
+#cheats .chk input[type=checkbox]:focus-visible { outline: 3px dashed var(--rw-paper); outline-offset: 2px; }
+
 /* Accueil sans panneaux (demande de Noé, 13 déc.) : le titre, Jouer, Réglages. Les commandes et la boutique sont dans le menu Échap, la progression aussi. */
 #start { grid-template-columns: minmax(0, 1fr); }
 #cmds, #pgcard { display: none; }

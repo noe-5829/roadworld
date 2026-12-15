@@ -1,25 +1,25 @@
 {
  "page": "arcade",
  "url": "games/arcade/",
- "date": "2026-12-14T22:14:25",
+ "date": "2026-12-15T07:07:53",
  "title": "Road World · Arcade",
  "idle": {
-  "seconds": 6.23,
-  "rafFrames": 303,
-  "renderFrames": 275,
-  "fps": 44.1,
-  "rafFps": 48.6,
+  "seconds": 6.17,
+  "rafFrames": 336,
+  "renderFrames": 310,
+  "fps": 50.3,
+  "rafFps": 54.5,
   "msP50": 16.7,
-  "msP95": 33.3,
-  "msMax": 533,
+  "msP95": 16.8,
+  "msMax": 417,
   "calls": {
    "p50": 41,
-   "p95": 42,
+   "p95": 43,
    "max": 44
   },
   "tris": {
    "p50": 17315,
-   "p95": 17789,
+   "p95": 18321,
    "max": 19073
   },
   "points": 0,
@@ -36,72 +36,72 @@
   "audio": 0
  },
  "timing": {
-  "dom": 238,
-  "load": 239,
-  "first": 595,
-  "title": 719,
-  "ready_ms": 719
+  "dom": 217,
+  "load": 218,
+  "first": 559,
+  "title": 649,
+  "ready_ms": 649
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.22,
-  "rafFrames": 207,
-  "renderFrames": 207,
-  "fps": 33.3,
-  "rafFps": 33.3,
-  "msP50": 33.3,
-  "msP95": 50,
-  "msMax": 150,
+  "seconds": 6.12,
+  "rafFrames": 269,
+  "renderFrames": 269,
+  "fps": 44,
+  "rafFps": 44,
+  "msP50": 16.7,
+  "msP95": 33.4,
+  "msMax": 100,
   "calls": {
-   "p50": 67,
-   "p95": 73,
-   "max": 73
+   "p50": 65,
+   "p95": 80,
+   "max": 80
   },
   "tris": {
-   "p50": 42603,
-   "p95": 42927,
-   "max": 42937
+   "p50": 42127,
+   "p95": 49735,
+   "max": 49739
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 65,
+  "geometries": 70,
   "textures": 3,
   "programs": 11,
-  "pixelRatio": 0.7000000000000001,
+  "pixelRatio": 0.8,
   "size": [
-   560,
-   315
+   640,
+   360
   ],
   "audio": 0
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.05,
-  "rafFrames": 1215,
-  "renderFrames": 1215,
-  "fps": 40.4,
-  "rafFps": 40.4,
-  "msP50": 16.8,
+  "seconds": 30.03,
+  "rafFrames": 1492,
+  "renderFrames": 1492,
+  "fps": 49.7,
+  "rafFps": 49.7,
+  "msP50": 16.7,
   "msP95": 33.4,
   "msMax": 50,
   "calls": {
-   "p50": 67,
-   "p95": 72,
-   "max": 78
+   "p50": 73,
+   "p95": 84,
+   "max": 86
   },
   "tris": {
-   "p50": 43729,
-   "p95": 46415,
-   "max": 58575
+   "p50": 48525,
+   "p95": 64901,
+   "max": 77151
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 85,
+  "geometries": 92,
   "textures": 3,
   "programs": 13,
   "pixelRatio": 0.6000000000000001,
@@ -121,7 +121,7 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "[.WebGL-0x17c400383600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3
+  "[.WebGL-0x163c00372400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3
  },
  "loaded": [
   "assets/fonts/PixelifySans-Medium.woff2",
@@ -166,6 +166,7 @@
   "common/sky/dome.js",
   "common/sky/flatclouds.js",
   "common/sky/index.js",
+  "common/sky/nightlights.js",
   "common/sky/palette.js",
   "common/sky/plan.js",
   "common/sky/precip.js",
@@ -268,6 +269,6 @@
   "games/arcade/world/rural.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 49.6,
+ "seconds": 49.1,
  "browser": "158.0.8127.107"
 }

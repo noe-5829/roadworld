@@ -101,6 +101,9 @@ export const MODELS = {
   lib_f_mill: ['bib-ferme-batiments', 'Windmill', 1.0],
   lib_f_coop: ['bib-ferme-batiments', 'ChickenCoop', 1.3],
   lib_f_tower: ['bib-ferme-batiments', 'WaterTower', 1.0],
+  lib_v_stable: ['bib-village-medieval', 'Stable', 2.2],
+  lib_v_sawmill: ['bib-village-medieval', 'Sawmill', 2.4],
+  lib_v_gazebo: ['bib-village-medieval', 'Gazebo', 5.0],
   log: N('log', 5), stump: N('stump_old', 5), mushroom: N('mushroom_redGroup', 4),
 };
 export const HOUSES = 'abcdefghijklmnopqrstu'.split('').map((c) => 'house_' + c);

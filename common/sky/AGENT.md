@@ -56,6 +56,14 @@ Paliers moyen et haut : **deux cartes d'ombre** pour la même lumière. La zone 
 ## Plan des parties courtes : `SESSION_PLAN` (Libre et Goofy)
 `SESSION_PLAN` + `SESSION_CYCLE` (600 s) sont exportés par `common/sky/index.js` : jour court, tombée de la nuit en ≈ 1 min, nuit noire ≈ 2 min, aube qui revient. Valeurs réglées par le chef pour Libre (lot 18), reprises ici pour que Libre et Goofy partagent **le même** rythme : `createSky(ctx, { plan: SESSION_PLAN, dayLengthSec: SESSION_CYCLE, … })`. Goofy : `games/goofy/sky/sky.js`.
 
+
+## Nuit des villes : lampadaires et phares du trafic (`nightlights.js`)
+Sans aucune lumière dynamique (des `PointLight` en ville coûteraient plus que tout le reste) :
+- `createStreetLights(ctx)` → `set(clé, [x, ySol, z, …])` quand une cellule de la ville est construite, `drop(clé)` quand elle est retirée, `update(night, camPos)` à chaque pas. Un halo doux face à la caméra (au-dessus du poteau, `height` 6,2 m) + une flaque de lumière chaude sur le sol. 2 appels de rendu pour tous les lampadaires ; seuls les `max` (192) plus proches dans 150 m sont dessinés ; allumés quand `night` > 0,3, effacés par la distance et le brouillard.
+- `createCarLights(ctx)` → `update(night, [{ x, y, z, yaw }, …])` : une grande flaque ovale devant chaque voiture du trafic (jusqu'à 24) : un seul appel de rendu. Pour le faisceau visible dans la brume (pluie, neige), `createHeadlightBeams(ctx, groupe)` par voiture proche suffit.
+- Les fenêtres s'allument déjà dans `common/world` (matériau `windows` suivant `daylight`). Les poteaux des villes sont ceux du monde : c'est lui qui appelle `lamps.set` (demande `5-1-lampadaires-nuit.md`).
+- Banc d'essai : `demo/lab.html?lamps=1&hour=22` (une rue de lampadaires et trois voitures).
+
 ## Banc d'essai (`demo/lab.html`)
 Outil de développement, non précaché : caméra fixe, visée du soleil ou de la lune, vrai monde commun, phares. Adresse : `?hour=21&weather=clear&look=moon&dy=-8&moon=0.8` · `?world=1&at=-4000,0&yaw=0&pitch=-10&h=2.4&lights=1&beams=1&phong=1&cyaw=90` (`phong=1` essaie le correctif d'éclairage par pixel sur le monde) · `?quality=low|medium|high` · `?style=flat`. `window.__lab` donne `{ sky, ctx, THREE, beams, car, world }` pour les captures.
 ## Comment c'est fait (pour ne pas casser)

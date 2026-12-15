@@ -1,5 +1,5 @@
 {
- "version": "419cb309b49b",
+ "version": "20fc8760ff6c",
  "files": [
   "./",
   "LICENSE",
@@ -91,6 +91,7 @@
   "assets/bibliotheque/village-medieval/Blacksmith.glb",
   "assets/bibliotheque/village-medieval/Cart.glb",
   "assets/bibliotheque/village-medieval/Crate.glb",
+  "assets/bibliotheque/village-medieval/Gazebo.glb",
   "assets/bibliotheque/village-medieval/Hay.glb",
   "assets/bibliotheque/village-medieval/House_1.glb",
   "assets/bibliotheque/village-medieval/House_2.glb",
@@ -99,6 +100,8 @@
   "assets/bibliotheque/village-medieval/Inn.glb",
   "assets/bibliotheque/village-medieval/MarketStand_1.glb",
   "assets/bibliotheque/village-medieval/Mill.glb",
+  "assets/bibliotheque/village-medieval/Sawmill.glb",
+  "assets/bibliotheque/village-medieval/Stable.glb",
   "assets/bibliotheque/village-medieval/Well.glb",
   "assets/fonts/PixelifySans-Medium.woff2",
   "assets/fonts/PixelifySans-OFL.txt",
@@ -550,6 +553,7 @@
   "common/sky/dome.js",
   "common/sky/flatclouds.js",
   "common/sky/index.js",
+  "common/sky/nightlights.js",
   "common/sky/palette.js",
   "common/sky/plan.js",
   "common/sky/precip.js",

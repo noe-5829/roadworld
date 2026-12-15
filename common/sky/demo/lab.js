@@ -1,14 +1,15 @@
 // Banc d'essai du ciel (outil de développement, non précaché) : une scène minimale, une caméra FIXE, pour comparer des images heure par heure.
 // Adresse : ?hour=21 · ?weather=clear|partly|cloudy|overcast|fog|rain|storm|snow · ?look=sun|moon|ground · ?yaw=90&pitch=10 (degrés, 0 = Z−) · ?fov=60
-//          · ?beams=1 (faisceaux doux de common/sky ; ?haze=0..1) · ?phong=1 (essai : remplace les matériaux Lambert du monde par des Phong sans reflet = éclairage par pixel)
+//          · ?lamps=1 (rue de lampadaires + trois voitures de trafic avec leurs flaques : `nightlights.js`) · ?beams=1 (faisceaux doux de common/sky ; ?haze=0..1) · ?phong=1 (essai : remplace les matériaux Lambert du monde par des Phong sans reflet = éclairage par pixel)
 //          · ?world=1&at=x,z (le vrai monde commun, caméra libre au sol ; ?h=hauteur de la caméra) · ?ground=grass|snow|road · ?lights=1 (phares allumés) · ?quality=low|medium|high · ?az=-90 · ?moon=0.8 · ?bench=1 (mesure de temps de rendu)
 // Pour les captures : globalThis.__lab = { sky, ctx, THREE } ; globalThis.__ready passe à true quand la scène est prête.
 import { defineGame } from '../../core/index.js';
-import { createSky, createHeadlightBeams } from '../index.js';
+import { createSky, createHeadlightBeams, createStreetLights, createCarLights } from '../index.js';
 import { createWorld, heightAt } from '../../world/index.js';
 
 const Q = new URLSearchParams(location.search);
-let ctx, sky, THREE, car, world, beams;
+let ctx, sky, THREE, car, world, beams, lamps, carLights;
+const demoCars = [];
 const phongOf = new Map();
 function toPhong() {                    // essai du correctif « éclairage par pixel » : même couleur, mêmes options, mais Phong (sans reflet brillant)
   ctx.scene.traverse((o) => {
@@ -78,6 +79,12 @@ export default defineGame({
     }
     if (Q.get('beams') === '1') beams = createHeadlightBeams(ctx, car);
     globalThis.__lab = { sky, ctx, THREE, beams, car, world };
+    if (Q.get('lamps') === '1') {
+      lamps = createStreetLights(ctx); carLights = createCarLights(ctx);
+      const pts = []; for (let i = 0; i < 14; i++) { pts.push(-6, 0, -6 - i * 22, 6, 0, -17 - i * 22); }
+      lamps.set('rue', pts);
+      for (const [x, z, yaw] of [[-2.2, -30, 0], [2.2, -70, Math.PI], [-2.2, -110, 0]]) { const m = new THREE.Group(); m.add(box(1.9, 0.7, 4.2, 0x2a3a6a, 0, 0.6, 0), box(1.6, 0.6, 2.2, 0x1e2630, 0, 1.2, 0.2)); m.position.set(x, 0, z); m.rotation.y = yaw; ctx.scene.add(m); demoCars.push({ x, y: 0, z, yaw }); }
+    }
     ctx.camera.fov = +(Q.get('fov') || 62); ctx.camera.updateProjectionMatrix();
     globalThis.__ready = false;
   },
@@ -96,6 +103,7 @@ export default defineGame({
       cam.lookAt(ox + Math.sin(yaw) * Math.cos(pitch) * 100, oy + Math.sin(pitch) * 100, oz - Math.cos(yaw) * Math.cos(pitch) * 100);
     }
     if (world) world.update(cam.position, { x: Math.sin((+Q.get('yaw') || 0) * Math.PI / 180), z: -Math.cos((+Q.get('yaw') || 0) * Math.PI / 180) }, dt, ctx.time.now, sky.daylight);
+    if (lamps) { lamps.update(1 - sky.daylight, cam.position); carLights.update(1 - sky.daylight, demoCars); }
     if (beams) beams.update(1 - sky.daylight, +(Q.get('haze') ?? 0.3));
     if (Q.get('phong') === '1') toPhong();
     sky.follow(cam.position);

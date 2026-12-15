@@ -61,7 +61,8 @@ export function createWater(ctx) {
   mesh.renderOrder = 2;
   mesh.frustumCulled = false;
   // vrai miroir (arbres, montagnes, ciel) : la scène est redessinée une fois, vue d'en dessous, dans une petite image (moitié de la vitesse d'image, et seulement quand de l'eau est à l'écran)
-  const mir = { on: false, size: 384, rt: null, cam: new THREE.PerspectiveCamera(), frame: 0, busy: false, tm: new THREE.Matrix4(), plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -SEA + 0.02) };
+  const mir = { on: false, size: 384, rt: null, cam: new THREE.PerspectiveCamera(), frame: 0, busy: false, tm: new THREE.Matrix4() };
+  const mp = new THREE.Plane(), mq = new THREE.Vector3(), mv = new THREE.Vector4(), mq4 = new THREE.Vector4();
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), nrm = new THREE.Vector3(0, 1, 0), rot = new THREE.Matrix4();
   mesh.onBeforeRender = (renderer, scene, camera) => {
     if (!mir.on || mir.busy || camera === mir.cam) return;
@@ -81,12 +82,17 @@ export function createWater(ctx) {
     const look = new THREE.Vector3(0, 0, -1).applyMatrix4(rot).add(cp), tgt = new THREE.Vector3().copy(wp).sub(look).reflect(nrm).negate().add(wp);
     c.position.copy(view); c.up.set(0, 1, 0).applyMatrix4(rot).reflect(nrm); c.lookAt(tgt);
     c.far = Math.min(camera.far, 1400); c.near = camera.near; c.fov = camera.fov; c.aspect = camera.aspect; c.updateProjectionMatrix(); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+    // on ne garde que ce qui est au-dessus de l'eau par un plan de coupe OBLIQUE dans la projection (Lengyel, comme Reflector de Three) : surtout pas renderer.clippingPlanes,
+    // dont l'état resterait actif pour la suite du rendu principal et ferait disparaître l'eau elle-même une image sur deux (clignotement)
+    { const P = c.projectionMatrix, e = P.elements; mp.setFromNormalAndCoplanarPoint(nrm, mq.set(0, SEA - 0.02, 0)).applyMatrix4(c.matrixWorldInverse); mv.set(mp.normal.x, mp.normal.y, mp.normal.z, mp.constant);
+      mq4.set((Math.sign(mv.x) + e[8]) / e[0], (Math.sign(mv.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); mv.multiplyScalar(2 / mv.dot(mq4));
+      e[2] = mv.x; e[6] = mv.y; e[10] = mv.z + 1 - 0.003; e[14] = mv.w; }
     U.uTexMat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse).multiply(mesh.matrixWorld);
     // rendu du miroir : sans l'eau, sans ombres recalculées, en ne gardant que ce qui est au-dessus de l'eau
-    const prevRT = renderer.getRenderTarget(), shAuto = renderer.shadowMap.autoUpdate, prevClip = renderer.clippingPlanes, xr = renderer.xr.enabled;
-    mir.busy = true; mesh.visible = false; renderer.shadowMap.autoUpdate = false; renderer.xr.enabled = false; renderer.clippingPlanes = [mir.plane];
+    const prevRT = renderer.getRenderTarget(), shAuto = renderer.shadowMap.autoUpdate, xr = renderer.xr.enabled;
+    mir.busy = true; mesh.visible = false; renderer.shadowMap.autoUpdate = false; renderer.xr.enabled = false;
     renderer.setRenderTarget(mir.rt); renderer.clear(); renderer.render(scene, c);
-    renderer.setRenderTarget(prevRT); renderer.clippingPlanes = prevClip; renderer.shadowMap.autoUpdate = shAuto; renderer.xr.enabled = xr; mesh.visible = true; mir.busy = false; mir.have = true;
+    renderer.setRenderTarget(prevRT); renderer.shadowMap.autoUpdate = shAuto; renderer.xr.enabled = xr; mesh.visible = true; mir.busy = false; mir.have = true;
   };
   const base = new THREE.Color(0x2f86b4).convertSRGBToLinear(), alt = new THREE.Color(0x3a97bd).convertSRGBToLinear();
   return {
