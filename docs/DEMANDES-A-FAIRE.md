@@ -42,7 +42,7 @@ Statuts : **en cours** = un agent y travaille ; **à lancer** = rien n'est fait 
 | Demande | Statut | Qui |
 |---|---|---|
 | Tremplins → camions qui roulent dans la carte | à lancer | agent 3 |
-| Camion citerne qui explose | à lancer | agent 3 |
+| Camion citerne qui explose | fait (lot 56, chef), à confirmer par Noé en jeu | agent 3 |
 | Police moins pénible ; escalade : petite voiture blanche/bleue → SWAT → BRI → armée → extraterrestres | à lancer | agent 3 |
 | Touche A (avance auto) ; nitro avec Tab (Maj garde) | fait (lot 55, chef) | — |
 | Mêmes biomes que Chaos Road | à lancer | agent 3 |
