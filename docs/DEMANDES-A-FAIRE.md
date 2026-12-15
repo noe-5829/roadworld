@@ -44,7 +44,7 @@ Statuts : **en cours** = un agent y travaille ; **à lancer** = rien n'est fait 
 | Tremplins → camions qui roulent dans la carte | à lancer | agent 3 |
 | Camion citerne qui explose | à lancer | agent 3 |
 | Police moins pénible ; escalade : petite voiture blanche/bleue → SWAT → BRI → armée → extraterrestres | à lancer | agent 3 |
-| Touche A (avance auto) ; nitro avec Tab (Maj garde) | à lancer | agent 3 |
+| Touche A (avance auto) ; nitro avec Tab (Maj garde) | fait (lot 55, chef) | — |
 | Mêmes biomes que Chaos Road | à lancer | agent 3 |
 | Icônes pour voir les éléments ; objets qui descendent avec R invisibles | à lancer | agent 3 |
 | Carte cliquable, roues qui disparaissent, biome aux cubes noirs, bug de la rampe lente, objets traversés | à lancer | agent 3 |

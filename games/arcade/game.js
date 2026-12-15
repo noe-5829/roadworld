@@ -38,7 +38,7 @@ export default defineGame({
   id: 'arcade', title: 'Arcade', saveSchema: 1,
   bindings: {
     accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],
-    handbrake: [' '], jump: [' '], nitro: ['Shift', '1'], fire: ['f', 'Enter'], interact: ['e'], map: ['m'], camera: ['c'], repair: ['r', '2'], pause: ['Escape', 'p'],
+    handbrake: [' '], jump: [' '], nitro: ['Tab', 'Shift', '1'], cruise: ['a'], fire: ['f', 'Enter'], interact: ['e'], map: ['m'], camera: ['c'], repair: ['r', '2'], pause: ['Escape', 'p'],
   },
   async init(c) {
     ctx = c;
@@ -194,7 +194,7 @@ function beginPlay() {
   ctx.ui.hud.set('minimap', minimap);
   ctx.ui.hud.set('hint', 'Voiture protégée jusqu\'à l\'arrivée de la police : fonce !');
   setTimeout(() => ctx.ui.hud.set('hint', ''), 9000);
-  if (!document.querySelector('.ar-slotcap')) { const c = document.createElement('div'); c.className = 'ar-slotcap'; c.innerHTML = '<b>1</b> NITRO (Maj) &nbsp; <b>2</b> KIT DE SOIN (R)'; document.getElementById('rw-ui').append(c); }
+  if (!document.querySelector('.ar-slotcap')) { const c = document.createElement('div'); c.className = 'ar-slotcap'; c.innerHTML = '<b>1</b> NITRO (Tab ou Maj) &nbsp; <b>A</b> AUTO &nbsp; <b>2</b> KIT DE SOIN (R)'; document.getElementById('rw-ui').append(c); }
 }
 
 function endRun() {
