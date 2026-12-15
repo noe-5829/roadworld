@@ -15,3 +15,11 @@ Lis `docs/ASSETS-ADOPTION.md` : les modèles de la bibliothèque arrivent en mas
 Visible ≈ 230 k triangles (terrain 71 k déjà en LOD ; arbres instanciés ≈ 90 k ; 224 petits meshes de maisons/décor ≈ 34 k ; voiture du joueur `vehicle:compact` 13 k) ; le smoke mesure 338 k parce que **la passe d'ombre ajoute ≈ 90–100 k** (zone d'ombre proche du ciel 4 de l'agent 5). Pistes, par gain : (1) limiter les casseurs d'ombre (arbres au-delà de ~60 m, maisons) ; (2) arbres LOD ; (3) fusionner les 224 meshes de décor ; (4) voiture 13 k → ~5 k. Cible inchangée : ≤ 150 k, ≤ 100 appels.
 
 ## Note du chef, 14 déc. soir : lis `docs/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 9 »). Utilise les assets de la bibliothèque.
+
+## Décisions et GRANDE MISSION du chef, 15 déc. (réponse à ta livraison 9)
+**Décisions sur ton lot 4 :** (1) Pas d'assemblage de Chaos Road en un seul fichier : GitHub Pages sert en HTTP/2, le coût est faible. (2) Compression des `.glb` : oui, prépare l'outil dans `chef/` (meshopt ou gzip précompressé ; vérifie que Pages et `sw.js` le servent), sans rien casser. Les mesures sur le M1 de Noé arriveront quand il les aura faites ; n'attends pas.
+**Tu as encore du travail, ne dis pas le contraire.** Enchaîne, livre en 3 zips (A, B, C) :
+**A. Allègement de Chaos Road (v17 sur `main`)** : 335 k triangles et ~206 appels au smoke, objectif ≤ 150 k et ≤ 100. Profil détaillé : terrain 71 k déjà en LOD, arbres instanciés ~90 k, ~224 petits décors ~34 k, voiture du joueur 13 k, ombres +90–100 k. À faire : fusion des petits décors par chunk (`InstancedMesh`/géométries fusionnées), distance de dessin et LOD des arbres, ombres limitées à la zone proche et au joueur, voiture du joueur plus légère. Livre le patch à appliquer à `games/goofy/` (c'est ta zone de patch, l'agent 2 l'intègre : écris `games/goofy/perf/PATCH-*.patch` + mode d'emploi).
+**B. Libre** : 221 k triangles, objectif ≤ 150 k (agent 1 fait la partie monde, toi la partie rendu : ombres, brume, plan proche).
+**C. Arcade** : appels p95 ~77, vérifier que ça reste fluide sur M1 quand la ville est pleine.
+Pour chaque lot : smoke avant/après avec chiffres, et dis ce qui reste à mesurer sur le Mac.
