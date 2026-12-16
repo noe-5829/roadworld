@@ -1,5 +1,5 @@
 {
- "version": "1979de7f290c",
+ "version": "93f8b6fd53a6",
  "files": [
   "./",
   "LICENSE",
@@ -49,6 +49,7 @@
   "assets/bibliotheque/nature-ultimate/CommonTree_Dead_1.glb",
   "assets/bibliotheque/nature-ultimate/CommonTree_Dead_2.glb",
   "assets/bibliotheque/nature-ultimate/CommonTree_Dead_3.glb",
+  "assets/bibliotheque/nature-ultimate/Flowers.glb",
   "assets/bibliotheque/nature-ultimate/PalmTree_2.glb",
   "assets/bibliotheque/nature-ultimate/PalmTree_3.glb",
   "assets/bibliotheque/nature-ultimate/PalmTree_4.glb",

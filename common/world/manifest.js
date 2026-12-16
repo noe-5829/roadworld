@@ -17,6 +17,7 @@ export const manifest = {
   'bib-nature-ultimate/WoodLog_Moss': { type: 'gltf', url: '../../assets/bibliotheque/nature-ultimate/WoodLog_Moss.glb' },
   'bib-nature-ultimate/TreeStump_Snow': { type: 'gltf', url: '../../assets/bibliotheque/nature-ultimate/TreeStump_Snow.glb' },
   'bib-nature-ultimate/WoodLog_Snow': { type: 'gltf', url: '../../assets/bibliotheque/nature-ultimate/WoodLog_Snow.glb' },
+  'bib-nature-ultimate/Flowers': { type: 'gltf', url: '../../assets/bibliotheque/nature-ultimate/Flowers.glb' },
   'bib-nature-ultimate/Rock_Snow_1': { type: 'gltf', url: '../../assets/bibliotheque/nature-ultimate/Rock_Snow_1.glb' },
   'bib-nature-ultimate/Rock_Snow_2': { type: 'gltf', url: '../../assets/bibliotheque/nature-ultimate/Rock_Snow_2.glb' },
   'bib-nature-ultimate/Rock_Snow_3': { type: 'gltf', url: '../../assets/bibliotheque/nature-ultimate/Rock_Snow_3.glb' },

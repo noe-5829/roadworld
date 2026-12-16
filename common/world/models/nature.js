@@ -18,7 +18,7 @@ export function applyNature(T, models) {
 }
 
 // ----- végétation de Goofy (vegetation/goofy.js) : remplacée par les modèles de la bibliothèque de Noé (lib_<espèce>_<n>) -----
-const LIB_KINDS = ['oak', 'birch', 'pine', 'jungle', 'acacia', 'palm', 'cactus', 'willow', 'bush', 'rock', 'snowpine', 'dead', 'stump', 'log', 'snowstump', 'rockS', 'rockM', 'bushS'];
+const LIB_KINDS = ['oak', 'birch', 'pine', 'jungle', 'acacia', 'palm', 'cactus', 'willow', 'bush', 'rock', 'snowpine', 'dead', 'stump', 'log', 'snowstump', 'rockS', 'rockM', 'bushS', 'flower'];
 const VILLAGE = ['house1', 'house2', 'house3', 'house4', 'inn', 'smith', 'mill', 'well', 'stand', 'hay', 'barrel', 'crate', 'cart', 'stable', 'sawmill', 'gazebo'].map((n) => 'lib_v_' + n).concat(['barn', 'small', 'open', 'silo', 'siloh', 'mill', 'coop', 'tower'].map((n) => 'lib_f_' + n));
 /** Feuillage des arbres stylisés : couleurs pâles (moyenne de textures) → verts plus saturés et plus profonds, comme le reste du monde. Troncs et roches intacts. */
 function grade(t) {
@@ -45,7 +45,7 @@ export function applyLibrary(G, models) {
     const list = []; for (let i = 0; models.has('lib_' + sp + '_' + i); i++) list.push(models.get('lib_' + sp + '_' + i));
     if (!list.length || !G[sp]) continue;
     const base = G[sp].orig || G[sp];
-    const alt = list.map((t) => ({ ...(['rock', 'cactus', 'palm', 'snowpine', 'dead', 'stump', 'log', 'snowstump', 'rockS', 'rockM', 'bushS'].includes(sp) ? t : grade(t)), r: base.r, h: t.h, lib: true }));
+    const alt = list.map((t) => ({ ...(['rock', 'cactus', 'palm', 'snowpine', 'dead', 'stump', 'log', 'snowstump', 'rockS', 'rockM', 'bushS', 'flower'].includes(sp) ? t : grade(t)), r: base.r, h: t.h, lib: true }));
     G[sp] = { ...alt[0], alt, orig: base };
     out.push(sp);
   }

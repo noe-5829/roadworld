@@ -1,9 +1,8 @@
-# Livraison Libre — lot 59 (bloc B : lampadaires de nuit)
+# Livraison Libre — lot 60 (bloc B : fleurs de la bibliothèque)
 
 ## MESSAGE POUR LE CHEF
 **Fait**
-- Réponse à `5-1-lampadaires-nuit.md` : chaque lampadaire de ville (code ou bibliothèque) est enregistré par cellule (`env.lamps`, `world.lamps.set/drop`), Libre les branche sur `createStreetLights` ; phares du trafic via `createCarLights`. Capturé de nuit dans le village (0,700) : halos et flaques sur la route et les maisons, phares visibles. Aucune lumière dynamique ajoutée.
-- Fichiers : `common/world/{cell,index}.js`, `cities/{index,code}.js`, `games/libre/game.js`.
+- Les fleurs des prairies (Libre et Chaos Road, code commun) utilisent maintenant `nature-ultimate/Flowers.glb` (408 triangles) au lieu des boules/tiges codées (`common/world/models/{catalog,nature}.js`, `manifest.js`). Smoke Libre 0 erreur ; check-imports et check-licenses OK.
 **Pas fait**
-- Reste du bloc B (panneaux, blé/maïs/fleurs/nénuphars, bouleaux, fumée, PNJ), bloc A (suite), ≤150 k triangles, bloc D. Aucune mesure sur M1.
+- Blé/maïs, nénuphars, panneaux, fumée de cheminée, PNJ, bouleaux d'automne ; suite du bloc A ; ≤150 k triangles (≈214 k) ; bloc D. Les fleurs restent rares en prairie (densité inchangée pour ne pas alourdir). Aucune mesure sur M1.
 **Bloquant** : rien.
