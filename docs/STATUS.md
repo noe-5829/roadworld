@@ -220,3 +220,7 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 16 déc. — lot 64
 - Chaos Road, nuit trop noire (demande de Noé) : lumière ambiante de nuit 0.22 → 0.55, phares ×2 (3.2 → 7), asphalte plus clair (0.105 → 0.15). Comparé en capture à 1 h : la route et la voiture se lisent, la nuit reste sombre. À juger par Noé ; si trop clair/sombre, trois valeurs à régler (`games/goofy/sky/sky.js`, `world-1.js`).
+
+## 16 déc. soir — lot 65
+- Agent 1 zip 65 (gros lot) : cultures (blé, maïs, nénuphars, `common/world/crops.js`), lignes d'arrêt aux carrefours, bouleaux d'automne (1 sur 4), voiture du joueur de Libre en détail normal (9 500 triangles), interface de Libre (journal, garage, boutique utilisables en caméra libre, aide de vol, heure retirée), descente de voiture sécurisée. Libre 0 erreur (214 k tris au smoke), Chaos Road 0 (327 k), Arcade 0 (60 k).
+- Règle « ne t'arrête pas après une commande » ajoutée à `AGENTS.md`.

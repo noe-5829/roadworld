@@ -19,7 +19,7 @@ import { createTrains } from './trains/index.js';
 import { createWorld, heightAt, SEA, flatLand, roadX, settlementNear } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
-const HELP = 'Z/S (ou ↑/↓) avancer, reculer · Q/D (ou ←/→) tourner · Espace frein à main · Maj ou Tab turbo · A avancer sans arrêt · E voler (Espace monter, X descendre) · C caméra · F descendre · P photo · J journal · G garage · B boutique';
+const HELP = 'Z/S avancer, reculer · Q/D tourner · Espace frein à main · Maj turbo · E voler · C caméra · F descendre · P photo · J journal · G garage · B boutique · Échap menu';
 // Jour et nuit de Libre (demande de Noé) : cycle de 10 min ; le jour dure moins longtemps, la tombée de la nuit est rapide (≈ 1 min),
 // la nuit noire passe vite (≈ 2 min) puis l'aube revient ; le ciel et la météo changent souvent (100 à 280 s).
 const NIGHT_CYCLE = 600;
@@ -219,19 +219,22 @@ export default defineGame({
       photoOn = !photoOn; hud.photo(photoOn); car.setStuntsVisible(!photoOn);
       if (photoOn) rig.startPhoto(); else rig.endPhoto();
     }
-    if (!dead && !photoOn) {
+    if (!dead) {
       if (i.pressed('journal')) hud.openJournal();
       if (i.pressed('garage')) hud.openGarage(cur);
       if (i.pressed('shop')) hud.openShop(shop);
+    }
+    if (!dead && !photoOn) {
       if (i.pressed('voler') && mode === 'car') { flying = !flying; if (flying) cruise = false; ctx.ui.toast(flying ? 'Vol : Z/S vitesse, Espace monter, X descendre. E pour atterrir. (Pas d\'argent en vol.)' : 'Atterrissage', { kind: 'info', duration: 2200 }); }
       if (i.pressed('croisiere') && mode !== 'car') cruise = !cruise;
       else if (i.pressed('croisiere')) { cruise = !cruise && !flying; ctx.ui.toast(cruise ? 'Avance sans arrêt (S ou Espace pour couper)' : 'Avance sans arrêt : coupé', { kind: 'info', duration: 1400 }); }
       if (i.pressed('camera') && mode === 'car') ctx.ui.toast(MODE_FR[rig.next()], { kind: 'info', duration: 1400 });
       if (i.pressed('interact')) {
-        if (mode === 'car' && Math.abs(vs.speed) < 4) {                      // descendre, à gauche de la voiture
+        if (mode === 'car' && (flying || !vs.onGround || Math.abs(vs.speed) > 1.5)) ctx.ui.toast(flying ? 'Atterris d\'abord (E)' : 'Arrête la voiture pour descendre', { kind: 'info', duration: 1400 });
+        else if (mode === 'car') {                      // descendre, à gauche de la voiture
           const lx = -Math.cos(vs.yaw), lz = Math.sin(vs.yaw);
           flying = false; cruise = false;
-          walker.place(vs.x + lx * 2.6, vs.z + lz * 2.6, vs.yaw); walker.show(true); mode = 'foot'; rig.s.footYaw = vs.yaw; rig.snap();
+          walker.place(vs.x + lx * 3.0, vs.z + lz * 3.0, vs.yaw); walker.show(true); mode = 'foot'; rig.s.footYaw = vs.yaw; rig.snap();
         } else if (mode === 'foot' && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < 5) { mode = 'car'; walker.show(false); rig.snap(); }
       }
     }
@@ -260,6 +263,8 @@ export default defineGame({
       const w = walker.s, move = dead ? 0 : (i.down('accelerate') || cruise ? 1 : 0) - (i.down('brake') ? 0.6 : 0);
       const yaw = rig.foot(dt, { x: w.x, y: w.y, z: w.z }, dead ? 0 : -i.axis('left', 'right') * 2.2 * dt, mdx, mdy);
       walker.update(dt, move, yaw, !dead && i.down('nitro'), !dead && i.pressed('jump'));
+      { const dx = walker.s.x - vs.x, dz = walker.s.z - vs.z, c = Math.cos(vs.yaw), sn = Math.sin(vs.yaw), lx = dx * c - dz * sn, lz = dx * sn + dz * c, hw = 1.35, hl = 2.7;   // boîte de la voiture (repère de la voiture)
+        if (Math.abs(lx) < hw && Math.abs(lz) < hl) { let nx = lx, nz = lz; if (hw - Math.abs(lx) < hl - Math.abs(lz)) nx = Math.sign(lx || 1) * hw; else nz = Math.sign(lz || 1) * hl; walker.s.x = vs.x + nx * c + nz * sn; walker.s.z = vs.z - nx * sn + nz * c; } }
     }
 
     // ----- monde, ciel, vie -----
@@ -321,7 +326,7 @@ export default defineGame({
     // ----- interface et sauvegarde -----
     helpT -= dt;
     const near = mode === 'foot' && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < 5;
-    hud.update(dt, { x: px, z: pz, yaw: mode === 'car' ? vs.yaw : rig.s.footYaw, speedKmh: mode === 'car' ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? 'Photo : ZQSD bouger, E/X monter/descendre, Maj vite, P quitter' : helpT > 0 ? HELP : near ? 'F : monter dans la voiture' : '' });
+    hud.update(dt, { x: px, z: pz, yaw: mode === 'car' ? vs.yaw : rig.s.footYaw, speedKmh: mode === 'car' ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? 'Photo : ZQSD bouger, E/X monter/descendre, Maj vite, P quitter' : flying ? 'En vol : X descendre · Espace monter · E atterrir' : helpT > 0 ? HELP : near ? 'F : monter dans la voiture' : '' });
     saveT += dt;
     if (saveT > 4) { saveT = 0; ctx.save.set('pos', { x: vs.x, z: vs.z, yaw: vs.yaw }); ctx.save.set('hour', sky.hour); }
   },

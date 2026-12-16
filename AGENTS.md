@@ -53,3 +53,6 @@ Voir `docs/ASSETS-ADOPTION.md` : qui utilise quel dossier, contraintes de rendu,
 
 ## Nom de Goofy : « Chaos Road » (décision de Noé, 14 déc.)
 Le jeu s'appelle **Chaos Road** à l'écran (menus, titres, aides, page de triche). Le dossier `games/goofy/`, l'identifiant `gameId: 'goofy'`, les thèmes CSS et les noms de code ne changent pas. Dans tes textes visibles par le joueur, écris « Chaos Road ».
+
+## Ne t'arrête pas après une commande (consigne de Noé, 16 déc.)
+Une commande lancée (smoke, build, check) n'est **pas** la fin du travail : lis son résultat, corrige, relance, puis passe à la tâche suivante de ta liste. Tu ne rends la main qu'avec un zip complet et un `LIVRAISON.md`, ou si tu es réellement bloqué (écris alors la raison précise en tête de `LIVRAISON.md`). Si une commande est longue, lance-la en arrière-plan et avance sur autre chose pendant qu'elle tourne.

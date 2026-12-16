@@ -1,5 +1,5 @@
 {
- "version": "cea82b3d8b73",
+ "version": "297865a15b94",
  "files": [
   "./",
   "LICENSE",
@@ -49,7 +49,9 @@
   "assets/bibliotheque/nature-ultimate/CommonTree_Dead_1.glb",
   "assets/bibliotheque/nature-ultimate/CommonTree_Dead_2.glb",
   "assets/bibliotheque/nature-ultimate/CommonTree_Dead_3.glb",
+  "assets/bibliotheque/nature-ultimate/Corn_1.glb",
   "assets/bibliotheque/nature-ultimate/Flowers.glb",
+  "assets/bibliotheque/nature-ultimate/Lilypad.glb",
   "assets/bibliotheque/nature-ultimate/PalmTree_2.glb",
   "assets/bibliotheque/nature-ultimate/PalmTree_3.glb",
   "assets/bibliotheque/nature-ultimate/PalmTree_4.glb",
@@ -69,6 +71,7 @@
   "assets/bibliotheque/nature-ultimate/TreeStump.glb",
   "assets/bibliotheque/nature-ultimate/TreeStump_Moss.glb",
   "assets/bibliotheque/nature-ultimate/TreeStump_Snow.glb",
+  "assets/bibliotheque/nature-ultimate/Wheat.glb",
   "assets/bibliotheque/nature-ultimate/Willow_1.glb",
   "assets/bibliotheque/nature-ultimate/Willow_2.glb",
   "assets/bibliotheque/nature-ultimate/WoodLog.glb",
@@ -618,6 +621,7 @@
   "common/world/cities/goofy.js",
   "common/world/cities/index.js",
   "common/world/colliders.js",
+  "common/world/crops.js",
   "common/world/houses.js",
   "common/world/index.js",
   "common/world/manifest.js",
