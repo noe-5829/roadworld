@@ -39,3 +39,6 @@ Le chef met ce fichier à jour à chaque lot. Noé peut demander « ressors-moi 
 
 ## Demande de l'agent 9 à Noé (10 minutes, seulement toi peux le faire)
 Le rendu n'est mesurable que sur ton Mac (le test du chef n'a pas de carte graphique). Mode d'emploi dans `docs/PERFORMANCE.md` : ouvre `common/render/demo/mesure-m1.html` dans Zen/Helium, ne touche à rien environ 3 minutes, colle le résultat dans la conversation ; idem avec `zfight.html`. Sans ces chiffres, l'agent 9 ne règle pas le palier de qualité de Libre. Dis simplement « non » si tu ne veux pas le faire.
+
+## Question ajoutée le 16 déc. (agent 6)
+- L'ancienne page autonome de Chaos Road (clé `route-infinie-v17`, dossier `legacy/`) n'est pas effacée par « Effacer la partie ». On la laisse (données d'une autre page) ou on l'efface aussi ?

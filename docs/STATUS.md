@@ -214,3 +214,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 16 déc. — lot 61
 - Agent 1 zip 60 : fleurs de prairie en modèle de bibliothèque (`Flowers.glb`, 408 triangles) pour Libre et Chaos Road, densité inchangée. Libre 0 erreur (213 k tris). Assets 99/316.
+
+## 16 déc. — lot 63
+- Agent 6 lot 6 : son code était déjà dans `main` (lot 54) ; seuls les diagnostics sont nouveaux (`docs/requests/12-arcade-garage-rendu-fuite.md`, `12-boutique-garage-donnees.md`). **Correctif de fuite mémoire appliqué par le chef** dans `games/arcade/garage/stage.js` (une ligne : le rendu 3D du garage est gardé au lieu d'être recréé à chaque ouverture ; mesuré par l'agent 6 : +236 nœuds par ouverture avant, +0 après). Arcade 0 erreur.
