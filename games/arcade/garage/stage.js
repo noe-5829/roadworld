@@ -30,7 +30,7 @@ export function createStage(ctx) {
       r.setClearColor(0x000000, 0); r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(640, 440, false); r.outputEncoding = THREE.sRGBEncoding; return true;
     },
     /** Libère le contexte GPU (les vignettes déjà dessinées restent). */
-    release() { if (!r) return; r.dispose(); if (r.forceContextLoss) r.forceContextLoss(); r = null; if (mv) { mv.dispose(); mv = null; } clear(); cur = null; curKey = ''; },
+    release() { if (!r) return; if (mv) { mv.dispose(); mv = null; } clear(); cur = null; curKey = ''; },
     showVehicle(model, paint) {
       const k = 'v' + model + paint; if (k === curKey) return; curKey = k; clear();
       if (mv) { mv.dispose(); mv = null; }
