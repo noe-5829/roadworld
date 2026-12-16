@@ -7524,6 +7524,7 @@ void main() {
         lib_rockM_0: ["bib-nature-ultimate", "Rock_Moss_1", 3.4],
         lib_rockM_1: ["bib-nature-ultimate", "Rock_Moss_2", 2.6],
         lib_rockM_2: ["bib-nature-ultimate", "Rock_Moss_3", 2.4],
+        lib_flower_0: ["bib-nature-ultimate", "Flowers", 2.4],
         lib_bushS_0: ["bib-nature-ultimate", "Bush_Snow_1", 3.2],
         lib_bushS_1: ["bib-nature-ultimate", "Bush_Snow_2", 3.4],
         lib_f_barn: ["bib-ferme-batiments", "Barn", 1],
@@ -8972,6 +8973,7 @@ void main() {
         "bib-nature-ultimate/WoodLog_Moss": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/WoodLog_Moss.glb" },
         "bib-nature-ultimate/TreeStump_Snow": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/TreeStump_Snow.glb" },
         "bib-nature-ultimate/WoodLog_Snow": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/WoodLog_Snow.glb" },
+        "bib-nature-ultimate/Flowers": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Flowers.glb" },
         "bib-nature-ultimate/Rock_Snow_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Snow_1.glb" },
         "bib-nature-ultimate/Rock_Snow_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Snow_2.glb" },
         "bib-nature-ultimate/Rock_Snow_3": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Snow_3.glb" },
@@ -9276,7 +9278,7 @@ void main() {
       for (let i = 0; models.has("lib_" + sp + "_" + i); i++) list.push(models.get("lib_" + sp + "_" + i));
       if (!list.length || !G4[sp]) continue;
       const base = G4[sp].orig || G4[sp];
-      const alt = list.map((t) => ({ ...["rock", "cactus", "palm", "snowpine", "dead", "stump", "log", "snowstump", "rockS", "rockM", "bushS"].includes(sp) ? t : grade(t), r: base.r, h: t.h, lib: true }));
+      const alt = list.map((t) => ({ ...["rock", "cactus", "palm", "snowpine", "dead", "stump", "log", "snowstump", "rockS", "rockM", "bushS", "flower"].includes(sp) ? t : grade(t), r: base.r, h: t.h, lib: true }));
       G4[sp] = { ...alt[0], alt, orig: base };
       out.push(sp);
     }
@@ -9299,7 +9301,7 @@ void main() {
         rock: ["rockL_a", "rockL_b", "rockT_a"]
       };
       TRUNK = { oak: 0.5, birch: 0.4, pine: 0.4, snowpine: 0.4, acacia: 0.5, jungle: 0.5, palm: 0.35, cactus: 0.5, bush: 0, drybush: 0, rock: 1 };
-      LIB_KINDS = ["oak", "birch", "pine", "jungle", "acacia", "palm", "cactus", "willow", "bush", "rock", "snowpine", "dead", "stump", "log", "snowstump", "rockS", "rockM", "bushS"];
+      LIB_KINDS = ["oak", "birch", "pine", "jungle", "acacia", "palm", "cactus", "willow", "bush", "rock", "snowpine", "dead", "stump", "log", "snowstump", "rockS", "rockM", "bushS", "flower"];
       VILLAGE = ["house1", "house2", "house3", "house4", "inn", "smith", "mill", "well", "stand", "hay", "barrel", "crate", "cart", "stable", "sawmill", "gazebo"].map((n) => "lib_v_" + n).concat(["barn", "small", "open", "silo", "siloh", "mill", "coop", "tower"].map((n) => "lib_f_" + n));
     }
   });

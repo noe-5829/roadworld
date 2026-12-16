@@ -211,3 +211,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 15 déc. soir — lot 60
 - Agent 1 zip 59 : lampadaires de nuit dans Libre (par cellule, halos et phares du trafic, sans lumière dynamique en plus). Libre 0 erreur (209 k tris, +13 k par rapport au lot 59). Le message collé de l'agent 3 (v7) était déjà fusionné au lot 58 ; la police 5 étoiles reste à refaire sur la v17.
+
+## 16 déc. — lot 61
+- Agent 1 zip 60 : fleurs de prairie en modèle de bibliothèque (`Flowers.glb`, 408 triangles) pour Libre et Chaos Road, densité inchangée. Libre 0 erreur (213 k tris). Assets 99/316.
