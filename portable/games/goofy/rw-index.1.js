@@ -3822,7 +3822,7 @@ float vno(vec2 p, float per) {
       float grain = vno(q * 42.0, 43008.0);
       float grainFine = vno(q * 115.0, 117760.0);
       float wear = vno(q * 0.19, 194.0);
-      vec3 asphaltBase = vec3(0.105, 0.115, 0.125);
+      vec3 asphaltBase = vec3(0.15, 0.16, 0.17);
       vec3 asph = asphaltBase * (0.72 + 0.48 * rn + 0.18 * rn2);
       asph *= 0.82 + 0.28 * grain;
       asph += vec3(0.035) * (grainFine - 0.5);
@@ -5561,7 +5561,8 @@ void main() {
       weatherAuto: qs.get("weather") ? false : { minSec: 100, maxSec: 280 },
       stars: true,
       clouds: true,
-      shadows: true
+      shadows: true,
+      nightLevel: 0.55
     });
     GS2.daylight = 1;
     return {
@@ -5574,7 +5575,7 @@ void main() {
       tick(dt) {
         sky2.update(dt);
         GS2.daylight = sky2.daylight;
-        GS2.head.intensity = (1 - GS2.daylight) * 3.2;
+        GS2.head.intensity = (1 - GS2.daylight) * 7;
         GS2.updateWindows(GS2.daylight);
       }
     };

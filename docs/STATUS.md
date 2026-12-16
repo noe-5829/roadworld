@@ -217,3 +217,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 16 déc. — lot 63
 - Agent 6 lot 6 : son code était déjà dans `main` (lot 54) ; seuls les diagnostics sont nouveaux (`docs/requests/12-arcade-garage-rendu-fuite.md`, `12-boutique-garage-donnees.md`). **Correctif de fuite mémoire appliqué par le chef** dans `games/arcade/garage/stage.js` (une ligne : le rendu 3D du garage est gardé au lieu d'être recréé à chaque ouverture ; mesuré par l'agent 6 : +236 nœuds par ouverture avant, +0 après). Arcade 0 erreur.
+
+## 16 déc. — lot 64
+- Chaos Road, nuit trop noire (demande de Noé) : lumière ambiante de nuit 0.22 → 0.55, phares ×2 (3.2 → 7), asphalte plus clair (0.105 → 0.15). Comparé en capture à 1 h : la route et la voiture se lisent, la nuit reste sombre. À juger par Noé ; si trop clair/sombre, trois valeurs à régler (`games/goofy/sky/sky.js`, `world-1.js`).

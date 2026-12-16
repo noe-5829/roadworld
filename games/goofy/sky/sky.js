@@ -12,7 +12,7 @@ export function createGoofySky(ctx, GS) {
     style: 'realistic', dayLengthSec: SESSION_CYCLE, plan: SESSION_PLAN,
     startHour: qs.has('hour') ? +qs.get('hour') : 9,
     weather: qs.get('weather') || 'partly', weatherAuto: qs.get('weather') ? false : { minSec: 100, maxSec: 280 },
-    stars: true, clouds: true, shadows: true,
+    stars: true, clouds: true, shadows: true, nightLevel: 0.55,
   });
   GS.daylight = 1;
   return {
@@ -21,7 +21,7 @@ export function createGoofySky(ctx, GS) {
     tick(dt) {
       sky.update(dt);
       GS.daylight = sky.daylight;
-      GS.head.intensity = (1 - GS.daylight) * 3.2;
+      GS.head.intensity = (1 - GS.daylight) * 7;
       GS.updateWindows(GS.daylight);
     },
   };
