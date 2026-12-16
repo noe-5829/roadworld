@@ -1,6 +1,7 @@
 // Interface de Libre : HUD discret (vitesse, heure, mini-carte), mode photo, garage, journal des easter eggs.
 import { COLORS, VEHICLES } from '../eggs/index.js';
 import { UPGRADES, ORDER, MAX_LEVEL, nextPrice } from '../drive/upgrades.js';
+import { icon } from '../../../common/ui/index.js';
 import { BIOME_FR, biomeOf, settlementNear } from '../../../common/world/index.js';
 
 const MAP = { ocean: '#2f86b4', beach: '#e6dba6', plains: '#78b552', forest: '#4c9142', birch: '#86b856', taiga: '#48795a', desert: '#e0c47e', savanna: '#b9ab55', jungle: '#2e8c3c', snow: '#f3f7fb', city: '#8d9094' };
@@ -39,7 +40,7 @@ export function createHud(ctx, eggs, hooks) {
     update(dt, info) {
       me = info; // la mini-carte lit me.x, me.z, me.yaw
       hud.set('speed', info.speedKmh === null ? null : Math.round(info.speedKmh));
-      hud.set('timer', hhmm(info.hour));
+      hud.set('timer', null);                                             // l'heure du jeu n'apporte rien au joueur : retirée
       if (info.hintText !== hint) { hint = info.hintText; hud.set('hint', hint || null); }
       biomeT += dt;
       if (biomeT > 0.8) {                                                 // nom du biome en entrant dans un nouveau
@@ -90,7 +91,7 @@ export function createHud(ctx, eggs, hooks) {
       const refresh = () => marks.forEach((m) => { m.el.style.outline = m.on() ? '3px solid #fff' : 'none'; });
       for (const [key, v] of Object.entries(VEHICLES)) {
         const ok = un.vehicles.includes(key), b = document.createElement('button');
-        b.className = 'rw-btn rw-btn--small'; b.textContent = ok ? v.name : '🔒 ' + v.name; b.disabled = !ok;
+        b.className = 'rw-btn rw-btn--small'; b.textContent = v.name; if (!ok) b.insertAdjacentHTML('afterbegin', icon('lock') + ' '); b.disabled = !ok;
         b.onclick = () => { cur.vehicle = key; hooks.vehicle(key); refresh(); };
         vRow.append(b); marks.push({ el: b, on: () => cur.vehicle === key });
       }

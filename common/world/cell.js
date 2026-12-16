@@ -131,6 +131,17 @@ function roads(b, x0, z0, mh) {
         b.triOut(a, d, e, c, under); b.triOut(a, e, f, c, under);
       };
       strip(-hw, hw, y0, y1, road);
+      if (hwy && isHwy(Math.round((t0 + t1) / 2 / S)) && !junc) {                 // ligne d'arrêt (2 × 0,5 m) à 12 m d'un carrefour entre deux autoroutes, de chaque côté
+        const c0 = cross(t0) - 12, c1 = cross(t1) - 12;
+        if (c0 * c1 <= 0 && c0 !== c1) {
+          const tb = t0 + seg * c0 / (c0 - c1), bar = (k0, k1) => {
+            const a = pt(tb - 0.25, k0), d = pt(tb - 0.25, k1), e = pt(tb + 0.25, k1), f = pt(tb + 0.25, k0);
+            for (const q of [a, d, e, f]) q[1] = mh(q[0], q[2]) + y0 + 0.03;
+            const under = [a[0], a[1] - 5, a[2]]; b.triOut(a, d, e, WHITE, under); b.triOut(a, e, f, WHITE, under);
+          };
+          bar(-hw + 0.7, -0.25); bar(0.25, hw - 0.7);
+        }
+      }
       if (hwy && !junc) {                                         // ni bordures ni lignes en travers d'un carrefour
         // vrai relief : bordures de 8 cm (face intérieure, dessus clair, talus extérieur) de chaque côté de la chaussée
         const at = (k, h, y) => { const p = pt(y === 0 ? t0 : t1, k); p[1] = mh(p[0], p[2]) + (y === 0 ? y0 : y1) + h; return p; };

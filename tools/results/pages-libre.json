@@ -1,75 +1,75 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-16T07:22:33",
+ "date": "2026-12-16T20:51:10",
  "title": "Road World · Libre",
  "idle": {
-  "seconds": 6.47,
-  "rafFrames": 100,
-  "renderFrames": 51,
-  "fps": 7.9,
-  "rafFps": 15.5,
-  "msP50": 66.7,
-  "msP95": 150,
-  "msMax": 517,
+  "seconds": 6.43,
+  "rafFrames": 83,
+  "renderFrames": 35,
+  "fps": 5.4,
+  "rafFps": 12.9,
+  "msP50": 16.7,
+  "msP95": 300,
+  "msMax": 1317,
   "calls": {
    "p50": 41,
-   "p95": 54,
-   "max": 54
+   "p95": 51,
+   "max": 51
   },
   "tris": {
-   "p50": 74461,
-   "p95": 82481,
-   "max": 82481
+   "p50": 55581,
+   "p95": 60853,
+   "max": 60853
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 51,
-  "textures": 8,
+  "geometries": 48,
+  "textures": 10,
   "programs": 20,
-  "pixelRatio": 0.8,
+  "pixelRatio": 0.9,
   "size": [
-   640,
-   360
+   720,
+   405
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 394,
-  "load": 398,
-  "first": 1284,
-  "title": 2130,
-  "ready_ms": 2130
+  "dom": 383,
+  "load": 385,
+  "first": 1118,
+  "title": 3484,
+  "ready_ms": 3484
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.73,
-  "rafFrames": 125,
-  "renderFrames": 125,
-  "fps": 18.6,
-  "rafFps": 18.6,
+  "seconds": 6.7,
+  "rafFrames": 132,
+  "renderFrames": 132,
+  "fps": 19.7,
+  "rafFps": 19.7,
   "msP50": 50,
-  "msP95": 83.4,
-  "msMax": 117,
+  "msP95": 83.3,
+  "msMax": 133,
   "calls": {
-   "p50": 52,
-   "p95": 54,
-   "max": 54
+   "p50": 51,
+   "p95": 53,
+   "max": 53
   },
   "tris": {
-   "p50": 165859,
-   "p95": 165859,
-   "max": 165859
+   "p50": 146165,
+   "p95": 146189,
+   "max": 147569
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 54,
-  "textures": 8,
+  "geometries": 52,
+  "textures": 10,
   "programs": 20,
   "pixelRatio": 0.6000000000000001,
   "size": [
@@ -80,30 +80,30 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.05,
-  "rafFrames": 727,
-  "renderFrames": 727,
-  "fps": 24.2,
-  "rafFps": 24.2,
-  "msP50": 33.4,
-  "msP95": 66.7,
-  "msMax": 117,
+  "seconds": 30.07,
+  "rafFrames": 918,
+  "renderFrames": 918,
+  "fps": 30.5,
+  "rafFps": 30.5,
+  "msP50": 33.3,
+  "msP95": 50,
+  "msMax": 200,
   "calls": {
-   "p50": 47,
-   "p95": 66,
+   "p50": 49,
+   "p95": 74,
    "max": 93
   },
   "tris": {
-   "p50": 93539,
-   "p95": 212863,
-   "max": 237969
+   "p50": 64359,
+   "p95": 214396,
+   "max": 228679
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 94,
-  "textures": 7,
-  "programs": 21,
+  "geometries": 93,
+  "textures": 9,
+  "programs": 22,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -122,8 +122,8 @@
  "errors": [],
  "warnings": {
   "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 77,
-  "[.WebGL-0x2a3c003bf400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x2a3c003bf400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0x2d5c003ae400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x2d5c003ae400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/bibliotheque/arbres-stylises/Birch_2.glb",
@@ -160,7 +160,9 @@
   "assets/bibliotheque/nature-ultimate/CommonTree_Dead_1.glb",
   "assets/bibliotheque/nature-ultimate/CommonTree_Dead_2.glb",
   "assets/bibliotheque/nature-ultimate/CommonTree_Dead_3.glb",
+  "assets/bibliotheque/nature-ultimate/Corn_1.glb",
   "assets/bibliotheque/nature-ultimate/Flowers.glb",
+  "assets/bibliotheque/nature-ultimate/Lilypad.glb",
   "assets/bibliotheque/nature-ultimate/PalmTree_2.glb",
   "assets/bibliotheque/nature-ultimate/PalmTree_3.glb",
   "assets/bibliotheque/nature-ultimate/PalmTree_4.glb",
@@ -180,6 +182,7 @@
   "assets/bibliotheque/nature-ultimate/TreeStump.glb",
   "assets/bibliotheque/nature-ultimate/TreeStump_Moss.glb",
   "assets/bibliotheque/nature-ultimate/TreeStump_Snow.glb",
+  "assets/bibliotheque/nature-ultimate/Wheat.glb",
   "assets/bibliotheque/nature-ultimate/Willow_1.glb",
   "assets/bibliotheque/nature-ultimate/Willow_2.glb",
   "assets/bibliotheque/nature-ultimate/WoodLog.glb",
@@ -424,6 +427,7 @@
   "common/world/cities/goofy.js",
   "common/world/cities/index.js",
   "common/world/colliders.js",
+  "common/world/crops.js",
   "common/world/houses.js",
   "common/world/index.js",
   "common/world/manifest.js",
@@ -460,6 +464,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 51.6,
+ "seconds": 51.2,
  "browser": "158.0.8127.107"
 }

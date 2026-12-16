@@ -2974,7 +2974,7 @@
   // common/ui/garage.js
   function createGarage() {
     let el2 = null, opts = null, index = 0, items = [], onKey = null, onWheel = null;
-    const R2 = {};
+    const R3 = {};
     function thumb(it) {
       const t = it.thumb;
       if (t && t.nodeType === 1) return t;
@@ -2982,8 +2982,8 @@
       return h("span", { class: "g-ph", html: icon("car"), style: { color: it.locked ? "var(--rw-shade)" : cssColor(it.color) } });
     }
     function buildItems() {
-      clear(R2.car);
-      items.forEach((it, i) => R2.car.appendChild(h("button", { class: "g-car", attrs: { type: "button", "aria-label": it.name }, on: { click: () => select(i) } }, h("div", { class: "g-thumb" }, thumb(it)))));
+      clear(R3.car);
+      items.forEach((it, i) => R3.car.appendChild(h("button", { class: "g-car", attrs: { type: "button", "aria-label": it.name }, on: { click: () => select(i) } }, h("div", { class: "g-thumb" }, thumb(it)))));
     }
     function counts() {
       const c = { common: 0, rare: 0, epic: 0, legendary: 0 };
@@ -2997,31 +2997,31 @@
       if (!it) return;
       const r = RARITY[it.rarity] || RARITY.epic;
       el2.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
-      setText(R2.name, it.name);
-      setText(R2.rar, r.label);
-      R2.stats.replaceWith(R2.stats = statBars(it.stats));
+      setText(R3.name, it.name);
+      setText(R3.rar, r.label);
+      R3.stats.replaceWith(R3.stats = statBars(it.stats));
       const cs = counts(), total = items.length, owned = items.filter((x) => !x.locked).length;
-      setText(R2.total, owned + "/" + total);
-      for (const k in R2.counts) setText(R2.counts[k], cs[k]);
-      [...R2.car.children].forEach((b, i) => {
+      setText(R3.total, owned + "/" + total);
+      for (const k in R3.counts) setText(R3.counts[k], cs[k]);
+      [...R3.car.children].forEach((b, i) => {
         const o = i - index;
         b.classList.toggle("is-far", Math.abs(o) > 2);
         b.classList.toggle("is-sel", o === 0);
         b.style.setProperty("--o", o);
       });
       const up = it.upgrade || { level: 0, max: 1 };
-      setVar(R2.upBar.firstChild, "--v", (up.max ? up.level / up.max : 0).toFixed(2));
+      setVar(R3.upBar.firstChild, "--v", (up.max ? up.level / up.max : 0).toFixed(2));
       const maxed = up.level >= up.max, poor = opts.cash != null && up.price != null && opts.cash < up.price;
-      R2.buy.disabled = it.locked ? false : maxed || poor;
-      setText(R2.price, it.locked ? it.price != null ? it.price : "" : maxed ? "Max" : up.price != null ? up.price : "");
+      R3.buy.disabled = it.locked ? false : maxed || poor;
+      setText(R3.price, it.locked ? it.price != null ? it.price : "" : maxed ? "Max" : up.price != null ? up.price : "");
       const cur2 = it.color != null ? cssColor(it.color).toLowerCase() : null;
-      R2.pal.forEach((b) => b.classList.toggle("is-sel", b.dataset.c === cur2));
+      R3.pal.forEach((b) => b.classList.toggle("is-sel", b.dataset.c === cur2));
     }
     function select(i) {
       const n = Math.max(0, Math.min(items.length - 1, i));
-      if (n === index && R2.ready) return;
+      if (n === index && R3.ready) return;
       index = n;
-      R2.ready = true;
+      R3.ready = true;
       refresh();
       opts.onSelect && opts.onSelect(items[index], index);
     }
@@ -3030,7 +3030,7 @@
       if (!it || it.locked) return;
       it.color = c;
       refresh();
-      opts.onPaint && opts.onPaint(it, c, R2.pal.findIndex((b) => b.dataset.c === c));
+      opts.onPaint && opts.onPaint(it, c, R3.pal.findIndex((b) => b.dataset.c === c));
     }
     return {
       /** show({ items:[{id,name,rarity,stats,color,thumb,locked,price,upgrade:{level,max,price}}], index, stage:<canvas>, palette, cash,
@@ -3040,27 +3040,27 @@
         opts = o;
         items = o.items || [];
         index = Math.max(0, Math.min(items.length - 1, o.index || 0));
-        R2.ready = false;
+        R3.ready = false;
         const pal = o.palette || PALETTE;
-        R2.name = h("div", { class: "g-name rw-num" });
-        R2.rar = h("div", { class: "g-rar rw-num" });
-        R2.stats = h("div");
-        R2.total = h("div", { class: "g-total rw-num" });
-        R2.car = h("div", { class: "g-carousel", attrs: { role: "listbox" } });
-        R2.counts = {};
+        R3.name = h("div", { class: "g-name rw-num" });
+        R3.rar = h("div", { class: "g-rar rw-num" });
+        R3.stats = h("div");
+        R3.total = h("div", { class: "g-total rw-num" });
+        R3.car = h("div", { class: "g-carousel", attrs: { role: "listbox" } });
+        R3.counts = {};
         const chips = h("div", { class: "g-counts" }, Object.keys(COUNT_COLORS).map((k) => {
           const n = h("b", { class: "rw-num", text: "0" });
-          R2.counts[k] = n;
+          R3.counts[k] = n;
           return h("div", { class: "g-chip", style: { color: COUNT_COLORS[k] }, attrs: { title: RARITY[k].label } }, n, h("span", { html: icon("car") }));
         }));
-        R2.upBar = h("div", { class: "rw-bar rw-bar--ticks g-upbar", style: { "--c": "var(--rw-money)" } }, h("i"));
-        R2.price = h("b", { class: "rw-num" });
-        R2.buy = h("button", { class: "rw-btn g-buy", attrs: { type: "button", "aria-label": "Acheter" }, style: { "--b": "var(--rw-upgrade)", "--b-deep": "var(--rw-violet-deep)", "--b-ink": "var(--rw-white)", borderColor: "var(--rw-white)" }, html: icon("cart"), on: { click: () => {
+        R3.upBar = h("div", { class: "rw-bar rw-bar--ticks g-upbar", style: { "--c": "var(--rw-money)" } }, h("i"));
+        R3.price = h("b", { class: "rw-num" });
+        R3.buy = h("button", { class: "rw-btn g-buy", attrs: { type: "button", "aria-label": "Acheter" }, style: { "--b": "var(--rw-upgrade)", "--b-deep": "var(--rw-violet-deep)", "--b-ink": "var(--rw-white)", borderColor: "var(--rw-white)" }, html: icon("cart"), on: { click: () => {
           const it = items[index];
           opts.onUpgrade && opts.onUpgrade(it);
         } } });
-        R2.buy.append(R2.price);
-        R2.pal = pal.map((c) => {
+        R3.buy.append(R3.price);
+        R3.pal = pal.map((c) => {
           const k = cssColor(c).toLowerCase();
           return h("button", { class: "g-sw", data: { c: k }, style: { background: k }, attrs: { type: "button", "aria-label": "Couleur " + k }, on: { click: () => paint(k) } });
         });
@@ -3070,16 +3070,16 @@
         el2 = h(
           "div",
           { class: "rw-screen rw-garage" + (o.stage ? " has-stage" : "") },
-          h("div", { class: "g-head" }, R2.name, R2.rar, R2.stats),
-          R2.total,
+          h("div", { class: "g-head" }, R3.name, R3.rar, R3.stats),
+          R3.total,
           stage,
-          R2.car,
+          R3.car,
           h(
             "aside",
             { class: "g-side" },
             h("div", { class: "g-box" }, chips),
-            h("div", { class: "g-box g-up" }, h("h2", { class: "rw-num", text: "Am\xE9lioration" }), h("div", { class: "g-uprow" }, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-amber)" } }), R2.upBar, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-paper-cool)" } })), R2.buy),
-            h("div", { class: "g-box g-pal" }, R2.pal)
+            h("div", { class: "g-box g-up" }, h("h2", { class: "rw-num", text: "Am\xE9lioration" }), h("div", { class: "g-uprow" }, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-amber)" } }), R3.upBar, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-paper-cool)" } })), R3.buy),
+            h("div", { class: "g-box g-pal" }, R3.pal)
           ),
           play,
           back
@@ -3088,7 +3088,7 @@
         buildItems();
         refresh();
         opts.onSelect && opts.onSelect(items[index], index);
-        R2.ready = true;
+        R3.ready = true;
         onKey = (e) => {
           if (e.target && e.target.closest && e.target.closest(".rw-modal")) return;
           const k = e.key;
@@ -5564,13 +5564,13 @@ void main() {
         lastFx = fx2;
         lastFz = fz;
         force = false;
-        const R2 = loadR(), U = unloadR(), back = R2 * backFactor;
-        const n = Math.ceil(R2 * inv) + 1, ccx = Math.floor(x * inv), ccz = Math.floor(z * inv);
+        const R3 = loadR(), U = unloadR(), back = R3 * backFactor;
+        const n = Math.ceil(R3 * inv) + 1, ccx = Math.floor(x * inv), ccz = Math.floor(z * inv);
         for (let cx = ccx - n; cx <= ccx + n; cx++) for (let cz = ccz - n; cz <= ccz + n; cz++) {
           const mx = (cx + 0.5) * cell - x, mz = (cz + 0.5) * cell - z;
           const d = Math.sqrt(mx * mx + mz * mz);
           const w = d > 1e-3 ? 0.5 + 0.5 * (mx * fx2 + mz * fz) / d : 1;
-          const lim = back + (R2 - back) * ss2(0.15, 0.95, w);
+          const lim = back + (R3 - back) * ss2(0.15, 0.95, w);
           const k = key(cx, cz);
           const c = cells.get(k);
           if (!c) {
@@ -6653,6 +6653,13 @@ void main() {
     h2 ^= h2 >>> 16;
     return (h2 >>> 0) / 4294967296;
   }
+  function noise2(x, z, seed = 0) {
+    const ix = Math.floor(x), iz = Math.floor(z);
+    const fx2 = x - ix, fz = z - iz;
+    const u = fx2 * fx2 * fx2 * (fx2 * (fx2 * 6 - 15) + 10), v = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
+    const a = hash2(ix, iz, seed), b = hash2(ix + 1, iz, seed), c = hash2(ix, iz + 1, seed), d = hash2(ix + 1, iz + 1, seed);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
   function rng(seed) {
     let t = seed >>> 0;
     return () => {
@@ -7007,9 +7014,9 @@ void main() {
   }
   function box(b, x, y, z, w, h2, d, c, yaw = 0, top = null) {
     const cs = Math.cos(yaw), sn = Math.sin(yaw), hw = w / 2, hd = d / 2;
-    const R2 = (lx, lz, ly) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs];
-    const a = R2(-hw, hd, 0), bb = R2(hw, hd, 0), cc = R2(hw, -hd, 0), dd = R2(-hw, -hd, 0);
-    const e = R2(-hw, hd, h2), f = R2(hw, hd, h2), g = R2(hw, -hd, h2), hh = R2(-hw, -hd, h2);
+    const R3 = (lx, lz, ly) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs];
+    const a = R3(-hw, hd, 0), bb = R3(hw, hd, 0), cc = R3(hw, -hd, 0), dd = R3(-hw, -hd, 0);
+    const e = R3(-hw, hd, h2), f = R3(hw, hd, h2), g = R3(hw, -hd, h2), hh = R3(-hw, -hd, h2);
     b.quad(a, bb, f, e, shade(c, 0.9));
     b.quad(bb, cc, g, f, shade(c, 0.78));
     b.quad(cc, dd, hh, g, shade(c, 0.9));
@@ -7040,8 +7047,8 @@ void main() {
   }
   function gable(b, x, y, z, w, d, h2, c, yaw = 0, overhang = 0.4) {
     const cs = Math.cos(yaw), sn = Math.sin(yaw), hw = w / 2 + overhang, hd = d / 2 + overhang;
-    const R2 = (lx, lz, ly) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs];
-    const a = R2(-hw, hd, 0), bb = R2(hw, hd, 0), cc = R2(hw, -hd, 0), dd = R2(-hw, -hd, 0), r1 = R2(-hw, 0, h2), r2 = R2(hw, 0, h2);
+    const R3 = (lx, lz, ly) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs];
+    const a = R3(-hw, hd, 0), bb = R3(hw, hd, 0), cc = R3(hw, -hd, 0), dd = R3(-hw, -hd, 0), r1 = R3(-hw, 0, h2), r2 = R3(hw, 0, h2);
     b.quad(a, bb, r2, r1, shade(c, 1.05));
     b.quad(cc, dd, r1, r2, shade(c, 0.8));
     b.tri(...bb, ...cc, ...r2, shade(c, 0.7));
@@ -7524,6 +7531,9 @@ void main() {
         lib_rockM_0: ["bib-nature-ultimate", "Rock_Moss_1", 3.4],
         lib_rockM_1: ["bib-nature-ultimate", "Rock_Moss_2", 2.6],
         lib_rockM_2: ["bib-nature-ultimate", "Rock_Moss_3", 2.4],
+        lib_crop_wheat: ["bib-nature-ultimate", "Wheat", 1],
+        lib_crop_corn: ["bib-nature-ultimate", "Corn_1", 1],
+        lib_crop_lily: ["bib-nature-ultimate", "Lilypad", 1],
         lib_flower_0: ["bib-nature-ultimate", "Flowers", 2.4],
         lib_bushS_0: ["bib-nature-ultimate", "Bush_Snow_1", 3.2],
         lib_bushS_1: ["bib-nature-ultimate", "Bush_Snow_2", 3.4],
@@ -7628,14 +7638,14 @@ void main() {
   }
   function city(env2, s) {
     const { b, win, boxes, circles, T: T5 } = env2;
-    const R2 = P_CODE * 3, y = s.h;
+    const R3 = P_CODE * 3, y = s.h;
     for (let k = -3; k <= 3; k++) {
       if (k === 0) continue;
       const o = k * P_CODE;
-      strip(b, env2, s.x - R2, s.z + o - 4.5, s.x + R2, s.z + o + 4.5, 4.5, y + 0.14, ASPHALT);
-      strip(b, env2, s.x + o - 4.5, s.z - R2, s.x + o + 4.5, s.z + R2, 4.5, y + 0.14, ASPHALT);
-      for (let t = -R2 + 4; t < R2 - 6; t += 9) {
-        if (Math.abs((t + R2) % P_CODE - P_CODE / 2) > 1e9) continue;
+      strip(b, env2, s.x - R3, s.z + o - 4.5, s.x + R3, s.z + o + 4.5, 4.5, y + 0.14, ASPHALT);
+      strip(b, env2, s.x + o - 4.5, s.z - R3, s.x + o + 4.5, s.z + R3, 4.5, y + 0.14, ASPHALT);
+      for (let t = -R3 + 4; t < R3 - 6; t += 9) {
+        if (Math.abs((t + R3) % P_CODE - P_CODE / 2) > 1e9) continue;
         const m = (t % P_CODE + P_CODE) % P_CODE;
         if (m < 8 || m > P_CODE - 8) continue;
         strip(b, env2, s.x + t, s.z + o - 0.12, s.x + t + 4, s.z + o + 0.12, 0.12, y + 0.17, LINE);
@@ -7996,12 +8006,12 @@ void main() {
     if (Math.abs(heightAt(px + 7, pz) - y) > 1.3 || Math.abs(heightAt(px, pz + 7) - y) > 1.3 || Math.abs(heightAt(px - 7, pz) - y) > 1.3) return;
     const r = nearestRoad(px, pz);
     if (r.d < r.half + 14 && roadAllowed(px, pz) > 0.2 || settlementNear(px, pz) || settlementNear(px + 30, pz) || settlementNear(px - 30, pz)) return;
-    const R2 = rng(cx * 7919 + cz * 104729), lx = px - x0, lz = pz - z0, y0 = y - 0.1;
+    const R3 = rng(cx * 7919 + cz * 104729), lx = px - x0, lz = pz - z0, y0 = y - 0.1;
     const kind = Math.floor(hash2(cx, cz, 4004) * 4);
     env2.excl.push(px, pz, 14);
     if (kind === 0) {
       for (let i = 0; i < 7; i++) {
-        const a = i / 7 * 6.2832, rr = 6 + R2() * 1.5, hh = 1.5 + R2() * 4;
+        const a = i / 7 * 6.2832, rr = 6 + R3() * 1.5, hh = 1.5 + R3() * 4;
         cyl(b, lx + Math.cos(a) * rr, y0, lz + Math.sin(a) * rr, 0.65, 0.55, hh, 8, STONE2);
         env2.circles.push(px + Math.cos(a) * rr, pz + Math.sin(a) * rr, 0.7, y + hh);
       }
@@ -8066,8 +8076,8 @@ void main() {
   }
   function digit(b, d, x, y, w, h2, t, col, z, flip) {
     const s = SEG2[d] || "", x1 = x + w, ym = y + h2 / 2, y1 = y + h2;
-    const R2 = { a: [x, y1 - t, x1, y1], b: [x1 - t, ym, x1, y1], c: [x1 - t, y, x1, ym], d: [x, y, x1, y + t], e: [x, y, x + t, ym], f: [x, ym, x + t, y1], g: [x, ym - t / 2, x1, ym + t / 2] };
-    for (const k of s) poly(b, rect(...R2[k]), col, z, flip);
+    const R3 = { a: [x, y1 - t, x1, y1], b: [x1 - t, ym, x1, y1], c: [x1 - t, y, x1, ym], d: [x, y, x1, y + t], e: [x, y, x + t, ym], f: [x, ym, x + t, y1], g: [x, ym - t / 2, x1, ym + t / 2] };
+    for (const k of s) poly(b, rect(...R3[k]), col, z, flip);
   }
   function faces(b, draw) {
     draw(false);
@@ -8442,7 +8452,7 @@ void main() {
     if (kind === "willow") return [s * 0.8, s * 0.95, s * 0.7];
     if (kind === "birch") {
       const v2 = rng2();
-      return v2 < 0.1 ? [1.55, 1.35, 0.5] : [s * 1.2, s * 1.4, s * 1];
+      return v2 < 0.12 ? [1.55, 1.35, 0.5] : v2 < 0.2 ? [1.7, 0.95, 0.4] : v2 < 0.26 ? [1.5, 0.6, 0.35] : [s * 1.2, s * 1.4, s * 1];
     }
     if (kind === "grass") {
       if (b === B_SAVANNA || b === B_DESERT || b === B_BADLANDS) return [1.9 * s, 1.5 * s, 0.7];
@@ -8460,7 +8470,7 @@ void main() {
     return [s, s * (1 + rng2() * 0.1), s * 0.95];
   }
   function scatterGoofy(env2, h2, density, G_T) {
-    const { b, x0, z0, N: N2, STEP: STEP4 } = env2, CELL2 = env2.cell;
+    const { b, x0, z0, N: N2, STEP: STEP5 } = env2, CELL2 = env2.cell;
     const rng2 = mulberry322((gh2(Math.floor(x0 / CELL2), Math.floor(z0 / CELL2)) * 4294967296 | 0) + 12345);
     const ex = env2.excl, ok = (x, z) => {
       for (let e = 0; e < ex.length; e += 3) {
@@ -8470,7 +8480,7 @@ void main() {
       return true;
     };
     const hAt = (x, z) => {
-      const fi = (x - x0) / STEP4, fj = (z - z0) / STEP4, i = clamp5(Math.floor(fi), 0, N2 - 1), j = clamp5(Math.floor(fj), 0, N2 - 1), u = fi - i, v = fj - j;
+      const fi = (x - x0) / STEP5, fj = (z - z0) / STEP5, i = clamp5(Math.floor(fi), 0, N2 - 1), j = clamp5(Math.floor(fj), 0, N2 - 1), u = fi - i, v = fj - j;
       const A = h2(i, j), B3 = h2(i + 1, j), C2 = h2(i, j + 1);
       return u + v <= 1 ? A + (B3 - A) * u + (C2 - A) * v : h2(i + 1, j + 1) + (B3 - h2(i + 1, j + 1)) * (1 - v) + (C2 - h2(i + 1, j + 1)) * (1 - u);
     };
@@ -8519,7 +8529,7 @@ void main() {
     }
     if (env2.far) return;
     let nb = 0;
-    for (let t = 0; t < 32 && nb < 26; t++) {
+    for (let t = 0; t < 32 && nb < 18; t++) {
       const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), s = 0.28 + rng2() * 0.3, ry = rng2() * 6.283;
       if (near(x, z, 3.5) || !ok(x, z)) continue;
       const y = hAt(x, z), hg = y - LIFT;
@@ -8531,7 +8541,7 @@ void main() {
       nb++;
     }
     let nf = 0;
-    for (let t = 0; t < 51 && nf < 29; t++) {
+    for (let t = 0; t < 51 && nf < 18; t++) {
       const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), s = 0.9 + rng2() * 0.9, ry = rng2() * 6.283, ci = Math.floor(rng2() * FLOWER_COLORS.length);
       if (near(x, z, 1.5) || !ok(x, z)) continue;
       const y = hAt(x, z), hg = y - LIFT;
@@ -8608,25 +8618,25 @@ void main() {
     const THREE2 = ctx2.THREE;
     const T5 = deps.templates;
     const mat = deps.materials, prof = deps.profile, F = deps.features;
-    const N2 = prof.res, STEP4 = CELL / N2, M = N2 + 3;
+    const N2 = prof.res, STEP5 = CELL / N2, M = N2 + 3;
     return function* build(cx, cz) {
       const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;
       const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, N: N2, STEP: STEP4 };
+      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, N: N2, STEP: STEP5 };
       const H = new Float32Array(M * M);
       for (let j = 0; j < M; j++) {
-        for (let i = 0; i < M; i++) H[j * M + i] = heightAt(x0 + (i - 1) * STEP4, z0 + (j - 1) * STEP4);
+        for (let i = 0; i < M; i++) H[j * M + i] = heightAt(x0 + (i - 1) * STEP5, z0 + (j - 1) * STEP5);
         if ((j & 3) === 3) yield;
       }
       const h2 = (i, j) => H[(j + 1) * M + (i + 1)];
       const V3 = N2 + 1, VN = new Float32Array(V3 * V3 * 3), VC = new Array(V3 * V3), cc = [0, 0, 0];
       for (let j = 0; j < V3; j++) {
         for (let i = 0; i < V3; i++) {
-          const gx = (h2(i - 1, j) - h2(i + 1, j)) / (2 * STEP4), gz = (h2(i, j - 1) - h2(i, j + 1)) / (2 * STEP4), l = Math.hypot(gx, 1, gz), k = j * V3 + i;
+          const gx = (h2(i - 1, j) - h2(i + 1, j)) / (2 * STEP5), gz = (h2(i, j - 1) - h2(i, j + 1)) / (2 * STEP5), l = Math.hypot(gx, 1, gz), k = j * V3 + i;
           VN[k * 3] = gx / l;
           VN[k * 3 + 1] = 1 / l;
           VN[k * 3 + 2] = gz / l;
-          groundColor(x0 + i * STEP4, z0 + j * STEP4, h2(i, j), 1 / l, cc);
+          groundColor(x0 + i * STEP5, z0 + j * STEP5, h2(i, j), 1 / l, cc);
           VC[k] = [cc[0], cc[1], cc[2]];
         }
         if ((j & 1) === 1) yield;
@@ -8634,7 +8644,7 @@ void main() {
       const tv = (i, j) => (j * V3 + i) * 3;
       for (let j = 0; j < N2; j++) {
         for (let i = 0; i < N2; i++) {
-          const ax = i * STEP4, az = j * STEP4, bx = ax + STEP4, dz = az + STEP4;
+          const ax = i * STEP5, az = j * STEP5, bx = ax + STEP5, dz = az + STEP5;
           const A = h2(i, j), B3 = h2(i + 1, j), C2 = h2(i + 1, j + 1), D = h2(i, j + 1);
           const ia = tv(i, j), ib = tv(i + 1, j), ic = tv(i + 1, j + 1), id = tv(i, j + 1);
           const ca = VC[j * V3 + i], cb = VC[j * V3 + i + 1], c_ = VC[(j + 1) * V3 + i + 1], cd = VC[(j + 1) * V3 + i];
@@ -8649,7 +8659,7 @@ void main() {
         }
       }
       yield;
-      roads(b, x0, z0, (lx, lz) => meshAt(H, M, STEP4, lx, lz));
+      roads(b, x0, z0, (lx, lz) => meshAt(H, M, STEP5, lx, lz));
       yield;
       if (F.ramps || F.pads) features(env2, cx, cz, F);
       if (F.signs !== false && !deps.far) roadsideSigns(env2);
@@ -8683,8 +8693,8 @@ void main() {
       return group;
     };
   }
-  function meshAt(H, M, STEP4, lx, lz) {
-    const N2 = M - 3, lim = N2 + 1 - 1e-6, gx = Math.max(-1, Math.min(lim, lx / STEP4)), gz = Math.max(-1, Math.min(lim, lz / STEP4)), i = Math.floor(gx), j = Math.floor(gz), fx2 = gx - i, fz = gz - j;
+  function meshAt(H, M, STEP5, lx, lz) {
+    const N2 = M - 3, lim = N2 + 1 - 1e-6, gx = Math.max(-1, Math.min(lim, lx / STEP5)), gz = Math.max(-1, Math.min(lim, lz / STEP5)), i = Math.floor(gx), j = Math.floor(gz), fx2 = gx - i, fz = gz - j;
     const k = (j + 1) * M + (i + 1), A = H[k], B3 = H[k + 1], D = H[k + M], C2 = H[k + M + 1];
     if ((i + j & 1) === 0) return fx2 >= fz ? A + (B3 - A) * fx2 + (C2 - B3) * fz : A + (D - A) * fz + (C2 - D) * fx2;
     return fx2 + fz <= 1 ? A + (B3 - A) * fx2 + (D - A) * fz : C2 + (D - C2) * (1 - fx2) + (B3 - C2) * (1 - fz);
@@ -8727,6 +8737,20 @@ void main() {
           b.triOut(a, e, f, c, under);
         };
         strip2(-hw, hw, y0, y1, road);
+        if (hwy && isHwy(Math.round((t0 + t1) / 2 / S)) && !junc) {
+          const c0 = cross(t0) - 12, c1 = cross(t1) - 12;
+          if (c0 * c1 <= 0 && c0 !== c1) {
+            const tb = t0 + seg * c0 / (c0 - c1), bar = (k0, k1) => {
+              const a = pt(tb - 0.25, k0), d = pt(tb - 0.25, k1), e = pt(tb + 0.25, k1), f = pt(tb + 0.25, k0);
+              for (const q of [a, d, e, f]) q[1] = mh(q[0], q[2]) + y0 + 0.03;
+              const under = [a[0], a[1] - 5, a[2]];
+              b.triOut(a, d, e, WHITE3, under);
+              b.triOut(a, e, f, WHITE3, under);
+            };
+            bar(-hw + 0.7, -0.25);
+            bar(0.25, hw - 0.7);
+          }
+        }
         if (hwy && !junc) {
           const at = (k, h2, y) => {
             const p = pt(y === 0 ? t0 : t1, k);
@@ -8774,22 +8798,22 @@ void main() {
         if (px < x0 || px >= x0 + CELL || pz < z0 || pz >= z0 + CELL) continue;
         roadTangent(true, i, pz, t1);
         roadTangent(false, j, px, t2);
-        const wV = halfWidth(i), wH = halfWidth(j), R2 = hV && hH ? 9 : 5.5, road = hV && hH ? ASPHALT2 : DIRT, dy = hV && hH ? 0 : -0.06;
+        const wV = halfWidth(i), wH = halfWidth(j), R3 = hV && hH ? 9 : 5.5, road = hV && hH ? ASPHALT2 : DIRT, dy = hV && hH ? 0 : -0.06;
         const lx = -t1.z, lz = t1.x, mx = -t2.z, mz = t2.x;
         for (const su of [-1, 1]) for (const sv of [-1, 1]) {
           const Kx = px + lx * su * wV + mx * sv * wH, Kz = pz + lz * su * wV + mz * sv * wH;
           const eVx = t1.x * (mx * t1.x + mz * t1.z >= 0 ? sv : -sv), eVz = t1.z * (mx * t1.x + mz * t1.z >= 0 ? sv : -sv);
           const eHx = t2.x * (lx * t2.x + lz * t2.z >= 0 ? su : -su), eHz = t2.z * (lx * t2.x + lz * t2.z >= 0 ? su : -su);
-          const Ox = Kx + (eVx + eHx) * R2, Oz = Kz + (eVz + eHz) * R2;
+          const Ox = Kx + (eVx + eHx) * R3, Oz = Kz + (eVz + eHz) * R3;
           const P3 = (x, z, yy = 0) => [x - x0, mh(x - x0, z - z0) + ROAD_Y + dy + yy, z - z0];
           const K = P3(Kx, Kz), under = [K[0], K[1] - 5, K[2]], N2 = 6;
-          let prev = P3(Kx + eVx * R2, Kz + eVz * R2);
+          let prev = P3(Kx + eVx * R3, Kz + eVz * R3);
           for (let q = 1; q <= N2; q++) {
             const a0 = Math.atan2(-eHz, -eHx), a1 = Math.atan2(-eVz, -eVx);
             let d = a1 - a0;
             if (d > Math.PI) d -= 2 * Math.PI;
             if (d < -Math.PI) d += 2 * Math.PI;
-            const ang = a0 + d * (q / N2), cur2 = P3(Ox + Math.cos(ang) * R2, Oz + Math.sin(ang) * R2);
+            const ang = a0 + d * (q / N2), cur2 = P3(Ox + Math.cos(ang) * R3, Oz + Math.sin(ang) * R3);
             b.triOut(K, prev, cur2, road, under);
             prev = cur2;
           }
@@ -8952,6 +8976,107 @@ void main() {
     }
   });
 
+  // common/world/crops.js
+  function createCrops(ctx2, { models, material: material2, heightAt: heightAt2 }) {
+    const THREE2 = ctx2.THREE;
+    const meshes = {}, group = new THREE2.Group();
+    group.name = "crops";
+    const tmpM = new THREE2.Matrix4(), tmpQ = new THREE2.Quaternion(), tmpP = new THREE2.Vector3(), tmpS = new THREE2.Vector3(), UP = new THREE2.Vector3(0, 1, 0);
+    let lastX = 1e9, lastZ = 1e9, timer = 0, ready = false;
+    function init() {
+      for (const [k, [name]] of Object.entries(SPEC)) {
+        const t = models.has(name) && models.get(name);
+        if (!t) return false;
+        const g = new THREE2.BufferGeometry();
+        g.setAttribute("position", new THREE2.BufferAttribute(t.pos, 3));
+        g.setAttribute("normal", new THREE2.BufferAttribute(t.nor, 3));
+        g.setAttribute("color", new THREE2.BufferAttribute(t.col.map((c) => Math.min(1, 1.6 * Math.pow(c, 0.6))), 3));
+        const m = new THREE2.InstancedMesh(g, material2, CAP[k]);
+        m.count = 0;
+        m.frustumCulled = false;
+        m.castShadow = false;
+        m.name = "crop:" + k;
+        meshes[k] = m;
+        group.add(m);
+      }
+      ctx2.scene.add(group);
+      return true;
+    }
+    const field = (x, z) => noise2(x / 70, z / 70, 11) > 0.6;
+    const kind = (x, z) => noise2(x / 260 + 9, z / 260, 12) > 0.5 ? "corn" : "wheat";
+    function crop(x, z, h2) {
+      if (h2 < SEA + 3 || h2 > 60 || !field(x, z) || biomeAt(x, z, h2) !== "plains") return false;
+      if (nearestRoad(x, z).d < 16 || settlementNear(x, z)) return false;
+      return true;
+    }
+    function rebuild(cx, cz) {
+      const list = { wheat: [], corn: [], lily: [] };
+      const x0 = Math.floor((cx - R2) / STEP3) * STEP3, z0 = Math.floor((cz - R2) / STEP3) * STEP3;
+      for (let x = x0; x < cx + R2; x += STEP3) for (let z = z0; z < cz + R2; z += STEP3) {
+        const gx = Math.round(x / STEP3), gz = Math.round(z / STEP3), jx = (hash2(gx, gz, 1) - 0.5) * 1.2, jz = (hash2(gx, gz, 2) - 0.5) * 1.2, px = x + jx, pz = z + jz, d = Math.hypot(px - cx, pz - cz);
+        if (d > R2) continue;
+        const h2 = heightAt2(px, pz);
+        if (crop(px, pz, h2)) list[kind(px, pz)].push([d, px, h2, pz, hash2(gx, gz, 3) * 6.283, 0.85 + hash2(gx, gz, 4) * 0.35]);
+      }
+      const xl = Math.floor((cx - R2) / LILY_STEP) * LILY_STEP, zl = Math.floor((cz - R2) / LILY_STEP) * LILY_STEP;
+      for (let x = xl; x < cx + R2; x += LILY_STEP) for (let z = zl; z < cz + R2; z += LILY_STEP) {
+        const gx = Math.round(x / LILY_STEP), gz = Math.round(z / LILY_STEP), px = x + (hash2(gx, gz, 5) - 0.5) * 2.2, pz = z + (hash2(gx, gz, 6) - 0.5) * 2.2, d = Math.hypot(px - cx, pz - cz);
+        if (d > R2 || noise2(px / 38, pz / 38, 13) < 0.25 || hash2(gx, gz, 7) > 0.55) continue;
+        const h2 = heightAt2(px, pz);
+        if (h2 < SEA - 1.3 || h2 > SEA - 0.25) continue;
+        list.lily.push([d, px, SEA - 0.02, pz, hash2(gx, gz, 8) * 6.283, 0.8 + hash2(gx, gz, 9) * 0.5]);
+      }
+      for (const k of Object.keys(list)) {
+        const m = meshes[k], a = list[k].sort((p, q) => p[0] - q[0]).slice(0, CAP[k]), [, sh, sv] = SPEC[k];
+        for (let i = 0; i < a.length; i++) {
+          const [, x, y, z, yaw, s] = a[i];
+          tmpQ.setFromAxisAngle(UP, yaw);
+          tmpP.set(x, y - 0.05, z);
+          tmpS.set(sh * s, sv * s, sh * s);
+          tmpM.compose(tmpP, tmpQ, tmpS);
+          m.setMatrixAt(i, tmpM);
+        }
+        m.count = a.length;
+        m.instanceMatrix.needsUpdate = true;
+        m.visible = a.length > 0;
+      }
+    }
+    return {
+      update(dt, cam) {
+        if (!ready) {
+          timer -= dt;
+          if (timer > 0) return;
+          timer = 1;
+          ready = init();
+          if (!ready) return;
+        }
+        timer -= dt;
+        if (timer > 0 && Math.hypot(cam.x - lastX, cam.z - lastZ) < 5) return;
+        timer = 0.35;
+        lastX = cam.x;
+        lastZ = cam.z;
+        rebuild(cam.x, cam.z);
+      },
+      dispose() {
+        ctx2.scene.remove(group);
+        for (const m of Object.values(meshes)) m.geometry.dispose();
+      }
+    };
+  }
+  var CAP, R2, STEP3, LILY_STEP, SPEC;
+  var init_crops = __esm({
+    "common/world/crops.js"() {
+      init_noise();
+      init_shape();
+      init_roads();
+      CAP = { wheat: 40, corn: 30, lily: 36 };
+      R2 = 24;
+      STEP3 = 3.4;
+      LILY_STEP = 3;
+      SPEC = { wheat: ["lib_crop_wheat", 3, 1.1], corn: ["lib_crop_corn", 2.4, 1], lily: ["lib_crop_lily", 1.6, 1] };
+    }
+  });
+
   // common/world/manifest.js
   var manifest;
   var init_manifest = __esm({
@@ -8973,6 +9098,9 @@ void main() {
         "bib-nature-ultimate/WoodLog_Moss": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/WoodLog_Moss.glb" },
         "bib-nature-ultimate/TreeStump_Snow": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/TreeStump_Snow.glb" },
         "bib-nature-ultimate/WoodLog_Snow": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/WoodLog_Snow.glb" },
+        "bib-nature-ultimate/Wheat": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Wheat.glb" },
+        "bib-nature-ultimate/Corn_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Corn_1.glb" },
+        "bib-nature-ultimate/Lilypad": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Lilypad.glb" },
         "bib-nature-ultimate/Flowers": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Flowers.glb" },
         "bib-nature-ultimate/Rock_Snow_1": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Snow_1.glb" },
         "bib-nature-ultimate/Rock_Snow_2": { type: "gltf", url: "../../assets/bibliotheque/nature-ultimate/Rock_Snow_2.glb" },
@@ -9747,6 +9875,7 @@ void main() {
     }
     let farT = 0;
     let surf = null, wetK = 1;
+    const crops = createCrops(ctx2, { models, material: world2, heightAt: (x, z) => api.terrainAt(x, z) });
     const api = {
       quality,
       config: { seed: opts.seed || 0, quality, features: features2, profile },
@@ -9827,9 +9956,9 @@ void main() {
       /** Construit d'avance, derrière l'écran de chargement : d'abord le détail près du départ, puis la vue lointaine, avec un budget de temps (le reste arrive par morceaux en jouant). */
       async prebuild(x, z, radius, onProgress, budgetMs = 8e3) {
         const t0 = performance.now(), ccx = Math.floor(x / CELL), ccz = Math.floor(z / CELL);
-        const ring2 = (R2, near2) => {
-          const n = Math.ceil(R2 / CELL), list = [];
-          for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (Math.hypot((ccx + a + 0.5) * CELL - x, (ccz + b + 0.5) * CELL - z) <= R2) list.push([ccx + a, ccz + b, a * a + b * b]);
+        const ring2 = (R3, near2) => {
+          const n = Math.ceil(R3 / CELL), list = [];
+          for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (Math.hypot((ccx + a + 0.5) * CELL - x, (ccz + b + 0.5) * CELL - z) <= R3) list.push([ccx + a, ccz + b, a * a + b * b]);
           return list.sort((p, q) => p[2] - q[2]);
         };
         const near = ring2(Math.min(radius, nearR() * 0.85)), far = ring2(farR());
@@ -9882,6 +10011,7 @@ void main() {
         }
         farStreamer.update(aheadPos, forward);
         water.update(camPos, time);
+        crops.update(dt, camPos);
         const k = 1 - daylight;
         windows2.color.setRGB(0.22 + 0.78 * k, 0.32 + 0.68 * k, 0.5 + 0.5 * k);
       },
@@ -9897,6 +10027,7 @@ void main() {
       init_cell();
       init_templates();
       init_goofy2();
+      init_crops();
       init_models();
       init_nature();
       init_terrain();
@@ -9943,10 +10074,10 @@ void main() {
       BLUE2 = lin(3835592);
       WOOD2 = lin(8018490);
       DARK2 = lin(2763310);
-      ring = (b, cx, cy, cz, R2, t, col, n = 8, yaw = 0, from = 0, to = 6.2832) => {
+      ring = (b, cx, cy, cz, R3, t, col, n = 8, yaw = 0, from = 0, to = 6.2832) => {
         for (let i = 0; i < n; i++) {
           const a = from + (to - from) * (i + 0.5) / n, len = t;
-          const px = Math.cos(a) * R2, py = Math.sin(a) * R2;
+          const px = Math.cos(a) * R3, py = Math.sin(a) * R3;
           box(b, cx + px * Math.cos(yaw) - t / 2, cy + py - t / 2, cz - px * Math.sin(yaw) - t / 2, t * 1.3, t, t * 1.3, col, 0);
         }
       };
@@ -9978,10 +10109,10 @@ void main() {
           p.circle(0, 0, 6.4, y + 3.2);
         },
         henge(p) {
-          const { b, lx, lz, y, R: R2 } = p;
+          const { b, lx, lz, y, R: R3 } = p;
           for (let i = 0; i < 9; i++) {
-            const a = i / 9 * 6.2832, x = Math.cos(a) * 8, z = Math.sin(a) * 8, h2 = 4 + R2() * 1.2;
-            box(b, lx + x, y - 0.3, lz + z, 1.5, h2, 1.1, shade(STONE3, 0.9 + R2() * 0.2), -a);
+            const a = i / 9 * 6.2832, x = Math.cos(a) * 8, z = Math.sin(a) * 8, h2 = 4 + R3() * 1.2;
+            box(b, lx + x, y - 0.3, lz + z, 1.5, h2, 1.1, shade(STONE3, 0.9 + R3() * 0.2), -a);
             p.circle(x, z, 0.95, y + h2);
           }
           for (const i of [0, 3, 6]) {
@@ -10025,11 +10156,11 @@ void main() {
           p.rect(0, 0, 2.2, 1, y + 1.8);
         },
         mushroom(p) {
-          const { b, lx, lz, y, R: R2 } = p;
+          const { b, lx, lz, y, R: R3 } = p;
           cyl(b, lx, y - 0.2, lz, 1.4, 1, 5.4, 7, lin(15788240));
           blob(b, lx, y + 5.6, lz, 5, 2.8, 5, RED2, 7, 0.07);
           for (let i = 0; i < 7; i++) {
-            const a = R2() * 6.2832, d = 1 + R2() * 2.8;
+            const a = R3() * 6.2832, d = 1 + R3() * 2.8;
             blob(b, lx + Math.cos(a) * d, y + 7.4 - d * 0.28, lz + Math.sin(a) * d, 0.7, 0.35, 0.7, WHITE4, i, 0.05);
           }
           p.circle(0, 0, 1.5, y + 6);
@@ -10473,7 +10604,7 @@ void main() {
             return;
           }
           const x = s.x + cs * wi.x + sn * wi.z, z = s.z - sn * wi.x + cs * wi.z;
-          const a = look[3] * I * (1 + 0.25 * wet) * Math.min(1, (w.len + STEP3) / 1.6);
+          const a = look[3] * I * (1 + 0.25 * wet) * Math.min(1, (w.len + STEP4) / 1.6);
           if (!w.on) {
             w.on = true;
             w.x = x;
@@ -10484,7 +10615,7 @@ void main() {
             return;
           }
           const d = Math.hypot(x - w.x, z - w.z);
-          if (d < STEP3) return;
+          if (d < STEP4) return;
           if (d > 6) {
             w.x = x;
             w.z = z;
@@ -10541,11 +10672,11 @@ void main() {
       }
     };
   }
-  var MAX, STEP3, LOOK;
+  var MAX, STEP4, LOOK;
   var init_skids = __esm({
     "games/libre/drive/skids.js"() {
       MAX = 2600;
-      STEP3 = 0.4;
+      STEP4 = 0.4;
       LOOK = {
         road: [0.02, 0.02, 0.025, 0.8, 0.3, 50],
         dirt: [0.2, 0.15, 0.1, 0.55, 0.36, 25],
@@ -13041,13 +13172,13 @@ void main() {
     }
     const near = [];
     function explode(p, x, y, z, nx, nz) {
-      const owner = p.owner, R2 = p.splash;
-      if (ctx2.events) ctx2.events.emit("weapon:hit", { vehicle: owner, weapon: p.weapon, kind: p.kind, point: { x, y, z }, splash: R2 });
+      const owner = p.owner, R3 = p.splash;
+      if (ctx2.events) ctx2.events.emit("weapon:hit", { vehicle: owner, weapon: p.weapon, kind: p.kind, point: { x, y, z }, splash: R3 });
       fx2.explosion({ x, y: y - 0.4, z }, p.kind === "shell" ? 0.9 : 0.6, { style: owner && owner.style === "voxel" ? "cubes" : "normal" });
-      for (const t of targetsNear(x, y, z, R2 + 4, owner, near)) {
+      for (const t of targetsNear(x, y, z, R3 + 4, owner, near)) {
         const dx = t.x - x, dz = t.z - z, d = Math.hypot(dx, dz) - (t.isVehicle ? t.v.dims.width * 0.5 : t.r || 0.5);
-        if (d > R2) continue;
-        const k = 1 - clamp7(d, 0, R2) / R2, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
+        if (d > R3) continue;
+        const k = 1 - clamp7(d, 0, R3) / R3, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
         const was = t.isVehicle ? t.v.destroyed : false;
         hurtAt(t, hp, info);
         if (t.isVehicle) {
@@ -13631,8 +13762,8 @@ void main() {
   });
 
   // common/vehicles/damage.js
-  function installDamage(R2) {
-    const { THREE: THREE2, ctx: ctx2, v, tpl: tpl2, fx: fx2 } = R2;
+  function installDamage(R3) {
+    const { THREE: THREE2, ctx: ctx2, v, tpl: tpl2, fx: fx2 } = R3;
     const tmpP = new THREE2.Vector3(), tmpN = new THREE2.Vector3(), tmpQ = new THREE2.Quaternion(), tmpC = new THREE2.Vector3(), tmpB = new THREE2.Vector3();
     const sizeK = clamp9(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
     const center = new THREE2.Vector3(0, tpl2.dims.height * 0.45, (tpl2.dims.zFront + tpl2.dims.zBack) / 2);
@@ -13642,9 +13773,9 @@ void main() {
     }
     for (const tag of DETACH) {
       if (tpl2.glb) break;
-      for (const [li, name] of R2.layerNames.entries()) {
+      for (const [li, name] of R3.layerNames.entries()) {
         for (const r of tpl2.layers[name].regions.get(tag) || []) {
-          const it = R2.deformer.items[li];
+          const it = R3.deformer.items[li];
           let x = 0, y = 0, z = 0;
           for (let i = r.start; i < r.start + r.count; i++) {
             x += it.rest[i * 3];
@@ -13657,10 +13788,10 @@ void main() {
       }
     }
     function setGlass(state) {
-      R2.glassState = state;
-      const L3 = tpl2.layers.fixed, it = R2.deformer.items[1], c = new THREE2.Color().set(state === "ok" && tpl2.glassHex !== void 0 ? tpl2.glassHex : GLASS_COL[state]).convertSRGBToLinear();
+      R3.glassState = state;
+      const L3 = tpl2.layers.fixed, it = R3.deformer.items[1], c = new THREE2.Color().set(state === "ok" && tpl2.glassHex !== void 0 ? tpl2.glassHex : GLASS_COL[state]).convertSRGBToLinear();
       for (const r of L3.regions.get("glass") || []) {
-        const col = R2.meshes.fixed.geometry.attributes.color;
+        const col = R3.meshes.fixed.geometry.attributes.color;
         for (let i = r.start; i < r.start + r.count; i++) {
           const t = i / 3 | 0, h2 = Math.sin(t * 12.9898 + 4.1414) * 43758.5453, f = state === "cracked" ? 0.55 + 0.9 * (h2 - Math.floor(h2)) : 1;
           col.setXYZ(i, Math.min(1, c.r * f), Math.min(1, c.g * f), Math.min(1, c.b * f));
@@ -13682,7 +13813,7 @@ void main() {
       geo2.setAttribute("normal", new THREE2.BufferAttribute(a2.nor, 3));
       geo2.setAttribute("color", new THREE2.BufferAttribute(a2.col, 3));
       geo2.computeBoundingSphere();
-      const g = new THREE2.Group(), m = new THREE2.Mesh(geo2, R2.mats.fixed);
+      const g = new THREE2.Group(), m = new THREE2.Mesh(geo2, R3.mats.fixed);
       m.castShadow = true;
       g.add(m);
       const a = tpl2.anchors[tag];
@@ -13693,7 +13824,7 @@ void main() {
       ctx2.scene.add(g);
       tmpB.set(a[0], a[1], a[2]).sub(center).normalize().applyQuaternion(v.group.getWorldQuaternion(tmpQ));
       const s = v.state, k = (push || 4) * (0.7 + Math.random() * 0.6);
-      R2.bits.push({ obj: g, geos: [geo2], vel: new THREE2.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE2.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
+      R3.bits.push({ obj: g, geos: [geo2], vel: new THREE2.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE2.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
       trimBits();
       v.parts[tag] = false;
       return true;
@@ -13701,8 +13832,8 @@ void main() {
     function detach(tag, push, power) {
       if (tpl2.glb) return detachGlb(tag, push, power);
       const parts = [];
-      for (const [li, name] of R2.layerNames.entries()) {
-        const meshes = R2.meshes[name], it = R2.deformer.items[li];
+      for (const [li, name] of R3.layerNames.entries()) {
+        const meshes = R3.meshes[name], it = R3.deformer.items[li];
         for (const r of tpl2.layers[name].regions.get(tag) || []) {
           if (it.dead[r.start]) continue;
           parts.push({ li, name, r, it });
@@ -13731,40 +13862,40 @@ void main() {
         N2.set(it.nor.subarray(r.start * 3, (r.start + r.count) * 3));
         geo2.setAttribute("position", new THREE2.BufferAttribute(P3, 3));
         geo2.setAttribute("normal", new THREE2.BufferAttribute(N2, 3));
-        geo2.setAttribute("color", new THREE2.BufferAttribute(R2.meshes[name].geometry.attributes.color.array.slice(r.start * 3, (r.start + r.count) * 3), 3));
+        geo2.setAttribute("color", new THREE2.BufferAttribute(R3.meshes[name].geometry.attributes.color.array.slice(r.start * 3, (r.start + r.count) * 3), 3));
         geo2.computeBoundingSphere();
         geos.push(geo2);
-        const m = new THREE2.Mesh(geo2, R2.meshes[name].material);
+        const m = new THREE2.Mesh(geo2, R3.meshes[name].material);
         m.castShadow = name === "paint";
         g.add(m);
       }
-      for (const { li, r } of parts) R2.deformer.kill(li, r.start, r.count, cx, cy, cz);
+      for (const { li, r } of parts) R3.deformer.kill(li, r.start, r.count, cx, cy, cz);
       v.group.updateMatrixWorld(true);
       g.position.copy(v.group.localToWorld(tmpC.set(cx, cy, cz)));
       g.quaternion.copy(v.group.getWorldQuaternion(tmpQ));
       ctx2.scene.add(g);
       tmpB.set(cx, cy, cz).sub(center).normalize().applyQuaternion(g.quaternion);
       const s = v.state, k = (push || 4) * (0.7 + Math.random() * 0.6);
-      R2.bits.push({ obj: g, geos, vel: new THREE2.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE2.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
+      R3.bits.push({ obj: g, geos, vel: new THREE2.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE2.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
       trimBits();
       v.parts[tag] = false;
       return true;
     }
     function trimBits() {
-      while (R2.bits.length > 12) freeBit(R2.bits.shift());
+      while (R3.bits.length > 12) freeBit(R3.bits.shift());
     }
     function freeBit(b) {
       ctx2.scene.remove(b.obj);
       if (b.geos) for (const g of b.geos) g.dispose();
     }
     function loseWheel(i, push) {
-      const w = R2.wheels[i];
+      const w = R3.wheels[i];
       if (!w || w.lost) return false;
       w.lost = true;
       w.pivot.visible = false;
       v.wheelsLost++;
       {
-        const sg = R2.sag;
+        const sg = R3.sag;
         sg.tr += (w.x < 0 ? 1 : -1) * 0.06;
         sg.tp += w.front ? -0.045 : 0.035;
         sg.ty -= 0.07;
@@ -13777,30 +13908,30 @@ void main() {
       ctx2.scene.add(g);
       const s = v.state, side = w.x < 0 ? -1 : 1;
       tmpB.set(side, 0, 0).applyQuaternion(g.quaternion);
-      R2.bits.push({ obj: g, geos: null, vel: new THREE2.Vector3(s.vx * 0.9 + tmpB.x * (push || 3), 4 + Math.random() * 4, s.vz * 0.9 + tmpB.z * (push || 3)), spin: new THREE2.Vector3(side * 14, (Math.random() - 0.5) * 4, 0), age: 0, still: false });
+      R3.bits.push({ obj: g, geos: null, vel: new THREE2.Vector3(s.vx * 0.9 + tmpB.x * (push || 3), 4 + Math.random() * 4, s.vz * 0.9 + tmpB.z * (push || 3)), spin: new THREE2.Vector3(side * 14, (Math.random() - 0.5) * 4, 0), age: 0, still: false });
       trimBits();
       return true;
     }
     function startFire(size) {
-      if (R2.flame) {
-        R2.flame.setSize(size);
+      if (R3.flame) {
+        R3.flame.setSize(size);
         return;
       }
-      R2.flame = fx2.flame(R2.hoodAnchor, null, size, { extent: R2.hoodExtent });
+      R3.flame = fx2.flame(R3.hoodAnchor, null, size, { extent: R3.hoodExtent });
     }
     function setBurn(level) {
-      if (R2.burn === level) return;
-      R2.burn = level;
-      R2.meshes.paint.material = R2.mats.paint(v.color, level);
+      if (R3.burn === level) return;
+      R3.burn = level;
+      R3.meshes.paint.material = R3.mats.paint(v.color, level);
       if (tpl2.glb) {
-        const col = R2.meshes.fixed.geometry.attributes.color, src = tpl2.layers.fixed.col, k = level === 0 ? 1 : level === 1 ? 0.6 : 0.28, glass = tpl2.layers.fixed.regions.get("glass") || [];
+        const col = R3.meshes.fixed.geometry.attributes.color, src = tpl2.layers.fixed.col, k = level === 0 ? 1 : level === 1 ? 0.6 : 0.28, glass = tpl2.layers.fixed.regions.get("glass") || [];
         const isGlass = (i) => glass.some((r) => i >= r.start && i < r.start + r.count);
         for (let i = 0; i < src.length / 3; i++) if (!isGlass(i)) col.setXYZ(i, src[i * 3] * k, src[i * 3 + 1] * k, src[i * 3 + 2] * k);
         col.needsUpdate = true;
       }
     }
     function lampsOff() {
-      R2.lampsForced = true;
+      R3.lampsForced = true;
     }
     v.damage = function damage(info) {
       if (!info) return;
@@ -13817,14 +13948,14 @@ void main() {
       tmpN.y *= 0.5;
       tmpN.normalize();
       if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();
-      const depth = clamp9((0.03 + impulse * 7e-3) * sizeK, 0.04, R2.maxDepth), radius = clamp9((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+      const depth = clamp9((0.03 + impulse * 7e-3) * sizeK, 0.04, R3.maxDepth), radius = clamp9((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
       if (impulse < 4.5 && !info.force) {
-      } else if (!v.destroyed || info.force) R2.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
-      v.dent = R2.deformer.total;
+      } else if (!v.destroyed || info.force) R3.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
+      v.dent = R3.deformer.total;
       const wp = v.group.localToWorld(tmpC.copy(tmpP));
       const crash = { vehicle: v, impulse, point: wp.clone() };
-      if (impulse >= 2.5 && R2.crashCd <= 0) {
-        R2.crashCd = 0.12;
+      if (impulse >= 2.5 && R3.crashCd <= 0) {
+        R3.crashCd = 0.12;
         fx2.sparks(wp, { x: info.normal ? info.normal.x : 0, y: 0, z: info.normal ? info.normal.z : 0 }, Math.min(26, 4 + Math.floor(impulse * 0.8)));
         if (impulse > 10) fx2.debris(wp, [v.color, 1382170, 10134944], Math.min(14, Math.floor(impulse * 0.5)), { style: v.style === "voxel" ? "cubes" : "shards", speed: 4 + impulse * 0.2, size: 0.8 });
         ctx2.events.emit("vehicle:crash", crash);
@@ -13834,9 +13965,9 @@ void main() {
         if (!pc || v.parts[tag] === false) continue;
         if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp9((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
       }
-      if (impulse > 9 && R2.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
-      if (impulse > 22) for (let i = 0; i < R2.wheels.length; i++) {
-        const w = R2.wheels[i];
+      if (impulse > 9 && R3.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
+      if (impulse > 22) for (let i = 0; i < R3.wheels.length; i++) {
+        const w = R3.wheels[i];
         if (Math.hypot(w.x - tmpP.x, w.z - tmpP.z) < 1.4 && Math.random() < 0.45) {
           loseWheel(i, 2 + impulse * 0.1);
           break;
@@ -13856,12 +13987,12 @@ void main() {
       v.perfK = (ratio >= 0.35 ? 1 : 0.72 + ratio / 0.35 * 0.28) * Math.pow(0.88, v.wheelsLost);
       if (v.destroyed) return;
       if (ratio < 0.4) startFire(0.7 + (0.4 - ratio) * 2.6);
-      else if (R2.flame) {
-        R2.flame.stop();
-        R2.flame = null;
+      else if (R3.flame) {
+        R3.flame.stop();
+        R3.flame = null;
       }
     }
-    R2.refreshHealth = refreshHealth;
+    R3.refreshHealth = refreshHealth;
     v.hurt = function hurt(hp, info = {}) {
       if (v.invulnerable || v.destroyed || hp <= 0) return 0;
       const loss = hp * v.damageScale, before = v.hp;
@@ -13885,13 +14016,13 @@ void main() {
       if (Math.random() < 0.6) detach("bumper_f", 5);
       if (Math.random() < 0.5) detach("bumper_r", 5);
       const n = 1 + (Math.random() < 0.5 ? 1 : 0);
-      for (let k = 0; k < n; k++) loseWheel(Math.random() * R2.wheels.length | 0, 5);
-      R2.deformer.push(0, tpl2.dims.height * 0.7, tpl2.dims.zFront + 0.6, 0, -0.3, 1, 1.1, R2.maxDepth * 0.8);
+      for (let k = 0; k < n; k++) loseWheel(Math.random() * R3.wheels.length | 0, 5);
+      R3.deformer.push(0, tpl2.dims.height * 0.7, tpl2.dims.zFront + 0.6, 0, -0.3, 1, 1.1, R3.maxDepth * 0.8);
       setGlass("burnt");
       setBurn(2);
       lampsOff();
       startFire(1.5);
-      R2.wreckT = 0;
+      R3.wreckT = 0;
       v.state.vy = Math.max(v.state.vy, 4.5);
       v.state.onGround = false;
       v.state.vx *= 0.6;
@@ -13905,36 +14036,36 @@ void main() {
       v.hp = Math.min(v.maxHp, v.hp + amount);
       if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
       else if (v.hp > before) {
-        R2.deformer.relax(clamp9((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
-        v.dent = R2.deformer.total;
+        R3.deformer.relax(clamp9((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
+        v.dent = R3.deformer.total;
         refreshHealth();
       }
     };
     function fullReset() {
-      for (const it of R2.deformer.items) {
+      for (const it of R3.deformer.items) {
         it.dead.fill(0);
       }
-      R2.deformer.relax(1);
-      for (const b of R2.bits) freeBit(b);
-      R2.bits.length = 0;
-      for (const w of R2.wheels) {
+      R3.deformer.relax(1);
+      for (const b of R3.bits) freeBit(b);
+      R3.bits.length = 0;
+      for (const w of R3.wheels) {
         w.lost = false;
         w.pivot.visible = true;
       }
-      Object.assign(R2.sag, { tp: 0, tr: 0, ty: 0 });
+      Object.assign(R3.sag, { tp: 0, tr: 0, ty: 0 });
       v.wheelsLost = 0;
       v.pull = 0;
       v.destroyed = false;
       v.perfK = 1;
       v.dent = 0;
-      R2.lampsForced = false;
-      R2.exploded = false;
+      R3.lampsForced = false;
+      R3.exploded = false;
       for (const tag of DETACH) v.parts[tag] = true;
       setGlass("ok");
       setBurn(0);
-      if (R2.flame) {
-        R2.flame.stop();
-        R2.flame = null;
+      if (R3.flame) {
+        R3.flame.stop();
+        R3.flame = null;
       }
       v.hp = v.maxHp;
     }
@@ -13946,46 +14077,46 @@ void main() {
       }
       const done = [];
       if (what === "wheels") {
-        for (const w of R2.wheels) if (w.lost) {
+        for (const w of R3.wheels) if (w.lost) {
           w.lost = false;
           w.pivot.visible = true;
           v.wheelsLost = Math.max(0, v.wheelsLost - 1);
           done.push("roue");
         }
         v.pull = 0;
-        Object.assign(R2.sag, { tp: 0, tr: 0, ty: 0 });
+        Object.assign(R3.sag, { tp: 0, tr: 0, ty: 0 });
         refreshHealth();
       } else if (what === "parts") {
         for (const tag of DETACH) if (v.parts[tag] === false) {
-          if (!tpl2.glb) for (const [li, name] of R2.layerNames.entries()) for (const r of tpl2.layers[name].regions.get(tag) || []) R2.deformer.revive(li, r.start, r.count);
+          if (!tpl2.glb) for (const [li, name] of R3.layerNames.entries()) for (const r of tpl2.layers[name].regions.get(tag) || []) R3.deformer.revive(li, r.start, r.count);
           v.parts[tag] = true;
           done.push(tag);
         }
       } else if (what === "glass") {
-        if (R2.glassState !== "ok") {
+        if (R3.glassState !== "ok") {
           setGlass("ok");
           done.push("vitres");
         }
       } else if (what === "paint") {
-        R2.deformer.cleanPaint();
+        R3.deformer.cleanPaint();
         done.push("peinture");
       } else if (what === "dents") {
-        R2.deformer.relax(1);
+        R3.deformer.relax(1);
         v.dent = 0;
         done.push("t\xF4le");
       } else if (what === "fire") {
-        if (R2.flame) {
-          R2.flame.stop();
-          R2.flame = null;
+        if (R3.flame) {
+          R3.flame.stop();
+          R3.flame = null;
         }
-        R2.burnT = 0;
+        R3.burnT = 0;
         setBurn(0);
         done.push("feu");
       }
       return done;
     };
     v.condition = function condition() {
-      return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R2.glassState, burning: !!R2.flame, burn: R2.burn, destroyed: v.destroyed };
+      return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R3.glassState, burning: !!R3.flame, burn: R3.burn, destroyed: v.destroyed };
     };
     v.repairCost = function repairCost2(prices) {
       const p = { hp: 2, wheel: 80, part: 40, glass: 30, dent: 60, ...prices || {} }, c = v.condition();
@@ -14002,25 +14133,25 @@ void main() {
         if (p.yaw !== void 0) s.yaw = p.yaw;
       }
     };
-    R2.sparkT = 0;
-    R2.updateDamage = function(dt) {
-      R2.crashCd -= dt;
+    R3.sparkT = 0;
+    R3.updateDamage = function(dt) {
+      R3.crashCd -= dt;
       if (!v.destroyed && v.hp / v.maxHp < 0.3 && Math.abs(v.state.speed) > 6 && v.state.onGround) {
-        R2.sparkT -= dt;
-        if (R2.sparkT <= 0) {
-          R2.sparkT = 0.25 + Math.random() * 0.35;
+        R3.sparkT -= dt;
+        if (R3.sparkT <= 0) {
+          R3.sparkT = 0.25 + Math.random() * 0.35;
           v.group.updateMatrixWorld(true);
           const w = v.group.localToWorld(tmpC.set((Math.random() - 0.5) * W * 0.8, 0.15, tpl2.dims.zBack - 0.4));
           fx2.sparks(w, { x: -Math.sin(v.state.yaw) * -0.3, y: 0, z: -Math.cos(v.state.yaw) * -0.3 }, 5);
         }
       }
       const G4 = v.world && v.world.groundAt ? v.world.groundAt : fx2.ground;
-      for (let i = R2.bits.length - 1; i >= 0; i--) {
-        const b = R2.bits[i];
+      for (let i = R3.bits.length - 1; i >= 0; i--) {
+        const b = R3.bits[i];
         b.age += dt;
         if (b.age > 14) {
           freeBit(b);
-          R2.bits.splice(i, 1);
+          R3.bits.splice(i, 1);
           continue;
         }
         if (b.still) continue;
@@ -14044,33 +14175,33 @@ void main() {
           }
         }
       }
-      if (R2.flame) {
+      if (R3.flame) {
         if (v.destroyed) {
-          R2.wreckT += dt;
-          if (R2.wreckT > 16) {
-            R2.flame.stop();
-            R2.flame = null;
-          } else R2.flame.setSize(1.5 * (1 - R2.wreckT / 18));
+          R3.wreckT += dt;
+          if (R3.wreckT > 16) {
+            R3.flame.stop();
+            R3.flame = null;
+          } else R3.flame.setSize(1.5 * (1 - R3.wreckT / 18));
         } else if (v.hp / v.maxHp < 0.4) {
-          R2.burnT += dt;
-          setBurn(R2.burnT > 25 ? 2 : R2.burnT > 8 ? 1 : R2.burn);
+          R3.burnT += dt;
+          setBurn(R3.burnT > 25 ? 2 : R3.burnT > 8 ? 1 : R3.burn);
         }
       }
     };
     v.dispose = function dispose() {
-      if (R2.disposed) return;
-      R2.disposed = true;
+      if (R3.disposed) return;
+      R3.disposed = true;
       for (const t of Object.keys(v.weapons || {})) v.unmountWeapon(t);
       vehicleCollisions(ctx2).remove(v);
-      if (R2.flame) R2.flame.stop();
-      for (const b of R2.bits) freeBit(b);
-      R2.bits.length = 0;
+      if (R3.flame) R3.flame.stop();
+      for (const b of R3.bits) freeBit(b);
+      R3.bits.length = 0;
       v.group.parent && v.group.parent.remove(v.group);
-      for (const name of R2.layerNames) R2.meshes[name].geometry.dispose();
-      for (const p of R2.pieceGeos) p.dispose();
+      for (const name of R3.layerNames) R3.meshes[name].geometry.dispose();
+      for (const p of R3.pieceGeos) p.dispose();
     };
-    R2.setGlass = setGlass;
-    R2.setBurn = setBurn;
+    R3.setGlass = setGlass;
+    R3.setBurn = setBurn;
   }
   var clamp9, GLASS_COL, DETACH;
   var init_damage = __esm({
@@ -14244,12 +14375,12 @@ void main() {
     const tpl2 = getTemplate(THREE2, model, style, spec.detail || "normal", spec.source || "auto", tier), mats2 = sharedMaterials(THREE2, style), fx2 = spec.fx || createFx(ctx2);
     const hex3 = spec.color != null ? spec.color : rs.color ?? 13421772;
     const stats = { ...rs.stats || { engine: 3, protection: 3, life: 3 } };
-    const R2 = { ctx: ctx2, THREE: THREE2, tpl: tpl2, fx: fx2, mats: mats2, style, layerNames: ["paint", "fixed", "lamp"], meshes: {}, wheels: [], pieces: [], pieceGeos: [], bits: [], burn: 0, burnT: 0, crashCd: 0, glassState: "ok", lampCol: {}, lampsForced: false, flame: null, disposed: false, now: 0, turret: 0, interior: null };
+    const R3 = { ctx: ctx2, THREE: THREE2, tpl: tpl2, fx: fx2, mats: mats2, style, layerNames: ["paint", "fixed", "lamp"], meshes: {}, wheels: [], pieces: [], pieceGeos: [], bits: [], burn: 0, burnT: 0, crashCd: 0, glassState: "ok", lampCol: {}, lampsForced: false, flame: null, disposed: false, now: 0, turret: 0, interior: null };
     const group = new THREE2.Group();
     group.name = "vehicle:" + model;
     group.rotation.order = "YXZ";
     const lo = [9, 9, 9], hi = [-9, -9, -9];
-    for (const name of R2.layerNames) {
+    for (const name of R3.layerNames) {
       const L3 = tpl2.layers[name], g = new THREE2.BufferGeometry();
       g.setAttribute("position", new THREE2.BufferAttribute(L3.pos.slice(), 3));
       g.setAttribute("normal", new THREE2.BufferAttribute(L3.nor.slice(), 3));
@@ -14259,14 +14390,14 @@ void main() {
       const m = new THREE2.Mesh(g, name === "paint" ? mats2.paint(hex3, 0) : mats2[name]);
       m.castShadow = name === "paint";
       group.add(m);
-      R2.meshes[name] = m;
+      R3.meshes[name] = m;
       for (let i = 0; i < L3.pos.length; i += 3) for (let k = 0; k < 3; k++) {
         lo[k] = Math.min(lo[k], L3.pos[i + k]);
         hi[k] = Math.max(hi[k], L3.pos[i + k]);
       }
     }
-    R2.maxDepth = clamp10(tpl2.dims.width * 0.12, 0.1, 0.24);
-    R2.deformer = createDeformer(R2.layerNames.map((n) => R2.meshes[n]), { scuff: tpl2.glb && !tpl2.paintable ? [0, 1] : [0], glass: tpl2.layers.fixed.regions.get("glass") || [], maxDepth: R2.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
+    R3.maxDepth = clamp10(tpl2.dims.width * 0.12, 0.1, 0.24);
+    R3.deformer = createDeformer(R3.layerNames.map((n) => R3.meshes[n]), { scuff: tpl2.glb && !tpl2.paintable ? [0, 1] : [0], glass: tpl2.layers.fixed.regions.get("glass") || [], maxDepth: R3.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
     const ww = rs.wheelW ?? (style === "voxel" ? 0.34 : 0.3);
     tpl2.wheels.forEach(([x, z, front, r], wi) => {
       const pivot = new THREE2.Group();
@@ -14274,7 +14405,7 @@ void main() {
       const mesh = new THREE2.Mesh(tpl2.wheelGeos ? tpl2.wheelGeos[wi] : wheelGeometry(THREE2, r, ww, style), mats2.wheel);
       pivot.add(mesh);
       group.add(pivot);
-      R2.wheels.push({ x, z, r, front: !!front, pivot, mesh, lost: false });
+      R3.wheels.push({ x, z, r, front: !!front, pivot, mesh, lost: false });
     });
     for (const p of rs.pieces || []) {
       const g = pieceGeometry(THREE2, p), pivot = new THREE2.Group();
@@ -14290,19 +14421,19 @@ void main() {
         disc.visible = false;
         disc.renderOrder = 4;
         pivot.add(disc);
-        R2.pieceGeos.push(dg);
+        R3.pieceGeos.push(dg);
       }
-      R2.pieces.push({ name: p.name, spin: p.spin, pivot, disc });
-      R2.pieceGeos.push(g);
+      R3.pieces.push({ name: p.name, spin: p.spin, pivot, disc });
+      R3.pieceGeos.push(g);
     }
-    R2.hoodAnchor = new THREE2.Group();
-    R2.hoodAnchor.position.set(...tpl2.hoodAnchor);
-    group.add(R2.hoodAnchor);
-    R2.hoodExtent = tpl2.hoodExtent;
-    const lampMesh = R2.meshes.lamp, lampRegions = tpl2.layers.lamp.regions, cc = new THREE2.Color();
+    R3.hoodAnchor = new THREE2.Group();
+    R3.hoodAnchor.position.set(...tpl2.hoodAnchor);
+    group.add(R3.hoodAnchor);
+    R3.hoodExtent = tpl2.hoodExtent;
+    const lampMesh = R3.meshes.lamp, lampRegions = tpl2.layers.lamp.regions, cc = new THREE2.Color();
     function setLamp(tag, h2) {
-      if (R2.lampCol[tag] === h2) return;
-      R2.lampCol[tag] = h2;
+      if (R3.lampCol[tag] === h2) return;
+      R3.lampCol[tag] = h2;
       const col = lampMesh.geometry.attributes.color;
       cc.set(h2).convertSRGBToLinear();
       for (const r of lampRegions.get(tag) || []) for (let i = r.start; i < r.start + r.count; i++) col.setXYZ(i, cc.r, cc.g, cc.b);
@@ -14319,16 +14450,16 @@ void main() {
       return sp;
     };
     const Lp = tpl2.lamps, wantHalos = !!spec.halos, top = tpl2.dims.height;
-    R2.halos = { head: [], tail: [], rev: [], sirenA: null, sirenB: null };
+    R3.halos = { head: [], tail: [], rev: [], sirenA: null, sirenB: null };
     if (wantHalos) for (const s of rs.bike ? [0] : [-1, 1]) {
-      R2.halos.head.push(halo(16773824, 1.5, s * Lp.lx, Lp.ly, Lp.hz - 0.12));
-      R2.halos.tail.push(halo(16722458, 0.9, s * Lp.lx, Lp.ly + 0.02, Lp.tz + 0.1));
-      R2.halos.rev.push(halo(16777215, 0.7, s * Lp.lx * 0.7, Lp.ly - 0.2, Lp.tz + 0.1));
+      R3.halos.head.push(halo(16773824, 1.5, s * Lp.lx, Lp.ly, Lp.hz - 0.12));
+      R3.halos.tail.push(halo(16722458, 0.9, s * Lp.lx, Lp.ly + 0.02, Lp.tz + 0.1));
+      R3.halos.rev.push(halo(16777215, 0.7, s * Lp.lx * 0.7, Lp.ly - 0.2, Lp.tz + 0.1));
     }
     if (rs.siren || spec.siren) {
       const zc = tpl2.interior.roofZ0 !== void 0 ? (tpl2.interior.roofZ0 + tpl2.interior.roofZ1) / 2 : (tpl2.dims.zFront + tpl2.dims.zBack) / 2;
-      R2.halos.sirenA = halo(16724016, 1.8, -0.3, top + 0.12, zc);
-      R2.halos.sirenB = halo(3824383, 1.8, 0.3, top + 0.12, zc);
+      R3.halos.sirenA = halo(16724016, 1.8, -0.3, top + 0.12, zc);
+      R3.halos.sirenB = halo(3824383, 1.8, 0.3, top + 0.12, zc);
     }
     const P3 = resolvePreset(spec.physics || "arcade", rs.handling, stats);
     const v = {
@@ -14345,7 +14476,7 @@ void main() {
       color: hex3,
       P: P3,
       dims: tpl2.dims,
-      wheelsInfo: R2.wheels,
+      wheelsInfo: R3.wheels,
       state: initState({}),
       world: spec.world || null,
       maxHp: spec.hp ?? Math.round((20 + 40 * stats.life) * (P3.hpMul || 1) * (spec.durability ?? 1)),
@@ -14373,9 +14504,9 @@ void main() {
       paintable: tpl2.glb ? tpl2.paintable : true
     };
     v.hp = v.maxHp;
-    R2.v = v;
-    installDamage(R2);
-    R2.refreshHealth();
+    R3.v = v;
+    installDamage(R3);
+    R3.refreshHealth();
     v.ram = (other, point, normal, relSpeed) => {
       const mul2 = (me, nx, nz) => {
         const cm = me.contactMul;
@@ -14401,14 +14532,14 @@ void main() {
       if (view === "interior") nv.setView("interior");
       return nv;
     };
-    R2.nW = 0;
+    R3.nW = 0;
     v.weapons = {};
     v.contactMul = { front: 1, side: 1, rear: 1 };
     v.mountWeapon = (type, o) => {
       if (v.weapons[type]) v.unmountWeapon(type);
       const w = createWeapon(ctx2, v, type, o);
       v.weapons[type] = w;
-      R2.nW = Object.keys(v.weapons).length;
+      R3.nW = Object.keys(v.weapons).length;
       w.applyContact();
       return w;
     };
@@ -14417,7 +14548,7 @@ void main() {
       if (!w) return false;
       w.dispose();
       delete v.weapons[type];
-      R2.nW = Object.keys(v.weapons).length;
+      R3.nW = Object.keys(v.weapons).length;
       v.contactMul.front = 1;
       v.contactMul.side = 1;
       for (const o of Object.values(v.weapons)) o.applyContact();
@@ -14435,7 +14566,7 @@ void main() {
     };
     v.setColor = (h2) => {
       v.color = h2;
-      R2.meshes.paint.material = mats2.paint(h2, R2.burn);
+      R3.meshes.paint.material = mats2.paint(h2, R3.burn);
     };
     v.setHeadlights = (on) => {
       v.headlights = !!on;
@@ -14454,24 +14585,24 @@ void main() {
       v.state.z -= dz;
       group.position.x -= dx;
       group.position.z -= dz;
-      for (const b of R2.bits) {
+      for (const b of R3.bits) {
         b.obj.position.x -= dx;
         b.obj.position.z -= dz;
       }
     };
     Object.defineProperty(v, "interior", { get() {
-      if (!R2.interior) {
-        R2.interior = buildInterior(THREE2, tpl2, style);
-        group.add(R2.interior.group);
+      if (!R3.interior) {
+        R3.interior = buildInterior(THREE2, tpl2, style);
+        group.add(R3.interior.group);
       }
-      return R2.interior;
+      return R3.interior;
     } });
     v.setView = (view) => {
       const inside = view === "interior";
       v.view = inside ? "interior" : "exterior";
       v.interior.group.visible = inside;
       fx2.setInteriorView(inside);
-      for (const k of ["head", "tail", "rev"]) for (const sp of R2.halos[k]) if (inside) sp.visible = false;
+      for (const k of ["head", "tail", "rev"]) for (const sp of R3.halos[k]) if (inside) sp.visible = false;
       return v.view;
     };
     v.getInteriorPose = (outPos, outQuat) => {
@@ -14483,15 +14614,15 @@ void main() {
     };
     const aq = new THREE2.Quaternion(), dq = new THREE2.Quaternion(), eul = new THREE2.Euler(0, 0, 0, "YXZ"), de = new THREE2.Euler(0, 0, 0, "XYZ");
     const wrap2 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-    R2.air = null;
-    R2.sag = { p: 0, r: 0, y: 0, tp: 0, tr: 0, ty: 0 };
+    R3.air = null;
+    R3.sag = { p: 0, r: 0, y: 0, tp: 0, tr: 0, ty: 0 };
     function airAttitude(dt, c) {
       const s = v.state, P4 = v.P;
-      if (!R2.air) {
-        R2.air = { w: { x: 0, y: 0, z: 0 }, ap: 0, ar: 0, ay: 0 };
+      if (!R3.air) {
+        R3.air = { w: { x: 0, y: 0, z: 0 }, ap: 0, ar: 0, ay: 0 };
         aq.setFromEuler(eul.set(s.pitch, s.yaw, s.roll, "YXZ"));
       }
-      const stunt = s.airTime > 0.22 && !v.destroyed, a = R2.air;
+      const stunt = s.airTime > 0.22 && !v.destroyed, a = R3.air;
       const pin = stunt ? c.pitch !== void 0 ? c.pitch : -(c.throttle || 0) : 0, rin = stunt ? c.roll !== void 0 ? c.roll : c.steer || 0 : 0, yin = stunt ? c.yaw || 0 : 0;
       const k = Math.min(1, dt * (pin || rin || yin ? 6 : 2.2));
       a.w.x += (pin * P4.airPitch - a.w.x) * k;
@@ -14509,8 +14640,8 @@ void main() {
       group.quaternion.copy(aq);
     }
     function landAttitude() {
-      const s = v.state, a = R2.air;
-      R2.air = null;
+      const s = v.state, a = R3.air;
+      R3.air = null;
       eul.setFromQuaternion(aq, "YXZ");
       const pitch = wrap2(eul.x), roll = wrap2(eul.z), upright = Math.cos(pitch) * Math.cos(roll);
       const flips = Math.floor(Math.abs(a.ap) / 6.283 + 0.35), rolls = Math.floor(Math.abs(a.ar) / 6.283 + 0.35), spins = Math.floor(Math.abs(a.ay) / 6.283 + 0.35);
@@ -14532,9 +14663,9 @@ void main() {
     const tp = new THREE2.Vector3();
     let markDist = 0;
     v.step = function step(dt, controls) {
-      if (R2.disposed) return v.state;
+      if (R3.disposed) return v.state;
       const c = controls || {}, s = v.state;
-      R2.now += dt;
+      R3.now += dt;
       pvx = s.vx;
       pvz = s.vz;
       const hit = v.kind === "heli" ? stepHeli(v, dt, c) : stepGround(v, dt, c);
@@ -14543,8 +14674,8 @@ void main() {
       group.position.set(s.x, s.y, s.z);
       if (inAir) airAttitude(dt, c);
       else {
-        if (R2.air) landAttitude();
-        const sg = R2.sag, k = Math.min(1, dt * 5);
+        if (R3.air) landAttitude();
+        const sg = R3.sag, k = Math.min(1, dt * 5);
         sg.p += (sg.tp - sg.p) * k;
         sg.r += (sg.tr - sg.r) * k;
         sg.y += (sg.ty - sg.y) * k;
@@ -14557,7 +14688,7 @@ void main() {
       if (v.kind === "heli" && v.destroyed && s.landed > 4) {
       }
       const cam = ctx2.camera, far = cam ? tp.copy(cam.position).sub(group.position).lengthSq() > 4900 : false;
-      for (const w of R2.wheels) {
+      for (const w of R3.wheels) {
         if (w.lost) continue;
         w.pivot.visible = !far;
         if (!far) {
@@ -14565,20 +14696,20 @@ void main() {
           if (w.front && v.kind !== "tank") w.pivot.rotation.y = -s.steer * 0.5;
         }
       }
-      R2.meshes.paint.castShadow = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
-      for (const p of R2.pieces) {
+      R3.meshes.paint.castShadow = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
+      for (const p of R3.pieces) {
         if (p.disc) p.disc.visible = s.rotorSpeed > 16;
         if (p.spin === "y") p.pivot.rotation.y = s.rotor;
         else if (p.spin === "x") p.pivot.rotation.x = s.rotor * 1.2;
         else if (p.spin === "aim") {
           const want = c.aim !== void 0 ? c.aim - s.yaw : 0;
-          let d = want - R2.turret;
+          let d = want - R3.turret;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          R2.turret += clamp10(d, -2.2 * dt, 2.2 * dt);
-          p.pivot.rotation.y = R2.turret;
+          R3.turret += clamp10(d, -2.2 * dt, 2.2 * dt);
+          p.pivot.rotation.y = R3.turret;
         }
       }
-      if (R2.nW) {
+      if (R3.nW) {
         for (const k in v.weapons) v.weapons[k].update(dt, c);
         weaponSystem(ctx2).update(dt);
       }
@@ -14588,21 +14719,21 @@ void main() {
         if (markDist > 0.55) {
           markDist = 0;
           const sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
-          for (const w of R2.wheels) if (!w.front && !w.lost) fx2.tireMark(s.x + cs * w.x + sn * w.z, s.y, s.z - sn * w.x + cs * w.z, s.yaw, 0.24, 0.75);
-          if (!R2.wheels.length && tpl2.rearMarks) for (const [mx, mz] of tpl2.rearMarks) fx2.tireMark(s.x + cs * mx + sn * mz, s.y, s.z - sn * mx + cs * mz, s.yaw, 0.24, 0.75);
+          for (const w of R3.wheels) if (!w.front && !w.lost) fx2.tireMark(s.x + cs * w.x + sn * w.z, s.y, s.z - sn * w.x + cs * w.z, s.yaw, 0.24, 0.75);
+          if (!R3.wheels.length && tpl2.rearMarks) for (const [mx, mz] of tpl2.rearMarks) fx2.tireMark(s.x + cs * mx + sn * mz, s.y, s.z - sn * mx + cs * mz, s.yaw, 0.24, 0.75);
         }
       }
-      if (R2.deformer.process(2)) v.dent = R2.deformer.total;
-      R2.updateDamage(dt);
-      if (R2.interior && R2.interior.group.visible) {
+      if (R3.deformer.process(2)) v.dent = R3.deformer.total;
+      R3.updateDamage(dt);
+      if (R3.interior && R3.interior.group.visible) {
         const axw = (s.vx - pvx) / dt, azw = (s.vz - pvz) / dt, fx_ = -Math.sin(s.yaw), fz_ = -Math.cos(s.yaw);
-        R2.interior.update(dt, axw * Math.cos(s.yaw) + azw * -Math.sin(s.yaw), axw * fx_ + azw * fz_, s.steer);
+        R3.interior.update(dt, axw * Math.cos(s.yaw) + azw * -Math.sin(s.yaw), axw * fx_ + azw * fz_, s.steer);
       }
       fx2.autoUpdate(dt);
       return s;
     };
     function updateLamps() {
-      if (R2.lampsForced || v.destroyed) {
+      if (R3.lampsForced || v.destroyed) {
         for (const t of ["head", "tail", "rev", "siren_a", "siren_b"]) setLamp(t, LAMP.dead);
         setHalos(false, false, false, 0);
         return;
@@ -14613,7 +14744,7 @@ void main() {
       setLamp("rev", s.reversing ? LAMP.revOn : LAMP.revOff);
       let ph = -1;
       if (v.siren) {
-        ph = R2.now * 3 % 1 < 0.5 ? 0 : 1;
+        ph = R3.now * 3 % 1 < 0.5 ? 0 : 1;
         setLamp("siren_a", ph === 0 ? LAMP.sirenA[0] : LAMP.sirenA[1]);
         setLamp("siren_b", ph === 1 ? LAMP.sirenB[0] : LAMP.sirenB[1]);
       } else {
@@ -14624,23 +14755,23 @@ void main() {
     }
     function setHalos(head, tail, rev, ph) {
       const inside = v.view === "interior";
-      for (const sp of R2.halos.head) sp.visible = head && !inside;
-      for (const sp of R2.halos.tail) {
+      for (const sp of R3.halos.head) sp.visible = head && !inside;
+      for (const sp of R3.halos.tail) {
         sp.visible = tail && !inside;
         const k = v.state.braking ? 1.5 : 0.7;
         sp.scale.set(k, k, 1);
       }
-      for (const sp of R2.halos.rev) sp.visible = rev && !inside;
-      if (R2.halos.sirenA) {
-        R2.halos.sirenA.visible = ph === 0;
-        R2.halos.sirenB.visible = ph === 1;
+      for (const sp of R3.halos.rev) sp.visible = rev && !inside;
+      if (R3.halos.sirenA) {
+        R3.halos.sirenA.visible = ph === 0;
+        R3.halos.sirenB.visible = ph === 1;
       }
     }
     updateLamps();
     v.place(0, 0, 0, 0);
     if (spec.parent !== false && ctx2.scene) ctx2.scene.add(group);
     if (spec.parent !== false && spec.collide !== false) vehicleCollisions(ctx2).add(v);
-    v._R = R2;
+    v._R = R3;
     return v;
   }
   var clamp10, LAMP;
@@ -15851,7 +15982,7 @@ ${K.spin} vrille`);
         if (beams) beams.dispose();
         if (stuntHud) stuntHud.destroy();
         if (tracker) tracker.dispose();
-        veh = createVehicle(ctx2, { model: spec.model, style: "lowpoly", color: spec.color, physics: "realistic", detail: "high", halos: true, world: vworld });
+        veh = createVehicle(ctx2, { model: spec.model, style: "lowpoly", color: spec.color, physics: "realistic", detail: "normal", halos: true, world: vworld });
         Object.assign(veh.P, { accel: 90, maxRoad: 204, maxOff: 138, brake: 96, steerRate: 2, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
         Reflect.set(globalThis, "__rw", { veh });
         baseP = { accel: veh.P.accel, maxRoad: veh.P.maxRoad, maxOff: veh.P.maxOff, latOff: veh.P.latOff, restitution: veh.P.restitution };
@@ -19324,7 +19455,7 @@ ${K.spin} vrille`);
       update(dt, info) {
         me = info;
         hud2.set("speed", info.speedKmh === null ? null : Math.round(info.speedKmh));
-        hud2.set("timer", hhmm(info.hour));
+        hud2.set("timer", null);
         if (info.hintText !== hint) {
           hint = info.hintText;
           hud2.set("hint", hint || null);
@@ -19411,7 +19542,8 @@ ${K.spin} vrille`);
         for (const [key2, v] of Object.entries(VEHICLES)) {
           const ok = un.vehicles.includes(key2), b = document.createElement("button");
           b.className = "rw-btn rw-btn--small";
-          b.textContent = ok ? v.name : "\u{1F512} " + v.name;
+          b.textContent = v.name;
+          if (!ok) b.insertAdjacentHTML("afterbegin", icon("lock") + " ");
           b.disabled = !ok;
           b.onclick = () => {
             cur2.vehicle = key2;
@@ -19439,21 +19571,18 @@ ${K.spin} vrille`);
       }
     };
   }
-  var MAP2, GN, GS, PX, hex2, hhmm;
+  var MAP2, GN, GS, PX, hex2;
   var init_hud3 = __esm({
     "games/libre/hud/index.js"() {
       init_eggs();
       init_upgrades();
+      init_ui();
       init_world();
       MAP2 = { ocean: "#2f86b4", beach: "#e6dba6", plains: "#78b552", forest: "#4c9142", birch: "#86b856", taiga: "#48795a", desert: "#e0c47e", savanna: "#b9ab55", jungle: "#2e8c3c", snow: "#f3f7fb", city: "#8d9094" };
       GN = 24;
       GS = 30;
       PX = 4;
       hex2 = (n) => "#" + n.toString(16).padStart(6, "0");
-      hhmm = (h2) => {
-        const m = Math.floor((h2 % 24 + 24) % 24 * 60);
-        return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-      };
     }
   });
 
@@ -19765,7 +19894,7 @@ ${K.spin} vrille`);
       init_trains();
       init_world();
       MODE_FR = { back: "Vue arri\xE8re", interior: "Vue int\xE9rieure", front: "Vue avant" };
-      HELP = "Z/S (ou \u2191/\u2193) avancer, reculer \xB7 Q/D (ou \u2190/\u2192) tourner \xB7 Espace frein \xE0 main \xB7 Maj ou Tab turbo \xB7 A avancer sans arr\xEAt \xB7 E voler (Espace monter, X descendre) \xB7 C cam\xE9ra \xB7 F descendre \xB7 P photo \xB7 J journal \xB7 G garage \xB7 B boutique";
+      HELP = "Z/S avancer, reculer \xB7 Q/D tourner \xB7 Espace frein \xE0 main \xB7 Maj turbo \xB7 E voler \xB7 C cam\xE9ra \xB7 F descendre \xB7 P photo \xB7 J journal \xB7 G garage \xB7 B boutique \xB7 \xC9chap menu";
       NIGHT_CYCLE = 600;
       NIGHT_PLAN = [
         { at: 0, hour: 5.6 },
@@ -19874,8 +20003,8 @@ ${K.spin} vrille`);
           }
           const at = (new URLSearchParams(location.search).get("at") || "").split(",").map(Number);
           const sp = at.length >= 2 && at.every(Number.isFinite) ? { x: at[0], z: at[1], yaw: at[2] || 0 } : ctx.save.get("pos", null) || findSpawn();
-          const tier = ctx.perf.tier, R2 = Math.min(420, tier.viewDistance * 0.85);
-          await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p), { x: sp.x, z: sp.z, r: R2 });
+          const tier = ctx.perf.tier, R3 = Math.min(420, tier.viewDistance * 0.85);
+          await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p), { x: sp.x, z: sp.z, r: R3 });
           fx = createFx(ctx);
           car = createCar(ctx, world, fx);
           walker = createWalker(ctx, world);
@@ -19909,7 +20038,7 @@ ${K.spin} vrille`);
               respawnCar(s.x, s.z, s.yaw, s.speed);
             }
           });
-          await world.prebuild(sp.x, sp.z, R2, (p) => ctx.ui.loading.progress(0.1 + 0.8 * p));
+          await world.prebuild(sp.x, sp.z, R3, (p) => ctx.ui.loading.progress(0.1 + 0.8 * p));
           const dummies = [new THREE2.Mesh(new THREE2.BoxGeometry(1, 1, 1), world.materials.world), new THREE2.Mesh(new THREE2.BoxGeometry(1, 1, 1), world.materials.windows)];
           for (const d of dummies) d.position.set(sp.x, 0, sp.z);
           walker.show(true);
@@ -19966,10 +20095,12 @@ ${K.spin} vrille`);
             if (photoOn) rig.startPhoto();
             else rig.endPhoto();
           }
-          if (!dead && !photoOn) {
+          if (!dead) {
             if (i.pressed("journal")) hud.openJournal();
             if (i.pressed("garage")) hud.openGarage(cur);
             if (i.pressed("shop")) hud.openShop(shop);
+          }
+          if (!dead && !photoOn) {
             if (i.pressed("voler") && mode === "car") {
               flying = !flying;
               if (flying) cruise = false;
@@ -19982,11 +20113,12 @@ ${K.spin} vrille`);
             }
             if (i.pressed("camera") && mode === "car") ctx.ui.toast(MODE_FR[rig.next()], { kind: "info", duration: 1400 });
             if (i.pressed("interact")) {
-              if (mode === "car" && Math.abs(vs.speed) < 4) {
+              if (mode === "car" && (flying || !vs.onGround || Math.abs(vs.speed) > 1.5)) ctx.ui.toast(flying ? "Atterris d'abord (E)" : "Arr\xEAte la voiture pour descendre", { kind: "info", duration: 1400 });
+              else if (mode === "car") {
                 const lx = -Math.cos(vs.yaw), lz = Math.sin(vs.yaw);
                 flying = false;
                 cruise = false;
-                walker.place(vs.x + lx * 2.6, vs.z + lz * 2.6, vs.yaw);
+                walker.place(vs.x + lx * 3, vs.z + lz * 3, vs.yaw);
                 walker.show(true);
                 mode = "foot";
                 rig.s.footYaw = vs.yaw;
@@ -20028,6 +20160,16 @@ ${K.spin} vrille`);
             const w = walker.s, move = dead ? 0 : (i.down("accelerate") || cruise ? 1 : 0) - (i.down("brake") ? 0.6 : 0);
             const yaw = rig.foot(dt, { x: w.x, y: w.y, z: w.z }, dead ? 0 : -i.axis("left", "right") * 2.2 * dt, mdx, mdy);
             walker.update(dt, move, yaw, !dead && i.down("nitro"), !dead && i.pressed("jump"));
+            {
+              const dx = walker.s.x - vs.x, dz = walker.s.z - vs.z, c = Math.cos(vs.yaw), sn = Math.sin(vs.yaw), lx = dx * c - dz * sn, lz = dx * sn + dz * c, hw = 1.35, hl = 2.7;
+              if (Math.abs(lx) < hw && Math.abs(lz) < hl) {
+                let nx = lx, nz = lz;
+                if (hw - Math.abs(lx) < hl - Math.abs(lz)) nx = Math.sign(lx || 1) * hw;
+                else nz = Math.sign(lz || 1) * hl;
+                walker.s.x = vs.x + nx * c + nz * sn;
+                walker.s.z = vs.z - nx * sn + nz * c;
+              }
+            }
           }
           const cam = ctx.camera;
           rig.forward(fwd);
@@ -20108,7 +20250,7 @@ ${K.spin} vrille`);
           }
           helpT -= dt;
           const near = mode === "foot" && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < 5;
-          hud.update(dt, { x: px, z: pz, yaw: mode === "car" ? vs.yaw : rig.s.footYaw, speedKmh: mode === "car" ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? "Photo : ZQSD bouger, E/X monter/descendre, Maj vite, P quitter" : helpT > 0 ? HELP : near ? "F : monter dans la voiture" : "" });
+          hud.update(dt, { x: px, z: pz, yaw: mode === "car" ? vs.yaw : rig.s.footYaw, speedKmh: mode === "car" ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? "Photo : ZQSD bouger, E/X monter/descendre, Maj vite, P quitter" : flying ? "En vol : X descendre \xB7 Espace monter \xB7 E atterrir" : helpT > 0 ? HELP : near ? "F : monter dans la voiture" : "" });
           saveT += dt;
           if (saveT > 4) {
             saveT = 0;

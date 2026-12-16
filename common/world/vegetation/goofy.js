@@ -107,7 +107,7 @@ function leafTint(b, rng, kind) {                                              /
     return [s, s * 0.98, s * 0.95];
   }
   if (kind === 'willow') return [s * 0.8, s * 0.95, s * 0.7];
-  if (kind === 'birch') { const v = rng(); return v < 0.1 ? [1.55, 1.35, 0.5] : [s * 1.2, s * 1.4, s * 1.0]; }
+  if (kind === 'birch') { const v = rng(); return v < 0.12 ? [1.55, 1.35, 0.5] : v < 0.2 ? [1.7, 0.95, 0.4] : v < 0.26 ? [1.5, 0.6, 0.35] : [s * 1.2, s * 1.4, s * 1.0]; }   // ≈ 1 bouleau sur 4 en automne : jaune, orange, rouille
   if (kind === 'grass') {
     if (b === B_SAVANNA || b === B_DESERT || b === B_BADLANDS) return [1.9 * s, 1.5 * s, 0.7];
     if (b <= B_TAIGA) return [1.7, 1.7, 1.6];
@@ -177,7 +177,7 @@ export function scatterGoofy(env, h, density, G_T) {
   }
   if (env.far) return;
   let nb = 0;
-  for (let t = 0; t < 32 && nb < 26; t++) {                                    // buissons
+  for (let t = 0; t < 32 && nb < 18; t++) {                                    // buissons
     const x = x0 + rng() * CELL, z = z0 + rng() * CELL, keep = rng(), pick = rng(), s = 0.28 + rng() * 0.3, ry = rng() * 6.283;
     if (near(x, z, 3.5) || !ok(x, z)) continue;
     const y = hAt(x, z), hg = y - LIFT;
@@ -188,7 +188,7 @@ export function scatterGoofy(env, h, density, G_T) {
     put(bi <= B_TAIGA ? 'bushS' : 'bush', x, z, y, s * 1.5, s, s * 1.5, -0.1, bi <= B_TAIGA ? null : leafTint(bi, rng, 'oak'), ry); nb++;
   }
   let nf = 0;
-  for (let t = 0; t < 51 && nf < 29; t++) {                                    // fleurs
+  for (let t = 0; t < 51 && nf < 18; t++) {                                    // fleurs
     const x = x0 + rng() * CELL, z = z0 + rng() * CELL, keep = rng(), pick = rng(), s = 0.9 + rng() * 0.9, ry = rng() * 6.283, ci = Math.floor(rng() * FLOWER_COLORS.length);
     if (near(x, z, 1.5) || !ok(x, z)) continue;
     const y = hAt(x, z), hg = y - LIFT;
