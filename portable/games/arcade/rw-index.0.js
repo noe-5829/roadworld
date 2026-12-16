@@ -15699,9 +15699,6 @@ ${K.spin} vrille`);
       /** Libère le contexte GPU (les vignettes déjà dessinées restent). */
       release() {
         if (!r) return;
-        r.dispose();
-        if (r.forceContextLoss) r.forceContextLoss();
-        r = null;
         if (mv) {
           mv.dispose();
           mv = null;
