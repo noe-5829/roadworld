@@ -1,75 +1,75 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-16T20:51:10",
+ "date": "2026-12-17T12:26:36",
  "title": "Road World · Libre",
  "idle": {
-  "seconds": 6.43,
-  "rafFrames": 83,
-  "renderFrames": 35,
-  "fps": 5.4,
-  "rafFps": 12.9,
-  "msP50": 16.7,
-  "msP95": 300,
-  "msMax": 1317,
+  "seconds": 6.52,
+  "rafFrames": 105,
+  "renderFrames": 48,
+  "fps": 7.4,
+  "rafFps": 16.1,
+  "msP50": 16.8,
+  "msP95": 133.4,
+  "msMax": 533,
   "calls": {
-   "p50": 41,
-   "p95": 51,
-   "max": 51
+   "p50": 39,
+   "p95": 52,
+   "max": 52
   },
   "tris": {
-   "p50": 55581,
-   "p95": 60853,
-   "max": 60853
+   "p50": 53089,
+   "p95": 59525,
+   "max": 59525
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 48,
-  "textures": 10,
+  "geometries": 47,
+  "textures": 8,
   "programs": 20,
-  "pixelRatio": 0.9,
+  "pixelRatio": 0.8,
   "size": [
-   720,
-   405
+   640,
+   360
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 383,
-  "load": 385,
-  "first": 1118,
-  "title": 3484,
-  "ready_ms": 3484
+  "dom": 268,
+  "load": 269,
+  "first": 1155,
+  "title": 2105,
+  "ready_ms": 2105
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.7,
-  "rafFrames": 132,
-  "renderFrames": 132,
-  "fps": 19.7,
-  "rafFps": 19.7,
-  "msP50": 50,
+  "seconds": 6.83,
+  "rafFrames": 118,
+  "renderFrames": 118,
+  "fps": 17.3,
+  "rafFps": 17.3,
+  "msP50": 50.1,
   "msP95": 83.3,
-  "msMax": 133,
+  "msMax": 117,
   "calls": {
-   "p50": 51,
-   "p95": 53,
-   "max": 53
+   "p50": 52,
+   "p95": 54,
+   "max": 57
   },
   "tris": {
-   "p50": 146165,
-   "p95": 146189,
-   "max": 147569
+   "p50": 143511,
+   "p95": 143511,
+   "max": 147643
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 52,
-  "textures": 10,
+  "geometries": 51,
+  "textures": 8,
   "programs": 20,
   "pixelRatio": 0.6000000000000001,
   "size": [
@@ -80,30 +80,30 @@
  },
  "fatal_start": "",
  "keys": {
-  "seconds": 30.07,
-  "rafFrames": 918,
-  "renderFrames": 918,
-  "fps": 30.5,
-  "rafFps": 30.5,
-  "msP50": 33.3,
-  "msP95": 50,
-  "msMax": 200,
+  "seconds": 30.08,
+  "rafFrames": 720,
+  "renderFrames": 720,
+  "fps": 23.9,
+  "rafFps": 23.9,
+  "msP50": 33.4,
+  "msP95": 66.7,
+  "msMax": 117,
   "calls": {
-   "p50": 49,
-   "p95": 74,
-   "max": 93
+   "p50": 46,
+   "p95": 70,
+   "max": 89
   },
   "tris": {
-   "p50": 64359,
-   "p95": 214396,
-   "max": 228679
+   "p50": 73009,
+   "p95": 200885,
+   "max": 218169
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
   "geometries": 93,
   "textures": 9,
-  "programs": 22,
+  "programs": 21,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -122,8 +122,8 @@
  "errors": [],
  "warnings": {
   "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 77,
-  "[.WebGL-0x2d5c003ae400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x2d5c003ae400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "[.WebGL-0xe54003b3800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0xe54003b3800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/bibliotheque/arbres-stylises/Birch_2.glb",
@@ -464,6 +464,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 51.2,
+ "seconds": 51.5,
  "browser": "158.0.8127.107"
 }

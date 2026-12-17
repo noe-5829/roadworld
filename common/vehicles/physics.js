@@ -81,7 +81,11 @@ export function stepGround(v, dt, c) {
   // --- moteur, freins, résistances ---
   let maxV = (road ? P.maxRoad : Math.min(P.maxRoad, Math.max(P.maxOff, P.maxRoad * 0.8)) * surf[2]) * P.kSpeed * perf * (wantNit ? P.nitroMax : 1);
   let acc = (wantNit ? P.nitroAccel : P.accel) * P.kAccel * perf * (0.3 + 0.7 * surf[1]) / (P.inertia ? Math.sqrt(P.mass) : 1);   // traction : la roue patine sur la neige et le sable
-  if (s.flying) { maxV = wantNit ? 260 : 120; acc = wantNit ? 90 : 50; }
+  if (s.flying) {                                                          // en vol : toujours plus vite que sur la route, quel que soit le véhicule (demande de Noé)
+    const roadV = P.maxRoad * P.kSpeed * perf * (wantNit ? P.nitroMax : 1);
+    maxV = Math.max(wantNit ? 260 : 120, roadV * 1.6); acc = wantNit ? 90 : 50;
+    if (s.speed < roadV * 1.6) acc = Math.max(acc, roadV * 0.7);
+  }
   if (s.dashing) { maxV = 190; acc = 160; thr = 1; }
   if (s.surface === 'water') maxV = Math.min(maxV, 14);
   const onWheels = !air;
