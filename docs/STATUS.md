@@ -224,3 +224,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 ## 16 déc. soir — lot 65
 - Agent 1 zip 65 (gros lot) : cultures (blé, maïs, nénuphars, `common/world/crops.js`), lignes d'arrêt aux carrefours, bouleaux d'automne (1 sur 4), voiture du joueur de Libre en détail normal (9 500 triangles), interface de Libre (journal, garage, boutique utilisables en caméra libre, aide de vol, heure retirée), descente de voiture sécurisée. Libre 0 erreur (214 k tris au smoke), Chaos Road 0 (327 k), Arcade 0 (60 k).
 - Règle « ne t'arrête pas après une commande » ajoutée à `AGENTS.md`.
+
+## 17 déc. — lot 67
+- Agent 6 lot 7 : documentation seulement (aucun code), il remplace son lot 6 qui n'avait donc pas à être fusionné (déjà fait côté diagnostics au lot 63). Fuite de DOM du garage d'Arcade : correctif de une ligne déjà appliqué (lot 63). Il enchaîne maintenant raretés, menus garage et triche « tout débloquer » sur un `main` frais.
