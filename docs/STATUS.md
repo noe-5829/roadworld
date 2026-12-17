@@ -227,3 +227,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 17 déc. — lot 67
 - Agent 6 lot 7 : documentation seulement (aucun code), il remplace son lot 6 qui n'avait donc pas à être fusionné (déjà fait côté diagnostics au lot 63). Fuite de DOM du garage d'Arcade : correctif de une ligne déjà appliqué (lot 63). Il enchaîne maintenant raretés, menus garage et triche « tout débloquer » sur un `main` frais.
+
+## 17 déc. — lot 68
+- Vol (`common/vehicles/physics.js`) : la vitesse maximale en vol vaut au moins 1,6 × la vitesse maximale sur route du véhicule (avant : plafond fixe 120 m/s), avec une accélération suffisante pour l'atteindre. Quel que soit le véhicule, voler va plus vite que rouler (demande de Noé). Mesuré en jeu (Chaos Road, rendu logiciel) : route 135 km/h, vol 344 km/h. 3 jeux 0 erreur. Pas testé avec un véhicule très rapide.

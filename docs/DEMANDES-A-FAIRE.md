@@ -12,7 +12,7 @@ Statuts : **en cours** = un agent y travaille ; **à lancer** = rien n'est fait 
 | Menus mieux organisés, choisir et améliorer ses voitures | en cours (garage, agent 6) | agent 6 |
 | Raretés des voitures dans l'ordre commun → légendaire, couleurs par rareté (style Smashy Road) | à lancer | agents 6 + 2 |
 | Hélicoptère : boost possible (la physique reste telle quelle) | à lancer | agent 8 |
-| Mode vol plus rapide que la route, quel que soit le véhicule | à lancer (loi de vol faite par agent 9) | agent 8 |
+| Mode vol plus rapide que la route, quel que soit le véhicule | fait (lot 68, chef), à confirmer par Noé | — |
 | Nuit trop noire | à lancer | agent 5 |
 | Flèches = sauts et figures uniquement | à lancer | agents 2, 8 |
 | Alléger : ≤ 150 k triangles, ≤ 100 appels | à lancer (agent 9 a rendu la vérification de la loi de vol, pas l allègement) | agent 9 |
