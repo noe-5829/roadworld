@@ -1,29 +1,36 @@
-# Passation du chef de projet (9 déc. 2026)
+# Passation et relance des agents (17 déc., consigne de Noé)
 
-Colle ce fichier + le zip dans la nouvelle discussion. Le dépôt est la source de vérité : https://github.com/noe-5829/roadworld (site : https://noe-5829.github.io/roadworld/).
+Chaque agent a un fichier `docs/TRAVAIL/agent-N.md` avec sa mission. Ce fichier donne (1) le prompt de relance, (2) la première tâche **concrète** de chacun, (3) la procédure quand un agent « patine » : il zippe son espace et passe la main à un nouvel agent dans une nouvelle discussion.
 
-## Rôle
-Noé (français, dicte souvent, texte parfois déformé) a trois jeux 3D navigateur : **Libre** (vert, voyage libre), **Goofy** (violet, jeu principal), **Arcade** (jaune, copie indépendante de Smashy Road Wanted 2 sans assets ni noms d'origine) + un menu. Le chef reçoit les zips des agents (autres chats que Noé relaie), les fusionne dans `main`, teste en vrai navigateur avec captures, tient docs/statut, écrit des consignes à copier-coller, pose ses questions **dans le chat** et **ne s'arrête jamais** sauf ordre. Objectif : « le meilleur jeu du monde ». Préférence : captures réelles avant de livrer ; ne pas pousser à chaque modif inutile ; GitHub à jour sur `main`.
+## 1. Prompt de relance (à coller à un agent qui travaille normalement)
+```
+Reclone main. Lis AGENTS.md, puis ton fichier docs/TRAVAIL/agent-N.md (la dernière section en bas est ta mission actuelle), puis docs/PASSATION.md (ta première tâche).
+Commence tout de suite par la première tâche. Quand une commande finit, lis le résultat et enchaîne ; ne rends pas la main après une commande. Livre un zip complet + LIVRAISON.md (« MESSAGE POUR LE CHEF » en tête) quand ta première tâche marche, puis continue avec la suivante.
+Utilise les assets de la bibliothèque avant de coder à la main. Vérifie avec le smoke et de vraies captures. Si tu es bloqué, écris la raison exacte en tête de LIVRAISON.md.
+```
 
-## Lire d'abord
-**`docs/DEMANDES-NOE.md` = liste maîtresse de TOUTES les demandes de Noé ; `docs/DICTEES-NOE/` = ses dictées brutes.** 
-`CLAUDE.md`, `AGENTS.md`, `OWNERS.md`, `docs/CONTRACT.md`, `docs/DIRECTION.md`, `docs/CHECKLIST-NOE.md`, `docs/STATUS.md`, `docs/TRAVAIL/README.md` + un fichier par agent (`docs/TRAVAIL/agent-*.md`), `docs/RETOURS-NOE-8DEC.md`, `docs/CONSIGNES-VAGUE-C.md`, `docs/requests/`.
+## 2. Première tâche concrète de chaque agent
+| Agent | Rôle | Première tâche (puis la suite de son fichier) |
+|---|---|---|
+| 1 | Monde, assets, routes | Largeur des routes et marquages (Libre et Chaos Road), PNJ de village avec `common/creatures`, puis panneaux de signalisation et LOD des véhicules |
+| 2 | Chaos Road (cœur) | Menu triche « tout débloquer » (données dans `docs/requests/12-boutique-garage-donnees.md`), puis raretés des voitures et flèches = sauts |
+| 3 | Arcade | Camions qui roulent et servent de rampes, puis police avec escalade (SWAT, BRI, armée, extraterrestres), puis refaire la police 5 étoiles de Chaos Road sur la v17 (`docs/requests/police-goofy-agent3-v7-monde-commun.js.txt`) |
+| 4 | Testeur | Rejouer toutes les pages sur `main` (smoke + hors connexion), vérifier les points « À valider » de `docs/QUESTIONS.md`, écrire les bugs dans `docs/requests/t-*` |
+| 5 | Libre + ciel | Menu triche de Libre (météo, se balader), caméra libre et clic droit, réparation payante de la voiture |
+| 6 | UI, menus | Raretés (couleurs, tri commun → légendaire), menus du garage plus clairs, page de triche « tout débloquer » |
+| 7 | Créatures | PNJ communs Libre/Chaos Road, puis étape B2 (dinosaures, animaux de ferme animés) |
+| 8 | Véhicules, physique | Gravité de Libre à 14, boost de l'hélicoptère, vol plus rapide que la route, retirer `crest`, puis armes et LOD des véhicules |
+| 9 | Rendu, perf | Allègement de Chaos Road (≤ 150 k triangles, ≤ 100 appels), puis Libre, puis outil de compression des `.glb` |
 
-## Agents (numéro → dossier → mission pour `merge_delivery.py`)
-1 Monde commun + Libre (5) · 2 Goofy (6) · 3 Arcade (7) · 4 Testeur (8) · 5 Ciel/lumière `common/sky` (9) · 6 Noyau + interface commune `common/core`, `common/ui` (10) · 7 Créatures (11) · 8 Véhicules (4) · 9 Cascades `common/stunts` (12) + rendu `common/render` (3) · agent Interface/menus (2, `menu/`). Les noms de zips sont souvent faux : inspecter le contenu puis `python3 chef/merge_delivery.py --mission N --apply zip` ; ensuite `git checkout -- docs/STATUS.md OWNERS.md docs/TRAVAIL docs/CHECKLIST-NOE.md` (la fusion écrase les docs du chef).
-
-## Flux de travail d'un lot
-branche → fusion des zips → `python3 chef/build_root.py` → `node chef/build_portable.mjs` → `node tools/check-imports.mjs` → `node tools/check-licenses.mjs` → `python3 tools/smoke.py pages [--only jeu]` (Playwright, GPU logiciel) → commit (trailers Co-Authored-By + Claude-Session) → push → PR via `gh api` → merge. Vérifier le site avec WebFetch (l'API Pages est refusée). Seul GitHub est joignable depuis le shell.
-
-## Livré (résumé)
-Menu complet (cartes avec inclinaison 3D, réglages, icône R jaune sur bleu, téléchargement hors ligne navigateur + zip, bouton Annuler rouge). **Version double-clic** : `portable/` (file://, sans serveur ; modèles embarqués en base64 + shim) = contenu du zip du menu. Libre : voitures garées, reflets, relief, fumée, traces de drift, commandes, chargement par étapes. Goofy : livraison regroupée (`economy-1..3`…), évolution de voiture (vert moche → rouge → jaune ; Bolide X en fin). Véhicules : dégâts, collisions voiture/voiture, explosions en chaîne, réparation par pièces. Créatures v4 (combat). Cascades : argent des sauts en petit coin. Rendu : outils de fusion/profilage (`docs/PERFORMANCE.md`).
-
-## En attente / à faire (voir docs/TRAVAIL/*)
-- **Gravité décidée le 9 déc.** : Libre 16, autres inchangés ; l'agent 8 applique `loi-de-vol-physics.patch` (`docs/CONSIGNES-VAGUE-D.md`).
-- **Assets de Noé** : seul le fusil (`assets/models/weapons/fusil-assaut.glb`, licence à confirmer) est arrivé ; le reste de `assets-a-trier/` n'est pas poussé (GitHub Desktop : Commit to main puis Push origin). À ranger : Quaternius CC0 (pas Kenney), dinosaures, animaux animés (40 Mo), train, fermes ; licences dans `assets/licenses/SOURCES-ET-LICENCES.md`.
-- Goofy : retirer brain rot/boss auto, Léviathan→Bolide X en fin seulement, armes (mitrailleuse, lance-roquettes, lames/pointes, canon), boutique type Smashy Road, Échap = menu unique, moto/backflips, gore violent réaliste, nitro bug, passage à travers le sol en ville.
-- Libre : mode vol, changement de vue, routes/rails/panneaux/train, réparation si voiture cassée, A auto-avance, Tab boost, biomes, nuit plus courte.
-- Arcade : sol/collisions, camions tremplins sens unique, étoiles, HUD identique, carte, boosts à raretés, police qui arrête.
-- Interface commune (agent 6) : HUD identique, menu Échap unique, boutique commune, étoiles.
-- Chargement ≤ 10 s sur réseau lent ; optimiser sans retirer de graphismes/animaux (lazy, instanciation, LOD). Mesures M1 à faire.
-- Noé veut renouveler les agents inutiles et en créer de nouveaux ; un outil local « Noé Project Manager » reçoit des zips avec `project.json` (voir `PROJECT-MANAGER.md` joint) : JSON de création proposé `{"type":"nouveau-projet","nom":"Road World","depot":"noe/road-world"}` à confirmer.
+## 3. Un agent « patine dans la soupe » : passation
+**Dans la discussion de l'agent bloqué**, coller :
+```
+Tu patines. Arrête-toi et prépare la passation, tout de suite :
+1. Zippe tout ton espace de travail en un seul fichier `passation-agent-N.zip` : ton dépôt (sans node_modules), tes fichiers non commités, tes captures, tes notes. Fais-le même si c'est sale.
+2. Écris `PASSATION.md` à la racine du zip : (a) ta mission, (b) ce qui est fait et marche, (c) ce qui est cassé ou à moitié fait (fichiers + lignes), (d) la prochaine action exacte, (e) les pièges déjà rencontrés, (f) les commandes utiles.
+3. Rends le zip. Ne fais rien d'autre.
+```
+**Ensuite**, Noé ouvre une **nouvelle discussion**, joint `passation-agent-N.zip` et colle :
+```
+Tu reprends le rôle de l'agent N de Road World. Dézippe passation-agent-N.zip, lis PASSATION.md, puis reclone main, lis AGENTS.md et docs/TRAVAIL/agent-N.md. Travaille depuis la dernière version de main (ne remplace pas de fichiers par des copies anciennes). Enchaîne les tâches sans t'arrêter après une commande. Livre un zip complet + LIVRAISON.md.
+```
