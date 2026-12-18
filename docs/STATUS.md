@@ -230,3 +230,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 17 déc. — lot 68
 - Vol (`common/vehicles/physics.js`) : la vitesse maximale en vol vaut au moins 1,6 × la vitesse maximale sur route du véhicule (avant : plafond fixe 120 m/s), avec une accélération suffisante pour l'atteindre. Quel que soit le véhicule, voler va plus vite que rouler (demande de Noé). Mesuré en jeu (Chaos Road, rendu logiciel) : route 135 km/h, vol 344 km/h. 3 jeux 0 erreur. Pas testé avec un véhicule très rapide.
+
+## 18 déc. — lot 69
+- Libre : gravité `realistic` **24 → 14** (décision de Noé « go », `common/vehicles/physics.js`), copie dans `common/stunts/ramps.js` mise à 14 (elle était à 16, en désaccord avec physics). Effet : sauts plus longs et plus hauts, chutes plus lentes. Non testé à la main (smoke 0 erreur sur 3 jeux). Si Noé trouve la voiture trop « flottante », une seule valeur à changer.
