@@ -91,6 +91,7 @@ export const MODELS = {
   lib_rockM_0: ['bib-nature-ultimate', 'Rock_Moss_1', 3.4],
   lib_rockM_1: ['bib-nature-ultimate', 'Rock_Moss_2', 2.6],
   lib_rockM_2: ['bib-nature-ultimate', 'Rock_Moss_3', 2.4],
+  lib_cone: ['bib-transports', 'TrafficCone', 0.55],
   lib_crop_wheat: ['bib-nature-ultimate', 'Wheat', 1.0],
   lib_crop_corn: ['bib-nature-ultimate', 'Corn_1', 1.0],
   lib_crop_lily: ['bib-nature-ultimate', 'Lilypad', 1.0],

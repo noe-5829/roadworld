@@ -1,6 +1,7 @@
 // Manifeste des ressources de common/world : les modèles GLB (Kenney, CC0) du monde commun. Ids « dossier/nom », URL relatives à CE fichier.
 // Rien d'autre n'est chargé (terrain, arbres, train : tout est construit en code). Hors connexion : fichiers locaux seulement.
 export const manifest = {
+  'bib-transports/TrafficCone': { type: 'gltf', url: '../../assets/bibliotheque/transports/TrafficCone.glb' },
   'bib-village-medieval/Stable': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Stable.glb' },
   'bib-village-medieval/Sawmill': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Sawmill.glb' },
   'bib-village-medieval/Gazebo': { type: 'gltf', url: '../../assets/bibliotheque/village-medieval/Gazebo.glb' },

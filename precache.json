@@ -1,5 +1,5 @@
 {
- "version": "ee73fe87c1a5",
+ "version": "eda65488d10e",
  "files": [
   "./",
   "LICENSE",
@@ -91,6 +91,7 @@
   "assets/bibliotheque/train/Locomotive_Wagon.glb",
   "assets/bibliotheque/train/RailwayTrack_Curve.glb",
   "assets/bibliotheque/train/RailwayTrack_Straight.glb",
+  "assets/bibliotheque/transports/TrafficCone.glb",
   "assets/bibliotheque/village-medieval/Barrel.glb",
   "assets/bibliotheque/village-medieval/Blacksmith.glb",
   "assets/bibliotheque/village-medieval/Cart.glb",
@@ -631,6 +632,7 @@
   "common/world/noise.js",
   "common/world/relief.js",
   "common/world/roads.js",
+  "common/world/roadworks.js",
   "common/world/shape.js",
   "common/world/signs.js",
   "common/world/sites.js",
