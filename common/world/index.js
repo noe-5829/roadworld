@@ -7,6 +7,7 @@ import { createCellBuilder, CELL } from './cell.js';
 import { makeTemplates } from './vegetation/templates.js';
 import { makeGoofyTemplates } from './vegetation/goofy.js';
 import { createCrops } from './crops.js';
+import { createRoadworks } from './roadworks.js';
 import { createModels } from './models/index.js';
 import { applyNature, applyLibrary } from './models/nature.js';
 import { heightAt, biomeOf } from './terrain.js';
@@ -174,6 +175,7 @@ export function createWorld(ctx, opts = {}) {
   let farT = 0;
   let surf = null, wetK = 1;
   const crops = createCrops(ctx, { models, material: world, heightAt: (x, z) => api.terrainAt(x, z) });
+  const roadworks = createRoadworks(ctx, { models, material: world, heightAt: (x, z) => api.terrainAt(x, z) });
   const api = {
     quality, config: { seed: opts.seed || 0, quality, features, profile },
     lamps: lampSink, colliders, streamer, farStreamer, water, state, models, materials: { world, windows },
@@ -267,6 +269,7 @@ export function createWorld(ctx, opts = {}) {
       farStreamer.update(aheadPos, forward);
       water.update(camPos, time);
       crops.update(dt, camPos);
+      roadworks.update(dt, camPos);
       const k = 1 - daylight;                                       // fenêtres : sombres le jour, allumées la nuit
       windows.color.setRGB(0.22 + 0.78 * k, 0.32 + 0.68 * k, 0.5 + 0.5 * k);
     },

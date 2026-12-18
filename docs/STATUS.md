@@ -233,3 +233,7 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 18 déc. — lot 69
 - Libre : gravité `realistic` **24 → 14** (décision de Noé « go », `common/vehicles/physics.js`), copie dans `common/stunts/ramps.js` mise à 14 (elle était à 16, en désaccord avec physics). Effet : sauts plus longs et plus hauts, chutes plus lentes. Non testé à la main (smoke 0 erreur sur 3 jeux). Si Noé trouve la voiture trop « flottante », une seule valeur à changer.
+
+## 18 déc. — lot 71
+- Agent 1 (zip léger, 19 Ko) : cônes de chantier sur le bas-côté des autoroutes (`common/world/roadworks.js`, modèle `TrafficCone.glb`, instances, 48 max, sans collision). L'agent 11 (reprise de l'agent 1 dans une nouvelle discussion) a renvoyé le même contenu : rien de plus à fusionner. Smoke : Libre 0 erreur (191 k tris), Chaos Road 0, Arcade 0.
+- Constats : pas de code de ponts ni de tunnels dans `common/world` (à créer) ; largeur des routes `HWY_HALF` non touchée.
