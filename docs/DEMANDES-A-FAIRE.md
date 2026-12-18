@@ -36,7 +36,8 @@ Statuts : **en cours** = un agent y travaille ; **à lancer** = rien n'est fait 
 | Quitter le jeu facilement ; voiture qui part seule ; traverser le véhicule en sortant ; POV trop grand ; menus qui disparaissent en caméra libre | à lancer | agents 5, 6 |
 | Caméra qu'on tourne (clic droit, à tester) ; aide « X pour descendre » plus visible | à lancer | agent 5 |
 | Modes de conduite et boost comme Chaos Road | à lancer | agent 5 |
-| Gravité plus réaliste (14) et armes | à lancer | agent 8 |
+| Gravité plus réaliste (14) | fait (lot 69, chef) | — |
+| Armes dans Libre | à lancer | agent 8 |
 
 ## Arcade (le nom reste « Arcade »)
 | Demande | Statut | Qui |

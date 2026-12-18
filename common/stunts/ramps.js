@@ -9,7 +9,7 @@ import { resolveConfig } from './config.js';
 const TAU = Math.PI * 2;
 export const VY_MAX = 40;                                     // plafond de la montée sur rampe (physics.js)
 export const MIN_LEAVE_VY = 2;                                // en dessous, le véhicule ne décolle pas (physics.js)
-export const GRAVITY = { arcade: 30, realistic: 16, goofy: 32 };   // copie de physics.js : realistic = 16 depuis la décision du chef du 9 déc. (24 avant) ; à resynchroniser si l'Agent 8 les change. Avec un véhicule, planRamp lit vehicle.P.gravity
+export const GRAVITY = { arcade: 30, realistic: 14, goofy: 32 };   // copie de physics.js : realistic = 14 (décision du chef, 18 déc.). (24 avant) ; à resynchroniser si l'Agent 8 les change. Avec un véhicule, planRamp lit vehicle.P.gravity
 export const AIR_DRAG = 0.03;                                 // traînée longitudinale en l'air (physics.js : vf −= vf × 0,03 × dt)
 export const REACTION = 0.3;                                  // temps de réaction du joueur (s), ajouté au temps de vol nécessaire à un trick
 export const HARD_LANDING = 8;                                // au-delà, la physique abîme la voiture (state.landed > 8)
