@@ -1,76 +1,76 @@
 {
  "page": "libre",
  "url": "games/libre/",
- "date": "2026-12-18T20:02:11",
+ "date": "2026-12-19T11:06:58",
  "title": "Road World · Libre",
  "idle": {
-  "seconds": 6.32,
-  "rafFrames": 117,
-  "renderFrames": 74,
-  "fps": 11.7,
-  "rafFps": 18.5,
+  "seconds": 6.25,
+  "rafFrames": 124,
+  "renderFrames": 89,
+  "fps": 14.2,
+  "rafFps": 19.8,
   "msP50": 50,
-  "msP95": 100.1,
-  "msMax": 367,
+  "msP95": 99.9,
+  "msMax": 267,
   "calls": {
-   "p50": 53,
-   "p95": 57,
-   "max": 57
+   "p50": 52,
+   "p95": 54,
+   "max": 54
   },
   "tris": {
-   "p50": 62165,
-   "p95": 62165,
-   "max": 62165
+   "p50": 47713,
+   "p95": 47713,
+   "max": 47713
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 53,
-  "textures": 9,
-  "programs": 20,
-  "pixelRatio": 0.8,
+  "geometries": 54,
+  "textures": 7,
+  "programs": 19,
+  "pixelRatio": 0.7000000000000001,
   "size": [
-   640,
-   360
+   560,
+   315
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 273,
-  "load": 274,
-  "first": 918,
-  "title": 1637,
-  "ready_ms": 1637
+  "dom": 240,
+  "load": 241,
+  "first": 768,
+  "title": 1360,
+  "ready_ms": 1360
  },
  "fatal": "",
  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
  "errors_idle": 0,
  "started_via": "Jouer",
  "start": {
-  "seconds": 6.6,
-  "rafFrames": 154,
-  "renderFrames": 154,
-  "fps": 23.3,
-  "rafFps": 23.3,
-  "msP50": 33.4,
-  "msP95": 66.6,
-  "msMax": 100,
+  "seconds": 6.5,
+  "rafFrames": 177,
+  "renderFrames": 177,
+  "fps": 27.2,
+  "rafFps": 27.2,
+  "msP50": 33.3,
+  "msP95": 50.1,
+  "msMax": 83,
   "calls": {
-   "p50": 56,
-   "p95": 58,
-   "max": 61
+   "p50": 54,
+   "p95": 54,
+   "max": 58
   },
   "tris": {
-   "p50": 147501,
-   "p95": 149744,
-   "max": 152294
+   "p50": 133049,
+   "p95": 133049,
+   "max": 133577
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 57,
-  "textures": 9,
-  "programs": 20,
+  "geometries": 56,
+  "textures": 7,
+  "programs": 19,
   "pixelRatio": 0.6000000000000001,
   "size": [
    480,
@@ -81,28 +81,28 @@
  "fatal_start": "",
  "keys": {
   "seconds": 30.05,
-  "rafFrames": 989,
-  "renderFrames": 989,
-  "fps": 32.9,
-  "rafFps": 32.9,
+  "rafFrames": 1017,
+  "renderFrames": 1017,
+  "fps": 33.8,
+  "rafFps": 33.8,
   "msP50": 33.3,
   "msP95": 50,
-  "msMax": 100,
+  "msMax": 150,
   "calls": {
-   "p50": 46,
-   "p95": 61,
-   "max": 82
+   "p50": 48,
+   "p95": 70,
+   "max": 92
   },
   "tris": {
-   "p50": 67667,
-   "p95": 191383,
-   "max": 220915
+   "p50": 76273,
+   "p95": 176853,
+   "max": 199003
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 97,
-  "textures": 9,
+  "geometries": 105,
+  "textures": 7,
   "programs": 22,
   "pixelRatio": 0.6000000000000001,
   "size": [
@@ -121,9 +121,9 @@
  "crashed": false,
  "errors": [],
  "warnings": {
-  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 77,
-  "[.WebGL-0x24e4003bf400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
-  "[.WebGL-0x24e4003bf400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  "THREE.GLTFLoader: Custom UV sets in \"KHR_texture_transform\" extension not yet supported.": 80,
+  "[.WebGL-0x3c0c003b5400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels": 3,
+  "[.WebGL-0x3c0c003b5400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
  },
  "loaded": [
   "assets/bibliotheque/arbres-stylises/Birch_2.glb",
@@ -303,6 +303,7 @@
   "assets/models/roads/traffic-light.glb",
   "assets/models/vehicles-quaternius/NormalCar1.glb",
   "assets/models/vehicles-quaternius/SUV.glb",
+  "assets/models/vehicles-quaternius/SportsCar.glb",
   "assets/models/vehicles-quaternius/Taxi.glb",
   "assets/textures/world-detail.png",
   "common/core/api-version.js",
@@ -465,6 +466,6 @@
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 50.4,
+ "seconds": 50.2,
  "browser": "158.0.8127.107"
 }

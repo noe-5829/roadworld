@@ -18,6 +18,7 @@ export function createSkids(ctx, groundAt, roadAt) {      // groundAt : relief d
   const aPos = new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage), aCol = new T.BufferAttribute(col, 4).setUsage(T.DynamicDrawUsage);
   g.setAttribute('position', aPos); g.setAttribute('color', aCol); g.setIndex(new T.BufferAttribute(idx, 1));
   const mat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  g.setDrawRange(0, 0);                       // on ne dessine que les segments déjà posés (sinon 10 400 triangles invisibles à chaque image)
   const mesh = new T.Mesh(g, mat); mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.name = 'skids';
   ctx.scene.add(mesh);
   mesh.onAfterRender = () => { lo = 1e9; hi = -1; };      // la plage à envoyer au GPU est remise à zéro seulement une fois dessinée (aucune trace perdue si une image saute)
@@ -71,6 +72,7 @@ export function createSkids(ctx, groundAt, roadAt) {      // groundAt : relief d
         w.x = x; w.z = z; w.y = y; w.a = a; w.len += d;
       });
       mat.color.setScalar(1 - 0.55 * night);
+      g.setDrawRange(0, (full ? MAX : head) * 12);
       if (hi >= 0) {
         aPos.updateRange.offset = full ? 0 : lo * 18; aPos.updateRange.count = full ? pos.length : (hi - lo + 1) * 18; aPos.needsUpdate = true;
         aCol.updateRange.offset = full ? 0 : lo * 24; aCol.updateRange.count = full ? col.length : (hi - lo + 1) * 24; aCol.needsUpdate = true;
@@ -86,7 +88,7 @@ export function createSkids(ctx, groundAt, roadAt) {      // groundAt : relief d
         if (any || n) { aCol.updateRange.offset = 0; aCol.updateRange.count = col.length; aCol.needsUpdate = true; }
       }
     },
-    clear() { col.fill(0); base.fill(0); head = 0; full = false; aCol.needsUpdate = true; wheels.length = 0; },
+    clear() { col.fill(0); base.fill(0); head = 0; full = false; g.setDrawRange(0, 0); aCol.needsUpdate = true; wheels.length = 0; },
     dispose() { ctx.scene.remove(mesh); g.dispose(); mat.dispose(); },
   };
 }
