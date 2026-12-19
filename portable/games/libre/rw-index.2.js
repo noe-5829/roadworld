@@ -10656,6 +10656,7 @@ void main() {
     g.setAttribute("color", aCol);
     g.setIndex(new T5.BufferAttribute(idx, 1));
     const mat = new T5.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T5.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    g.setDrawRange(0, 0);
     const mesh = new T5.Mesh(g, mat);
     mesh.frustumCulled = false;
     mesh.renderOrder = 2;
@@ -10747,6 +10748,7 @@ void main() {
           w.len += d;
         });
         mat.color.setScalar(1 - 0.55 * night);
+        g.setDrawRange(0, (full ? MAX : head) * 12);
         if (hi >= 0) {
           aPos.updateRange.offset = full ? 0 : lo * 18;
           aPos.updateRange.count = full ? pos.length : (hi - lo + 1) * 18;
@@ -10776,6 +10778,7 @@ void main() {
         base.fill(0);
         head = 0;
         full = false;
+        g.setDrawRange(0, 0);
         aCol.needsUpdate = true;
         wheels.length = 0;
       },

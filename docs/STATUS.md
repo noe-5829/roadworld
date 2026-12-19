@@ -237,3 +237,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 ## 18 déc. — lot 71
 - Agent 1 (zip léger, 19 Ko) : cônes de chantier sur le bas-côté des autoroutes (`common/world/roadworks.js`, modèle `TrafficCone.glb`, instances, 48 max, sans collision). L'agent 11 (reprise de l'agent 1 dans une nouvelle discussion) a renvoyé le même contenu : rien de plus à fusionner. Smoke : Libre 0 erreur (191 k tris), Chaos Road 0, Arcade 0.
 - Constats : pas de code de ponts ni de tunnels dans `common/world` (à créer) ; largeur des routes `HWY_HALF` non touchée.
+
+## 19 déc. — lot 72
+- Agent 1 (zip léger) : correction de poids dans Libre : `games/libre/drive/skids.js` dessinait 10 400 triangles invisibles par image (traces de pneus), maintenant `setDrawRange`. Libre p95 191 k → 177 k triangles au smoke. Cônes déjà fusionnés (lot 71). 3 jeux 0 erreur. Non vérifié en jeu : l'aspect des traces de pneus.
