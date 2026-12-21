@@ -2340,28 +2340,28 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2e3);
   }
   function buildSettings(ctx2, onBack, openControls) {
-    const S3 = ctx2.settings, tell = (t, k) => ctx2.ui && ctx2.ui.toast && ctx2.ui.toast(t, { kind: k });
+    const S4 = ctx2.settings, tell = (t, k) => ctx2.ui && ctx2.ui.toast && ctx2.ui.toast(t, { kind: k });
     const pct = (v) => Math.round(v * 100) + " %";
     const colA = h(
       "div",
       { class: "rw-col" },
       h("h2", { class: "rw-section", text: "Image" }),
-      row("Qualit\xE9", segment(QUALITY, S3.get("quality") || "auto", (v) => {
-        S3.set("quality", v);
+      row("Qualit\xE9", segment(QUALITY, S4.get("quality") || "auto", (v) => {
+        S4.set("quality", v);
         ctx2.perf && ctx2.perf.setQuality && ctx2.perf.setQuality(v);
       })),
-      row("Images / s max", segment(FPSCAP, S3.get("fpsCap") == null ? 60 : S3.get("fpsCap"), (v) => S3.set("fpsCap", v))),
-      row("R\xE9solution", ...slider(0.5, 1, 0.05, S3.get("resolutionScale") || 1, (v) => S3.set("resolutionScale", v), pct)),
-      row("Compteur d'images/s", toggle(S3.get("showFps"), (v) => S3.set("showFps", v), "Afficher les images par seconde")),
+      row("Images / s max", segment(FPSCAP, S4.get("fpsCap") == null ? 60 : S4.get("fpsCap"), (v) => S4.set("fpsCap", v))),
+      row("R\xE9solution", ...slider(0.5, 1, 0.05, S4.get("resolutionScale") || 1, (v) => S4.set("resolutionScale", v), pct)),
+      row("Compteur d'images/s", toggle(S4.get("showFps"), (v) => S4.set("showFps", v), "Afficher les images par seconde")),
       row("Plein \xE9cran", h("button", { class: "rw-btn rw-btn--secondary rw-btn--small", attrs: { type: "button" }, text: "Plein \xE9cran", on: { click: () => {
         try {
           document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
         } catch (e) {
         }
       } } })),
-      row("Mouvement r\xE9duit", toggle(S3.get("reducedMotion"), (v) => {
-        S3.set("reducedMotion", v);
-        applyMotion(S3);
+      row("Mouvement r\xE9duit", toggle(S4.get("reducedMotion"), (v) => {
+        S4.set("reducedMotion", v);
+        applyMotion(S4);
       }, "Mouvement r\xE9duit"))
     );
     const colB = h("div", { class: "rw-col" });
@@ -2424,8 +2424,8 @@
       );
     }
     const resetBtn = h("button", { class: "rw-btn rw-btn--danger rw-btn--small", attrs: { type: "button" }, text: "R\xE9initialiser", on: { click: () => confirmModal(ctx2, { title: "R\xE9initialiser les r\xE9glages ?", body: "Qualit\xE9, affichage et touches reviennent \xE0 leur valeur de d\xE9part.", actions: [{ label: "Annuler", kind: "secondary" }, { label: "R\xE9initialiser", kind: "danger", onPress: () => {
-      S3.reset();
-      applyMotion(S3);
+      S4.reset();
+      applyMotion(S4);
       if (ctx2.input && ctx2.input.resetBindings) ctx2.input.resetBindings();
       onBack && onBack();
     } }] }) } });
@@ -2974,7 +2974,7 @@
   // common/ui/garage.js
   function createGarage() {
     let el2 = null, opts = null, index = 0, items = [], onKey = null, onWheel = null;
-    const R4 = {};
+    const R5 = {};
     function thumb(it) {
       const t = it.thumb;
       if (t && t.nodeType === 1) return t;
@@ -2982,8 +2982,8 @@
       return h("span", { class: "g-ph", html: icon("car"), style: { color: it.locked ? "var(--rw-shade)" : cssColor(it.color) } });
     }
     function buildItems() {
-      clear(R4.car);
-      items.forEach((it, i) => R4.car.appendChild(h("button", { class: "g-car", attrs: { type: "button", "aria-label": it.name }, on: { click: () => select(i) } }, h("div", { class: "g-thumb" }, thumb(it)))));
+      clear(R5.car);
+      items.forEach((it, i) => R5.car.appendChild(h("button", { class: "g-car", attrs: { type: "button", "aria-label": it.name }, on: { click: () => select(i) } }, h("div", { class: "g-thumb" }, thumb(it)))));
     }
     function counts() {
       const c = { common: 0, rare: 0, epic: 0, legendary: 0 };
@@ -2997,31 +2997,31 @@
       if (!it) return;
       const r = RARITY[it.rarity] || RARITY.epic;
       el2.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
-      setText(R4.name, it.name);
-      setText(R4.rar, r.label);
-      R4.stats.replaceWith(R4.stats = statBars(it.stats));
+      setText(R5.name, it.name);
+      setText(R5.rar, r.label);
+      R5.stats.replaceWith(R5.stats = statBars(it.stats));
       const cs = counts(), total = items.length, owned = items.filter((x) => !x.locked).length;
-      setText(R4.total, owned + "/" + total);
-      for (const k in R4.counts) setText(R4.counts[k], cs[k]);
-      [...R4.car.children].forEach((b, i) => {
+      setText(R5.total, owned + "/" + total);
+      for (const k in R5.counts) setText(R5.counts[k], cs[k]);
+      [...R5.car.children].forEach((b, i) => {
         const o = i - index;
         b.classList.toggle("is-far", Math.abs(o) > 2);
         b.classList.toggle("is-sel", o === 0);
         b.style.setProperty("--o", o);
       });
       const up = it.upgrade || { level: 0, max: 1 };
-      setVar(R4.upBar.firstChild, "--v", (up.max ? up.level / up.max : 0).toFixed(2));
+      setVar(R5.upBar.firstChild, "--v", (up.max ? up.level / up.max : 0).toFixed(2));
       const maxed = up.level >= up.max, poor = opts.cash != null && up.price != null && opts.cash < up.price;
-      R4.buy.disabled = it.locked ? false : maxed || poor;
-      setText(R4.price, it.locked ? it.price != null ? it.price : "" : maxed ? "Max" : up.price != null ? up.price : "");
+      R5.buy.disabled = it.locked ? false : maxed || poor;
+      setText(R5.price, it.locked ? it.price != null ? it.price : "" : maxed ? "Max" : up.price != null ? up.price : "");
       const cur2 = it.color != null ? cssColor(it.color).toLowerCase() : null;
-      R4.pal.forEach((b) => b.classList.toggle("is-sel", b.dataset.c === cur2));
+      R5.pal.forEach((b) => b.classList.toggle("is-sel", b.dataset.c === cur2));
     }
     function select(i) {
       const n = Math.max(0, Math.min(items.length - 1, i));
-      if (n === index && R4.ready) return;
+      if (n === index && R5.ready) return;
       index = n;
-      R4.ready = true;
+      R5.ready = true;
       refresh();
       opts.onSelect && opts.onSelect(items[index], index);
     }
@@ -3030,7 +3030,7 @@
       if (!it || it.locked) return;
       it.color = c;
       refresh();
-      opts.onPaint && opts.onPaint(it, c, R4.pal.findIndex((b) => b.dataset.c === c));
+      opts.onPaint && opts.onPaint(it, c, R5.pal.findIndex((b) => b.dataset.c === c));
     }
     return {
       /** show({ items:[{id,name,rarity,stats,color,thumb,locked,price,upgrade:{level,max,price}}], index, stage:<canvas>, palette, cash,
@@ -3040,27 +3040,27 @@
         opts = o;
         items = o.items || [];
         index = Math.max(0, Math.min(items.length - 1, o.index || 0));
-        R4.ready = false;
+        R5.ready = false;
         const pal = o.palette || PALETTE;
-        R4.name = h("div", { class: "g-name rw-num" });
-        R4.rar = h("div", { class: "g-rar rw-num" });
-        R4.stats = h("div");
-        R4.total = h("div", { class: "g-total rw-num" });
-        R4.car = h("div", { class: "g-carousel", attrs: { role: "listbox" } });
-        R4.counts = {};
+        R5.name = h("div", { class: "g-name rw-num" });
+        R5.rar = h("div", { class: "g-rar rw-num" });
+        R5.stats = h("div");
+        R5.total = h("div", { class: "g-total rw-num" });
+        R5.car = h("div", { class: "g-carousel", attrs: { role: "listbox" } });
+        R5.counts = {};
         const chips = h("div", { class: "g-counts" }, Object.keys(COUNT_COLORS).map((k) => {
           const n = h("b", { class: "rw-num", text: "0" });
-          R4.counts[k] = n;
+          R5.counts[k] = n;
           return h("div", { class: "g-chip", style: { color: COUNT_COLORS[k] }, attrs: { title: RARITY[k].label } }, n, h("span", { html: icon("car") }));
         }));
-        R4.upBar = h("div", { class: "rw-bar rw-bar--ticks g-upbar", style: { "--c": "var(--rw-money)" } }, h("i"));
-        R4.price = h("b", { class: "rw-num" });
-        R4.buy = h("button", { class: "rw-btn g-buy", attrs: { type: "button", "aria-label": "Acheter" }, style: { "--b": "var(--rw-upgrade)", "--b-deep": "var(--rw-violet-deep)", "--b-ink": "var(--rw-white)", borderColor: "var(--rw-white)" }, html: icon("cart"), on: { click: () => {
+        R5.upBar = h("div", { class: "rw-bar rw-bar--ticks g-upbar", style: { "--c": "var(--rw-money)" } }, h("i"));
+        R5.price = h("b", { class: "rw-num" });
+        R5.buy = h("button", { class: "rw-btn g-buy", attrs: { type: "button", "aria-label": "Acheter" }, style: { "--b": "var(--rw-upgrade)", "--b-deep": "var(--rw-violet-deep)", "--b-ink": "var(--rw-white)", borderColor: "var(--rw-white)" }, html: icon("cart"), on: { click: () => {
           const it = items[index];
           opts.onUpgrade && opts.onUpgrade(it);
         } } });
-        R4.buy.append(R4.price);
-        R4.pal = pal.map((c) => {
+        R5.buy.append(R5.price);
+        R5.pal = pal.map((c) => {
           const k = cssColor(c).toLowerCase();
           return h("button", { class: "g-sw", data: { c: k }, style: { background: k }, attrs: { type: "button", "aria-label": "Couleur " + k }, on: { click: () => paint(k) } });
         });
@@ -3070,16 +3070,16 @@
         el2 = h(
           "div",
           { class: "rw-screen rw-garage" + (o.stage ? " has-stage" : "") },
-          h("div", { class: "g-head" }, R4.name, R4.rar, R4.stats),
-          R4.total,
+          h("div", { class: "g-head" }, R5.name, R5.rar, R5.stats),
+          R5.total,
           stage,
-          R4.car,
+          R5.car,
           h(
             "aside",
             { class: "g-side" },
             h("div", { class: "g-box" }, chips),
-            h("div", { class: "g-box g-up" }, h("h2", { class: "rw-num", text: "Am\xE9lioration" }), h("div", { class: "g-uprow" }, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-amber)" } }), R4.upBar, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-paper-cool)" } })), R4.buy),
-            h("div", { class: "g-box g-pal" }, R4.pal)
+            h("div", { class: "g-box g-up" }, h("h2", { class: "rw-num", text: "Am\xE9lioration" }), h("div", { class: "g-uprow" }, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-amber)" } }), R5.upBar, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-paper-cool)" } })), R5.buy),
+            h("div", { class: "g-box g-pal" }, R5.pal)
           ),
           play,
           back
@@ -3088,7 +3088,7 @@
         buildItems();
         refresh();
         opts.onSelect && opts.onSelect(items[index], index);
-        R4.ready = true;
+        R5.ready = true;
         onKey = (e) => {
           if (e.target && e.target.closest && e.target.closest(".rw-modal")) return;
           const k = e.key;
@@ -3537,6 +3537,60 @@
       init_save();
       init_api_version();
       init_color();
+    }
+  });
+
+  // common/sky/biomes.js
+  function createBiomeClimate(THREE2) {
+    const cur2 = { hazeAmt: FALLBACK.hazeAmt, view: 1, cold: 0 }, haze = new THREE2.Color(...FALLBACK.haze);
+    const goal = { hazeAmt: FALLBACK.hazeAmt, view: 1, cold: 0 }, goalHaze = new THREE2.Color(...FALLBACK.haze);
+    let id = "plains";
+    return {
+      cur: cur2,
+      haze,
+      get id() {
+        return id;
+      },
+      set(next) {
+        const c = climateOf(next);
+        id = BIOME_CLIMATES[next] ? next : "plains";
+        goal.hazeAmt = c.hazeAmt;
+        goal.view = c.view;
+        goal.cold = c.cold ? 1 : 0;
+        goalHaze.setRGB(...c.haze);
+        return c;
+      },
+      /** Retourne true tant que quelque chose bouge encore (le ciel sait alors qu'il doit se recalculer). */
+      update(dt) {
+        const k = 1 - Math.exp(-dt / 2.6);
+        cur2.hazeAmt += (goal.hazeAmt - cur2.hazeAmt) * k;
+        cur2.view += (goal.view - cur2.view) * k;
+        cur2.cold += (goal.cold - cur2.cold) * k;
+        haze.lerp(goalHaze, k);
+        return Math.abs(goal.hazeAmt - cur2.hazeAmt) + Math.abs(goal.view - cur2.view) + Math.abs(goal.cold - cur2.cold) > 3e-3;
+      }
+    };
+  }
+  var BIOME_CLIMATES, FALLBACK, climateOf;
+  var init_biomes = __esm({
+    "common/sky/biomes.js"() {
+      BIOME_CLIMATES = {
+        ocean: { haze: [0.72, 0.83, 0.93], hazeAmt: 0.26, view: 1, bias: { partly: 1.3, fog: 1.2, storm: 1.3 } },
+        beach: { haze: [0.8, 0.88, 0.95], hazeAmt: 0.24, view: 1, bias: { clear: 1.5, partly: 1.2, rain: 0.6 } },
+        plains: { haze: [0.8, 0.86, 0.92], hazeAmt: 0.06, view: 1, bias: {} },
+        forest: { haze: [0.78, 0.88, 0.82], hazeAmt: 0.2, view: 0.92, bias: { rain: 1.4, fog: 1.5, clear: 0.8 } },
+        birch: { haze: [0.84, 0.9, 0.84], hazeAmt: 0.18, view: 0.94, bias: { fog: 1.3, partly: 1.2 } },
+        taiga: { haze: [0.82, 0.88, 0.95], hazeAmt: 0.3, view: 0.86, cold: true, bias: { overcast: 1.5, fog: 1.6, snow: 2.5, rain: 0.3, storm: 0 } },
+        tundra: { haze: [0.86, 0.91, 0.98], hazeAmt: 0.38, view: 0.8, cold: true, bias: { overcast: 1.6, fog: 1.8, snow: 3, rain: 0, storm: 0, clear: 0.8 } },
+        snow: { haze: [0.86, 0.91, 0.98], hazeAmt: 0.36, view: 0.82, cold: true, bias: { overcast: 1.5, fog: 1.4, snow: 3, rain: 0, storm: 0 } },
+        desert: { haze: [0.95, 0.83, 0.62], hazeAmt: 0.5, view: 0.92, bias: { clear: 2.4, partly: 1.2, cloudy: 0.5, overcast: 0.2, rain: 0, storm: 0, fog: 0.1 } },
+        badlands: { haze: [0.93, 0.74, 0.56], hazeAmt: 0.48, view: 0.92, bias: { clear: 2, partly: 1.2, overcast: 0.3, rain: 0.1, storm: 0.2, fog: 0.2 } },
+        savanna: { haze: [0.95, 0.87, 0.68], hazeAmt: 0.32, view: 0.96, bias: { clear: 1.7, partly: 1.2, rain: 0.7, fog: 0.3 } },
+        jungle: { haze: [0.66, 0.83, 0.7], hazeAmt: 0.44, view: 0.74, bias: { rain: 2.3, storm: 1.7, fog: 2.5, overcast: 1.4, clear: 0.4 } },
+        swamp: { haze: [0.72, 0.82, 0.66], hazeAmt: 0.48, view: 0.62, bias: { fog: 3, rain: 1.4, overcast: 1.4, clear: 0.3, partly: 0.6 } }
+      };
+      FALLBACK = BIOME_CLIMATES.plains;
+      climateOf = (id) => BIOME_CLIMATES[id] || FALLBACK;
     }
   });
 
@@ -4305,14 +4359,26 @@ void main() {
     let t = 1, duration = 1;
     let autoOn = false, autoCfg = { minSec: 70, maxSec: 200, snow: false }, hold = 0;
     let wetness = 0, snowCover = 0;
+    let climate = { bias: null, cold: false };
     function pick4(table) {
+      const wts = [];
       let sum = 0;
-      for (const k in table) if (k !== "snow" || autoCfg.snow) sum += table[k];
-      let r = rnd2() * sum;
       for (const k in table) {
-        if (k === "snow" && !autoCfg.snow) continue;
-        r -= table[k];
-        if (r <= 0) return k;
+        let key2 = k, wt = table[k], bias = climate.bias;
+        if (climate.cold && k === "rain") {
+          key2 = "snow";
+          wt *= (bias && bias.snow) ?? 1;
+        } else if (k === "snow" && !autoCfg.snow && !climate.cold) continue;
+        else if (bias && bias[k] !== void 0) wt *= bias[k];
+        if (wt > 0) {
+          wts.push(key2, wt);
+          sum += wt;
+        }
+      }
+      let r = rnd2() * sum;
+      for (let i = 0; i < wts.length; i += 2) {
+        r -= wts[i + 1];
+        if (r <= 0) return wts[i];
       }
       return "partly";
     }
@@ -4391,6 +4457,17 @@ void main() {
       },
       get automatic() {
         return autoOn;
+      },
+      /** Climat du biome : { bias: { rain: 0, clear: 2, … }, cold }. En mode automatique, une météo devenue impossible (pluie dans le désert) se dissipe en ~25 s. */
+      setClimate(c) {
+        climate = { bias: c && c.bias || null, cold: !!(c && c.cold) };
+        if (!autoOn) return;
+        const bad = (k) => climate.bias && climate.bias[k] === 0 || climate.cold && (k === "rain" || k === "storm") || !climate.cold && k === "snow" && !autoCfg.snow;
+        if (bad(target)) {
+          let n = pick4(NEXT[target] || NEXT.cloudy);
+          if (bad(n) || n === target) n = "partly";
+          w.set(n, { duration: 22 + rnd2() * 10 });
+        }
       },
       update(dt) {
         if (t < 1) {
@@ -5069,7 +5146,7 @@ void main() {
     group.add(...rig2.lights);
     rig2.configure(tier());
     if (!ctx2.scene.background || !ctx2.scene.background.isColor) ctx2.scene.background = new THREE2.Color();
-    let ownFog = false, fogScale = 1, camDist = 0;
+    let ownFog = false, fogScale = 1, camDist = 0, drawDist = 0;
     if (opts.fog !== false && !ctx2.scene.fog) {
       ctx2.scene.fog = new THREE2.Fog(16777215, 100, 500);
       ownFog = true;
@@ -5078,8 +5155,14 @@ void main() {
       const f = ctx2.scene.fog;
       if (!f || !f.isFog || opts.fogRange === false) return;
       const vd = tier().viewDistance || 500;
-      f.near = vd * 0.38 * fogScale + camDist;
-      f.far = vd * 0.97 * fogScale + camDist;
+      let near = vd * 0.38 * fogScale, far = vd * 0.97 * fogScale;
+      if (drawDist > 0 && far > drawDist * 0.94) {
+        const k = drawDist * 0.94 / far;
+        near *= k;
+        far *= k;
+      }
+      f.near = near + camDist;
+      f.far = far + camDist;
     };
     fogRange();
     ctx2.scene.add(group);
@@ -5088,7 +5171,8 @@ void main() {
     const lightDir = new THREE2.Vector3(0, 1, 0);
     const tmp = new THREE2.Vector3(), tmpB = new THREE2.Vector3(), moonRight = new THREE2.Vector3(), moonUp = new THREE2.Vector3();
     const groundDay = new THREE2.Color(9207646), groundNight = new THREE2.Color(1448484), white = new THREE2.Color(1, 1, 1);
-    const tmpCol = new THREE2.Color(), fogCol = new THREE2.Color();
+    const tmpCol = new THREE2.Color(), fogCol = new THREE2.Color(), hazeCol = new THREE2.Color();
+    const climate = createBiomeClimate(THREE2);
     const look = { color: new THREE2.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
     const moonPhase = clamp3(opts.moonPhase ?? 0.8, 0, 1);
@@ -5120,6 +5204,11 @@ void main() {
       const dusk = clamp3(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
       const W = weather.params, ov = W.overcast, dk = W.dark, fogAmt = clamp3(1 - W.fog, 0, 1);
+      if (!flat && climate.cur.hazeAmt > 4e-3) {
+        const lh0 = lum(p.hor), lt0 = Math.max(lum(climate.haze), 0.05);
+        hazeCol.copy(climate.haze).multiplyScalar(lh0 / lt0);
+        p.hor.lerp(hazeCol, climate.cur.hazeAmt * (1 - 0.55 * ov));
+      }
       if (ov > 1e-3 || dk > 1e-3) {
         const lt = lum(p.top), lh = lum(p.hor), lc = lum(p.cloudLit), ls = lum(p.cloudShade);
         toGrey(p.top, ov, (lt + lh) * 0.5, 0.97, 1, 1.06);
@@ -5181,12 +5270,16 @@ void main() {
       fogCol.copy(p.hor);
       if (fogAmt > 1e-3) toGrey(fogCol, clamp3(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
       fogCol.multiplyScalar(1 - 0.3 * dk);
+      if (!flat && climate.cur.hazeAmt > 4e-3 && fogAmt > 1e-3) {
+        tmpCol.copy(climate.haze).multiplyScalar(lum(fogCol) / Math.max(lum(climate.haze), 0.05));
+        fogCol.lerp(tmpCol, clamp3(climate.cur.hazeAmt * 1.5, 0, 0.7) * Math.min(1, fogAmt * 1.4));
+      }
       if (!flat) fogCol.lerp(pal.glow, dusk * 0.14 * (1 - fogAmt));
       U.uFogCol.value.copy(fogCol);
       U.uFog.value = clamp3(fogAmt * 1.1, 0, 1);
       pal.work(p.hor, ctx2.scene.background);
       if (ctx2.scene.fog) pal.work(fogCol, ctx2.scene.fog.color);
-      fogScale = W.fog;
+      fogScale = W.fog * climate.cur.view;
       fogRange();
       const sunDay = opts.sunIntensity ?? (flat ? 1.25 : 0.85);
       const sunI = sunDay * Math.pow(daylight, 0.9) * (1 - W.sunDim);
@@ -5269,6 +5362,22 @@ void main() {
       get shadowsHalfRate() {
         return rig2.halfRate;
       },
+      /** Biome sous le joueur (identifiants de `common/world`, plus `tundra`) : teinte de la brume, distance de vue, tendances de la météo automatique, pluie → neige par grand froid.
+       *  À appeler quand le biome change (ou chaque seconde : un biome identique ne coûte rien). Fondu en ~6 s. */
+      setBiome(id) {
+        if (id === climate.id && id !== void 0) return;
+        const c = climate.set(id);
+        weather.setClimate({ bias: c.bias, cold: !!c.cold });
+        dirty = true;
+      },
+      get biome() {
+        return climate.id;
+      },
+      /** Distance (m) à laquelle le monde fait apparaître le décor : la brume se ferme juste avant (0 = ne rien faire). */
+      setDrawDistance(m) {
+        drawDist = Math.max(0, +m || 0);
+        fogRange();
+      },
       /** Règle l'heure (0–24) immédiatement. */
       setTime(h2) {
         clock.setHour(h2);
@@ -5299,6 +5408,7 @@ void main() {
       update(dt) {
         clock.advance(dt);
         weather.update(dt);
+        if (climate.update(dt)) dirty = true;
         elapsed += dt;
         U.uTime.value = elapsed % 1e5;
         U.uWind.value.set(4e-3 + 0.012 * weather.wind, 15e-4 + 4e-3 * weather.wind);
@@ -5360,6 +5470,7 @@ void main() {
   var clamp3, ss, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
   var init_sky = __esm({
     "common/sky/index.js"() {
+      init_biomes();
       init_plan();
       init_palette();
       init_dome();
@@ -5372,6 +5483,7 @@ void main() {
       init_weather();
       init_debug2();
       init_beams();
+      init_biomes();
       init_nightlights();
       clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss = (a, b, x) => {
@@ -5564,13 +5676,13 @@ void main() {
         lastFx = fx2;
         lastFz = fz;
         force = false;
-        const R4 = loadR(), U = unloadR(), back = R4 * backFactor;
-        const n = Math.ceil(R4 * inv) + 1, ccx = Math.floor(x * inv), ccz = Math.floor(z * inv);
+        const R5 = loadR(), U = unloadR(), back = R5 * backFactor;
+        const n = Math.ceil(R5 * inv) + 1, ccx = Math.floor(x * inv), ccz = Math.floor(z * inv);
         for (let cx = ccx - n; cx <= ccx + n; cx++) for (let cz = ccz - n; cz <= ccz + n; cz++) {
           const mx = (cx + 0.5) * cell - x, mz = (cz + 0.5) * cell - z;
           const d = Math.sqrt(mx * mx + mz * mz);
           const w = d > 1e-3 ? 0.5 + 0.5 * (mx * fx2 + mz * fz) / d : 1;
-          const lim = back + (R4 - back) * ss2(0.15, 0.95, w);
+          const lim = back + (R5 - back) * ss2(0.15, 0.95, w);
           const k = key(cx, cz);
           const c = cells.get(k);
           if (!c) {
@@ -7014,9 +7126,9 @@ void main() {
   }
   function box(b, x, y, z, w, h2, d, c, yaw = 0, top = null) {
     const cs = Math.cos(yaw), sn = Math.sin(yaw), hw = w / 2, hd = d / 2;
-    const R4 = (lx, lz, ly) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs];
-    const a = R4(-hw, hd, 0), bb = R4(hw, hd, 0), cc = R4(hw, -hd, 0), dd = R4(-hw, -hd, 0);
-    const e = R4(-hw, hd, h2), f = R4(hw, hd, h2), g = R4(hw, -hd, h2), hh = R4(-hw, -hd, h2);
+    const R5 = (lx, lz, ly) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs];
+    const a = R5(-hw, hd, 0), bb = R5(hw, hd, 0), cc = R5(hw, -hd, 0), dd = R5(-hw, -hd, 0);
+    const e = R5(-hw, hd, h2), f = R5(hw, hd, h2), g = R5(hw, -hd, h2), hh = R5(-hw, -hd, h2);
     b.quad(a, bb, f, e, shade(c, 0.9));
     b.quad(bb, cc, g, f, shade(c, 0.78));
     b.quad(cc, dd, hh, g, shade(c, 0.9));
@@ -7047,8 +7159,8 @@ void main() {
   }
   function gable(b, x, y, z, w, d, h2, c, yaw = 0, overhang = 0.4) {
     const cs = Math.cos(yaw), sn = Math.sin(yaw), hw = w / 2 + overhang, hd = d / 2 + overhang;
-    const R4 = (lx, lz, ly) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs];
-    const a = R4(-hw, hd, 0), bb = R4(hw, hd, 0), cc = R4(hw, -hd, 0), dd = R4(-hw, -hd, 0), r1 = R4(-hw, 0, h2), r2 = R4(hw, 0, h2);
+    const R5 = (lx, lz, ly) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs];
+    const a = R5(-hw, hd, 0), bb = R5(hw, hd, 0), cc = R5(hw, -hd, 0), dd = R5(-hw, -hd, 0), r1 = R5(-hw, 0, h2), r2 = R5(hw, 0, h2);
     b.quad(a, bb, r2, r1, shade(c, 1.05));
     b.quad(cc, dd, r1, r2, shade(c, 0.8));
     b.tri(...bb, ...cc, ...r2, shade(c, 0.7));
@@ -7639,14 +7751,14 @@ void main() {
   }
   function city(env2, s) {
     const { b, win, boxes, circles, T: T5 } = env2;
-    const R4 = P_CODE * 3, y = s.h;
+    const R5 = P_CODE * 3, y = s.h;
     for (let k = -3; k <= 3; k++) {
       if (k === 0) continue;
       const o = k * P_CODE;
-      strip(b, env2, s.x - R4, s.z + o - 4.5, s.x + R4, s.z + o + 4.5, 4.5, y + 0.14, ASPHALT);
-      strip(b, env2, s.x + o - 4.5, s.z - R4, s.x + o + 4.5, s.z + R4, 4.5, y + 0.14, ASPHALT);
-      for (let t = -R4 + 4; t < R4 - 6; t += 9) {
-        if (Math.abs((t + R4) % P_CODE - P_CODE / 2) > 1e9) continue;
+      strip(b, env2, s.x - R5, s.z + o - 4.5, s.x + R5, s.z + o + 4.5, 4.5, y + 0.14, ASPHALT);
+      strip(b, env2, s.x + o - 4.5, s.z - R5, s.x + o + 4.5, s.z + R5, 4.5, y + 0.14, ASPHALT);
+      for (let t = -R5 + 4; t < R5 - 6; t += 9) {
+        if (Math.abs((t + R5) % P_CODE - P_CODE / 2) > 1e9) continue;
         const m = (t % P_CODE + P_CODE) % P_CODE;
         if (m < 8 || m > P_CODE - 8) continue;
         strip(b, env2, s.x + t, s.z + o - 0.12, s.x + t + 4, s.z + o + 0.12, 0.12, y + 0.17, LINE);
@@ -8007,12 +8119,12 @@ void main() {
     if (Math.abs(heightAt(px + 7, pz) - y) > 1.3 || Math.abs(heightAt(px, pz + 7) - y) > 1.3 || Math.abs(heightAt(px - 7, pz) - y) > 1.3) return;
     const r = nearestRoad(px, pz);
     if (r.d < r.half + 14 && roadAllowed(px, pz) > 0.2 || settlementNear(px, pz) || settlementNear(px + 30, pz) || settlementNear(px - 30, pz)) return;
-    const R4 = rng(cx * 7919 + cz * 104729), lx = px - x0, lz = pz - z0, y0 = y - 0.1;
+    const R5 = rng(cx * 7919 + cz * 104729), lx = px - x0, lz = pz - z0, y0 = y - 0.1;
     const kind = Math.floor(hash2(cx, cz, 4004) * 4);
     env2.excl.push(px, pz, 14);
     if (kind === 0) {
       for (let i = 0; i < 7; i++) {
-        const a = i / 7 * 6.2832, rr = 6 + R4() * 1.5, hh = 1.5 + R4() * 4;
+        const a = i / 7 * 6.2832, rr = 6 + R5() * 1.5, hh = 1.5 + R5() * 4;
         cyl(b, lx + Math.cos(a) * rr, y0, lz + Math.sin(a) * rr, 0.65, 0.55, hh, 8, STONE2);
         env2.circles.push(px + Math.cos(a) * rr, pz + Math.sin(a) * rr, 0.7, y + hh);
       }
@@ -8077,8 +8189,8 @@ void main() {
   }
   function digit(b, d, x, y, w, h2, t, col, z, flip) {
     const s = SEG2[d] || "", x1 = x + w, ym = y + h2 / 2, y1 = y + h2;
-    const R4 = { a: [x, y1 - t, x1, y1], b: [x1 - t, ym, x1, y1], c: [x1 - t, y, x1, ym], d: [x, y, x1, y + t], e: [x, y, x + t, ym], f: [x, ym, x + t, y1], g: [x, ym - t / 2, x1, ym + t / 2] };
-    for (const k of s) poly(b, rect(...R4[k]), col, z, flip);
+    const R5 = { a: [x, y1 - t, x1, y1], b: [x1 - t, ym, x1, y1], c: [x1 - t, y, x1, ym], d: [x, y, x1, y + t], e: [x, y, x + t, ym], f: [x, ym, x + t, y1], g: [x, ym - t / 2, x1, ym + t / 2] };
+    for (const k of s) poly(b, rect(...R5[k]), col, z, flip);
   }
   function faces(b, draw) {
     draw(false);
@@ -8471,7 +8583,7 @@ void main() {
     return [s, s * (1 + rng2() * 0.1), s * 0.95];
   }
   function scatterGoofy(env2, h2, density, G_T) {
-    const { b, x0, z0, N: N2, STEP: STEP5 } = env2, CELL2 = env2.cell;
+    const { b, x0, z0, N: N2, STEP: STEP6 } = env2, CELL2 = env2.cell;
     const rng2 = mulberry322((gh2(Math.floor(x0 / CELL2), Math.floor(z0 / CELL2)) * 4294967296 | 0) + 12345);
     const ex = env2.excl, ok = (x, z) => {
       for (let e = 0; e < ex.length; e += 3) {
@@ -8481,7 +8593,7 @@ void main() {
       return true;
     };
     const hAt = (x, z) => {
-      const fi = (x - x0) / STEP5, fj = (z - z0) / STEP5, i = clamp5(Math.floor(fi), 0, N2 - 1), j = clamp5(Math.floor(fj), 0, N2 - 1), u = fi - i, v = fj - j;
+      const fi = (x - x0) / STEP6, fj = (z - z0) / STEP6, i = clamp5(Math.floor(fi), 0, N2 - 1), j = clamp5(Math.floor(fj), 0, N2 - 1), u = fi - i, v = fj - j;
       const A = h2(i, j), B3 = h2(i + 1, j), C2 = h2(i, j + 1);
       return u + v <= 1 ? A + (B3 - A) * u + (C2 - A) * v : h2(i + 1, j + 1) + (B3 - h2(i + 1, j + 1)) * (1 - v) + (C2 - h2(i + 1, j + 1)) * (1 - u);
     };
@@ -8619,25 +8731,25 @@ void main() {
     const THREE2 = ctx2.THREE;
     const T5 = deps.templates;
     const mat = deps.materials, prof = deps.profile, F = deps.features;
-    const N2 = prof.res, STEP5 = CELL / N2, M = N2 + 3;
+    const N2 = prof.res, STEP6 = CELL / N2, M = N2 + 3;
     return function* build(cx, cz) {
       const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;
       const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, N: N2, STEP: STEP5 };
+      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, N: N2, STEP: STEP6 };
       const H = new Float32Array(M * M);
       for (let j = 0; j < M; j++) {
-        for (let i = 0; i < M; i++) H[j * M + i] = heightAt(x0 + (i - 1) * STEP5, z0 + (j - 1) * STEP5);
+        for (let i = 0; i < M; i++) H[j * M + i] = heightAt(x0 + (i - 1) * STEP6, z0 + (j - 1) * STEP6);
         if ((j & 3) === 3) yield;
       }
       const h2 = (i, j) => H[(j + 1) * M + (i + 1)];
       const V3 = N2 + 1, VN = new Float32Array(V3 * V3 * 3), VC = new Array(V3 * V3), cc = [0, 0, 0];
       for (let j = 0; j < V3; j++) {
         for (let i = 0; i < V3; i++) {
-          const gx = (h2(i - 1, j) - h2(i + 1, j)) / (2 * STEP5), gz = (h2(i, j - 1) - h2(i, j + 1)) / (2 * STEP5), l = Math.hypot(gx, 1, gz), k = j * V3 + i;
+          const gx = (h2(i - 1, j) - h2(i + 1, j)) / (2 * STEP6), gz = (h2(i, j - 1) - h2(i, j + 1)) / (2 * STEP6), l = Math.hypot(gx, 1, gz), k = j * V3 + i;
           VN[k * 3] = gx / l;
           VN[k * 3 + 1] = 1 / l;
           VN[k * 3 + 2] = gz / l;
-          groundColor(x0 + i * STEP5, z0 + j * STEP5, h2(i, j), 1 / l, cc);
+          groundColor(x0 + i * STEP6, z0 + j * STEP6, h2(i, j), 1 / l, cc);
           VC[k] = [cc[0], cc[1], cc[2]];
         }
         if ((j & 1) === 1) yield;
@@ -8645,7 +8757,7 @@ void main() {
       const tv = (i, j) => (j * V3 + i) * 3;
       for (let j = 0; j < N2; j++) {
         for (let i = 0; i < N2; i++) {
-          const ax = i * STEP5, az = j * STEP5, bx = ax + STEP5, dz = az + STEP5;
+          const ax = i * STEP6, az = j * STEP6, bx = ax + STEP6, dz = az + STEP6;
           const A = h2(i, j), B3 = h2(i + 1, j), C2 = h2(i + 1, j + 1), D = h2(i, j + 1);
           const ia = tv(i, j), ib = tv(i + 1, j), ic = tv(i + 1, j + 1), id = tv(i, j + 1);
           const ca = VC[j * V3 + i], cb = VC[j * V3 + i + 1], c_ = VC[(j + 1) * V3 + i + 1], cd = VC[(j + 1) * V3 + i];
@@ -8660,7 +8772,7 @@ void main() {
         }
       }
       yield;
-      roads(b, x0, z0, (lx, lz) => meshAt(H, M, STEP5, lx, lz));
+      roads(b, x0, z0, (lx, lz) => meshAt(H, M, STEP6, lx, lz));
       yield;
       if (F.ramps || F.pads) features(env2, cx, cz, F);
       if (F.signs !== false && !deps.far) roadsideSigns(env2);
@@ -8694,8 +8806,8 @@ void main() {
       return group;
     };
   }
-  function meshAt(H, M, STEP5, lx, lz) {
-    const N2 = M - 3, lim = N2 + 1 - 1e-6, gx = Math.max(-1, Math.min(lim, lx / STEP5)), gz = Math.max(-1, Math.min(lim, lz / STEP5)), i = Math.floor(gx), j = Math.floor(gz), fx2 = gx - i, fz = gz - j;
+  function meshAt(H, M, STEP6, lx, lz) {
+    const N2 = M - 3, lim = N2 + 1 - 1e-6, gx = Math.max(-1, Math.min(lim, lx / STEP6)), gz = Math.max(-1, Math.min(lim, lz / STEP6)), i = Math.floor(gx), j = Math.floor(gz), fx2 = gx - i, fz = gz - j;
     const k = (j + 1) * M + (i + 1), A = H[k], B3 = H[k + 1], D = H[k + M], C2 = H[k + M + 1];
     if ((i + j & 1) === 0) return fx2 >= fz ? A + (B3 - A) * fx2 + (C2 - B3) * fz : A + (D - A) * fz + (C2 - D) * fx2;
     return fx2 + fz <= 1 ? A + (B3 - A) * fx2 + (D - A) * fz : C2 + (D - C2) * (1 - fx2) + (B3 - C2) * (1 - fz);
@@ -8799,22 +8911,22 @@ void main() {
         if (px < x0 || px >= x0 + CELL || pz < z0 || pz >= z0 + CELL) continue;
         roadTangent(true, i, pz, t1);
         roadTangent(false, j, px, t2);
-        const wV = halfWidth(i), wH = halfWidth(j), R4 = hV && hH ? 9 : 5.5, road = hV && hH ? ASPHALT2 : DIRT, dy = hV && hH ? 0 : -0.06;
+        const wV = halfWidth(i), wH = halfWidth(j), R5 = hV && hH ? 9 : 5.5, road = hV && hH ? ASPHALT2 : DIRT, dy = hV && hH ? 0 : -0.06;
         const lx = -t1.z, lz = t1.x, mx = -t2.z, mz = t2.x;
         for (const su of [-1, 1]) for (const sv of [-1, 1]) {
           const Kx = px + lx * su * wV + mx * sv * wH, Kz = pz + lz * su * wV + mz * sv * wH;
           const eVx = t1.x * (mx * t1.x + mz * t1.z >= 0 ? sv : -sv), eVz = t1.z * (mx * t1.x + mz * t1.z >= 0 ? sv : -sv);
           const eHx = t2.x * (lx * t2.x + lz * t2.z >= 0 ? su : -su), eHz = t2.z * (lx * t2.x + lz * t2.z >= 0 ? su : -su);
-          const Ox = Kx + (eVx + eHx) * R4, Oz = Kz + (eVz + eHz) * R4;
+          const Ox = Kx + (eVx + eHx) * R5, Oz = Kz + (eVz + eHz) * R5;
           const P3 = (x, z, yy = 0) => [x - x0, mh(x - x0, z - z0) + ROAD_Y + dy + yy, z - z0];
           const K = P3(Kx, Kz), under = [K[0], K[1] - 5, K[2]], N2 = 6;
-          let prev = P3(Kx + eVx * R4, Kz + eVz * R4);
+          let prev = P3(Kx + eVx * R5, Kz + eVz * R5);
           for (let q = 1; q <= N2; q++) {
             const a0 = Math.atan2(-eHz, -eHx), a1 = Math.atan2(-eVz, -eVx);
             let d = a1 - a0;
             if (d > Math.PI) d -= 2 * Math.PI;
             if (d < -Math.PI) d += 2 * Math.PI;
-            const ang = a0 + d * (q / N2), cur2 = P3(Ox + Math.cos(ang) * R4, Oz + Math.sin(ang) * R4);
+            const ang = a0 + d * (q / N2), cur2 = P3(Ox + Math.cos(ang) * R5, Oz + Math.sin(ang) * R5);
             b.triOut(K, prev, cur2, road, under);
             prev = cur2;
           }
@@ -9184,6 +9296,105 @@ void main() {
       PER_ZONE = 9;
       SIDE2 = HWY_HALF + 1.7;
       SCALE = 0.55;
+    }
+  });
+
+  // common/world/guardrails.js
+  function createGuardrails(ctx2, { material: material2, heightAt: heightAt2 }) {
+    const THREE2 = ctx2.THREE, group = new THREE2.Group();
+    group.name = "guardrails";
+    const tmpM = new THREE2.Matrix4(), tmpQ = new THREE2.Quaternion(), tmpP = new THREE2.Vector3(), tmpS = new THREE2.Vector3(1, 1, 1), UP = new THREE2.Vector3(0, 1, 0);
+    let mesh = null, lastX = 1e9, lastZ = 1e9, timer = 0;
+    function init() {
+      const g = new THREE2.BoxGeometry(LEN, 0.32, 0.12).toNonIndexed();
+      const post2 = new THREE2.BoxGeometry(0.1, 0.75, 0.1).toNonIndexed();
+      post2.translate(0, -0.2, 0);
+      const parts = [g, post2], pos = [], nor = [];
+      for (const p of parts) {
+        pos.push(...p.attributes.position.array);
+        nor.push(...p.attributes.normal.array);
+      }
+      const geo2 = new THREE2.BufferGeometry();
+      geo2.setAttribute("position", new THREE2.BufferAttribute(new Float32Array(pos), 3));
+      geo2.setAttribute("normal", new THREE2.BufferAttribute(new Float32Array(nor), 3));
+      const col = new Float32Array(pos.length);
+      for (let i = 0; i < col.length; i += 3) {
+        col[i] = 0.62;
+        col[i + 1] = 0.64;
+        col[i + 2] = 0.66;
+      }
+      geo2.setAttribute("color", new THREE2.BufferAttribute(col, 3));
+      mesh = new THREE2.InstancedMesh(geo2, material2, CAP3);
+      mesh.count = 0;
+      mesh.frustumCulled = false;
+      mesh.castShadow = false;
+      mesh.name = "guardrails:rails";
+      group.add(mesh);
+      ctx2.scene.add(group);
+    }
+    const onRoad = (vertical2, idx, t) => {
+      if (vertical2) {
+        const x = roadX(idx, t), dx = roadX(idx, t + 1) - roadX(idx, t - 1), l2 = Math.hypot(dx, 2);
+        return { x, z: t, tx: dx / l2, tz: 2 / l2 };
+      }
+      const z = roadZ(idx, t), dz = roadZ(idx, t + 1) - roadZ(idx, t - 1), l = Math.hypot(2, dz);
+      return { x: t, z, tx: 2 / l, tz: dz / l };
+    };
+    function rebuild(cx, cz) {
+      const list = [];
+      const along = (vertical2, idx) => {
+        const c = vertical2 ? cz : cx;
+        for (let t = Math.floor((c - R4) / STEP4) * STEP4; t <= c + R4; t += STEP4) {
+          const p = onRoad(vertical2, idx, t), h2 = roadHeight(p.x, p.z);
+          if (Math.min(h2 - naturalHeight(p.x - p.tz * 22, p.z + p.tx * 22), h2 - naturalHeight(p.x + p.tz * 22, p.z - p.tx * 22)) < FILL) continue;
+          for (const side of [1, -1]) {
+            const px = p.x - p.tz * SIDE3 * side, pz = p.z + p.tx * SIDE3 * side, d = Math.hypot(px - cx, pz - cz);
+            if (d > R4 || settlementNear(px, pz)) continue;
+            list.push([d, px, heightAt2(px, pz) + 0.62, pz, Math.atan2(-p.tz, p.tx)]);
+          }
+        }
+      };
+      for (let i = Math.floor((cx - R4) / S); i <= Math.ceil((cx + R4) / S); i++) if (isHwy(i)) along(true, i);
+      for (let j = Math.floor((cz - R4) / S); j <= Math.ceil((cz + R4) / S); j++) if (isHwy(j)) along(false, j);
+      list.sort((a2, b) => a2[0] - b[0]);
+      const a = list.slice(0, CAP3);
+      for (let i = 0; i < a.length; i++) {
+        tmpQ.setFromAxisAngle(UP, a[i][4]);
+        tmpP.set(a[i][1], a[i][2], a[i][3]);
+        tmpM.compose(tmpP, tmpQ, tmpS);
+        mesh.setMatrixAt(i, tmpM);
+      }
+      mesh.count = a.length;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.visible = a.length > 0;
+    }
+    return {
+      update(dt, cam) {
+        timer -= dt;
+        if (!mesh) init();
+        if (timer > 0 && Math.hypot(cam.x - lastX, cam.z - lastZ) < 8) return;
+        timer = 0.6;
+        lastX = cam.x;
+        lastZ = cam.z;
+        rebuild(cam.x, cam.z);
+      },
+      dispose() {
+        ctx2.scene.remove(group);
+        if (mesh) mesh.geometry.dispose();
+      }
+    };
+  }
+  var R4, CAP3, STEP4, SIDE3, FILL, LEN;
+  var init_guardrails = __esm({
+    "common/world/guardrails.js"() {
+      init_shape();
+      init_roads();
+      R4 = 120;
+      CAP3 = 160;
+      STEP4 = 4;
+      SIDE3 = HWY_HALF + 1;
+      FILL = 5;
+      LEN = 4.05;
     }
   });
 
@@ -9955,13 +10166,13 @@ void main() {
     }
     const nodeH = /* @__PURE__ */ new Map();
     function meshHeight(x, z) {
-      const S3 = CELL / profile.res, gx = x / S3, gz = z / S3, i = Math.floor(gx), j = Math.floor(gz), fx2 = gx - i, fz = gz - j;
+      const S4 = CELL / profile.res, gx = x / S4, gz = z / S4, i = Math.floor(gx), j = Math.floor(gz), fx2 = gx - i, fz = gz - j;
       const H = (a, b) => {
         const k = a * 100003 + b;
         let v = nodeH.get(k);
         if (v === void 0) {
           if (nodeH.size > 8e4) nodeH.clear();
-          v = heightAt(a * S3, b * S3);
+          v = heightAt(a * S4, b * S4);
           nodeH.set(k, v);
         }
         return v;
@@ -9988,6 +10199,7 @@ void main() {
     let surf = null, wetK = 1;
     const crops = createCrops(ctx2, { models, material: world2, heightAt: (x, z) => api.terrainAt(x, z) });
     const roadworks = createRoadworks(ctx2, { models, material: world2, heightAt: (x, z) => api.terrainAt(x, z) });
+    const guardrails = createGuardrails(ctx2, { material: world2, heightAt: (x, z) => api.terrainAt(x, z) });
     const api = {
       quality,
       config: { seed: opts.seed || 0, quality, features: features2, profile },
@@ -10068,9 +10280,9 @@ void main() {
       /** Construit d'avance, derrière l'écran de chargement : d'abord le détail près du départ, puis la vue lointaine, avec un budget de temps (le reste arrive par morceaux en jouant). */
       async prebuild(x, z, radius, onProgress, budgetMs = 8e3) {
         const t0 = performance.now(), ccx = Math.floor(x / CELL), ccz = Math.floor(z / CELL);
-        const ring2 = (R4, near2) => {
-          const n = Math.ceil(R4 / CELL), list = [];
-          for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (Math.hypot((ccx + a + 0.5) * CELL - x, (ccz + b + 0.5) * CELL - z) <= R4) list.push([ccx + a, ccz + b, a * a + b * b]);
+        const ring2 = (R5, near2) => {
+          const n = Math.ceil(R5 / CELL), list = [];
+          for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (Math.hypot((ccx + a + 0.5) * CELL - x, (ccz + b + 0.5) * CELL - z) <= R5) list.push([ccx + a, ccz + b, a * a + b * b]);
           return list.sort((p, q) => p[2] - q[2]);
         };
         const near = ring2(Math.min(radius, nearR() * 0.85)), far = ring2(farR());
@@ -10125,6 +10337,7 @@ void main() {
         water.update(camPos, time);
         crops.update(dt, camPos);
         roadworks.update(dt, camPos);
+        guardrails.update(dt, camPos);
         const k = 1 - daylight;
         windows2.color.setRGB(0.22 + 0.78 * k, 0.32 + 0.68 * k, 0.5 + 0.5 * k);
       },
@@ -10142,6 +10355,7 @@ void main() {
       init_goofy2();
       init_crops();
       init_roadworks();
+      init_guardrails();
       init_models();
       init_nature();
       init_terrain();
@@ -10188,10 +10402,10 @@ void main() {
       BLUE2 = lin(3835592);
       WOOD2 = lin(8018490);
       DARK2 = lin(2763310);
-      ring = (b, cx, cy, cz, R4, t, col, n = 8, yaw = 0, from = 0, to = 6.2832) => {
+      ring = (b, cx, cy, cz, R5, t, col, n = 8, yaw = 0, from = 0, to = 6.2832) => {
         for (let i = 0; i < n; i++) {
           const a = from + (to - from) * (i + 0.5) / n, len = t;
-          const px = Math.cos(a) * R4, py = Math.sin(a) * R4;
+          const px = Math.cos(a) * R5, py = Math.sin(a) * R5;
           box(b, cx + px * Math.cos(yaw) - t / 2, cy + py - t / 2, cz - px * Math.sin(yaw) - t / 2, t * 1.3, t, t * 1.3, col, 0);
         }
       };
@@ -10223,10 +10437,10 @@ void main() {
           p.circle(0, 0, 6.4, y + 3.2);
         },
         henge(p) {
-          const { b, lx, lz, y, R: R4 } = p;
+          const { b, lx, lz, y, R: R5 } = p;
           for (let i = 0; i < 9; i++) {
-            const a = i / 9 * 6.2832, x = Math.cos(a) * 8, z = Math.sin(a) * 8, h2 = 4 + R4() * 1.2;
-            box(b, lx + x, y - 0.3, lz + z, 1.5, h2, 1.1, shade(STONE3, 0.9 + R4() * 0.2), -a);
+            const a = i / 9 * 6.2832, x = Math.cos(a) * 8, z = Math.sin(a) * 8, h2 = 4 + R5() * 1.2;
+            box(b, lx + x, y - 0.3, lz + z, 1.5, h2, 1.1, shade(STONE3, 0.9 + R5() * 0.2), -a);
             p.circle(x, z, 0.95, y + h2);
           }
           for (const i of [0, 3, 6]) {
@@ -10270,11 +10484,11 @@ void main() {
           p.rect(0, 0, 2.2, 1, y + 1.8);
         },
         mushroom(p) {
-          const { b, lx, lz, y, R: R4 } = p;
+          const { b, lx, lz, y, R: R5 } = p;
           cyl(b, lx, y - 0.2, lz, 1.4, 1, 5.4, 7, lin(15788240));
           blob(b, lx, y + 5.6, lz, 5, 2.8, 5, RED2, 7, 0.07);
           for (let i = 0; i < 7; i++) {
-            const a = R4() * 6.2832, d = 1 + R4() * 2.8;
+            const a = R5() * 6.2832, d = 1 + R5() * 2.8;
             blob(b, lx + Math.cos(a) * d, y + 7.4 - d * 0.28, lz + Math.sin(a) * d, 0.7, 0.35, 0.7, WHITE4, i, 0.05);
           }
           p.circle(0, 0, 1.5, y + 6);
@@ -10719,7 +10933,7 @@ void main() {
             return;
           }
           const x = s.x + cs * wi.x + sn * wi.z, z = s.z - sn * wi.x + cs * wi.z;
-          const a = look[3] * I * (1 + 0.25 * wet) * Math.min(1, (w.len + STEP4) / 1.6);
+          const a = look[3] * I * (1 + 0.25 * wet) * Math.min(1, (w.len + STEP5) / 1.6);
           if (!w.on) {
             w.on = true;
             w.x = x;
@@ -10730,7 +10944,7 @@ void main() {
             return;
           }
           const d = Math.hypot(x - w.x, z - w.z);
-          if (d < STEP4) return;
+          if (d < STEP5) return;
           if (d > 6) {
             w.x = x;
             w.z = z;
@@ -10789,11 +11003,11 @@ void main() {
       }
     };
   }
-  var MAX, STEP4, LOOK;
+  var MAX, STEP5, LOOK;
   var init_skids = __esm({
     "games/libre/drive/skids.js"() {
       MAX = 2600;
-      STEP4 = 0.4;
+      STEP5 = 0.4;
       LOOK = {
         road: [0.02, 0.02, 0.025, 0.8, 0.3, 50],
         dirt: [0.2, 0.15, 0.1, 0.55, 0.36, 25],
@@ -10857,8 +11071,8 @@ void main() {
           color: 16098304,
           base: "sedan",
           stats: { engine: 3, protection: 2, life: 3 },
-          extras(add, S3) {
-            for (let i = 0; i < 12; i++) for (const s of [-1, 1]) add(s * (S3.w / 2 + 0.01), 0.62, -1.15 + i * 0.22, 0.04, 0.1, 0.2, i & 1 ? 1315860 : 16053486, "door_" + (s < 0 ? "l" : "r"), "fixed");
+          extras(add, S4) {
+            for (let i = 0; i < 12; i++) for (const s of [-1, 1]) add(s * (S4.w / 2 + 0.01), 0.62, -1.15 + i * 0.22, 0.04, 0.1, 0.2, i & 1 ? 1315860 : 16053486, "door_" + (s < 0 ? "l" : "r"), "fixed");
             add(0, 1.4, 0.35, 0.5, 0.05, 0.22, TRIM);
             add(0, 1.51, 0.35, 0.56, 0.17, 0.26, 16770186, "", "lamp");
           }
@@ -10879,7 +11093,7 @@ void main() {
           cabinScale: 1.6,
           stats: { engine: 5, protection: 1, life: 1 },
           handling: { speed: 1.18, accel: 1.25, steer: 1.12, grip: 1.15, mass: 0.85 },
-          extras(add, S3) {
+          extras(add, S4) {
             add(0, 0.76, -1.3, 0.5, 0.06, 0.9, TRIM);
             add(0, 1.04, 1.84, 1.7, 0.05, 0.3, TRIM, "spoiler");
             for (const sx of [-1, 1]) add(sx * 0.7, 0.9, 1.82, 0.06, 0.26, 0.1, TRIM);
@@ -10900,7 +11114,7 @@ void main() {
           cabW: 1.7,
           stats: { engine: 3, protection: 4, life: 4 },
           handling: { speed: 0.97, accel: 0.95, steer: 0.92, grip: 1, mass: 1.35 },
-          extras(add, S3) {
+          extras(add, S4) {
             for (const sx of [-1, 1]) add(sx * 0.8, 1.7, 0.7, 0.05, 0.05, 2, TRIM);
           }
         },
@@ -10919,7 +11133,7 @@ void main() {
           cabW: 1.64,
           stats: { engine: 3, protection: 3, life: 3 },
           handling: { speed: 0.96, accel: 0.95, steer: 0.95, grip: 0.95, mass: 1.3 },
-          extras(add, S3) {
+          extras(add, S4) {
             add(0, 1, 1.5, 1.8, 0.3, 1.9, 2895668);
           }
         },
@@ -10940,7 +11154,7 @@ void main() {
           door: [-1.7, -0.7],
           stats: { engine: 2, protection: 2, life: 3 },
           handling: { speed: 0.88, accel: 0.8, steer: 0.9, grip: 0.9, mass: 1.5 },
-          extras(add, S3) {
+          extras(add, S4) {
             for (const s of [-1, 1]) add(s * 1, 1.42, -0.2, 0.03, 0.42, 1, GLASS3);
           }
         },
@@ -10952,7 +11166,7 @@ void main() {
           base: "van",
           siren: true,
           stats: { engine: 3, protection: 3, life: 4 },
-          extras(add, S3) {
+          extras(add, S4) {
             for (const sx of [-1, 1]) {
               add(sx * 1, 0.98, 0.15, 0.03, 0.2, 3.9, 14033691);
               add(sx * 1, 1.4, 1, 0.03, 0.46, 0.13, 14033691);
@@ -10975,8 +11189,8 @@ void main() {
           hood: false,
           door: false,
           boxed: true,
-          parts(add, S3) {
-            add(0, 1.7, -4, 2.3, 2.1, 2.2, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.7, -4, 2.3, 2.1, 2.2, S4.hex, "", "paint");
             add(0, 2.3, -5.12, 2.1, 0.7, 0.06, GLASS3, "glass");
             add(0, 2.2, 0.6, 2.5, 2.8, 6.4, 14474460, "", "fixed");
             add(0, 0.8, -0.2, 2.2, 0.4, 9.4, TRIM);
@@ -11000,14 +11214,14 @@ void main() {
           hood: false,
           door: false,
           boxed: true,
-          parts(add, S3) {
-            add(0, 1.75, 0, 2.4, 1.9, 9, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.75, 0, 2.4, 1.9, 9, S4.hex, "", "paint");
             add(0, 0.7, 0, 2.1, 0.5, 9, TRIM);
             add(0, 2.74, 0, 2.46, 0.14, 9.06, 15527921);
             add(0, 1.12, 0, 2.46, 0.12, 9.06, 15527921);
             for (const sx of [-1, 1]) {
               add(sx * 1.21, 2.1, 0.5, 0.04, 0.8, 7.6, GLASS3, "glass");
-              for (let i = 0; i < 6; i++) add(sx * 1.215, 2.1, -3.2 + i * 1.45, 0.06, 0.82, 0.12, S3.hex, "", "paint");
+              for (let i = 0; i < 6; i++) add(sx * 1.215, 2.1, -3.2 + i * 1.45, 0.06, 0.82, 0.12, S4.hex, "", "paint");
             }
             add(1.21, 1.7, -3.55, 0.04, 1.6, 1, 1777959);
             add(0, 2.15, -4.52, 2.1, 1, 0.05, GLASS3, "glass");
@@ -11029,8 +11243,8 @@ void main() {
           siren: true,
           stats: { engine: 3, protection: 3, life: 3 },
           handling: { speed: 1.05, accel: 1.05, steer: 1.05, grip: 1.05, mass: 1.1 },
-          extras(add, S3) {
-            for (const s of [-1, 1]) add(s * (S3.w / 2 + 0.012), 0.66, 0.25, 0.04, 0.34, 1.7, WHITE5, "door_" + (s < 0 ? "l" : "r"));
+          extras(add, S4) {
+            for (const s of [-1, 1]) add(s * (S4.w / 2 + 0.012), 0.66, 0.25, 0.04, 0.34, 1.7, WHITE5, "door_" + (s < 0 ? "l" : "r"));
             add(0, 0.86, -0.9, 1.4, 0.03, 0.9, 724242);
             lightBar(add, 1.37, 0.45);
           }
@@ -11045,7 +11259,7 @@ void main() {
           siren: true,
           stats: { engine: 5, protection: 3, life: 2 },
           handling: { speed: 1.22, accel: 1.25, steer: 1.12, grip: 1.15, mass: 1 },
-          extras(add, S3) {
+          extras(add, S4) {
             add(0, 0.82, -1.2, 0.12, 0.03, 1.8, WHITE5);
             add(0, 0.835, 1.7, 0.12, 0.03, 0.5, WHITE5);
             add(0, 0.42, -2.1, 1.7, 0.22, 0.16, TRIM, "bumper_f");
@@ -11062,7 +11276,7 @@ void main() {
           siren: true,
           stats: { engine: 3, protection: 5, life: 5 },
           handling: { speed: 0.92, accel: 0.8, steer: 0.88, grip: 0.95, mass: 2 },
-          extras(add, S3) {
+          extras(add, S4) {
             for (const sx of [-1, 1]) {
               add(sx * 1, 1.2, 0.4, 0.03, 0.28, 2.6, WHITE5);
               add(sx * 1, 0.7, 0.1, 0.03, 0.14, 3.9, 15120176);
@@ -11103,13 +11317,13 @@ void main() {
           flyHeight: 11,
           lights: { hz: -2.2, tz: 4.86, y: 1.6, x: 0.16, w: 0.14 },
           // feux au bout de la queue et au nez (plus de feux qui flottent sous la poutre)
-          parts(add, S3) {
-            add(0, 1.4, -0.1, 1.8, 1.2, 3.2, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.4, -0.1, 1.8, 1.2, 3.2, S4.hex, "", "paint");
             add(0, 1.3, -2, 1.4, 0.9, 0.9, GLASS4, "glass");
             add(0, 1.55, -1.7, 1.6, 0.7, 0.5, GLASS4, "glass");
-            add(0, 1.55, 3, 0.5, 0.45, 3.4, S3.hex, "", "paint");
-            add(0, 2.35, 4.6, 0.12, 1.3, 0.8, S3.hex, "", "paint");
-            add(0, 1.85, 4.3, 1.3, 0.08, 0.6, S3.hex, "", "paint");
+            add(0, 1.55, 3, 0.5, 0.45, 3.4, S4.hex, "", "paint");
+            add(0, 2.35, 4.6, 0.12, 1.3, 0.8, S4.hex, "", "paint");
+            add(0, 1.85, 4.3, 1.3, 0.08, 0.6, S4.hex, "", "paint");
             for (const sx of [-1, 1]) {
               add(sx * 0.9, 0.18, -0.2, 0.12, 0.12, 3.6, TRIM2);
               add(sx * 0.7, 0.62, -1, 0.1, 0.9, 0.1, TRIM2);
@@ -11153,9 +11367,9 @@ void main() {
           hood: false,
           door: false,
           tracks: 1.55,
-          parts(add, S3) {
-            add(0, 0.95, 0, 2.5, 0.8, 5.2, S3.hex, "", "paint");
-            add(0, 1.4, -1.9, 2.3, 0.4, 1.2, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 0.95, 0, 2.5, 0.8, 5.2, S4.hex, "", "paint");
+            add(0, 1.4, -1.9, 2.3, 0.4, 1.2, S4.hex, "", "paint");
             for (const sx of [-1, 1]) {
               add(sx * 1.55, 0.55, 0, 0.8, 1.1, 5.8, TRIM2);
               add(sx * 1.55, 1.18, -2.7, 0.8, 0.3, 0.5, DARK3);
@@ -11191,9 +11405,9 @@ void main() {
           len: [-4.1, 3.9],
           hood: false,
           door: false,
-          parts(add, S3) {
-            add(0, 1.2, -3.1, 2.2, 1.4, 1.9, S3.hex, "", "paint");
-            add(0, 1.55, -4, 2.2, 0.9, 0.3, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.2, -3.1, 2.2, 1.4, 1.9, S4.hex, "", "paint");
+            add(0, 1.55, -4, 2.2, 0.9, 0.3, S4.hex, "", "paint");
             add(0, 1.85, -3.05, 1.9, 0.6, 1.6, GLASS4, "glass");
             add(0, 1.85, 0.8, 2.3, 1.9, 5.8, 12037770);
             add(0, 0.8, 0.5, 2, 0.4, 7.2, TRIM2);
@@ -11217,9 +11431,9 @@ void main() {
           len: [-1.9, 2],
           hood: true,
           door: false,
-          parts(add, S3) {
-            add(0, 0.55, -0.1, 1.2, 0.35, 3.4, S3.hex, "", "paint");
-            add(0, 0.72, -1.4, 1, 0.15, 1, S3.hex, "hood", "paint");
+          parts(add, S4) {
+            add(0, 0.55, -0.1, 1.2, 0.35, 3.4, S4.hex, "", "paint");
+            add(0, 0.72, -1.4, 1, 0.15, 1, S4.hex, "hood", "paint");
             add(0, 0.9, 0.35, 0.8, 0.5, 0.2, TRIM2);
             add(0, 0.75, 0.6, 0.8, 0.12, 0.6, 2895928);
             for (const sx of [-1, 1]) {
@@ -11251,13 +11465,13 @@ void main() {
           hood: false,
           door: false,
           bumper: false,
-          parts(add, S3) {
+          parts(add, S4) {
             add(0, 0.7, 0.05, 0.26, 0.2, 1.4, DARK3);
             add(0, 0.62, 0, 0.4, 0.42, 0.5, 4869719);
             add(0.2, 0.36, 0.8, 0.1, 0.1, 0.9, STEEL);
-            add(0, 1, -0.4, 0.4, 0.3, 0.62, S3.hex, "", "paint");
+            add(0, 1, -0.4, 0.4, 0.3, 0.62, S4.hex, "", "paint");
             add(0, 0.92, 0.5, 0.34, 0.12, 0.8, 2895928);
-            add(0, 0.86, 1.02, 0.3, 0.06, 0.5, S3.hex, "", "paint");
+            add(0, 0.86, 1.02, 0.3, 0.06, 0.5, S4.hex, "", "paint");
             add(0, 0.75, -0.95, 0.1, 0.9, 0.12, STEEL);
             add(0, 1.22, -0.85, 0.9, 0.07, 0.07, TRIM2);
             add(0, 1.08, -1.05, 0.3, 0.3, 0.2, 14014942);
@@ -11288,10 +11502,10 @@ void main() {
           len: [-2.6, 2.4],
           hood: true,
           door: false,
-          parts(add, S3) {
-            add(0, 1.3, -1.6, 1.1, 0.9, 2, S3.hex, "hood", "paint");
-            add(0, 1.8, 1, 1.7, 0.1, 1.8, S3.hex, "", "paint");
-            add(0, 1.15, 0.9, 1.5, 0.6, 2.2, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.3, -1.6, 1.1, 0.9, 2, S4.hex, "hood", "paint");
+            add(0, 1.8, 1, 1.7, 0.1, 1.8, S4.hex, "", "paint");
+            add(0, 1.15, 0.9, 1.5, 0.6, 2.2, S4.hex, "", "paint");
             for (const sx of [-1, 1]) {
               add(sx * 0.8, 2.2, 0.3, 0.1, 0.9, 0.1, DARK3);
               add(sx * 0.8, 2.2, 1.7, 0.1, 0.9, 0.1, DARK3);
@@ -11315,9 +11529,9 @@ void main() {
           hood: false,
           door: false,
           tracks: 1.35,
-          parts(add, S3) {
-            add(0, 1.1, -0.3, 1.8, 0.9, 3.2, S3.hex, "", "paint");
-            add(0, 1.9, 0.8, 1.6, 1.1, 1.8, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.1, -0.3, 1.8, 0.9, 3.2, S4.hex, "", "paint");
+            add(0, 1.9, 0.8, 1.6, 1.1, 1.8, S4.hex, "", "paint");
             add(0, 2, 0.55, 1.4, 0.7, 1.3, GLASS4, "glass");
             add(0, 2.55, 0.8, 1.8, 0.1, 2, DARK3);
             for (const sx of [-1, 1]) {
@@ -11346,10 +11560,10 @@ void main() {
           hood: false,
           door: false,
           siren: true,
-          parts(add, S3) {
-            add(0, 1.55, -3.2, 2.3, 1.9, 1.9, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.55, -3.2, 2.3, 1.9, 1.9, S4.hex, "", "paint");
             add(0, 1.95, -3.73, 2, 0.8, 0.96, GLASS4, "glass");
-            add(0, 1.5, 0.8, 2.4, 1.5, 6.4, S3.hex, "", "paint");
+            add(0, 1.5, 0.8, 2.4, 1.5, 6.4, S4.hex, "", "paint");
             add(0, 0.8, 0.4, 2.2, 0.4, 8.2, TRIM2);
             for (const sx of [-1, 1]) {
               add(sx * 1.21, 1.5, 0.8, 0.05, 0.3, 6.2, WHITE6);
@@ -11379,8 +11593,8 @@ void main() {
           len: [-4.6, 4.2],
           hood: false,
           door: false,
-          parts(add, S3) {
-            add(0, 1.55, -3.6, 2.2, 1.7, 1.7, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.55, -3.6, 2.2, 1.7, 1.7, S4.hex, "", "paint");
             add(0, 1.9, -4.5, 1.9, 0.7, 0.12, GLASS4, "glass");
             add(0, 0.8, 0.4, 2, 0.4, 8.4, TRIM2);
             add(0, 1.55, 1, 1.7, 1.9, 6.2, STEEL);
@@ -11409,7 +11623,7 @@ void main() {
           cabW: 1.64,
           stats: { engine: 3, protection: 3, life: 3 },
           handling: { speed: 0.98, accel: 0.85, steer: 0.8, grip: 0.95, mass: 1.6 },
-          extras(add, S3) {
+          extras(add, S4) {
             add(0, 1.3, -0.4, 0.08, 0.15, 0.6, YEL4);
           }
         },
@@ -11428,12 +11642,12 @@ void main() {
           len: [-3, 3],
           hood: false,
           door: false,
-          parts(add, S3) {
+          parts(add, S4) {
             add(0, 1.4, 0, 1.8, 0.5, 5.6, TRIM2);
-            add(0, 2, 0.2, 2.2, 1, 4.8, S3.hex, "", "paint");
-            add(0, 2.3, -2.6, 2, 0.6, 1, S3.hex, "hood", "paint");
+            add(0, 2, 0.2, 2.2, 1, 4.8, S4.hex, "", "paint");
+            add(0, 2.3, -2.6, 2, 0.6, 1, S4.hex, "hood", "paint");
             add(0, 2.7, 0.8, 1.9, 0.8, 1.9, GLASS4, "glass");
-            add(0, 3.15, 0.8, 2, 0.14, 2, S3.hex, "", "paint");
+            add(0, 3.15, 0.8, 2, 0.14, 2, S4.hex, "", "paint");
             for (const sx of [-1, 1]) {
               add(sx * 1, 1.1, -2, 0.14, 1, 0.14, STEEL);
               add(sx * 1, 1.1, 2, 0.14, 1, 0.14, STEEL);
@@ -11460,14 +11674,14 @@ void main() {
           len: [-1.35, 1.3],
           hood: false,
           door: false,
-          parts(add, S3) {
-            add(0, 0.3, 0.05, 1, 0.12, 2.2, S3.hex, "", "paint");
-            add(0, 0.44, -0.85, 0.66, 0.22, 0.8, S3.hex, "hood", "paint");
-            add(0, 0.36, -1.22, 0.9, 0.12, 0.3, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 0.3, 0.05, 1, 0.12, 2.2, S4.hex, "", "paint");
+            add(0, 0.44, -0.85, 0.66, 0.22, 0.8, S4.hex, "hood", "paint");
+            add(0, 0.36, -1.22, 0.9, 0.12, 0.3, S4.hex, "", "paint");
             add(0, 0.5, -1.2, 0.36, 0.2, 0.05, WHITE6);
             add(0, 0.5, -1.23, 0.12, 0.12, 0.03, 1381914);
             for (const sx of [-1, 1]) {
-              add(sx * 0.55, 0.44, 0.05, 0.22, 0.3, 1.1, S3.hex, "", "paint");
+              add(sx * 0.55, 0.44, 0.05, 0.22, 0.3, 1.1, S4.hex, "", "paint");
               add(sx * 0.55, 0.44, 0.05, 0.24, 0.08, 1.12, DARK3);
             }
             add(0, 0.32, -1.38, 1.14, 0.14, 0.1, DARK3, "bumper_f");
@@ -11502,10 +11716,10 @@ void main() {
           len: [-3.9, 3.8],
           hood: false,
           door: false,
-          parts(add, S3) {
-            add(0, 1.4, 0, 2.5, 1.2, 7.4, S3.hex, "", "paint");
-            add(0, 1.2, -3.6, 2.3, 0.8, 0.5, S3.hex, "", "paint");
-            add(0, 2.2, -1.2, 2.4, 0.5, 3.6, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.4, 0, 2.5, 1.2, 7.4, S4.hex, "", "paint");
+            add(0, 1.2, -3.6, 2.3, 0.8, 0.5, S4.hex, "", "paint");
+            add(0, 2.2, -1.2, 2.4, 0.5, 3.6, S4.hex, "", "paint");
             add(0, 2, -3.2, 2, 0.4, 0.1, GLASS4, "glass");
             for (const sx of [-1, 1]) add(sx * 1.27, 1.9, -0.6, 0.04, 0.3, 0.5, GLASS4, "glass");
             add(0, 0.85, 0, 2.2, 0.4, 7.6, TRIM2);
@@ -11531,10 +11745,10 @@ void main() {
           len: [-2.5, 2.4],
           hood: true,
           door: false,
-          parts(add, S3) {
-            add(0, 0.45, -0.2, 0.7, 0.35, 3.6, S3.hex, "", "paint");
-            add(0, 0.5, -1.6, 0.5, 0.2, 1.4, S3.hex, "hood", "paint");
-            add(0, 0.75, 0.2, 0.5, 0.35, 0.8, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 0.45, -0.2, 0.7, 0.35, 3.6, S4.hex, "", "paint");
+            add(0, 0.5, -1.6, 0.5, 0.2, 1.4, S4.hex, "hood", "paint");
+            add(0, 0.75, 0.2, 0.5, 0.35, 0.8, S4.hex, "", "paint");
             add(0, 0.95, 0.4, 0.4, 0.3, 0.3, 14724201);
             add(0, 1.12, 0.4, 0.46, 0.18, 0.46, 1447963);
             add(0, 0.3, -2.35, 1.9, 0.08, 0.5, DARK3, "bumper_f");
@@ -11560,9 +11774,9 @@ void main() {
           len: [-2.5, 2.5],
           hood: false,
           door: false,
-          parts(add, S3) {
-            add(0, 1.2, -0.2, 2, 1.7, 4, S3.hex, "", "paint");
-            add(0, 0.75, -2, 1.9, 0.9, 0.9, S3.hex, "", "paint");
+          parts(add, S4) {
+            add(0, 1.2, -0.2, 2, 1.7, 4, S4.hex, "", "paint");
+            add(0, 0.75, -2, 1.9, 0.9, 0.9, S4.hex, "", "paint");
             add(0, 1.6, -1.7, 1.7, 0.7, 0.1, GLASS4, "glass");
             add(0.99, 1.5, 0.3, 0.05, 0.7, 1.6, WHITE6);
             add(1.15, 1.2, 0.3, 0.3, 0.06, 1.7, 14829082);
@@ -11623,7 +11837,7 @@ void main() {
               cabW: 1.72,
               stats: { engine: 1, protection: 2, life: 2 },
               handling: { speed: 0.8, accel: 0.8, steer: 0.9, grip: 0.85, mass: 1.1 },
-              extras(add, S3) {
+              extras(add, S4) {
                 add(0.97, 0.82, 0.55, 0.05, 0.55, 1.15, RUST, "door_r");
                 add(-0.35, 1.16, -1.3, 0.62, 0.03, 0.5, 9080210);
                 add(0.3, 1.16, -1.55, 0.3, 0.03, 0.34, 13214282);
@@ -11643,7 +11857,7 @@ void main() {
               stats: { engine: 4, protection: 2, life: 3 },
               handling: { speed: 1.12, accel: 1.18, steer: 1.1, grip: 1.12, mass: 0.95 },
               cabinScale: 1.6,
-              extras(add, S3) {
+              extras(add, S4) {
                 add(0, 0.85, -1.22, 0.34, 0.03, 1.1, WHITE7);
                 add(0, 0.862, 1.75, 0.34, 0.03, 0.5, WHITE7);
                 add(0, 1.05, 1.86, 1.62, 0.05, 0.3, TRIM3, "spoiler");
@@ -11667,7 +11881,7 @@ void main() {
               cabW: 1.6,
               stats: { engine: 5, protection: 2, life: 3 },
               handling: { speed: 1.32, accel: 1.35, steer: 1.18, grip: 1.3, mass: 0.85 },
-              extras(add, S3) {
+              extras(add, S4) {
                 add(0, 0.82, -1.3, 0.5, 0.03, 1.3, BLACK3);
                 add(0, 0.875, 1.1, 0.5, 0.03, 0.9, BLACK3);
                 for (const sx of [-1, 1]) {
@@ -11697,7 +11911,7 @@ void main() {
               cabW: 1.5,
               stats: { engine: 5, protection: 3, life: 5 },
               handling: { speed: 1.4, accel: 1.45, steer: 1.2, grip: 1.35, mass: 0.9 },
-              extras(add, S3) {
+              extras(add, S4) {
                 const NEON2 = 2676735;
                 add(0, 0.78, -1.35, 0.14, 0.03, 1.6, NEON2);
                 add(0, 0.9, 1.2, 0.14, 0.03, 1.1, NEON2);
@@ -12420,7 +12634,7 @@ void main() {
     return t;
   }
   function buildTemplate(THREE2, spec, style, detailLen) {
-    const vox = style === "voxel", parts = [], S3 = { w: spec.w, hex: 16777215 };
+    const vox = style === "voxel", parts = [], S4 = { w: spec.w, hex: 16777215 };
     const add = (x, y, z, w2, h2, d, hex3, tag, layer) => parts.push(boxPart(THREE2, [x, y, z], [w2, h2, d], hex3, tag, layer));
     const w = spec.w, sill = spec.sill ?? 0.32;
     let zf, zb;
@@ -12465,17 +12679,17 @@ void main() {
       zf = spec.len[0];
       zb = spec.len[1];
     }
-    S3.zf = zf;
-    S3.zb = zb;
-    if (spec.parts) spec.parts(add, S3);
-    for (const ex of spec.extrasList) ex(add, S3);
+    S4.zf = zf;
+    S4.zb = zb;
+    if (spec.parts) spec.parts(add, S4);
+    for (const ex of spec.extrasList) ex(add, S4);
     const sideTop = (z) => body ? topAt(body, z) : sill + 1;
     if (body && spec.hood !== false && spec.cabin) {
       const z0 = zf + 0.4, z1 = Math.min(...spec.cabin.map((p) => p[0])) - 0.05;
       if (z1 > z0 + 0.4) {
         const y0 = sideTop(z0), y1 = sideTop(z1), L4 = Math.hypot(z1 - z0, y1 - y0);
         parts.push(boxPart(THREE2, [0, (y0 + y1) / 2 + 0.1 + 5e-3, (z0 + z1) / 2], [w - 0.28, 0.05, L4], 16777215, "hood", "paint", [-Math.atan2(y1 - y0, z1 - z0), 0, 0]));
-        S3.hood = [0, (y0 + y1) / 2 + 0.2, (z0 + z1) / 2];
+        S4.hood = [0, (y0 + y1) / 2 + 0.2, (z0 + z1) / 2];
       }
     }
     if (body && spec.door !== false && spec.cabin) {
@@ -12530,9 +12744,9 @@ void main() {
       Object.assign(interior, { zmin: z0, zmax: z1, top, belt, roofZ0: Math.min(...roofZ), roofZ1: Math.max(...roofZ) });
       if (!interior.eye) interior.eye = [-spec.cabW * 0.2, belt + 0.1 + 0.25, Math.min(Math.max(Math.min(...roofZ) + 0.35, z0 + 0.52 + 0.1 + 0.55), z1 - 0.45)];
     } else if (!interior.eye) interior.eye = [-w * 0.2, sill + (bb.maxY - sill) * 0.7, zf + (zb - zf) * 0.3];
-    const hoodExtent = [Math.max(0.5, w - 0.4), S3.hood ? Math.max(0.6, Math.min(1.4, (S3.hood[2] - zf) * 1.1)) : 0.9];
+    const hoodExtent = [Math.max(0.5, w - 0.4), S4.hood ? Math.max(0.6, Math.min(1.4, (S4.hood[2] - zf) * 1.1)) : 0.9];
     if (globalThis.RW_DEBUG_PARTS) globalThis.RW_DEBUG_PARTS[spec.id + "|" + style] = parts.map((p) => ({ tag: p.tag, layer: p.layer, pos: p.raw ? p.raw[0] : p.pos }));
-    return { spec, style, layers, wheels, dims, interior, lamps: { lx: spec.bike ? 0 : lx, ly, hz, tz }, hoodExtent, hoodAnchor: S3.hood || [0, sill + 0.6, zf + 0.9], triangles: Object.values(layers).reduce((a, l) => a + l.count / 3, 0) };
+    return { spec, style, layers, wheels, dims, interior, lamps: { lx: spec.bike ? 0 : lx, ly, hz, tz }, hoodExtent, hoodAnchor: S4.hood || [0, sill + 0.6, zf + 0.9], triangles: Object.values(layers).reduce((a, l) => a + l.count / 3, 0) };
   }
   function wheelGeometry(THREE2, r, width, style) {
     let m = wheelCache.get(THREE2);
@@ -13291,13 +13505,13 @@ void main() {
     }
     const near = [];
     function explode(p, x, y, z, nx, nz) {
-      const owner = p.owner, R4 = p.splash;
-      if (ctx2.events) ctx2.events.emit("weapon:hit", { vehicle: owner, weapon: p.weapon, kind: p.kind, point: { x, y, z }, splash: R4 });
+      const owner = p.owner, R5 = p.splash;
+      if (ctx2.events) ctx2.events.emit("weapon:hit", { vehicle: owner, weapon: p.weapon, kind: p.kind, point: { x, y, z }, splash: R5 });
       fx2.explosion({ x, y: y - 0.4, z }, p.kind === "shell" ? 0.9 : 0.6, { style: owner && owner.style === "voxel" ? "cubes" : "normal" });
-      for (const t of targetsNear(x, y, z, R4 + 4, owner, near)) {
+      for (const t of targetsNear(x, y, z, R5 + 4, owner, near)) {
         const dx = t.x - x, dz = t.z - z, d = Math.hypot(dx, dz) - (t.isVehicle ? t.v.dims.width * 0.5 : t.r || 0.5);
-        if (d > R4) continue;
-        const k = 1 - clamp7(d, 0, R4) / R4, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
+        if (d > R5) continue;
+        const k = 1 - clamp7(d, 0, R5) / R5, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
         const was = t.isVehicle ? t.v.destroyed : false;
         hurtAt(t, hp, info);
         if (t.isVehicle) {
@@ -13572,8 +13786,8 @@ void main() {
     return { root: root2, turret, muzzles, spin };
   }
   function createWeapon(ctx2, v, type, opts = {}) {
-    const THREE2 = ctx2.THREE, sys = weaponSystem(ctx2), fx2 = createFx(ctx2), S3 = WEAPON_STATS[type];
-    if (!S3) throw new Error("Arme inconnue : \xAB " + type + " \xBB. Disponibles : " + WEAPON_TYPES.join(", "));
+    const THREE2 = ctx2.THREE, sys = weaponSystem(ctx2), fx2 = createFx(ctx2), S4 = WEAPON_STATS[type];
+    if (!S4) throw new Error("Arme inconnue : \xAB " + type + " \xBB. Disponibles : " + WEAPON_TYPES.join(", "));
     const w = {
       type,
       slot: opts.slot || DEFAULT_SLOT[type],
@@ -13588,11 +13802,11 @@ void main() {
       aim: 0,
       get stats() {
         const o = {};
-        for (const k of Object.keys(S3)) o[k] = Array.isArray(S3[k]) && k !== "cost" ? S3[k][w.level - 1] : S3[k];
+        for (const k of Object.keys(S4)) o[k] = Array.isArray(S4[k]) && k !== "cost" ? S4[k][w.level - 1] : S4[k];
         return o;
       },
       upgradeCost() {
-        return w.level >= 5 ? null : S3.cost[w.level - 1];
+        return w.level >= 5 ? null : S4.cost[w.level - 1];
       },
       get passive() {
         return type === "lames" || type === "pointes";
@@ -13881,8 +14095,8 @@ void main() {
   });
 
   // common/vehicles/damage.js
-  function installDamage(R4) {
-    const { THREE: THREE2, ctx: ctx2, v, tpl: tpl2, fx: fx2 } = R4;
+  function installDamage(R5) {
+    const { THREE: THREE2, ctx: ctx2, v, tpl: tpl2, fx: fx2 } = R5;
     const tmpP = new THREE2.Vector3(), tmpN = new THREE2.Vector3(), tmpQ = new THREE2.Quaternion(), tmpC = new THREE2.Vector3(), tmpB = new THREE2.Vector3();
     const sizeK = clamp9(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
     const center = new THREE2.Vector3(0, tpl2.dims.height * 0.45, (tpl2.dims.zFront + tpl2.dims.zBack) / 2);
@@ -13892,9 +14106,9 @@ void main() {
     }
     for (const tag of DETACH) {
       if (tpl2.glb) break;
-      for (const [li, name] of R4.layerNames.entries()) {
+      for (const [li, name] of R5.layerNames.entries()) {
         for (const r of tpl2.layers[name].regions.get(tag) || []) {
-          const it = R4.deformer.items[li];
+          const it = R5.deformer.items[li];
           let x = 0, y = 0, z = 0;
           for (let i = r.start; i < r.start + r.count; i++) {
             x += it.rest[i * 3];
@@ -13907,10 +14121,10 @@ void main() {
       }
     }
     function setGlass(state) {
-      R4.glassState = state;
-      const L3 = tpl2.layers.fixed, it = R4.deformer.items[1], c = new THREE2.Color().set(state === "ok" && tpl2.glassHex !== void 0 ? tpl2.glassHex : GLASS_COL[state]).convertSRGBToLinear();
+      R5.glassState = state;
+      const L3 = tpl2.layers.fixed, it = R5.deformer.items[1], c = new THREE2.Color().set(state === "ok" && tpl2.glassHex !== void 0 ? tpl2.glassHex : GLASS_COL[state]).convertSRGBToLinear();
       for (const r of L3.regions.get("glass") || []) {
-        const col = R4.meshes.fixed.geometry.attributes.color;
+        const col = R5.meshes.fixed.geometry.attributes.color;
         for (let i = r.start; i < r.start + r.count; i++) {
           const t = i / 3 | 0, h2 = Math.sin(t * 12.9898 + 4.1414) * 43758.5453, f = state === "cracked" ? 0.55 + 0.9 * (h2 - Math.floor(h2)) : 1;
           col.setXYZ(i, Math.min(1, c.r * f), Math.min(1, c.g * f), Math.min(1, c.b * f));
@@ -13932,7 +14146,7 @@ void main() {
       geo2.setAttribute("normal", new THREE2.BufferAttribute(a2.nor, 3));
       geo2.setAttribute("color", new THREE2.BufferAttribute(a2.col, 3));
       geo2.computeBoundingSphere();
-      const g = new THREE2.Group(), m = new THREE2.Mesh(geo2, R4.mats.fixed);
+      const g = new THREE2.Group(), m = new THREE2.Mesh(geo2, R5.mats.fixed);
       m.castShadow = true;
       g.add(m);
       const a = tpl2.anchors[tag];
@@ -13943,7 +14157,7 @@ void main() {
       ctx2.scene.add(g);
       tmpB.set(a[0], a[1], a[2]).sub(center).normalize().applyQuaternion(v.group.getWorldQuaternion(tmpQ));
       const s = v.state, k = (push || 4) * (0.7 + Math.random() * 0.6);
-      R4.bits.push({ obj: g, geos: [geo2], vel: new THREE2.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE2.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
+      R5.bits.push({ obj: g, geos: [geo2], vel: new THREE2.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE2.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
       trimBits();
       v.parts[tag] = false;
       return true;
@@ -13951,8 +14165,8 @@ void main() {
     function detach(tag, push, power) {
       if (tpl2.glb) return detachGlb(tag, push, power);
       const parts = [];
-      for (const [li, name] of R4.layerNames.entries()) {
-        const meshes = R4.meshes[name], it = R4.deformer.items[li];
+      for (const [li, name] of R5.layerNames.entries()) {
+        const meshes = R5.meshes[name], it = R5.deformer.items[li];
         for (const r of tpl2.layers[name].regions.get(tag) || []) {
           if (it.dead[r.start]) continue;
           parts.push({ li, name, r, it });
@@ -13981,40 +14195,40 @@ void main() {
         N2.set(it.nor.subarray(r.start * 3, (r.start + r.count) * 3));
         geo2.setAttribute("position", new THREE2.BufferAttribute(P3, 3));
         geo2.setAttribute("normal", new THREE2.BufferAttribute(N2, 3));
-        geo2.setAttribute("color", new THREE2.BufferAttribute(R4.meshes[name].geometry.attributes.color.array.slice(r.start * 3, (r.start + r.count) * 3), 3));
+        geo2.setAttribute("color", new THREE2.BufferAttribute(R5.meshes[name].geometry.attributes.color.array.slice(r.start * 3, (r.start + r.count) * 3), 3));
         geo2.computeBoundingSphere();
         geos.push(geo2);
-        const m = new THREE2.Mesh(geo2, R4.meshes[name].material);
+        const m = new THREE2.Mesh(geo2, R5.meshes[name].material);
         m.castShadow = name === "paint";
         g.add(m);
       }
-      for (const { li, r } of parts) R4.deformer.kill(li, r.start, r.count, cx, cy, cz);
+      for (const { li, r } of parts) R5.deformer.kill(li, r.start, r.count, cx, cy, cz);
       v.group.updateMatrixWorld(true);
       g.position.copy(v.group.localToWorld(tmpC.set(cx, cy, cz)));
       g.quaternion.copy(v.group.getWorldQuaternion(tmpQ));
       ctx2.scene.add(g);
       tmpB.set(cx, cy, cz).sub(center).normalize().applyQuaternion(g.quaternion);
       const s = v.state, k = (push || 4) * (0.7 + Math.random() * 0.6);
-      R4.bits.push({ obj: g, geos, vel: new THREE2.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE2.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
+      R5.bits.push({ obj: g, geos, vel: new THREE2.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE2.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
       trimBits();
       v.parts[tag] = false;
       return true;
     }
     function trimBits() {
-      while (R4.bits.length > 12) freeBit(R4.bits.shift());
+      while (R5.bits.length > 12) freeBit(R5.bits.shift());
     }
     function freeBit(b) {
       ctx2.scene.remove(b.obj);
       if (b.geos) for (const g of b.geos) g.dispose();
     }
     function loseWheel(i, push) {
-      const w = R4.wheels[i];
+      const w = R5.wheels[i];
       if (!w || w.lost) return false;
       w.lost = true;
       w.pivot.visible = false;
       v.wheelsLost++;
       {
-        const sg = R4.sag;
+        const sg = R5.sag;
         sg.tr += (w.x < 0 ? 1 : -1) * 0.06;
         sg.tp += w.front ? -0.045 : 0.035;
         sg.ty -= 0.07;
@@ -14027,30 +14241,30 @@ void main() {
       ctx2.scene.add(g);
       const s = v.state, side = w.x < 0 ? -1 : 1;
       tmpB.set(side, 0, 0).applyQuaternion(g.quaternion);
-      R4.bits.push({ obj: g, geos: null, vel: new THREE2.Vector3(s.vx * 0.9 + tmpB.x * (push || 3), 4 + Math.random() * 4, s.vz * 0.9 + tmpB.z * (push || 3)), spin: new THREE2.Vector3(side * 14, (Math.random() - 0.5) * 4, 0), age: 0, still: false });
+      R5.bits.push({ obj: g, geos: null, vel: new THREE2.Vector3(s.vx * 0.9 + tmpB.x * (push || 3), 4 + Math.random() * 4, s.vz * 0.9 + tmpB.z * (push || 3)), spin: new THREE2.Vector3(side * 14, (Math.random() - 0.5) * 4, 0), age: 0, still: false });
       trimBits();
       return true;
     }
     function startFire(size) {
-      if (R4.flame) {
-        R4.flame.setSize(size);
+      if (R5.flame) {
+        R5.flame.setSize(size);
         return;
       }
-      R4.flame = fx2.flame(R4.hoodAnchor, null, size, { extent: R4.hoodExtent });
+      R5.flame = fx2.flame(R5.hoodAnchor, null, size, { extent: R5.hoodExtent });
     }
     function setBurn(level) {
-      if (R4.burn === level) return;
-      R4.burn = level;
-      R4.meshes.paint.material = R4.mats.paint(v.color, level);
+      if (R5.burn === level) return;
+      R5.burn = level;
+      R5.meshes.paint.material = R5.mats.paint(v.color, level);
       if (tpl2.glb) {
-        const col = R4.meshes.fixed.geometry.attributes.color, src = tpl2.layers.fixed.col, k = level === 0 ? 1 : level === 1 ? 0.6 : 0.28, glass = tpl2.layers.fixed.regions.get("glass") || [];
+        const col = R5.meshes.fixed.geometry.attributes.color, src = tpl2.layers.fixed.col, k = level === 0 ? 1 : level === 1 ? 0.6 : 0.28, glass = tpl2.layers.fixed.regions.get("glass") || [];
         const isGlass = (i) => glass.some((r) => i >= r.start && i < r.start + r.count);
         for (let i = 0; i < src.length / 3; i++) if (!isGlass(i)) col.setXYZ(i, src[i * 3] * k, src[i * 3 + 1] * k, src[i * 3 + 2] * k);
         col.needsUpdate = true;
       }
     }
     function lampsOff() {
-      R4.lampsForced = true;
+      R5.lampsForced = true;
     }
     v.damage = function damage(info) {
       if (!info) return;
@@ -14067,14 +14281,14 @@ void main() {
       tmpN.y *= 0.5;
       tmpN.normalize();
       if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();
-      const depth = clamp9((0.03 + impulse * 7e-3) * sizeK, 0.04, R4.maxDepth), radius = clamp9((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+      const depth = clamp9((0.03 + impulse * 7e-3) * sizeK, 0.04, R5.maxDepth), radius = clamp9((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
       if (impulse < 4.5 && !info.force) {
-      } else if (!v.destroyed || info.force) R4.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
-      v.dent = R4.deformer.total;
+      } else if (!v.destroyed || info.force) R5.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
+      v.dent = R5.deformer.total;
       const wp = v.group.localToWorld(tmpC.copy(tmpP));
       const crash = { vehicle: v, impulse, point: wp.clone() };
-      if (impulse >= 2.5 && R4.crashCd <= 0) {
-        R4.crashCd = 0.12;
+      if (impulse >= 2.5 && R5.crashCd <= 0) {
+        R5.crashCd = 0.12;
         fx2.sparks(wp, { x: info.normal ? info.normal.x : 0, y: 0, z: info.normal ? info.normal.z : 0 }, Math.min(26, 4 + Math.floor(impulse * 0.8)));
         if (impulse > 10) fx2.debris(wp, [v.color, 1382170, 10134944], Math.min(14, Math.floor(impulse * 0.5)), { style: v.style === "voxel" ? "cubes" : "shards", speed: 4 + impulse * 0.2, size: 0.8 });
         ctx2.events.emit("vehicle:crash", crash);
@@ -14084,9 +14298,9 @@ void main() {
         if (!pc || v.parts[tag] === false) continue;
         if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp9((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
       }
-      if (impulse > 9 && R4.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
-      if (impulse > 22) for (let i = 0; i < R4.wheels.length; i++) {
-        const w = R4.wheels[i];
+      if (impulse > 9 && R5.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
+      if (impulse > 22) for (let i = 0; i < R5.wheels.length; i++) {
+        const w = R5.wheels[i];
         if (Math.hypot(w.x - tmpP.x, w.z - tmpP.z) < 1.4 && Math.random() < 0.45) {
           loseWheel(i, 2 + impulse * 0.1);
           break;
@@ -14106,12 +14320,12 @@ void main() {
       v.perfK = (ratio >= 0.35 ? 1 : 0.72 + ratio / 0.35 * 0.28) * Math.pow(0.88, v.wheelsLost);
       if (v.destroyed) return;
       if (ratio < 0.4) startFire(0.7 + (0.4 - ratio) * 2.6);
-      else if (R4.flame) {
-        R4.flame.stop();
-        R4.flame = null;
+      else if (R5.flame) {
+        R5.flame.stop();
+        R5.flame = null;
       }
     }
-    R4.refreshHealth = refreshHealth;
+    R5.refreshHealth = refreshHealth;
     v.hurt = function hurt(hp, info = {}) {
       if (v.invulnerable || v.destroyed || hp <= 0) return 0;
       const loss = hp * v.damageScale, before = v.hp;
@@ -14135,13 +14349,13 @@ void main() {
       if (Math.random() < 0.6) detach("bumper_f", 5);
       if (Math.random() < 0.5) detach("bumper_r", 5);
       const n = 1 + (Math.random() < 0.5 ? 1 : 0);
-      for (let k = 0; k < n; k++) loseWheel(Math.random() * R4.wheels.length | 0, 5);
-      R4.deformer.push(0, tpl2.dims.height * 0.7, tpl2.dims.zFront + 0.6, 0, -0.3, 1, 1.1, R4.maxDepth * 0.8);
+      for (let k = 0; k < n; k++) loseWheel(Math.random() * R5.wheels.length | 0, 5);
+      R5.deformer.push(0, tpl2.dims.height * 0.7, tpl2.dims.zFront + 0.6, 0, -0.3, 1, 1.1, R5.maxDepth * 0.8);
       setGlass("burnt");
       setBurn(2);
       lampsOff();
       startFire(1.5);
-      R4.wreckT = 0;
+      R5.wreckT = 0;
       v.state.vy = Math.max(v.state.vy, 4.5);
       v.state.onGround = false;
       v.state.vx *= 0.6;
@@ -14155,36 +14369,36 @@ void main() {
       v.hp = Math.min(v.maxHp, v.hp + amount);
       if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
       else if (v.hp > before) {
-        R4.deformer.relax(clamp9((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
-        v.dent = R4.deformer.total;
+        R5.deformer.relax(clamp9((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
+        v.dent = R5.deformer.total;
         refreshHealth();
       }
     };
     function fullReset() {
-      for (const it of R4.deformer.items) {
+      for (const it of R5.deformer.items) {
         it.dead.fill(0);
       }
-      R4.deformer.relax(1);
-      for (const b of R4.bits) freeBit(b);
-      R4.bits.length = 0;
-      for (const w of R4.wheels) {
+      R5.deformer.relax(1);
+      for (const b of R5.bits) freeBit(b);
+      R5.bits.length = 0;
+      for (const w of R5.wheels) {
         w.lost = false;
         w.pivot.visible = true;
       }
-      Object.assign(R4.sag, { tp: 0, tr: 0, ty: 0 });
+      Object.assign(R5.sag, { tp: 0, tr: 0, ty: 0 });
       v.wheelsLost = 0;
       v.pull = 0;
       v.destroyed = false;
       v.perfK = 1;
       v.dent = 0;
-      R4.lampsForced = false;
-      R4.exploded = false;
+      R5.lampsForced = false;
+      R5.exploded = false;
       for (const tag of DETACH) v.parts[tag] = true;
       setGlass("ok");
       setBurn(0);
-      if (R4.flame) {
-        R4.flame.stop();
-        R4.flame = null;
+      if (R5.flame) {
+        R5.flame.stop();
+        R5.flame = null;
       }
       v.hp = v.maxHp;
     }
@@ -14196,46 +14410,46 @@ void main() {
       }
       const done = [];
       if (what === "wheels") {
-        for (const w of R4.wheels) if (w.lost) {
+        for (const w of R5.wheels) if (w.lost) {
           w.lost = false;
           w.pivot.visible = true;
           v.wheelsLost = Math.max(0, v.wheelsLost - 1);
           done.push("roue");
         }
         v.pull = 0;
-        Object.assign(R4.sag, { tp: 0, tr: 0, ty: 0 });
+        Object.assign(R5.sag, { tp: 0, tr: 0, ty: 0 });
         refreshHealth();
       } else if (what === "parts") {
         for (const tag of DETACH) if (v.parts[tag] === false) {
-          if (!tpl2.glb) for (const [li, name] of R4.layerNames.entries()) for (const r of tpl2.layers[name].regions.get(tag) || []) R4.deformer.revive(li, r.start, r.count);
+          if (!tpl2.glb) for (const [li, name] of R5.layerNames.entries()) for (const r of tpl2.layers[name].regions.get(tag) || []) R5.deformer.revive(li, r.start, r.count);
           v.parts[tag] = true;
           done.push(tag);
         }
       } else if (what === "glass") {
-        if (R4.glassState !== "ok") {
+        if (R5.glassState !== "ok") {
           setGlass("ok");
           done.push("vitres");
         }
       } else if (what === "paint") {
-        R4.deformer.cleanPaint();
+        R5.deformer.cleanPaint();
         done.push("peinture");
       } else if (what === "dents") {
-        R4.deformer.relax(1);
+        R5.deformer.relax(1);
         v.dent = 0;
         done.push("t\xF4le");
       } else if (what === "fire") {
-        if (R4.flame) {
-          R4.flame.stop();
-          R4.flame = null;
+        if (R5.flame) {
+          R5.flame.stop();
+          R5.flame = null;
         }
-        R4.burnT = 0;
+        R5.burnT = 0;
         setBurn(0);
         done.push("feu");
       }
       return done;
     };
     v.condition = function condition() {
-      return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R4.glassState, burning: !!R4.flame, burn: R4.burn, destroyed: v.destroyed };
+      return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R5.glassState, burning: !!R5.flame, burn: R5.burn, destroyed: v.destroyed };
     };
     v.repairCost = function repairCost2(prices) {
       const p = { hp: 2, wheel: 80, part: 40, glass: 30, dent: 60, ...prices || {} }, c = v.condition();
@@ -14252,25 +14466,25 @@ void main() {
         if (p.yaw !== void 0) s.yaw = p.yaw;
       }
     };
-    R4.sparkT = 0;
-    R4.updateDamage = function(dt) {
-      R4.crashCd -= dt;
+    R5.sparkT = 0;
+    R5.updateDamage = function(dt) {
+      R5.crashCd -= dt;
       if (!v.destroyed && v.hp / v.maxHp < 0.3 && Math.abs(v.state.speed) > 6 && v.state.onGround) {
-        R4.sparkT -= dt;
-        if (R4.sparkT <= 0) {
-          R4.sparkT = 0.25 + Math.random() * 0.35;
+        R5.sparkT -= dt;
+        if (R5.sparkT <= 0) {
+          R5.sparkT = 0.25 + Math.random() * 0.35;
           v.group.updateMatrixWorld(true);
           const w = v.group.localToWorld(tmpC.set((Math.random() - 0.5) * W * 0.8, 0.15, tpl2.dims.zBack - 0.4));
           fx2.sparks(w, { x: -Math.sin(v.state.yaw) * -0.3, y: 0, z: -Math.cos(v.state.yaw) * -0.3 }, 5);
         }
       }
       const G4 = v.world && v.world.groundAt ? v.world.groundAt : fx2.ground;
-      for (let i = R4.bits.length - 1; i >= 0; i--) {
-        const b = R4.bits[i];
+      for (let i = R5.bits.length - 1; i >= 0; i--) {
+        const b = R5.bits[i];
         b.age += dt;
         if (b.age > 14) {
           freeBit(b);
-          R4.bits.splice(i, 1);
+          R5.bits.splice(i, 1);
           continue;
         }
         if (b.still) continue;
@@ -14294,33 +14508,33 @@ void main() {
           }
         }
       }
-      if (R4.flame) {
+      if (R5.flame) {
         if (v.destroyed) {
-          R4.wreckT += dt;
-          if (R4.wreckT > 16) {
-            R4.flame.stop();
-            R4.flame = null;
-          } else R4.flame.setSize(1.5 * (1 - R4.wreckT / 18));
+          R5.wreckT += dt;
+          if (R5.wreckT > 16) {
+            R5.flame.stop();
+            R5.flame = null;
+          } else R5.flame.setSize(1.5 * (1 - R5.wreckT / 18));
         } else if (v.hp / v.maxHp < 0.4) {
-          R4.burnT += dt;
-          setBurn(R4.burnT > 25 ? 2 : R4.burnT > 8 ? 1 : R4.burn);
+          R5.burnT += dt;
+          setBurn(R5.burnT > 25 ? 2 : R5.burnT > 8 ? 1 : R5.burn);
         }
       }
     };
     v.dispose = function dispose() {
-      if (R4.disposed) return;
-      R4.disposed = true;
+      if (R5.disposed) return;
+      R5.disposed = true;
       for (const t of Object.keys(v.weapons || {})) v.unmountWeapon(t);
       vehicleCollisions(ctx2).remove(v);
-      if (R4.flame) R4.flame.stop();
-      for (const b of R4.bits) freeBit(b);
-      R4.bits.length = 0;
+      if (R5.flame) R5.flame.stop();
+      for (const b of R5.bits) freeBit(b);
+      R5.bits.length = 0;
       v.group.parent && v.group.parent.remove(v.group);
-      for (const name of R4.layerNames) R4.meshes[name].geometry.dispose();
-      for (const p of R4.pieceGeos) p.dispose();
+      for (const name of R5.layerNames) R5.meshes[name].geometry.dispose();
+      for (const p of R5.pieceGeos) p.dispose();
     };
-    R4.setGlass = setGlass;
-    R4.setBurn = setBurn;
+    R5.setGlass = setGlass;
+    R5.setBurn = setBurn;
   }
   var clamp9, GLASS_COL, DETACH;
   var init_damage = __esm({
@@ -14494,12 +14708,12 @@ void main() {
     const tpl2 = getTemplate(THREE2, model, style, spec.detail || "normal", spec.source || "auto", tier), mats2 = sharedMaterials(THREE2, style), fx2 = spec.fx || createFx(ctx2);
     const hex3 = spec.color != null ? spec.color : rs.color ?? 13421772;
     const stats = { ...rs.stats || { engine: 3, protection: 3, life: 3 } };
-    const R4 = { ctx: ctx2, THREE: THREE2, tpl: tpl2, fx: fx2, mats: mats2, style, layerNames: ["paint", "fixed", "lamp"], meshes: {}, wheels: [], pieces: [], pieceGeos: [], bits: [], burn: 0, burnT: 0, crashCd: 0, glassState: "ok", lampCol: {}, lampsForced: false, flame: null, disposed: false, now: 0, turret: 0, interior: null };
+    const R5 = { ctx: ctx2, THREE: THREE2, tpl: tpl2, fx: fx2, mats: mats2, style, layerNames: ["paint", "fixed", "lamp"], meshes: {}, wheels: [], pieces: [], pieceGeos: [], bits: [], burn: 0, burnT: 0, crashCd: 0, glassState: "ok", lampCol: {}, lampsForced: false, flame: null, disposed: false, now: 0, turret: 0, interior: null };
     const group = new THREE2.Group();
     group.name = "vehicle:" + model;
     group.rotation.order = "YXZ";
     const lo = [9, 9, 9], hi = [-9, -9, -9];
-    for (const name of R4.layerNames) {
+    for (const name of R5.layerNames) {
       const L3 = tpl2.layers[name], g = new THREE2.BufferGeometry();
       g.setAttribute("position", new THREE2.BufferAttribute(L3.pos.slice(), 3));
       g.setAttribute("normal", new THREE2.BufferAttribute(L3.nor.slice(), 3));
@@ -14509,14 +14723,14 @@ void main() {
       const m = new THREE2.Mesh(g, name === "paint" ? mats2.paint(hex3, 0) : mats2[name]);
       m.castShadow = name === "paint";
       group.add(m);
-      R4.meshes[name] = m;
+      R5.meshes[name] = m;
       for (let i = 0; i < L3.pos.length; i += 3) for (let k = 0; k < 3; k++) {
         lo[k] = Math.min(lo[k], L3.pos[i + k]);
         hi[k] = Math.max(hi[k], L3.pos[i + k]);
       }
     }
-    R4.maxDepth = clamp10(tpl2.dims.width * 0.12, 0.1, 0.24);
-    R4.deformer = createDeformer(R4.layerNames.map((n) => R4.meshes[n]), { scuff: tpl2.glb && !tpl2.paintable ? [0, 1] : [0], glass: tpl2.layers.fixed.regions.get("glass") || [], maxDepth: R4.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
+    R5.maxDepth = clamp10(tpl2.dims.width * 0.12, 0.1, 0.24);
+    R5.deformer = createDeformer(R5.layerNames.map((n) => R5.meshes[n]), { scuff: tpl2.glb && !tpl2.paintable ? [0, 1] : [0], glass: tpl2.layers.fixed.regions.get("glass") || [], maxDepth: R5.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
     const ww = rs.wheelW ?? (style === "voxel" ? 0.34 : 0.3);
     tpl2.wheels.forEach(([x, z, front, r], wi) => {
       const pivot = new THREE2.Group();
@@ -14524,7 +14738,7 @@ void main() {
       const mesh = new THREE2.Mesh(tpl2.wheelGeos ? tpl2.wheelGeos[wi] : wheelGeometry(THREE2, r, ww, style), mats2.wheel);
       pivot.add(mesh);
       group.add(pivot);
-      R4.wheels.push({ x, z, r, front: !!front, pivot, mesh, lost: false });
+      R5.wheels.push({ x, z, r, front: !!front, pivot, mesh, lost: false });
     });
     for (const p of rs.pieces || []) {
       const g = pieceGeometry(THREE2, p), pivot = new THREE2.Group();
@@ -14540,19 +14754,19 @@ void main() {
         disc.visible = false;
         disc.renderOrder = 4;
         pivot.add(disc);
-        R4.pieceGeos.push(dg);
+        R5.pieceGeos.push(dg);
       }
-      R4.pieces.push({ name: p.name, spin: p.spin, pivot, disc });
-      R4.pieceGeos.push(g);
+      R5.pieces.push({ name: p.name, spin: p.spin, pivot, disc });
+      R5.pieceGeos.push(g);
     }
-    R4.hoodAnchor = new THREE2.Group();
-    R4.hoodAnchor.position.set(...tpl2.hoodAnchor);
-    group.add(R4.hoodAnchor);
-    R4.hoodExtent = tpl2.hoodExtent;
-    const lampMesh = R4.meshes.lamp, lampRegions = tpl2.layers.lamp.regions, cc = new THREE2.Color();
+    R5.hoodAnchor = new THREE2.Group();
+    R5.hoodAnchor.position.set(...tpl2.hoodAnchor);
+    group.add(R5.hoodAnchor);
+    R5.hoodExtent = tpl2.hoodExtent;
+    const lampMesh = R5.meshes.lamp, lampRegions = tpl2.layers.lamp.regions, cc = new THREE2.Color();
     function setLamp(tag, h2) {
-      if (R4.lampCol[tag] === h2) return;
-      R4.lampCol[tag] = h2;
+      if (R5.lampCol[tag] === h2) return;
+      R5.lampCol[tag] = h2;
       const col = lampMesh.geometry.attributes.color;
       cc.set(h2).convertSRGBToLinear();
       for (const r of lampRegions.get(tag) || []) for (let i = r.start; i < r.start + r.count; i++) col.setXYZ(i, cc.r, cc.g, cc.b);
@@ -14569,16 +14783,16 @@ void main() {
       return sp;
     };
     const Lp = tpl2.lamps, wantHalos = !!spec.halos, top = tpl2.dims.height;
-    R4.halos = { head: [], tail: [], rev: [], sirenA: null, sirenB: null };
+    R5.halos = { head: [], tail: [], rev: [], sirenA: null, sirenB: null };
     if (wantHalos) for (const s of rs.bike ? [0] : [-1, 1]) {
-      R4.halos.head.push(halo(16773824, 1.5, s * Lp.lx, Lp.ly, Lp.hz - 0.12));
-      R4.halos.tail.push(halo(16722458, 0.9, s * Lp.lx, Lp.ly + 0.02, Lp.tz + 0.1));
-      R4.halos.rev.push(halo(16777215, 0.7, s * Lp.lx * 0.7, Lp.ly - 0.2, Lp.tz + 0.1));
+      R5.halos.head.push(halo(16773824, 1.5, s * Lp.lx, Lp.ly, Lp.hz - 0.12));
+      R5.halos.tail.push(halo(16722458, 0.9, s * Lp.lx, Lp.ly + 0.02, Lp.tz + 0.1));
+      R5.halos.rev.push(halo(16777215, 0.7, s * Lp.lx * 0.7, Lp.ly - 0.2, Lp.tz + 0.1));
     }
     if (rs.siren || spec.siren) {
       const zc = tpl2.interior.roofZ0 !== void 0 ? (tpl2.interior.roofZ0 + tpl2.interior.roofZ1) / 2 : (tpl2.dims.zFront + tpl2.dims.zBack) / 2;
-      R4.halos.sirenA = halo(16724016, 1.8, -0.3, top + 0.12, zc);
-      R4.halos.sirenB = halo(3824383, 1.8, 0.3, top + 0.12, zc);
+      R5.halos.sirenA = halo(16724016, 1.8, -0.3, top + 0.12, zc);
+      R5.halos.sirenB = halo(3824383, 1.8, 0.3, top + 0.12, zc);
     }
     const P3 = resolvePreset(spec.physics || "arcade", rs.handling, stats);
     const v = {
@@ -14595,7 +14809,7 @@ void main() {
       color: hex3,
       P: P3,
       dims: tpl2.dims,
-      wheelsInfo: R4.wheels,
+      wheelsInfo: R5.wheels,
       state: initState({}),
       world: spec.world || null,
       maxHp: spec.hp ?? Math.round((20 + 40 * stats.life) * (P3.hpMul || 1) * (spec.durability ?? 1)),
@@ -14623,9 +14837,9 @@ void main() {
       paintable: tpl2.glb ? tpl2.paintable : true
     };
     v.hp = v.maxHp;
-    R4.v = v;
-    installDamage(R4);
-    R4.refreshHealth();
+    R5.v = v;
+    installDamage(R5);
+    R5.refreshHealth();
     v.ram = (other, point, normal, relSpeed) => {
       const mul2 = (me, nx, nz) => {
         const cm = me.contactMul;
@@ -14651,14 +14865,14 @@ void main() {
       if (view === "interior") nv.setView("interior");
       return nv;
     };
-    R4.nW = 0;
+    R5.nW = 0;
     v.weapons = {};
     v.contactMul = { front: 1, side: 1, rear: 1 };
     v.mountWeapon = (type, o) => {
       if (v.weapons[type]) v.unmountWeapon(type);
       const w = createWeapon(ctx2, v, type, o);
       v.weapons[type] = w;
-      R4.nW = Object.keys(v.weapons).length;
+      R5.nW = Object.keys(v.weapons).length;
       w.applyContact();
       return w;
     };
@@ -14667,7 +14881,7 @@ void main() {
       if (!w) return false;
       w.dispose();
       delete v.weapons[type];
-      R4.nW = Object.keys(v.weapons).length;
+      R5.nW = Object.keys(v.weapons).length;
       v.contactMul.front = 1;
       v.contactMul.side = 1;
       for (const o of Object.values(v.weapons)) o.applyContact();
@@ -14685,7 +14899,7 @@ void main() {
     };
     v.setColor = (h2) => {
       v.color = h2;
-      R4.meshes.paint.material = mats2.paint(h2, R4.burn);
+      R5.meshes.paint.material = mats2.paint(h2, R5.burn);
     };
     v.setHeadlights = (on) => {
       v.headlights = !!on;
@@ -14704,24 +14918,24 @@ void main() {
       v.state.z -= dz;
       group.position.x -= dx;
       group.position.z -= dz;
-      for (const b of R4.bits) {
+      for (const b of R5.bits) {
         b.obj.position.x -= dx;
         b.obj.position.z -= dz;
       }
     };
     Object.defineProperty(v, "interior", { get() {
-      if (!R4.interior) {
-        R4.interior = buildInterior(THREE2, tpl2, style);
-        group.add(R4.interior.group);
+      if (!R5.interior) {
+        R5.interior = buildInterior(THREE2, tpl2, style);
+        group.add(R5.interior.group);
       }
-      return R4.interior;
+      return R5.interior;
     } });
     v.setView = (view) => {
       const inside = view === "interior";
       v.view = inside ? "interior" : "exterior";
       v.interior.group.visible = inside;
       fx2.setInteriorView(inside);
-      for (const k of ["head", "tail", "rev"]) for (const sp of R4.halos[k]) if (inside) sp.visible = false;
+      for (const k of ["head", "tail", "rev"]) for (const sp of R5.halos[k]) if (inside) sp.visible = false;
       return v.view;
     };
     v.getInteriorPose = (outPos, outQuat) => {
@@ -14733,15 +14947,15 @@ void main() {
     };
     const aq = new THREE2.Quaternion(), dq = new THREE2.Quaternion(), eul = new THREE2.Euler(0, 0, 0, "YXZ"), de = new THREE2.Euler(0, 0, 0, "XYZ");
     const wrap2 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-    R4.air = null;
-    R4.sag = { p: 0, r: 0, y: 0, tp: 0, tr: 0, ty: 0 };
+    R5.air = null;
+    R5.sag = { p: 0, r: 0, y: 0, tp: 0, tr: 0, ty: 0 };
     function airAttitude(dt, c) {
       const s = v.state, P4 = v.P;
-      if (!R4.air) {
-        R4.air = { w: { x: 0, y: 0, z: 0 }, ap: 0, ar: 0, ay: 0 };
+      if (!R5.air) {
+        R5.air = { w: { x: 0, y: 0, z: 0 }, ap: 0, ar: 0, ay: 0 };
         aq.setFromEuler(eul.set(s.pitch, s.yaw, s.roll, "YXZ"));
       }
-      const stunt = s.airTime > 0.22 && !v.destroyed, a = R4.air;
+      const stunt = s.airTime > 0.22 && !v.destroyed, a = R5.air;
       const pin = stunt ? c.pitch !== void 0 ? c.pitch : -(c.throttle || 0) : 0, rin = stunt ? c.roll !== void 0 ? c.roll : c.steer || 0 : 0, yin = stunt ? c.yaw || 0 : 0;
       const k = Math.min(1, dt * (pin || rin || yin ? 6 : 2.2));
       a.w.x += (pin * P4.airPitch - a.w.x) * k;
@@ -14759,8 +14973,8 @@ void main() {
       group.quaternion.copy(aq);
     }
     function landAttitude() {
-      const s = v.state, a = R4.air;
-      R4.air = null;
+      const s = v.state, a = R5.air;
+      R5.air = null;
       eul.setFromQuaternion(aq, "YXZ");
       const pitch = wrap2(eul.x), roll = wrap2(eul.z), upright = Math.cos(pitch) * Math.cos(roll);
       const flips = Math.floor(Math.abs(a.ap) / 6.283 + 0.35), rolls = Math.floor(Math.abs(a.ar) / 6.283 + 0.35), spins = Math.floor(Math.abs(a.ay) / 6.283 + 0.35);
@@ -14782,9 +14996,9 @@ void main() {
     const tp = new THREE2.Vector3();
     let markDist = 0;
     v.step = function step(dt, controls) {
-      if (R4.disposed) return v.state;
+      if (R5.disposed) return v.state;
       const c = controls || {}, s = v.state;
-      R4.now += dt;
+      R5.now += dt;
       pvx = s.vx;
       pvz = s.vz;
       const hit = v.kind === "heli" ? stepHeli(v, dt, c) : stepGround(v, dt, c);
@@ -14793,8 +15007,8 @@ void main() {
       group.position.set(s.x, s.y, s.z);
       if (inAir) airAttitude(dt, c);
       else {
-        if (R4.air) landAttitude();
-        const sg = R4.sag, k = Math.min(1, dt * 5);
+        if (R5.air) landAttitude();
+        const sg = R5.sag, k = Math.min(1, dt * 5);
         sg.p += (sg.tp - sg.p) * k;
         sg.r += (sg.tr - sg.r) * k;
         sg.y += (sg.ty - sg.y) * k;
@@ -14807,7 +15021,7 @@ void main() {
       if (v.kind === "heli" && v.destroyed && s.landed > 4) {
       }
       const cam = ctx2.camera, far = cam ? tp.copy(cam.position).sub(group.position).lengthSq() > 4900 : false;
-      for (const w of R4.wheels) {
+      for (const w of R5.wheels) {
         if (w.lost) continue;
         w.pivot.visible = !far;
         if (!far) {
@@ -14815,20 +15029,20 @@ void main() {
           if (w.front && v.kind !== "tank") w.pivot.rotation.y = -s.steer * 0.5;
         }
       }
-      R4.meshes.paint.castShadow = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
-      for (const p of R4.pieces) {
+      R5.meshes.paint.castShadow = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
+      for (const p of R5.pieces) {
         if (p.disc) p.disc.visible = s.rotorSpeed > 16;
         if (p.spin === "y") p.pivot.rotation.y = s.rotor;
         else if (p.spin === "x") p.pivot.rotation.x = s.rotor * 1.2;
         else if (p.spin === "aim") {
           const want = c.aim !== void 0 ? c.aim - s.yaw : 0;
-          let d = want - R4.turret;
+          let d = want - R5.turret;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          R4.turret += clamp10(d, -2.2 * dt, 2.2 * dt);
-          p.pivot.rotation.y = R4.turret;
+          R5.turret += clamp10(d, -2.2 * dt, 2.2 * dt);
+          p.pivot.rotation.y = R5.turret;
         }
       }
-      if (R4.nW) {
+      if (R5.nW) {
         for (const k in v.weapons) v.weapons[k].update(dt, c);
         weaponSystem(ctx2).update(dt);
       }
@@ -14838,21 +15052,21 @@ void main() {
         if (markDist > 0.55) {
           markDist = 0;
           const sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
-          for (const w of R4.wheels) if (!w.front && !w.lost) fx2.tireMark(s.x + cs * w.x + sn * w.z, s.y, s.z - sn * w.x + cs * w.z, s.yaw, 0.24, 0.75);
-          if (!R4.wheels.length && tpl2.rearMarks) for (const [mx, mz] of tpl2.rearMarks) fx2.tireMark(s.x + cs * mx + sn * mz, s.y, s.z - sn * mx + cs * mz, s.yaw, 0.24, 0.75);
+          for (const w of R5.wheels) if (!w.front && !w.lost) fx2.tireMark(s.x + cs * w.x + sn * w.z, s.y, s.z - sn * w.x + cs * w.z, s.yaw, 0.24, 0.75);
+          if (!R5.wheels.length && tpl2.rearMarks) for (const [mx, mz] of tpl2.rearMarks) fx2.tireMark(s.x + cs * mx + sn * mz, s.y, s.z - sn * mx + cs * mz, s.yaw, 0.24, 0.75);
         }
       }
-      if (R4.deformer.process(2)) v.dent = R4.deformer.total;
-      R4.updateDamage(dt);
-      if (R4.interior && R4.interior.group.visible) {
+      if (R5.deformer.process(2)) v.dent = R5.deformer.total;
+      R5.updateDamage(dt);
+      if (R5.interior && R5.interior.group.visible) {
         const axw = (s.vx - pvx) / dt, azw = (s.vz - pvz) / dt, fx_ = -Math.sin(s.yaw), fz_ = -Math.cos(s.yaw);
-        R4.interior.update(dt, axw * Math.cos(s.yaw) + azw * -Math.sin(s.yaw), axw * fx_ + azw * fz_, s.steer);
+        R5.interior.update(dt, axw * Math.cos(s.yaw) + azw * -Math.sin(s.yaw), axw * fx_ + azw * fz_, s.steer);
       }
       fx2.autoUpdate(dt);
       return s;
     };
     function updateLamps() {
-      if (R4.lampsForced || v.destroyed) {
+      if (R5.lampsForced || v.destroyed) {
         for (const t of ["head", "tail", "rev", "siren_a", "siren_b"]) setLamp(t, LAMP.dead);
         setHalos(false, false, false, 0);
         return;
@@ -14863,7 +15077,7 @@ void main() {
       setLamp("rev", s.reversing ? LAMP.revOn : LAMP.revOff);
       let ph = -1;
       if (v.siren) {
-        ph = R4.now * 3 % 1 < 0.5 ? 0 : 1;
+        ph = R5.now * 3 % 1 < 0.5 ? 0 : 1;
         setLamp("siren_a", ph === 0 ? LAMP.sirenA[0] : LAMP.sirenA[1]);
         setLamp("siren_b", ph === 1 ? LAMP.sirenB[0] : LAMP.sirenB[1]);
       } else {
@@ -14874,23 +15088,23 @@ void main() {
     }
     function setHalos(head, tail, rev, ph) {
       const inside = v.view === "interior";
-      for (const sp of R4.halos.head) sp.visible = head && !inside;
-      for (const sp of R4.halos.tail) {
+      for (const sp of R5.halos.head) sp.visible = head && !inside;
+      for (const sp of R5.halos.tail) {
         sp.visible = tail && !inside;
         const k = v.state.braking ? 1.5 : 0.7;
         sp.scale.set(k, k, 1);
       }
-      for (const sp of R4.halos.rev) sp.visible = rev && !inside;
-      if (R4.halos.sirenA) {
-        R4.halos.sirenA.visible = ph === 0;
-        R4.halos.sirenB.visible = ph === 1;
+      for (const sp of R5.halos.rev) sp.visible = rev && !inside;
+      if (R5.halos.sirenA) {
+        R5.halos.sirenA.visible = ph === 0;
+        R5.halos.sirenB.visible = ph === 1;
       }
     }
     updateLamps();
     v.place(0, 0, 0, 0);
     if (spec.parent !== false && ctx2.scene) ctx2.scene.add(group);
     if (spec.parent !== false && spec.collide !== false) vehicleCollisions(ctx2).add(v);
-    v._R = R4;
+    v._R = R5;
     return v;
   }
   var clamp10, LAMP;
@@ -18349,9 +18563,30 @@ ${K.spin} vrille`);
     }
     return clone2;
   }
+  function staticDef(THREE2, id) {
+    const spec = LIBRARY[id], m = store2(THREE2).done.get(id);
+    if (!m || !m.static) throw new Error("createCreature(" + id + ") : mod\xE8le pas encore charg\xE9 : appelle loadLibrary(THREE, ['" + id + "']) et attends la promesse");
+    const H = m.height, L3 = m.length;
+    return { geo: m.geo, tris: m.tris, def: {
+      rig: "static",
+      body: [],
+      upper: null,
+      head: null,
+      tail: null,
+      limbs: [],
+      roll: 0,
+      baseY: 0,
+      height: H,
+      length: L3,
+      radius: Math.max(L3, H) * 0.45,
+      zones: [{ n: "body", x: 0, y: H * 0.5, z: -L3 * 0.12, r: H * 0.34, m: 1 }, { n: "body", x: 0, y: H * 0.5, z: L3 * 0.22, r: H * 0.33, m: 1 }, { n: "head", x: 0, y: H * 0.78, z: -L3 * 0.4, r: H * 0.17, m: 2 }],
+      gait: { kind: spec.gait, stride: spec.stride, walk: spec.walk, run: spec.run, bob: Math.max(0.02, L3 * spec.bob), sway: spec.sway }
+    } };
+  }
   function createGlbCreature(THREE2, id, opts) {
     const o = opts || {}, spec = LIBRARY[id], m = store2(THREE2).done.get(id);
     if (!spec) throw new Error("createCreature : esp\xE8ce de biblioth\xE8que inconnue \xAB " + id + " \xBB");
+    if (spec.static) throw new Error("createGlbCreature : " + id + " n'a pas de squelette (cr\xE9ature ordinaire : createCreature)");
     if (!m) throw new Error("createCreature(" + id + ") : mod\xE8le pas encore charg\xE9 : appelle loadLibrary(THREE, ['" + id + "']) et attends la promesse");
     const scale = o.scale === void 0 ? 1 : o.scale, group = new THREE2.Group();
     group.name = "creature:" + id;
@@ -18573,7 +18808,7 @@ ${K.spin} vrille`);
     mixer.update(Math.random() * 3);
     return C2;
   }
-  var TAU4, clamp13, LIBRARY, CLIPS, stores, store2;
+  var TAU4, clamp13, LIBRARY, FARM, DINO, S3, CLIPS, stores, store2;
   var init_glb2 = __esm({
     "common/creatures/glb.js"() {
       TAU4 = Math.PI * 2;
@@ -18592,6 +18827,23 @@ ${K.spin} vrille`);
         lib_husky: { name: "Husky", file: "assets/bibliotheque/animaux-animes/Husky.glb", len: 1.1, walk: 1.5, run: 7, hp: 45, mass: 25, graze: false, behaves: "dog", biomes: ["city"], legacy: "husky" },
         lib_shiba: { name: "Shiba Inu", file: "assets/bibliotheque/animaux-animes/ShibaInu.glb", len: 0.95, walk: 1.4, run: 7, hp: 30, mass: 12, graze: false, behaves: "dog", biomes: ["city"], legacy: "shiba" }
       };
+      FARM = "assets/bibliotheque/animaux-ferme-statiques/";
+      DINO = "assets/bibliotheque/dinosaures-statiques/";
+      S3 = (name, file, len, walk, run, hp, mass, behaves, biomes, legacy, extra) => Object.assign({ name, file, len, walk, run, hp, mass, graze: false, behaves, biomes, legacy, static: true, gait: "sway", bob: 0.025, sway: 0.09, stride: len * 0.5, flip: Math.PI, kind: "animal" }, extra);
+      Object.assign(LIBRARY, {
+        lib_sheep: S3("Mouton", FARM + "Sheep.glb", 1.3, 1, 5, 55, 70, "sheep", ["plains"], "sheep", { graze: true }),
+        lib_pig: S3("Cochon", FARM + "Pig.glb", 1.4, 1, 5, 70, 110, "sheep", ["plains"], "pig", { graze: true }),
+        lib_llama: S3("Lama", FARM + "Llama.glb", 1.8, 1.2, 6, 70, 150, "sheep", ["mountain", "plains"], "llama", { graze: true }),
+        lib_zebra: S3("Z\xE8bre", FARM + "Zebra.glb", 2.3, 1.5, 9, 90, 350, "deer", ["plains"], "zebra", { graze: true }),
+        lib_pug: S3("Carlin", FARM + "Pug.glb", 0.7, 1.2, 6, 25, 8, "dog", ["city"], "pug", { bob: 0.04 }),
+        lib_para: S3("Parasaurolophus", DINO + "Parasaurolophus.glb", 7, 1.6, 6, 300, 2500, "cow", ["birch"], "dino", { graze: true, bob: 0.015, sway: 0.05 }),
+        // dinosaures hostiles : les monstres de biome de Goofy (tirés au sort comme les autres, voir BIOMES[x].dinos)
+        lib_trex: S3("Tyrannosaure", DINO + "Trex.glb", 10, 1.6, 7, 380, 3500, "cow", ["taiga"], "trex", { kind: "monster", bob: 0.015, sway: 0.05, blood: 8002074, resist: { ram: 0.5 } }),
+        lib_raptor: S3("V\xE9lociraptor", DINO + "Velociraptor.glb", 3.2, 2.2, 11, 110, 90, "cow", ["birch"], "raptor", { kind: "monster", gait: "hop", bob: 0.04, blood: 8002074 }),
+        lib_triceratops: S3("Tric\xE9ratops", DINO + "Triceratops.glb", 8, 1.4, 7, 420, 4500, "cow", ["plains"], "triceratops", { kind: "monster", bob: 0.015, sway: 0.05, blood: 8002074, resist: { bullet: 0.8, ram: 0.5 } }),
+        lib_stegosaurus: S3("St\xE9gosaure", DINO + "Stegosaurus.glb", 8, 1.2, 6, 360, 3200, "cow", ["desert"], "stegosaurus", { kind: "monster", bob: 0.015, sway: 0.05, blood: 8002074, resist: { bullet: 0.7, ram: 0.5 } }),
+        lib_apatosaurus: S3("Apatosaure", DINO + "Apatosaurus.glb", 20, 1.3, 5, 800, 15e3, "cow", ["mountain"], "apatosaurus", { kind: "monster", bob: 0.01, sway: 0.03, blood: 8002074, resist: { bullet: 0.5, ram: 0.4 } })
+      });
       CLIPS = { idle: [/^Idle$/], idle2: [/^Idle_2$/, /^Idle_Headlow$/, /^Idle_2_HeadLow$/], walk: [/^Walk$/], run: [/^Gallop$/], eat: [/^Eating$/], hit: [/HitReact1/], death: [/^Death$/], attack: [/^Attack/] };
       stores = /* @__PURE__ */ new WeakMap();
       store2 = (THREE2) => {
@@ -18658,7 +18910,7 @@ ${K.spin} vrille`);
         fish_small: ["Poisson", "ambient", [], 3, 1, fishSmall, { habitat: "water" }],
         fish_big: ["Grand poisson", "ambient", [], 2, 1, fishBig, { habitat: "water" }]
       };
-      for (const [id, L3] of Object.entries(LIBRARY)) TABLE[id] = [L3.name, "animal", L3.biomes, 1, 1, null, { glb: true }];
+      for (const [id, L3] of Object.entries(LIBRARY)) TABLE[id] = [L3.name, L3.kind || "animal", L3.biomes, 1, 1, null, { glb: true, glbStatic: !!L3.static }];
       GRAZERS = ["deer", "cow", "sheep", "ibex", "dahu", "hare"];
       RED3 = 10491928;
       COMBAT = {
@@ -18699,10 +18951,10 @@ ${K.spin} vrille`);
       norm2 = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
       for (const id of Object.keys(TABLE)) {
         const [name, kind, biomes, variants, scale, build, extra] = TABLE[id];
-        META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: extra && extra.habitat || "ground", insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit), glb: !!(extra && extra.glb) };
+        META[id] = { id, name, kind, biomes, variants, scale, build, graze: GRAZERS.includes(id), habitat: extra && extra.habitat || "ground", insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit), glb: !!(extra && extra.glb), glbStatic: !!(extra && extra.glbStatic) };
         const cb = COMBAT[id] || {}, monster = kind === "monster" || kind === "spider";
         Object.assign(META[id], LIBRARY[id] ? { behaves: LIBRARY[id].behaves, legacy: LIBRARY[id].legacy, graze: !!LIBRARY[id].graze } : {});
-        Object.assign(META[id], { hp: LIBRARY[id] ? LIBRARY[id].hp : cb.hp || 10, mass: LIBRARY[id] ? LIBRARY[id].mass : cb.mass === void 0 ? 10 : cb.mass, blood: cb.blood || RED3, resist: cb.resist || null, hit: cb.hit || (kind === "animal" ? 1.4 : kind === "ambient" ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
+        Object.assign(META[id], { hp: LIBRARY[id] ? LIBRARY[id].hp : cb.hp || 10, mass: LIBRARY[id] ? LIBRARY[id].mass : cb.mass === void 0 ? 10 : cb.mass, blood: LIBRARY[id] && LIBRARY[id].blood || cb.blood || RED3, resist: LIBRARY[id] && LIBRARY[id].resist || cb.resist || null, hit: cb.hit || (kind === "animal" ? 1.4 : kind === "ambient" ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
         ALIASES[id] = id;
         if (!ALIASES[norm2(name)]) ALIASES[norm2(name)] = id;
       }
@@ -18745,7 +18997,7 @@ ${K.spin} vrille`);
     return ALIASES2[norm3(name)] || null;
   }
   var ALIASES2, norm3;
-  var init_biomes = __esm({
+  var init_biomes2 = __esm({
     "common/creatures/biomes.js"() {
       ALIASES2 = {
         taiga: "taiga",
@@ -18805,6 +19057,12 @@ ${K.spin} vrille`);
     const e = env(THREE2), key2 = id + "|" + style + "|" + variant;
     let m = e.baked.get(key2);
     if (m) return m;
+    if (META[id].glbStatic) {
+      const st = staticDef(THREE2, id);
+      m = { def: st.def, body: st.geo, head: null, tail: null, limbs: [], tris: st.tris };
+      e.baked.set(key2, m);
+      return m;
+    }
     const def = META[id].build(variant);
     const unit = Math.max(0.035, def.height / 15);
     const bake = (parts) => bakeParts(THREE2, parts, style, unit);
@@ -18827,7 +19085,7 @@ ${K.spin} vrille`);
     const id = resolveType(type);
     if (!id) throw new Error("createCreature : type inconnu \xAB " + type + " \xBB (voir listCreatures())");
     const style = opts.style === "voxel" ? "voxel" : "lowpoly", meta = META[id];
-    if (meta.glb) return createGlbCreature(THREE2, id, opts);
+    if (meta.glb && !meta.glbStatic) return createGlbCreature(THREE2, id, opts);
     const variant = (opts.variant | 0) % meta.variants, noMesh = !!opts._noMesh;
     const baked = bakeModel(THREE2, id, style, variant), def = baked.def, mat = sharedMaterial(THREE2, meta.unlit);
     const scale = (opts.scale === void 0 ? 1 : opts.scale) * (meta.scale || 1), shadows = opts.shadows !== false;
@@ -19124,6 +19382,11 @@ ${K.spin} vrille`);
           rig2.rotation.y = Math.sin(sw - 1.1) * sa * 0.3;
           rig2.rotation.z = bk;
           rig2.rotation.x = pt;
+        } else if (k === "sway" || k === "hop") {
+          const hopping = k === "hop";
+          rig2.position.y = def.baseY + (hopping ? Math.max(0, Math.sin(ph)) * bob * 3 : Math.abs(Math.sin(ph)) * bob);
+          rig2.rotation.z = Math.sin(ph) * g.sway * A * (hopping ? 0.3 : 1);
+          pitch = rig2.rotation.x = (hopping ? Math.cos(ph) * 0.2 : Math.sin(ph * 2) * 0.04) * A;
         } else if (k === "bound") {
           rig2.position.y = def.baseY + Math.max(0, Math.sin(ph)) * bob * 3.5;
           pitch = rig2.rotation.x = Math.cos(ph) * 0.22 * A;
@@ -19196,7 +19459,7 @@ ${K.spin} vrille`);
       Object.defineProperty(L3, "gone", { get: () => q.gone });
       detachables.push(q);
     });
-    if (!noMesh && opts.batch !== false) batch = batchRigidMeshes(THREE2, group, { name: "creature-skin", cacheKey: id + "|" + style + "|" + variant + "|" + scale.toFixed(3) });
+    if (!noMesh && opts.batch !== false && limbs.length) batch = batchRigidMeshes(THREE2, group, { name: "creature-skin", cacheKey: id + "|" + style + "|" + variant + "|" + scale.toFixed(3) });
     C2.update(0);
     return C2;
   }
@@ -19222,7 +19485,7 @@ ${K.spin} vrille`);
   var TAU5;
   var init_spawn = __esm({
     "common/creatures/spawn.js"() {
-      init_biomes();
+      init_biomes2();
       init_registry();
       init_creature();
       TAU5 = Math.PI * 2;
@@ -19273,7 +19536,7 @@ ${K.spin} vrille`);
   var init_ambient = __esm({
     "common/creatures/ambient.js"() {
       init_crowd2();
-      init_biomes();
+      init_biomes2();
       TAU9 = Math.PI * 2;
     }
   });
@@ -19287,7 +19550,7 @@ ${K.spin} vrille`);
   var init_creatures = __esm({
     "common/creatures/index.js"() {
       init_registry();
-      init_biomes();
+      init_biomes2();
       init_creature();
       init_spawn();
       init_crowd2();
@@ -19297,7 +19560,7 @@ ${K.spin} vrille`);
       init_gore();
       init_threats();
       init_ambient();
-      init_biomes();
+      init_biomes2();
       init_registry();
     }
   });
@@ -20122,8 +20385,8 @@ ${K.spin} vrille`);
           }
           const at = (new URLSearchParams(location.search).get("at") || "").split(",").map(Number);
           const sp = at.length >= 2 && at.every(Number.isFinite) ? { x: at[0], z: at[1], yaw: at[2] || 0 } : ctx.save.get("pos", null) || findSpawn();
-          const tier = ctx.perf.tier, R4 = Math.min(420, tier.viewDistance * 0.85);
-          await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p), { x: sp.x, z: sp.z, r: R4 });
+          const tier = ctx.perf.tier, R5 = Math.min(420, tier.viewDistance * 0.85);
+          await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p), { x: sp.x, z: sp.z, r: R5 });
           fx = createFx(ctx);
           car = createCar(ctx, world, fx);
           walker = createWalker(ctx, world);
@@ -20157,7 +20420,7 @@ ${K.spin} vrille`);
               respawnCar(s.x, s.z, s.yaw, s.speed);
             }
           });
-          await world.prebuild(sp.x, sp.z, R4, (p) => ctx.ui.loading.progress(0.1 + 0.8 * p));
+          await world.prebuild(sp.x, sp.z, R5, (p) => ctx.ui.loading.progress(0.1 + 0.8 * p));
           const dummies = [new THREE2.Mesh(new THREE2.BoxGeometry(1, 1, 1), world.materials.world), new THREE2.Mesh(new THREE2.BoxGeometry(1, 1, 1), world.materials.windows)];
           for (const d of dummies) d.position.set(sp.x, 0, sp.z);
           walker.show(true);
@@ -20299,6 +20562,7 @@ ${K.spin} vrille`);
           skyT -= dt;
           if (skyT <= 0) {
             skyT = 0.5;
+            sky.setBiome(biomeOf(cam.position.x, cam.position.z));
             const day = sky.daylight, fog = ctx.scene.fog ? ctx.scene.fog.color : new THREE.Color(12375790), cover = Math.max(typeof sky.cloudCover === "number" ? sky.cloudCover : 0.3, sky.weather ? sky.weather.rain : 0);
             const zen = new THREE.Color(397353).lerp(new THREE.Color(4161488), Math.min(1, day * 1.3)).lerp(fog, 0.55 * cover);
             world.water.setSky({ zenith: zen, horizon: fog, sunDir: sky.sunDir, sunColor: 16773836, cover, amount: 0.25 + 0.75 * Math.min(1, day * 1.4) });
