@@ -251,3 +251,8 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - `legacy/` (Route Infinie v17) supprimé à la demande de Noé ; `docs/deliveries` supprimé ; fichiers de Noé rangés dans `docs/NOE/` ; index `docs/README.md`.
 - Règles ajoutées : nom des zips `agent-N_(description)_date.zip`, message unique visible ; mission « menus » donnée à l'agent 10.
 - Réponses de Noé aux questions : `docs/NOE/QUESTIONS.md`. Smoke : 0 erreur (Chaos Road 331k tris, Libre 194k, Arcade 63k).
+
+## 21 déc. soir — lot 76
+- Agent 7 : séparation des monstres de biome (`bosses.js`). Agent 9 : outil `chef/compress_glb.mjs` (non activé : il manque le décodeur meshopt). Agent 1 (modifs2) : déjà dans main.
+- Nouvelle page `admin/index.html` (questions à Noé avec export JSON, test de machine avec rapport JSON, liens vers les jeux et outils). Aucune donnée personnelle ; rien n'est envoyé.
+- Agent 15 créé (rangement des docs et des assets).

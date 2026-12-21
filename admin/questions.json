@@ -1,0 +1,99 @@
+{
+ "titre": "Questions du chef à Noé",
+ "maj": "2026-12-21",
+ "note": "Aucune donnée personnelle dans ce fichier.",
+ "questions": [
+  {
+   "id": "q1",
+   "titre": "Les « vies » de ton message sur Chaos Road",
+   "detail": "Réponse du 21 déc. : « les villes ». À confirmer : les villes chargent mal (apparition tardive) ?",
+   "choix": [
+    "Oui, les villes",
+    "Non, la barre de vie"
+   ],
+   "etat": "answered"
+  },
+  {
+   "id": "q2",
+   "titre": "Libre : vitesse de base et Tab",
+   "detail": "Tu as répondu : Tab = boost, vitesse de base plus basse, pédale dosable. Combien en moins ?",
+   "choix": [
+    "Un peu moins (−20 %)",
+    "Beaucoup moins (−40 %)",
+    "Comme Chaos Road"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q3",
+   "titre": "Largeur des routes (Libre et Chaos Road)",
+   "detail": "Plus larges qu'aujourd'hui ?",
+   "choix": [
+    "Plus larges",
+    "Comme maintenant",
+    "Plus étroites"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q4",
+   "titre": "Ponts et tunnels",
+   "detail": "Il faut modifier la physique du terrain (`heightAt`), cela touche Chaos Road et le trafic. On y va ?",
+   "choix": [
+    "Oui, fais-le",
+    "Plus tard",
+    "Non"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q5",
+   "titre": "Cinq agents disponibles",
+   "detail": "Tu dis « 5 agents disponibles ». Les agents 10, 12, 13, 14 sont créés, l'agent 15 (tri des docs et assets) aussi. Un autre rôle voulu ?",
+   "choix": [],
+   "etat": "open"
+  },
+  {
+   "id": "q6",
+   "titre": "Animaux de 22 Mo hors connexion",
+   "detail": "Réponse : on s'en fiche du poids, on enlève ce qui est inutile. Je garde tout ce qui sert dans un jeu ?",
+   "choix": [
+    "Oui",
+    "Non, enlève les animaux du hors-ligne"
+   ],
+   "etat": "answered"
+  },
+  {
+   "id": "q7",
+   "titre": "Libre : éjection si voiture cassée",
+   "detail": "Quand la voiture est cassée, tu es éjecté et il faut soigner/réparer. Tu perds la voiture ou tu la répares sur place ?",
+   "choix": [
+    "Réparer sur place",
+    "Remorquage payant",
+    "Autre"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q8",
+   "titre": "Camion citerne d'Arcade",
+   "detail": "Il explose maintenant (lot 56). Tu confirmes en jeu ?",
+   "choix": [
+    "Oui, ça marche",
+    "Non, ça n'explose pas",
+    "Autre camion"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q9",
+   "titre": "Page d'accueil : boutons de téléchargement",
+   "detail": "Où et comment : en haut, deux boutons « Jouer en ligne » (Pages) et « Télécharger le zip » ?",
+   "choix": [
+    "Oui, en haut",
+    "En bas"
+   ],
+   "etat": "open"
+  }
+ ]
+}
