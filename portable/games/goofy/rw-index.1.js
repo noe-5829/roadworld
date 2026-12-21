@@ -19470,20 +19470,29 @@ ${K2.spin} vrille`);
   function separateEnts() {
     for (let i = 0; i < ents.length; i++) {
       const A = ents[i];
+      if (A.dead || A.cr && A.cr.dead) continue;
       for (let j = i + 1; j < ents.length; j++) {
         const B2 = ents[j];
-        if (A.th || B2.th) continue;
+        if (B2.dead || B2.cr && B2.cr.dead) continue;
         const dx = B2.x - A.x, dz = B2.z - A.z, min = (A.r + B2.r) * 0.9, d2 = dx * dx + dz * dz;
         if (d2 >= min * min || d2 < 1e-6) continue;
-        const d = Math.sqrt(d2), push = (min - d) * 0.5, nx = dx / d, nz = dz / d;
-        A.x -= nx * push;
-        A.z -= nz * push;
-        B2.x += nx * push;
-        B2.z += nz * push;
+        const d = Math.sqrt(d2), push = Math.min(SEP_MAX, (min - d) * 0.5), nx = dx / d, nz = dz / d;
+        const wA = B2.r / (A.r + B2.r), wB = A.r / (A.r + B2.r);
+        const mv = (E, k) => {
+          const mx = nx * push * 2 * k, mz = nz * push * 2 * k;
+          E.x += mx;
+          E.z += mz;
+          if (E.th) {
+            E.th.x += mx;
+            E.th.z += mz;
+          }
+        };
+        mv(A, -wA);
+        mv(B2, wB);
       }
     }
   }
-  var ents, meteors, blastQ, maxEnts, monsters, crowded, tierQ, ground, croot, gore, combat, LEGACY, BIOME_MAP, MONSTER_OF, threats, setLabel, tgt, meteorMat, meteorGeo;
+  var ents, meteors, blastQ, maxEnts, monsters, crowded, tierQ, ground, croot, gore, combat, LEGACY, BIOME_MAP, MONSTER_OF, threats, setLabel, tgt, meteorMat, meteorGeo, SEP_MAX;
   var init_bosses = __esm({
     "games/goofy/bosses/bosses.js"() {
       init_shared();
@@ -19571,6 +19580,7 @@ ${K2.spin} vrille`);
       };
       meteorMat = new THREE.MeshBasicMaterial({ color: 16486972 });
       meteorGeo = new THREE.SphereGeometry(1.4, 10, 8);
+      SEP_MAX = 0.45;
     }
   });
 

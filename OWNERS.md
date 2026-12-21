@@ -44,3 +44,4 @@ Voir `docs/CONSIGNES/README.md` et `docs/CONSIGNES/agent-N.md`.
 | Libre : renfort (`games/libre/`, en coordination avec l'agent 5/8) | **Agent 13** |
 | Chaos Road : police 5 étoiles sur la v17 + LOD véhicules (`games/goofy/police/`) | **Agent 14** |
 | Agent 11 : reprise de l'agent 1 (même périmètre, `common/world/`) | **Agent 11** |
+| `docs/` (hors `docs/NOE`, `docs/CONSIGNES`) et tri d'assets inutiles (**Agent 15**) ; `admin/` (page d'administration de Noé) : le chef | **Agent 15** / chef |

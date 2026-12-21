@@ -330,16 +330,21 @@ export function spawnChaos() {
   spawnBoss(); spawnGabriel(); spawnBlasts(); spawnMeteors();
 }
 
-// Ils se séparent : deux monstres qui se poursuivent ne se rentrent plus dedans (on les écarte l'un de l'autre à chaque image)
+// Ils se séparent : deux monstres qui se poursuivent ne se rentrent plus dedans (on les écarte l'un de l'autre à chaque image).
+// Les créatures du module (monstres de biome, boss, araignée) n'ont aucune séparation propre : on déplace donc aussi leur position `th`
+// (c'est elle que lit l'IA du module). Le plus petit cède davantage ; un décalage maximal par image évite les sauts.
+const SEP_MAX = 0.45;
 export function separateEnts() {
   for (let i = 0; i < ents.length; i++) {
-    const A = ents[i];
+    const A = ents[i]; if (A.dead || (A.cr && A.cr.dead)) continue;
     for (let j = i + 1; j < ents.length; j++) {
-      const B = ents[j]; if (A.th || B.th) continue;                       // les créatures du module se séparent toutes seules
+      const B = ents[j]; if (B.dead || (B.cr && B.cr.dead)) continue;
       const dx = B.x - A.x, dz = B.z - A.z, min = (A.r + B.r) * 0.9, d2 = dx * dx + dz * dz;
       if (d2 >= min * min || d2 < 1e-6) continue;
-      const d = Math.sqrt(d2), push = (min - d) * 0.5, nx = dx / d, nz = dz / d;
-      A.x -= nx * push; A.z -= nz * push; B.x += nx * push; B.z += nz * push;
+      const d = Math.sqrt(d2), push = Math.min(SEP_MAX, (min - d) * 0.5), nx = dx / d, nz = dz / d;
+      const wA = B.r / (A.r + B.r), wB = A.r / (A.r + B.r);              // part du déplacement : le plus léger bouge le plus
+      const mv = (E, k) => { const mx = nx * push * 2 * k, mz = nz * push * 2 * k; E.x += mx; E.z += mz; if (E.th) { E.th.x += mx; E.th.z += mz; } };
+      mv(A, -wA); mv(B, wB);
     }
   }
 }

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Road World, administration</title>
+<style>
+@font-face{font-family:Silk;src:url(../assets/fonts/Silkscreen-Regular.woff2)}
+@font-face{font-family:Pix;src:url(../assets/fonts/PixelifySans-Medium.woff2)}
+:root{--bg:#171218;--panel:#2b1d30;--panel2:#3a2740;--ink:#f3eefb;--mute:#b9a9c9;--acc:#b48cff;--ok:#7be0a0;--bad:#e05252;--line:#4a3555}
+@media (prefers-color-scheme:light){:root{--bg:#f4f0f8;--panel:#fff;--panel2:#ece4f5;--ink:#241a2b;--mute:#6d5b7c;--acc:#6b3fd1;--ok:#17894b;--bad:#b3261e;--line:#d6c8e4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pix,system-ui,sans-serif}
+header{padding:20px 16px 0;max-width:980px;margin:auto}
+h1{font:24px Silk,monospace;margin:0 0 4px;color:var(--acc)}
+.sub{color:var(--mute);margin:0 0 16px}
+nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:0}
+nav button{font:inherit;background:none;border:0;color:var(--mute);padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+main{max-width:980px;margin:auto;padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--panel);border:2px solid var(--line);padding:14px 16px;margin:0 0 12px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p{margin:0 0 10px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.b,a.b{font:inherit;background:var(--acc);color:#1b1022;border:0;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button.b.sec,a.b.sec{background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
+button.b.on{outline:3px solid var(--ink)}
+textarea{width:100%;min-height:60px;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:8px;font:inherit;margin-top:8px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}th{color:var(--mute);font-weight:400}
+.tag{font-size:13px;padding:2px 8px;background:var(--panel2);color:var(--mute)}.tag.ok{color:var(--ok)}
+.num{font:28px Silk,monospace;color:var(--ok)}
+.warn{border-color:var(--bad)}
+pre{background:var(--bg);padding:10px;overflow:auto;max-height:260px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Road World, administration</h1>
+<p class="sub">Page privée de Noé pour répondre aux questions et tester sur plusieurs machines. Rien n'est envoyé : tout reste dans ce navigateur, tu télécharges toi-même les fichiers.</p>
+<nav role="tablist">
+<button role="tab" data-t="q" aria-selected="true">Questions</button>
+<button role="tab" data-t="t" aria-selected="false">Test de cette machine</button>
+<button role="tab" data-t="j" aria-selected="false">Jeux et outils</button>
+</nav>
+</header>
+<main>
+<section id="q" class="on">
+<div class="row" style="margin-bottom:12px">
+<button class="b" id="dlAns">Télécharger mes réponses (JSON)</button>
+<button class="b sec" id="dlQ">Télécharger les questions (JSON)</button>
+<label class="b sec">Importer des réponses<input type="file" id="imp" accept=".json" hidden></label>
+<span class="tag" id="cnt"></span>
+</div>
+<div id="qs"></div>
+</section>
+<section id="t">
+<div class="card"><h3>Matériel détecté</h3><p>Le rapport contient le processeur, la mémoire, l'écran et la carte graphique tels que le navigateur les annonce. Pas de nom, pas d'adresse IP, pas de compte. Relis-le avant de l'envoyer.</p><table id="hw"></table></div>
+<div class="card"><h3>Mesure rapide de fluidité (10 s)</h3><p>Dessine des centaines de milliers de triangles sur cet écran et compte les images par seconde. Ce n'est pas le jeu, mais ça classe les machines entre elles. Pour la mesure complète du jeu, ouvre « Mesure du jeu » dans l'onglet suivant.</p>
+<div class="row"><button class="b" id="go">Lancer la mesure</button><span class="num" id="fps">-</span><span class="tag" id="fpsd"></span></div>
+<canvas id="cv" width="640" height="360" style="width:100%;max-width:640px;margin-top:10px;background:#000"></canvas></div>
+<div class="card"><h3>Rapport</h3><div class="row"><button class="b" id="dlRep">Télécharger le rapport (JSON)</button></div><pre id="rep"></pre></div>
+</section>
+<section id="j">
+<div class="card"><h3>Jouer</h3><div class="row"><a class="b" href="../games/libre/index.html">Libre</a><a class="b" href="../games/goofy/index.html">Chaos Road</a><a class="b" href="../games/arcade/index.html">Arcade</a></div></div>
+<div class="card"><h3>Mesure du jeu</h3><p>Pages de mesure de l'agent 9 : images par seconde, appels de rendu, scintillement des surfaces. Laisse-les tourner puis copie le JSON qui s'affiche.</p><div class="row"><a class="b sec" href="../common/render/demo/mesure-m1.html">Mesure de fluidité</a><a class="b sec" href="../common/render/demo/zfight.html">Scintillement (z-fighting)</a></div></div>
+<div class="card"><h3>Triches de Chaos Road</h3><div class="row"><a class="b sec" href="../games/goofy/cheats.html">Page des triches</a></div></div>
+</section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>
