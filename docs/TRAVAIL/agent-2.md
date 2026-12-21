@@ -14,7 +14,7 @@ Lis `docs/ASSETS-ADOPTION.md`. Dans Goofy (branche migrée comme `main`) : plus 
 ## Demande en attente (14 déc.)
 Boutique « garage » commune prête (agent 6) : fournis `garage` dans `ctx.getShop()` de ton jeu (véhicules avec valeurs 0–100 tirées de la vraie physique, équipements, actions d'achat) : voir `docs/requests/12-boutique-garage-donnees.md`. Goofy d'abord (agent 2, sur la v17 de `main`), Libre ensuite (agent 5, qui reprend le rôle de l'agent 1 sur le jeu), Arcade en dernier.
 
-## Note du chef, 14 déc. soir : lis `docs/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 2 »). Utilise les assets de la bibliothèque.
+## Note du chef, 14 déc. soir : lis `docs/NOE/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 2 »). Utilise les assets de la bibliothèque.
 
 ## GRANDE MISSION du chef, 15 déc. (Noé : « tu dis que tu n'as plus rien à faire, il en a plein »)
 Correction : `main` contient **Goofy v17 stable** (monde dans `games/goofy/world/`), pas une version sur le monde commun. La migration est sur la branche `goofy-common-world`. Ne t'arrête pas à une liste vide : enchaîne tout ça, livre en 3 zips (A, B, C) sans attendre de réponse. Mets à jour ta ligne « assets utilisés ».

@@ -1,6 +1,6 @@
 # Checklist des demandes de Noé (état au 9 déc., 12 h)
 Légende : ✅ fait et vu · 🟡 livré mais à vérifier en jeu · ⏳ pas encore livré (agent au travail) · ❓ question à Noé.
-Chaque ligne a un responsable ; la source est `docs/RETOURS-NOE-8DEC.md` et `docs/TRAVAIL/agent-*.md`.
+Chaque ligne a un responsable ; la source est `docs/NOE/RETOURS-NOE-8DEC.md` et `docs/TRAVAIL/agent-*.md`.
 
 ## Menu / accueil (agent interface + chef)
 ✅ Toute la carte cliquable (image, titre, description testés) · ✅ clavier 1/2/3, gauche/droite, Entrée · ✅ une ligne de description · ✅ couleurs différentes par jeu · ✅ cartes sans liseré, marge blanche égale, fond noir · ✅ logo à gauche, Réglages carré aligné sur l'encre du logo, à droite · ✅ icône Réglages curseurs (option A) · ✅ icône d'onglet R jaune · ✅ une seule grande barre « Télécharger pour jouer hors connexion » + zip + Annuler · ✅ plus besoin de recharger (cache) · ✅ Réglages complets (mouvement réduit, réinitialiser, retour ; titre « Réglages », plus de « Pause »/« Quitter » dans le menu) · ❓ « plus carte » : voir questions.

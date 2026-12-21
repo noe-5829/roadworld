@@ -1,4 +1,4 @@
-> Retours de Noé du 6 décembre : voir `docs/RETOURS-NOE-6DEC.md` (classés par agent).
+> Retours de Noé du 6 décembre : voir `docs/NOE/RETOURS-NOE-6DEC.md` (classés par agent).
 
 # Tout ce que Noé a demandé (à jour au 2 décembre 2026 ; retours du 6 décembre : `RETOURS-NOE-6DEC.md`, tâches en cours : `CONSIGNES-VAGUE-B.md`)
 

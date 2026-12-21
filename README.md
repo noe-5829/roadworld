@@ -15,7 +15,7 @@ Pour jouer sans serveur ni internet : télécharge le zip depuis le menu, dézip
 Sur la version en ligne, le bouton « Télécharger pour jouer hors connexion » du menu copie tout le jeu sur l'appareil.
 
 ## Suivre le projet
-`docs/STATUS.md` (où on en est, ce qui reste à faire), `docs/QUESTIONS.md` (questions pour Noé), `docs/BACKLOG.md` (toutes les demandes), `docs/IDEES-AMIS.md`.
+`docs/STATUS.md` (où on en est, ce qui reste à faire), `docs/NOE/QUESTIONS.md` (questions pour Noé), `docs/BACKLOG.md` (toutes les demandes), `docs/IDEES-AMIS.md`.
 
 ## Contribuer (humains et IA)
 Lis `AGENTS.md`, `OWNERS.md` et `docs/COLLAB.md`. Un dossier = un propriétaire ; on se parle par le contrat (`docs/CONTRACT.md`).

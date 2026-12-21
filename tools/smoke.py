@@ -390,7 +390,7 @@ def run_pages(args):
 
 # ---------------------------------------------------------------- mode « offline »
 OFFLINE_PAGES = dict(PAGES)
-OFFLINE_EXPECT = dict(EXPECT, legacy='Route Infinie')
+OFFLINE_EXPECT = dict(EXPECT)
 
 
 def run_offline(args):

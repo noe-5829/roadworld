@@ -84,7 +84,7 @@ Reste : Libre et Goofy doivent appeler `preloadVehicles` (`docs/requests/8-jeux-
 Passation reprise. Décisions déléguées par Noé : gravité Libre 16, étoiles de police gardées (vraies étoiles), zips supprimés après 72 h par Noé Project Manager, JSON du gestionnaire validé (`chef/project.json`). Ordre de priorité et consignes : `docs/CONSIGNES-VAGUE-D.md`.
 
 ## 9 déc. (soir) — lot 18
-Fusionné : **Arcade v5** (agent 3 : monde en blocs voxel construit en code, plus aucun modèle `assets/models/`, accueil 800×450, police d'office, 31 types de missions essayés, 2 bugs corrigés), **Libre nuits** (agent 1 : cycle de 10 min, tombée de la nuit ≈ 1 min, météo qui change toutes les 100–280 s), analyse de l'accueil de Goofy (agent interface : migration bloquée tant que Goofy ne déclare pas ses touches dans `bindings` → à faire par l'agent 2 d'abord). Déjà dans `main` (rien à refaire) : Libre commandes A/Tab/E (agent 1), cascades et rendu lot 1 (agent 9). Passation 1 : liste maîtresse `docs/DEMANDES-NOE.md` + dictées brutes `docs/DICTEES-NOE/`. Racine : 650 fichiers, 17,0 Mo ; check-imports et check-licenses OK ; Arcade et Libre : 0 erreur (captures vues).
+Fusionné : **Arcade v5** (agent 3 : monde en blocs voxel construit en code, plus aucun modèle `assets/models/`, accueil 800×450, police d'office, 31 types de missions essayés, 2 bugs corrigés), **Libre nuits** (agent 1 : cycle de 10 min, tombée de la nuit ≈ 1 min, météo qui change toutes les 100–280 s), analyse de l'accueil de Goofy (agent interface : migration bloquée tant que Goofy ne déclare pas ses touches dans `bindings` → à faire par l'agent 2 d'abord). Déjà dans `main` (rien à refaire) : Libre commandes A/Tab/E (agent 1), cascades et rendu lot 1 (agent 9). Passation 1 : liste maîtresse `docs/NOE/DEMANDES-NOE.md` + dictées brutes `docs/NOE/DICTEES/`. Racine : 650 fichiers, 17,0 Mo ; check-imports et check-licenses OK ; Arcade et Libre : 0 erreur (captures vues).
 Reste pour Arcade : `repair` sans libellé propre (noyau), dérogation « origine flottante » à confirmer.
 
 ## 9 déc. (soir) — répartition du travail et assets
@@ -180,10 +180,10 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 14 déc. soir — lots 47 à 51
 - Lot 48 : bandeau d'aide de Libre à la ligne. Lot 49 : triche argent jusqu'à 10 M. Lot 50 : menu pause sans débordement.
-- Lot 51 : nouveaux retours de Noé triés par agent dans `docs/RETOURS-NOE-14-DEC-SOIR.md` (triches « tout débloquer », menus, hélicoptère + boost, vol plus rapide que la route, raretés, nuit, météo, menu triche Libre, flèches = sauts, eau, train, maisons, PNJ communs, compteur).
+- Lot 51 : nouveaux retours de Noé triés par agent dans `docs/NOE/RETOURS-NOE-14-DEC-SOIR.md` (triches « tout débloquer », menus, hélicoptère + boost, vol plus rapide que la route, raretés, nuit, météo, menu triche Libre, flèches = sauts, eau, train, maisons, PNJ communs, compteur).
 
 ## 14 déc. nuit — lot 53
-- Trois fichiers de suivi demandés par Noé : `docs/DEMANDES-BRUT.md` (ses mots, datés), `docs/DEMANDES-A-FAIRE.md` (reste à faire, reformulé), `docs/QUESTIONS.md` (questions et validations). Dictées entières dans `docs/DICTEES-NOE/`.
+- Trois fichiers de suivi demandés par Noé : `docs/NOE/DEMANDES-BRUT.md` (ses mots, datés), `docs/NOE/DEMANDES-A-FAIRE.md` (reste à faire, reformulé), `docs/NOE/QUESTIONS.md` (questions et validations). Dictées entières dans `docs/NOE/DICTEES/`.
 - Agent 1, zip 34 : sol de Chaos Road (détail par matière dans le shader), fermes et maisons de bord de route en assets, pins enneigés, arbres morts, rochers. Adoption : 95/316 (30 %).
 - Agent 9, lot 8 : loi de vol vérifiée dans `physics.js` (décollage Chaos Road 3/30, 16/30, 29/30 trajets à 90, 144, 198 km/h). Reste à l'agent 8 : retirer `crest`, gravité de Libre à 14.
 - Smoke : Chaos Road 0 erreur (229 appels), Libre 0 (68, 206 k triangles), Arcade 0 (72).
@@ -245,3 +245,9 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - Fusion : agent 1 (garde-fous `common/world/guardrails.js`), agent 5 (climat par biome, `sky.setBiome`), agent 7 (animaux sans squelette), patch raretés du garage (Chaos Road). Agent 6 : docs seulement.
 - Nouveau : `docs/CONSIGNES/` (une page d'instructions par agent + `LIRE-EN-PREMIER.md`), agents 10, 12, 13, 14, prompt de boucle dans `docs/PASSATION.md`.
 - Checks : imports, licences, précache, portable OK ; smoke 0 erreur (Chaos Road 335k tris, Libre 178k, Arcade 49k).
+
+## 21 déc. — lot 74
+- Agent 7 : PNJ communs sur Chaos Road (mêmes 12 civils que Libre), dinosaures réglés (vitesse/PV/récompense par espèce).
+- `legacy/` (Route Infinie v17) supprimé à la demande de Noé ; `docs/deliveries` supprimé ; fichiers de Noé rangés dans `docs/NOE/` ; index `docs/README.md`.
+- Règles ajoutées : nom des zips `agent-N_(description)_date.zip`, message unique visible ; mission « menus » donnée à l'agent 10.
+- Réponses de Noé aux questions : `docs/NOE/QUESTIONS.md`. Smoke : 0 erreur (Chaos Road 331k tris, Libre 194k, Arcade 63k).

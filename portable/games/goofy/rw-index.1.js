@@ -1428,7 +1428,7 @@
 
   // common/core/debug.js
   function createErrorBanner(debug) {
-    let box = null;
+    let box2 = null;
     const seen = /* @__PURE__ */ new Map();
     const lines = [];
     const ignore = /ResizeObserver loop|^Script error\.?$/i;
@@ -1444,19 +1444,19 @@
         lines.push({ msg, n });
         if (lines.length > 4) lines.shift();
       }
-      if (!box) {
-        box = document.createElement("pre");
-        box.style.cssText = "position:fixed;left:8px;bottom:8px;margin:0;padding:10px 12px;background:" + INK + ";color:" + ALERT + ";font:12px/1.4 monospace;z-index:99;max-width:min(90vw,820px);max-height:40vh;overflow:auto;white-space:pre-wrap;border:2px solid " + ALERT + ";cursor:pointer";
-        box.title = "Cliquer pour fermer";
-        box.addEventListener("click", () => {
-          box.remove();
-          box = null;
+      if (!box2) {
+        box2 = document.createElement("pre");
+        box2.style.cssText = "position:fixed;left:8px;bottom:8px;margin:0;padding:10px 12px;background:" + INK + ";color:" + ALERT + ";font:12px/1.4 monospace;z-index:99;max-width:min(90vw,820px);max-height:40vh;overflow:auto;white-space:pre-wrap;border:2px solid " + ALERT + ";cursor:pointer";
+        box2.title = "Cliquer pour fermer";
+        box2.addEventListener("click", () => {
+          box2.remove();
+          box2 = null;
           lines.length = 0;
           seen.clear();
         });
-        document.body.appendChild(box);
+        document.body.appendChild(box2);
       }
-      box.textContent = lines.map((l) => (l.n > 1 ? "(\xD7" + l.n + ") " : "") + l.msg).join("\n\n");
+      box2.textContent = lines.map((l) => (l.n > 1 ? "(\xD7" + l.n + ") " : "") + l.msg).join("\n\n");
       if (!logged) console.error("[roadworld]", msg);
     }
     const text = (e) => {
@@ -2063,13 +2063,13 @@
         if (v) setText(e, v);
       },
       slots(list2) {
-        const box = refs.slots;
-        if (!box) return;
+        const box2 = refs.slots;
+        if (!box2) return;
         list2 = Array.isArray(list2) ? list2 : [];
-        while (box.children.length < list2.length) box.appendChild(h("div", { class: "h-slot" }, h("span"), h("b"), h("i")));
-        while (box.children.length > list2.length) box.lastChild.remove();
+        while (box2.children.length < list2.length) box2.appendChild(h("div", { class: "h-slot" }, h("span"), h("b"), h("i")));
+        while (box2.children.length > list2.length) box2.lastChild.remove();
         list2.forEach((it, i) => {
-          const s = box.children[i], o = typeof it === "string" ? { icon: it } : it || {};
+          const s = box2.children[i], o = typeof it === "string" ? { icon: it } : it || {};
           const ic = s.firstChild;
           if (ic.dataset.k !== (o.icon || o.label || "")) {
             ic.dataset.k = o.icon || o.label || "";
@@ -2085,20 +2085,20 @@
           clearInterval(minimapTimer);
           minimapTimer = 0;
         }
-        const box = refs.map;
-        if (!box) return;
-        box.textContent = "";
+        const box2 = refs.map;
+        if (!box2) return;
+        box2.textContent = "";
         mini = null;
         if (!v) return;
         if (v.nodeType === 1) {
           v.classList.add("rw-pixel");
-          box.appendChild(v);
+          box2.appendChild(v);
           return;
         }
         if (typeof v === "function") {
           const c = h("canvas", { class: "rw-pixel" });
           c.width = c.height = 96;
-          box.appendChild(c);
+          box2.appendChild(c);
           const g = c.getContext("2d");
           mini = { v, g };
           minimapTimer = setInterval(() => {
@@ -5097,9 +5097,9 @@ void main() {
         const t = TIER[tierName], f = flat ? 1.6 : 1;
         rg.setDrawRange(0, Math.min(MAX_RAIN, Math.round(t.rain * f)) * 2);
         sg.setDrawRange(0, Math.min(MAX_SNOW, Math.round(t.snow * f)));
-        const r = t.r * (flat ? 1.5 : 1), box = rainMat.uniforms.uBox.value;
-        box.set(r * 2, H, r * 2);
-        snowMat.uniforms.uBox.value.copy(box);
+        const r = t.r * (flat ? 1.5 : 1), box2 = rainMat.uniforms.uBox.value;
+        box2.set(r * 2, H, r * 2);
+        snowMat.uniforms.uBox.value.copy(box2);
       },
       /**
        * @param {number} dt
@@ -8556,7 +8556,7 @@ void main() {
     return layers;
   }
   function separateCoplanar(parts) {
-    const box = (p) => {
+    const box2 = (p) => {
       if (p.pos.length !== 108) return null;
       const mn = [9, 9, 9], mx = [-9, -9, -9];
       for (let i = 0; i < 108; i += 3) for (let k = 0; k < 3; k++) {
@@ -8570,7 +8570,7 @@ void main() {
       }
       return { mn, mx, vol: (mx[0] - mn[0]) * (mx[1] - mn[1]) * (mx[2] - mn[2]) };
     };
-    const bx = parts.map((p) => ({ p, b: p.layer === "lamp" ? null : box(p) })).filter((e) => e.b);
+    const bx = parts.map((p) => ({ p, b: p.layer === "lamp" ? null : box2(p) })).filter((e) => e.b);
     for (let pass = 0; pass < 3; pass++) {
       let moved = false;
       for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) for (let ax = 0; ax < 3; ax++) for (const hi of [0, 1]) {
@@ -13987,6 +13987,75 @@ ${K2.spin} vrille`);
     }
   });
 
+  // common/people/geo.js
+  var init_geo2 = __esm({
+    "common/people/geo.js"() {
+    }
+  });
+
+  // common/people/looks.js
+  function civilLook(v) {
+    v = ((v | 0) % CIVIL_VARIANTS + CIVIL_VARIANTS) % CIVIL_VARIANTS;
+    const o = { skin: SKIN[(v * 5 + 1) % 6], hair: HAIR[(v * 7 + 2) % 6], hairStyle: STYLE[v], top: SHIRT[v], sleeves: v % 3 === 0 ? "long" : "short", pants: PANTS[v * 5 % 6], shoes: v % 2 ? 15790320 : 2829099 };
+    if (v % 4 === 1) {
+      o.hat = "cap";
+      o.hatColor = SHIRT[(v + 5) % 12];
+    }
+    if (v % 5 === 2) o.bag = [3357252, 7027498, 2907466][v % 3];
+    return o;
+  }
+  var SHIRT, PANTS, SKIN, HAIR, STYLE, CIVIL_VARIANTS, LOOKS;
+  var init_looks = __esm({
+    "common/people/looks.js"() {
+      init_geo2();
+      SHIRT = [12597547, 2719929, 15844367, 2600544, 15528177, 9323693, 15105570, 1482885, 3426654, 14837848, 6402395, 5748981];
+      PANTS = [2042436, 3881787, 5982778, 2899536, 7040886, 8022610];
+      SKIN = [15843965, 14724201, 13010498, 9262372, 16767916, 14263668];
+      HAIR = [2825486, 7029795, 13936202, 1118481, 12076842, 9079434];
+      STYLE = ["short", "long", "short", "bald", "short", "long", "short", "short", "long", "short", "bald", "short"];
+      CIVIL_VARIANTS = 12;
+      LOOKS = {
+        player: { skin: 14724201, hair: 2825486, hairStyle: "short", top: 12131356, sleeves: "long", pants: 2832981, shoes: 15790320, hat: "cap", hatColor: 1447963, collar: 1447963 },
+        cop: { skin: 15251594, hair: 2825486, hairStyle: "short", top: 1911626, sleeves: "long", pants: 1384499, shoes: 921362, hat: "kepi", hatColor: 1450298, vest: 987672, patch: 14672872, belt: 855309, collar: 1450298, weapon: "pistol" },
+        swat: { skin: 14263668, hair: 2825486, hairStyle: "none", top: 1382170, sleeves: "long", pants: 1382170, shoes: 657931, hat: "helmet", hatColor: 2303531, vest: 2764083, patch: 14672872, belt: 855309, weapon: "rifle" }
+      };
+    }
+  });
+
+  // common/people/build.js
+  var init_build2 = __esm({
+    "common/people/build.js"() {
+      init_geo2();
+    }
+  });
+
+  // common/people/person.js
+  var init_person = __esm({
+    "common/people/person.js"() {
+      init_looks();
+      init_build2();
+    }
+  });
+
+  // common/people/crowd.js
+  var init_crowd = __esm({
+    "common/people/crowd.js"() {
+      init_looks();
+      init_build2();
+      init_person();
+      init_geo2();
+    }
+  });
+
+  // common/people/index.js
+  var init_people = __esm({
+    "common/people/index.js"() {
+      init_person();
+      init_crowd();
+      init_looks();
+    }
+  });
+
   // games/goofy/people/people.js
   function paintLin(g, hex2) {
     const c = new THREE.Color(hex2), n = g.attributes.position.count, a = new Float32Array(n * 3), r = Math.pow(c.r, 2.2), gr = Math.pow(c.g, 2.2), b = Math.pow(c.b, 2.2);
@@ -13998,13 +14067,13 @@ ${K2.spin} vrille`);
     g.setAttribute("color", new THREE.BufferAttribute(a, 3));
     return g;
   }
-  function personGeos(o) {
+  function personGeos2(o) {
     const key = JSON.stringify(o);
     let e = personCache.get(key);
     if (e) return e;
     const parts = [];
     const B2 = (w, h3, d, hex2, x, y, z) => parts.push(xform(paintLin(GS.plain(new THREE.BoxGeometry(w, h3, d)), hex2), x, y, z));
-    const skin = o.skin, dark = lighten(skin, 0.78);
+    const skin = o.skin, dark = lighten2(skin, 0.78);
     B2(0.37, 0.2, 0.225, o.pants, 0, HIP_Y + 0.02, 0);
     B2(0.385, 0.045, 0.235, o.belt || 1710618, 0, HIP_Y + 0.14, 0);
     B2(0.4, 0.2, 0.23, o.top, 0, HIP_Y + 0.27, 0);
@@ -14013,8 +14082,8 @@ ${K2.spin} vrille`);
     if (o.collar) B2(0.22, 0.04, 0.19, o.collar, 0, SHOULDER_Y + 0.045, 0);
     if (o.vest) {
       B2(0.47, 0.4, 0.27, o.vest, 0, HIP_Y + 0.46, 0);
-      B2(0.1, 0.1, 0.05, lighten(o.vest, 1.25), -0.14, HIP_Y + 0.28, -0.14);
-      B2(0.1, 0.1, 0.05, lighten(o.vest, 1.25), 0.14, HIP_Y + 0.28, -0.14);
+      B2(0.1, 0.1, 0.05, lighten2(o.vest, 1.25), -0.14, HIP_Y + 0.28, -0.14);
+      B2(0.1, 0.1, 0.05, lighten2(o.vest, 1.25), 0.14, HIP_Y + 0.28, -0.14);
       if (o.patch) {
         B2(0.22, 0.07, 0.012, o.patch, 0, HIP_Y + 0.6, -0.141);
         B2(0.3, 0.1, 0.012, o.patch, 0, HIP_Y + 0.56, 0.141);
@@ -14026,8 +14095,8 @@ ${K2.spin} vrille`);
     B2(0.03, 0.065, 0.03, skin, 0.117, SHOULDER_Y + 0.25, 5e-3);
     B2(0.036, 0.034, 0.01, 1381914, -0.052, SHOULDER_Y + 0.275, -0.1125);
     B2(0.036, 0.034, 0.01, 1381914, 0.052, SHOULDER_Y + 0.275, -0.1125);
-    B2(0.05, 0.012, 0.01, lighten(o.hair || 2825486, 1.1), -0.052, SHOULDER_Y + 0.31, -0.1125);
-    B2(0.05, 0.012, 0.01, lighten(o.hair || 2825486, 1.1), 0.052, SHOULDER_Y + 0.31, -0.1125);
+    B2(0.05, 0.012, 0.01, lighten2(o.hair || 2825486, 1.1), -0.052, SHOULDER_Y + 0.31, -0.1125);
+    B2(0.05, 0.012, 0.01, lighten2(o.hair || 2825486, 1.1), 0.052, SHOULDER_Y + 0.31, -0.1125);
     B2(0.032, 0.05, 0.035, dark, 0, SHOULDER_Y + 0.245, -0.121);
     B2(0.07, 0.013, 0.01, 8010542, 0, SHOULDER_Y + 0.19, -0.1125);
     const hs = o.hairStyle || "short", hc = o.hair || 2825486, hy = SHOULDER_Y + 0.25;
@@ -14056,13 +14125,13 @@ ${K2.spin} vrille`);
     }
     if (o.bag) {
       B2(0.3, 0.38, 0.14, o.bag, 0, HIP_Y + 0.52, 0.2);
-      B2(0.26, 0.12, 0.04, lighten(o.bag, 1.3), 0, HIP_Y + 0.4, 0.28);
+      B2(0.26, 0.12, 0.04, lighten2(o.bag, 1.3), 0, HIP_Y + 0.4, 0.28);
     }
     if (o.weapon) B2(0.06, 0.14, 0.05, 1381653, 0.225, HIP_Y + 0.02, 0);
     const body = GS.mergeGeos(parts);
     const limb = (list2) => GS.mergeGeos(list2.map(([w, h3, d, hex2, x, y, z]) => xform(paintLin(GS.plain(new THREE.BoxGeometry(w, h3, d)), hex2), x, y, z)));
     const sh = o.shoes || 15790320;
-    const leg = limb([[0.165, 0.82, 0.195, o.pants, 0, -0.41, 0], [0.175, 0.095, 0.3, sh, 0, -0.865, -0.05], [0.178, 0.03, 0.305, lighten(sh, 0.55), 0, -0.9, -0.05]]);
+    const leg = limb([[0.165, 0.82, 0.195, o.pants, 0, -0.41, 0], [0.175, 0.095, 0.3, sh, 0, -0.865, -0.05], [0.178, 0.03, 0.305, lighten2(sh, 0.55), 0, -0.9, -0.05]]);
     const long = o.sleeves === "long";
     const arm = limb([[0.115, 0.3, 0.135, o.top, 0, -0.15, 0], [0.098, 0.27, 0.115, long ? o.top : skin, 0, -0.44, 0], [0.09, 0.095, 0.095, skin, 0, -0.63, 0]]);
     const wp = o.weapon === "rifle" ? limb([[0.06, 0.1, 0.55, 1184534, 0, 0.02, -0.2], [0.04, 0.04, 0.3, 657931, 0, 0.03, -0.62], [0.05, 0.16, 0.05, 1184534, 0, -0.08, -0.15], [0.06, 0.12, 0.16, 1184534, 0, -0.01, 0.15]]) : o.weapon === "pistol" ? limb([[0.045, 0.07, 0.2, 1316119, 0, 0.02, -0.1], [0.04, 0.1, 0.045, 1316119, 0, -0.04, -0.02]]) : null;
@@ -14072,7 +14141,7 @@ ${K2.spin} vrille`);
     return e;
   }
   function buildPerson(o) {
-    const e = personGeos(o);
+    const e = personGeos2(o);
     const g = new THREE.Group(), root2 = new THREE.Group();
     g.add(root2);
     const body = new THREE.Mesh(e.body, personMat);
@@ -14126,37 +14195,28 @@ ${K2.spin} vrille`);
     p.root.rotation.x = -(Math.min(0.2, spd * 0.022) * (1 - p.fall) + p.fall * 1.5);
   }
   function pedLook(r) {
-    const o = { skin: PED_SKIN[r() * 5 | 0], hair: PED_HAIR[r() * 5 | 0], hairStyle: r() < 0.18 ? "long" : r() < 0.1 ? "bald" : "short", top: PED_SHIRT[r() * 8 | 0], sleeves: r() < 0.45 ? "long" : "short", pants: PED_PANTS[r() * 5 | 0], shoes: r() < 0.5 ? 15790320 : 2829099 };
-    if (r() < 0.22) {
-      o.hat = "cap";
-      o.hatColor = PED_SHIRT[r() * 8 | 0];
-    }
-    if (r() < 0.2) o.bag = [3357252, 7027498, 2907466][r() * 3 | 0];
-    return o;
+    return civilLook(r() * CIVIL_VARIANTS | 0);
   }
-  var personMat, personCache, HIP_Y, SHOULDER_Y, lighten, PED_SHIRT, PED_PANTS, PED_SKIN, PED_HAIR, LOOK_PLAYER, LOOK_COP, LOOK_SWAT;
-  var init_people = __esm({
+  var personMat, personCache, HIP_Y, SHOULDER_Y, lighten2, LOOK_PLAYER, LOOK_COP, LOOK_SWAT;
+  var init_people2 = __esm({
     "games/goofy/people/people.js"() {
       init_shared();
       init_tools();
+      init_people();
       personMat = new THREE.MeshLambertMaterial({ vertexColors: true });
       personCache = /* @__PURE__ */ new Map();
       HIP_Y = 0.9;
       SHOULDER_Y = 1.47;
-      lighten = (hex2, k) => {
+      lighten2 = (hex2, k) => {
         const c = new THREE.Color(hex2);
         c.r = Math.min(1, c.r * k);
         c.g = Math.min(1, c.g * k);
         c.b = Math.min(1, c.b * k);
         return c.getHex();
       };
-      PED_SHIRT = [12597547, 2719929, 15844367, 2600544, 15528177, 9323693, 15105570, 1482885];
-      PED_PANTS = [2042436, 3881787, 5982778, 2899536, 7040886];
-      PED_SKIN = [15843965, 14724201, 13010498, 9262372, 16767916];
-      PED_HAIR = [2825486, 7029795, 13936202, 1118481, 12076842];
-      LOOK_PLAYER = { skin: 14724201, hair: 2825486, hairStyle: "short", top: 12131356, sleeves: "long", pants: 2832981, shoes: 15790320, hat: "cap", hatColor: 1447963, collar: 1447963 };
-      LOOK_COP = { skin: 15251594, hair: 2825486, hairStyle: "short", top: 1911626, sleeves: "long", pants: 1384499, shoes: 921362, hat: "kepi", hatColor: 1450298, vest: 987672, patch: 14672872, belt: 855309, collar: 1450298, weapon: "pistol" };
-      LOOK_SWAT = { skin: 14263668, hair: 2825486, hairStyle: "none", top: 1382170, sleeves: "long", pants: 1382170, shoes: 657931, hat: "helmet", hatColor: 2303531, vest: 2764083, patch: 14672872, belt: 855309, weapon: "rifle" };
+      LOOK_PLAYER = LOOKS.player;
+      LOOK_COP = LOOKS.cop;
+      LOOK_SWAT = LOOKS.swat;
     }
   });
 
@@ -14868,7 +14928,7 @@ ${K2.spin} vrille`);
     return geo;
   }
   var TAU3, B, S, C, T;
-  var init_geo2 = __esm({
+  var init_geo3 = __esm({
     "common/creatures/geo.js"() {
       TAU3 = Math.PI * 2;
       B = (w, h3, d, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => ({ k: "box", w, h: h3, d, c, x, y, z, rx, ry, rz });
@@ -14992,7 +15052,7 @@ ${K2.spin} vrille`);
   var PI;
   var init_rigs = __esm({
     "common/creatures/rigs.js"() {
-      init_geo2();
+      init_geo3();
       PI = Math.PI;
     }
   });
@@ -15384,7 +15444,7 @@ ${K2.spin} vrille`);
   var PI2, pick2;
   var init_animals = __esm({
     "common/creatures/animals.js"() {
-      init_geo2();
+      init_geo3();
       init_rigs();
       PI2 = Math.PI;
       pick2 = (list2, v) => list2[(v | 0) % list2.length];
@@ -15628,7 +15688,7 @@ ${K2.spin} vrille`);
   var PI3;
   var init_monsters = __esm({
     "common/creatures/monsters.js"() {
-      init_geo2();
+      init_geo3();
       init_rigs();
       PI3 = Math.PI;
     }
@@ -15817,7 +15877,7 @@ ${K2.spin} vrille`);
   var PI4, L2;
   var init_ambient_models = __esm({
     "common/creatures/ambient-models.js"() {
-      init_geo2();
+      init_geo3();
       PI4 = Math.PI;
       L2 = (k) => 0.16 * k;
     }
@@ -15891,7 +15951,7 @@ ${K2.spin} vrille`);
   var PI5;
   var init_spider = __esm({
     "common/creatures/spider.js"() {
-      init_geo2();
+      init_geo3();
       PI5 = Math.PI;
     }
   });
@@ -15978,7 +16038,7 @@ ${K2.spin} vrille`);
   function prepareStatic(THREE2, id, gltf) {
     const spec = LIBRARY[id], scene2 = gltf.scene;
     scene2.updateMatrixWorld(true);
-    const box = new THREE2.Box3().setFromObject(scene2), size = box.getSize(new THREE2.Vector3()), ctr = box.getCenter(new THREE2.Vector3());
+    const box2 = new THREE2.Box3().setFromObject(scene2), size = box2.getSize(new THREE2.Vector3()), ctr = box2.getCenter(new THREE2.Vector3());
     const s = spec.len / Math.max(0.01, size.z), cf = Math.cos(spec.flip), P2 = [], N = [], K2 = [];
     const v = new THREE2.Vector3(), nm = new THREE2.Matrix3();
     scene2.traverse((o) => {
@@ -15987,7 +16047,7 @@ ${K2.spin} vrille`);
       nm.getNormalMatrix(o.matrixWorld);
       for (let i = 0; i < a.position.count; i++) {
         v.fromBufferAttribute(a.position, i).applyMatrix4(o.matrixWorld);
-        const x = (v.x - ctr.x) * s, y = (v.y - box.min.y) * s, z = (v.z - ctr.z) * s;
+        const x = (v.x - ctr.x) * s, y = (v.y - box2.min.y) * s, z = (v.z - ctr.z) * s;
         P2.push(cf * x, y, cf * z);
         v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize();
         N.push(cf * v.x, v.y, cf * v.z);
@@ -16008,7 +16068,7 @@ ${K2.spin} vrille`);
     if (LIBRARY[id].static) return prepareStatic(THREE2, id, gltf);
     const spec = LIBRARY[id], scene2 = gltf.scene;
     scene2.updateMatrixWorld(true);
-    const box = new THREE2.Box3().setFromObject(scene2), size = box.getSize(new THREE2.Vector3()), ctr = box.getCenter(new THREE2.Vector3());
+    const box2 = new THREE2.Box3().setFromObject(scene2), size = box2.getSize(new THREE2.Vector3()), ctr = box2.getCenter(new THREE2.Vector3());
     let head2 = null;
     scene2.traverse((o) => {
       if (!head2 && o.isBone && /head/i.test(o.name)) head2 = o;
@@ -16028,7 +16088,7 @@ ${K2.spin} vrille`);
       }
     });
     const merged = mergeSkinned(THREE2, scene2);
-    return { scene: scene2, merged, animations: gltf.animations, scale: s, faceFix, offset: [-c * ctr.x * s, -box.min.y * s, -c * ctr.z * s], length: spec.len, height: size.y * s, width: size.x * s, tris: tris | 0, meshes };
+    return { scene: scene2, merged, animations: gltf.animations, scale: s, faceFix, offset: [-c * ctr.x * s, -box2.min.y * s, -c * ctr.z * s], length: spec.len, height: size.y * s, width: size.x * s, tris: tris | 0, meshes };
   }
   function loadLibrary(THREE2, ids) {
     const s = store2(THREE2);
@@ -17329,7 +17389,7 @@ ${K2.spin} vrille`);
   var clamp13, wrapA, caches;
   var init_creature = __esm({
     "common/creatures/creature.js"() {
-      init_geo2();
+      init_geo3();
       init_combat();
       init_glb2();
       init_render();
@@ -17504,7 +17564,7 @@ ${K2.spin} vrille`);
   });
 
   // common/creatures/crowd.js
-  var init_crowd = __esm({
+  var init_crowd2 = __esm({
     "common/creatures/crowd.js"() {
       init_creature();
       init_registry();
@@ -17515,7 +17575,7 @@ ${K2.spin} vrille`);
   var TAU6;
   var init_wildlife = __esm({
     "common/creatures/wildlife.js"() {
-      init_crowd();
+      init_crowd2();
       init_creature();
       init_registry();
       init_spawn();
@@ -18581,7 +18641,7 @@ ${K2.spin} vrille`);
   var TAU9;
   var init_ambient = __esm({
     "common/creatures/ambient.js"() {
-      init_crowd();
+      init_crowd2();
       init_biomes2();
       TAU9 = Math.PI * 2;
     }
@@ -18594,7 +18654,7 @@ ${K2.spin} vrille`);
       init_biomes2();
       init_creature();
       init_spawn();
-      init_crowd();
+      init_crowd2();
       init_wildlife();
       init_glb2();
       init_combat();
@@ -19633,12 +19693,12 @@ ${K2.spin} vrille`);
       const x = th.x + (Math.random() - 0.5) * 14 * (k ? 1 : 0), z = th.z + (Math.random() - 0.5) * 14 * (k ? 1 : 0);
       const cr = createCreature(th.type, { style: "lowpoly", variant: th.variant });
       cr.play("walk");
-      const E = pushCreature("wildmon", cr, x, z, th.yaw, { hp: 3, maxhp: 3, r: Math.max(2, cr.info.radius * 1.1), spd: 11, reward: 120, name: cr.name });
+      const E = pushCreature("wildmon", cr, x, z, th.yaw, { hp: (DINO_STATS[th.type] || { hp: 3 }).hp, maxhp: (DINO_STATS[th.type] || { hp: 3 }).hp, r: Math.max(2, cr.info.radius * 1.1), spd: (DINO_STATS[th.type] || { spd: 11 }).spd, reward: DINO_STATS[th.type] ? 120 + 30 * DINO_STATS[th.type].hp : 120, name: cr.name });
       if (!first) first = E;
     }
     host.ctx.ui.toast((first ? first.name : "Un monstre") + (extra ? " et " + extra + " de ses amis" : "") + " arrive !", { kind: "bad", duration: 2600 });
   }
-  var SHOP, costOf, shopRows, shopPEl, shopCls, shopTxt, MAP, biomeId, tracker, tier, MAX_ANI, animalCount, okSpot, ground2;
+  var SHOP, costOf, shopRows, shopPEl, shopCls, shopTxt, MAP, biomeId, tracker, tier, MAX_ANI, animalCount, okSpot, ground2, DINO_STATS;
   var init_economy_2 = __esm({
     "games/goofy/economy/economy-2.js"() {
       init_shared();
@@ -19664,11 +19724,11 @@ ${K2.spin} vrille`);
       shopCls = [];
       shopTxt = [];
       {
-        const box = $("shop");
+        const box2 = $("shop");
         SHOP.forEach((it, i) => {
           const li = document.createElement("li");
           li.innerHTML = "<kbd>" + (i + 1) % 10 + '</kbd><span class="p"></span><span class="n">' + it.n + "</span>";
-          box.appendChild(li);
+          box2.appendChild(li);
           shopRows.push(li);
           shopPEl.push(li.children[1]);
         });
@@ -19693,6 +19753,7 @@ ${K2.spin} vrille`);
       animalCount = () => ents.reduce((n, e) => n + (e.kind === "wildani" ? 1 : 0), 0);
       okSpot = (x, z) => surfaceAt(x, z) > WATER + 1 && Math.abs(roadOffset(x, z)) > ROAD_HALF + 3;
       ground2 = (x, z) => Math.max(surfaceAt(x, z), WATER);
+      DINO_STATS = { lib_raptor: { spd: 15, hp: 2 }, lib_trex: { spd: 12, hp: 5 }, lib_triceratops: { spd: 10, hp: 5 }, lib_stegosaurus: { spd: 7, hp: 6 }, lib_apatosaurus: { spd: 4.5, hp: 9 } };
       GS.spawnBiomeMonster = () => {
         const id = biomeId() || "taiga";
         spawnMonsters(planSpawn(id, Object.assign(context(), { threat: "monster", animals: false, rng: () => 0.01 })));
@@ -20045,7 +20106,7 @@ ${K2.spin} vrille`);
       init_animals2();
       init_economy_1();
       init_fx2();
-      init_people();
+      init_people2();
       init_player_1();
       init_player_2();
       init_player_3();
@@ -21386,7 +21447,7 @@ ${K2.spin} vrille`);
       init_config();
       init_audio2();
       init_fx2();
-      init_people();
+      init_people2();
       init_player_1();
       init_player_3();
       init_render_1();
@@ -21774,7 +21835,7 @@ ${K2.spin} vrille`);
       init_shared();
       init_audio2();
       init_fx2();
-      init_people();
+      init_people2();
       init_player_1();
       init_player_2();
       init_player_3();
@@ -23375,7 +23436,7 @@ ${K2.spin} vrille`);
       init_cannon();
       init_economy_2();
       init_fx2();
-      init_people();
+      init_people2();
       init_player_1();
       init_player_2();
       init_player_3();
@@ -23422,7 +23483,7 @@ ${K2.spin} vrille`);
       init_tools();
       init_audio2();
       init_player_2();
-      init_people();
+      init_people2();
       init_traffic2();
       init_fx2();
       init_animals2();

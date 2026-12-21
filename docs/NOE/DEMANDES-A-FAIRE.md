@@ -1,6 +1,6 @@
 # Ce que Noé veut et qui n'est pas fini (reformulé, mis à jour le 14 déc. soir)
 
-Les mots exacts de Noé sont dans `docs/DEMANDES-BRUT.md`. Les questions et validations sont dans `docs/QUESTIONS.md`.
+Les mots exacts de Noé sont dans `docs/NOE/DEMANDES-BRUT.md`. Les questions et validations sont dans `docs/NOE/QUESTIONS.md`.
 Ordre de priorité de Noé : bugs bloquants → Chaos Road (ex-Goofy) nettoyage → Chaos Road contenu → Libre → Arcade → chargement ≤ 10 s → le reste.
 Règle permanente : **utiliser les assets de la bibliothèque** avant de coder quoi que ce soit à la main (pas de Kenney, pas d'anciens assets moches). Libre et Chaos Road évoluent **en parallèle** : ce qui est bien dans l'un passe dans l'autre (code dans `common/`).
 Statuts : **en cours** = un agent y travaille ; **à lancer** = rien n'est fait ; **chef** = je le fais.
@@ -56,3 +56,14 @@ Statuts : **en cours** = un agent y travaille ; **à lancer** = rien n'est fait 
 - Hors connexion : 22 Mo d'animaux de bibliothèque dans le précache (à valider, voir questions).
 - Mesure sur ton M1 : ouvrir `common/render/demo/mesure-m1.html` et coller le JSON (en attente de Noé).
 - Éventuel code tiers copiant Smashy Road 2 : vérifier la licence avant tout usage.
+
+## Ajouts du 21 déc. (après-midi)
+1. Menus : cohérence, vrai menu triches, scroll visible, textes inutiles supprimés, cartes sans zoom (parallaxe), accueil (réglages, boutons de téléchargement) → agent 10.
+2. Rangement de `docs/` : dossiers propres, moins de MD → chef (lot 74 : `docs/NOE/` fait ; suite à venir).
+3. Vitres cassées : éclats de la même couleur → agent 8 (véhicules).
+4. Libre : voiture moins rapide, pédale dosable ; éjection quand la voiture est cassée, soin/réparation ; cailloux/souches qui flottent → agents 13 / 1.
+5. Horizon lointain (montagnes en basse résolution, comme Distant Horizons) et apparition des chunks → agent 5 / agent 9.
+6. Ciel, soleil, ombres : un agent dédié → agent 5.
+7. Arcade : policiers qui sortent et arrêtent le joueur ; caisses ne tombent pas sur les toits → agents 3 / 12.
+8. Assets inutiles : trier et supprimer (agent 9).
+9. Noms des zips : `agent-N_(description)_date.zip` (règle dans CONSIGNES/LIRE-EN-PREMIER.md).

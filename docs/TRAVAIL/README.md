@@ -1,5 +1,5 @@
 # Travail des agents — un fichier par agent
-Noé dit seulement : **« Go, lis `docs/TRAVAIL/agent-N.md` »**. L'agent lit ce fichier, puis `AGENTS.md` et le `AGENT.md` de son dossier, et fait ce qui est écrit. Mis à jour par le chef (8 déc., d'après `docs/RETOURS-NOE-8DEC.md`).
+Noé dit seulement : **« Go, lis `docs/TRAVAIL/agent-N.md` »**. L'agent lit ce fichier, puis `AGENTS.md` et le `AGENT.md` de son dossier, et fait ce qui est écrit. Mis à jour par le chef (8 déc., d'après `docs/NOE/RETOURS-NOE-8DEC.md`).
 
 ## Règles pour tous
 - Reste dans ton dossier (`OWNERS.md`). Pour toucher au dossier d'un autre : demande dans `docs/requests/`.

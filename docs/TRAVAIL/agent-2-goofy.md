@@ -35,7 +35,7 @@ Rappels : pas de brain rot, Bolide X seulement en fin de progression (vert moche
 - Les maisons de la ville : revoir (agent 1/monde commun).
 
 ## Précisions 9 déc. (début de partie)
-Au début le joueur est **contraint de fuir** les boss/monstres, gagne de l'argent en tuant des voitures en évitant la police, s'améliore, puis tue les boss pour plus d'argent ; objectif final après ≈ 5 h : le Bolide X. Pas de nom « IA » gênant. Voir `docs/DEMANDES-NOE.md`.
+Au début le joueur est **contraint de fuir** les boss/monstres, gagne de l'argent en tuant des voitures en évitant la police, s'améliore, puis tue les boss pour plus d'argent ; objectif final après ≈ 5 h : le Bolide X. Pas de nom « IA » gênant. Voir `docs/NOE/DEMANDES-NOE.md`.
 
 ## Vague D — nouveau travail (répartition du 9 déc. soir ; priorité = ordre de la liste ; lis aussi `docs/CONSIGNES-VAGUE-D.md`)
 **Ta charge est réduite** : monde, monstres/boss, armes, trafic, police, interface/boutique, rendu et ciel de Goofy passent à d'autres agents (`OWNERS.md`). Tu gardes : `game.js`, `config.js`, `engine/`, `boot/`, `player/`, `economy/` (sauf `wildlife.js`), `save/`. Liste réduite, dans cet ordre :
