@@ -1,8 +1,9 @@
 // Groupe de modules (progress.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
-import { listVehicles } from '../../../common/vehicles/index.js';
-import { $, OWN, refreshOwn, save, showHint, swapModel } from '../player/player-1.js';
+import { PRESETS, listVehicles, vehicleInfo } from '../../../common/vehicles/index.js';
+import { SHOP } from './economy-2.js';
+import { $, OWN, refreshOwn, save, showHint, swapModel, paintCar } from '../player/player-1.js';
 
 // ======== economy/progress.js ========
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -30,7 +31,10 @@ GS.addPoints = n => {                                  // les points ne se dépe
 export const STEP_MAX = 8;
 export const EVO_HOURS = 5;                           // heures de jeu pour la voiture jaune (avec 8 améliorations)
 export const stepCost = n => Math.round(300 * Math.pow(2, n));          // 300, 600, 1 200 … 38 400
-GS.carStep = Math.min(STEP_MAX, save.step || 0);
+if (!save.carLv || typeof save.carLv !== 'object') save.carLv = {};
+if (save.step && !save.carLv.evo) save.carLv.evo = save.step;                // anciennes sauvegardes : l'échelle d'amélioration était unique
+export const lvOf = id => Math.min(STEP_MAX, save.carLv[id] || 0);
+GS.carStep = lvOf(save.car || 'evo');
 GS.carHp = GS.maxCarHp();
 GS.buyUpgrade = () => {
   if (!GS.started || GS.gameOver) return;
@@ -38,17 +42,22 @@ GS.buyUpgrade = () => {
   const c = stepCost(GS.carStep);
   if (GS.money < c) { host.ctx.ui.toast('Il faut ' + fmt(c) + ' $', { kind: 'bad', duration: 1400 }); return; }
   GS.money -= c; GS.setMoney();
-  GS.carStep++; save.step = GS.carStep;
+  GS.carStep++; save.carLv[save.car || 'evo'] = GS.carStep;
   GS.carHp = Math.min(GS.maxCarHp(), GS.carHp + 15);
   host.ctx.ui.toast('Voiture : étape ' + GS.carStep + ' / ' + STEP_MAX + ' (plus rapide, plus solide)', { kind: 'good', duration: 2200 });
   GS.saveSoon(); paintProgress();
 };
 
 // ---------- concession : toutes les voitures du catalogue ----------
-const RAR = { common: { base: 600, lvl: 1, nom: 'Commune' }, rare: { base: 5000, lvl: 3, nom: 'Rare' }, epic: { base: 25000, lvl: 5, nom: 'Épique' }, legendary: { base: 100000, lvl: 7, nom: 'Légendaire' } };
+export const TIERS = [
+  { id: 'common', nom: 'Commune', color: '#c9ced6', base: 600, lvl: 1 }, { id: 'rare', nom: 'Rare', color: '#4aa3ff', base: 5000, lvl: 3 },
+  { id: 'epic', nom: 'Épique', color: '#b060ff', base: 25000, lvl: 5 }, { id: 'mythic', nom: 'Mythique', color: '#ff4d6d', base: 70000, lvl: 7 },
+  { id: 'legendary', nom: 'Légendaire', color: '#ffb02e', base: 160000, lvl: 9 },
+];
+export const tierOf = f => TIERS[{ common: 0, rare: 1, epic: 2 }[f.rarity] ?? (f.stats.engine + f.stats.protection + f.stats.life >= 12 ? 4 : 3)];
 const cars = [{ id: 'evo', name: 'Ma voiture', rarity: 'common', stats: { engine: 2, protection: 2, life: 3 } }].concat(listVehicles());
-export const priceOf = f => Math.round(RAR[f.rarity].base * (0.6 + (f.stats.engine + f.stats.protection + f.stats.life) / 10) / 50) * 50;
-export const levelNeeded = f => RAR[f.rarity].lvl;
+export const priceOf = f => Math.round(tierOf(f).base * (0.6 + (f.stats.engine + f.stats.protection + f.stats.life) / 10) / 50) * 50;
+export const levelNeeded = f => tierOf(f).lvl;
 if (!Array.isArray(save.cars)) save.cars = [];                       // « ma voiture » (evo) est toujours à toi ; les autres s'achètent
 if (!save.car || (save.car !== 'evo' && !save.cars.includes(save.car))) save.car = 'evo';
 let cur = Math.max(0, cars.findIndex(f => f.id === save.car));
@@ -59,7 +68,7 @@ function rows() {
     const owned = f.id === 'evo' || save.cars.includes(f.id), here = save.car === f.id, locked = GS.level < levelNeeded(f);
     const li = document.createElement('li'); li.className = 'rw-row' + (i === cur ? ' cur' : '') + (locked && !owned ? ' lock' : '');
     const n = document.createElement('span'); n.textContent = f.id === 'evo' ? 'Ma voiture · ' + OWN[GS.evo].nom : f.name;
-    const r = document.createElement('i'); r.textContent = RAR[f.rarity].nom;
+    const r = document.createElement('i'); r.textContent = tierOf(f).nom; r.style.color = tierOf(f).color;
     const p = document.createElement('b'); p.className = 'rw-val';
     p.textContent = here ? 'Choisie' : owned ? 'À toi' : locked ? 'Niveau ' + levelNeeded(f) : fmt(priceOf(f)) + ' $';
     li.append(n, r, p); li.onclick = () => { cur = i; act(); }; list.appendChild(li);
@@ -76,7 +85,7 @@ function act() {
     GS.money -= c; GS.setMoney(); save.cars.push(f.id);
     host.ctx.ui.toast(f.name + ' débloquée !', { kind: 'good', duration: 1800 });
   }
-  save.car = f.id; swapModel(f.id); GS.saveSoon(); rows(); paintProgress();
+  save.car = f.id; swapModel(f.id); GS.carStep = lvOf(f.id); GS.carHp = Math.min(GS.carHp, GS.maxCarHp()); GS.saveSoon(); rows(); paintProgress();
 }
 function openGarage() { if (!GS.started || GS.gameOver || GS.onFoot || GS.modalOpen) return; gar.hidden = false; GS.modalOpen = true; rows(); }
 function closeGarage() { gar.hidden = true; GS.modalOpen = false; }
@@ -112,7 +121,7 @@ GS.stuntLand = e => {
 };
 // Ma voiture évolue : verte moche → rouge (3 améliorations) → jaune (8 améliorations ET 5 heures de jeu)
 function checkEvolution() {
-  const want = GS.carStep >= STEP_MAX && (save.playT || 0) >= EVO_HOURS * 3600 ? 2 : GS.carStep >= 3 ? 1 : 0;
+  const want = lvOf('evo') >= STEP_MAX && (save.playT || 0) >= EVO_HOURS * 3600 ? 2 : lvOf('evo') >= 3 ? 1 : 0;
   if (want <= GS.evo) return;
   GS.evo = want; save.evo = want; GS.saveSoon();
   host.ctx.ui.toast('Ta voiture évolue : ' + OWN[want].nom + ' !', { kind: 'good', duration: 3200 }); showHint('ÉVOLUTION · ' + OWN[want].nom, 3000);
@@ -134,3 +143,76 @@ GS.tickProgress = dt => {
   paintProgress();
 };
 GS.shopDirty = true;
+
+// ---------- données du garage (docs/requests/12) : valeurs 0–100 tirées de la physique réelle (préréglage goofy × fiche du modèle) ----------
+const EQUIP = [                                                // équipements de la boutique (SHOP) : les effets sont ceux du jeu (player-1 / player-3 / cannon)
+  { id: 'armor', shop: 'Blindage', icon: 'shield', effect: { life: 50 } },
+  { id: 'engine', shop: 'Moteur renforcé', icon: 'engine', effect: { speed: 1.12, power: 1.25 } },
+  { id: 'cannon', shop: 'Canon automatique', icon: 'fire', effect: { power: 1 } },
+  { id: 'lev', shop: 'Bolide X', icon: 'car', effect: { speed: 1.2, life: 400 } },
+];
+const hasEq = id => id === 'armor' ? GS.armorOn : id === 'engine' ? GS.engineOn : id === 'cannon' ? GS.cannonOn : GS.levOn;
+const specOf = f => vehicleInfo(f.id === 'evo' ? OWN[GS.evo].model : f.id);        // { stats, handling? } : `handling` sera exposé par common/vehicles (demande à l'agent 8) ; sans lui, facteurs neutres
+function raw(f, lv, eq) {                                       // mêmes formules que player-1.js (kSpeed, kAccel) et player-3.js (maxCarHp)
+  const s = specOf(f), h = s.handling || {}, eng = s.stats.engine || 3, P = { ...PRESETS.goofy, kSpeed: (h.speed ?? 1) * (0.94 + 0.03 * eng), kAccel: (h.accel ?? 1) * (0.9 + 0.05 * eng) };      // = resolvePreset de common/vehicles
+  const kS = P.kSpeed * (eq.lev ? 1.2 : 1) * (eq.engine ? 1.12 : 1) * (1 + 0.035 * lv), kA = P.kAccel * (eq.engine ? 1.25 : 1) * (1 + 0.06 * lv);
+  return { speed: P.maxRoad * kS * 3.6, power: P.accel * kA * (eq.cannon || eq.lev ? 1.15 : 1), life: 46 + 18 * (s.stats.life || 3) + (eq.armor ? 50 : 0) + 15 * lv, nitro: P.nitroAccel * kA * P.nitroMax * kS };
+}
+let REF = null;
+const ref = () => REF || (REF = (() => { const r = { speed: 1, power: 1, life: 1, nitro: 1 }; for (const f of cars) { const x = raw(f, STEP_MAX, { armor: 1, engine: 1, cannon: 1, lev: 1 }); for (const k in r) r[k] = Math.max(r[k], x[k]); } return r; })());
+const norm = x => { const R = ref(), o = {}; for (const k in R) o[k] = Math.max(0, Math.min(100, Math.round(100 * x[k] / R[k]))); return o; };
+const curEq = () => ({ armor: GS.armorOn, engine: GS.engineOn, cannon: GS.cannonOn, lev: GS.levOn });
+const tierIdx = f => TIERS.indexOf(tierOf(f));
+const owned = f => f.id === 'evo' || save.cars.includes(f.id);
+function buyCar(f) {
+  if (owned(f)) return true;
+  if (GS.level < levelNeeded(f)) { host.ctx.ui.toast('Niveau ' + levelNeeded(f) + ' requis', { kind: 'bad', duration: 1400 }); return false; }
+  const c = priceOf(f); if (GS.money < c) { host.ctx.ui.toast('Il faut ' + fmt(c) + ' $', { kind: 'bad', duration: 1400 }); return false; }
+  GS.money -= c; GS.setMoney(); save.cars.push(f.id); host.ctx.ui.toast(f.name + ' débloquée !', { kind: 'good', duration: 1800 }); GS.saveSoon(); return true;
+}
+function selectCar(f) {
+  if (!owned(f)) return false;
+  save.car = f.id; swapModel(f.id); GS.carStep = lvOf(f.id); GS.carHp = Math.min(GS.carHp, GS.maxCarHp()); GS.saveSoon(); paintProgress(); return true;
+}
+const sortedCars = () => cars.slice().sort((a, b) => tierIdx(a) - tierIdx(b) || priceOf(a) - priceOf(b));
+GS.garage = () => {
+  const view = () => ({
+    cash: GS.money, vehicleId: save.car,
+    vehicles: sortedCars().map(f => {
+      const lv = lvOf(f.id), eq = curEq(), o = owned(f);
+      return { id: f.id, name: f.id === 'evo' ? 'Ma voiture · ' + OWN[GS.evo].nom : f.name, rarity: tierOf(f).id, color: tierOf(f).color, price: o ? 0 : priceOf(f), owned: o,
+        locked: !o && GS.level < levelNeeded(f), note: !o && GS.level < levelNeeded(f) ? 'Niveau ' + levelNeeded(f) : '',
+        level: lv, maxLevel: STEP_MAX, upgradePrice: lv >= STEP_MAX ? 0 : stepCost(lv),
+        stats: norm(raw(f, lv, eq)), statsNext: lv >= STEP_MAX ? undefined : norm(raw(f, lv + 1, eq)) };
+    }),
+    equipment: EQUIP.map(e => { const it = SHOP.find(s => s.n === e.shop), g = it && it.gate ? it.gate() : ''; return { id: e.id, name: e.shop, icon: e.icon, price: it ? (typeof it.cost === 'function' ? it.cost() : it.cost) : 0, owned: !!hasEq(e.id), equipped: !!hasEq(e.id), effect: garageEffect(e), note: !hasEq(e.id) && g ? String(g) : '' }; }),
+  });
+  return {
+    ...view(),
+    onBuyVehicle: v => { const f = cars.find(c => c.id === v.id); return !!f && !owned(f) && buyCar(f); },
+    onSelectVehicle: v => { const f = cars.find(c => c.id === v.id); return !!f && selectCar(f); },
+    onUpgrade: v => { const f = cars.find(c => c.id === v.id); if (!f || !owned(f)) return false; if (save.car !== f.id) selectCar(f); const n = GS.carStep; GS.buyUpgrade(); return GS.carStep > n; },
+    onBuyEquip: e => { const i = SHOP.findIndex(s => s.n === e.name); if (i < 0 || hasEq(e.id)) return false; GS.buyShop(i); return !!hasEq(e.id); },
+    onEquip: () => false,                                        // les équipements de Goofy sont permanents une fois achetés
+    refresh: view,
+  };
+};
+function garageEffect(e) {                                       // effet en points 0–100 sur la voiture choisie (écart avec / sans l'équipement)
+  const f = cars.find(c => c.id === save.car) || cars[0], lv = lvOf(f.id), eq = curEq(), a = { ...eq, [e.id]: false }, b = { ...eq, [e.id]: true };
+  const A = norm(raw(f, lv, a)), B = norm(raw(f, lv, b)), o = {};
+  for (const k in A) if (B[k] !== A[k]) o[k] = B[k] - A[k];
+  return o;
+}
+
+// ---------- triche « tout débloquer » (panneau de triche) : voitures, niveaux, équipements, Bolide X, voiture jaune ----------
+GS.cheatUnlockAll = () => {
+  for (const f of cars) if (f.id !== 'evo' && !save.cars.includes(f.id)) save.cars.push(f.id);
+  for (const f of cars) save.carLv[f.id] = STEP_MAX;
+  GS.carStep = lvOf(save.car);
+  if (GS.points < LEVEL_AT[LEVEL_AT.length - 1]) GS.addPoints(LEVEL_AT[LEVEL_AT.length - 1] - GS.points);     // niveau maximum
+  if (!GS.armorOn) GS.buyArmor(); if (!GS.engineOn) GS.buyEngine(); if (!GS.cannonOn) GS.buyCannon();      // leurs effets visuels (prise d'air, canon) suivent
+  GS.levOn = true; save.lev = true;
+  GS.evo = 2; save.evo = 2; refreshOwn();
+  GS.carHp = GS.maxCarHp(); GS.shopDirty = true; paintCar(); paintProgress(); GS.saveSoon();
+  host.ctx.ui.toast('Tout est débloqué', { kind: 'good', duration: 2000 });
+};

@@ -109,3 +109,9 @@ Animal : 550 à 1 600 triangles (lowpoly), 350 à 1 000 (voxel), 4 à 7 appels d
 
 ## Non essayé / à surveiller
 Rendu GPU et fluidité sur MacBook Air M1 non mesurés (captures en rendu logiciel, Chromium sans écran). Les tailles sont « dessin animé » (pigeon, lézard, scorpion agrandis) : `scale` ajuste. Le comportement (fuite, poursuite, dégâts, mort) reste au jeu : le module ne déplace ni ne simule rien.
+
+
+## Modèles de la bibliothèque SANS squelette : ferme et dinosaures (`glb.js`, étape B2)
+Packs `assets/bibliotheque/animaux-ferme-statiques/` (`lib_sheep` `lib_pig` `lib_llama` `lib_zebra` `lib_pug`) et `dinosaures-statiques/` (`lib_para` animal ; monstres `lib_trex` `lib_raptor` `lib_triceratops` `lib_stegosaurus` `lib_apatosaurus`). Chaque modèle est fondu en **un seul maillage coloré** (couleurs de matériau cuites dans les sommets), donc **instanciable** (`crowd.js`), et animé par code : `gait: 'sway'` (dandinement) ou `'hop'` (bonds, vélociraptor). Ils se créent comme n'importe quelle créature (`createCreature('lib_trex', { THREE })`) **après** `await loadLibrary(THREE, ['lib_trex'])`.
+- **Orientation** : les modèles de ces packs regardent vers **+Z** (mesuré sur la géométrie : l'extrémité +Z est plus détaillée et plus haute, côté tête) ; `flip: Math.PI` (défaut de `S(...)`) les retourne pour que l'avant soit −Z. Non vérifié à l'écran : si un modèle marche à reculons, changer `flip` de cette espèce dans `LIBRARY`. Le cochon est le moins net (à vérifier en premier).
+- **Dinosaures = monstres de biome** (Goofy) : `BIOMES[x].dino` (taïga `lib_trex`, bouleaux `lib_raptor`, plaine `lib_triceratops`, désert `lib_stegosaurus`, montagne `lib_apatosaurus`). `planSpawn(biome, { dinos: true })` remplace le monstre du biome par le dinosaure ; **même règle de tirage, mêmes chances** (aucun monstre sans règle). IA dans `threats.js` (table `AI`). Le jeu charge le modèle (`loadLibrary`) avant de construire la menace.

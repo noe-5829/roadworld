@@ -3,8 +3,13 @@
 // Le violet de Goofy ne concerne que l'interface : le ciel garde ses vraies couleurs.
 // Appelé UNE fois par `render/render.js`, APRÈS la création de `scene` et de la caméra (le ciel prend le brouillard de la scène) :
 //   const gsky = createGoofySky(ctx, GS);  puis, à chaque pas : gsky.tick(dt) ; et, à chaque image de `syncScene` : gsky.sky.follow(joueur).
+// `tick` suit aussi le biome du joueur (`GS.curBiome`) et le rayon de chunks (`GS.R` × `CH`) : voir `common/sky/biomes.js`.
 // Vérifications à la main : ?hour=22 · ?weather=rain|snow|fog|storm|clear|partly|cloudy|overcast (comme Libre).
 import { createSky, SESSION_PLAN, SESSION_CYCLE } from '../../../common/sky/index.js';
+import { CH } from '../world/world-1.js';
+
+// Biomes de Chaos Road (indices `B_*` de world-1.js) → identifiants du climat de `common/sky/biomes.js`.
+const CLIMATE_OF = ['tundra', 'taiga', 'plains', 'forest', 'jungle', 'savanna', 'desert', 'badlands', 'swamp', 'birch'];
 
 export function createGoofySky(ctx, GS) {
   const qs = new URLSearchParams(location.search);
@@ -14,11 +19,17 @@ export function createGoofySky(ctx, GS) {
     weather: qs.get('weather') || 'partly', weatherAuto: qs.get('weather') ? false : { minSec: 100, maxSec: 280 },
     stars: true, clouds: true, shadows: true, nightLevel: 0.55,
   });
-  GS.daylight = 1;
+  GS.daylight = 1; GS.sky = sky;                       // le panneau de triche règle l'heure et la météo par là
+  let lastBiome = -2, lastDraw = -1;
   return {
     sky, hemi: sky.hemi, sun: sky.sun, skyGroup: sky.group, lightDir: sky.lightDir,
     /** Un pas de ciel : avance l'heure et la météo, puis prévient le reste du jeu (jour/nuit : phares, fenêtres allumées). */
     tick(dt) {
+      // climat du pays traversé (brume teintée, météo plausible, pluie → neige au froid) et brume qui se ferme avant le bord des chunks chargés
+      const b = GS.curBiome;
+      if (b !== lastBiome) { lastBiome = b; sky.setBiome(CLIMATE_OF[b] || 'plains'); }
+      const draw = (GS.R || 0) * CH;
+      if (draw !== lastDraw) { lastDraw = draw; sky.setDrawDistance(draw); }
       sky.update(dt);
       GS.daylight = sky.daylight;
       GS.head.intensity = (1 - GS.daylight) * 7;

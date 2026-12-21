@@ -84,7 +84,7 @@ function weightedPick(list, rng) {
  *   hour|daylight · speed · research · money · difficulty (facteurs de la chance) · tuning
  *   density 0–1 (nombre d'animaux ; défaut 0,5) · maxAnimals · animals:false · threat:'auto'|'none'|'monster'|'spider'
  *   maxThreats (défaut 1) : nombre maximal de menaces simultanées ; avec difficulty, 1 + ⌊difficulty × TUNING.extraThreats⌋ sans dépasser maxThreats (plan.threats ; plan.threat = la première)
- *   spiders:false (Goofy : l'araignée ne sort jamais du tirage au sort, seulement du joueur) · monsters:false (Libre : jamais de menace) · force:true (debug : impose threat:'monster'|'spider', marqué « forcé »)
+ *   spiders:false (Goofy : l'araignée ne sort jamais du tirage au sort, seulement du joueur) · monsters:false (Libre : jamais de menace) · dinos:true (Goofy : le monstre du biome est un dinosaure, BIOMES[x].dino ; même règle de tirage) · force:true (debug : impose threat:'monster'|'spider', marqué « forcé »)
  *   animalRange [45,110] · threatRange [70,120] : distances d'apparition autour du joueur (m)
  * @returns {{ biome, label, entries, animals, threat, chances }}
  */
@@ -142,7 +142,7 @@ export function planSpawn(biome, context) {
       const n = Math.max(1, Math.min(num(c.maxThreats, 1), 1 + Math.floor(Math.max(0, num(c.difficulty, 0)) * extra)));
       for (let k = 0; k < n; k++) {
         const at = place(tr[0], tr[1], 1.4); if (!at) break;
-        const type = kind === 'monster' ? B.monster : 'spider';
+        const type = kind === 'monster' ? (c.dinos && B.dino ? B.dino : B.monster) : 'spider';   // dinos:true : le monstre du biome est un dinosaure de la bibliothèque (le jeu doit avoir fait loadLibrary(THREE, [type]) avant de construire)
         const t = { role: kind, type, variant: Math.floor(rng() * META[type].variants), x: at.x, y: ground(at.x, at.z), z: at.z, yaw: faceYaw(ax - at.x, az - at.z), anim: 'walk', chance: kind === 'monster' ? m.chance : s.chance, roll, reason: c.force ? 'forcé' : c.decided ? 'tracker' : 'tirage', rule: explainChance(id, c) };
         plan.threats.push(t); if (!plan.threat) plan.threat = t;
       }

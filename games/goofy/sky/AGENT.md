@@ -10,3 +10,5 @@ Branchement (déjà fait par le patch) : `render/render-1.js` appelle `createGoo
 Vérifications à la main : `?hour=22`, `?weather=rain|snow|fog|storm|clear|partly|cloudy|overcast` (comme Libre).
 Règles : ne mets pas de seconde lumière directionnelle qui projette des ombres (voir `common/sky/AGENT.md`) ; ne recrée pas de dôme ni de lune dans Goofy ; le violet de Goofy reste réservé à l'interface.
 Reste à faire par l'Agent 2 après le patch : supprimer `DAY`, `DAY_PLAN`, `SKY_START` de `world/world-1.js` (plus utilisés), et `GS.time` ne sert plus au ciel.
+
+Climat (19 déc.) : `tick(dt)` appelle `sky.setBiome` quand `GS.curBiome` change (indices `B_*` → identifiants de `common/sky/biomes.js`) et `sky.setDrawDistance(GS.R × CH)` : la brume se ferme avant le bord des chunks (601,6 m au palier high). Aucun changement chez les autres agents.

@@ -3,6 +3,7 @@
 //   à chaque pas : sky.update(dt); sky.follow(positionCaméraOuJoueur);
 //   météo : sky.weather.set('rain', { duration: 20 }); sky.weather.auto(true);
 // Ce module possède : la lumière directionnelle (soleil le jour, lune la nuit), l'hémisphérique, le brouillard et la couleur de fond.
+import { createBiomeClimate } from './biomes.js';
 import { createClock } from './plan.js';
 import { createPalette, isSrgbOut } from './palette.js';
 import { createDome } from './dome.js';
@@ -35,6 +36,7 @@ const FALLBACK_TIER = { shadowMapSize: 1024, shadowDistance: 80, viewDistance: 5
  *   sunAzimuth?:number, moonPhase?:number, sunIntensity?:number, hemiIntensity?:number, nightLevel?:number, autoFollow?:boolean, toneMapped?:boolean}} opts
  */
 export { createHeadlightBeams } from './beams.js';
+export { BIOME_CLIMATES } from './biomes.js';
 export { createStreetLights, createCarLights } from './nightlights.js';
 export function createSky(ctx, opts = {}) {
   const THREE = ctx.THREE;
@@ -75,13 +77,15 @@ export function createSky(ctx, opts = {}) {
 
   // Fond et brouillard : leur couleur suit l'horizon du ciel, donc le décor lointain se fond dans le ciel sans couture.
   if (!ctx.scene.background || !ctx.scene.background.isColor) ctx.scene.background = new THREE.Color();
-  let ownFog = false, fogScale = 1, camDist = 0;
+  let ownFog = false, fogScale = 1, camDist = 0, drawDist = 0;      // drawDist : distance à laquelle le monde fait apparaître le décor (0 = inconnue)
   if (opts.fog !== false && !ctx.scene.fog) { ctx.scene.fog = new THREE.Fog(0xffffff, 100, 500); ownFog = true; }
   const fogRange = () => {
     const f = ctx.scene.fog;
     if (!f || !f.isFog || opts.fogRange === false) return;
     const vd = tier().viewDistance || 500;
-    f.near = vd * 0.38 * fogScale + camDist; f.far = vd * 0.97 * fogScale + camDist;   // météo : l'échelle rétrécit la distance de vue ; camDist = recul de la caméra (vue de dessus)
+    let near = vd * 0.38 * fogScale, far = vd * 0.97 * fogScale;
+    if (drawDist > 0 && far > drawDist * 0.94) { const k = drawDist * 0.94 / far; near *= k; far *= k; }   // la brume se ferme juste avant que le décor apparaisse : plus de pop-in visible
+    f.near = near + camDist; f.far = far + camDist;                                   // météo : l'échelle rétrécit la distance de vue ; camDist = recul de la caméra (vue de dessus)
   };
   fogRange();
   ctx.scene.add(group);
@@ -92,7 +96,8 @@ export function createSky(ctx, opts = {}) {
   const lightDir = new THREE.Vector3(0, 1, 0);     // direction réelle de la lumière qui ombre (soleil, lune ou mélange)
   const tmp = new THREE.Vector3(), tmpB = new THREE.Vector3(), moonRight = new THREE.Vector3(), moonUp = new THREE.Vector3();
   const groundDay = new THREE.Color(0x8c7f5e), groundNight = new THREE.Color(0x161a24), white = new THREE.Color(1, 1, 1);   // en espace d'affichage
-  const tmpCol = new THREE.Color(), fogCol = new THREE.Color();
+  const tmpCol = new THREE.Color(), fogCol = new THREE.Color(), hazeCol = new THREE.Color();
+  const climate = createBiomeClimate(THREE);
   const look = { color: new THREE.Color(), light: 1, white };                      // aspect de la pluie/neige (espace de travail)
   const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
   const moonPhase = clamp(opts.moonPhase ?? 0.8, 0, 1);
@@ -122,6 +127,11 @@ export function createSky(ctx, opts = {}) {
     const dusk = clamp(1 - Math.abs(s) / 0.32, 0, 1);
     const p = pal.sample(s);
     const W = weather.params, ov = W.overcast, dk = W.dark, fogAmt = clamp(1 - W.fog, 0, 1);
+    if (!flat && climate.cur.hazeAmt > 0.004) {                         // climat du biome : la brume lointaine prend la teinte du pays (sable, vert de jungle, bleu froid)
+      const lh0 = lum(p.hor), lt0 = Math.max(lum(climate.haze), 0.05);
+      hazeCol.copy(climate.haze).multiplyScalar(lh0 / lt0);                    // même luminosité : jamais de brume claire la nuit
+      p.hor.lerp(hazeCol, climate.cur.hazeAmt * (1 - 0.55 * ov));
+    }
 
     // météo : grisaille et noirceur des couleurs du ciel et des nuages
     if (ov > 0.001 || dk > 0.001) {
@@ -174,11 +184,15 @@ export function createSky(ctx, opts = {}) {
     fogCol.copy(p.hor);
     if (fogAmt > 0.001) toGrey(fogCol, clamp(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1.0, 1.03);
     fogCol.multiplyScalar(1 - 0.30 * dk);
+    if (!flat && climate.cur.hazeAmt > 0.004 && fogAmt > 0.001) {            // brouillard épais : il garde la teinte du pays (sable roux, vert de marais, bleu froid)
+      tmpCol.copy(climate.haze).multiplyScalar(lum(fogCol) / Math.max(lum(climate.haze), 0.05));
+      fogCol.lerp(tmpCol, clamp(climate.cur.hazeAmt * 1.5, 0, 0.7) * Math.min(1, fogAmt * 1.4));
+    }
     if (!flat) fogCol.lerp(pal.glow, dusk * 0.14 * (1 - fogAmt));
     U.uFogCol.value.copy(fogCol); U.uFog.value = clamp(fogAmt * 1.1, 0, 1);
     pal.work(p.hor, ctx.scene.background);
     if (ctx.scene.fog) pal.work(fogCol, ctx.scene.fog.color);
-    fogScale = W.fog; fogRange();
+    fogScale = W.fog * climate.cur.view; fogRange();
 
     // lumières : le soleil le jour, la lune la nuit — la MÊME lumière change de direction/couleur quand son intensité est quasi nulle
     const sunDay = opts.sunIntensity ?? (flat ? 1.25 : 0.85);
@@ -235,6 +249,15 @@ export function createSky(ctx, opts = {}) {
     get dayLengthSec() { return clock.dayLengthSec; },
     get cloudCover() { return weather.params.cover; },
     get shadowsHalfRate() { return rig.halfRate; },
+    /** Biome sous le joueur (identifiants de `common/world`, plus `tundra`) : teinte de la brume, distance de vue, tendances de la météo automatique, pluie → neige par grand froid.
+     *  À appeler quand le biome change (ou chaque seconde : un biome identique ne coûte rien). Fondu en ~6 s. */
+    setBiome(id) {
+      if (id === climate.id && id !== undefined) return;
+      const c = climate.set(id); weather.setClimate({ bias: c.bias, cold: !!c.cold }); dirty = true;
+    },
+    get biome() { return climate.id; },
+    /** Distance (m) à laquelle le monde fait apparaître le décor : la brume se ferme juste avant (0 = ne rien faire). */
+    setDrawDistance(m) { drawDist = Math.max(0, +m || 0); fogRange(); },
     /** Règle l'heure (0–24) immédiatement. */
     setTime(h) { clock.setHour(h); dirty = true; refresh(); },
     /** 0 = temps figé, 1 = normal, 10 = accéléré (pratique pour régler les couleurs). */
@@ -249,6 +272,7 @@ export function createSky(ctx, opts = {}) {
     update(dt) {
       clock.advance(dt);
       weather.update(dt);
+      if (climate.update(dt)) dirty = true;                     // fondu doux du climat quand on change de biome
       elapsed += dt;
       U.uTime.value = elapsed % 100000;
       U.uWind.value.set(0.004 + 0.012 * weather.wind, 0.0015 + 0.004 * weather.wind);   // les nuages vont plus vite quand il y a du vent

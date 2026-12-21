@@ -16,12 +16,12 @@ let animalTimer = 0.25;
 // Chargement à la demande (~2 Mo par espèce, une ou deux à la fois, jamais tout au démarrage) ; un animal à squelette coûte 4 à 8 appels de rendu : on en garde peu
 // (MAXA) et le module fige puis masque ceux qui sont loin (niveau de détail). Biomes de Goofy : 0 toundra, 1 taïga, 2 plaine, 3 forêt, 4 jungle, 5 savane, 6 désert, 7 badlands, 8 marais, 9 bouleaux.
 const SPECIES_BY_BIOME = [
-  ['lib_wolf', 'lib_husky', 'lib_fox'], ['lib_stag', 'lib_deer', 'lib_wolf', 'lib_fox'], ['lib_cow', 'lib_bull', 'lib_horse', 'lib_horse_white'],
-  ['lib_deer', 'lib_stag', 'lib_fox', 'lib_wolf'], ['lib_fox', 'lib_wolf'], ['lib_horse', 'lib_donkey', 'lib_alpaca'],
+  ['lib_wolf', 'lib_husky', 'lib_fox'], ['lib_stag', 'lib_deer', 'lib_wolf', 'lib_fox'], ['lib_cow', 'lib_bull', 'lib_horse', 'lib_horse_white', 'lib_sheep', 'lib_pig', 'lib_zebra'],
+  ['lib_deer', 'lib_stag', 'lib_fox', 'lib_wolf'], ['lib_fox', 'lib_wolf'], ['lib_horse', 'lib_donkey', 'lib_alpaca', 'lib_zebra', 'lib_llama'],
   ['lib_donkey', 'lib_alpaca'], ['lib_bull', 'lib_donkey', 'lib_alpaca'], ['lib_deer', 'lib_fox', 'lib_bull'], ['lib_deer', 'lib_stag', 'lib_fox']
 ];
-const HERD = { lib_deer: 3, lib_stag: 2, lib_cow: 3, lib_bull: 2, lib_horse: 3, lib_horse_white: 2, lib_donkey: 2, lib_alpaca: 3, lib_wolf: 2, lib_fox: 2, lib_husky: 2, lib_shiba: 2 };
-const LEGACY_ID = { cow: 'lib_cow', bull: 'lib_bull', deer: 'lib_deer', stag: 'lib_stag', horse: 'lib_horse', donkey: 'lib_donkey', alpaca: 'lib_alpaca', fox: 'lib_fox', wolf: 'lib_wolf', husky: 'lib_husky', shiba: 'lib_shiba' };
+const HERD = { lib_deer: 3, lib_stag: 2, lib_cow: 3, lib_bull: 2, lib_horse: 3, lib_horse_white: 2, lib_donkey: 2, lib_alpaca: 3, lib_wolf: 2, lib_fox: 2, lib_husky: 2, lib_shiba: 2, lib_sheep: 4, lib_pig: 2, lib_llama: 2, lib_zebra: 3 };
+const LEGACY_ID = { cow: 'lib_cow', bull: 'lib_bull', deer: 'lib_deer', stag: 'lib_stag', horse: 'lib_horse', donkey: 'lib_donkey', alpaca: 'lib_alpaca', fox: 'lib_fox', wolf: 'lib_wolf', husky: 'lib_husky', shiba: 'lib_shiba', sheep: 'lib_sheep', pig: 'lib_pig', llama: 'lib_llama', zebra: 'lib_zebra' };
 
 const sphGeos = new Map();
 export function sph(seg) { let g = sphGeos.get(seg); if (!g) { g = new THREE.SphereGeometry(1, seg, Math.max(4, Math.round(seg * 0.65))); sphGeos.set(seg, g); } return g; }

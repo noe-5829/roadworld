@@ -3,13 +3,14 @@
 //   animals : [type, poids, [taille min du groupe, taille max]]
 //   base    : chance de base (0–1) qu'un monstre apparaisse pendant UNE traversée du biome
 //   timeBias: > 0 préfère la nuit, < 0 préfère le jour (−1 … 1)
+//   dino    : monstre alternatif (dinosaure de la bibliothèque), utilisé quand le jeu passe dinos:true ; mêmes chances que `monster`
 //   spiderBase : chance de base de l'araignée géante (si aucun monstre n'est apparu)
 export const BIOMES = {
-  taiga: { label: 'Taïga', animals: [['deer', 3, [1, 4]], ['wolf', 2, [1, 3]]], monster: 'wendigo', base: 0.16, timeBias: 0.7, spiderBase: 0.05 },
-  birch: { label: 'Forêt de bouleaux', animals: [['hare', 3, [1, 3]], ['fox', 2, [1, 2]]], monster: 'cursed_birch', base: 0.14, timeBias: 0.5, spiderBase: 0.07 },
-  desert: { label: 'Désert', animals: [['lizard', 3, [1, 3]], ['scorpion', 2, [1, 3]]], monster: 'sand_colossus', base: 0.15, timeBias: -0.6, spiderBase: 0.05 },
-  plains: { label: 'Plaine', animals: [['cow', 3, [2, 4]], ['sheep', 3, [3, 6]]], monster: 'mutant_cow', base: 0.12, timeBias: -0.2, spiderBase: 0.03 },
-  mountain: { label: 'Montagne', animals: [['ibex', 3, [1, 3]], ['dahu', 2, [1, 2]]], monster: 'rock_troll', base: 0.18, timeBias: 0.3, spiderBase: 0.07 },
+  taiga: { label: 'Taïga', animals: [['deer', 3, [1, 4]], ['wolf', 2, [1, 3]]], monster: 'wendigo', dino: 'lib_trex', base: 0.16, timeBias: 0.7, spiderBase: 0.05 },
+  birch: { label: 'Forêt de bouleaux', animals: [['hare', 3, [1, 3]], ['fox', 2, [1, 2]]], monster: 'cursed_birch', dino: 'lib_raptor', base: 0.14, timeBias: 0.5, spiderBase: 0.07 },
+  desert: { label: 'Désert', animals: [['lizard', 3, [1, 3]], ['scorpion', 2, [1, 3]]], monster: 'sand_colossus', dino: 'lib_stegosaurus', base: 0.15, timeBias: -0.6, spiderBase: 0.05 },
+  plains: { label: 'Plaine', animals: [['cow', 3, [2, 4]], ['sheep', 3, [3, 6]]], monster: 'mutant_cow', dino: 'lib_triceratops', base: 0.12, timeBias: -0.2, spiderBase: 0.03 },
+  mountain: { label: 'Montagne', animals: [['ibex', 3, [1, 3]], ['dahu', 2, [1, 2]]], monster: 'rock_troll', dino: 'lib_apatosaurus', base: 0.18, timeBias: 0.3, spiderBase: 0.07 },
   city: { label: 'Ville', animals: [['dog', 2, [1, 3]], ['pigeon', 4, [3, 7]]], monster: 'rat_king', base: 0.12, timeBias: 0.8, spiderBase: 0.04 },
 };
 

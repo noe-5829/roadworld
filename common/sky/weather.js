@@ -51,12 +51,20 @@ export function createWeather(o = {}) {
   let t = 1, duration = 1;                                     // progression du changement en cours
   let autoOn = false, autoCfg = { minSec: 70, maxSec: 200, snow: false }, hold = 0;
   let wetness = 0, snowCover = 0;
+  let climate = { bias: null, cold: false };           // climat du biome (voir biomes.js) : pèse sur la météo automatique
 
   function pick(table) {
-    let sum = 0;
-    for (const k in table) if (k !== 'snow' || autoCfg.snow) sum += table[k];
+    // poids de chaque météo suivante : poids normal × tendance du biome ; au froid la pluie devient neige ; l'orage n'existe pas par grand froid
+    const wts = []; let sum = 0;
+    for (const k in table) {
+      let key = k, wt = table[k], bias = climate.bias;
+      if (climate.cold && k === 'rain') { key = 'snow'; wt *= (bias && bias.snow) ?? 1; }
+      else if (k === 'snow' && !autoCfg.snow && !climate.cold) continue;
+      else if (bias && bias[k] !== undefined) wt *= bias[k];
+      if (wt > 0) { wts.push(key, wt); sum += wt; }
+    }
     let r = rnd() * sum;
-    for (const k in table) { if (k === 'snow' && !autoCfg.snow) continue; r -= table[k]; if (r <= 0) return k; }
+    for (let i = 0; i < wts.length; i += 2) { r -= wts[i + 1]; if (r <= 0) return wts[i]; }
     return 'partly';
   }
 
@@ -93,6 +101,13 @@ export function createWeather(o = {}) {
       return w;
     },
     get automatic() { return autoOn; },
+    /** Climat du biome : { bias: { rain: 0, clear: 2, … }, cold }. En mode automatique, une météo devenue impossible (pluie dans le désert) se dissipe en ~25 s. */
+    setClimate(c) {
+      climate = { bias: (c && c.bias) || null, cold: !!(c && c.cold) };
+      if (!autoOn) return;
+      const bad = (k) => (climate.bias && climate.bias[k] === 0) || (climate.cold && (k === 'rain' || k === 'storm')) || (!climate.cold && k === 'snow' && !autoCfg.snow);
+      if (bad(target)) { let n = pick(NEXT[target] || NEXT.cloudy); if (bad(n) || n === target) n = 'partly'; w.set(n, { duration: 22 + rnd() * 10 }); }
+    },
     update(dt) {
       if (t < 1) {
         t = Math.min(1, t + dt / duration);

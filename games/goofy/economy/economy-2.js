@@ -2,7 +2,7 @@
 import { GS, host } from '../engine/shared.js';
 import { ents, pushCreature, spawnBoss, spawnChaos, spawnGabriel, spawnMeteors } from '../bosses/bosses.js';
 import { $ } from '../player/player-1.js';
-import { createBiomeTracker, createCreature, planSpawn, setBiomeAlias } from '../../../common/creatures/index.js';
+import { BIOMES, createBiomeTracker, createCreature, isLoaded, loadLibrary, planSpawn, setBiomeAlias } from '../../../common/creatures/index.js';
 import { ROAD_HALF, WATER, roadOffset, surfaceAt } from '../world/world-1.js';
 
 // ======== economy/62-shop.js ========
@@ -91,6 +91,7 @@ function context() {
   return {
     anchor: { x: GS.P.x, z: GS.P.z }, heading: GS.P.yaw, groundAt: ground, accept: okSpot, style: 'lowpoly',
     daylight: GS.daylight, speed: Math.hypot(GS.P.vx, GS.P.vz), money: GS.money, difficulty: (GS.level - 1) / 6,
+    dinos: true,                                    // le monstre du biome est un dinosaure de la bibliothèque (même règle de tirage)
   };
 }
 function spawnAnimals(biome) {
@@ -102,7 +103,8 @@ function spawnAnimals(biome) {
   }
 }
 function spawnMonsters(plan) {
-  const th = plan.threat; if (!th || th.role !== 'monster') return;         // jamais l'araignée géante : pas de boss tout seul
+  const th = plan.threat; if (!th || th.role !== 'monster') return;
+  if (th.type.indexOf('lib_') === 0 && !isLoaded(THREE, th.type)) { loadLibrary(THREE, [th.type]).then(() => spawnMonsters(plan)).catch(() => {}); return; }   // modèle chargé à la demande (jamais tout au démarrage)         // jamais l'araignée géante : pas de boss tout seul
   const extra = Math.min(3, Math.floor((GS.level - 1) / 2));                  // la difficulté monte : plus de monstres
   let first = null;
   for (let k = 0; k <= extra; k++) {
@@ -121,7 +123,7 @@ GS.spawnBiomeMonster = () => {
 GS.tickWildlife = dt => {
   const id = biomeId();
   for (const ev of tracker.update(dt, Object.assign(context(), { biome: id }))) {
-    if (ev.type === 'enter') spawnAnimals(ev.biome);
+    if (ev.type === 'enter') { spawnAnimals(ev.biome); const d = BIOMES[ev.biome] && BIOMES[ev.biome].dino; if (d && !isLoaded(THREE, d)) loadLibrary(THREE, [d]).catch(() => {}); }   // préchauffe le dinosaure du biome
     else if (ev.type === 'threat') spawnMonsters(ev.plan);
   }
 };

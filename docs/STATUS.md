@@ -240,3 +240,8 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 19 déc. — lot 72
 - Agent 1 (zip léger) : correction de poids dans Libre : `games/libre/drive/skids.js` dessinait 10 400 triangles invisibles par image (traces de pneus), maintenant `setDrawRange`. Libre p95 191 k → 177 k triangles au smoke. Cônes déjà fusionnés (lot 71). 3 jeux 0 erreur. Non vérifié en jeu : l'aspect des traces de pneus.
+
+## 21 déc. — lot 73
+- Fusion : agent 1 (garde-fous `common/world/guardrails.js`), agent 5 (climat par biome, `sky.setBiome`), agent 7 (animaux sans squelette), patch raretés du garage (Chaos Road). Agent 6 : docs seulement.
+- Nouveau : `docs/CONSIGNES/` (une page d'instructions par agent + `LIRE-EN-PREMIER.md`), agents 10, 12, 13, 14, prompt de boucle dans `docs/PASSATION.md`.
+- Checks : imports, licences, précache, portable OK ; smoke 0 erreur (Chaos Road 335k tris, Libre 178k, Arcade 49k).
