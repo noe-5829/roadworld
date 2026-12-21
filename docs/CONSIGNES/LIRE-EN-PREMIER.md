@@ -21,3 +21,4 @@
 - **Le jeu doit tourner sur un PC de bureautique** (Windows 11 ordinaire), pas seulement sur un M1.
 - **Les triches sont un outil de test** : la progression normale doit être assez agréable pour qu'on n'ait pas envie de tricher.
 - **Quand ta liste est vide** : ouvre `docs/CONSIGNES/RESERVE-DE-TRAVAIL.md` et prends la première tâche non faite de ta section. Mentionne dans ton message le numéro de ta livraison (le chef les liste dans `docs/LIVRAISONS.md`).
+- **`LIVRAISON.md` dans le zip** : il est pour le chef, pas pour Noé (Noé ne le lit pas). Mets-y tous les détails techniques. Ton message à Noé reste court : fait / pas fait / questions, en quelques lignes.
