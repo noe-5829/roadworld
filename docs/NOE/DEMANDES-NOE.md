@@ -1,5 +1,5 @@
 # Toutes les demandes de Noé (liste maîtresse, mise à jour le 9 déc.)
-Sources brutes mot pour mot : `docs/DICTEES-NOE/`. Chaque ligne : demande → responsable. Détail par agent : `docs/TRAVAIL/agent-*.md`. Si une demande n'est dans aucun fichier agent, c'est un oubli : l'ajouter.
+Sources brutes mot pour mot : `docs/NOE/DICTEES/`. Chaque ligne : demande → responsable. Détail par agent : `docs/TRAVAIL/agent-*.md`. Si une demande n'est dans aucun fichier agent, c'est un oubli : l'ajouter.
 
 ## Principes
 - Meilleur jeu du monde ; Goofy = jeu principal, Libre = voyage libre (même jeu sans police ni monstres, voiture améliorable, terrain d'expérimentation des assets), Arcade = copie la plus parfaite possible de Smashy Road Wanted 2 (usage perso, sans noms/assets d'origine).

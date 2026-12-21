@@ -15,7 +15,7 @@ Utilise les assets de la bibliothèque avant de coder à la main. Vérifie avec 
 | 1 | Monde, assets, routes | Largeur des routes et marquages (Libre et Chaos Road), PNJ de village avec `common/creatures`, puis panneaux de signalisation et LOD des véhicules |
 | 2 | Chaos Road (cœur) | Menu triche « tout débloquer » (données dans `docs/requests/12-boutique-garage-donnees.md`), puis raretés des voitures et flèches = sauts |
 | 3 | Arcade | Camions qui roulent et servent de rampes, puis police avec escalade (SWAT, BRI, armée, extraterrestres), puis refaire la police 5 étoiles de Chaos Road sur la v17 (`docs/requests/police-goofy-agent3-v7-monde-commun.js.txt`) |
-| 4 | Testeur | Rejouer toutes les pages sur `main` (smoke + hors connexion), vérifier les points « À valider » de `docs/QUESTIONS.md`, écrire les bugs dans `docs/requests/t-*` |
+| 4 | Testeur | Rejouer toutes les pages sur `main` (smoke + hors connexion), vérifier les points « À valider » de `docs/NOE/QUESTIONS.md`, écrire les bugs dans `docs/requests/t-*` |
 | 5 | Libre + ciel | Menu triche de Libre (météo, se balader), caméra libre et clic droit, réparation payante de la voiture |
 | 6 | UI, menus | Raretés (couleurs, tri commun → légendaire), menus du garage plus clairs, page de triche « tout débloquer » |
 | 7 | Créatures | PNJ communs Libre/Chaos Road, puis étape B2 (dinosaures, animaux de ferme animés) |

@@ -37,6 +37,8 @@ function spawnAnimals(biome) {
     pushCreature('wildani', cr, a.x, a.z, a.yaw, { hp: 1, maxhp: 1, r: Math.max(1, cr.info.radius), spd: cr.info.runSpeed || 8, reward: 20 + 5 * GS.level, name: cr.name });
   }
 }
+// réglages des dinosaures (vitesse en m/s, points de vie) : le raptor est rapide et fragile, l'apatosaure lent et très solide ; les autres monstres gardent spd 11 / hp 3
+const DINO_STATS = { lib_raptor: { spd: 15, hp: 2 }, lib_trex: { spd: 12, hp: 5 }, lib_triceratops: { spd: 10, hp: 5 }, lib_stegosaurus: { spd: 7, hp: 6 }, lib_apatosaurus: { spd: 4.5, hp: 9 } };
 function spawnMonsters(plan) {
   const th = plan.threat; if (!th || th.role !== 'monster') return;
   if (th.type.indexOf('lib_') === 0 && !isLoaded(THREE, th.type)) { loadLibrary(THREE, [th.type]).then(() => spawnMonsters(plan)).catch(() => {}); return; }   // modèle chargé à la demande (jamais tout au démarrage)         // jamais l'araignée géante : pas de boss tout seul
@@ -45,7 +47,7 @@ function spawnMonsters(plan) {
   for (let k = 0; k <= extra; k++) {
     const x = th.x + (Math.random() - 0.5) * 14 * (k ? 1 : 0), z = th.z + (Math.random() - 0.5) * 14 * (k ? 1 : 0);
     const cr = createCreature(th.type, { style: 'lowpoly', variant: th.variant }); cr.play('walk');
-    const E = pushCreature('wildmon', cr, x, z, th.yaw, { hp: 3, maxhp: 3, r: Math.max(2, cr.info.radius * 1.1), spd: 11, reward: 120, name: cr.name });
+    const E = pushCreature('wildmon', cr, x, z, th.yaw, { hp: (DINO_STATS[th.type] || { hp: 3 }).hp, maxhp: (DINO_STATS[th.type] || { hp: 3 }).hp, r: Math.max(2, cr.info.radius * 1.1), spd: (DINO_STATS[th.type] || { spd: 11 }).spd, reward: DINO_STATS[th.type] ? 120 + 30 * DINO_STATS[th.type].hp : 120, name: cr.name });
     if (!first) first = E;
   }
   host.ctx.ui.toast((first ? first.name : 'Un monstre') + (extra ? ' et ' + extra + ' de ses amis' : '') + ' arrive !', { kind: 'bad', duration: 2600 });

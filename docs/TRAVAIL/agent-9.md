@@ -14,7 +14,7 @@ Lis `docs/ASSETS-ADOPTION.md` : les modèles de la bibliothèque arrivent en mas
 ## Message du chef (14 déc.) — profil du Goofy de `main` après le ciel commun
 Visible ≈ 230 k triangles (terrain 71 k déjà en LOD ; arbres instanciés ≈ 90 k ; 224 petits meshes de maisons/décor ≈ 34 k ; voiture du joueur `vehicle:compact` 13 k) ; le smoke mesure 338 k parce que **la passe d'ombre ajoute ≈ 90–100 k** (zone d'ombre proche du ciel 4 de l'agent 5). Pistes, par gain : (1) limiter les casseurs d'ombre (arbres au-delà de ~60 m, maisons) ; (2) arbres LOD ; (3) fusionner les 224 meshes de décor ; (4) voiture 13 k → ~5 k. Cible inchangée : ≤ 150 k, ≤ 100 appels.
 
-## Note du chef, 14 déc. soir : lis `docs/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 9 »). Utilise les assets de la bibliothèque.
+## Note du chef, 14 déc. soir : lis `docs/NOE/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 9 »). Utilise les assets de la bibliothèque.
 
 ## Décisions et GRANDE MISSION du chef, 15 déc. (réponse à ta livraison 9)
 **Décisions sur ton lot 4 :** (1) Pas d'assemblage de Chaos Road en un seul fichier : GitHub Pages sert en HTTP/2, le coût est faible. (2) Compression des `.glb` : oui, prépare l'outil dans `chef/` (meshopt ou gzip précompressé ; vérifie que Pages et `sw.js` le servent), sans rien casser. Les mesures sur le M1 de Noé arriveront quand il les aura faites ; n'attends pas.

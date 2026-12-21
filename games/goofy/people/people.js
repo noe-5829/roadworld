@@ -1,6 +1,7 @@
 // Groupe de modules (43-people.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS } from '../engine/shared.js';
 import { xform } from '../tools/tools.js';
+import { CIVIL_VARIANTS, LOOKS, civilLook } from '../../../common/people/index.js';   // mêmes tenues que Libre (common/people) : passants, joueur, policiers
 
 // ======== people/43-people.js ========
 // ================= personnages : joueur à pied, policiers, passants =================
@@ -123,16 +124,7 @@ export function animatePerson(p, dt, spd, aim, fall) {
 }
 
 // tenues : passants (au hasard), joueur à pied, policiers
-const PED_SHIRT = [0xc0392b, 0x2980b9, 0xf1c40f, 0x27ae60, 0xecf0f1, 0x8e44ad, 0xe67e22, 0x16a085];
-const PED_PANTS = [0x1f2a44, 0x3b3b3b, 0x5b4a3a, 0x2c3e50, 0x6b6f76];
-const PED_SKIN = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac];
-const PED_HAIR = [0x2b1d0e, 0x6b4423, 0xd4a64a, 0x111111, 0xb8472a];
-export function pedLook(r) {
-  const o = { skin: PED_SKIN[r() * 5 | 0], hair: PED_HAIR[r() * 5 | 0], hairStyle: r() < 0.18 ? 'long' : r() < 0.1 ? 'bald' : 'short', top: PED_SHIRT[r() * 8 | 0], sleeves: r() < 0.45 ? 'long' : 'short', pants: PED_PANTS[r() * 5 | 0], shoes: r() < 0.5 ? 0xf0f0f0 : 0x2b2b2b };
-  if (r() < 0.22) { o.hat = 'cap'; o.hatColor = PED_SHIRT[r() * 8 | 0]; }
-  if (r() < 0.2) o.bag = [0x333a44, 0x6b3b2a, 0x2c5d4a][r() * 3 | 0];
-  return o;
-}
-export const LOOK_PLAYER = { skin: 0xe0ac69, hair: 0x2b1d0e, hairStyle: 'short', top: 0xb91c1c, sleeves: 'long', pants: 0x2b3a55, shoes: 0xf0f0f0, hat: 'cap', hatColor: 0x16181b, collar: 0x16181b };
-export const LOOK_COP = { skin: 0xe8b88a, hair: 0x2b1d0e, hairStyle: 'short', top: 0x1d2b4a, sleeves: 'long', pants: 0x152033, shoes: 0x0e0f12, hat: 'kepi', hatColor: 0x16213a, vest: 0x0f1218, patch: 0xdfe3e8, belt: 0x0d0d0d, collar: 0x16213a, weapon: 'pistol' };
-export const LOOK_SWAT = { skin: 0xd9a574, hair: 0x2b1d0e, hairStyle: 'none', top: 0x15171a, sleeves: 'long', pants: 0x15171a, shoes: 0x0a0a0b, hat: 'helmet', hatColor: 0x23262b, vest: 0x2a2d33, patch: 0xdfe3e8, belt: 0x0d0d0d, weapon: 'rifle' };
+export function pedLook(r) { return civilLook((r() * CIVIL_VARIANTS) | 0); }   // une des 12 tenues de civils communes à Libre et Chaos Road
+export const LOOK_PLAYER = LOOKS.player;
+export const LOOK_COP = LOOKS.cop;
+export const LOOK_SWAT = LOOKS.swat;

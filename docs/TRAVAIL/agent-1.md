@@ -17,7 +17,7 @@ Version sauvegardée dans la branche `libre-beta-v1`. Les biomes et leur mélang
 ## ASSETS — consigne de Noé du 14 déc. (priorité)
 Lis `docs/ASSETS-ADOPTION.md`. Tu es le premier utilisateur de `nature-ultimate`, `nature-simple`, `arbres-stylises`, `village-medieval`, `ferme-batiments` : **remplace les arbres, rochers, plantes et maisons codés ou Kenney de Libre par ceux de la bibliothèque**, en `InstancedMesh`. Livraisons par biome (forêt → taïga → désert → marais → plaine/villages), avec capture avant/après, triangles, appels de rendu et la ligne « assets utilisés : N ».
 
-## Note du chef, 14 déc. soir : lis `docs/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 1 »). Utilise les assets de la bibliothèque.
+## Note du chef, 14 déc. soir : lis `docs/NOE/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 1 »). Utilise les assets de la bibliothèque.
 
 ## GRANDE MISSION du chef, 15 déc. (Noé : « il fait un truc et puis il s'arrête alors qu'il lui reste des tokens »)
 Ne livre pas un petit zip puis stop : **enchaîne toute cette liste**, livre en 3 zips (A, B, C), vérifie chaque lot avec le smoke et de vraies captures.

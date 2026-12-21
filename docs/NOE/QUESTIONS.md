@@ -1,6 +1,6 @@
 # Questions du chef et choses à valider par Noé (14 déc. soir)
 
-Le chef met ce fichier à jour à chaque lot. Noé peut demander « ressors-moi tous les fichiers » : demandes brutes `docs/DEMANDES-BRUT.md`, à-faire `docs/DEMANDES-A-FAIRE.md`, et ce fichier.
+Le chef met ce fichier à jour à chaque lot. Noé peut demander « ressors-moi tous les fichiers » : demandes brutes `docs/NOE/DEMANDES-BRUT.md`, à-faire `docs/NOE/DEMANDES-A-FAIRE.md`, et ce fichier.
 
 ## Questions ouvertes
 1. **« Les vies »** dans ton dernier message sur Chaos Road (« les vies là j'ai un peu du mal à charger ») : tu voulais dire les **villes**, ou les **vies** (barre de vie) ?
@@ -42,3 +42,17 @@ Le rendu n'est mesurable que sur ton Mac (le test du chef n'a pas de carte graph
 
 ## Question ajoutée le 16 déc. (agent 6)
 - L'ancienne page autonome de Chaos Road (clé `route-infinie-v17`, dossier `legacy/`) n'est pas effacée par « Effacer la partie ». On la laisse (données d'une autre page) ou on l'efface aussi ?
+
+## Réponses de Noé (21 déc., dictée)
+- « Les vies » : en fait « les villes » (elles chargent mal) → à régler par le monde commun (agent 1 / agent 5).
+- **Libre, vitesse** : Tab = boost. Vitesse de base plus basse et dosable comme une vraie pédale : appui court = lent, appui long = accélère progressivement ; avec Tab, ça accélère fort.
+- Clic droit pour retourner la vue : on laisse tomber.
+- Poids hors-ligne : on s'en fiche ; ce qui est totalement inutile n'est pas mis.
+- Étoiles de police visibles à zéro : on laisse comme ça.
+- Chaos Road sur le monde commun : oui, mais à réfléchir (pas maintenant).
+- Mesure M1 : impossible pour lui ; il veut **une seule commande** à lancer sur son Mac. Et le jeu doit tourner sur n'importe quel PC acceptable (Windows 11 de bureautique).
+- Train de Libre : navette automatique sans conducteur, boucle ou rail de ville, on ne monte pas dedans, avec le joli train existant.
+- Validés : cheats jusqu'à 10 M, villages de Libre, bandeau d'aide Libre sur plusieurs lignes, Arcade garde son nom, sauvegarde sans compte, étiquettes de langage.
+- **Route Infinie v17 : à supprimer entièrement** (fait : dossier `legacy/` supprimé au lot 74).
+- Dossier `docs/deliveries` : inutile, à supprimer si rien n'en dépend.
+- Camion citerne d'Arcade : vérifier qu'il explose (corrigé au lot 56, à tester par lui).
