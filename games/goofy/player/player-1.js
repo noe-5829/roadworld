@@ -58,7 +58,8 @@ export function applyCamMode() {
 
 export const kk = {};
 export function setMode(m) { // 0 conduite, 1 vol, 2 turbo
-  if (m !== 0 && (GS.CITY.locksMode() || GS.onFoot || GS.gameOver)) return;     // en ville, à pied ou détruit : conduite normale uniquement
+  if (m === 0 && GS.cheat.fly && !GS.onFoot && !GS.gameOver) m = 1;               // triche « vol permanent » : on ne repose plus jamais les roues
+  if (m !== 0 && ((GS.CITY.locksMode() && !GS.cheat.fly) || GS.onFoot || GS.gameOver)) return;     // en ville, à pied ou détruit : conduite normale uniquement
   const nf = m === 1, nd = m === 2;
   if (nf === GS.flying && nd === GS.dashing) return;
   GS.flying = nf; GS.dashing = nd; P.vy = 0;
@@ -102,6 +103,7 @@ export function pollInput() {
   if (!GS.started) { if (inp.pressed('confirm')) $('play').click(); return; }
   if (GS.gameOver) { if (inp.pressed('confirm')) GS.respawn(); return; }       // voiture détruite : Entrée pour repartir
   for (let i = 0; i < 10; i++) if (inp.pressed('shop' + i)) { GS.buyShop((i + 9) % 10); return; }          // 1…9 puis 0 = dixième article
+  if (GS.cheat.fly && !GS.flying && !GS.onFoot) setMode(1);
   if (inp.pressed('cruise')) GS.cruise = !GS.cruise;
   if (inp.pressed('brake') && !GS.flying && !GS.dashing) GS.cruise = false;
   if (inp.pressed('normal')) setMode(0);

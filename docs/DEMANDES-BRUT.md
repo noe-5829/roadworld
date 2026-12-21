@@ -75,3 +75,9 @@ Extraits conservés par le résumé, cités tels quels (dates approximatives) :
 
 ### 15 déc. 07:08
 > [Message de l'agent 2 collé : plus de tâche en attente, pas de nouvelle livraison, reste « armes, vraies étoiles, trafic de ville, ciel ».] Goofy dit qu'il n'a plus rien à faire alors que putain il en a des trucs à faire, à mon avis. Et aussi l'agent 1, à chaque fois, il fait un truc à la... Genre il fait un truc et puis il s'arrête. Alors qu'il lui reste des tokens, genre... Il faut lui donner des plus grandes tâches.
+
+### 21 déc. 11:07
+> go
+
+### 21 déc. 12:30
+> [Zip « tout » avec les livraisons des agents + rapport de l'agent 4 (testeur).] Il faut que les agents aillent à chaque fois lire un fichier MD sur GitHub à chaque début de session ou quand ils ont fini leur tâche, avec toutes leurs instructions, un par agent. Il y a quatre nouveaux agents disponibles. On a toute l'après-midi.

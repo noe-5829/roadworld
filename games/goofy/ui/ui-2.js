@@ -147,6 +147,7 @@ let lastNitCls = '';
 let lastModeTxt = '';
 export function updateHud() {
   installShop();                                     // boutique et commandes dans le menu Échap (une seule fois)
+  { const gs = host.ctx.getShop; if (gs && !gs.wrapped) { const w = () => ({ ...gs(), garage: GS.garage() }); w.wrapped = true; host.ctx.getShop = w; } }      // garage (demande 12) ajouté sans toucher shop/shop.js (agent 6)
   const hud = host.ctx.ui.hud;
   const spdH = Math.hypot(GS.P.vx, GS.P.vz);
   hud.set('speed', Math.round(spdH * 3.6));

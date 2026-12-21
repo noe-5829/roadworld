@@ -1,5 +1,6 @@
 // Banc d'essai du ciel (outil de développement, non précaché) : une scène minimale, une caméra FIXE, pour comparer des images heure par heure.
 // Adresse : ?hour=21 · ?weather=clear|partly|cloudy|overcast|fog|rain|storm|snow · ?look=sun|moon|ground · ?yaw=90&pitch=10 (degrés, 0 = Z−) · ?fov=60
+//          · ?biome=desert|jungle|swamp|taiga|tundra|snow|plains|forest|savanna|badlands|beach|ocean|birch (climat : brume teintée, météo) · ?draw=380 (distance d'apparition du décor)
 //          · ?lamps=1 (rue de lampadaires + trois voitures de trafic avec leurs flaques : `nightlights.js`) · ?beams=1 (faisceaux doux de common/sky ; ?haze=0..1) · ?phong=1 (essai : remplace les matériaux Lambert du monde par des Phong sans reflet = éclairage par pixel)
 //          · ?world=1&at=x,z (le vrai monde commun, caméra libre au sol ; ?h=hauteur de la caméra) · ?ground=grass|snow|road · ?lights=1 (phares allumés) · ?quality=low|medium|high · ?az=-90 · ?moon=0.8 · ?bench=1 (mesure de temps de rendu)
 // Pour les captures : globalThis.__lab = { sky, ctx, THREE } ; globalThis.__ready passe à true quand la scène est prête.
@@ -85,6 +86,8 @@ export default defineGame({
       lamps.set('rue', pts);
       for (const [x, z, yaw] of [[-2.2, -30, 0], [2.2, -70, Math.PI], [-2.2, -110, 0]]) { const m = new THREE.Group(); m.add(box(1.9, 0.7, 4.2, 0x2a3a6a, 0, 0.6, 0), box(1.6, 0.6, 2.2, 0x1e2630, 0, 1.2, 0.2)); m.position.set(x, 0, z); m.rotation.y = yaw; ctx.scene.add(m); demoCars.push({ x, y: 0, z, yaw }); }
     }
+    if (Q.get('biome')) sky.setBiome(Q.get('biome'));
+    if (Q.get('draw')) sky.setDrawDistance(+Q.get('draw'));
     ctx.camera.fov = +(Q.get('fov') || 62); ctx.camera.updateProjectionMatrix();
     globalThis.__ready = false;
   },

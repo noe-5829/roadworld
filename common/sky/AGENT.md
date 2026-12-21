@@ -64,6 +64,15 @@ Sans aucune lumière dynamique (des `PointLight` en ville coûteraient plus que 
 - Les fenêtres s'allument déjà dans `common/world` (matériau `windows` suivant `daylight`). Les poteaux des villes sont ceux du monde : c'est lui qui appelle `lamps.set` (demande `5-1-lampadaires-nuit.md`).
 - Banc d'essai : `demo/lab.html?lamps=1&hour=22` (une rue de lampadaires et trois voitures).
 
+## Climat par biome (`biomes.js`, 19 décembre)
+Sans aucun appel de rendu en plus : la brume existante est teintée, la météo automatique est pondérée, la pluie devient neige au froid.
+- `sky.setBiome(id)` : à appeler quand le biome change (un biome identique ne coûte rien) ; fondu d'environ 6 s. `sky.biome` lit l'identifiant courant. Identifiants de `common/world` (`ocean beach plains forest birch taiga desert savanna jungle snow badlands swamp`) plus `tundra` ; un identifiant inconnu = plaines. `BIOME_CLIMATES` (exporté) donne pour chacun : `haze` (teinte), `hazeAmt` (force), `view` (multiplie la distance de vue : marais 0,62), `cold`, `bias` (poids de la météo automatique, 0 = n'arrive jamais).
+- `sky.setDrawDistance(m)` : distance où le monde fait apparaître le décor ; la brume se ferme à 94 % de cette distance (plus de pop-in visible). 0 = ne rien faire.
+- `sky.weather.setClimate({ bias, cold })` : utilisé par `setBiome`. Un temps devenu impossible (pluie dans le désert) se dissipe en 22 à 32 s. Au froid : pas de pluie ni d'orage, de la neige à la place.
+- Branchement : Chaos Road dans `games/goofy/sky/sky.js` (`GS.curBiome`, `GS.R × CH`) ; Libre dans `games/libre/game.js` (`biomeOf`, deux fois par seconde, pas de `setDrawDistance` : le relief lointain y est voulu jusqu'à la brume).
+- Banc d'essai : `?biome=desert&draw=380`.
+- Contrôlé : simulation Node de 8 h par biome (désert 84 % dégagé/éclaircies sans pluie ; jungle 30 % de pluie ; toundra 28 % de neige) ; captures du vrai monde en désert et en marais ; brume de Chaos Road au palier high = 601,6 m ; smoke et hors connexion sans erreur. De nuit la teinte n'éclaircit rien. Non mesuré : GPU M1.
+
 ## Banc d'essai (`demo/lab.html`)
 Outil de développement, non précaché : caméra fixe, visée du soleil ou de la lune, vrai monde commun, phares. Adresse : `?hour=21&weather=clear&look=moon&dy=-8&moon=0.8` · `?world=1&at=-4000,0&yaw=0&pitch=-10&h=2.4&lights=1&beams=1&phong=1&cyaw=90` (`phong=1` essaie le correctif d'éclairage par pixel sur le monde) · `?quality=low|medium|high` · `?style=flat`. `window.__lab` donne `{ sky, ctx, THREE, beams, car, world }` pour les captures.
 ## Comment c'est fait (pour ne pas casser)
@@ -92,4 +101,4 @@ Contrôles faits dans un navigateur sans GPU : démo et jeu modèle sans erreur 
 `attachSkyDebug(ctx, sky, { extra })` (`debug.js`) : panneau heure / vitesse du temps / boutons de météo / éclair / météo automatique / ombres. Outil de développement : à n'activer que sous `?debug`. Démo : `demo/index.html` (`?weather=storm&hour=18&az=-90`…).
 
 ## Fichiers
-`index.js` (orchestrateur) · `plan.js` (horloge) · `palette.js` (couleurs) · `dome.js` (shader) · `stars.js` · `beams.js` · `flatclouds.js` · `shadows.js` · `weather.js` (états et transitions) · `precip.js` (pluie, neige, éclairs) · `debug.js` · `demo/`.
+`index.js` (orchestrateur) · `biomes.js` (climat par biome) · `plan.js` (horloge) · `palette.js` (couleurs) · `dome.js` (shader) · `stars.js` · `beams.js` · `flatclouds.js` · `shadows.js` · `weather.js` (états et transitions) · `precip.js` (pluie, neige, éclairs) · `debug.js` · `demo/`.

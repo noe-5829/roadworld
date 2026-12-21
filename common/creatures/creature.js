@@ -6,7 +6,7 @@
 // `parts` (objet + géométrie partagée) pour dessiner des centaines d'instances en quelques appels de rendu.
 import { bakeParts, mergeBaked, TAU } from './geo.js';
 import { buildZones } from './combat.js';
-import { createGlbCreature } from './glb.js';
+import { createGlbCreature, staticDef } from './glb.js';
 import { batchRigidMeshes } from '../render/index.js';     // pièces rigides → un SkinnedMesh (agent 9) : 1 appel de rendu par créature au lieu de 5 à 12
 import { resolveType, META } from './registry.js';
 
@@ -27,6 +27,11 @@ function bakeModel(THREE, id, style, variant) {
   const e = env(THREE), key = id + '|' + style + '|' + variant;
   let m = e.baked.get(key);
   if (m) return m;
+  if (META[id].glbStatic) {                                       // modèle de la bibliothèque sans squelette : maillage fondu, animé par code
+    const st = staticDef(THREE, id);
+    m = { def: st.def, body: st.geo, head: null, tail: null, limbs: [], tris: st.tris };
+    e.baked.set(key, m); return m;
+  }
   const def = META[id].build(variant);
   const unit = Math.max(0.035, def.height / 15);                  // pas des blocs en style voxel
   const bake = (parts) => bakeParts(THREE, parts, style, unit);
@@ -63,7 +68,7 @@ export function createCreature(a, b, c) {
   const id = resolveType(type);
   if (!id) throw new Error('createCreature : type inconnu « ' + type + ' » (voir listCreatures())');
   const style = opts.style === 'voxel' ? 'voxel' : 'lowpoly', meta = META[id];
-  if (meta.glb) return createGlbCreature(THREE, id, opts);       // animal de la bibliothèque (modèle GLB animé, chargé à la demande)
+  if (meta.glb && !meta.glbStatic) return createGlbCreature(THREE, id, opts);       // animal de la bibliothèque (modèle GLB animé, chargé à la demande)
   const variant = (opts.variant | 0) % meta.variants, noMesh = !!opts._noMesh;
   const baked = bakeModel(THREE, id, style, variant), def = baked.def, mat = sharedMaterial(THREE, meta.unlit);
   const scale = (opts.scale === undefined ? 1 : opts.scale) * (meta.scale || 1), shadows = opts.shadows !== false;
@@ -229,6 +234,10 @@ export function createCreature(a, b, c) {
       } else if (swimming) {
         const sa = 0.18 + 0.32 * clamp(sp / g.run, 0, 1);
         rig.rotation.y = Math.sin(sw - 1.1) * sa * 0.3; rig.rotation.z = bk; rig.rotation.x = pt;
+      } else if (k === 'sway' || k === 'hop') {                     // modèle sans pattes séparées (ferme, dinosaures) : on se dandine, on bondit
+        const hopping = k === 'hop';
+        rig.position.y = def.baseY + (hopping ? Math.max(0, Math.sin(ph)) * bob * 3 : Math.abs(Math.sin(ph)) * bob);
+        rig.rotation.z = Math.sin(ph) * g.sway * A * (hopping ? 0.3 : 1); pitch = rig.rotation.x = (hopping ? Math.cos(ph) * 0.2 : Math.sin(ph * 2) * 0.04) * A;
       } else if (k === 'bound') {                                   // lièvre : bonds
         rig.position.y = def.baseY + Math.max(0, Math.sin(ph)) * bob * 3.5; pitch = rig.rotation.x = Math.cos(ph) * 0.22 * A;
       } else if (k === 'biped') {
@@ -276,7 +285,7 @@ export function createCreature(a, b, c) {
   if (tail) detachables.push({ name: 'tail', obj: tail, geo: baked.tail, gone: false });
   limbs.forEach((L, i) => { const q = { name: 'limb' + i, obj: L.o, geo: baked.limbs[i], gone: false }; Object.defineProperty(L, 'gone', { get: () => q.gone }); detachables.push(q); });
   // une créature = 1 appel de rendu : les pièces rigides deviennent un SkinnedMesh (l'animation par code continue de piloter les pièces d'origine, qui servent d'os)
-  if (!noMesh && opts.batch !== false) batch = batchRigidMeshes(THREE, group, { name: 'creature-skin', cacheKey: id + '|' + style + '|' + variant + '|' + scale.toFixed(3) });
+  if (!noMesh && opts.batch !== false && limbs.length) batch = batchRigidMeshes(THREE, group, { name: 'creature-skin', cacheKey: id + '|' + style + '|' + variant + '|' + scale.toFixed(3) });
   C.update(0);
   return C;
 }

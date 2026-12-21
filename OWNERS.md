@@ -34,3 +34,13 @@ Ajout d'un dossier ou d'un agent : le chef met à jour ce fichier.
 | `render/`, `fx/`, `make-preload.py` (rendu, appels, chargement ≤ 10 s) | **Agent 9** |
 | nouveau `sky/` (ciel commun à la place de celui de la v17) | **Agent 5** |
 
+
+## Nouveaux agents (21 déc.)
+Voir `docs/CONSIGNES/README.md` et `docs/CONSIGNES/agent-N.md`.
+| Dossier / tâche | Propriétaire |
+|---|---|
+| Chaos Road : cheats « tout débloquer », météo, déblocage (`games/goofy/ui/cheats-ui.js`, `cheats.html`) | **Agent 10** |
+| Arcade : renfort (`games/arcade/`, en coordination avec l'agent 3) | **Agent 12** |
+| Libre : renfort (`games/libre/`, en coordination avec l'agent 5/8) | **Agent 13** |
+| Chaos Road : police 5 étoiles sur la v17 + LOD véhicules (`games/goofy/police/`) | **Agent 14** |
+| Agent 11 : reprise de l'agent 1 (même périmètre, `common/world/`) | **Agent 11** |

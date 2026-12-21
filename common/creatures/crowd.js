@@ -121,7 +121,7 @@ export function createCrowdSet(opts) {
   return {
     crowds: map,
     acquire(type, variant) {
-      const id = resolveType(type); if (!id || META[id].glb) return null;     // un animal à squelette ne s'instancie pas (Three r128) : l'appelant le crée seul
+      const id = resolveType(type); if (!id || (META[id].glb && !META[id].glbStatic)) return null;     // un animal à squelette ne s'instancie pas (Three r128) : l'appelant le crée seul
       const v = ((variant | 0) % META[id].variants + META[id].variants) % META[id].variants, key = id + '|' + v;
       let c = map.get(key);
       if (!c) { c = createCrowd(id, Object.assign({}, o, { variant: v })); map.set(key, c); }

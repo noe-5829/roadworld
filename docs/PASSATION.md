@@ -47,3 +47,6 @@ ls -lh LIVRAISON-agent-N.zip
 ```
 Si le zip dépasse encore 20 Mo (modèles 3D, images), exclure aussi `*.glb`, `*.png` de plus de 1 Mo et le dire dans `LIVRAISON.md` (« fichiers lourds non inclus : … »). Pour une passation, ajouter `PASSATION.md` et les captures utiles (3 maximum, réduites).
 Pour un agent qui n'a pas de dépôt git local (copie d'un ancien zip) : `find . -newer <fichier de départ> -type f` à la place de `git ls-files`.
+
+## 0. Prompt de boucle (21 déc.)
+« Clone ou mets à jour le dépôt `noe-5829/roadworld` (main). Lis `docs/CONSIGNES/LIRE-EN-PREMIER.md` puis `docs/CONSIGNES/agent-N.md` (N = ton numéro) au début de chaque session ET à chaque fois que tu termines une tâche. Fais la première tâche non terminée, livre un zip léger (voir partie 4), puis recommence sans t'arrêter. »

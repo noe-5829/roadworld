@@ -60,17 +60,20 @@ let libToken = 0;
 function buildLibrary() {                                          // animaux de la bibliothèque : chargés à la demande (~2 Mo chacun), jamais tous d'un coup au démarrage
   fieldMode = false; runMode = 'gallery'; clearWorld();
   const ids = Object.keys(LIBRARY), token = ++libToken, rep = $('report'); rep.textContent = 'Chargement des modèles (à la demande)…';
-  addPad(0, 0, ids.length * 5, 9, PAD.library);
+  const only = Q.get('only'); if (only) ids.splice(0, ids.length, ...only.split(',').map((s) => 'lib_' + s));
   loadLibrary(THREE, ids).then(() => {
     if (token !== libToken || runMode !== 'gallery' || st.biome !== 'library') return;
-    ids.forEach((id, i) => {
-      const cr = createCreature(id, { THREE }), cx = (i - (ids.length - 1) / 2) * 5, R = 1.6;
+    const cr0 = ids.map((id) => createCreature(id, { THREE })), W = cr0.reduce((s, c) => s + Math.max(2.4, c.info.length * 0.7) + 1.2, 0);
+    addPad(0, 0, W + 4, 14, PAD.library);
+    let x = -W / 2;
+    cr0.forEach((cr, i) => {
+      const w = Math.max(2.4, cr.info.length * 0.7) + 1.2, cx = x + w / 2, R = Math.max(1.1, cr.info.length * 0.28); x += w;
       const it = { cr, cx, cz: 0, R, a: Math.random() * 6.28, still: false }; cr.group.position.set(cx + R, 0, 0); cr.face(1, 0); world.add(cr.group); items.push(it); addLabel(it);
     });
     document.body.classList.toggle('many', true);
     const aspect = innerWidth / innerHeight, f = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    cam.dist = Math.max(ids.length * 5 * 0.55 / aspect, 5) / f * 1.15 + 3; cam.target.set(0, 1, 0); cam.el = +(Q.get('el') || 0.35);
-    applyAnim(); rep.textContent = ids.length + ' animaux de la bibliothèque (squelette, animations du pack)';
+    cam.dist = Math.max(W * 0.55 / aspect, 5) / f * 1.15 + 3; cam.target.set(0, 1.5, 0); cam.el = +(Q.get('el') || 0.35);
+    applyAnim(); rep.textContent = ids.length + ' créatures de la bibliothèque (12 animées par squelette, le reste fondu en un maillage et animé par code)';
   }).catch((e) => { rep.textContent = 'Erreur : ' + e.message; });
 }
 function buildGallery() {

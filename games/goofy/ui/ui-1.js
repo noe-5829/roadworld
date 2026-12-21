@@ -1,6 +1,7 @@
 // Groupe de modules (cheats-ui.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS, host } from '../engine/shared.js';
-import { refreshOwn, save } from '../player/player-1.js';
+import { refreshOwn, save, swapModel } from '../player/player-1.js';
+import { listVehicles } from '../../../common/vehicles/index.js';
 import { paintCar } from '../player/player-3.js';
 
 // ======== ui/cheats-ui.js ========
@@ -10,7 +11,7 @@ const panel = $('cheats');
 let built = false;
 
 function persist() {
-  host.ctx.save.set('cheats', { vmax: GS.cheat.vmax, god: GS.cheat.god, nitro: GS.cheat.nitro, nopolice: GS.cheat.nopolice });
+  host.ctx.save.set('cheats', { vmax: GS.cheat.vmax, god: GS.cheat.god, nitro: GS.cheat.nitro, nopolice: GS.cheat.nopolice, fly: GS.cheat.fly });
 }
 function applyLevel() {                                    // après le retrait du Bolide X : on recalcule ce que la voiture a
   GS.levOn = !!save.lev;
@@ -40,6 +41,24 @@ function build() {
     GS.evo = +b.dataset.evo; save.evo = GS.evo; GS.saveSoon(); refreshOwn(); say('Voiture : ' + b.textContent + '.');
   });
   $('ch-biomemon').onclick = () => { if (!GS.started) { say('Lance la partie d’abord (Jouer).'); return; } close(); GS.spawnBiomeMonster(); };
+  // ----- tout débloquer · météo · heure · vol permanent · apparition de véhicules -----
+  const needGame = () => { if (GS.started && GS.sky) return true; say('Lance la partie d’abord (Jouer).'); return false; };
+  $('ch-unlock').onclick = () => { if (!GS.started) { say('Lance la partie d’abord (Jouer).'); return; } GS.cheatUnlockAll(); say('Tout est débloqué.'); };
+  const WX = [['clear', 'Dégagé'], ['partly', 'Éclaircies'], ['cloudy', 'Nuageux'], ['overcast', 'Couvert'], ['fog', 'Brouillard'], ['rain', 'Pluie'], ['storm', 'Orage'], ['snow', 'Neige']];
+  for (const [k, lab] of WX) {
+    const b = document.createElement('button'); b.className = 'rw-btn rw-btn--small'; b.textContent = lab;
+    b.onclick = () => { if (!needGame()) return; GS.sky.weather.set(k, { duration: 3 }); GS.sky.weather.auto(false); $('ch-wauto').checked = false; say('Météo : ' + lab + '.'); };
+    $('ch-weather').appendChild(b);
+  }
+  $('ch-wauto').addEventListener('input', () => { if (GS.sky) GS.sky.weather.auto($('ch-wauto').checked); });
+  const setHour = h => { if (!needGame()) return; GS.sky.setTime(h); $('ch-hour').value = h; $('ch-hourv').textContent = h + ' h'; };
+  $('ch-hour').addEventListener('input', () => setHour(+$('ch-hour').value));
+  panel.querySelectorAll('[data-h]').forEach(b => b.onclick = () => setHour(+b.dataset.h));
+  $('ch-hfreeze').addEventListener('input', () => { if (GS.sky) GS.sky.setTimeScale($('ch-hfreeze').checked ? 0 : 1); });
+  $('ch-fly').checked = GS.cheat.fly;
+  $('ch-fly').addEventListener('input', () => { GS.cheat.fly = $('ch-fly').checked; persist(); say(GS.cheat.fly ? 'Vol permanent activé.' : 'Vol permanent coupé (E pour voler).'); });
+  for (const v of listVehicles()) { const o = document.createElement('option'); o.value = v.id; o.textContent = v.name || v.id; $('ch-vsel').appendChild(o); }
+  $('ch-vspawn').onclick = () => { if (!GS.started) { say('Lance la partie d’abord (Jouer).'); return; } swapModel($('ch-vsel').value); say('Véhicule : ' + $('ch-vsel').selectedOptions[0].textContent + '.'); };
   $('ch-close').onclick = close;
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   paint();

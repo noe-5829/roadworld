@@ -16,7 +16,7 @@ import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
 import { loadUpgrades, nextPrice, ORDER, UPGRADES, MAX_LEVEL } from './drive/upgrades.js';
 import { createTrains } from './trains/index.js';
-import { createWorld, heightAt, SEA, flatLand, roadX, settlementNear } from '../../common/world/index.js';
+import { createWorld, heightAt, biomeOf, SEA, flatLand, roadX, settlementNear } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
 const HELP = 'Z/S avancer, reculer · Q/D tourner · Espace frein à main · Maj turbo · E voler · C caméra · F descendre · P photo · J journal · G garage · B boutique · Échap menu';
@@ -274,7 +274,8 @@ export default defineGame({
     sky.update(dt); sky.follow(cam.position); streetL.update(1 - sky.daylight, cam.position);
     skyT -= dt;
     if (skyT <= 0) {                                                // reflets de l'eau : on repeint le ciel reflété deux fois par seconde
-      skyT = 0.5; const day = sky.daylight, fog = ctx.scene.fog ? ctx.scene.fog.color : new THREE.Color(0xbcd6ee), cover = Math.max(typeof sky.cloudCover === 'number' ? sky.cloudCover : 0.3, sky.weather ? sky.weather.rain : 0);
+      skyT = 0.5; sky.setBiome(biomeOf(cam.position.x, cam.position.z));          // climat du pays traversé : brume teintée, météo plausible (identique = aucun coût)
+      const day = sky.daylight, fog = ctx.scene.fog ? ctx.scene.fog.color : new THREE.Color(0xbcd6ee), cover = Math.max(typeof sky.cloudCover === 'number' ? sky.cloudCover : 0.3, sky.weather ? sky.weather.rain : 0);
       const zen = new THREE.Color(0x061029).lerp(new THREE.Color(0x3f7fd0), Math.min(1, day * 1.3)).lerp(fog, 0.55 * cover);
       world.water.setSky({ zenith: zen, horizon: fog, sunDir: sky.sunDir, sunColor: 0xfff2cc, cover, amount: 0.25 + 0.75 * Math.min(1, day * 1.4) });
     }

@@ -29,6 +29,25 @@ export const LIBRARY = {
   lib_shiba:       { name: 'Shiba Inu', file: 'assets/bibliotheque/animaux-animes/ShibaInu.glb', len: 0.95, walk: 1.4, run: 7, hp: 30, mass: 12, graze: false, behaves: 'dog', biomes: ['city'], legacy: 'shiba' },
 };
 
+// Modèles SANS squelette (animaux de ferme, dinosaures) : fondus en un seul maillage coloré, instanciables, animés par code (balancement, bonds, tangage).
+// gait : 'sway' (se dandine) ou 'hop' (bonds) ; bob = hauteur du rebond (fraction de la longueur), sway = roulis (rad), stride = mètres par cycle. flip = demi-tour (π) car les modèles Quaternius de ces packs regardent vers +Z (mesuré sur la géométrie : l'extrémité +Z porte la tête, plus haute et plus détaillée) ; l'avant du jeu est −Z.
+const FARM = 'assets/bibliotheque/animaux-ferme-statiques/', DINO = 'assets/bibliotheque/dinosaures-statiques/';
+const S = (name, file, len, walk, run, hp, mass, behaves, biomes, legacy, extra) => Object.assign({ name, file, len, walk, run, hp, mass, graze: false, behaves, biomes, legacy, static: true, gait: 'sway', bob: 0.025, sway: 0.09, stride: len * 0.5, flip: Math.PI, kind: 'animal' }, extra);
+Object.assign(LIBRARY, {
+  lib_sheep: S('Mouton', FARM + 'Sheep.glb', 1.3, 1.0, 5, 55, 70, 'sheep', ['plains'], 'sheep', { graze: true }),
+  lib_pig: S('Cochon', FARM + 'Pig.glb', 1.4, 1.0, 5, 70, 110, 'sheep', ['plains'], 'pig', { graze: true }),
+  lib_llama: S('Lama', FARM + 'Llama.glb', 1.8, 1.2, 6, 70, 150, 'sheep', ['mountain', 'plains'], 'llama', { graze: true }),
+  lib_zebra: S('Zèbre', FARM + 'Zebra.glb', 2.3, 1.5, 9, 90, 350, 'deer', ['plains'], 'zebra', { graze: true }),
+  lib_pug: S('Carlin', FARM + 'Pug.glb', 0.7, 1.2, 6, 25, 8, 'dog', ['city'], 'pug', { bob: 0.04 }),
+  lib_para: S('Parasaurolophus', DINO + 'Parasaurolophus.glb', 7, 1.6, 6, 300, 2500, 'cow', ['birch'], 'dino', { graze: true, bob: 0.015, sway: 0.05 }),
+  // dinosaures hostiles : les monstres de biome de Goofy (tirés au sort comme les autres, voir BIOMES[x].dinos)
+  lib_trex: S('Tyrannosaure', DINO + 'Trex.glb', 10, 1.6, 7, 380, 3500, 'cow', ['taiga'], 'trex', { kind: 'monster', bob: 0.015, sway: 0.05, blood: 0x7a1a1a, resist: { ram: 0.5 } }),
+  lib_raptor: S('Vélociraptor', DINO + 'Velociraptor.glb', 3.2, 2.2, 11, 110, 90, 'cow', ['birch'], 'raptor', { kind: 'monster', gait: 'hop', bob: 0.04, blood: 0x7a1a1a }),
+  lib_triceratops: S('Tricératops', DINO + 'Triceratops.glb', 8, 1.4, 7, 420, 4500, 'cow', ['plains'], 'triceratops', { kind: 'monster', bob: 0.015, sway: 0.05, blood: 0x7a1a1a, resist: { bullet: 0.8, ram: 0.5 } }),
+  lib_stegosaurus: S('Stégosaure', DINO + 'Stegosaurus.glb', 8, 1.2, 6, 360, 3200, 'cow', ['desert'], 'stegosaurus', { kind: 'monster', bob: 0.015, sway: 0.05, blood: 0x7a1a1a, resist: { bullet: 0.7, ram: 0.5 } }),
+  lib_apatosaurus: S('Apatosaure', DINO + 'Apatosaurus.glb', 20, 1.3, 5, 800, 15000, 'cow', ['mountain'], 'apatosaurus', { kind: 'monster', bob: 0.01, sway: 0.03, blood: 0x7a1a1a, resist: { bullet: 0.5, ram: 0.4 } }),
+});
+
 // noms d'animations du pack (varient un peu d'un animal à l'autre) → rôle
 const CLIPS = { idle: [/^Idle$/], idle2: [/^Idle_2$/, /^Idle_Headlow$/, /^Idle_2_HeadLow$/], walk: [/^Walk$/], run: [/^Gallop$/], eat: [/^Eating$/], hit: [/HitReact1/], death: [/^Death$/], attack: [/^Attack/] };
 
@@ -93,7 +112,31 @@ function mergeSkinned(THREE, scene) {
   return { geometry: geo, material: mat, carrierName: meshes[0].name };
 }
 
-function prepare(THREE, id, gltf) {                                 // taille, centrage, orientation (l'avant d'un modèle de la bibliothèque est à repérer : on cherche la tête)
+function prepareStatic(THREE, id, gltf) {                           // fond tous les maillages en un seul, couleurs de matériau cuites dans les sommets, avant = −Z, pieds au sol, centré
+  const spec = LIBRARY[id], scene = gltf.scene; scene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(scene), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  const s = spec.len / Math.max(0.01, size.z), cf = Math.cos(spec.flip), P = [], N = [], K = [];
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const gm = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, a = gm.attributes, c = (Array.isArray(o.material) ? o.material[0] : o.material).color;
+    nm.getNormalMatrix(o.matrixWorld);
+    for (let i = 0; i < a.position.count; i++) {
+      v.fromBufferAttribute(a.position, i).applyMatrix4(o.matrixWorld);
+      const x = (v.x - ctr.x) * s, y = (v.y - box.min.y) * s, z = (v.z - ctr.z) * s;
+      P.push(cf * x, y, cf * z);                                    // demi-tour autour de Y si spec.flip = π
+      v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize(); N.push(cf * v.x, v.y, cf * v.z); K.push(c.r, c.g, c.b);
+    }
+    if (gm !== o.geometry) gm.dispose();
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(K), 3));
+  geo.computeBoundingSphere(); geo.computeBoundingBox(); geo.userData.shared = true;
+  return { static: true, geo, length: spec.len, height: size.y * s, width: size.x * s, tris: (P.length / 9) | 0, meshes: 1 };
+}
+
+function prepare(THREE, id, gltf) {
+  if (LIBRARY[id].static) return prepareStatic(THREE, id, gltf);                                 // taille, centrage, orientation (l'avant d'un modèle de la bibliothèque est à repérer : on cherche la tête)
   const spec = LIBRARY[id], scene = gltf.scene;
   scene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(scene), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
@@ -124,7 +167,16 @@ export function loadLibrary(THREE, ids) {
     return s.pending.get(id);
   }));
 }
-export const isLoaded = (THREE, id) => store(THREE).done.has(id);
+export const isLoaded = (THREE, id) => !!THREE && store(THREE).done.has(id);
+/** Définition de modèle d'une espèce SANS squelette (pour bakeModel de creature.js) : géométrie fondue + réglages de marche par code + zones de touche. */
+export function staticDef(THREE, id) {
+  const spec = LIBRARY[id], m = store(THREE).done.get(id);
+  if (!m || !m.static) throw new Error('createCreature(' + id + ') : modèle pas encore chargé : appelle loadLibrary(THREE, [\'' + id + '\']) et attends la promesse');
+  const H = m.height, L = m.length;
+  return { geo: m.geo, tris: m.tris, def: { rig: 'static', body: [], upper: null, head: null, tail: null, limbs: [], roll: 0, baseY: 0, height: H, length: L, radius: Math.max(L, H) * 0.45,
+    zones: [{ n: 'body', x: 0, y: H * 0.5, z: -L * 0.12, r: H * 0.34, m: 1 }, { n: 'body', x: 0, y: H * 0.5, z: L * 0.22, r: H * 0.33, m: 1 }, { n: 'head', x: 0, y: H * 0.78, z: -L * 0.4, r: H * 0.17, m: 2 }],
+    gait: { kind: spec.gait, stride: spec.stride, walk: spec.walk, run: spec.run, bob: Math.max(0.02, L * spec.bob), sway: spec.sway } } };
+}
 export const loadedCount = (THREE) => store(THREE).done.size;
 /** Taille normalisée d'une espèce chargée : { length, height, width } (m), ou null. */
 export function libraryInfo(THREE, id) { const m = store(THREE).done.get(id); return m ? { length: m.length, height: m.height, width: m.width, triangles: m.tris, meshes: m.meshes } : null; }
@@ -139,6 +191,7 @@ export function disposeLibrary(THREE) {
 export function createGlbCreature(THREE, id, opts) {
   const o = opts || {}, spec = LIBRARY[id], m = store(THREE).done.get(id);
   if (!spec) throw new Error('createCreature : espèce de bibliothèque inconnue « ' + id + ' »');
+  if (spec.static) throw new Error('createGlbCreature : ' + id + ' n\'a pas de squelette (créature ordinaire : createCreature)');
   if (!m) throw new Error('createCreature(' + id + ') : modèle pas encore chargé : appelle loadLibrary(THREE, [\'' + id + '\']) et attends la promesse');
   const scale = o.scale === undefined ? 1 : o.scale, group = new THREE.Group(); group.name = 'creature:' + id;
   const holder = new THREE.Group(); holder.rotation.y = m.faceFix; holder.scale.setScalar(m.scale * scale); holder.position.set(m.offset[0] * scale, m.offset[1] * scale, m.offset[2] * scale); group.add(holder);

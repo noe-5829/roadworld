@@ -25,6 +25,12 @@ export const AI = {
   mutant_cow: { style: 'charge', sense: 90, dmg: 24, kind: 'charge', range: 3.8, windup: 0.9, cd: 1.5, flank: 8 },
   rock_troll: { style: 'lob', sense: 100, dmg: 26, kind: 'smash', range: 4.8, windup: 0.7, cd: 1.4, flank: 10, rock: 18 },
   rat_king: { style: 'skitter', sense: 80, dmg: 9, kind: 'bite', range: 2.6, windup: 0.15, cd: 0.6, flank: 14 },
+  // dinosaures de la bibliothèque (modèles sans squelette, marche par code) : monstres de biome de Goofy, voir BIOMES[x].dino
+  lib_trex: { style: 'charge', sense: 110, dmg: 34, kind: 'bite', range: 7.5, windup: 0.8, cd: 2.0, flank: 6 },
+  lib_raptor: { style: 'stalk', sense: 100, dmg: 12, kind: 'claw', range: 3.6, windup: 0.3, cd: 0.8, flank: 18 },
+  lib_triceratops: { style: 'charge', sense: 90, dmg: 30, kind: 'charge', range: 6, windup: 1.0, cd: 1.8, flank: 8 },
+  lib_stegosaurus: { style: 'slam', sense: 80, dmg: 28, kind: 'swing', range: 7, windup: 0.9, cd: 2.2, flank: 4 },
+  lib_apatosaurus: { style: 'slam', sense: 90, dmg: 40, kind: 'slam', range: 14, windup: 1.4, cd: 3.0, flank: 2 },
   spider: { style: 'leap', sense: 100, dmg: 12, kind: 'bite', range: 4.2, windup: 0.7, cd: 1.0, flank: 16, leap: 16 },
 };
 const REASONS = { tirage: 1, tracker: 1, joueur: 1 };                 // 'forcé' en plus si allowForced
