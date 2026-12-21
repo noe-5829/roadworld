@@ -105,13 +105,13 @@
     }
     const ls = store();
     if (ls) {
-      let j = null, raw = null;
+      let j = null, raw2 = null;
       try {
-        raw = ls.getItem(key);
+        raw2 = ls.getItem(key);
       } catch (e) {
       }
-      if (raw) j = parse(raw);
-      if (raw && !j) fail("sauvegarde principale illisible, tentative avec la copie de secours");
+      if (raw2) j = parse(raw2);
+      if (raw2 && !j) fail("sauvegarde principale illisible, tentative avec la copie de secours");
       let migrated = j && migrate(j);
       if (!migrated) {
         let braw = null;
@@ -260,9 +260,9 @@
   var init_save = __esm({
     "common/core/save.js"() {
       WARN_BYTES = 1.5 * 1024 * 1024;
-      parse = (raw) => {
+      parse = (raw2) => {
         try {
-          const j = JSON.parse(raw);
+          const j = JSON.parse(raw2);
           return j && typeof j === "object" && j.data && typeof j.data === "object" ? j : null;
         } catch (e) {
           return null;
@@ -306,9 +306,9 @@
   function createSettings(events) {
     let s = clone(DEFAULTS);
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const j = JSON.parse(raw);
+      const raw2 = localStorage.getItem(KEY);
+      if (raw2) {
+        const j = JSON.parse(raw2);
         if (j && typeof j === "object") for (const k of Object.keys(j)) s[k] = sanitize(k, j[k]);
       }
     } catch (e) {
@@ -403,14 +403,14 @@
     let binds = {}, defaults = {};
     let listener = null;
     const mouse = { x: 0, y: 0, dx: 0, dy: 0, buttons: 0 };
-    const norm4 = (e) => e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const norm5 = (e) => e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const press = (k) => {
       if (!down.has(k)) edge.add(k);
       down.add(k);
     };
     target.addEventListener("keydown", (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
-      const k = norm4(e);
+      const k = norm5(e);
       if (listener) {
         e.preventDefault();
         const fn = listener;
@@ -424,7 +424,7 @@
       if (d && d !== k) press(d);
     });
     target.addEventListener("keyup", (e) => {
-      down.delete(norm4(e));
+      down.delete(norm5(e));
       const d = digitOf(e);
       if (d) down.delete(d);
     });
@@ -2340,28 +2340,28 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2e3);
   }
   function buildSettings(ctx3, onBack, openControls) {
-    const S2 = ctx3.settings, tell = (t, k) => ctx3.ui && ctx3.ui.toast && ctx3.ui.toast(t, { kind: k });
+    const S3 = ctx3.settings, tell = (t, k) => ctx3.ui && ctx3.ui.toast && ctx3.ui.toast(t, { kind: k });
     const pct = (v) => Math.round(v * 100) + " %";
     const colA = h(
       "div",
       { class: "rw-col" },
       h("h2", { class: "rw-section", text: "Image" }),
-      row("Qualit\xE9", segment(QUALITY, S2.get("quality") || "auto", (v) => {
-        S2.set("quality", v);
+      row("Qualit\xE9", segment(QUALITY, S3.get("quality") || "auto", (v) => {
+        S3.set("quality", v);
         ctx3.perf && ctx3.perf.setQuality && ctx3.perf.setQuality(v);
       })),
-      row("Images / s max", segment(FPSCAP, S2.get("fpsCap") == null ? 60 : S2.get("fpsCap"), (v) => S2.set("fpsCap", v))),
-      row("R\xE9solution", ...slider(0.5, 1, 0.05, S2.get("resolutionScale") || 1, (v) => S2.set("resolutionScale", v), pct)),
-      row("Compteur d'images/s", toggle(S2.get("showFps"), (v) => S2.set("showFps", v), "Afficher les images par seconde")),
+      row("Images / s max", segment(FPSCAP, S3.get("fpsCap") == null ? 60 : S3.get("fpsCap"), (v) => S3.set("fpsCap", v))),
+      row("R\xE9solution", ...slider(0.5, 1, 0.05, S3.get("resolutionScale") || 1, (v) => S3.set("resolutionScale", v), pct)),
+      row("Compteur d'images/s", toggle(S3.get("showFps"), (v) => S3.set("showFps", v), "Afficher les images par seconde")),
       row("Plein \xE9cran", h("button", { class: "rw-btn rw-btn--secondary rw-btn--small", attrs: { type: "button" }, text: "Plein \xE9cran", on: { click: () => {
         try {
           document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
         } catch (e) {
         }
       } } })),
-      row("Mouvement r\xE9duit", toggle(S2.get("reducedMotion"), (v) => {
-        S2.set("reducedMotion", v);
-        applyMotion(S2);
+      row("Mouvement r\xE9duit", toggle(S3.get("reducedMotion"), (v) => {
+        S3.set("reducedMotion", v);
+        applyMotion(S3);
       }, "Mouvement r\xE9duit"))
     );
     const colB = h("div", { class: "rw-col" });
@@ -2424,8 +2424,8 @@
       );
     }
     const resetBtn = h("button", { class: "rw-btn rw-btn--danger rw-btn--small", attrs: { type: "button" }, text: "R\xE9initialiser", on: { click: () => confirmModal(ctx3, { title: "R\xE9initialiser les r\xE9glages ?", body: "Qualit\xE9, affichage et touches reviennent \xE0 leur valeur de d\xE9part.", actions: [{ label: "Annuler", kind: "secondary" }, { label: "R\xE9initialiser", kind: "danger", onPress: () => {
-      S2.reset();
-      applyMotion(S2);
+      S3.reset();
+      applyMotion(S3);
       if (ctx3.input && ctx3.input.resetBindings) ctx3.input.resetBindings();
       onBack && onBack();
     } }] }) } });
@@ -3000,8 +3000,8 @@
       setText(R2.name, it.name);
       setText(R2.rar, r.label);
       R2.stats.replaceWith(R2.stats = statBars(it.stats));
-      const cs = counts(), total = items2.length, owned = items2.filter((x) => !x.locked).length;
-      setText(R2.total, owned + "/" + total);
+      const cs = counts(), total = items2.length, owned2 = items2.filter((x) => !x.locked).length;
+      setText(R2.total, owned2 + "/" + total);
       for (const k in R2.counts) setText(R2.counts[k], cs[k]);
       [...R2.car.children].forEach((b, i) => {
         const o = i - index;
@@ -3958,6 +3958,60 @@ float vno(vec2 p, float per) {
     }
   });
 
+  // common/sky/biomes.js
+  function createBiomeClimate(THREE2) {
+    const cur2 = { hazeAmt: FALLBACK.hazeAmt, view: 1, cold: 0 }, haze = new THREE2.Color(...FALLBACK.haze);
+    const goal = { hazeAmt: FALLBACK.hazeAmt, view: 1, cold: 0 }, goalHaze = new THREE2.Color(...FALLBACK.haze);
+    let id = "plains";
+    return {
+      cur: cur2,
+      haze,
+      get id() {
+        return id;
+      },
+      set(next) {
+        const c = climateOf(next);
+        id = BIOME_CLIMATES[next] ? next : "plains";
+        goal.hazeAmt = c.hazeAmt;
+        goal.view = c.view;
+        goal.cold = c.cold ? 1 : 0;
+        goalHaze.setRGB(...c.haze);
+        return c;
+      },
+      /** Retourne true tant que quelque chose bouge encore (le ciel sait alors qu'il doit se recalculer). */
+      update(dt) {
+        const k = 1 - Math.exp(-dt / 2.6);
+        cur2.hazeAmt += (goal.hazeAmt - cur2.hazeAmt) * k;
+        cur2.view += (goal.view - cur2.view) * k;
+        cur2.cold += (goal.cold - cur2.cold) * k;
+        haze.lerp(goalHaze, k);
+        return Math.abs(goal.hazeAmt - cur2.hazeAmt) + Math.abs(goal.view - cur2.view) + Math.abs(goal.cold - cur2.cold) > 3e-3;
+      }
+    };
+  }
+  var BIOME_CLIMATES, FALLBACK, climateOf;
+  var init_biomes = __esm({
+    "common/sky/biomes.js"() {
+      BIOME_CLIMATES = {
+        ocean: { haze: [0.72, 0.83, 0.93], hazeAmt: 0.26, view: 1, bias: { partly: 1.3, fog: 1.2, storm: 1.3 } },
+        beach: { haze: [0.8, 0.88, 0.95], hazeAmt: 0.24, view: 1, bias: { clear: 1.5, partly: 1.2, rain: 0.6 } },
+        plains: { haze: [0.8, 0.86, 0.92], hazeAmt: 0.06, view: 1, bias: {} },
+        forest: { haze: [0.78, 0.88, 0.82], hazeAmt: 0.2, view: 0.92, bias: { rain: 1.4, fog: 1.5, clear: 0.8 } },
+        birch: { haze: [0.84, 0.9, 0.84], hazeAmt: 0.18, view: 0.94, bias: { fog: 1.3, partly: 1.2 } },
+        taiga: { haze: [0.82, 0.88, 0.95], hazeAmt: 0.3, view: 0.86, cold: true, bias: { overcast: 1.5, fog: 1.6, snow: 2.5, rain: 0.3, storm: 0 } },
+        tundra: { haze: [0.86, 0.91, 0.98], hazeAmt: 0.38, view: 0.8, cold: true, bias: { overcast: 1.6, fog: 1.8, snow: 3, rain: 0, storm: 0, clear: 0.8 } },
+        snow: { haze: [0.86, 0.91, 0.98], hazeAmt: 0.36, view: 0.82, cold: true, bias: { overcast: 1.5, fog: 1.4, snow: 3, rain: 0, storm: 0 } },
+        desert: { haze: [0.95, 0.83, 0.62], hazeAmt: 0.5, view: 0.92, bias: { clear: 2.4, partly: 1.2, cloudy: 0.5, overcast: 0.2, rain: 0, storm: 0, fog: 0.1 } },
+        badlands: { haze: [0.93, 0.74, 0.56], hazeAmt: 0.48, view: 0.92, bias: { clear: 2, partly: 1.2, overcast: 0.3, rain: 0.1, storm: 0.2, fog: 0.2 } },
+        savanna: { haze: [0.95, 0.87, 0.68], hazeAmt: 0.32, view: 0.96, bias: { clear: 1.7, partly: 1.2, rain: 0.7, fog: 0.3 } },
+        jungle: { haze: [0.66, 0.83, 0.7], hazeAmt: 0.44, view: 0.74, bias: { rain: 2.3, storm: 1.7, fog: 2.5, overcast: 1.4, clear: 0.4 } },
+        swamp: { haze: [0.72, 0.82, 0.66], hazeAmt: 0.48, view: 0.62, bias: { fog: 3, rain: 1.4, overcast: 1.4, clear: 0.3, partly: 0.6 } }
+      };
+      FALLBACK = BIOME_CLIMATES.plains;
+      climateOf = (id) => BIOME_CLIMATES[id] || FALLBACK;
+    }
+  });
+
   // common/sky/plan.js
   function buildCurve(plan, dayLengthSec) {
     const pts = plan.map((p) => ({
@@ -4740,14 +4794,26 @@ void main() {
     let t = 1, duration = 1;
     let autoOn = false, autoCfg = { minSec: 70, maxSec: 200, snow: false }, hold = 0;
     let wetness = 0, snowCover = 0;
+    let climate = { bias: null, cold: false };
     function pick3(table) {
+      const wts = [];
       let sum = 0;
-      for (const k in table) if (k !== "snow" || autoCfg.snow) sum += table[k];
-      let r = rnd() * sum;
       for (const k in table) {
-        if (k === "snow" && !autoCfg.snow) continue;
-        r -= table[k];
-        if (r <= 0) return k;
+        let key = k, wt = table[k], bias = climate.bias;
+        if (climate.cold && k === "rain") {
+          key = "snow";
+          wt *= (bias && bias.snow) ?? 1;
+        } else if (k === "snow" && !autoCfg.snow && !climate.cold) continue;
+        else if (bias && bias[k] !== void 0) wt *= bias[k];
+        if (wt > 0) {
+          wts.push(key, wt);
+          sum += wt;
+        }
+      }
+      let r = rnd() * sum;
+      for (let i = 0; i < wts.length; i += 2) {
+        r -= wts[i + 1];
+        if (r <= 0) return wts[i];
       }
       return "partly";
     }
@@ -4826,6 +4892,17 @@ void main() {
       },
       get automatic() {
         return autoOn;
+      },
+      /** Climat du biome : { bias: { rain: 0, clear: 2, … }, cold }. En mode automatique, une météo devenue impossible (pluie dans le désert) se dissipe en ~25 s. */
+      setClimate(c) {
+        climate = { bias: c && c.bias || null, cold: !!(c && c.cold) };
+        if (!autoOn) return;
+        const bad = (k) => climate.bias && climate.bias[k] === 0 || climate.cold && (k === "rain" || k === "storm") || !climate.cold && k === "snow" && !autoCfg.snow;
+        if (bad(target)) {
+          let n = pick3(NEXT[target] || NEXT.cloudy);
+          if (bad(n) || n === target) n = "partly";
+          w.set(n, { duration: 22 + rnd() * 10 });
+        }
       },
       update(dt) {
         if (t < 1) {
@@ -4910,7 +4987,7 @@ void main() {
       for (let i = 0; i < a.length; i++) a[i] = Math.random();
       return a;
     };
-    const rg = new THREE2.BufferGeometry(), rs = seeds(MAX_RAIN), rpos = new Float32Array(MAX_RAIN * 6), raw = new Float32Array(MAX_RAIN * 2), rend = new Float32Array(MAX_RAIN * 2);
+    const rg = new THREE2.BufferGeometry(), rs = seeds(MAX_RAIN), rpos = new Float32Array(MAX_RAIN * 6), raw2 = new Float32Array(MAX_RAIN * 2), rend = new Float32Array(MAX_RAIN * 2);
     for (let i = 0; i < MAX_RAIN; i++) {
       const w = Math.random();
       for (let k = 0; k < 2; k++) {
@@ -4918,12 +4995,12 @@ void main() {
         rpos[j * 3] = rs[i * 3];
         rpos[j * 3 + 1] = rs[i * 3 + 1];
         rpos[j * 3 + 2] = rs[i * 3 + 2];
-        raw[j] = w;
+        raw2[j] = w;
         rend[j] = k;
       }
     }
     rg.setAttribute("position", new THREE2.BufferAttribute(rpos, 3));
-    rg.setAttribute("aW", new THREE2.BufferAttribute(raw, 1));
+    rg.setAttribute("aW", new THREE2.BufferAttribute(raw2, 1));
     rg.setAttribute("aEnd", new THREE2.BufferAttribute(rend, 1));
     const rainMat = mk(RAIN_VERT, FRAG_LINE, { uLen: { value: 0.9 }, uSpeed: { value: 11 } }, THREE2.NormalBlending);
     const rain = new THREE2.LineSegments(rg, rainMat);
@@ -5221,7 +5298,7 @@ void main() {
     group.add(...rig.lights);
     rig.configure(tier2());
     if (!ctx3.scene.background || !ctx3.scene.background.isColor) ctx3.scene.background = new THREE2.Color();
-    let ownFog = false, fogScale = 1, camDist = 0;
+    let ownFog = false, fogScale = 1, camDist = 0, drawDist = 0;
     if (opts.fog !== false && !ctx3.scene.fog) {
       ctx3.scene.fog = new THREE2.Fog(16777215, 100, 500);
       ownFog = true;
@@ -5230,8 +5307,14 @@ void main() {
       const f = ctx3.scene.fog;
       if (!f || !f.isFog || opts.fogRange === false) return;
       const vd = tier2().viewDistance || 500;
-      f.near = vd * 0.38 * fogScale + camDist;
-      f.far = vd * 0.97 * fogScale + camDist;
+      let near = vd * 0.38 * fogScale, far = vd * 0.97 * fogScale;
+      if (drawDist > 0 && far > drawDist * 0.94) {
+        const k = drawDist * 0.94 / far;
+        near *= k;
+        far *= k;
+      }
+      f.near = near + camDist;
+      f.far = far + camDist;
     };
     fogRange();
     ctx3.scene.add(group);
@@ -5240,7 +5323,8 @@ void main() {
     const lightDir2 = new THREE2.Vector3(0, 1, 0);
     const tmp = new THREE2.Vector3(), tmpB = new THREE2.Vector3(), moonRight = new THREE2.Vector3(), moonUp = new THREE2.Vector3();
     const groundDay = new THREE2.Color(9207646), groundNight = new THREE2.Color(1448484), white = new THREE2.Color(1, 1, 1);
-    const tmpCol = new THREE2.Color(), fogCol = new THREE2.Color();
+    const tmpCol = new THREE2.Color(), fogCol = new THREE2.Color(), hazeCol = new THREE2.Color();
+    const climate = createBiomeClimate(THREE2);
     const look = { color: new THREE2.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
     const moonPhase = clamp4(opts.moonPhase ?? 0.8, 0, 1);
@@ -5272,6 +5356,11 @@ void main() {
       const dusk = clamp4(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
       const W2 = weather.params, ov = W2.overcast, dk = W2.dark, fogAmt = clamp4(1 - W2.fog, 0, 1);
+      if (!flat && climate.cur.hazeAmt > 4e-3) {
+        const lh0 = lum(p.hor), lt0 = Math.max(lum(climate.haze), 0.05);
+        hazeCol.copy(climate.haze).multiplyScalar(lh0 / lt0);
+        p.hor.lerp(hazeCol, climate.cur.hazeAmt * (1 - 0.55 * ov));
+      }
       if (ov > 1e-3 || dk > 1e-3) {
         const lt = lum(p.top), lh = lum(p.hor), lc = lum(p.cloudLit), ls = lum(p.cloudShade);
         toGrey(p.top, ov, (lt + lh) * 0.5, 0.97, 1, 1.06);
@@ -5333,12 +5422,16 @@ void main() {
       fogCol.copy(p.hor);
       if (fogAmt > 1e-3) toGrey(fogCol, clamp4(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
       fogCol.multiplyScalar(1 - 0.3 * dk);
+      if (!flat && climate.cur.hazeAmt > 4e-3 && fogAmt > 1e-3) {
+        tmpCol.copy(climate.haze).multiplyScalar(lum(fogCol) / Math.max(lum(climate.haze), 0.05));
+        fogCol.lerp(tmpCol, clamp4(climate.cur.hazeAmt * 1.5, 0, 0.7) * Math.min(1, fogAmt * 1.4));
+      }
       if (!flat) fogCol.lerp(pal.glow, dusk * 0.14 * (1 - fogAmt));
       U.uFogCol.value.copy(fogCol);
       U.uFog.value = clamp4(fogAmt * 1.1, 0, 1);
       pal.work(p.hor, ctx3.scene.background);
       if (ctx3.scene.fog) pal.work(fogCol, ctx3.scene.fog.color);
-      fogScale = W2.fog;
+      fogScale = W2.fog * climate.cur.view;
       fogRange();
       const sunDay = opts.sunIntensity ?? (flat ? 1.25 : 0.85);
       const sunI = sunDay * Math.pow(daylight, 0.9) * (1 - W2.sunDim);
@@ -5421,6 +5514,22 @@ void main() {
       get shadowsHalfRate() {
         return rig.halfRate;
       },
+      /** Biome sous le joueur (identifiants de `common/world`, plus `tundra`) : teinte de la brume, distance de vue, tendances de la météo automatique, pluie → neige par grand froid.
+       *  À appeler quand le biome change (ou chaque seconde : un biome identique ne coûte rien). Fondu en ~6 s. */
+      setBiome(id) {
+        if (id === climate.id && id !== void 0) return;
+        const c = climate.set(id);
+        weather.setClimate({ bias: c.bias, cold: !!c.cold });
+        dirty = true;
+      },
+      get biome() {
+        return climate.id;
+      },
+      /** Distance (m) à laquelle le monde fait apparaître le décor : la brume se ferme juste avant (0 = ne rien faire). */
+      setDrawDistance(m) {
+        drawDist = Math.max(0, +m || 0);
+        fogRange();
+      },
       /** Règle l'heure (0–24) immédiatement. */
       setTime(h3) {
         clock.setHour(h3);
@@ -5451,6 +5560,7 @@ void main() {
       update(dt) {
         clock.advance(dt);
         weather.update(dt);
+        if (climate.update(dt)) dirty = true;
         elapsed += dt;
         U.uTime.value = elapsed % 1e5;
         U.uWind.value.set(4e-3 + 0.012 * weather.wind, 15e-4 + 4e-3 * weather.wind);
@@ -5512,6 +5622,7 @@ void main() {
   var clamp4, ss2, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
   var init_sky = __esm({
     "common/sky/index.js"() {
+      init_biomes();
       init_plan();
       init_palette();
       init_dome();
@@ -5524,6 +5635,7 @@ void main() {
       init_weather();
       init_debug2();
       init_beams();
+      init_biomes();
       init_nightlights();
       clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss2 = (a, b, x) => {
@@ -5565,6 +5677,8 @@ void main() {
       nightLevel: 0.55
     });
     GS2.daylight = 1;
+    GS2.sky = sky2;
+    let lastBiome2 = -2, lastDraw = -1;
     return {
       sky: sky2,
       hemi: sky2.hemi,
@@ -5573,6 +5687,16 @@ void main() {
       lightDir: sky2.lightDir,
       /** Un pas de ciel : avance l'heure et la météo, puis prévient le reste du jeu (jour/nuit : phares, fenêtres allumées). */
       tick(dt) {
+        const b = GS2.curBiome;
+        if (b !== lastBiome2) {
+          lastBiome2 = b;
+          sky2.setBiome(CLIMATE_OF[b] || "plains");
+        }
+        const draw = (GS2.R || 0) * CH;
+        if (draw !== lastDraw) {
+          lastDraw = draw;
+          sky2.setDrawDistance(draw);
+        }
         sky2.update(dt);
         GS2.daylight = sky2.daylight;
         GS2.head.intensity = (1 - GS2.daylight) * 7;
@@ -5580,19 +5704,22 @@ void main() {
       }
     };
   }
+  var CLIMATE_OF;
   var init_sky2 = __esm({
     "games/goofy/sky/sky.js"() {
       init_sky();
+      init_world_1();
+      CLIMATE_OF = ["tundra", "taiga", "plains", "forest", "jungle", "savanna", "desert", "badlands", "swamp", "birch"];
     }
   });
 
   // games/goofy/render/render-1.js
   function makeCube(draw) {
-    const S2 = 128, faces = [];
+    const S3 = 128, faces = [];
     for (let f = 0; f < 6; f++) {
       const c = document.createElement("canvas");
-      c.width = c.height = S2;
-      draw(c.getContext("2d"), f, S2);
+      c.width = c.height = S3;
+      draw(c.getContext("2d"), f, S3);
       faces.push(c);
     }
     const t = new THREE.CubeTexture(faces);
@@ -5600,11 +5727,11 @@ void main() {
     t.needsUpdate = true;
     return t;
   }
-  function vgrad(g, S2, stops) {
-    const gr = g.createLinearGradient(0, 0, 0, S2);
+  function vgrad(g, S3, stops) {
+    const gr = g.createLinearGradient(0, 0, 0, S3);
     stops.forEach((s) => gr.addColorStop(s[0], s[1]));
     g.fillStyle = gr;
-    g.fillRect(0, 0, S2, S2);
+    g.fillRect(0, 0, S3, S3);
   }
   function useEnv(m, k) {
     m.envMap = envDay;
@@ -5644,42 +5771,42 @@ void main() {
       camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 1300);
       scene.add(camera);
       ctx.setCamera(camera);
-      envDay = makeCube((g, f, S2) => {
+      envDay = makeCube((g, f, S3) => {
         if (f === 2) {
-          vgrad(g, S2, [[0, "#5d8fe0"], [1, "#8db7ee"]]);
+          vgrad(g, S3, [[0, "#5d8fe0"], [1, "#8db7ee"]]);
           return;
         }
         if (f === 3) {
-          vgrad(g, S2, [[0, "#343a2b"], [1, "#232820"]]);
+          vgrad(g, S3, [[0, "#343a2b"], [1, "#232820"]]);
           return;
         }
-        vgrad(g, S2, [[0, "#6c9ee6"], [0.46, "#cfe3f6"], [0.5, "#e8f0f6"], [0.52, "#6d7561"], [1, "#2a2f23"]]);
+        vgrad(g, S3, [[0, "#6c9ee6"], [0.46, "#cfe3f6"], [0.5, "#e8f0f6"], [0.52, "#6d7561"], [1, "#2a2f23"]]);
         if (f === 0 || f === 4) {
-          const r = g.createRadialGradient(S2 * 0.72, S2 * 0.22, 2, S2 * 0.72, S2 * 0.22, S2 * 0.3);
+          const r = g.createRadialGradient(S3 * 0.72, S3 * 0.22, 2, S3 * 0.72, S3 * 0.22, S3 * 0.3);
           r.addColorStop(0, "rgba(255,250,232,1)");
           r.addColorStop(1, "rgba(255,250,232,0)");
           g.fillStyle = r;
-          g.fillRect(0, 0, S2, S2);
+          g.fillRect(0, 0, S3, S3);
         }
       });
-      envStudio = makeCube((g, f, S2) => {
-        vgrad(g, S2, f === 3 ? [[0, "#14171c"], [1, "#0c0e11"]] : [[0, "#0b0d11"], [0.55, "#12151a"], [1, "#07080a"]]);
+      envStudio = makeCube((g, f, S3) => {
+        vgrad(g, S3, f === 3 ? [[0, "#14171c"], [1, "#0c0e11"]] : [[0, "#0b0d11"], [0.55, "#12151a"], [1, "#07080a"]]);
         g.fillStyle = "rgba(255,255,255,.92)";
         const rr = (x, y, w, h3) => {
           g.beginPath();
           g.roundRect ? g.roundRect(x, y, w, h3, 6) : g.rect(x, y, w, h3);
           g.fill();
         };
-        if (f === 2) rr(S2 * 0.2, S2 * 0.18, S2 * 0.6, S2 * 0.26);
-        if (f === 0) rr(S2 * 0.18, S2 * 0.12, S2 * 0.2, S2 * 0.62);
-        if (f === 1) rr(S2 * 0.62, S2 * 0.12, S2 * 0.2, S2 * 0.62);
+        if (f === 2) rr(S3 * 0.2, S3 * 0.18, S3 * 0.6, S3 * 0.26);
+        if (f === 0) rr(S3 * 0.18, S3 * 0.12, S3 * 0.2, S3 * 0.62);
+        if (f === 1) rr(S3 * 0.62, S3 * 0.12, S3 * 0.2, S3 * 0.62);
         if (f === 4) {
           g.fillStyle = "rgba(190,215,255,.75)";
-          rr(S2 * 0.1, S2 * 0.3, S2 * 0.8, S2 * 0.1);
+          rr(S3 * 0.1, S3 * 0.3, S3 * 0.8, S3 * 0.1);
         }
         if (f === 5) {
           g.fillStyle = "rgba(255,225,190,.65)";
-          rr(S2 * 0.1, S2 * 0.3, S2 * 0.8, S2 * 0.1);
+          rr(S3 * 0.1, S3 * 0.3, S3 * 0.8, S3 * 0.1);
         }
       });
       envMats = [];
@@ -7410,8 +7537,8 @@ void main() {
           color: 16098304,
           base: "sedan",
           stats: { engine: 3, protection: 2, life: 3 },
-          extras(add, S2) {
-            for (let i = 0; i < 12; i++) for (const s of [-1, 1]) add(s * (S2.w / 2 + 0.01), 0.62, -1.15 + i * 0.22, 0.04, 0.1, 0.2, i & 1 ? 1315860 : 16053486, "door_" + (s < 0 ? "l" : "r"), "fixed");
+          extras(add, S3) {
+            for (let i = 0; i < 12; i++) for (const s of [-1, 1]) add(s * (S3.w / 2 + 0.01), 0.62, -1.15 + i * 0.22, 0.04, 0.1, 0.2, i & 1 ? 1315860 : 16053486, "door_" + (s < 0 ? "l" : "r"), "fixed");
             add(0, 1.4, 0.35, 0.5, 0.05, 0.22, TRIM);
             add(0, 1.51, 0.35, 0.56, 0.17, 0.26, 16770186, "", "lamp");
           }
@@ -7432,7 +7559,7 @@ void main() {
           cabinScale: 1.6,
           stats: { engine: 5, protection: 1, life: 1 },
           handling: { speed: 1.18, accel: 1.25, steer: 1.12, grip: 1.15, mass: 0.85 },
-          extras(add, S2) {
+          extras(add, S3) {
             add(0, 0.76, -1.3, 0.5, 0.06, 0.9, TRIM);
             add(0, 1.04, 1.84, 1.7, 0.05, 0.3, TRIM, "spoiler");
             for (const sx of [-1, 1]) add(sx * 0.7, 0.9, 1.82, 0.06, 0.26, 0.1, TRIM);
@@ -7453,7 +7580,7 @@ void main() {
           cabW: 1.7,
           stats: { engine: 3, protection: 4, life: 4 },
           handling: { speed: 0.97, accel: 0.95, steer: 0.92, grip: 1, mass: 1.35 },
-          extras(add, S2) {
+          extras(add, S3) {
             for (const sx of [-1, 1]) add(sx * 0.8, 1.7, 0.7, 0.05, 0.05, 2, TRIM);
           }
         },
@@ -7472,7 +7599,7 @@ void main() {
           cabW: 1.64,
           stats: { engine: 3, protection: 3, life: 3 },
           handling: { speed: 0.96, accel: 0.95, steer: 0.95, grip: 0.95, mass: 1.3 },
-          extras(add, S2) {
+          extras(add, S3) {
             add(0, 1, 1.5, 1.8, 0.3, 1.9, 2895668);
           }
         },
@@ -7493,7 +7620,7 @@ void main() {
           door: [-1.7, -0.7],
           stats: { engine: 2, protection: 2, life: 3 },
           handling: { speed: 0.88, accel: 0.8, steer: 0.9, grip: 0.9, mass: 1.5 },
-          extras(add, S2) {
+          extras(add, S3) {
             for (const s of [-1, 1]) add(s * 1, 1.42, -0.2, 0.03, 0.42, 1, GLASS);
           }
         },
@@ -7505,7 +7632,7 @@ void main() {
           base: "van",
           siren: true,
           stats: { engine: 3, protection: 3, life: 4 },
-          extras(add, S2) {
+          extras(add, S3) {
             for (const sx of [-1, 1]) {
               add(sx * 1, 0.98, 0.15, 0.03, 0.2, 3.9, 14033691);
               add(sx * 1, 1.4, 1, 0.03, 0.46, 0.13, 14033691);
@@ -7528,8 +7655,8 @@ void main() {
           hood: false,
           door: false,
           boxed: true,
-          parts(add, S2) {
-            add(0, 1.7, -4, 2.3, 2.1, 2.2, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.7, -4, 2.3, 2.1, 2.2, S3.hex, "", "paint");
             add(0, 2.3, -5.12, 2.1, 0.7, 0.06, GLASS, "glass");
             add(0, 2.2, 0.6, 2.5, 2.8, 6.4, 14474460, "", "fixed");
             add(0, 0.8, -0.2, 2.2, 0.4, 9.4, TRIM);
@@ -7553,14 +7680,14 @@ void main() {
           hood: false,
           door: false,
           boxed: true,
-          parts(add, S2) {
-            add(0, 1.75, 0, 2.4, 1.9, 9, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.75, 0, 2.4, 1.9, 9, S3.hex, "", "paint");
             add(0, 0.7, 0, 2.1, 0.5, 9, TRIM);
             add(0, 2.74, 0, 2.46, 0.14, 9.06, 15527921);
             add(0, 1.12, 0, 2.46, 0.12, 9.06, 15527921);
             for (const sx of [-1, 1]) {
               add(sx * 1.21, 2.1, 0.5, 0.04, 0.8, 7.6, GLASS, "glass");
-              for (let i = 0; i < 6; i++) add(sx * 1.215, 2.1, -3.2 + i * 1.45, 0.06, 0.82, 0.12, S2.hex, "", "paint");
+              for (let i = 0; i < 6; i++) add(sx * 1.215, 2.1, -3.2 + i * 1.45, 0.06, 0.82, 0.12, S3.hex, "", "paint");
             }
             add(1.21, 1.7, -3.55, 0.04, 1.6, 1, 1777959);
             add(0, 2.15, -4.52, 2.1, 1, 0.05, GLASS, "glass");
@@ -7582,8 +7709,8 @@ void main() {
           siren: true,
           stats: { engine: 3, protection: 3, life: 3 },
           handling: { speed: 1.05, accel: 1.05, steer: 1.05, grip: 1.05, mass: 1.1 },
-          extras(add, S2) {
-            for (const s of [-1, 1]) add(s * (S2.w / 2 + 0.012), 0.66, 0.25, 0.04, 0.34, 1.7, WHITE, "door_" + (s < 0 ? "l" : "r"));
+          extras(add, S3) {
+            for (const s of [-1, 1]) add(s * (S3.w / 2 + 0.012), 0.66, 0.25, 0.04, 0.34, 1.7, WHITE, "door_" + (s < 0 ? "l" : "r"));
             add(0, 0.86, -0.9, 1.4, 0.03, 0.9, 724242);
             lightBar(add, 1.37, 0.45);
           }
@@ -7598,7 +7725,7 @@ void main() {
           siren: true,
           stats: { engine: 5, protection: 3, life: 2 },
           handling: { speed: 1.22, accel: 1.25, steer: 1.12, grip: 1.15, mass: 1 },
-          extras(add, S2) {
+          extras(add, S3) {
             add(0, 0.82, -1.2, 0.12, 0.03, 1.8, WHITE);
             add(0, 0.835, 1.7, 0.12, 0.03, 0.5, WHITE);
             add(0, 0.42, -2.1, 1.7, 0.22, 0.16, TRIM, "bumper_f");
@@ -7615,7 +7742,7 @@ void main() {
           siren: true,
           stats: { engine: 3, protection: 5, life: 5 },
           handling: { speed: 0.92, accel: 0.8, steer: 0.88, grip: 0.95, mass: 2 },
-          extras(add, S2) {
+          extras(add, S3) {
             for (const sx of [-1, 1]) {
               add(sx * 1, 1.2, 0.4, 0.03, 0.28, 2.6, WHITE);
               add(sx * 1, 0.7, 0.1, 0.03, 0.14, 3.9, 15120176);
@@ -7656,13 +7783,13 @@ void main() {
           flyHeight: 11,
           lights: { hz: -2.2, tz: 4.86, y: 1.6, x: 0.16, w: 0.14 },
           // feux au bout de la queue et au nez (plus de feux qui flottent sous la poutre)
-          parts(add, S2) {
-            add(0, 1.4, -0.1, 1.8, 1.2, 3.2, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.4, -0.1, 1.8, 1.2, 3.2, S3.hex, "", "paint");
             add(0, 1.3, -2, 1.4, 0.9, 0.9, GLASS2, "glass");
             add(0, 1.55, -1.7, 1.6, 0.7, 0.5, GLASS2, "glass");
-            add(0, 1.55, 3, 0.5, 0.45, 3.4, S2.hex, "", "paint");
-            add(0, 2.35, 4.6, 0.12, 1.3, 0.8, S2.hex, "", "paint");
-            add(0, 1.85, 4.3, 1.3, 0.08, 0.6, S2.hex, "", "paint");
+            add(0, 1.55, 3, 0.5, 0.45, 3.4, S3.hex, "", "paint");
+            add(0, 2.35, 4.6, 0.12, 1.3, 0.8, S3.hex, "", "paint");
+            add(0, 1.85, 4.3, 1.3, 0.08, 0.6, S3.hex, "", "paint");
             for (const sx of [-1, 1]) {
               add(sx * 0.9, 0.18, -0.2, 0.12, 0.12, 3.6, TRIM2);
               add(sx * 0.7, 0.62, -1, 0.1, 0.9, 0.1, TRIM2);
@@ -7706,9 +7833,9 @@ void main() {
           hood: false,
           door: false,
           tracks: 1.55,
-          parts(add, S2) {
-            add(0, 0.95, 0, 2.5, 0.8, 5.2, S2.hex, "", "paint");
-            add(0, 1.4, -1.9, 2.3, 0.4, 1.2, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 0.95, 0, 2.5, 0.8, 5.2, S3.hex, "", "paint");
+            add(0, 1.4, -1.9, 2.3, 0.4, 1.2, S3.hex, "", "paint");
             for (const sx of [-1, 1]) {
               add(sx * 1.55, 0.55, 0, 0.8, 1.1, 5.8, TRIM2);
               add(sx * 1.55, 1.18, -2.7, 0.8, 0.3, 0.5, DARK2);
@@ -7744,9 +7871,9 @@ void main() {
           len: [-4.1, 3.9],
           hood: false,
           door: false,
-          parts(add, S2) {
-            add(0, 1.2, -3.1, 2.2, 1.4, 1.9, S2.hex, "", "paint");
-            add(0, 1.55, -4, 2.2, 0.9, 0.3, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.2, -3.1, 2.2, 1.4, 1.9, S3.hex, "", "paint");
+            add(0, 1.55, -4, 2.2, 0.9, 0.3, S3.hex, "", "paint");
             add(0, 1.85, -3.05, 1.9, 0.6, 1.6, GLASS2, "glass");
             add(0, 1.85, 0.8, 2.3, 1.9, 5.8, 12037770);
             add(0, 0.8, 0.5, 2, 0.4, 7.2, TRIM2);
@@ -7770,9 +7897,9 @@ void main() {
           len: [-1.9, 2],
           hood: true,
           door: false,
-          parts(add, S2) {
-            add(0, 0.55, -0.1, 1.2, 0.35, 3.4, S2.hex, "", "paint");
-            add(0, 0.72, -1.4, 1, 0.15, 1, S2.hex, "hood", "paint");
+          parts(add, S3) {
+            add(0, 0.55, -0.1, 1.2, 0.35, 3.4, S3.hex, "", "paint");
+            add(0, 0.72, -1.4, 1, 0.15, 1, S3.hex, "hood", "paint");
             add(0, 0.9, 0.35, 0.8, 0.5, 0.2, TRIM2);
             add(0, 0.75, 0.6, 0.8, 0.12, 0.6, 2895928);
             for (const sx of [-1, 1]) {
@@ -7804,13 +7931,13 @@ void main() {
           hood: false,
           door: false,
           bumper: false,
-          parts(add, S2) {
+          parts(add, S3) {
             add(0, 0.7, 0.05, 0.26, 0.2, 1.4, DARK2);
             add(0, 0.62, 0, 0.4, 0.42, 0.5, 4869719);
             add(0.2, 0.36, 0.8, 0.1, 0.1, 0.9, STEEL);
-            add(0, 1, -0.4, 0.4, 0.3, 0.62, S2.hex, "", "paint");
+            add(0, 1, -0.4, 0.4, 0.3, 0.62, S3.hex, "", "paint");
             add(0, 0.92, 0.5, 0.34, 0.12, 0.8, 2895928);
-            add(0, 0.86, 1.02, 0.3, 0.06, 0.5, S2.hex, "", "paint");
+            add(0, 0.86, 1.02, 0.3, 0.06, 0.5, S3.hex, "", "paint");
             add(0, 0.75, -0.95, 0.1, 0.9, 0.12, STEEL);
             add(0, 1.22, -0.85, 0.9, 0.07, 0.07, TRIM2);
             add(0, 1.08, -1.05, 0.3, 0.3, 0.2, 14014942);
@@ -7841,10 +7968,10 @@ void main() {
           len: [-2.6, 2.4],
           hood: true,
           door: false,
-          parts(add, S2) {
-            add(0, 1.3, -1.6, 1.1, 0.9, 2, S2.hex, "hood", "paint");
-            add(0, 1.8, 1, 1.7, 0.1, 1.8, S2.hex, "", "paint");
-            add(0, 1.15, 0.9, 1.5, 0.6, 2.2, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.3, -1.6, 1.1, 0.9, 2, S3.hex, "hood", "paint");
+            add(0, 1.8, 1, 1.7, 0.1, 1.8, S3.hex, "", "paint");
+            add(0, 1.15, 0.9, 1.5, 0.6, 2.2, S3.hex, "", "paint");
             for (const sx of [-1, 1]) {
               add(sx * 0.8, 2.2, 0.3, 0.1, 0.9, 0.1, DARK2);
               add(sx * 0.8, 2.2, 1.7, 0.1, 0.9, 0.1, DARK2);
@@ -7868,9 +7995,9 @@ void main() {
           hood: false,
           door: false,
           tracks: 1.35,
-          parts(add, S2) {
-            add(0, 1.1, -0.3, 1.8, 0.9, 3.2, S2.hex, "", "paint");
-            add(0, 1.9, 0.8, 1.6, 1.1, 1.8, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.1, -0.3, 1.8, 0.9, 3.2, S3.hex, "", "paint");
+            add(0, 1.9, 0.8, 1.6, 1.1, 1.8, S3.hex, "", "paint");
             add(0, 2, 0.55, 1.4, 0.7, 1.3, GLASS2, "glass");
             add(0, 2.55, 0.8, 1.8, 0.1, 2, DARK2);
             for (const sx of [-1, 1]) {
@@ -7899,10 +8026,10 @@ void main() {
           hood: false,
           door: false,
           siren: true,
-          parts(add, S2) {
-            add(0, 1.55, -3.2, 2.3, 1.9, 1.9, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.55, -3.2, 2.3, 1.9, 1.9, S3.hex, "", "paint");
             add(0, 1.95, -3.73, 2, 0.8, 0.96, GLASS2, "glass");
-            add(0, 1.5, 0.8, 2.4, 1.5, 6.4, S2.hex, "", "paint");
+            add(0, 1.5, 0.8, 2.4, 1.5, 6.4, S3.hex, "", "paint");
             add(0, 0.8, 0.4, 2.2, 0.4, 8.2, TRIM2);
             for (const sx of [-1, 1]) {
               add(sx * 1.21, 1.5, 0.8, 0.05, 0.3, 6.2, WHITE2);
@@ -7932,8 +8059,8 @@ void main() {
           len: [-4.6, 4.2],
           hood: false,
           door: false,
-          parts(add, S2) {
-            add(0, 1.55, -3.6, 2.2, 1.7, 1.7, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.55, -3.6, 2.2, 1.7, 1.7, S3.hex, "", "paint");
             add(0, 1.9, -4.5, 1.9, 0.7, 0.12, GLASS2, "glass");
             add(0, 0.8, 0.4, 2, 0.4, 8.4, TRIM2);
             add(0, 1.55, 1, 1.7, 1.9, 6.2, STEEL);
@@ -7962,7 +8089,7 @@ void main() {
           cabW: 1.64,
           stats: { engine: 3, protection: 3, life: 3 },
           handling: { speed: 0.98, accel: 0.85, steer: 0.8, grip: 0.95, mass: 1.6 },
-          extras(add, S2) {
+          extras(add, S3) {
             add(0, 1.3, -0.4, 0.08, 0.15, 0.6, YEL);
           }
         },
@@ -7981,12 +8108,12 @@ void main() {
           len: [-3, 3],
           hood: false,
           door: false,
-          parts(add, S2) {
+          parts(add, S3) {
             add(0, 1.4, 0, 1.8, 0.5, 5.6, TRIM2);
-            add(0, 2, 0.2, 2.2, 1, 4.8, S2.hex, "", "paint");
-            add(0, 2.3, -2.6, 2, 0.6, 1, S2.hex, "hood", "paint");
+            add(0, 2, 0.2, 2.2, 1, 4.8, S3.hex, "", "paint");
+            add(0, 2.3, -2.6, 2, 0.6, 1, S3.hex, "hood", "paint");
             add(0, 2.7, 0.8, 1.9, 0.8, 1.9, GLASS2, "glass");
-            add(0, 3.15, 0.8, 2, 0.14, 2, S2.hex, "", "paint");
+            add(0, 3.15, 0.8, 2, 0.14, 2, S3.hex, "", "paint");
             for (const sx of [-1, 1]) {
               add(sx * 1, 1.1, -2, 0.14, 1, 0.14, STEEL);
               add(sx * 1, 1.1, 2, 0.14, 1, 0.14, STEEL);
@@ -8013,14 +8140,14 @@ void main() {
           len: [-1.35, 1.3],
           hood: false,
           door: false,
-          parts(add, S2) {
-            add(0, 0.3, 0.05, 1, 0.12, 2.2, S2.hex, "", "paint");
-            add(0, 0.44, -0.85, 0.66, 0.22, 0.8, S2.hex, "hood", "paint");
-            add(0, 0.36, -1.22, 0.9, 0.12, 0.3, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 0.3, 0.05, 1, 0.12, 2.2, S3.hex, "", "paint");
+            add(0, 0.44, -0.85, 0.66, 0.22, 0.8, S3.hex, "hood", "paint");
+            add(0, 0.36, -1.22, 0.9, 0.12, 0.3, S3.hex, "", "paint");
             add(0, 0.5, -1.2, 0.36, 0.2, 0.05, WHITE2);
             add(0, 0.5, -1.23, 0.12, 0.12, 0.03, 1381914);
             for (const sx of [-1, 1]) {
-              add(sx * 0.55, 0.44, 0.05, 0.22, 0.3, 1.1, S2.hex, "", "paint");
+              add(sx * 0.55, 0.44, 0.05, 0.22, 0.3, 1.1, S3.hex, "", "paint");
               add(sx * 0.55, 0.44, 0.05, 0.24, 0.08, 1.12, DARK2);
             }
             add(0, 0.32, -1.38, 1.14, 0.14, 0.1, DARK2, "bumper_f");
@@ -8055,10 +8182,10 @@ void main() {
           len: [-3.9, 3.8],
           hood: false,
           door: false,
-          parts(add, S2) {
-            add(0, 1.4, 0, 2.5, 1.2, 7.4, S2.hex, "", "paint");
-            add(0, 1.2, -3.6, 2.3, 0.8, 0.5, S2.hex, "", "paint");
-            add(0, 2.2, -1.2, 2.4, 0.5, 3.6, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.4, 0, 2.5, 1.2, 7.4, S3.hex, "", "paint");
+            add(0, 1.2, -3.6, 2.3, 0.8, 0.5, S3.hex, "", "paint");
+            add(0, 2.2, -1.2, 2.4, 0.5, 3.6, S3.hex, "", "paint");
             add(0, 2, -3.2, 2, 0.4, 0.1, GLASS2, "glass");
             for (const sx of [-1, 1]) add(sx * 1.27, 1.9, -0.6, 0.04, 0.3, 0.5, GLASS2, "glass");
             add(0, 0.85, 0, 2.2, 0.4, 7.6, TRIM2);
@@ -8084,10 +8211,10 @@ void main() {
           len: [-2.5, 2.4],
           hood: true,
           door: false,
-          parts(add, S2) {
-            add(0, 0.45, -0.2, 0.7, 0.35, 3.6, S2.hex, "", "paint");
-            add(0, 0.5, -1.6, 0.5, 0.2, 1.4, S2.hex, "hood", "paint");
-            add(0, 0.75, 0.2, 0.5, 0.35, 0.8, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 0.45, -0.2, 0.7, 0.35, 3.6, S3.hex, "", "paint");
+            add(0, 0.5, -1.6, 0.5, 0.2, 1.4, S3.hex, "hood", "paint");
+            add(0, 0.75, 0.2, 0.5, 0.35, 0.8, S3.hex, "", "paint");
             add(0, 0.95, 0.4, 0.4, 0.3, 0.3, 14724201);
             add(0, 1.12, 0.4, 0.46, 0.18, 0.46, 1447963);
             add(0, 0.3, -2.35, 1.9, 0.08, 0.5, DARK2, "bumper_f");
@@ -8113,9 +8240,9 @@ void main() {
           len: [-2.5, 2.5],
           hood: false,
           door: false,
-          parts(add, S2) {
-            add(0, 1.2, -0.2, 2, 1.7, 4, S2.hex, "", "paint");
-            add(0, 0.75, -2, 1.9, 0.9, 0.9, S2.hex, "", "paint");
+          parts(add, S3) {
+            add(0, 1.2, -0.2, 2, 1.7, 4, S3.hex, "", "paint");
+            add(0, 0.75, -2, 1.9, 0.9, 0.9, S3.hex, "", "paint");
             add(0, 1.6, -1.7, 1.7, 0.7, 0.1, GLASS2, "glass");
             add(0.99, 1.5, 0.3, 0.05, 0.7, 1.6, WHITE2);
             add(1.15, 1.2, 0.3, 0.3, 0.06, 1.7, 14829082);
@@ -8176,7 +8303,7 @@ void main() {
               cabW: 1.72,
               stats: { engine: 1, protection: 2, life: 2 },
               handling: { speed: 0.8, accel: 0.8, steer: 0.9, grip: 0.85, mass: 1.1 },
-              extras(add, S2) {
+              extras(add, S3) {
                 add(0.97, 0.82, 0.55, 0.05, 0.55, 1.15, RUST, "door_r");
                 add(-0.35, 1.16, -1.3, 0.62, 0.03, 0.5, 9080210);
                 add(0.3, 1.16, -1.55, 0.3, 0.03, 0.34, 13214282);
@@ -8196,7 +8323,7 @@ void main() {
               stats: { engine: 4, protection: 2, life: 3 },
               handling: { speed: 1.12, accel: 1.18, steer: 1.1, grip: 1.12, mass: 0.95 },
               cabinScale: 1.6,
-              extras(add, S2) {
+              extras(add, S3) {
                 add(0, 0.85, -1.22, 0.34, 0.03, 1.1, WHITE3);
                 add(0, 0.862, 1.75, 0.34, 0.03, 0.5, WHITE3);
                 add(0, 1.05, 1.86, 1.62, 0.05, 0.3, TRIM3, "spoiler");
@@ -8220,7 +8347,7 @@ void main() {
               cabW: 1.6,
               stats: { engine: 5, protection: 2, life: 3 },
               handling: { speed: 1.32, accel: 1.35, steer: 1.18, grip: 1.3, mass: 0.85 },
-              extras(add, S2) {
+              extras(add, S3) {
                 add(0, 0.82, -1.3, 0.5, 0.03, 1.3, BLACK);
                 add(0, 0.875, 1.1, 0.5, 0.03, 0.9, BLACK);
                 for (const sx of [-1, 1]) {
@@ -8250,7 +8377,7 @@ void main() {
               cabW: 1.5,
               stats: { engine: 5, protection: 3, life: 5 },
               handling: { speed: 1.4, accel: 1.45, steer: 1.2, grip: 1.35, mass: 0.9 },
-              extras(add, S2) {
+              extras(add, S3) {
                 const NEON = 2676735;
                 add(0, 0.78, -1.35, 0.14, 0.03, 1.6, NEON);
                 add(0, 0.9, 1.2, 0.14, 0.03, 1.1, NEON);
@@ -8939,15 +9066,15 @@ void main() {
 
   // common/vehicles/build.js
   function resolveSpec(id, tier2 = 0) {
-    let raw = ALL[id];
-    if (!raw) throw new Error("V\xE9hicule inconnu : \xAB " + id + " \xBB. Disponibles : " + MODEL_IDS.join(", "));
+    let raw2 = ALL[id];
+    if (!raw2) throw new Error("V\xE9hicule inconnu : \xAB " + id + " \xBB. Disponibles : " + MODEL_IDS.join(", "));
     let t;
-    if (raw.tiers) {
-      t = Math.max(0, Math.min(raw.tiers.length - 1, tier2 | 0));
-      raw = { ...raw, ...raw.tiers[t], tier: t, tiers: void 0 };
+    if (raw2.tiers) {
+      t = Math.max(0, Math.min(raw2.tiers.length - 1, tier2 | 0));
+      raw2 = { ...raw2, ...raw2.tiers[t], tier: t, tiers: void 0 };
     }
     const chain = [];
-    for (let s = raw; s; s = s.base ? ALL[s.base] : null) chain.unshift(s);
+    for (let s = raw2; s; s = s.base ? ALL[s.base] : null) chain.unshift(s);
     const spec = Object.assign({}, ...chain);
     spec.id = id;
     spec.tier = t;
@@ -8973,14 +9100,14 @@ void main() {
     return t;
   }
   function buildTemplate(THREE2, spec, style, detailLen) {
-    const vox = style === "voxel", parts = [], S2 = { w: spec.w, hex: 16777215 };
+    const vox = style === "voxel", parts = [], S3 = { w: spec.w, hex: 16777215 };
     const add = (x, y, z, w2, h3, d, hex2, tag, layer) => parts.push(boxPart(THREE2, [x, y, z], [w2, h3, d], hex2, tag, layer));
     const w = spec.w, sill = spec.sill ?? 0.32;
     let zf, zb;
     const body = spec.body;
     if (body && spec.cabin && !spec.flatCabin) {
-      const ref = Math.min(...spec.cabin.map((p) => p[1]));
-      spec = { ...spec, cabin: spec.cabin.map(([z, y]) => [z, y > ref + 1e-6 ? ref + (y - ref) * (spec.cabinScale ?? 1.25) : y]) };
+      const ref2 = Math.min(...spec.cabin.map((p) => p[1]));
+      spec = { ...spec, cabin: spec.cabin.map(([z, y]) => [z, y > ref2 + 1e-6 ? ref2 + (y - ref2) * (spec.cabinScale ?? 1.25) : y]) };
     }
     if (body) {
       zf = body[0][0];
@@ -9018,17 +9145,17 @@ void main() {
       zf = spec.len[0];
       zb = spec.len[1];
     }
-    S2.zf = zf;
-    S2.zb = zb;
-    if (spec.parts) spec.parts(add, S2);
-    for (const ex of spec.extrasList) ex(add, S2);
+    S3.zf = zf;
+    S3.zb = zb;
+    if (spec.parts) spec.parts(add, S3);
+    for (const ex of spec.extrasList) ex(add, S3);
     const sideTop = (z) => body ? topAt(body, z) : sill + 1;
     if (body && spec.hood !== false && spec.cabin) {
       const z0 = zf + 0.4, z1 = Math.min(...spec.cabin.map((p) => p[0])) - 0.05;
       if (z1 > z0 + 0.4) {
         const y0 = sideTop(z0), y1 = sideTop(z1), L3 = Math.hypot(z1 - z0, y1 - y0);
         parts.push(boxPart(THREE2, [0, (y0 + y1) / 2 + 0.1 + 5e-3, (z0 + z1) / 2], [w - 0.28, 0.05, L3], 16777215, "hood", "paint", [-Math.atan2(y1 - y0, z1 - z0), 0, 0]));
-        S2.hood = [0, (y0 + y1) / 2 + 0.2, (z0 + z1) / 2];
+        S3.hood = [0, (y0 + y1) / 2 + 0.2, (z0 + z1) / 2];
       }
     }
     if (body && spec.door !== false && spec.cabin) {
@@ -9083,9 +9210,9 @@ void main() {
       Object.assign(interior, { zmin: z0, zmax: z1, top, belt, roofZ0: Math.min(...roofZ), roofZ1: Math.max(...roofZ) });
       if (!interior.eye) interior.eye = [-spec.cabW * 0.2, belt + 0.1 + 0.25, Math.min(Math.max(Math.min(...roofZ) + 0.35, z0 + 0.52 + 0.1 + 0.55), z1 - 0.45)];
     } else if (!interior.eye) interior.eye = [-w * 0.2, sill + (bb.maxY - sill) * 0.7, zf + (zb - zf) * 0.3];
-    const hoodExtent = [Math.max(0.5, w - 0.4), S2.hood ? Math.max(0.6, Math.min(1.4, (S2.hood[2] - zf) * 1.1)) : 0.9];
+    const hoodExtent = [Math.max(0.5, w - 0.4), S3.hood ? Math.max(0.6, Math.min(1.4, (S3.hood[2] - zf) * 1.1)) : 0.9];
     if (globalThis.RW_DEBUG_PARTS) globalThis.RW_DEBUG_PARTS[spec.id + "|" + style] = parts.map((p) => ({ tag: p.tag, layer: p.layer, pos: p.raw ? p.raw[0] : p.pos }));
-    return { spec, style, layers, wheels, dims: dims2, interior, lamps: { lx: spec.bike ? 0 : lx, ly, hz, tz }, hoodExtent, hoodAnchor: S2.hood || [0, sill + 0.6, zf + 0.9], triangles: Object.values(layers).reduce((a, l) => a + l.count / 3, 0) };
+    return { spec, style, layers, wheels, dims: dims2, interior, lamps: { lx: spec.bike ? 0 : lx, ly, hz, tz }, hoodExtent, hoodAnchor: S3.hood || [0, sill + 0.6, zf + 0.9], triangles: Object.values(layers).reduce((a, l) => a + l.count / 3, 0) };
   }
   function wheelGeometry(THREE2, r, width, style) {
     let m = wheelCache.get(THREE2);
@@ -10684,8 +10811,8 @@ void main() {
     return { root: root2, turret: turret2, muzzles, spin };
   }
   function createWeapon(ctx3, v, type, opts = {}) {
-    const THREE2 = ctx3.THREE, sys = weaponSystem(ctx3), fx2 = createFx(ctx3), S2 = WEAPON_STATS[type];
-    if (!S2) throw new Error("Arme inconnue : \xAB " + type + " \xBB. Disponibles : " + WEAPON_TYPES.join(", "));
+    const THREE2 = ctx3.THREE, sys = weaponSystem(ctx3), fx2 = createFx(ctx3), S3 = WEAPON_STATS[type];
+    if (!S3) throw new Error("Arme inconnue : \xAB " + type + " \xBB. Disponibles : " + WEAPON_TYPES.join(", "));
     const w = {
       type,
       slot: opts.slot || DEFAULT_SLOT[type],
@@ -10700,11 +10827,11 @@ void main() {
       aim: 0,
       get stats() {
         const o = {};
-        for (const k of Object.keys(S2)) o[k] = Array.isArray(S2[k]) && k !== "cost" ? S2[k][w.level - 1] : S2[k];
+        for (const k of Object.keys(S3)) o[k] = Array.isArray(S3[k]) && k !== "cost" ? S3[k][w.level - 1] : S3[k];
         return o;
       },
       upgradeCost() {
-        return w.level >= 5 ? null : S2.cost[w.level - 1];
+        return w.level >= 5 ? null : S3.cost[w.level - 1];
       },
       get passive() {
         return type === "lames" || type === "pointes";
@@ -13040,7 +13167,8 @@ ${K2.spin} vrille`);
     GS.setView(inside);
   }
   function setMode(m) {
-    if (m !== 0 && (GS.CITY.locksMode() || GS.onFoot || GS.gameOver)) return;
+    if (m === 0 && GS.cheat.fly && !GS.onFoot && !GS.gameOver) m = 1;
+    if (m !== 0 && (GS.CITY.locksMode() && !GS.cheat.fly || GS.onFoot || GS.gameOver)) return;
     const nf = m === 1, nd = m === 2;
     if (nf === GS.flying && nd === GS.dashing) return;
     GS.flying = nf;
@@ -13070,6 +13198,7 @@ ${K2.spin} vrille`);
       GS.buyShop((i + 9) % 10);
       return;
     }
+    if (GS.cheat.fly && !GS.flying && !GS.onFoot) setMode(1);
     if (inp.pressed("cruise")) GS.cruise = !GS.cruise;
     if (inp.pressed("brake") && !GS.flying && !GS.dashing) GS.cruise = false;
     if (inp.pressed("normal")) setMode(0);
@@ -13508,13 +13637,14 @@ ${K2.spin} vrille`);
   var init_save2 = __esm({
     "games/goofy/save/save.js"() {
       init_shared();
-      GS.cheat = { vmax: 0, nitro: false, god: false, nopolice: false };
+      GS.cheat = { vmax: 0, nitro: false, god: false, nopolice: false, fly: false };
       {
         const c = host.ctx.save.get("cheats", null) || {};
         GS.cheat.vmax = Math.max(0, Math.min(1500, +c.vmax || 0));
         GS.cheat.nitro = !!c.nitro;
         GS.cheat.god = !!c.god;
         GS.cheat.nopolice = !!c.nopolice;
+        GS.cheat.fly = !!c.fly;
       }
     }
   });
@@ -15845,7 +15975,37 @@ ${K2.spin} vrille`);
     mat.skinning = true;
     return { geometry: geo, material: mat, carrierName: meshes[0].name };
   }
+  function prepareStatic(THREE2, id, gltf) {
+    const spec = LIBRARY[id], scene2 = gltf.scene;
+    scene2.updateMatrixWorld(true);
+    const box = new THREE2.Box3().setFromObject(scene2), size = box.getSize(new THREE2.Vector3()), ctr = box.getCenter(new THREE2.Vector3());
+    const s = spec.len / Math.max(0.01, size.z), cf = Math.cos(spec.flip), P2 = [], N = [], K2 = [];
+    const v = new THREE2.Vector3(), nm = new THREE2.Matrix3();
+    scene2.traverse((o) => {
+      if (!o.isMesh) return;
+      const gm = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, a = gm.attributes, c = (Array.isArray(o.material) ? o.material[0] : o.material).color;
+      nm.getNormalMatrix(o.matrixWorld);
+      for (let i = 0; i < a.position.count; i++) {
+        v.fromBufferAttribute(a.position, i).applyMatrix4(o.matrixWorld);
+        const x = (v.x - ctr.x) * s, y = (v.y - box.min.y) * s, z = (v.z - ctr.z) * s;
+        P2.push(cf * x, y, cf * z);
+        v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize();
+        N.push(cf * v.x, v.y, cf * v.z);
+        K2.push(c.r, c.g, c.b);
+      }
+      if (gm !== o.geometry) gm.dispose();
+    });
+    const geo = new THREE2.BufferGeometry();
+    geo.setAttribute("position", new THREE2.BufferAttribute(new Float32Array(P2), 3));
+    geo.setAttribute("normal", new THREE2.BufferAttribute(new Float32Array(N), 3));
+    geo.setAttribute("color", new THREE2.BufferAttribute(new Float32Array(K2), 3));
+    geo.computeBoundingSphere();
+    geo.computeBoundingBox();
+    geo.userData.shared = true;
+    return { static: true, geo, length: spec.len, height: size.y * s, width: size.x * s, tris: P2.length / 9 | 0, meshes: 1 };
+  }
   function prepare(THREE2, id, gltf) {
+    if (LIBRARY[id].static) return prepareStatic(THREE2, id, gltf);
     const spec = LIBRARY[id], scene2 = gltf.scene;
     scene2.updateMatrixWorld(true);
     const box = new THREE2.Box3().setFromObject(scene2), size = box.getSize(new THREE2.Vector3()), ctr = box.getCenter(new THREE2.Vector3());
@@ -15890,9 +16050,30 @@ ${K2.spin} vrille`);
       return s.pending.get(id);
     }));
   }
+  function staticDef(THREE2, id) {
+    const spec = LIBRARY[id], m = store2(THREE2).done.get(id);
+    if (!m || !m.static) throw new Error("createCreature(" + id + ") : mod\xE8le pas encore charg\xE9 : appelle loadLibrary(THREE, ['" + id + "']) et attends la promesse");
+    const H = m.height, L = m.length;
+    return { geo: m.geo, tris: m.tris, def: {
+      rig: "static",
+      body: [],
+      upper: null,
+      head: null,
+      tail: null,
+      limbs: [],
+      roll: 0,
+      baseY: 0,
+      height: H,
+      length: L,
+      radius: Math.max(L, H) * 0.45,
+      zones: [{ n: "body", x: 0, y: H * 0.5, z: -L * 0.12, r: H * 0.34, m: 1 }, { n: "body", x: 0, y: H * 0.5, z: L * 0.22, r: H * 0.33, m: 1 }, { n: "head", x: 0, y: H * 0.78, z: -L * 0.4, r: H * 0.17, m: 2 }],
+      gait: { kind: spec.gait, stride: spec.stride, walk: spec.walk, run: spec.run, bob: Math.max(0.02, L * spec.bob), sway: spec.sway }
+    } };
+  }
   function createGlbCreature(THREE2, id, opts) {
     const o = opts || {}, spec = LIBRARY[id], m = store2(THREE2).done.get(id);
     if (!spec) throw new Error("createCreature : esp\xE8ce de biblioth\xE8que inconnue \xAB " + id + " \xBB");
+    if (spec.static) throw new Error("createGlbCreature : " + id + " n'a pas de squelette (cr\xE9ature ordinaire : createCreature)");
     if (!m) throw new Error("createCreature(" + id + ") : mod\xE8le pas encore charg\xE9 : appelle loadLibrary(THREE, ['" + id + "']) et attends la promesse");
     const scale = o.scale === void 0 ? 1 : o.scale, group = new THREE2.Group();
     group.name = "creature:" + id;
@@ -16114,7 +16295,7 @@ ${K2.spin} vrille`);
     mixer.update(Math.random() * 3);
     return C2;
   }
-  var TAU4, clamp12, LIBRARY, CLIPS, stores, store2, isLoaded;
+  var TAU4, clamp12, LIBRARY, FARM, DINO, S2, CLIPS, stores, store2, isLoaded;
   var init_glb2 = __esm({
     "common/creatures/glb.js"() {
       TAU4 = Math.PI * 2;
@@ -16133,6 +16314,23 @@ ${K2.spin} vrille`);
         lib_husky: { name: "Husky", file: "assets/bibliotheque/animaux-animes/Husky.glb", len: 1.1, walk: 1.5, run: 7, hp: 45, mass: 25, graze: false, behaves: "dog", biomes: ["city"], legacy: "husky" },
         lib_shiba: { name: "Shiba Inu", file: "assets/bibliotheque/animaux-animes/ShibaInu.glb", len: 0.95, walk: 1.4, run: 7, hp: 30, mass: 12, graze: false, behaves: "dog", biomes: ["city"], legacy: "shiba" }
       };
+      FARM = "assets/bibliotheque/animaux-ferme-statiques/";
+      DINO = "assets/bibliotheque/dinosaures-statiques/";
+      S2 = (name, file, len, walk, run, hp, mass, behaves, biomes, legacy, extra) => Object.assign({ name, file, len, walk, run, hp, mass, graze: false, behaves, biomes, legacy, static: true, gait: "sway", bob: 0.025, sway: 0.09, stride: len * 0.5, flip: Math.PI, kind: "animal" }, extra);
+      Object.assign(LIBRARY, {
+        lib_sheep: S2("Mouton", FARM + "Sheep.glb", 1.3, 1, 5, 55, 70, "sheep", ["plains"], "sheep", { graze: true }),
+        lib_pig: S2("Cochon", FARM + "Pig.glb", 1.4, 1, 5, 70, 110, "sheep", ["plains"], "pig", { graze: true }),
+        lib_llama: S2("Lama", FARM + "Llama.glb", 1.8, 1.2, 6, 70, 150, "sheep", ["mountain", "plains"], "llama", { graze: true }),
+        lib_zebra: S2("Z\xE8bre", FARM + "Zebra.glb", 2.3, 1.5, 9, 90, 350, "deer", ["plains"], "zebra", { graze: true }),
+        lib_pug: S2("Carlin", FARM + "Pug.glb", 0.7, 1.2, 6, 25, 8, "dog", ["city"], "pug", { bob: 0.04 }),
+        lib_para: S2("Parasaurolophus", DINO + "Parasaurolophus.glb", 7, 1.6, 6, 300, 2500, "cow", ["birch"], "dino", { graze: true, bob: 0.015, sway: 0.05 }),
+        // dinosaures hostiles : les monstres de biome de Goofy (tirés au sort comme les autres, voir BIOMES[x].dinos)
+        lib_trex: S2("Tyrannosaure", DINO + "Trex.glb", 10, 1.6, 7, 380, 3500, "cow", ["taiga"], "trex", { kind: "monster", bob: 0.015, sway: 0.05, blood: 8002074, resist: { ram: 0.5 } }),
+        lib_raptor: S2("V\xE9lociraptor", DINO + "Velociraptor.glb", 3.2, 2.2, 11, 110, 90, "cow", ["birch"], "raptor", { kind: "monster", gait: "hop", bob: 0.04, blood: 8002074 }),
+        lib_triceratops: S2("Tric\xE9ratops", DINO + "Triceratops.glb", 8, 1.4, 7, 420, 4500, "cow", ["plains"], "triceratops", { kind: "monster", bob: 0.015, sway: 0.05, blood: 8002074, resist: { bullet: 0.8, ram: 0.5 } }),
+        lib_stegosaurus: S2("St\xE9gosaure", DINO + "Stegosaurus.glb", 8, 1.2, 6, 360, 3200, "cow", ["desert"], "stegosaurus", { kind: "monster", bob: 0.015, sway: 0.05, blood: 8002074, resist: { bullet: 0.7, ram: 0.5 } }),
+        lib_apatosaurus: S2("Apatosaure", DINO + "Apatosaurus.glb", 20, 1.3, 5, 800, 15e3, "cow", ["mountain"], "apatosaurus", { kind: "monster", bob: 0.01, sway: 0.03, blood: 8002074, resist: { bullet: 0.5, ram: 0.4 } })
+      });
       CLIPS = { idle: [/^Idle$/], idle2: [/^Idle_2$/, /^Idle_Headlow$/, /^Idle_2_HeadLow$/], walk: [/^Walk$/], run: [/^Gallop$/], eat: [/^Eating$/], hit: [/HitReact1/], death: [/^Death$/], attack: [/^Attack/] };
       stores = /* @__PURE__ */ new WeakMap();
       store2 = (THREE2) => {
@@ -16143,7 +16341,7 @@ ${K2.spin} vrille`);
         }
         return s;
       };
-      isLoaded = (THREE2, id) => store2(THREE2).done.has(id);
+      isLoaded = (THREE2, id) => !!THREE2 && store2(THREE2).done.has(id);
     }
   });
 
@@ -16196,7 +16394,7 @@ ${K2.spin} vrille`);
         fish_small: ["Poisson", "ambient", [], 3, 1, fishSmall, { habitat: "water" }],
         fish_big: ["Grand poisson", "ambient", [], 2, 1, fishBig, { habitat: "water" }]
       };
-      for (const [id, L] of Object.entries(LIBRARY)) TABLE[id] = [L.name, "animal", L.biomes, 1, 1, null, { glb: true }];
+      for (const [id, L] of Object.entries(LIBRARY)) TABLE[id] = [L.name, L.kind || "animal", L.biomes, 1, 1, null, { glb: true, glbStatic: !!L.static }];
       GRAZERS = ["deer", "cow", "sheep", "ibex", "dahu", "hare"];
       RED = 10491928;
       COMBAT = {
@@ -16237,10 +16435,10 @@ ${K2.spin} vrille`);
       norm2 = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
       for (const id of Object.keys(TABLE)) {
         const [name, kind, biomes, variants, scale, build3, extra] = TABLE[id];
-        META[id] = { id, name, kind, biomes, variants, scale, build: build3, graze: GRAZERS.includes(id), habitat: extra && extra.habitat || "ground", insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit), glb: !!(extra && extra.glb) };
+        META[id] = { id, name, kind, biomes, variants, scale, build: build3, graze: GRAZERS.includes(id), habitat: extra && extra.habitat || "ground", insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit), glb: !!(extra && extra.glb), glbStatic: !!(extra && extra.glbStatic) };
         const cb = COMBAT[id] || {}, monster = kind === "monster" || kind === "spider";
         Object.assign(META[id], LIBRARY[id] ? { behaves: LIBRARY[id].behaves, legacy: LIBRARY[id].legacy, graze: !!LIBRARY[id].graze } : {});
-        Object.assign(META[id], { hp: LIBRARY[id] ? LIBRARY[id].hp : cb.hp || 10, mass: LIBRARY[id] ? LIBRARY[id].mass : cb.mass === void 0 ? 10 : cb.mass, blood: cb.blood || RED, resist: cb.resist || null, hit: cb.hit || (kind === "animal" ? 1.4 : kind === "ambient" ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
+        Object.assign(META[id], { hp: LIBRARY[id] ? LIBRARY[id].hp : cb.hp || 10, mass: LIBRARY[id] ? LIBRARY[id].mass : cb.mass === void 0 ? 10 : cb.mass, blood: LIBRARY[id] && LIBRARY[id].blood || cb.blood || RED, resist: LIBRARY[id] && LIBRARY[id].resist || cb.resist || null, hit: cb.hit || (kind === "animal" ? 1.4 : kind === "ambient" ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
         ALIASES[id] = id;
         if (!ALIASES[norm2(name)]) ALIASES[norm2(name)] = id;
       }
@@ -16287,14 +16485,14 @@ ${K2.spin} vrille`);
     ALIASES2[norm3(name)] = biomeId2;
   }
   var BIOMES, TUNING, ALIASES2, norm3;
-  var init_biomes = __esm({
+  var init_biomes2 = __esm({
     "common/creatures/biomes.js"() {
       BIOMES = {
-        taiga: { label: "Ta\xEFga", animals: [["deer", 3, [1, 4]], ["wolf", 2, [1, 3]]], monster: "wendigo", base: 0.16, timeBias: 0.7, spiderBase: 0.05 },
-        birch: { label: "For\xEAt de bouleaux", animals: [["hare", 3, [1, 3]], ["fox", 2, [1, 2]]], monster: "cursed_birch", base: 0.14, timeBias: 0.5, spiderBase: 0.07 },
-        desert: { label: "D\xE9sert", animals: [["lizard", 3, [1, 3]], ["scorpion", 2, [1, 3]]], monster: "sand_colossus", base: 0.15, timeBias: -0.6, spiderBase: 0.05 },
-        plains: { label: "Plaine", animals: [["cow", 3, [2, 4]], ["sheep", 3, [3, 6]]], monster: "mutant_cow", base: 0.12, timeBias: -0.2, spiderBase: 0.03 },
-        mountain: { label: "Montagne", animals: [["ibex", 3, [1, 3]], ["dahu", 2, [1, 2]]], monster: "rock_troll", base: 0.18, timeBias: 0.3, spiderBase: 0.07 },
+        taiga: { label: "Ta\xEFga", animals: [["deer", 3, [1, 4]], ["wolf", 2, [1, 3]]], monster: "wendigo", dino: "lib_trex", base: 0.16, timeBias: 0.7, spiderBase: 0.05 },
+        birch: { label: "For\xEAt de bouleaux", animals: [["hare", 3, [1, 3]], ["fox", 2, [1, 2]]], monster: "cursed_birch", dino: "lib_raptor", base: 0.14, timeBias: 0.5, spiderBase: 0.07 },
+        desert: { label: "D\xE9sert", animals: [["lizard", 3, [1, 3]], ["scorpion", 2, [1, 3]]], monster: "sand_colossus", dino: "lib_stegosaurus", base: 0.15, timeBias: -0.6, spiderBase: 0.05 },
+        plains: { label: "Plaine", animals: [["cow", 3, [2, 4]], ["sheep", 3, [3, 6]]], monster: "mutant_cow", dino: "lib_triceratops", base: 0.12, timeBias: -0.2, spiderBase: 0.03 },
+        mountain: { label: "Montagne", animals: [["ibex", 3, [1, 3]], ["dahu", 2, [1, 2]]], monster: "rock_troll", dino: "lib_apatosaurus", base: 0.18, timeBias: 0.3, spiderBase: 0.07 },
         city: { label: "Ville", animals: [["dog", 2, [1, 3]], ["pigeon", 4, [3, 7]]], monster: "rat_king", base: 0.12, timeBias: 0.8, spiderBase: 0.04 }
       };
       TUNING = {
@@ -16722,6 +16920,12 @@ ${K2.spin} vrille`);
     const e = env(THREE2), key = id + "|" + style + "|" + variant;
     let m = e.baked.get(key);
     if (m) return m;
+    if (META[id].glbStatic) {
+      const st = staticDef(THREE2, id);
+      m = { def: st.def, body: st.geo, head: null, tail: null, limbs: [], tris: st.tris };
+      e.baked.set(key, m);
+      return m;
+    }
     const def = META[id].build(variant);
     const unit = Math.max(0.035, def.height / 15);
     const bake = (parts) => bakeParts(THREE2, parts, style, unit);
@@ -16744,7 +16948,7 @@ ${K2.spin} vrille`);
     const id = resolveType(type);
     if (!id) throw new Error("createCreature : type inconnu \xAB " + type + " \xBB (voir listCreatures())");
     const style = opts.style === "voxel" ? "voxel" : "lowpoly", meta = META[id];
-    if (meta.glb) return createGlbCreature(THREE2, id, opts);
+    if (meta.glb && !meta.glbStatic) return createGlbCreature(THREE2, id, opts);
     const variant = (opts.variant | 0) % meta.variants, noMesh = !!opts._noMesh;
     const baked = bakeModel(THREE2, id, style, variant), def = baked.def, mat = sharedMaterial(THREE2, meta.unlit);
     const scale = (opts.scale === void 0 ? 1 : opts.scale) * (meta.scale || 1), shadows = opts.shadows !== false;
@@ -17041,6 +17245,11 @@ ${K2.spin} vrille`);
           rig.rotation.y = Math.sin(sw - 1.1) * sa * 0.3;
           rig.rotation.z = bk;
           rig.rotation.x = pt2;
+        } else if (k === "sway" || k === "hop") {
+          const hopping = k === "hop";
+          rig.position.y = def.baseY + (hopping ? Math.max(0, Math.sin(ph)) * bob * 3 : Math.abs(Math.sin(ph)) * bob);
+          rig.rotation.z = Math.sin(ph) * g.sway * A * (hopping ? 0.3 : 1);
+          pitch = rig.rotation.x = (hopping ? Math.cos(ph) * 0.2 : Math.sin(ph * 2) * 0.04) * A;
         } else if (k === "bound") {
           rig.position.y = def.baseY + Math.max(0, Math.sin(ph)) * bob * 3.5;
           pitch = rig.rotation.x = Math.cos(ph) * 0.22 * A;
@@ -17113,7 +17322,7 @@ ${K2.spin} vrille`);
       Object.defineProperty(L, "gone", { get: () => q.gone });
       detachables.push(q);
     });
-    if (!noMesh && opts.batch !== false) batch = batchRigidMeshes(THREE2, group, { name: "creature-skin", cacheKey: id + "|" + style + "|" + variant + "|" + scale.toFixed(3) });
+    if (!noMesh && opts.batch !== false && limbs.length) batch = batchRigidMeshes(THREE2, group, { name: "creature-skin", cacheKey: id + "|" + style + "|" + variant + "|" + scale.toFixed(3) });
     C2.update(0);
     return C2;
   }
@@ -17152,8 +17361,8 @@ ${K2.spin} vrille`);
   }
   function chanceOf(base, timeBias, c) {
     const { factors, max } = factorsOf(timeBias, c);
-    const raw = base * factors.time * factors.speed * factors.research * factors.difficulty * factors.money;
-    return { chance: clamp14(raw, 0, max), base, factors };
+    const raw2 = base * factors.time * factors.speed * factors.research * factors.difficulty * factors.money;
+    return { chance: clamp14(raw2, 0, max), base, factors };
   }
   function monsterChance(biome, context2) {
     const id = resolveBiome(biome), B2 = id && BIOMES[id];
@@ -17232,7 +17441,7 @@ ${K2.spin} vrille`);
         for (let k = 0; k < n; k++) {
           const at = place(tr[0], tr[1], 1.4);
           if (!at) break;
-          const type = kind === "monster" ? B2.monster : "spider";
+          const type = kind === "monster" ? c.dinos && B2.dino ? B2.dino : B2.monster : "spider";
           const t = { role: kind, type, variant: Math.floor(rng() * META[type].variants), x: at.x, y: ground3(at.x, at.z), z: at.z, yaw: faceYaw(ax - at.x, az - at.z), anim: "walk", chance: kind === "monster" ? m.chance : s.chance, roll, reason: c.force ? "forc\xE9" : c.decided ? "tracker" : "tirage", rule: explainChance(id, c) };
           plan.threats.push(t);
           if (!plan.threat) plan.threat = t;
@@ -17284,7 +17493,7 @@ ${K2.spin} vrille`);
   var TAU5, clamp14, lerp, num;
   var init_spawn = __esm({
     "common/creatures/spawn.js"() {
-      init_biomes();
+      init_biomes2();
       init_registry();
       init_creature();
       TAU5 = Math.PI * 2;
@@ -18356,6 +18565,12 @@ ${K2.spin} vrille`);
         mutant_cow: { style: "charge", sense: 90, dmg: 24, kind: "charge", range: 3.8, windup: 0.9, cd: 1.5, flank: 8 },
         rock_troll: { style: "lob", sense: 100, dmg: 26, kind: "smash", range: 4.8, windup: 0.7, cd: 1.4, flank: 10, rock: 18 },
         rat_king: { style: "skitter", sense: 80, dmg: 9, kind: "bite", range: 2.6, windup: 0.15, cd: 0.6, flank: 14 },
+        // dinosaures de la bibliothèque (modèles sans squelette, marche par code) : monstres de biome de Goofy, voir BIOMES[x].dino
+        lib_trex: { style: "charge", sense: 110, dmg: 34, kind: "bite", range: 7.5, windup: 0.8, cd: 2, flank: 6 },
+        lib_raptor: { style: "stalk", sense: 100, dmg: 12, kind: "claw", range: 3.6, windup: 0.3, cd: 0.8, flank: 18 },
+        lib_triceratops: { style: "charge", sense: 90, dmg: 30, kind: "charge", range: 6, windup: 1, cd: 1.8, flank: 8 },
+        lib_stegosaurus: { style: "slam", sense: 80, dmg: 28, kind: "swing", range: 7, windup: 0.9, cd: 2.2, flank: 4 },
+        lib_apatosaurus: { style: "slam", sense: 90, dmg: 40, kind: "slam", range: 14, windup: 1.4, cd: 3, flank: 2 },
         spider: { style: "leap", sense: 100, dmg: 12, kind: "bite", range: 4.2, windup: 0.7, cd: 1, flank: 16, leap: 16 }
       };
       REASONS = { tirage: 1, tracker: 1, joueur: 1 };
@@ -18367,7 +18582,7 @@ ${K2.spin} vrille`);
   var init_ambient = __esm({
     "common/creatures/ambient.js"() {
       init_crowd();
-      init_biomes();
+      init_biomes2();
       TAU9 = Math.PI * 2;
     }
   });
@@ -18376,7 +18591,7 @@ ${K2.spin} vrille`);
   var init_creatures = __esm({
     "common/creatures/index.js"() {
       init_registry();
-      init_biomes();
+      init_biomes2();
       init_creature();
       init_spawn();
       init_crowd();
@@ -18386,7 +18601,7 @@ ${K2.spin} vrille`);
       init_gore();
       init_threats();
       init_ambient();
-      init_biomes();
+      init_biomes2();
       init_registry();
     }
   });
@@ -18632,17 +18847,17 @@ ${K2.spin} vrille`);
       SPECIES_BY_BIOME = [
         ["lib_wolf", "lib_husky", "lib_fox"],
         ["lib_stag", "lib_deer", "lib_wolf", "lib_fox"],
-        ["lib_cow", "lib_bull", "lib_horse", "lib_horse_white"],
+        ["lib_cow", "lib_bull", "lib_horse", "lib_horse_white", "lib_sheep", "lib_pig", "lib_zebra"],
         ["lib_deer", "lib_stag", "lib_fox", "lib_wolf"],
         ["lib_fox", "lib_wolf"],
-        ["lib_horse", "lib_donkey", "lib_alpaca"],
+        ["lib_horse", "lib_donkey", "lib_alpaca", "lib_zebra", "lib_llama"],
         ["lib_donkey", "lib_alpaca"],
         ["lib_bull", "lib_donkey", "lib_alpaca"],
         ["lib_deer", "lib_fox", "lib_bull"],
         ["lib_deer", "lib_stag", "lib_fox"]
       ];
-      HERD = { lib_deer: 3, lib_stag: 2, lib_cow: 3, lib_bull: 2, lib_horse: 3, lib_horse_white: 2, lib_donkey: 2, lib_alpaca: 3, lib_wolf: 2, lib_fox: 2, lib_husky: 2, lib_shiba: 2 };
-      LEGACY_ID = { cow: "lib_cow", bull: "lib_bull", deer: "lib_deer", stag: "lib_stag", horse: "lib_horse", donkey: "lib_donkey", alpaca: "lib_alpaca", fox: "lib_fox", wolf: "lib_wolf", husky: "lib_husky", shiba: "lib_shiba" };
+      HERD = { lib_deer: 3, lib_stag: 2, lib_cow: 3, lib_bull: 2, lib_horse: 3, lib_horse_white: 2, lib_donkey: 2, lib_alpaca: 3, lib_wolf: 2, lib_fox: 2, lib_husky: 2, lib_shiba: 2, lib_sheep: 4, lib_pig: 2, lib_llama: 2, lib_zebra: 3 };
+      LEGACY_ID = { cow: "lib_cow", bull: "lib_bull", deer: "lib_deer", stag: "lib_stag", horse: "lib_horse", donkey: "lib_donkey", alpaca: "lib_alpaca", fox: "lib_fox", wolf: "lib_wolf", husky: "lib_husky", shiba: "lib_shiba", sheep: "lib_sheep", pig: "lib_pig", llama: "lib_llama", zebra: "lib_zebra" };
       loading = /* @__PURE__ */ new Set();
       auraGeo = new THREE.SphereGeometry(1, 14, 10);
       auraMats = [
@@ -19389,7 +19604,9 @@ ${K2.spin} vrille`);
       daylight: GS.daylight,
       speed: Math.hypot(GS.P.vx, GS.P.vz),
       money: GS.money,
-      difficulty: (GS.level - 1) / 6
+      difficulty: (GS.level - 1) / 6,
+      dinos: true
+      // le monstre du biome est un dinosaure de la bibliothèque (même règle de tirage)
     };
   }
   function spawnAnimals(biome) {
@@ -19405,6 +19622,11 @@ ${K2.spin} vrille`);
   function spawnMonsters(plan) {
     const th = plan.threat;
     if (!th || th.role !== "monster") return;
+    if (th.type.indexOf("lib_") === 0 && !isLoaded(THREE, th.type)) {
+      loadLibrary(THREE, [th.type]).then(() => spawnMonsters(plan)).catch(() => {
+      });
+      return;
+    }
     const extra = Math.min(3, Math.floor((GS.level - 1) / 2));
     let first = null;
     for (let k = 0; k <= extra; k++) {
@@ -19478,8 +19700,12 @@ ${K2.spin} vrille`);
       GS.tickWildlife = (dt) => {
         const id = biomeId();
         for (const ev of tracker.update(dt, Object.assign(context(), { biome: id }))) {
-          if (ev.type === "enter") spawnAnimals(ev.biome);
-          else if (ev.type === "threat") spawnMonsters(ev.plan);
+          if (ev.type === "enter") {
+            spawnAnimals(ev.biome);
+            const d = BIOMES[ev.biome] && BIOMES[ev.biome].dino;
+            if (d && !isLoaded(THREE, d)) loadLibrary(THREE, [d]).catch(() => {
+            });
+          } else if (ev.type === "threat") spawnMonsters(ev.plan);
         }
       };
     }
@@ -21392,10 +21618,10 @@ ${K2.spin} vrille`);
     }
     exitCar();
   }
-  function towToRoad(x, z, ref) {
+  function towToRoad(x, z, ref2) {
     const k = Math.round(x / ROAD_SP), zz = Math.round(z);
     let yaw = Math.atan(roadWd(zz, k));
-    if (Math.cos(ref - yaw) < 0) yaw += Math.PI;
+    if (Math.cos(ref2 - yaw) < 0) yaw += Math.PI;
     const side = Math.cos(yaw) > 0 ? 3.3 : -3.3;
     return { x: roadX(zz, k) + side, z: zz, yaw };
   }
@@ -21604,12 +21830,12 @@ ${K2.spin} vrille`);
   }
   function cnPick(bx, by, bz, range) {
     let best = null, bs = 1e9;
-    const test = (kind, ref, x, y, z, w) => {
+    const test = (kind, ref2, x, y, z, w) => {
       const d = Math.hypot(x - bx, z - bz);
       if (d > range || d < 3 || d * w >= bs) return;
       if (!losClear(bx, by, bz, x, y, z)) return;
       bs = d * w;
-      best = { kind, ref, x, y, z, d };
+      best = { kind, ref: ref2, x, y, z, d };
     };
     for (const o of officers) if (o.state !== "dead" && o.state !== "in" && !(o.c && o.c.leave)) test("officer", o, o.x, o.y + 1.2, o.z, 0.85);
     for (const c of cops) if (!c.dead && !c.leave && c.state !== "abandon") test("cop", c, c.x, c.y + 0.9, c.z, 1);
@@ -21912,16 +22138,17 @@ ${K2.spin} vrille`);
   function rows() {
     list.textContent = "";
     cars.forEach((f, i) => {
-      const owned = f.id === "evo" || save.cars.includes(f.id), here = save.car === f.id, locked = GS.level < levelNeeded(f);
+      const owned2 = f.id === "evo" || save.cars.includes(f.id), here = save.car === f.id, locked = GS.level < levelNeeded(f);
       const li = document.createElement("li");
-      li.className = "rw-row" + (i === cur ? " cur" : "") + (locked && !owned ? " lock" : "");
+      li.className = "rw-row" + (i === cur ? " cur" : "") + (locked && !owned2 ? " lock" : "");
       const n = document.createElement("span");
       n.textContent = f.id === "evo" ? "Ma voiture \xB7 " + OWN[GS.evo].nom : f.name;
       const r = document.createElement("i");
-      r.textContent = RAR[f.rarity].nom;
+      r.textContent = tierOf(f).nom;
+      r.style.color = tierOf(f).color;
       const p = document.createElement("b");
       p.className = "rw-val";
-      p.textContent = here ? "Choisie" : owned ? "\xC0 toi" : locked ? "Niveau " + levelNeeded(f) : fmt3(priceOf(f)) + " $";
+      p.textContent = here ? "Choisie" : owned2 ? "\xC0 toi" : locked ? "Niveau " + levelNeeded(f) : fmt3(priceOf(f)) + " $";
       li.append(n, r, p);
       li.onclick = () => {
         cur = i;
@@ -21934,8 +22161,8 @@ ${K2.spin} vrille`);
     $("gar-lead").textContent = cars[cur].name + " \xB7 moteur " + cars[cur].stats.engine + " \xB7 blindage " + cars[cur].stats.protection + " \xB7 vie " + cars[cur].stats.life + "   \u2014   Argent : " + fmt3(GS.money) + " $ \xB7 Niveau " + GS.level;
   }
   function act() {
-    const f = cars[cur], owned = f.id === "evo" || save.cars.includes(f.id);
-    if (!owned) {
+    const f = cars[cur], owned2 = f.id === "evo" || save.cars.includes(f.id);
+    if (!owned2) {
       if (GS.level < levelNeeded(f)) {
         host.ctx.ui.toast("Niveau " + levelNeeded(f) + " requis", { kind: "bad", duration: 1400 });
         rows();
@@ -21954,6 +22181,8 @@ ${K2.spin} vrille`);
     }
     save.car = f.id;
     swapModel(f.id);
+    GS.carStep = lvOf(f.id);
+    GS.carHp = Math.min(GS.carHp, GS.maxCarHp());
     GS.saveSoon();
     rows();
     paintProgress();
@@ -21978,7 +22207,7 @@ ${K2.spin} vrille`);
     GS.levelTxt = "Niveau " + GS.level + " \xB7 " + fmt3(GS.points) + " pts";
   }
   function checkEvolution() {
-    const want = GS.carStep >= STEP_MAX && (save.playT || 0) >= EVO_HOURS * 3600 ? 2 : GS.carStep >= 3 ? 1 : 0;
+    const want = lvOf("evo") >= STEP_MAX && (save.playT || 0) >= EVO_HOURS * 3600 ? 2 : lvOf("evo") >= 3 ? 1 : 0;
     if (want <= GS.evo) return;
     GS.evo = want;
     save.evo = want;
@@ -21987,12 +22216,52 @@ ${K2.spin} vrille`);
     showHint("\xC9VOLUTION \xB7 " + OWN[want].nom, 3e3);
     refreshOwn();
   }
-  var fmt3, LEVEL_AT, levelOf, STEP_MAX, EVO_HOURS, stepCost, RAR, cars, priceOf, levelNeeded, cur, gar, list, lastPg, spawnT, saveT;
+  function raw(f, lv, eq) {
+    const s = specOf(f), h3 = s.handling || {}, eng = s.stats.engine || 3, P2 = { ...PRESETS2.goofy, kSpeed: (h3.speed ?? 1) * (0.94 + 0.03 * eng), kAccel: (h3.accel ?? 1) * (0.9 + 0.05 * eng) };
+    const kS = P2.kSpeed * (eq.lev ? 1.2 : 1) * (eq.engine ? 1.12 : 1) * (1 + 0.035 * lv), kA = P2.kAccel * (eq.engine ? 1.25 : 1) * (1 + 0.06 * lv);
+    return { speed: P2.maxRoad * kS * 3.6, power: P2.accel * kA * (eq.cannon || eq.lev ? 1.15 : 1), life: 46 + 18 * (s.stats.life || 3) + (eq.armor ? 50 : 0) + 15 * lv, nitro: P2.nitroAccel * kA * P2.nitroMax * kS };
+  }
+  function buyCar(f) {
+    if (owned(f)) return true;
+    if (GS.level < levelNeeded(f)) {
+      host.ctx.ui.toast("Niveau " + levelNeeded(f) + " requis", { kind: "bad", duration: 1400 });
+      return false;
+    }
+    const c = priceOf(f);
+    if (GS.money < c) {
+      host.ctx.ui.toast("Il faut " + fmt3(c) + " $", { kind: "bad", duration: 1400 });
+      return false;
+    }
+    GS.money -= c;
+    GS.setMoney();
+    save.cars.push(f.id);
+    host.ctx.ui.toast(f.name + " d\xE9bloqu\xE9e !", { kind: "good", duration: 1800 });
+    GS.saveSoon();
+    return true;
+  }
+  function selectCar(f) {
+    if (!owned(f)) return false;
+    save.car = f.id;
+    swapModel(f.id);
+    GS.carStep = lvOf(f.id);
+    GS.carHp = Math.min(GS.carHp, GS.maxCarHp());
+    GS.saveSoon();
+    paintProgress();
+    return true;
+  }
+  function garageEffect(e) {
+    const f = cars.find((c) => c.id === save.car) || cars[0], lv = lvOf(f.id), eq = curEq(), a = { ...eq, [e.id]: false }, b = { ...eq, [e.id]: true };
+    const A = norm4(raw(f, lv, a)), B2 = norm4(raw(f, lv, b)), o = {};
+    for (const k in A) if (B2[k] !== A[k]) o[k] = B2[k] - A[k];
+    return o;
+  }
+  var fmt3, LEVEL_AT, levelOf, STEP_MAX, EVO_HOURS, stepCost, lvOf, TIERS3, tierOf, cars, priceOf, levelNeeded, cur, gar, list, lastPg, spawnT, saveT, EQUIP, hasEq, specOf, REF, ref, norm4, curEq, tierIdx, owned, sortedCars;
   var init_economy_3 = __esm({
     "games/goofy/economy/economy-3.js"() {
       init_shared();
       init_config();
       init_vehicles();
+      init_economy_2();
       init_player_1();
       fmt3 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
       LEVEL_AT = [0, 400, 1200, 3e3, 7e3, 15e3, 32e3, 7e4, 15e4, 32e4];
@@ -22018,7 +22287,10 @@ ${K2.spin} vrille`);
       STEP_MAX = 8;
       EVO_HOURS = 5;
       stepCost = (n) => Math.round(300 * Math.pow(2, n));
-      GS.carStep = Math.min(STEP_MAX, save.step || 0);
+      if (!save.carLv || typeof save.carLv !== "object") save.carLv = {};
+      if (save.step && !save.carLv.evo) save.carLv.evo = save.step;
+      lvOf = (id) => Math.min(STEP_MAX, save.carLv[id] || 0);
+      GS.carStep = lvOf(save.car || "evo");
       GS.carHp = GS.maxCarHp();
       GS.buyUpgrade = () => {
         if (!GS.started || GS.gameOver) return;
@@ -22034,16 +22306,23 @@ ${K2.spin} vrille`);
         GS.money -= c;
         GS.setMoney();
         GS.carStep++;
-        save.step = GS.carStep;
+        save.carLv[save.car || "evo"] = GS.carStep;
         GS.carHp = Math.min(GS.maxCarHp(), GS.carHp + 15);
         host.ctx.ui.toast("Voiture : \xE9tape " + GS.carStep + " / " + STEP_MAX + " (plus rapide, plus solide)", { kind: "good", duration: 2200 });
         GS.saveSoon();
         paintProgress();
       };
-      RAR = { common: { base: 600, lvl: 1, nom: "Commune" }, rare: { base: 5e3, lvl: 3, nom: "Rare" }, epic: { base: 25e3, lvl: 5, nom: "\xC9pique" }, legendary: { base: 1e5, lvl: 7, nom: "L\xE9gendaire" } };
+      TIERS3 = [
+        { id: "common", nom: "Commune", color: "#c9ced6", base: 600, lvl: 1 },
+        { id: "rare", nom: "Rare", color: "#4aa3ff", base: 5e3, lvl: 3 },
+        { id: "epic", nom: "\xC9pique", color: "#b060ff", base: 25e3, lvl: 5 },
+        { id: "mythic", nom: "Mythique", color: "#ff4d6d", base: 7e4, lvl: 7 },
+        { id: "legendary", nom: "L\xE9gendaire", color: "#ffb02e", base: 16e4, lvl: 9 }
+      ];
+      tierOf = (f) => TIERS3[{ common: 0, rare: 1, epic: 2 }[f.rarity] ?? (f.stats.engine + f.stats.protection + f.stats.life >= 12 ? 4 : 3)];
       cars = [{ id: "evo", name: "Ma voiture", rarity: "common", stats: { engine: 2, protection: 2, life: 3 } }].concat(listVehicles());
-      priceOf = (f) => Math.round(RAR[f.rarity].base * (0.6 + (f.stats.engine + f.stats.protection + f.stats.life) / 10) / 50) * 50;
-      levelNeeded = (f) => RAR[f.rarity].lvl;
+      priceOf = (f) => Math.round(tierOf(f).base * (0.6 + (f.stats.engine + f.stats.protection + f.stats.life) / 10) / 50) * 50;
+      levelNeeded = (f) => tierOf(f).lvl;
       if (!Array.isArray(save.cars)) save.cars = [];
       if (!save.car || save.car !== "evo" && !save.cars.includes(save.car)) save.car = "evo";
       cur = Math.max(0, cars.findIndex((f) => f.id === save.car));
@@ -22111,12 +22390,115 @@ ${K2.spin} vrille`);
         paintProgress();
       };
       GS.shopDirty = true;
+      EQUIP = [
+        // équipements de la boutique (SHOP) : les effets sont ceux du jeu (player-1 / player-3 / cannon)
+        { id: "armor", shop: "Blindage", icon: "shield", effect: { life: 50 } },
+        { id: "engine", shop: "Moteur renforc\xE9", icon: "engine", effect: { speed: 1.12, power: 1.25 } },
+        { id: "cannon", shop: "Canon automatique", icon: "fire", effect: { power: 1 } },
+        { id: "lev", shop: "Bolide X", icon: "car", effect: { speed: 1.2, life: 400 } }
+      ];
+      hasEq = (id) => id === "armor" ? GS.armorOn : id === "engine" ? GS.engineOn : id === "cannon" ? GS.cannonOn : GS.levOn;
+      specOf = (f) => vehicleInfo(f.id === "evo" ? OWN[GS.evo].model : f.id);
+      REF = null;
+      ref = () => REF || (REF = (() => {
+        const r = { speed: 1, power: 1, life: 1, nitro: 1 };
+        for (const f of cars) {
+          const x = raw(f, STEP_MAX, { armor: 1, engine: 1, cannon: 1, lev: 1 });
+          for (const k in r) r[k] = Math.max(r[k], x[k]);
+        }
+        return r;
+      })());
+      norm4 = (x) => {
+        const R2 = ref(), o = {};
+        for (const k in R2) o[k] = Math.max(0, Math.min(100, Math.round(100 * x[k] / R2[k])));
+        return o;
+      };
+      curEq = () => ({ armor: GS.armorOn, engine: GS.engineOn, cannon: GS.cannonOn, lev: GS.levOn });
+      tierIdx = (f) => TIERS3.indexOf(tierOf(f));
+      owned = (f) => f.id === "evo" || save.cars.includes(f.id);
+      sortedCars = () => cars.slice().sort((a, b) => tierIdx(a) - tierIdx(b) || priceOf(a) - priceOf(b));
+      GS.garage = () => {
+        const view = () => ({
+          cash: GS.money,
+          vehicleId: save.car,
+          vehicles: sortedCars().map((f) => {
+            const lv = lvOf(f.id), eq = curEq(), o = owned(f);
+            return {
+              id: f.id,
+              name: f.id === "evo" ? "Ma voiture \xB7 " + OWN[GS.evo].nom : f.name,
+              rarity: tierOf(f).id,
+              color: tierOf(f).color,
+              price: o ? 0 : priceOf(f),
+              owned: o,
+              locked: !o && GS.level < levelNeeded(f),
+              note: !o && GS.level < levelNeeded(f) ? "Niveau " + levelNeeded(f) : "",
+              level: lv,
+              maxLevel: STEP_MAX,
+              upgradePrice: lv >= STEP_MAX ? 0 : stepCost(lv),
+              stats: norm4(raw(f, lv, eq)),
+              statsNext: lv >= STEP_MAX ? void 0 : norm4(raw(f, lv + 1, eq))
+            };
+          }),
+          equipment: EQUIP.map((e) => {
+            const it = SHOP.find((s) => s.n === e.shop), g = it && it.gate ? it.gate() : "";
+            return { id: e.id, name: e.shop, icon: e.icon, price: it ? typeof it.cost === "function" ? it.cost() : it.cost : 0, owned: !!hasEq(e.id), equipped: !!hasEq(e.id), effect: garageEffect(e), note: !hasEq(e.id) && g ? String(g) : "" };
+          })
+        });
+        return {
+          ...view(),
+          onBuyVehicle: (v) => {
+            const f = cars.find((c) => c.id === v.id);
+            return !!f && !owned(f) && buyCar(f);
+          },
+          onSelectVehicle: (v) => {
+            const f = cars.find((c) => c.id === v.id);
+            return !!f && selectCar(f);
+          },
+          onUpgrade: (v) => {
+            const f = cars.find((c) => c.id === v.id);
+            if (!f || !owned(f)) return false;
+            if (save.car !== f.id) selectCar(f);
+            const n = GS.carStep;
+            GS.buyUpgrade();
+            return GS.carStep > n;
+          },
+          onBuyEquip: (e) => {
+            const i = SHOP.findIndex((s) => s.n === e.name);
+            if (i < 0 || hasEq(e.id)) return false;
+            GS.buyShop(i);
+            return !!hasEq(e.id);
+          },
+          onEquip: () => false,
+          // les équipements de Goofy sont permanents une fois achetés
+          refresh: view
+        };
+      };
+      GS.cheatUnlockAll = () => {
+        for (const f of cars) if (f.id !== "evo" && !save.cars.includes(f.id)) save.cars.push(f.id);
+        for (const f of cars) save.carLv[f.id] = STEP_MAX;
+        GS.carStep = lvOf(save.car);
+        if (GS.points < LEVEL_AT[LEVEL_AT.length - 1]) GS.addPoints(LEVEL_AT[LEVEL_AT.length - 1] - GS.points);
+        if (!GS.armorOn) GS.buyArmor();
+        if (!GS.engineOn) GS.buyEngine();
+        if (!GS.cannonOn) GS.buyCannon();
+        GS.levOn = true;
+        save.lev = true;
+        GS.evo = 2;
+        save.evo = 2;
+        refreshOwn();
+        GS.carHp = GS.maxCarHp();
+        GS.shopDirty = true;
+        paintCar();
+        paintProgress();
+        GS.saveSoon();
+        host.ctx.ui.toast("Tout est d\xE9bloqu\xE9", { kind: "good", duration: 2e3 });
+      };
     }
   });
 
   // games/goofy/ui/ui-1.js
   function persist() {
-    host.ctx.save.set("cheats", { vmax: GS.cheat.vmax, god: GS.cheat.god, nitro: GS.cheat.nitro, nopolice: GS.cheat.nopolice });
+    host.ctx.save.set("cheats", { vmax: GS.cheat.vmax, god: GS.cheat.god, nitro: GS.cheat.nitro, nopolice: GS.cheat.nopolice, fly: GS.cheat.fly });
   }
   function applyLevel() {
     GS.levOn = !!save.lev;
@@ -22196,6 +22578,67 @@ ${K2.spin} vrille`);
       close();
       GS.spawnBiomeMonster();
     };
+    const needGame = () => {
+      if (GS.started && GS.sky) return true;
+      say("Lance la partie d\u2019abord (Jouer).");
+      return false;
+    };
+    $2("ch-unlock").onclick = () => {
+      if (!GS.started) {
+        say("Lance la partie d\u2019abord (Jouer).");
+        return;
+      }
+      GS.cheatUnlockAll();
+      say("Tout est d\xE9bloqu\xE9.");
+    };
+    const WX = [["clear", "D\xE9gag\xE9"], ["partly", "\xC9claircies"], ["cloudy", "Nuageux"], ["overcast", "Couvert"], ["fog", "Brouillard"], ["rain", "Pluie"], ["storm", "Orage"], ["snow", "Neige"]];
+    for (const [k, lab] of WX) {
+      const b = document.createElement("button");
+      b.className = "rw-btn rw-btn--small";
+      b.textContent = lab;
+      b.onclick = () => {
+        if (!needGame()) return;
+        GS.sky.weather.set(k, { duration: 3 });
+        GS.sky.weather.auto(false);
+        $2("ch-wauto").checked = false;
+        say("M\xE9t\xE9o : " + lab + ".");
+      };
+      $2("ch-weather").appendChild(b);
+    }
+    $2("ch-wauto").addEventListener("input", () => {
+      if (GS.sky) GS.sky.weather.auto($2("ch-wauto").checked);
+    });
+    const setHour = (h3) => {
+      if (!needGame()) return;
+      GS.sky.setTime(h3);
+      $2("ch-hour").value = h3;
+      $2("ch-hourv").textContent = h3 + " h";
+    };
+    $2("ch-hour").addEventListener("input", () => setHour(+$2("ch-hour").value));
+    panel.querySelectorAll("[data-h]").forEach((b) => b.onclick = () => setHour(+b.dataset.h));
+    $2("ch-hfreeze").addEventListener("input", () => {
+      if (GS.sky) GS.sky.setTimeScale($2("ch-hfreeze").checked ? 0 : 1);
+    });
+    $2("ch-fly").checked = GS.cheat.fly;
+    $2("ch-fly").addEventListener("input", () => {
+      GS.cheat.fly = $2("ch-fly").checked;
+      persist();
+      say(GS.cheat.fly ? "Vol permanent activ\xE9." : "Vol permanent coup\xE9 (E pour voler).");
+    });
+    for (const v of listVehicles()) {
+      const o = document.createElement("option");
+      o.value = v.id;
+      o.textContent = v.name || v.id;
+      $2("ch-vsel").appendChild(o);
+    }
+    $2("ch-vspawn").onclick = () => {
+      if (!GS.started) {
+        say("Lance la partie d\u2019abord (Jouer).");
+        return;
+      }
+      swapModel($2("ch-vsel").value);
+      say("V\xE9hicule : " + $2("ch-vsel").selectedOptions[0].textContent + ".");
+    };
     $2("ch-close").onclick = close;
     panel.addEventListener("keydown", (e) => {
       if (e.key === "Escape") close();
@@ -22221,6 +22664,7 @@ ${K2.spin} vrille`);
     "games/goofy/ui/ui-1.js"() {
       init_shared();
       init_player_1();
+      init_vehicles();
       init_player_3();
       $2 = (id) => document.getElementById(id);
       fmt4 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -22343,15 +22787,15 @@ ${K2.spin} vrille`);
   // games/goofy/shop/shop.js
   function items() {
     return SHOP.map((it, i) => {
-      const owned = it.own ? !!it.own() : false;
-      const gate = !owned && it.gate ? it.gate() : "";
+      const owned2 = it.own ? !!it.own() : false;
+      const gate = !owned2 && it.gate ? it.gate() : "";
       const price = costOf2(it);
       const repairNothing = !!it.pay && !(price > 0);
       return {
         id: i,
         name: it.n,
         price,
-        owned,
+        owned: owned2,
         icon: ICON[it.n],
         locked: !!gate || repairNothing,
         note: gate ? String(gate) : repairNothing ? "Rien \xE0 r\xE9parer" : it.pay ? "Le prix suit les d\xE9g\xE2ts" : ""
@@ -22586,6 +23030,14 @@ ${K2.spin} vrille`);
   }
   function updateHud() {
     installShop();
+    {
+      const gs = host.ctx.getShop;
+      if (gs && !gs.wrapped) {
+        const w = () => ({ ...gs(), garage: GS.garage() });
+        w.wrapped = true;
+        host.ctx.getShop = w;
+      }
+    }
     const hud = host.ctx.ui.hud;
     const spdH = Math.hypot(GS.P.vx, GS.P.vz);
     hud.set("speed", Math.round(spdH * 3.6));

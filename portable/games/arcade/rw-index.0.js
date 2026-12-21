@@ -3540,6 +3540,60 @@
     }
   });
 
+  // common/sky/biomes.js
+  function createBiomeClimate(THREE) {
+    const cur = { hazeAmt: FALLBACK.hazeAmt, view: 1, cold: 0 }, haze = new THREE.Color(...FALLBACK.haze);
+    const goal = { hazeAmt: FALLBACK.hazeAmt, view: 1, cold: 0 }, goalHaze = new THREE.Color(...FALLBACK.haze);
+    let id = "plains";
+    return {
+      cur,
+      haze,
+      get id() {
+        return id;
+      },
+      set(next) {
+        const c = climateOf(next);
+        id = BIOME_CLIMATES[next] ? next : "plains";
+        goal.hazeAmt = c.hazeAmt;
+        goal.view = c.view;
+        goal.cold = c.cold ? 1 : 0;
+        goalHaze.setRGB(...c.haze);
+        return c;
+      },
+      /** Retourne true tant que quelque chose bouge encore (le ciel sait alors qu'il doit se recalculer). */
+      update(dt) {
+        const k = 1 - Math.exp(-dt / 2.6);
+        cur.hazeAmt += (goal.hazeAmt - cur.hazeAmt) * k;
+        cur.view += (goal.view - cur.view) * k;
+        cur.cold += (goal.cold - cur.cold) * k;
+        haze.lerp(goalHaze, k);
+        return Math.abs(goal.hazeAmt - cur.hazeAmt) + Math.abs(goal.view - cur.view) + Math.abs(goal.cold - cur.cold) > 3e-3;
+      }
+    };
+  }
+  var BIOME_CLIMATES, FALLBACK, climateOf;
+  var init_biomes = __esm({
+    "common/sky/biomes.js"() {
+      BIOME_CLIMATES = {
+        ocean: { haze: [0.72, 0.83, 0.93], hazeAmt: 0.26, view: 1, bias: { partly: 1.3, fog: 1.2, storm: 1.3 } },
+        beach: { haze: [0.8, 0.88, 0.95], hazeAmt: 0.24, view: 1, bias: { clear: 1.5, partly: 1.2, rain: 0.6 } },
+        plains: { haze: [0.8, 0.86, 0.92], hazeAmt: 0.06, view: 1, bias: {} },
+        forest: { haze: [0.78, 0.88, 0.82], hazeAmt: 0.2, view: 0.92, bias: { rain: 1.4, fog: 1.5, clear: 0.8 } },
+        birch: { haze: [0.84, 0.9, 0.84], hazeAmt: 0.18, view: 0.94, bias: { fog: 1.3, partly: 1.2 } },
+        taiga: { haze: [0.82, 0.88, 0.95], hazeAmt: 0.3, view: 0.86, cold: true, bias: { overcast: 1.5, fog: 1.6, snow: 2.5, rain: 0.3, storm: 0 } },
+        tundra: { haze: [0.86, 0.91, 0.98], hazeAmt: 0.38, view: 0.8, cold: true, bias: { overcast: 1.6, fog: 1.8, snow: 3, rain: 0, storm: 0, clear: 0.8 } },
+        snow: { haze: [0.86, 0.91, 0.98], hazeAmt: 0.36, view: 0.82, cold: true, bias: { overcast: 1.5, fog: 1.4, snow: 3, rain: 0, storm: 0 } },
+        desert: { haze: [0.95, 0.83, 0.62], hazeAmt: 0.5, view: 0.92, bias: { clear: 2.4, partly: 1.2, cloudy: 0.5, overcast: 0.2, rain: 0, storm: 0, fog: 0.1 } },
+        badlands: { haze: [0.93, 0.74, 0.56], hazeAmt: 0.48, view: 0.92, bias: { clear: 2, partly: 1.2, overcast: 0.3, rain: 0.1, storm: 0.2, fog: 0.2 } },
+        savanna: { haze: [0.95, 0.87, 0.68], hazeAmt: 0.32, view: 0.96, bias: { clear: 1.7, partly: 1.2, rain: 0.7, fog: 0.3 } },
+        jungle: { haze: [0.66, 0.83, 0.7], hazeAmt: 0.44, view: 0.74, bias: { rain: 2.3, storm: 1.7, fog: 2.5, overcast: 1.4, clear: 0.4 } },
+        swamp: { haze: [0.72, 0.82, 0.66], hazeAmt: 0.48, view: 0.62, bias: { fog: 3, rain: 1.4, overcast: 1.4, clear: 0.3, partly: 0.6 } }
+      };
+      FALLBACK = BIOME_CLIMATES.plains;
+      climateOf = (id) => BIOME_CLIMATES[id] || FALLBACK;
+    }
+  });
+
   // common/sky/plan.js
   function buildCurve(plan, dayLengthSec) {
     const pts = plan.map((p) => ({
@@ -4305,14 +4359,26 @@ void main() {
     let t = 1, duration = 1;
     let autoOn = false, autoCfg = { minSec: 70, maxSec: 200, snow: false }, hold = 0;
     let wetness = 0, snowCover = 0;
+    let climate = { bias: null, cold: false };
     function pick(table) {
+      const wts = [];
       let sum = 0;
-      for (const k in table) if (k !== "snow" || autoCfg.snow) sum += table[k];
-      let r = rnd() * sum;
       for (const k in table) {
-        if (k === "snow" && !autoCfg.snow) continue;
-        r -= table[k];
-        if (r <= 0) return k;
+        let key4 = k, wt = table[k], bias = climate.bias;
+        if (climate.cold && k === "rain") {
+          key4 = "snow";
+          wt *= (bias && bias.snow) ?? 1;
+        } else if (k === "snow" && !autoCfg.snow && !climate.cold) continue;
+        else if (bias && bias[k] !== void 0) wt *= bias[k];
+        if (wt > 0) {
+          wts.push(key4, wt);
+          sum += wt;
+        }
+      }
+      let r = rnd() * sum;
+      for (let i = 0; i < wts.length; i += 2) {
+        r -= wts[i + 1];
+        if (r <= 0) return wts[i];
       }
       return "partly";
     }
@@ -4391,6 +4457,17 @@ void main() {
       },
       get automatic() {
         return autoOn;
+      },
+      /** Climat du biome : { bias: { rain: 0, clear: 2, … }, cold }. En mode automatique, une météo devenue impossible (pluie dans le désert) se dissipe en ~25 s. */
+      setClimate(c) {
+        climate = { bias: c && c.bias || null, cold: !!(c && c.cold) };
+        if (!autoOn) return;
+        const bad = (k) => climate.bias && climate.bias[k] === 0 || climate.cold && (k === "rain" || k === "storm") || !climate.cold && k === "snow" && !autoCfg.snow;
+        if (bad(target)) {
+          let n = pick(NEXT[target] || NEXT.cloudy);
+          if (bad(n) || n === target) n = "partly";
+          w.set(n, { duration: 22 + rnd() * 10 });
+        }
       },
       update(dt) {
         if (t < 1) {
@@ -4786,7 +4863,7 @@ void main() {
     group.add(...rig.lights);
     rig.configure(tier());
     if (!ctx2.scene.background || !ctx2.scene.background.isColor) ctx2.scene.background = new THREE.Color();
-    let ownFog = false, fogScale = 1, camDist = 0;
+    let ownFog = false, fogScale = 1, camDist = 0, drawDist = 0;
     if (opts.fog !== false && !ctx2.scene.fog) {
       ctx2.scene.fog = new THREE.Fog(16777215, 100, 500);
       ownFog = true;
@@ -4795,8 +4872,14 @@ void main() {
       const f = ctx2.scene.fog;
       if (!f || !f.isFog || opts.fogRange === false) return;
       const vd = tier().viewDistance || 500;
-      f.near = vd * 0.38 * fogScale + camDist;
-      f.far = vd * 0.97 * fogScale + camDist;
+      let near = vd * 0.38 * fogScale, far = vd * 0.97 * fogScale;
+      if (drawDist > 0 && far > drawDist * 0.94) {
+        const k = drawDist * 0.94 / far;
+        near *= k;
+        far *= k;
+      }
+      f.near = near + camDist;
+      f.far = far + camDist;
     };
     fogRange();
     ctx2.scene.add(group);
@@ -4805,7 +4888,8 @@ void main() {
     const lightDir = new THREE.Vector3(0, 1, 0);
     const tmp = new THREE.Vector3(), tmpB = new THREE.Vector3(), moonRight = new THREE.Vector3(), moonUp = new THREE.Vector3();
     const groundDay = new THREE.Color(9207646), groundNight = new THREE.Color(1448484), white = new THREE.Color(1, 1, 1);
-    const tmpCol = new THREE.Color(), fogCol = new THREE.Color();
+    const tmpCol = new THREE.Color(), fogCol = new THREE.Color(), hazeCol = new THREE.Color();
+    const climate = createBiomeClimate(THREE);
     const look = { color: new THREE.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
     const moonPhase = clamp3(opts.moonPhase ?? 0.8, 0, 1);
@@ -4837,6 +4921,11 @@ void main() {
       const dusk = clamp3(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
       const W2 = weather.params, ov = W2.overcast, dk = W2.dark, fogAmt = clamp3(1 - W2.fog, 0, 1);
+      if (!flat && climate.cur.hazeAmt > 4e-3) {
+        const lh0 = lum(p.hor), lt0 = Math.max(lum(climate.haze), 0.05);
+        hazeCol.copy(climate.haze).multiplyScalar(lh0 / lt0);
+        p.hor.lerp(hazeCol, climate.cur.hazeAmt * (1 - 0.55 * ov));
+      }
       if (ov > 1e-3 || dk > 1e-3) {
         const lt = lum(p.top), lh = lum(p.hor), lc = lum(p.cloudLit), ls = lum(p.cloudShade);
         toGrey(p.top, ov, (lt + lh) * 0.5, 0.97, 1, 1.06);
@@ -4898,12 +4987,16 @@ void main() {
       fogCol.copy(p.hor);
       if (fogAmt > 1e-3) toGrey(fogCol, clamp3(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
       fogCol.multiplyScalar(1 - 0.3 * dk);
+      if (!flat && climate.cur.hazeAmt > 4e-3 && fogAmt > 1e-3) {
+        tmpCol.copy(climate.haze).multiplyScalar(lum(fogCol) / Math.max(lum(climate.haze), 0.05));
+        fogCol.lerp(tmpCol, clamp3(climate.cur.hazeAmt * 1.5, 0, 0.7) * Math.min(1, fogAmt * 1.4));
+      }
       if (!flat) fogCol.lerp(pal.glow, dusk * 0.14 * (1 - fogAmt));
       U.uFogCol.value.copy(fogCol);
       U.uFog.value = clamp3(fogAmt * 1.1, 0, 1);
       pal.work(p.hor, ctx2.scene.background);
       if (ctx2.scene.fog) pal.work(fogCol, ctx2.scene.fog.color);
-      fogScale = W2.fog;
+      fogScale = W2.fog * climate.cur.view;
       fogRange();
       const sunDay = opts.sunIntensity ?? (flat ? 1.25 : 0.85);
       const sunI = sunDay * Math.pow(daylight, 0.9) * (1 - W2.sunDim);
@@ -4986,6 +5079,22 @@ void main() {
       get shadowsHalfRate() {
         return rig.halfRate;
       },
+      /** Biome sous le joueur (identifiants de `common/world`, plus `tundra`) : teinte de la brume, distance de vue, tendances de la météo automatique, pluie → neige par grand froid.
+       *  À appeler quand le biome change (ou chaque seconde : un biome identique ne coûte rien). Fondu en ~6 s. */
+      setBiome(id) {
+        if (id === climate.id && id !== void 0) return;
+        const c = climate.set(id);
+        weather.setClimate({ bias: c.bias, cold: !!c.cold });
+        dirty = true;
+      },
+      get biome() {
+        return climate.id;
+      },
+      /** Distance (m) à laquelle le monde fait apparaître le décor : la brume se ferme juste avant (0 = ne rien faire). */
+      setDrawDistance(m) {
+        drawDist = Math.max(0, +m || 0);
+        fogRange();
+      },
       /** Règle l'heure (0–24) immédiatement. */
       setTime(h2) {
         clock.setHour(h2);
@@ -5016,6 +5125,7 @@ void main() {
       update(dt) {
         clock.advance(dt);
         weather.update(dt);
+        if (climate.update(dt)) dirty = true;
         elapsed += dt;
         U.uTime.value = elapsed % 1e5;
         U.uWind.value.set(4e-3 + 0.012 * weather.wind, 15e-4 + 4e-3 * weather.wind);
@@ -5077,6 +5187,7 @@ void main() {
   var clamp3, ss, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
   var init_sky = __esm({
     "common/sky/index.js"() {
+      init_biomes();
       init_plan();
       init_palette();
       init_dome();
@@ -5089,6 +5200,7 @@ void main() {
       init_weather();
       init_debug2();
       init_beams();
+      init_biomes();
       init_nightlights();
       clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
       ss = (a, b, x) => {
