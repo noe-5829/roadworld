@@ -20,3 +20,4 @@
 - **Pas de code inventé quand une ressource existe** : personnages, véhicules, objets viennent de `assets/bibliotheque` ou d'un modèle libre de droits ; on ne fait coder à l'IA que ce qui n'existe pas.
 - **Le jeu doit tourner sur un PC de bureautique** (Windows 11 ordinaire), pas seulement sur un M1.
 - **Les triches sont un outil de test** : la progression normale doit être assez agréable pour qu'on n'ait pas envie de tricher.
+- **Quand ta liste est vide** : ouvre `docs/CONSIGNES/RESERVE-DE-TRAVAIL.md` et prends la première tâche non faite de ta section. Mentionne dans ton message le numéro de ta livraison (le chef les liste dans `docs/LIVRAISONS.md`).
