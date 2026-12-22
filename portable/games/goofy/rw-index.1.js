@@ -697,12 +697,12 @@
     const maxAniso = renderer2 && renderer2.capabilities ? Math.min(4, renderer2.capabilities.getMaxAnisotropy()) : 1;
     const describe2 = (e) => e && e.message || e && e.type || String(e);
     function ensureGLTFLoader2() {
-      if (THREE2.GLTFLoader) return Promise.resolve();
+      if (THREE2.GLTFLoader && window.MeshoptDecoder) return Promise.resolve();
       if (!gltfLoaderPromise) {
         gltfLoaderPromise = new Promise((res, rej) => {
           const s = document.createElement("script");
           s.src = GLTF_URL;
-          s.onload = () => THREE2.GLTFLoader ? res() : rej(new Error("GLTFLoader charg\xE9 mais THREE.GLTFLoader absent (mauvaise version ? il faut celui de three r128)"));
+          s.onload = () => THREE2.GLTFLoader ? loadScript(MESHOPT_URL).then(res) : rej(new Error("GLTFLoader charg\xE9 mais THREE.GLTFLoader absent (mauvaise version ? il faut celui de three r128)"));
           s.onerror = () => rej(new Error("GLTFLoader introuvable : le fichier vendor/three/GLTFLoader.js manque (voir docs/requests/1-chef-gltfloader.md)"));
           document.head.appendChild(s);
         });
@@ -744,7 +744,7 @@
           p = fetchOk(e.url, "son").then((r) => r.arrayBuffer()).then((b) => deps.decodeAudio(b));
           break;
         case "gltf":
-          p = ensureGLTFLoader2().then(() => new Promise((res, rej) => new THREE2.GLTFLoader().load(
+          p = ensureGLTFLoader2().then(() => new Promise((res, rej) => newGLTFLoader(THREE2).load(
             e.url,
             res,
             void 0,
@@ -975,10 +975,23 @@
     };
     return api;
   }
-  var GLTF_URL, CONCURRENCY;
+  var GLTF_URL, MESHOPT_URL, loadScript, newGLTFLoader, CONCURRENCY;
   var init_loader = __esm({
     "common/core/loader.js"() {
       GLTF_URL = new URL("../../vendor/three/GLTFLoader.js", window.__RW_BASE + "common/core/loader.js").href;
+      MESHOPT_URL = new URL("../../vendor/meshopt/meshopt_decoder.js", window.__RW_BASE + "common/core/loader.js").href;
+      loadScript = (url) => new Promise((res) => {
+        if (window.MeshoptDecoder) return res();
+        const s = document.createElement("script");
+        s.src = url;
+        s.onload = s.onerror = () => res();
+        document.head.appendChild(s);
+      });
+      newGLTFLoader = (THREE2) => {
+        const l = new THREE2.GLTFLoader();
+        if (window.MeshoptDecoder) l.setMeshoptDecoder(window.MeshoptDecoder);
+        return l;
+      };
       CONCURRENCY = 4;
     }
   });
@@ -15958,12 +15971,12 @@ ${K2.spin} vrille`);
 
   // common/creatures/glb.js
   function ensureGLTFLoader(THREE2, s) {
-    if (THREE2.GLTFLoader) return Promise.resolve();
+    if (THREE2.GLTFLoader && window.MeshoptDecoder) return Promise.resolve();
     if (!s.script) {
       s.script = new Promise((res, rej) => {
         const el2 = document.createElement("script");
         el2.src = new URL("../../vendor/three/GLTFLoader.js", window.__RW_BASE + "common/creatures/glb.js").href;
-        el2.onload = () => THREE2.GLTFLoader ? res() : rej(new Error("GLTFLoader absent apr\xE8s chargement"));
+        el2.onload = () => THREE2.GLTFLoader ? loadScript2(new URL("../../vendor/meshopt/meshopt_decoder.js", window.__RW_BASE + "common/creatures/glb.js").href).then(res) : rej(new Error("GLTFLoader absent apr\xE8s chargement"));
         el2.onerror = () => rej(new Error("vendor/three/GLTFLoader.js introuvable"));
         document.head.appendChild(el2);
       });
@@ -16097,7 +16110,10 @@ ${K2.spin} vrille`);
       if (s.done.has(id)) return Promise.resolve(id);
       if (!s.pending.has(id)) {
         const p = ensureGLTFLoader(THREE2, s).then(() => new Promise((res, rej) => {
-          if (!s.loader) s.loader = new THREE2.GLTFLoader();
+          if (!s.loader) {
+            s.loader = new THREE2.GLTFLoader();
+            if (window.MeshoptDecoder) s.loader.setMeshoptDecoder(window.MeshoptDecoder);
+          }
           s.loader.load(new URL("../../" + LIBRARY[id].file, window.__RW_BASE + "common/creatures/glb.js").href, res, void 0, rej);
         })).then((g) => {
           s.done.set(id, prepare(THREE2, id, g));
@@ -16355,7 +16371,7 @@ ${K2.spin} vrille`);
     mixer.update(Math.random() * 3);
     return C2;
   }
-  var TAU4, clamp12, LIBRARY, FARM, DINO, S2, CLIPS, stores, store2, isLoaded;
+  var TAU4, clamp12, LIBRARY, FARM, DINO, S2, CLIPS, stores, store2, loadScript2, isLoaded;
   var init_glb2 = __esm({
     "common/creatures/glb.js"() {
       TAU4 = Math.PI * 2;
@@ -16401,6 +16417,13 @@ ${K2.spin} vrille`);
         }
         return s;
       };
+      loadScript2 = (url) => new Promise((res) => {
+        if (window.MeshoptDecoder) return res();
+        const el2 = document.createElement("script");
+        el2.src = url;
+        el2.onload = el2.onerror = () => res();
+        document.head.appendChild(el2);
+      });
       isLoaded = (THREE2, id) => !!THREE2 && store2(THREE2).done.has(id);
     }
   });

@@ -54,12 +54,13 @@ const CLIPS = { idle: [/^Idle$/], idle2: [/^Idle_2$/, /^Idle_Headlow$/, /^Idle_2
 const stores = new WeakMap();                                      // THREE → { done: Map(id → modèle préparé), pending: Map(id → promesse) }
 const store = (THREE) => { let s = stores.get(THREE); if (!s) { s = { done: new Map(), pending: new Map(), loader: null, script: null }; stores.set(THREE, s); } return s; };
 
+const loadScript = (url) => new Promise((res) => { if (window.MeshoptDecoder) return res(); const el = document.createElement('script'); el.src = url; el.onload = el.onerror = () => res(); document.head.appendChild(el); });
 function ensureGLTFLoader(THREE, s) {                               // GLTFLoader (script classique de vendor/) chargé une seule fois, à la demande
-  if (THREE.GLTFLoader) return Promise.resolve();
+  if (THREE.GLTFLoader && window.MeshoptDecoder) return Promise.resolve();
   if (!s.script) {
     s.script = new Promise((res, rej) => {
       const el = document.createElement('script'); el.src = new URL('../../vendor/three/GLTFLoader.js', import.meta.url).href;
-      el.onload = () => (THREE.GLTFLoader ? res() : rej(new Error('GLTFLoader absent après chargement')));
+      el.onload = () => (THREE.GLTFLoader ? loadScript(new URL('../../vendor/meshopt/meshopt_decoder.js', import.meta.url).href).then(res) : rej(new Error('GLTFLoader absent après chargement')));
       el.onerror = () => rej(new Error('vendor/three/GLTFLoader.js introuvable'));
       document.head.appendChild(el);
     });
@@ -158,7 +159,7 @@ export function loadLibrary(THREE, ids) {
     if (s.done.has(id)) return Promise.resolve(id);
     if (!s.pending.has(id)) {
       const p = ensureGLTFLoader(THREE, s).then(() => new Promise((res, rej) => {
-        if (!s.loader) s.loader = new THREE.GLTFLoader();
+        if (!s.loader) { s.loader = new THREE.GLTFLoader(); if (window.MeshoptDecoder) s.loader.setMeshoptDecoder(window.MeshoptDecoder); }
         s.loader.load(new URL('../../' + LIBRARY[id].file, import.meta.url).href, res, undefined, rej);
       })).then((g) => { s.done.set(id, prepare(THREE, id, g)); s.pending.delete(id); return id; });
       p.catch(() => s.pending.delete(id));                          // un échec n'est pas gardé : il sera retenté

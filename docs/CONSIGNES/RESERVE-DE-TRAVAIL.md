@@ -48,7 +48,7 @@ Règle : quand ta liste de `agent-N.md` est finie, prends ici la première tâch
 4. Libre : dégâts visibles, éjection si la voiture est cassée, soin et réparation ; pédale dosable (appui progressif), Tab = boost.
 ## Agent 9 — rendu et performance
 1. Chaos Road ≤ 150 000 triangles, ≤ 100 appels.
-2. Compression des `.glb` ; trier et supprimer les assets inutiles (liste `tools/assets-usage.mjs`).
+2. Compression des `.glb` : le décodeur est branché, reste à compresser sans casser les UV (voir `docs/PERFORMANCE.md`, « état au 22 déc. ») ; trier et supprimer les assets inutiles (liste `tools/assets-usage.mjs`).
 3. Chargement ≤ 10 s ; profil PC de bureautique.
 4. Synthétiser les vieux `.md` de `docs/` (ARCHITECTURE, CONTRACT, DESIGN, PERFORMANCE…) en peu de fichiers à jour ; supprimer les obsolètes.
 ## Agent 10 — menus

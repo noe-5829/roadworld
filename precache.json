@@ -1,5 +1,5 @@
 {
- "version": "4e4c38982805",
+ "version": "b2517c6f64d5",
  "files": [
   "./",
   "LICENSE",
@@ -792,6 +792,7 @@
   "menu/menu.css",
   "menu/menu.js",
   "offline.js",
+  "vendor/meshopt/meshopt_decoder.js",
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],

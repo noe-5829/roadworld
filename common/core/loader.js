@@ -7,6 +7,9 @@
 // Cache : une ressource n'est chargée qu'une fois. dispose(id) libère la mémoire GPU : ne l'appelle que lorsque plus aucune
 // copie (loader.gltf(id)) n'est affichée, car les copies PARTAGENT géométries, matériaux et textures avec l'original.
 const GLTF_URL = new URL('../../vendor/three/GLTFLoader.js', import.meta.url).href;
+const MESHOPT_URL = new URL('../../vendor/meshopt/meshopt_decoder.js', import.meta.url).href;   // décodeur des .glb compressés (EXT_meshopt_compression)
+const loadScript = (url) => new Promise((res) => { if (window.MeshoptDecoder) return res(); const s = document.createElement('script'); s.src = url; s.onload = s.onerror = () => res(); document.head.appendChild(s); });
+const newGLTFLoader = (THREE) => { const l = new THREE.GLTFLoader(); if (window.MeshoptDecoder) l.setMeshoptDecoder(window.MeshoptDecoder); return l; };
 const CONCURRENCY = 4;
 
 /**
@@ -51,12 +54,12 @@ export function createLoader(renderer, deps = {}) {
 
   /** Charge vendor/three/GLTFLoader.js (script classique qui ajoute THREE.GLTFLoader) une seule fois. */
   function ensureGLTFLoader() {
-    if (THREE.GLTFLoader) return Promise.resolve();
+    if (THREE.GLTFLoader && window.MeshoptDecoder) return Promise.resolve();
     if (!gltfLoaderPromise) {
       gltfLoaderPromise = new Promise((res, rej) => {
         const s = document.createElement('script');
         s.src = GLTF_URL;
-        s.onload = () => (THREE.GLTFLoader ? res() : rej(new Error('GLTFLoader chargé mais THREE.GLTFLoader absent (mauvaise version ? il faut celui de three r128)')));
+        s.onload = () => (THREE.GLTFLoader ? loadScript(MESHOPT_URL).then(res) : rej(new Error('GLTFLoader chargé mais THREE.GLTFLoader absent (mauvaise version ? il faut celui de three r128)')));
         s.onerror = () => rej(new Error('GLTFLoader introuvable : le fichier vendor/three/GLTFLoader.js manque (voir docs/requests/1-chef-gltfloader.md)'));
         document.head.appendChild(s);
       });
@@ -91,7 +94,7 @@ export function createLoader(renderer, deps = {}) {
         p = fetchOk(e.url, 'son').then((r) => r.arrayBuffer()).then((b) => deps.decodeAudio(b));
         break;
       case 'gltf':
-        p = ensureGLTFLoader().then(() => new Promise((res, rej) => new THREE.GLTFLoader().load(e.url, res, undefined,
+        p = ensureGLTFLoader().then(() => new Promise((res, rej) => newGLTFLoader(THREE).load(e.url, res, undefined,
           (err) => rej(new Error('modèle introuvable ou illisible' + (err && err.message ? ' : ' + err.message : ''))))));
         break;
       default: return Promise.reject(new Error('type de ressource inconnu : « ' + e.type + ' »'));
