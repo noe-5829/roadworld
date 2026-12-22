@@ -3,6 +3,7 @@
 // le panneau montre « avant → après » (barre verte si ça monte, rouge si ça baisse). Le jeu fournit les données et décide des achats.
 import { h, clear } from './dom.js';
 import { icon } from './icons.js';
+import { RARITY, rarityKey, sortByRarity } from './card.js';
 
 const STATS = [['speed', 'Vitesse'], ['power', 'Puissance'], ['life', 'Vie'], ['nitro', 'Nitro']];
 const fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' $';
@@ -20,7 +21,8 @@ export function totals(vehicle, equipment) {
 /**
  * g = {
  *   cash, vehicleId,
- *   vehicles:  [{ id, name, price, owned, level, maxLevel, upgradePrice, stats:{speed,power,life,nitro}, statsNext? }],
+ *   vehicles:  [{ id, name, price, owned, level, maxLevel, upgradePrice, stats:{speed,power,life,nitro}, statsNext?, rarity? }],
+ *              rarity = 'common'|'rare'|'epic'|'mythic'|'legendary' (facultatif) : la liste est triée commun → légendaire, avec une étiquette colorée.
  *   equipment: [{ id, name, icon?, price, owned, equipped, effect:{speed?,power?,life?,nitro?}, note? }],
  *   onBuyVehicle(v), onSelectVehicle(v), onUpgrade(v), onBuyEquip(e), onEquip(e, on)  → true si fait
  *   refresh?() → { cash, vehicleId, vehicles, equipment }     (relit l'état du jeu après chaque action)
@@ -71,7 +73,7 @@ export function buildGarageShopNode(g, articles) {
   }
 
   function vehicleRows() {
-    for (const v of g.vehicles || []) {
+    for (const v of sortByRarity(g.vehicles || [])) {     // les rappels reçoivent l'objet véhicule, pas un index : le tri est sans risque
       const mine = v.id === g.vehicleId;
       const eq = equipOf();
       const actions = [];
@@ -84,8 +86,9 @@ export function buildGarageShopNode(g, articles) {
           : button('Améliorer ' + fmt(v.upgradePrice), g.cash >= v.upgradePrice, () => apply(g.onUpgrade && g.onUpgrade(v), () => { v.level = (v.level || 1) + 1; if (v.statsNext) v.stats = v.statsNext; g.cash -= v.upgradePrice; }),
             () => totals({ ...v, stats: v.statsNext || v.stats }, eq)));
       }
-      list.append(h('div', { class: 'rw-row rw-gs-row' + (mine ? ' is-current' : '') + (v.owned ? '' : ' is-locked') },
-        h('span', { class: 'rw-gs-name' }, h('b', { class: 'rw-pixel-text', text: v.name }), h('small', { class: 'rw-sub', text: v.owned ? 'Niveau ' + (v.level || 1) + (v.maxLevel ? '/' + v.maxLevel : '') : 'À acheter' })),
+      const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
+      list.append(h('div', { class: 'rw-row rw-gs-row' + (mine ? ' is-current' : '') + (v.owned ? '' : ' is-locked') + (rar ? ' has-rar' : ''), style: rar ? { '--rar': rar.color } : {} },
+        h('span', { class: 'rw-gs-name' }, h('b', { class: 'rw-pixel-text', text: v.name }), rar ? h('span', { class: 'rw-gs-rar', text: rar.label }) : null, h('small', { class: 'rw-sub', text: v.owned ? 'Niveau ' + (v.level || 1) + (v.maxLevel ? '/' + v.maxLevel : '') : 'À acheter' })),
         h('span', { class: 'rw-gs-actions' }, actions)));
     }
   }

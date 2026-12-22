@@ -63,7 +63,7 @@
     }
   }
   function createSave(gameId, schema = 1, migrations = {}, opts = {}) {
-    const key4 = "roadworld." + gameId, bak = key4 + ".bak", legacyMark = key4 + ".legacy";
+    const key5 = "roadworld." + gameId, bak = key5 + ".bak", legacyMark = key5 + ".legacy";
     const legacyList = Array.isArray(opts.legacy) ? opts.legacy : [];
     const legacyMarked = (l) => {
       try {
@@ -107,7 +107,7 @@
     if (ls) {
       let j = null, raw = null;
       try {
-        raw = ls.getItem(key4);
+        raw = ls.getItem(key5);
       } catch (e) {
       }
       if (raw) j = parse(raw);
@@ -158,19 +158,19 @@
       status.bytes = payload.length;
       if (payload.length > WARN_BYTES) fail("sauvegarde volumineuse (" + Math.round(payload.length / 1024) + " Ko)");
       try {
-        const prev = l.getItem(key4);
+        const prev = l.getItem(key5);
         if (prev && prev !== payload && parse(prev)) {
           try {
             l.setItem(bak, prev);
           } catch (e) {
           }
         }
-        l.setItem(key4, payload);
+        l.setItem(key5, payload);
         return true;
       } catch (e) {
         try {
           l.removeItem(bak);
-          l.setItem(key4, payload);
+          l.setItem(key5, payload);
           return true;
         } catch (e2) {
           fail("\xE9criture refus\xE9e (espace plein ou stockage bloqu\xE9)");
@@ -245,7 +245,7 @@
         const l = store();
         try {
           if (l) {
-            l.removeItem(key4);
+            l.removeItem(key5);
             l.removeItem(bak);
             for (const x of legacyList) if (x && x.key) l.removeItem(x.key);
             markLegacy(l);
@@ -931,9 +931,9 @@
         });
       },
       /** Objet partagé par clé (textures, matériaux, géométries communes) : créé une fois par factory(), jamais en double. */
-      shared(key4, factory) {
-        if (!shared.has(key4)) shared.set(key4, factory());
-        return shared.get(key4);
+      shared(key5, factory) {
+        if (!shared.has(key5)) shared.set(key5, factory());
+        return shared.get(key5);
       },
       /** Texture de halo : disque à dégradé radial blanc → transparent (pour sprites de flammes, phares, lueurs). Partagée. */
       radialGradient(size = 64) {
@@ -1150,14 +1150,14 @@
         return ran;
       }
     };
-    events.on("settings:change", ({ key: key4, value }) => {
+    events.on("settings:change", ({ key: key5, value }) => {
       if (ownChange) return;
-      if (key4 === "quality" && !forced && value !== (auto ? "auto" : quality)) applyQuality(value);
-      else if (key4 === "resolutionScale" && typeof value === "number") {
+      if (key5 === "quality" && !forced && value !== (auto ? "auto" : quality)) applyQuality(value);
+      else if (key5 === "resolutionScale" && typeof value === "number") {
         scale = Math.min(1, Math.max(MIN_SCALE, value));
         ceiling = Math.max(ceiling, scale);
         apply();
-      } else if (key4 === "*") {
+      } else if (key5 === "*") {
         setting = settings.get("quality");
         if (!forced && setting !== (auto ? "auto" : quality)) applyQuality(setting);
       }
@@ -1548,7 +1548,7 @@
   }
   function createOverlay(ctx2, { force = false, debug = false } = {}) {
     let el3 = null, last = "", nextText = 0, nextMem = 0, mem = 0;
-    const visible = () => force || !!ctx2.settings.get("showFps");
+    const visible2 = () => force || !!ctx2.settings.get("showFps");
     function ensure() {
       if (el3) return el3;
       el3 = document.createElement("pre");
@@ -1564,7 +1564,7 @@
     return {
       /** Appelé par le noyau à chaque image rendue. */
       update(now) {
-        if (!visible()) {
+        if (!visible2()) {
           if (el3 && el3.style.display !== "none") el3.style.display = "none";
           return;
         }
@@ -1692,8 +1692,8 @@
 
   // common/ui/icons.js
   function icon(name, cls = "rw-ico") {
-    const key4 = name + cls;
-    let s = cache.get(key4);
+    const key5 = name + cls;
+    let s = cache.get(key5);
     if (s) return s;
     const g = G[name] || G.star, w = Math.max(...g.map((r) => r.length)), hh = g.length;
     let d = "";
@@ -1710,7 +1710,7 @@
       }
     });
     s = `<svg class="${cls}" viewBox="0 0 ${w} ${hh}" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
-    cache.set(key4, s);
+    cache.set(key5, s);
     return s;
   }
   var G, iconNames, cache;
@@ -2168,10 +2168,10 @@
         applyAll();
       },
       /** Pose une valeur : score cash timer wanted health speed ammo slots minimap action (+ nitro hint biome counters help). */
-      set(key4, value) {
-        if (key4 in values && same(values[key4], value)) return;
-        values[key4] = value;
-        if (el3 && APPLY[key4]) APPLY[key4](value);
+      set(key5, value) {
+        if (key5 in values && same(values[key5], value)) return;
+        values[key5] = value;
+        if (el3 && APPLY[key5]) APPLY[key5](value);
       },
       unmount() {
         if (minimapTimer) {
@@ -2509,10 +2509,10 @@
           return;
         }
         if (["Shift", "Control", "Alt", "Meta"].includes(e.key) && e.key !== "Shift") return;
-        const key4 = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        const hit = Object.keys(rawBindings()).find((a) => a !== r.action && (rawBindings()[a] || []).includes(key4));
+        const key5 = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        const hit = Object.keys(rawBindings()).find((a) => a !== r.action && (rawBindings()[a] || []).includes(key5));
         const other = hit && (describe(ctx2).find((x) => x.action === hit) || { action: hit, label: hit });
-        save(r.action, [key4]);
+        save(r.action, [key5]);
         render();
         if (other && ctx2.ui) ctx2.ui.toast("Cette touche sert aussi \xE0 : " + (other.label || other.action), { kind: "bad" });
       };
@@ -2543,6 +2543,106 @@
       QUALITY = [["auto", "Auto"], ["low", "Bas"], ["medium", "Moyen"], ["high", "\xC9lev\xE9"]];
       FPSCAP = [[30, "30"], [60, "60"], [0, "Libre"]];
       confirmModal = (ctx2, o) => ctx2.ui && ctx2.ui.modal ? ctx2.ui.modal(o) : o.actions.find((a) => a.kind === "danger").onPress();
+    }
+  });
+
+  // common/ui/card.js
+  function statBars(stats = {}) {
+    const mk = (ic, v) => h("div", { class: "rw-stat" }, h("span", { class: "rw-stat-ico", html: icon(ic) }), h("div", { class: "rw-bar", style: { "--v": norm(v).toFixed(2), "--c": "var(--rw-paper)" } }, h("i")));
+    return h("div", { class: "rw-stats" }, mk("engine", stats.engine), mk("shield", stats.armor), mk("heart", stats.health));
+  }
+  function createCard() {
+    let el3 = null, cols = [], opts = null, index = 0, onKey = null;
+    function build() {
+      clear(el3);
+      cols = [];
+      opts.items.forEach((it, i) => {
+        const r = RARITY[rarityKey(it.rarity)];
+        const stage2 = h("div", { class: "rw-fiche-stage" });
+        if (it.canvas) stage2.appendChild(it.canvas);
+        const col = h(
+          "button",
+          { class: "rw-fiche", attrs: { type: "button", "aria-label": it.name + ", " + r.label }, style: { "--rar": r.color }, on: { click: () => select(i, true) } },
+          h("div", { class: "rw-fiche-name rw-num", text: it.name }),
+          h("div", { class: "rw-fiche-rar", text: r.label }),
+          stage2,
+          statBars(it.stats)
+        );
+        cols.push(col);
+        el3.appendChild(col);
+      });
+      select(index, false);
+    }
+    function select(i, fire) {
+      index = Math.max(0, Math.min(cols.length - 1, i));
+      cols.forEach((c, k) => c.classList.toggle("is-selected", k === index));
+      if (fire && opts.onSelect) opts.onSelect(opts.items[index], index);
+    }
+    return {
+      /** show({ items:[{name, rarity:'common'|'rare'|'epic'|'mythic'|'legendary', stats:{engine,armor,health} (0–1), canvas}], index, sortByRarity?, onSelect(item,i), onBack })
+       *  sortByRarity: true → fiches triées commun → légendaire (onSelect reçoit alors l'index de la liste triée ; sans l'option, rien ne change). */
+      show(o) {
+        this.close();
+        opts = o;
+        index = o.index || 0;
+        if (o.sortByRarity) {
+          const cur = o.items[index];
+          o.items = sortByRarity(o.items);
+          index = Math.max(0, o.items.indexOf(cur));
+        }
+        el3 = h("div", { class: "rw-screen rw-fiches", attrs: { role: "listbox" } });
+        root().appendChild(el3);
+        build();
+        onKey = (e) => {
+          if (e.key === "ArrowRight" || e.key === "d") select(index + 1, true);
+          else if (e.key === "ArrowLeft" || e.key === "q") select(index - 1, true);
+          else if (e.key === "Enter") opts.onSelect && opts.onSelect(opts.items[index], index);
+          else if (e.key === "Escape" && opts.onBack) opts.onBack();
+          else return;
+          e.stopPropagation();
+        };
+        addEventListener("keydown", onKey, true);
+        return this;
+      },
+      select: (i) => select(i, true),
+      update(items) {
+        if (opts) {
+          opts.items = opts.sortByRarity ? sortByRarity(items) : items;
+          build();
+        }
+      },
+      close() {
+        if (onKey) removeEventListener("keydown", onKey, true);
+        onKey = null;
+        if (el3) el3.remove();
+        el3 = null;
+      }
+    };
+  }
+  var RARITY, RARITY_ORDER, ALIAS, rarityKey, sortByRarity, norm;
+  var init_card = __esm({
+    "common/ui/card.js"() {
+      init_dom();
+      init_icons();
+      RARITY = {
+        common: { label: "Commun", color: "var(--rw-rarity-common)" },
+        rare: { label: "Rare", color: "var(--rw-rarity-rare)" },
+        epic: { label: "\xC9pique", color: "var(--rw-rarity-epic)" },
+        mythic: { label: "Mythique", color: "var(--rw-rarity-mythic)" },
+        legendary: { label: "L\xE9gendaire", color: "var(--rw-rarity-legendary)" }
+      };
+      RARITY_ORDER = ["common", "rare", "epic", "mythic", "legendary"];
+      ALIAS = { commun: "common", commune: "common", "\xE9pique": "epic", epique: "epic", mythique: "mythic", "l\xE9gendaire": "legendary", legendaire: "legendary" };
+      rarityKey = (r) => {
+        const k = String(r == null ? "" : r).toLowerCase();
+        const v = ALIAS[k] || k;
+        return RARITY[v] ? v : "common";
+      };
+      sortByRarity = (items, get = (x) => x.rarity) => items.map((x, i) => [x, i]).sort((a, b) => RARITY_ORDER.indexOf(rarityKey(get(a[0]))) - RARITY_ORDER.indexOf(rarityKey(get(b[0]))) || a[1] - b[1]).map((p) => p[0]);
+      norm = (v) => {
+        v = Number(v) || 0;
+        return Math.max(0, Math.min(1, v > 1 ? v / 100 : v));
+      };
     }
   });
 
@@ -2610,7 +2710,7 @@
       }
     }
     function vehicleRows() {
-      for (const v of g.vehicles || []) {
+      for (const v of sortByRarity(g.vehicles || [])) {
         const mine = v.id === g.vehicleId;
         const eq = equipOf();
         const actions = [];
@@ -2635,10 +2735,11 @@
             () => totals({ ...v, stats: v.statsNext || v.stats }, eq)
           ));
         }
+        const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
         list.append(h(
           "div",
-          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") },
-          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
+          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") + (rar ? " has-rar" : ""), style: rar ? { "--rar": rar.color } : {} },
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null, h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
           h("span", { class: "rw-gs-actions" }, actions)
         ));
       }
@@ -2696,6 +2797,7 @@
     "common/ui/garage-shop.js"() {
       init_dom();
       init_icons();
+      init_card();
       STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
       fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
       clamp2 = (n) => Math.max(0, Math.min(100, Math.round(n)));
@@ -2796,10 +2898,7 @@
       }
       card.classList.toggle("rw-panel-wide", id === "boutique" || id === "commandes" || id === "reglages");
       clear(body);
-      if (!id) {
-        body.append(h("p", { class: "rw-sub m-pause-hint", text: "Le jeu est en pause. \xC9chap ou \xAB Reprendre \xBB pour continuer." }));
-        return;
-      }
+      if (!id) return;
       if (id === "boutique") {
         const s = ctx2.getShop ? ctx2.getShop() : null;
         body.append(buildShopNode(s || { title: "Boutique", cash: 0, items: [] }));
@@ -2899,91 +2998,6 @@
     }
   });
 
-  // common/ui/card.js
-  function statBars(stats = {}) {
-    const mk = (ic, v) => h("div", { class: "rw-stat" }, h("span", { class: "rw-stat-ico", html: icon(ic) }), h("div", { class: "rw-bar", style: { "--v": norm(v).toFixed(2), "--c": "var(--rw-paper)" } }, h("i")));
-    return h("div", { class: "rw-stats" }, mk("engine", stats.engine), mk("shield", stats.armor), mk("heart", stats.health));
-  }
-  function createCard() {
-    let el3 = null, cols = [], opts = null, index = 0, onKey = null;
-    function build() {
-      clear(el3);
-      cols = [];
-      opts.items.forEach((it, i) => {
-        const r = RARITY[it.rarity] || RARITY.common;
-        const stage2 = h("div", { class: "rw-fiche-stage" });
-        if (it.canvas) stage2.appendChild(it.canvas);
-        const col = h(
-          "button",
-          { class: "rw-fiche", attrs: { type: "button", "aria-label": it.name + ", " + r.label }, style: { "--rar": r.color }, on: { click: () => select(i, true) } },
-          h("div", { class: "rw-fiche-name rw-num", text: it.name }),
-          h("div", { class: "rw-fiche-rar", text: r.label }),
-          stage2,
-          statBars(it.stats)
-        );
-        cols.push(col);
-        el3.appendChild(col);
-      });
-      select(index, false);
-    }
-    function select(i, fire) {
-      index = Math.max(0, Math.min(cols.length - 1, i));
-      cols.forEach((c, k) => c.classList.toggle("is-selected", k === index));
-      if (fire && opts.onSelect) opts.onSelect(opts.items[index], index);
-    }
-    return {
-      /** show({ items:[{name, rarity:'common'|'rare'|'epic'|'legendary', stats:{engine,armor,health} (0–1), canvas}], index, onSelect(item,i), onBack }) */
-      show(o) {
-        this.close();
-        opts = o;
-        index = o.index || 0;
-        el3 = h("div", { class: "rw-screen rw-fiches", attrs: { role: "listbox" } });
-        root().appendChild(el3);
-        build();
-        onKey = (e) => {
-          if (e.key === "ArrowRight" || e.key === "d") select(index + 1, true);
-          else if (e.key === "ArrowLeft" || e.key === "q") select(index - 1, true);
-          else if (e.key === "Enter") opts.onSelect && opts.onSelect(opts.items[index], index);
-          else if (e.key === "Escape" && opts.onBack) opts.onBack();
-          else return;
-          e.stopPropagation();
-        };
-        addEventListener("keydown", onKey, true);
-        return this;
-      },
-      select: (i) => select(i, true),
-      update(items) {
-        if (opts) {
-          opts.items = items;
-          build();
-        }
-      },
-      close() {
-        if (onKey) removeEventListener("keydown", onKey, true);
-        onKey = null;
-        if (el3) el3.remove();
-        el3 = null;
-      }
-    };
-  }
-  var RARITY, norm;
-  var init_card = __esm({
-    "common/ui/card.js"() {
-      init_dom();
-      init_icons();
-      RARITY = {
-        common: { label: "Commun", color: "var(--rw-rarity-common)" },
-        rare: { label: "Rare", color: "var(--rw-rarity-rare)" },
-        epic: { label: "\xC9pique", color: "var(--rw-rarity-epic)" },
-        legendary: { label: "L\xE9gendaire", color: "var(--rw-rarity-legendary)" }
-      };
-      norm = (v) => {
-        v = Number(v) || 0;
-        return Math.max(0, Math.min(1, v > 1 ? v / 100 : v));
-      };
-    }
-  });
-
   // common/ui/garage.js
   function createGarage() {
     let el3 = null, opts = null, index = 0, items = [], onKey = null, onWheel = null;
@@ -2999,16 +3013,16 @@
       items.forEach((it, i) => R3.car.appendChild(h("button", { class: "g-car", attrs: { type: "button", "aria-label": it.name }, on: { click: () => select(i) } }, h("div", { class: "g-thumb" }, thumb(it)))));
     }
     function counts() {
-      const c = { common: 0, rare: 0, epic: 0, legendary: 0 };
+      const c = { common: 0, rare: 0, epic: 0, mythic: 0, legendary: 0 };
       items.forEach((it) => {
-        if (!it.locked && c[it.rarity] != null) c[it.rarity]++;
+        if (!it.locked && it.rarity) c[rarityKey(it.rarity)]++;
       });
       return opts.counts ? { ...c, ...opts.counts } : c;
     }
     function refresh() {
       const it = items[index];
       if (!it) return;
-      const r = RARITY[it.rarity] || RARITY.epic;
+      const r = it.rarity && RARITY[rarityKey(it.rarity)] || RARITY.epic;
       el3.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
       setText(R3.name, it.name);
       setText(R3.rar, r.label);
@@ -3047,11 +3061,17 @@
     }
     return {
       /** show({ items:[{id,name,rarity,stats,color,thumb,locked,price,upgrade:{level,max,price}}], index, stage:<canvas>, palette, cash,
-       *   counts, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
+       *   counts, sortByRarity?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
       show(o) {
         this.close();
         opts = o;
         items = o.items || [];
+        if (o.sortByRarity) {
+          const cur = items[o.index || 0];
+          items = sortByRarity(items);
+          o = Object.assign({}, o, { index: Math.max(0, items.indexOf(cur)) });
+          opts = o;
+        }
         index = Math.max(0, Math.min(items.length - 1, o.index || 0));
         R3.ready = false;
         const pal = o.palette || PALETTE;
@@ -3128,7 +3148,7 @@
       /** Remplace la liste (après un achat, par exemple), en gardant l'élu. */
       update(newItems, extra) {
         if (!el3) return;
-        items = newItems;
+        items = opts.sortByRarity || extra && extra.sortByRarity ? sortByRarity(newItems) : newItems;
         if (extra) Object.assign(opts, extra);
         index = Math.max(0, Math.min(items.length - 1, index));
         buildItems();
@@ -3168,7 +3188,7 @@
         for (let r = 0; r < 7; r++) for (let c = 0; c < 13; c++) out.push(hex((c * 27 + 330) % 360, r === 0 ? 0.5 : 0.85, L[r]));
         return out;
       })();
-      COUNT_COLORS = { common: "var(--rw-green)", rare: "var(--rw-blue)", epic: "var(--rw-violet-light)", legendary: "var(--rw-rarity-legendary)" };
+      COUNT_COLORS = { common: "var(--rw-green)", rare: "var(--rw-blue)", epic: "var(--rw-violet-light)", mythic: "var(--rw-rarity-mythic)", legendary: "var(--rw-rarity-legendary)" };
       cssColor = (c) => typeof c === "number" ? "#" + c.toString(16).padStart(6, "0") : c || "var(--rw-neutral)";
     }
   });
@@ -3220,6 +3240,123 @@
     }
   });
 
+  // common/ui/padnav.js
+  function topScope(doc = document) {
+    const all = [...doc.querySelectorAll(SCOPES)].filter((e) => !e.matches(SKIP) && visible(e));
+    return all.length ? all[all.length - 1] : null;
+  }
+  function key(target, k) {
+    const ev = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+    target.dispatchEvent(ev);
+    return ev;
+  }
+  function createPadNav() {
+    let raf = 0, pads = 0;
+    const held = { up: 0, down: 0, left: 0, right: 0, a: 0, b: 0 };
+    let prevScope = null;
+    const readPad = () => {
+      const list = navigator.getGamepads ? navigator.getGamepads() : [];
+      for (let i = 0; i < list.length; i++) if (list[i] && list[i].connected) return list[i];
+      return null;
+    };
+    const down = (pad) => {
+      const b = (n) => !!(pad.buttons[n] && pad.buttons[n].pressed);
+      const x = pad.axes[0] || 0, y = pad.axes[1] || 0;
+      return { up: b(12) || y < -0.6, down: b(13) || y > 0.6, left: b(14) || x < -0.6, right: b(15) || x > 0.6, a: b(0), b: b(1) };
+    };
+    const fire = (name, scope) => {
+      const cur = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : null;
+      if (name === "a") {
+        if (cur && cur.matches("button, [role=button], input[type=checkbox]")) cur.click();
+        else key(cur || scope, "Enter");
+        return;
+      }
+      if (name === "b") {
+        key(cur || scope, "Escape");
+        return;
+      }
+      if (cur && cur.matches("input[type=range]") && (name === "left" || name === "right")) {
+        name === "left" ? cur.stepDown() : cur.stepUp();
+        cur.dispatchEvent(new Event("input", { bubbles: true }));
+        cur.dispatchEvent(new Event("change", { bubbles: true }));
+        return;
+      }
+      const ev = key(cur || scope, DIRS[name]);
+      if (ev.defaultPrevented) return;
+      const items = [...scope.querySelectorAll(FOCUSABLE)].filter(visible);
+      if (!items.length) return;
+      const d = name === "down" || name === "right" ? 1 : -1, i = items.indexOf(cur);
+      items[i < 0 ? d > 0 ? 0 : items.length - 1 : (i + d + items.length) % items.length].focus();
+    };
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      const scope = topScope();
+      if (scope !== prevScope) {
+        prevScope = scope;
+        for (const k in held) held[k] = now + FIRST_DELAY * 2;
+        if (scope && !scope.contains(document.activeElement)) {
+          const f = scope.querySelector(PREFERRED) || [...scope.querySelectorAll(FOCUSABLE)].find(visible);
+          if (f && f.matches(FOCUSABLE)) f.focus({ preventScroll: true });
+        }
+      }
+      const pad = readPad();
+      if (!pad || !scope) {
+        for (const k in held) held[k] = 0;
+        return;
+      }
+      const d = down(pad);
+      for (const k in held) {
+        if (!d[k]) {
+          held[k] = 0;
+          continue;
+        }
+        if (held[k] === 0) {
+          held[k] = now + FIRST_DELAY;
+          fire(k, scope);
+        } else if (held[k] > 0 && now >= held[k] && k !== "a" && k !== "b") {
+          held[k] = now + REPEAT;
+          fire(k, scope);
+        }
+      }
+    };
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      prevScope = null;
+    };
+    addEventListener("gamepadconnected", () => {
+      pads++;
+      start();
+    });
+    addEventListener("gamepaddisconnected", () => {
+      pads = Math.max(0, pads - 1);
+      if (!pads) stop();
+    });
+    if (readPad()) {
+      pads = 1;
+      start();
+    }
+    return { start, stop, get active() {
+      return !!raf;
+    } };
+  }
+  var SCOPES, SKIP, FOCUSABLE, PREFERRED, DIRS, FIRST_DELAY, REPEAT, visible;
+  var init_padnav = __esm({
+    "common/ui/padnav.js"() {
+      SCOPES = "#rw-ui > .rw-screen, #rw-ui > .rw-title-screen";
+      SKIP = ".rw-loading, .rw-toasts";
+      FOCUSABLE = 'button:not([disabled]), input:not([type=file]):not([disabled]), [tabindex="0"]';
+      PREFERRED = '.is-current, .is-selected, .is-sel, [aria-selected="true"]';
+      DIRS = { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" };
+      FIRST_DELAY = 380;
+      REPEAT = 130;
+      visible = (e) => !e.hidden && !e.closest("[hidden]") && e.getClientRects().length > 0;
+    }
+  });
+
   // common/ui/index.js
   function createUI(ctx2) {
     root();
@@ -3230,6 +3367,7 @@
       });
     }
     const overlays = createOverlays(ctx2);
+    if (!ctx2.padNav) ctx2.padNav = createPadNav();
     const ui = {
       hud: createHud(ctx2),
       pause: createPause(ctx2, overlays),
@@ -3265,6 +3403,7 @@
       init_pause();
       init_money();
       init_card();
+      init_card();
       init_garage();
       init_settings2();
       init_shop();
@@ -3275,6 +3414,8 @@
       init_title();
       init_shop();
       init_stars();
+      init_padnav();
+      init_padnav();
     }
   });
 
@@ -3444,8 +3585,8 @@
       if (loop) loop.resetTiming();
     };
     refreshCap();
-    events.on("settings:change", ({ key: key4 }) => {
-      if (key4 === "fpsCap" || key4 === "*") refreshCap();
+    events.on("settings:change", ({ key: key5 }) => {
+      if (key5 === "fpsCap" || key5 === "*") refreshCap();
       invalidate();
     });
     events.on("perf:quality", invalidate);
@@ -3952,7 +4093,7 @@ void main() {
   // ----- d\xE9grad\xE9 atmosph\xE9rique : plus p\xE2le vers l'horizon (\xE9paisseur d'air), sol = couleur du brouillard -----
   float e = 1.0 - clamp(y, 0.0, 1.0);
   c = mix(uTop, uHor, pow(e, 3.4));
-  c = mix(c, uHor * 0.9, smoothstep(0.0, -0.2, y));
+  c = mix(c, uHor, smoothstep(0.0, -0.2, y));                // sous l'horizon : exactement la couleur de la brume (le grand plan d'eau lointain, fondu dans la brume, ne laisse plus de bord)
   // halos du soleil : voile large + couronne + disque
   float sPos = max(sd, 0.0);
   float ground = smoothstep(-0.12, 0.02, y);
@@ -4377,14 +4518,14 @@ void main() {
       const wts = [];
       let sum = 0;
       for (const k in table) {
-        let key4 = k, wt = table[k], bias = climate.bias;
+        let key5 = k, wt = table[k], bias = climate.bias;
         if (climate.cold && k === "rain") {
-          key4 = "snow";
+          key5 = "snow";
           wt *= (bias && bias.snow) ?? 1;
         } else if (k === "snow" && !autoCfg.snow && !climate.cold) continue;
         else if (bias && bias[k] !== void 0) wt *= bias[k];
         if (wt > 0) {
-          wts.push(key4, wt);
+          wts.push(key5, wt);
           sum += wt;
         }
       }
@@ -4454,10 +4595,10 @@ void main() {
         emit("sky:weather", { state: name, from: prev, duration: d, done: d <= 0 });
       },
       /** Règle une seule valeur tout de suite (ex. couverture nuageuse) sans changer d'état. */
-      setParam(key4, value) {
-        cur[key4] = value;
-        from[key4] = value;
-        to[key4] = value;
+      setParam(key5, value) {
+        cur[key5] = value;
+        from[key5] = value;
+        to[key5] = value;
       },
       /** Mode automatique : `true`/`false`, ou { minSec, maxSec, snow, seed }. */
       auto(on = true) {
@@ -4906,6 +5047,7 @@ void main() {
     const look = { color: new THREE.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
     const moonPhase = clamp3(opts.moonPhase ?? 0.8, 0, 1);
+    const moonHeight = clamp3(opts.moonHeight ?? 1, 0.2, 1), moonLightK = clamp3(opts.moonLight ?? 1, 0, 4);
     const MOON_WARM = new THREE.Color(1, 0.8, 0.58);
     const U = dome.uniforms;
     U.uGlow.value.copy(pal.glow);
@@ -4930,6 +5072,10 @@ void main() {
       const s = Math.sin(a);
       setDir(sunDir, a, flat);
       setDir(moonDir, a - Math.PI * Math.max(moonPhase, 0.04), flat);
+      if (moonHeight < 1) {
+        moonDir.y *= moonHeight;
+        moonDir.normalize();
+      }
       daylight = ss(-0.15, 0.25, s - 0.08);
       const dusk = clamp3(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
@@ -5008,12 +5154,13 @@ void main() {
       U.uFogCol.value.copy(fogCol);
       U.uFog.value = clamp3(fogAmt * 1.1, 0, 1);
       pal.work(p.hor, ctx2.scene.background);
-      if (ctx2.scene.fog) pal.work(fogCol, ctx2.scene.fog.color);
+      if (ctx2.scene.fog) ctx2.scene.fog.color.copy(fogCol);
       fogScale = W2.fog * climate.cur.view;
       fogRange();
       const sunDay = opts.sunIntensity ?? (flat ? 1.25 : 0.85);
       const sunI = sunDay * Math.pow(daylight, 0.9) * (1 - W2.sunDim);
-      const moonI = (flat ? 0.22 : 0.17) * moonAmt;
+      const moonCloud = moonLightK > 1 ? (1 - 0.4 * ov) / (1 - 0.85 * ov) : 1;
+      const moonI = (flat ? 0.22 : 0.17) * moonAmt * moonLightK * moonCloud;
       const wMoon = 1 - ss(0, 0.12, daylight);
       tmp.copy(sunDir);
       tmp.y = Math.max(tmp.y, flat ? 0.12 : 0.1);
@@ -5319,7 +5466,7 @@ void main() {
           c.building = false;
           stats.pending--;
           c.state = "dead";
-          cells.delete(key(c.cx, c.cz));
+          cells.delete(key2(c.cx, c.cz));
           console.error("[streamer] build", e);
           return;
         }
@@ -5343,7 +5490,7 @@ void main() {
             c.building = false;
             stats.pending--;
             c.state = "dead";
-            cells.delete(key(c.cx, c.cz));
+            cells.delete(key2(c.cx, c.cz));
             console.error("[streamer] build", e);
           });
         } else {
@@ -5382,7 +5529,7 @@ void main() {
         c.obj = null;
       }
       c.state = "dead";
-      cells.delete(key(c.cx, c.cz));
+      cells.delete(key2(c.cx, c.cz));
     }
     const streamer = {
       stats,
@@ -5413,7 +5560,7 @@ void main() {
           const d = Math.sqrt(mx * mx + mz * mz);
           const w = d > 1e-3 ? 0.5 + 0.5 * (mx * fx + mz * fz) / d : 1;
           const lim = back + (R3 - back) * ss2(0.15, 0.95, w);
-          const k = key(cx, cz);
+          const k = key2(cx, cz);
           const c = cells.get(k);
           if (!c) {
             if (d - cell * 0.7 <= lim) cand.push({ cx, cz, pri: 1e3 - d + w * 120 });
@@ -5427,7 +5574,7 @@ void main() {
           cand.sort((a, b) => b.pri - a.pri);
           for (let i = 0; i < cand.length && queued < maxQueue; i++) {
             const q = cand[i], c = { cx: q.cx, cz: q.cz, obj: null, state: "new", building: false, gen: null };
-            cells.set(key(q.cx, q.cz), c);
+            cells.set(key2(q.cx, q.cz), c);
             startBuild(c, q.pri);
           }
           cand.length = 0;
@@ -5438,7 +5585,7 @@ void main() {
             if (c.obj && c.state === "visible") sleep(c);
           }
           if (mx * mx + mz * mz > U * U) {
-            if (c.state === "pending") c.state = "dead", cells.delete(key(c.cx, c.cz));
+            if (c.state === "pending") c.state = "dead", cells.delete(key2(c.cx, c.cz));
             else free(c);
           }
         }
@@ -5448,14 +5595,14 @@ void main() {
         for (const c of [...cells.values()]) {
           if (c.state === "pending") {
             c.state = "dead";
-            cells.delete(key(c.cx, c.cz));
+            cells.delete(key2(c.cx, c.cz));
           } else free(c);
         }
         force = true;
       },
       /** Objet de la cellule qui contient le point monde (x, z), ou null si pas (encore) construite. */
       cellAt(x, z) {
-        const c = cells.get(key(Math.floor(x * inv), Math.floor(z * inv)));
+        const c = cells.get(key2(Math.floor(x * inv), Math.floor(z * inv)));
         return c ? c.obj : null;
       },
       /** Parcourt les cellules construites : fn(obj, cx, cz, visible). */
@@ -5473,11 +5620,11 @@ void main() {
     };
     return streamer;
   }
-  var KEEP, key, ss2;
+  var KEEP, key2, ss2;
   var init_streamer = __esm({
     "common/render/streamer.js"() {
       KEEP = 1.18;
-      key = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
+      key2 = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
       ss2 = (a, b, x) => {
         const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a);
         return t * t * (3 - 2 * t);
@@ -5547,7 +5694,7 @@ void main() {
       insert(item, x, z) {
         let r = recs.get(item);
         if (r) return grid.update(item, x, z);
-        r = { item, x, z, k: key2(Math.floor(x * inv), Math.floor(z * inv)), i: 0 };
+        r = { item, x, z, k: key3(Math.floor(x * inv), Math.floor(z * inv)), i: 0 };
         recs.set(item, r);
         put(r);
         size++;
@@ -5558,7 +5705,7 @@ void main() {
         if (!r) return grid.insert(item, x, z);
         r.x = x;
         r.z = z;
-        const k = key2(Math.floor(x * inv), Math.floor(z * inv));
+        const k = key3(Math.floor(x * inv), Math.floor(z * inv));
         if (k !== r.k) {
           take(r);
           r.k = k;
@@ -5595,7 +5742,7 @@ void main() {
         const x0 = Math.floor((x - r) * inv), x1 = Math.floor((x + r) * inv);
         const z0 = Math.floor((z - r) * inv), z1 = Math.floor((z + r) * inv);
         for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) {
-          const b = buckets.get(key2(cx, cz));
+          const b = buckets.get(key3(cx, cz));
           if (!b) continue;
           for (let i = 0; i < b.length; i++) {
             const e = b[i], dx = e.x - x, dz = e.z - z, d2 = dx * dx + dz * dz;
@@ -5617,10 +5764,10 @@ void main() {
     };
     return grid;
   }
-  var key2;
+  var key3;
   var init_grid = __esm({
     "common/render/grid.js"() {
-      key2 = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
+      key3 = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
     }
   });
 
@@ -6355,7 +6502,7 @@ void main() {
       /** Camion tremplin : rampe à sens UNIQUE (on monte par le bas ; par le haut c'est un mur, voir world/iface.js), flancs pleins en forme de
        *  châssis de camion (roues comprises). (x, z) centre ; dir 0–3 = direction de montée (N, E, S, O). */
       ramp(x, z, dir, w, len, h2, col = 16437836) {
-        const [dx, dz] = DIRS[dir], along = Math.abs(dz) > 0;
+        const [dx, dz] = DIRS2[dir], along = Math.abs(dz) > 0;
         vb.wedge(x, 0, z, w, h2, len, col, { yaw: Math.atan2(dx, dz) });
         for (const s of [-1, 1]) {
           const ox = along ? x + s * (w / 2 + 0.25) : x, oz = along ? z : z + s * (w / 2 + 0.25), sw = along ? 0.5 : len, sd = along ? len : 0.5;
@@ -6494,7 +6641,7 @@ void main() {
       if (endB) zebraH(vb, x1 - hw - 2.2, Z, hw, m);
     }
   }
-  var DIRS, WALL, GLASSC, SAND, RAMP_P, zebraV, zebraH;
+  var DIRS2, WALL, GLASSC, SAND, RAMP_P, zebraV, zebraH;
   var init_gen = __esm({
     "games/arcade/world/gen.js"() {
       init_voxel();
@@ -6503,7 +6650,7 @@ void main() {
       init_blocks();
       init_props();
       init_port();
-      DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      DIRS2 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
       WALL = [16052969, 15260085, 14205861, 13621468, 15120546, 12178370, 11125984, 14995326, 14274756];
       GLASSC = 7244448;
       SAND = 14930848;
@@ -6528,8 +6675,8 @@ void main() {
     return {
       group,
       /** Déclare un modèle (clé, géométrie, matériau, capacité). */
-      register(key4, geo, mat, cap = 260) {
-        if (meshes.has(key4)) return;
+      register(key5, geo, mat, cap = 260) {
+        if (meshes.has(key5)) return;
         const im = new THREE.InstancedMesh(geo, mat, cap);
         im.count = 0;
         im.frustumCulled = false;
@@ -6537,12 +6684,12 @@ void main() {
         im.receiveShadow = true;
         im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         group.add(im);
-        meshes.set(key4, { im, cap, free: [], top: 0 });
+        meshes.set(key5, { im, cap, free: [], top: 0 });
       },
-      has: (key4) => meshes.has(key4),
+      has: (key5) => meshes.has(key5),
       /** Place une instance ; renvoie son emplacement (ou -1 si plein). */
-      add(key4, x, y, z, yaw, sx, sy = sx, sz = sx) {
-        const m = meshes.get(key4);
+      add(key5, x, y, z, yaw, sx, sy = sx, sz = sx) {
+        const m = meshes.get(key5);
         if (!m) return -1;
         const i = m.free.length ? m.free.pop() : m.top < m.cap ? m.top++ : -1;
         if (i < 0) return -1;
@@ -6554,8 +6701,8 @@ void main() {
         return i;
       },
       /** Masque / libère un emplacement. */
-      remove(key4, i) {
-        const m = meshes.get(key4);
+      remove(key5, i) {
+        const m = meshes.get(key5);
         if (!m || i < 0) return;
         m.im.setMatrixAt(i, zero);
         m.free.push(i);
@@ -6611,7 +6758,7 @@ void main() {
         if (p.slot < 0) p.dead = true;
       }
       data.group = g;
-      cells.set(key3(cx, cz), data);
+      cells.set(key4(cx, cz), data);
       if (opts.onCell) opts.onCell(cx, cz, data);
       return g;
     }
@@ -6624,13 +6771,13 @@ void main() {
       unloadRadius: (opts.loadRadius || 150) * 1.5,
       maxQueue: 10,
       onUnload: (obj, cx, cz) => {
-        const d = cells.get(key3(cx, cz));
+        const d = cells.get(key4(cx, cz));
         if (d) {
           if (opts.onCellFree) opts.onCellFree(cx, cz, d);
           for (const [k, i] of d.slots) pool.remove(k, i);
           for (const p of d.props) if (!p.dead) pool.remove(p.key, p.slot);
         }
-        cells.delete(key3(cx, cz));
+        cells.delete(key4(cx, cz));
       }
     });
     const world2 = {
@@ -6641,14 +6788,14 @@ void main() {
         streamer.update(new THREE.Vector3(x, 0, z), new THREE.Vector3(fx, 0, fz));
         pool.flush();
       },
-      cellOf: (x, z) => cells.get(key3(Math.floor(x / CELL), Math.floor(z / CELL))),
-      loaded: (x, z) => cells.has(key3(Math.floor(x / CELL), Math.floor(z / CELL))),
+      cellOf: (x, z) => cells.get(key4(Math.floor(x / CELL), Math.floor(z / CELL))),
+      loaded: (x, z) => cells.has(key4(Math.floor(x / CELL), Math.floor(z / CELL))),
       /** Appelle fn(kind, ref) pour chaque obstacle statique qui chevauche le disque (x, z, r) à la hauteur y.
        *  kind = 'box' (bâtiment, ref = {x0,z0,x1,z1,top}) ou 'prop' (ref = décor vivant). */
       queryStatic(x, z, r, y, fn) {
         const c0 = Math.floor((x - r) / CELL), c1 = Math.floor((x + r) / CELL), d0 = Math.floor((z - r) / CELL), d1 = Math.floor((z + r) / CELL);
         for (let i = c0; i <= c1; i++) for (let j = d0; j <= d1; j++) {
-          const c = cells.get(key3(i, j));
+          const c = cells.get(key4(i, j));
           if (!c) continue;
           for (const b of c.boxes) if (y < b.top - 0.35 && x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) fn("box", b);
           for (const p of c.props) {
@@ -6660,7 +6807,7 @@ void main() {
       },
       /** Hauteur du sol à (x, z) pour un véhicule à la hauteur y : rampes et toits qu'il peut atteindre. */
       groundAt(x, z, y = 0) {
-        const c = cells.get(key3(Math.floor(x / CELL), Math.floor(z / CELL)));
+        const c = cells.get(key4(Math.floor(x / CELL), Math.floor(z / CELL)));
         if (!c) return 0;
         let h2 = 0;
         for (const r of c.ramps) {
@@ -6673,7 +6820,7 @@ void main() {
       /** Un tremplin à moins de 7 m (x, z) ? (pour récompenser les sauts) */
       nearRamp(x, z) {
         for (let i = Math.floor((x - 7) / CELL); i <= Math.floor((x + 7) / CELL); i++) for (let j = Math.floor((z - 7) / CELL); j <= Math.floor((z + 7) / CELL); j++) {
-          const c = cells.get(key3(i, j));
+          const c = cells.get(key4(i, j));
           if (c) {
             for (const r of c.ramps) if (Math.abs(x - r.x) < Math.abs(r.dx) * r.len / 2 + Math.abs(r.dz) * r.w / 2 + 7 && Math.abs(z - r.z) < Math.abs(r.dz) * r.len / 2 + Math.abs(r.dx) * r.w / 2 + 7) return true;
           }
@@ -6711,13 +6858,13 @@ void main() {
       }
     };
     function lane(rnd, axis, line, along, dir) {
-      const [dx, dz] = DIRS[dir], off = world2.laneOffset(line, rnd), rx = -dz, rz = dx;
+      const [dx, dz] = DIRS2[dir], off = world2.laneOffset(line, rnd), rx = -dz, rz = dx;
       const x = axis === "v" ? line * CELL + rx * off : along, z = axis === "v" ? along : line * CELL + rz * off;
       return { x, z, dir, axis, line, yaw: Math.atan2(-dx, -dz) };
     }
     return world2;
   }
-  var key3, SOFT;
+  var key4, SOFT;
   var init_world = __esm({
     "games/arcade/world/index.js"() {
       init_render();
@@ -6726,7 +6873,7 @@ void main() {
       init_gen();
       init_props();
       init_pool2();
-      key3 = (cx, cz) => cx * 100003 + cz;
+      key4 = (cx, cz) => cx * 100003 + cz;
       SOFT = /* @__PURE__ */ new Set(["tree", "pine", "palm", "cactus", "bush", "bin", "cone", "bench", "fence", "hydrant", "mailbox", "sign", "snowman"]);
     }
   });
@@ -8564,7 +8711,7 @@ void main() {
     if (lift) for (const t of T3) for (let i = 1; i < 9; i += 3) t.P[i] += lift;
     const quatWheels = [];
     if (quat) {
-      const key4 = (x, y, z) => Math.round(x * 200) + "," + Math.round(y * 200) + "," + Math.round(z * 200), parent = /* @__PURE__ */ new Map();
+      const key5 = (x, y, z) => Math.round(x * 200) + "," + Math.round(y * 200) + "," + Math.round(z * 200), parent = /* @__PURE__ */ new Map();
       const find = (a) => {
         let r = a;
         while (parent.get(r) !== r) r = parent.get(r);
@@ -8580,19 +8727,19 @@ void main() {
         if (/^black$/i.test(t.mat)) blk.push(i);
       });
       for (const i of blk) for (let k = 0; k < 9; k += 3) {
-        const kk = key4(T3[i].P[k], T3[i].P[k + 1], T3[i].P[k + 2]);
+        const kk = key5(T3[i].P[k], T3[i].P[k + 1], T3[i].P[k + 2]);
         if (!parent.has(kk)) parent.set(kk, kk);
       }
       for (const i of blk) {
-        const t = T3[i], k0 = key4(t.P[0], t.P[1], t.P[2]);
+        const t = T3[i], k0 = key5(t.P[0], t.P[1], t.P[2]);
         for (const k of [3, 6]) {
-          const a = find(k0), b = find(key4(t.P[k], t.P[k + 1], t.P[k + 2]));
+          const a = find(k0), b = find(key5(t.P[k], t.P[k + 1], t.P[k + 2]));
           if (a !== b) parent.set(b, a);
         }
       }
       const comps = /* @__PURE__ */ new Map();
       for (const i of blk) {
-        const r = find(key4(T3[i].P[0], T3[i].P[1], T3[i].P[2]));
+        const r = find(key5(T3[i].P[0], T3[i].P[1], T3[i].P[2]));
         let c = comps.get(r);
         if (!c) comps.set(r, c = { ids: [], mn: [9, 9, 9], mx: [-9, -9, -9] });
         c.ids.push(i);
@@ -8702,9 +8849,9 @@ void main() {
     T3.forEach((t, i) => {
       const c = cls[i], lamp = c === "head" || c === "tail" || c === "rev" || c === "siren_a" || c === "siren_b";
       if (lamp) return;
-      const layer = c === "paint" ? "paint" : "fixed", tag = c === "glass" ? "glass" : "", hex3 = c === "paint" ? 16777215 : t.hex, key4 = layer + "|" + tag + "|" + hex3;
-      let g = groups.get(key4);
-      if (!g) groups.set(key4, g = { pos: [], nor: [], hex: hex3, tag, layer });
+      const layer = c === "paint" ? "paint" : "fixed", tag = c === "glass" ? "glass" : "", hex3 = c === "paint" ? 16777215 : t.hex, key5 = layer + "|" + tag + "|" + hex3;
+      let g = groups.get(key5);
+      if (!g) groups.set(key5, g = { pos: [], nor: [], hex: hex3, tag, layer });
       g.pos.push(...t.P);
       g.nor.push(...t.N);
     });
@@ -8934,17 +9081,17 @@ void main() {
     if (!m) cache3.set(THREE, m = /* @__PURE__ */ new Map());
     const spec = resolveSpec(id, tier), dl = DETAIL[detail] || DETAIL.normal;
     if (source !== "code" && style === "lowpoly") {
-      const key5 = id + "|glb|" + detail;
-      let t2 = m.get(key5);
+      const key6 = id + "|glb|" + detail;
+      let t2 = m.get(key6);
       if (!t2) {
         t2 = glbTemplateFor(THREE, id, spec, dl, BUDGET[dl] || 9500);
-        if (t2) m.set(key5, t2);
+        if (t2) m.set(key6, t2);
       }
       if (t2) return t2;
     }
-    const key4 = id + "|" + style + "|" + detail + "|" + (spec.tier ?? 0);
-    let t = m.get(key4);
-    if (!t) m.set(key4, t = buildTemplate(THREE, spec, style, dl));
+    const key5 = id + "|" + style + "|" + detail + "|" + (spec.tier ?? 0);
+    let t = m.get(key5);
+    if (!t) m.set(key5, t = buildTemplate(THREE, spec, style, dl));
     return t;
   }
   function buildTemplate(THREE, spec, style, detailLen) {
@@ -9065,8 +9212,8 @@ void main() {
   function wheelGeometry(THREE, r, width, style) {
     let m = wheelCache.get(THREE);
     if (!m) wheelCache.set(THREE, m = /* @__PURE__ */ new Map());
-    const key4 = r.toFixed(2) + "|" + width.toFixed(2) + "|" + style;
-    let g = m.get(key4);
+    const key5 = r.toFixed(2) + "|" + width.toFixed(2) + "|" + style;
+    let g = m.get(key5);
     if (g) return g;
     const parts = [];
     if (style === "voxel") {
@@ -9092,7 +9239,7 @@ void main() {
     g.setAttribute("color", new THREE.BufferAttribute(a.col, 3));
     g.computeBoundingSphere();
     g.userData.shared = true;
-    m.set(key4, g);
+    m.set(key5, g);
     return g;
   }
   function pieceGeometry(THREE, piece) {
@@ -9138,12 +9285,12 @@ void main() {
       wheel: new THREE.MeshLambertMaterial({ vertexColors: true }),
       /** burn : 0 neuve · 1 roussie · 2 calcinée */
       paint(hex3, burn = 0) {
-        const key4 = hex3 + ":" + burn;
-        let p = paints.get(key4);
+        const key5 = hex3 + ":" + burn;
+        let p = paints.get(key5);
         if (p) return p;
         const col = burn === 0 ? hex3 : burn === 1 ? mix(hex3, 3814706, 0.55) : 1907482;
         p = style === "voxel" ? new THREE.MeshLambertMaterial({ color: color(col), vertexColors: true }) : new THREE.MeshPhongMaterial({ color: color(col), vertexColors: true, specular: new THREE.Color(burn ? 328965 : 2763306), shininess: burn ? 6 : 55 });
-        paints.set(key4, p);
+        paints.set(key5, p);
         return p;
       },
       disc: new THREE.MeshBasicMaterial({ color: 14014942, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),
@@ -9476,7 +9623,7 @@ void main() {
         v._sz = s.z;
         v._sn = 0;
         let nm = W2.surface(s.x, s.z);
-        nm = ALIAS[nm] || nm;
+        nm = ALIAS2[nm] || nm;
         s.surface = SURF[nm] ? nm : "road";
       }
     } else if (!W2 || !W2.surface) s.surface = "road";
@@ -9753,7 +9900,7 @@ void main() {
     s.rotor += dt * s.rotorSpeed;
     return hit;
   }
-  var clamp4, PRESETS2, SURF, ALIAS, mixTo, tmpHit;
+  var clamp4, PRESETS2, SURF, ALIAS2, mixTo, tmpHit;
   var init_physics = __esm({
     "common/vehicles/physics.js"() {
       clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -9761,7 +9908,9 @@ void main() {
         // durability : { hp : multiplicateur de points de vie, dmg : multiplicateur des pertes } ; terrain : force de l'effet du sol (0 = aucun, 1 = plein)
         arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4, hpMul: 1.8, dmgMul: 0.6, terrain: 0.6, airSpin: true, airPitch: 4.8, airRoll: 5.6, airYaw: 2.6 },
         realistic: { maxRoad: 76, maxOff: 44, accel: 11, accelTaper: 0.8, nitroAccel: 11, nitroMax: 1, revMax: 11, brake: 17, steerRate: 1.8, steerFalloff: 32, yawTau: 0.18, latRoad: 6.8, latOff: 3.4, latDrift: 0.9, drag: 0.028, driftYaw: 1.5, restitution: 0.12, jumpV: 0, gravity: 14, nitro: false, slope: 6, speedGripLoss: 0.35, inertia: true, hpMul: 2, dmgMul: 0.55, terrain: 1, airSpin: false },
-        goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, crest: 0.3, flyTurn: 2.6, fly: true, dash: true, hpMul: 2.4, dmgMul: 0.5, terrain: 0.35, airSpin: true, airPitch: 5.4, airRoll: 6.6, airYaw: 3 }
+        // explore : conduite vive en monde ouvert, sans nitro (docs/requests/5-chef-vitesse-voiture.md)
+        explore: { maxRoad: 68, maxOff: 46, accel: 30, accelTaper: 0.9, nitroAccel: 30, nitroMax: 1, revMax: 14, brake: 48, steerRate: 2, steerFalloff: 30, yawTau: 0.12, latRoad: 8, latOff: 4.2, latDrift: 1, drag: 0.03, driftYaw: 1.7, restitution: 0.15, jumpV: 0, gravity: 14, nitro: false, slope: 6, speedGripLoss: 0.25, inertia: true, hpMul: 2, dmgMul: 0.5, terrain: 1, airSpin: false },
+        goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, flyTurn: 2.6, fly: true, dash: true, hpMul: 2.4, dmgMul: 0.5, terrain: 0.35, airSpin: true, airPitch: 5.4, airRoll: 6.6, airYaw: 3 }
       };
       SURF = {
         road: [1, 1, 1, 1],
@@ -9772,7 +9921,7 @@ void main() {
         ice: [0.16, 0.2, 0.9, 1.2],
         water: [0.3, 0.3, 0.3, 24]
       };
-      ALIAS = { rock: "dirt", gravel: "dirt", mud: "dirt", beach: "sand", desert: "sand", savanna: "dirt", asphalt: "road", concrete: "road", city: "road" };
+      ALIAS2 = { rock: "dirt", gravel: "dirt", mud: "dirt", beach: "sand", desert: "sand", savanna: "dirt", asphalt: "road", concrete: "road", city: "road" };
       mixTo = (v, k) => 1 + (v - 1) * k;
       tmpHit = { sev: 0, nx: 0, nz: 0, px: 0, py: 0, pz: 0 };
     }
@@ -10345,9 +10494,9 @@ void main() {
         sa.vz += j * ia * nz;
         sb.vx -= j * ib * nx;
         sb.vz -= j * ib * nz;
-        const key4 = a.group.id < b.group.id ? a.group.id + ":" + b.group.id : b.group.id + ":" + a.group.id, t = cool.get(key4) || 0;
+        const key5 = a.group.id < b.group.id ? a.group.id + ":" + b.group.id : b.group.id + ":" + a.group.id, t = cool.get(key5) || 0;
         if (-vn > 1.5 && t <= 0) {
-          cool.set(key4, 0.2);
+          cool.set(key5, 0.2);
           const px = (ca[bi].x + cb[bj].x) / 2, pz = (ca[bi].z + cb[bj].z) / 2;
           tmp.x = px;
           tmp.y = (sa.y + sb.y) / 2 + 0.6;
@@ -11301,7 +11450,7 @@ void main() {
       }
       group.updateMatrixWorld(true);
       if (hitCopy) v.damage({ point: { x: hitCopy.px, y: hitCopy.py, z: hitCopy.pz }, normal: { x: hitCopy.nx, y: 0, z: hitCopy.nz }, impulse: hitCopy.sev });
-      if (s.landed > 8 && v.kind !== "heli") v.damage({ point: { x: s.x, y: s.y + 0.2, z: s.z }, normal: { x: 0, y: 1, z: 0 }, impulse: 2 + (s.landed - 8) * 0.8 });
+      if (s.landed > 10 && v.kind !== "heli") v.damage({ point: { x: s.x, y: s.y + 0.2, z: s.z }, normal: { x: 0, y: 1, z: 0 }, impulse: 2 + (s.landed - 10) * 0.7 });
       if (v.kind === "heli" && v.destroyed && s.landed > 4) {
       }
       const cam = ctx2.camera, far = cam ? tp.copy(cam.position).sub(group.position).lengthSq() > 4900 : false;
@@ -11557,7 +11706,7 @@ void main() {
     v.role = o.kind || "civil";
     v.team = o.team || "civil";
     v.def = VEHICLE_BY_ID[o.model] || {};
-    for (const k of ALIAS2) Object.defineProperty(v, k, { get: () => st[k], set: (x) => {
+    for (const k of ALIAS3) Object.defineProperty(v, k, { get: () => st[k], set: (x) => {
       st[k] = x;
     }, configurable: true });
     Object.defineProperty(v, "air", { get: () => !st.onGround && v.kind !== "heli", set: (b) => {
@@ -11607,13 +11756,13 @@ void main() {
     const prot = v.stats.protection, impulse = dmg / (1.7 * (1.3 - 0.14 * prot)) + 3.5;
     v.damage({ point: { x: v.x, y: v.y + v.m.h * 0.5, z: v.z }, normal: { x: 0, y: 1, z: 0 }, impulse, force: true });
   }
-  var UID, ALIAS2;
+  var UID, ALIAS3;
   var init_vehicle2 = __esm({
     "games/arcade/cars/vehicle.js"() {
       init_vehicles();
       init_vehicles2();
       UID = 1;
-      ALIAS2 = ["x", "y", "z", "yaw", "vx", "vy", "vz", "speed", "pitch"];
+      ALIAS3 = ["x", "y", "z", "yaw", "vx", "vy", "vz", "speed", "pitch"];
     }
   });
 
@@ -11849,11 +11998,11 @@ void main() {
   function personGeos(THREE, o, style) {
     let m = cache6.get(THREE);
     if (!m) cache6.set(THREE, m = /* @__PURE__ */ new Map());
-    const key4 = style + JSON.stringify(o);
-    let e = m.get(key4);
+    const key5 = style + JSON.stringify(o);
+    let e = m.get(key5);
     if (e) return e;
     e = style === "voxel" ? buildVoxel(THREE, o) : buildLowpoly(THREE, o);
-    m.set(key4, e);
+    m.set(key5, e);
     return e;
   }
   function buildLowpoly(THREE, o) {
@@ -12775,11 +12924,11 @@ void main() {
       v.ai.next = nextCross(v);
     }
     function nextCross(v) {
-      const a = v.ai, [dx, dz] = DIRS[a.dir];
+      const a = v.ai, [dx, dz] = DIRS2[a.dir];
       return dx ? (dx > 0 ? Math.floor(v.x / CELL + 1e-3) + 1 : Math.ceil(v.x / CELL - 1e-3) - 1) * CELL : (dz > 0 ? Math.floor(v.z / CELL + 1e-3) + 1 : Math.ceil(v.z / CELL - 1e-3) - 1) * CELL;
     }
     function turnAt(v) {
-      const a = v.ai, [dx] = DIRS[a.dir], horizontal = dx !== 0;
+      const a = v.ai, [dx] = DIRS2[a.dir], horizontal = dx !== 0;
       const i = horizontal ? Math.round(a.next / CELL) : a.line, j = horizontal ? a.line : Math.round(a.next / CELL);
       const arm = [hasV(i, j - 1), hasH(i, j), hasV(i, j), hasH(i - 1, j)];
       const opts = [];
@@ -12805,7 +12954,7 @@ void main() {
       a.next = nextCrossFrom(v, nd, i, j);
     }
     function nextCrossFrom(v, d, i, j) {
-      const [dx, dz] = DIRS[d];
+      const [dx, dz] = DIRS2[d];
       return dx ? (i + (dx > 0 ? 1 : -1)) * CELL : (j + (dz > 0 ? 1 : -1)) * CELL;
     }
     function driveCivil(v, dt) {
@@ -12821,9 +12970,9 @@ void main() {
         }
         return;
       }
-      const [dx, dz] = DIRS[a.dir], along = dx ? v.x : v.z, sgn = dx || dz;
+      const [dx, dz] = DIRS2[a.dir], along = dx ? v.x : v.z, sgn = dx || dz;
       if (sgn * (along - a.next) >= 0) turnAt(v);
-      const [ndx, ndz] = DIRS[a.dir], rx = -ndz, rz = ndx, lane = S2.world.laneOffset(a.line);
+      const [ndx, ndz] = DIRS2[a.dir], rx = -ndz, rz = ndx, lane = S2.world.laneOffset(a.line);
       const lineC = a.line * CELL + (ndx ? rz * lane : rx * lane);
       const lat = ndx ? v.z - lineC : v.x - lineC;
       const latSign = ndx ? 1 : 1;
@@ -13014,7 +13163,7 @@ void main() {
       init_vehicles();
       init_layout();
       init_gen();
-      YAW = (d) => Math.atan2(-DIRS[d][0], -DIRS[d][1]);
+      YAW = (d) => Math.atan2(-DIRS2[d][0], -DIRS2[d][1]);
       wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
     }
   });
@@ -14193,7 +14342,7 @@ ${K.spin} vrille`);
     const feed = el("ul", "rw-stunt__feed");
     root2.append(main, feed);
     parent.appendChild(root2);
-    let state = "idle", until = 0, clock = 0, jumpId = 0, best = 0, visible = true, lastDist = "", tierKey = "", noteKey = "", pops = 0;
+    let state = "idle", until = 0, clock = 0, jumpId = 0, best = 0, visible2 = true, lastDist = "", tierKey = "", noteKey = "", pops = 0;
     let countT0 = -1, countTarget = 0, comboKey = "", comboFlip = false;
     const items = [];
     const byKey = /* @__PURE__ */ new Map();
@@ -14201,7 +14350,7 @@ ${K.spin} vrille`);
       if (state === s) return;
       state = s;
       root2.dataset.state = s;
-      root2.hidden = !visible || s === "idle";
+      root2.hidden = !visible2 || s === "idle";
       if (s === "idle") {
         while (items.length) dropItem(0);
         countT0 = -1;
@@ -14262,15 +14411,15 @@ ${K.spin} vrille`);
       }
     }
     function pushTrick(e) {
-      const key4 = e.type === "twoWheels" ? "tw" + ++pops : e.type + ":" + jumpId;
-      let it = byKey.get(key4);
+      const key5 = e.type === "twoWheels" ? "tw" + ++pops : e.type + ":" + jumpId;
+      let it = byKey.get(key5);
       if (!it) {
         const li = el("li", "rw-stunt__trick"), ic = el("span", "rw-stunt__ic"), b = el("b"), p = el("i");
         ic.innerHTML = icon(ICONS[e.type] || "star");
         li.append(ic, b, p);
         feed.appendChild(li);
-        it = { key: key4, li, label: b, pts: p, expire: 0, flip: false };
-        byKey.set(key4, it);
+        it = { key: key5, li, label: b, pts: p, expire: 0, flip: false };
+        byKey.set(key5, it);
         items.push(it);
         while (items.length > 4) dropItem(0);
       } else {
@@ -14362,8 +14511,8 @@ ${K.spin} vrille`);
       el: root2,
       /** Montre/masque l'affichage (mode photo, cinématique…). */
       setVisible(on) {
-        visible = !!on;
-        root2.hidden = !visible || state === "idle";
+        visible2 = !!on;
+        root2.hidden = !visible2 || state === "idle";
       },
       destroy() {
         unobserve();

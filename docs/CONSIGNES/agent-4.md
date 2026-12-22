@@ -1,13 +1,15 @@
 # Consignes agent 4
 
-**Rôle :** Testeur (`tools/smoke.py`, `docs/TESTS.md`, `docs/requests/t-*`)
+**Rôle :** testeur (`tools/smoke.py`, `docs/TESTS.md`, `docs/requests/t-*`).
 
-Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Ta mission détaillée et l'historique sont dans `docs/TRAVAIL/agent-4.md` (`docs/TRAVAIL/` pour les agents 10 à 14 : crée-le si besoin).
+Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVAIL/agent-4.md`. Liste du 22 déc. au soir (lot 81) : **elle remplace les précédentes**.
+
+Tu es bien l'agent 4. Peu de tests suffisent : des séances courtes (4 min), pas de séances de 30 minutes.
 
 ## Tes tâches, dans l'ordre (la première non faite)
-1. Mets `smoke.py` (mode `goofycheck`) à jour sur `main` et écris `docs/TESTS.md`
-2. Rejoue toutes les pages après chaque lot du chef (`git log` récent) et écris les défauts dans `docs/requests/t-*.md`
-3. Z-fighting, sol, sauts, nitro, séances de 30 minutes, hors connexion
-4. Mesure les triangles par jeu à chaque lot et signale toute hausse > 10 % (Libre : 114 k au lot 41 → 245 k au lot 72)
+1. **Livre ton zip maintenant** (`docs/TESTS.md` et la demande à l'agent 7), avant tout nouveau test.
+2. Après `git pull` (lot 81), vérifie avec captures : ombres de Libre, nuit avec la lune, lointain plus pâle, boutique et raretés, flèches, boost d'hélico, vieille sauvegarde, pause.
+3. **Orientation** des animaux de ferme et des dinosaures (`common/creatures/demo/`) : l'agent 7 n'a pas de navigateur.
+4. Triangles par jeu à chaque lot : signale toute hausse de plus de 10 % (lot 81 : Libre ≈ 125 à 130 k, Chaos Road ≈ 270 à 280 k).
 
-Quand tout est fait : écris-le en tête de `LIVRAISON.md` et demande une nouvelle liste au chef. Dernière mise à jour du chef : 21 déc.
+Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-4_(description)_AAAA-MM-JJ_HHhMM.zip`.

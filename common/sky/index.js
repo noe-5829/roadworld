@@ -33,7 +33,7 @@ const FALLBACK_TIER = { shadowMapSize: 1024, shadowDistance: 80, viewDistance: 5
  * @param {{style?:'realistic'|'flat', dayLengthSec?:number, startHour?:number, plan?:Array<{hour:number,at?:number,sec?:number}>,
  *   weather?:string, weatherAuto?:boolean|object, weatherSeed?:number, precipitation?:boolean,
  *   stars?:boolean, clouds?:boolean, cloudCover?:number, shadows?:boolean, shadowsHalfRate?:boolean, fog?:boolean, fogRange?:boolean,
- *   sunAzimuth?:number, moonPhase?:number, sunIntensity?:number, hemiIntensity?:number, nightLevel?:number, autoFollow?:boolean, toneMapped?:boolean}} opts
+ *   sunAzimuth?:number, moonPhase?:number, sunIntensity?:number, hemiIntensity?:number, nightLevel?:number, moonLight?:number, moonHeight?:number, autoFollow?:boolean, toneMapped?:boolean}} opts
  */
 export { createHeadlightBeams } from './beams.js';
 export { BIOME_CLIMATES } from './biomes.js';
@@ -101,6 +101,7 @@ export function createSky(ctx, opts = {}) {
   const look = { color: new THREE.Color(), light: 1, white };                      // aspect de la pluie/neige (espace de travail)
   const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
   const moonPhase = clamp(opts.moonPhase ?? 0.8, 0, 1);
+  const moonHeight = clamp(opts.moonHeight ?? 1, 0.2, 1), moonLightK = clamp(opts.moonLight ?? 1, 0, 4);   // moonHeight < 1 : la lune reste plus bas dans le ciel (visible derrière la voiture) ; moonLight : force de sa lumière
   const MOON_WARM = new THREE.Color(1.0, 0.80, 0.58);
   const U = dome.uniforms;
   U.uGlow.value.copy(pal.glow); U.uBelt.value.copy(pal.belt); U.uMoonCol.value.copy(pal.moon);
@@ -123,6 +124,7 @@ export function createSky(ctx, opts = {}) {
     const s = Math.sin(a);                                           // hauteur réelle du soleil, sert aux couleurs et à la lumière du jour
     setDir(sunDir, a, flat);
     setDir(moonDir, a - Math.PI * Math.max(moonPhase, 0.04), flat);        // la lune suit le soleil de loin : écart (élongation) = phase × 180° → croissant près du soleil, pleine lune à l'opposé
+    if (moonHeight < 1) { moonDir.y *= moonHeight; moonDir.normalize(); }
     daylight = ss(-0.15, 0.25, s - 0.08);
     const dusk = clamp(1 - Math.abs(s) / 0.32, 0, 1);
     const p = pal.sample(s);
@@ -191,13 +193,14 @@ export function createSky(ctx, opts = {}) {
     if (!flat) fogCol.lerp(pal.glow, dusk * 0.14 * (1 - fogAmt));
     U.uFogCol.value.copy(fogCol); U.uFog.value = clamp(fogAmt * 1.1, 0, 1);
     pal.work(p.hor, ctx.scene.background);
-    if (ctx.scene.fog) pal.work(fogCol, ctx.scene.fog.color);
+    if (ctx.scene.fog) ctx.scene.fog.color.copy(fogCol);          // Three r128 mélange la brume APRÈS l'encodage sRGB : sa couleur doit être en espace d'AFFICHAGE (comme le ciel), pas en linéaire
     fogScale = W.fog * climate.cur.view; fogRange();
 
     // lumières : le soleil le jour, la lune la nuit — la MÊME lumière change de direction/couleur quand son intensité est quasi nulle
     const sunDay = opts.sunIntensity ?? (flat ? 1.25 : 0.85);
     const sunI = sunDay * Math.pow(daylight, 0.9) * (1 - W.sunDim);
-    const moonI = (flat ? 0.22 : 0.17) * moonAmt;
+    const moonCloud = moonLightK > 1 ? (1 - 0.4 * ov) / (1 - 0.85 * ov) : 1;     // lune renforcée : sous les nuages la lumière diffuse reste lisible (le disque, lui, est toujours voilé)
+    const moonI = (flat ? 0.22 : 0.17) * moonAmt * moonLightK * moonCloud;
     const wMoon = 1 - ss(0.0, 0.12, daylight);
     tmp.copy(sunDir); tmp.y = Math.max(tmp.y, flat ? 0.12 : 0.1); tmp.normalize();
     tmpB.copy(moonDir); tmpB.y = Math.max(tmpB.y, 0.3); tmpB.normalize();

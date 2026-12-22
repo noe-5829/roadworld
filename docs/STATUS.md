@@ -256,3 +256,8 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - Agent 7 : séparation des monstres de biome (`bosses.js`). Agent 9 : outil `chef/compress_glb.mjs` (non activé : il manque le décodeur meshopt). Agent 1 (modifs2) : déjà dans main.
 - Nouvelle page `admin/index.html` (questions à Noé avec export JSON, test de machine avec rapport JSON, liens vers les jeux et outils). Aucune donnée personnelle ; rien n'est envoyé.
 - Agent 15 créé (rangement des docs et des assets).
+
+## 22 déc. soir — lot 81
+- Fusion des livraisons des agents 1, 2, 5, 6, 7, 8, 9. Smoke 0 erreur : Libre ≈ 125 à 132 k triangles (192 k avant), Chaos Road ≈ 270 à 280 k (331 k avant), Arcade 54 k.
+- Chef : aide du HUD qui recouvrait la voiture (bottom 7u, 90u), phrase « le jeu est en pause » retirée, barre violette de l'onglet choisi retirée.
+- Consignes des agents 1 à 9 réécrites.

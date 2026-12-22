@@ -34,11 +34,11 @@ export const LIBRARY = {
 const FARM = 'assets/bibliotheque/animaux-ferme-statiques/', DINO = 'assets/bibliotheque/dinosaures-statiques/';
 const S = (name, file, len, walk, run, hp, mass, behaves, biomes, legacy, extra) => Object.assign({ name, file, len, walk, run, hp, mass, graze: false, behaves, biomes, legacy, static: true, gait: 'sway', bob: 0.025, sway: 0.09, stride: len * 0.5, flip: Math.PI, kind: 'animal' }, extra);
 Object.assign(LIBRARY, {
-  lib_sheep: S('Mouton', FARM + 'Sheep.glb', 1.3, 1.0, 5, 55, 70, 'sheep', ['plains'], 'sheep', { graze: true }),
-  lib_pig: S('Cochon', FARM + 'Pig.glb', 1.4, 1.0, 5, 70, 110, 'sheep', ['plains'], 'pig', { graze: true }),
-  lib_llama: S('Lama', FARM + 'Llama.glb', 1.8, 1.2, 6, 70, 150, 'sheep', ['mountain', 'plains'], 'llama', { graze: true }),
-  lib_zebra: S('Zèbre', FARM + 'Zebra.glb', 2.3, 1.5, 9, 90, 350, 'deer', ['plains'], 'zebra', { graze: true }),
-  lib_pug: S('Carlin', FARM + 'Pug.glb', 0.7, 1.2, 6, 25, 8, 'dog', ['city'], 'pug', { bob: 0.04 }),
+  lib_sheep: S('Mouton', FARM + 'Sheep.glb', 1.3, 1.0, 5, 55, 70, 'sheep', ['plains'], 'sheep', { graze: true, legs: 0.28 }),
+  lib_pig: S('Cochon', FARM + 'Pig.glb', 1.4, 1.0, 5, 70, 110, 'sheep', ['plains'], 'pig', { graze: true , legs: 0.28}),
+  lib_llama: S('Lama', FARM + 'Llama.glb', 1.8, 1.2, 6, 70, 150, 'sheep', ['mountain', 'plains'], 'llama', { graze: true , legs: 0.28}),
+  lib_zebra: S('Zèbre', FARM + 'Zebra.glb', 2.3, 1.5, 9, 90, 350, 'deer', ['plains'], 'zebra', { graze: true , legs: 0.28}),
+  lib_pug: S('Carlin', FARM + 'Pug.glb', 0.7, 1.2, 6, 25, 8, 'dog', ['city'], 'pug', { bob: 0.04 , legs: 0.28, legAmp: 0.8}),
   lib_para: S('Parasaurolophus', DINO + 'Parasaurolophus.glb', 7, 1.6, 6, 300, 2500, 'cow', ['birch'], 'dino', { graze: true, bob: 0.015, sway: 0.05 }),
   // dinosaures hostiles : les monstres de biome de Goofy (tirés au sort comme les autres, voir BIOMES[x].dinos)
   lib_trex: S('Tyrannosaure', DINO + 'Trex.glb', 10, 1.6, 7, 380, 3500, 'cow', ['taiga'], 'trex', { kind: 'monster', bob: 0.015, sway: 0.05, blood: 0x7a1a1a, resist: { ram: 0.5 } }),
@@ -132,8 +132,81 @@ function prepareStatic(THREE, id, gltf) {                           // fond tous
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(K), 3));
+  const height = size.y * s;
+  const lodGeo = decimateGeo(THREE, [geo], height, 0.3);                                                     // maillage lointain (pose de repos) ; pour un modèle à pattes, on part de l'ensemble avant découpe
+  const legs = spec.legs ? splitLegs(THREE, P, N, K, height * spec.legs, height, spec.legAmp || 0.55) : null;
+  if (legs) { legs.body.computeBoundingSphere(); legs.body.computeBoundingBox(); legs.body.userData.shared = true; legs.geos.forEach((g) => { g.computeBoundingSphere(); g.userData.shared = true; }); return { static: true, lodGeo, geo: legs.body, limbGeos: legs.geos, limbDefs: legs.defs, length: spec.len, height, width: size.x * s, tris: (P.length / 9) | 0, meshes: 1 + legs.geos.length }; }
   geo.computeBoundingSphere(); geo.computeBoundingBox(); geo.userData.shared = true;
-  return { static: true, geo, length: spec.len, height: size.y * s, width: size.x * s, tris: (P.length / 9) | 0, meshes: 1 };
+  return { static: true, lodGeo, geo, length: spec.len, height, width: size.x * s, tris: (P.length / 9) | 0, meshes: 1 };
+}
+
+/**
+ * Sépare les 4 pattes d'un quadrupède fondu (triangles non indexés P/N/K, mètres, pieds à y = 0, avant = −Z).
+ * Les triangles dont le centre est sous legY, reliés entre eux (sommets soudés), forment des composantes : on garde les 4 plus grosses qui touchent
+ * le sol (avant gauche/droite, arrière gauche/droite) ; tout le reste (corps, ventre, queue basse) reste dans le corps. Chaque patte est recentrée sur sa hanche
+ * (sommet de la patte) pour pivoter. Si on ne trouve pas exactement 4 pattes bien séparées, on renvoie null : l'animal garde son dandinement.
+ * @returns {{ body, geos: BufferGeometry[], defs: object[] } | null}
+ */
+export function splitLegs(THREE, P, N, K, legY, H, amp) {
+  const nT = (P.length / 9) | 0, vid = new Map(), id = new Int32Array(nT * 3);
+  for (let i = 0; i < nT * 3; i++) { const k = Math.round(P[i * 3] * 400) + ',' + Math.round(P[i * 3 + 1] * 400) + ',' + Math.round(P[i * 3 + 2] * 400); let q = vid.get(k); if (q === undefined) { q = vid.size; vid.set(k, q); } id[i] = q; }
+  const par = new Int32Array(vid.size).map((_, i) => i), find = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  const low = [];
+  for (let t = 0; t < nT; t++) if ((P[t * 9 + 1] + P[t * 9 + 4] + P[t * 9 + 7]) / 3 < legY) { low.push(t); par[find(id[t * 3])] = find(id[t * 3 + 1]); par[find(id[t * 3 + 1])] = find(id[t * 3 + 2]); }
+  const comp = new Map();
+  for (const t of low) { const r = find(id[t * 3]); let c = comp.get(r); if (!c) comp.set(r, c = { tris: [], minY: 1e9, maxY: -1e9, sx: 0, sz: 0, n: 0 }); c.tris.push(t); for (let v = 0; v < 3; v++) { const y = P[t * 9 + v * 3 + 1]; c.minY = Math.min(c.minY, y); c.maxY = Math.max(c.maxY, y); c.sx += P[t * 9 + v * 3]; c.sz += P[t * 9 + v * 3 + 2]; c.n++; } }
+  const ground = [...comp.values()].filter((c) => c.minY < H * 0.05).sort((a, b) => b.tris.length - a.tris.length);
+  if (ground.length < 4) return null;
+  const four = ground.slice(0, 4); if (four[3].tris.length < four[0].tris.length * 0.4) return null;         // quatre pattes comparables
+  four.forEach((c) => { c.x = c.sx / c.n; c.z = c.sz / c.n; });
+  four.sort((a, b) => a.z - b.z);                                                                            // −Z = avant
+  const legs = [four[0], four[1], four[2], four[3]].map((c, i) => Object.assign(c, { front: i < 2 }));
+  for (const f of [true, false]) { const pair = legs.filter((c) => c.front === f); if (Math.abs(pair[0].x - pair[1].x) < H * 0.04) return null; pair.sort((a, b) => a.x - b.x); pair[0].sg = -1; pair[1].sg = 1; }
+  const take = new Set(), mkGeo = (tris, ox, oy, oz) => {
+    const n = tris.length * 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    tris.forEach((t, k) => { for (let v = 0; v < 3; v++) { const a = t * 9 + v * 3, b = (k * 3 + v) * 3; pos[b] = P[a] - ox; pos[b + 1] = P[a + 1] - oy; pos[b + 2] = P[a + 2] - oz; nor[b] = N[a]; nor[b + 1] = N[a + 1]; nor[b + 2] = N[a + 2]; col[b] = K[a]; col[b + 1] = K[a + 1]; col[b + 2] = K[a + 2]; } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
+  };
+  const geos = [], defs = [];
+  for (const c of legs) {
+    c.tris.forEach((t) => take.add(t));
+    geos.push(mkGeo(c.tris, c.x, c.maxY, c.z));
+    defs.push({ pivot: [c.x, c.maxY, c.z], ph: ((c.front) === (c.sg > 0)) ? 0 : Math.PI, ax: 'x', amp, role: 'leg', front: c.front, sg: c.sg });     // diagonales : avant gauche avec arrière droite
+  }
+  const rest = []; for (let t = 0; t < nT; t++) if (!take.has(t)) rest.push(t);
+  return { body: mkGeo(rest, 0, 0, 0), geos, defs };
+}
+
+/**
+ * Maillage lointain : regroupement de sommets (une grille de cellules `cell` mètres ; chaque cellule devient un sommet moyen), triangles dégénérés supprimés.
+ * Couleurs et normales moyennées. Cherche la cellule la plus fine qui descend sous `ratio` × le nombre de triangles d'origine.
+ * @returns {BufferGeometry|null} null si on ne gagne presque rien.
+ */
+export function decimateGeo(THREE, geos, H, ratio) {
+  const src = geos.map((g) => ({ p: g.attributes.position.array, n: g.attributes.normal.array, c: g.attributes.color.array, o: g.userData.offset || [0, 0, 0] }));
+  const total = src.reduce((a, g) => a + g.p.length / 9, 0), tryCell = (cell) => {
+    const map = new Map(), V = [], tri = [];
+    for (const g of src) for (let t = 0; t < g.p.length / 9; t++) {
+      const ids = [];
+      for (let v = 0; v < 3; v++) {
+        const i = (t * 3 + v) * 3, x = g.p[i] + g.o[0], y = g.p[i + 1] + g.o[1], z = g.p[i + 2] + g.o[2], k = Math.floor(x / cell) + ',' + Math.floor(y / cell) + ',' + Math.floor(z / cell);
+        let q = map.get(k); if (q === undefined) { q = V.length; map.set(k, q); V.push({ x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, r: 0, g: 0, b: 0, n: 0 }); }
+        const w = V[q]; w.x += x; w.y += y; w.z += z; w.nx += g.n[i]; w.ny += g.n[i + 1]; w.nz += g.n[i + 2]; w.r += g.c[i]; w.g += g.c[i + 1]; w.b += g.c[i + 2]; w.n++; ids.push(q);
+      }
+      if (ids[0] !== ids[1] && ids[1] !== ids[2] && ids[0] !== ids[2]) tri.push(ids);
+    }
+    return { V, tri };
+  };
+  let best = null;
+  for (const f of [28, 22, 18, 15, 12, 10, 8]) { const r = tryCell(H / f); if (r.tri.length <= total * ratio) { best = r; break; } if (f === 8) best = r; }
+  if (!best || best.tri.length > total * 0.8 || best.tri.length < 12) return null;
+  const n = best.tri.length * 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  best.tri.forEach((ids, k) => ids.forEach((q, v) => {
+    const w = best.V[q], b = (k * 3 + v) * 3, l = Math.hypot(w.nx, w.ny, w.nz) || 1;
+    pos[b] = w.x / w.n; pos[b + 1] = w.y / w.n; pos[b + 2] = w.z / w.n; nor[b] = w.nx / l; nor[b + 1] = w.ny / l; nor[b + 2] = w.nz / l; col[b] = w.r / w.n; col[b + 1] = w.g / w.n; col[b + 2] = w.b / w.n;
+  }));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeBoundingSphere(); g.userData.shared = true; return g;
 }
 
 function prepare(THREE, id, gltf) {
@@ -174,7 +247,7 @@ export function staticDef(THREE, id) {
   const spec = LIBRARY[id], m = store(THREE).done.get(id);
   if (!m || !m.static) throw new Error('createCreature(' + id + ') : modèle pas encore chargé : appelle loadLibrary(THREE, [\'' + id + '\']) et attends la promesse');
   const H = m.height, L = m.length;
-  return { geo: m.geo, tris: m.tris, def: { rig: 'static', body: [], upper: null, head: null, tail: null, limbs: [], roll: 0, baseY: 0, height: H, length: L, radius: Math.max(L, H) * 0.45,
+  return { geo: m.geo, lodGeo: m.lodGeo || null, limbGeos: m.limbGeos || [], tris: m.tris, def: { rig: 'static', body: [], upper: null, head: null, tail: null, limbs: m.limbDefs || [], roll: 0, baseY: 0, height: H, length: L, radius: Math.max(L, H) * 0.45,
     zones: [{ n: 'body', x: 0, y: H * 0.5, z: -L * 0.12, r: H * 0.34, m: 1 }, { n: 'body', x: 0, y: H * 0.5, z: L * 0.22, r: H * 0.33, m: 1 }, { n: 'head', x: 0, y: H * 0.78, z: -L * 0.4, r: H * 0.17, m: 2 }],
     gait: { kind: spec.gait, stride: spec.stride, walk: spec.walk, run: spec.run, bob: Math.max(0.02, L * spec.bob), sway: spec.sway } } };
 }

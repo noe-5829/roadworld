@@ -79,7 +79,7 @@ export function createCellBuilder(ctx, deps) {
     // 7) objets Three
     const group = new THREE.Group();
     const mesh = new THREE.Mesh(b.build(THREE), mat.world);
-    mesh.castShadow = true; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+    mesh.castShadow = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
     group.add(mesh);
     if (win.n) { const w = new THREE.Mesh(win.build(THREE), mat.windows); w.matrixAutoUpdate = false; group.add(w); }
     group.userData.tris = b.n / 3 + win.n / 3; if (gv) { group.userData.genSet = gv.set; group.userData.genNat = gv.nat; }
@@ -140,6 +140,15 @@ function roads(b, x0, z0, mh) {
             const under = [a[0], a[1] - 5, a[2]]; b.triOut(a, d, e, WHITE, under); b.triOut(a, e, f, WHITE, under);
           };
           bar(-hw + 0.7, -0.25); bar(0.25, hw - 0.7);
+        }
+        const z0c = cross(t0) - 8, z1c = cross(t1) - 8;                    // passage piéton à 8 m du carrefour, seulement dans une agglomération
+        if (z0c * z1c <= 0 && z0c !== z1c) {
+          const tz = t0 + seg * z0c / (z0c - z1c), mid = pt(tz, 0), sn = settlementNear(mid[0] + x0, mid[2] + z0);
+          if (sn) for (let k = -hw + 0.9; k < hw - 1.2; k += 1.0) {          // bandes de 0,5 m sur 3 m, tous les mètres
+            const a = pt(tz - 1.5, k), d = pt(tz - 1.5, k + 0.5), e = pt(tz + 1.5, k + 0.5), f = pt(tz + 1.5, k);
+            for (const q of [a, d, e, f]) q[1] = mh(q[0], q[2]) + y0 + 0.03;
+            const under = [a[0], a[1] - 5, a[2]]; b.triOut(a, d, e, WHITE, under); b.triOut(a, e, f, WHITE, under);
+          }
         }
       }
       if (hwy && !junc) {                                         // ni bordures ni lignes en travers d'un carrefour

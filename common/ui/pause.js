@@ -36,10 +36,7 @@ export function createPause(ctx, overlays) {
     }
     card.classList.toggle('rw-panel-wide', id === 'boutique' || id === 'commandes' || id === 'reglages');
     clear(body);
-    if (!id) {
-      body.append(h('p', { class: 'rw-sub m-pause-hint', text: 'Le jeu est en pause. Échap ou « Reprendre » pour continuer.' }));
-      return;
-    }
+    if (!id) return;                                        // pause nue : pas de phrase explicative (demande de Noé)
     if (id === 'boutique') {
       const s = ctx.getShop ? ctx.getShop() : null;
       body.append(buildShopNode(s || { title: 'Boutique', cash: 0, items: [] }));

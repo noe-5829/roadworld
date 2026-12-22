@@ -138,6 +138,7 @@ function bindStunts(v) {
 function adopt(v, id) {
   veh = v; dims = v.dims; modelId = id; P0 = { ...v.P };
   GS.veh = v; GS.car = v.group;
+  shadowProxy(v); for (const m of Object.values(v._R.meshes)) if (m && m.isMesh) m.castShadow = false;
   GS.carModel = id; GS.carLife = vehicleInfo(realModel(id)).stats.life || 3;
   placeLights(); placeExtras(); bindStunts(v);
   for (const f of GS.carAttachments) f(v);
@@ -199,8 +200,27 @@ function cabinShadows() {
   cabinLight.intensity = veh.view === "interior" ? 3.2 : 0;
   if (!veh._R) return;
   const on = veh.view !== 'interior';
-  for (const m of Object.values(veh._R.meshes)) if (m && m.isMesh) m.castShadow = on;
+  shadowProxy(veh);
+  for (const m of Object.values(veh._R.meshes)) if (m && m.isMesh) m.castShadow = false;   // l'ombre vient de la boîte invisible (shadowProxy)
+  if (veh._shadowProxy) for (const b of veh._shadowProxy.children) b.castShadow = on;
 }
+// lot perf (agent 9) : la carrosserie (≈ 18 k triangles) était dessinée deux fois dans la passe d'ombre ; deux boîtes invisibles la remplacent
+function shadowProxy(v) {
+  if (!v || !v._R || v._shadowProxy) return;
+  const box = new THREE.Box3();
+  for (const m of Object.values(v._R.meshes)) if (m && m.isMesh) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); }
+  if (box.isEmpty()) return;
+  const sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  const part = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; return m; };
+  const g = new THREE.Group(); g.name = 'shadow-proxy';
+  g.add(part(sz.x, sz.y * 0.55, sz.z, c.x, box.min.y + sz.y * 0.275, c.z));
+  g.add(part(sz.x * 0.86, sz.y * 0.45, sz.z * 0.5, c.x, box.min.y + sz.y * 0.775, c.z - sz.z * 0.04));
+  v.group.add(g); v._shadowProxy = g;
+  // common/vehicles/vehicle.js remet `paint.castShadow` à vrai à chaque image (distance < 125 m) : on le fige à faux pour ce véhicule
+  for (const m of Object.values(v._R.meshes)) if (m && m.isMesh) Object.defineProperty(m, 'castShadow', { get: () => false, set() {}, configurable: true });
+}
+
 
 GS.setView = setView;
 

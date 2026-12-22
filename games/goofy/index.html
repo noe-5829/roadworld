@@ -31,6 +31,7 @@
 <link rel="modulepreload" href="../../common/ui/pause.js">
 <link rel="modulepreload" href="../../common/ui/settings.js">
 <link rel="modulepreload" href="../../common/ui/shop.js">
+<link rel="modulepreload" href="../../common/ui/garage-shop.js">
 <link rel="modulepreload" href="../../common/ui/card.js">
 <link rel="modulepreload" href="../../common/ui/garage.js">
 <link rel="modulepreload" href="../../common/ui/panels.js">
@@ -41,10 +42,25 @@
 <link rel="modulepreload" href="./engine/modules.js">
 <link rel="modulepreload" href="./world/world-1.js">
 <link rel="modulepreload" href="./render/render-1.js">
+<link rel="modulepreload" href="./sky/sky.js">
+<link rel="modulepreload" href="../../common/sky/index.js">
+<link rel="modulepreload" href="../../common/sky/biomes.js">
+<link rel="modulepreload" href="../../common/sky/plan.js">
+<link rel="modulepreload" href="../../common/sky/palette.js">
+<link rel="modulepreload" href="../../common/sky/dome.js">
+<link rel="modulepreload" href="../../common/sky/stars.js">
+<link rel="modulepreload" href="../../common/sky/flatclouds.js">
+<link rel="modulepreload" href="../../common/sky/shadows.js">
+<link rel="modulepreload" href="../../common/sky/weather.js">
+<link rel="modulepreload" href="../../common/sky/precip.js">
+<link rel="modulepreload" href="../../common/sky/debug.js">
+<link rel="modulepreload" href="../../common/sky/beams.js">
+<link rel="modulepreload" href="../../common/sky/nightlights.js">
 <link rel="modulepreload" href="./world/world-2.js">
 <link rel="modulepreload" href="./world/world-3.js">
 <link rel="modulepreload" href="./world/world-4.js">
 <link rel="modulepreload" href="./player/player-1.js">
+<link rel="modulepreload" href="./save/migrate.js">
 <link rel="modulepreload" href="./config.js">
 <link rel="modulepreload" href="../../common/vehicles/index.js">
 <link rel="modulepreload" href="../../common/vehicles/catalog.js">
@@ -80,12 +96,15 @@
 <link rel="modulepreload" href="./audio/audio.js">
 <link rel="modulepreload" href="./player/player-2.js">
 <link rel="modulepreload" href="./people/people.js">
+<link rel="modulepreload" href="../../common/people/index.js">
+<link rel="modulepreload" href="../../common/people/person.js">
+<link rel="modulepreload" href="../../common/people/looks.js">
+<link rel="modulepreload" href="../../common/people/geo.js">
+<link rel="modulepreload" href="../../common/people/build.js">
+<link rel="modulepreload" href="../../common/people/crowd.js">
 <link rel="modulepreload" href="./traffic/traffic.js">
 <link rel="modulepreload" href="./fx/fx.js">
 <link rel="modulepreload" href="./animals/animals.js">
-<link rel="modulepreload" href="./economy/economy-1.js">
-<link rel="modulepreload" href="./bosses/bosses.js">
-<link rel="modulepreload" href="./economy/economy-2.js">
 <link rel="modulepreload" href="../../common/creatures/index.js">
 <link rel="modulepreload" href="../../common/creatures/registry.js">
 <link rel="modulepreload" href="../../common/creatures/animals.js">
@@ -94,6 +113,7 @@
 <link rel="modulepreload" href="../../common/creatures/monsters.js">
 <link rel="modulepreload" href="../../common/creatures/ambient-models.js">
 <link rel="modulepreload" href="../../common/creatures/spider.js">
+<link rel="modulepreload" href="../../common/creatures/glb.js">
 <link rel="modulepreload" href="../../common/creatures/biomes.js">
 <link rel="modulepreload" href="../../common/creatures/creature.js">
 <link rel="modulepreload" href="../../common/creatures/combat.js">
@@ -115,6 +135,9 @@
 <link rel="modulepreload" href="../../common/creatures/gore.js">
 <link rel="modulepreload" href="../../common/creatures/threats.js">
 <link rel="modulepreload" href="../../common/creatures/ambient.js">
+<link rel="modulepreload" href="./economy/economy-1.js">
+<link rel="modulepreload" href="./bosses/bosses.js">
+<link rel="modulepreload" href="./economy/economy-2.js">
 <link rel="modulepreload" href="./gabriel/gabriel.js">
 <link rel="modulepreload" href="./player/player-3.js">
 <link rel="modulepreload" href="./world/world-5.js">
@@ -180,10 +203,11 @@
   <aside id="cmds">
     <div class="sign">Commandes</div>
     <div class="grp"><h3>Conduire · marcher</h3>
-      <div class="r"><span><kbd>Z</kbd></span>Avancer (ou ↑)</div>
-      <div class="r"><span><kbd>S</kbd></span>Reculer · freiner (ou ↓)</div>
-      <div class="r"><span><kbd>Q</kbd><kbd>D</kbd></span>Gauche · droite (ou ←→)</div>
+      <div class="r"><span><kbd>Z</kbd></span>Avancer</div>
+      <div class="r"><span><kbd>S</kbd></span>Reculer · freiner (en l’air : salto arrière)</div>
+      <div class="r"><span><kbd>Q</kbd><kbd>D</kbd></span>Gauche · droite (en l’air : tonneau)</div>
       <div class="r"><span><kbd>Espace</kbd></span>Drift · monter</div>
+      <div class="r"><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span>Figures en l’air (au sol : secours)</div>
     </div>
     <div class="grp"><h3>Spécial Chaos Road</h3>
       <div class="r"><span><kbd>Tab</kbd></span>Nitro</div>

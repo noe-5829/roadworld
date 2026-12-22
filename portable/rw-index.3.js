@@ -98,8 +98,8 @@
 
   // common/ui/icons.js
   function icon(name, cls = "rw-ico") {
-    const key = name + cls;
-    let s = cache.get(key);
+    const key2 = name + cls;
+    let s = cache.get(key2);
     if (s) return s;
     const g = G[name] || G.star, w = Math.max(...g.map((r) => r.length)), hh = g.length;
     let d = "";
@@ -116,7 +116,7 @@
       }
     });
     s = `<svg class="${cls}" viewBox="0 0 ${w} ${hh}" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
-    cache.set(key, s);
+    cache.set(key2, s);
     return s;
   }
   var G, iconNames, cache;
@@ -574,10 +574,10 @@
         applyAll();
       },
       /** Pose une valeur : score cash timer wanted health speed ammo slots minimap action (+ nitro hint biome counters help). */
-      set(key, value) {
-        if (key in values && same(values[key], value)) return;
-        values[key] = value;
-        if (el && APPLY[key]) APPLY[key](value);
+      set(key2, value) {
+        if (key2 in values && same(values[key2], value)) return;
+        values[key2] = value;
+        if (el && APPLY[key2]) APPLY[key2](value);
       },
       unmount() {
         if (minimapTimer) {
@@ -915,10 +915,10 @@
           return;
         }
         if (["Shift", "Control", "Alt", "Meta"].includes(e.key) && e.key !== "Shift") return;
-        const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        const hit = Object.keys(rawBindings()).find((a) => a !== r.action && (rawBindings()[a] || []).includes(key));
+        const key2 = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        const hit = Object.keys(rawBindings()).find((a) => a !== r.action && (rawBindings()[a] || []).includes(key2));
         const other = hit && (describe(ctx).find((x) => x.action === hit) || { action: hit, label: hit });
-        save(r.action, [key]);
+        save(r.action, [key2]);
         render();
         if (other && ctx.ui) ctx.ui.toast("Cette touche sert aussi \xE0 : " + (other.label || other.action), { kind: "bad" });
       };
@@ -949,6 +949,106 @@
       QUALITY = [["auto", "Auto"], ["low", "Bas"], ["medium", "Moyen"], ["high", "\xC9lev\xE9"]];
       FPSCAP = [[30, "30"], [60, "60"], [0, "Libre"]];
       confirmModal = (ctx, o) => ctx.ui && ctx.ui.modal ? ctx.ui.modal(o) : o.actions.find((a) => a.kind === "danger").onPress();
+    }
+  });
+
+  // common/ui/card.js
+  function statBars(stats = {}) {
+    const mk = (ic, v) => h("div", { class: "rw-stat" }, h("span", { class: "rw-stat-ico", html: icon(ic) }), h("div", { class: "rw-bar", style: { "--v": norm(v).toFixed(2), "--c": "var(--rw-paper)" } }, h("i")));
+    return h("div", { class: "rw-stats" }, mk("engine", stats.engine), mk("shield", stats.armor), mk("heart", stats.health));
+  }
+  function createCard() {
+    let el = null, cols = [], opts = null, index = 0, onKey = null;
+    function build() {
+      clear(el);
+      cols = [];
+      opts.items.forEach((it, i) => {
+        const r = RARITY[rarityKey(it.rarity)];
+        const stage = h("div", { class: "rw-fiche-stage" });
+        if (it.canvas) stage.appendChild(it.canvas);
+        const col = h(
+          "button",
+          { class: "rw-fiche", attrs: { type: "button", "aria-label": it.name + ", " + r.label }, style: { "--rar": r.color }, on: { click: () => select(i, true) } },
+          h("div", { class: "rw-fiche-name rw-num", text: it.name }),
+          h("div", { class: "rw-fiche-rar", text: r.label }),
+          stage,
+          statBars(it.stats)
+        );
+        cols.push(col);
+        el.appendChild(col);
+      });
+      select(index, false);
+    }
+    function select(i, fire) {
+      index = Math.max(0, Math.min(cols.length - 1, i));
+      cols.forEach((c, k) => c.classList.toggle("is-selected", k === index));
+      if (fire && opts.onSelect) opts.onSelect(opts.items[index], index);
+    }
+    return {
+      /** show({ items:[{name, rarity:'common'|'rare'|'epic'|'mythic'|'legendary', stats:{engine,armor,health} (0–1), canvas}], index, sortByRarity?, onSelect(item,i), onBack })
+       *  sortByRarity: true → fiches triées commun → légendaire (onSelect reçoit alors l'index de la liste triée ; sans l'option, rien ne change). */
+      show(o) {
+        this.close();
+        opts = o;
+        index = o.index || 0;
+        if (o.sortByRarity) {
+          const cur = o.items[index];
+          o.items = sortByRarity(o.items);
+          index = Math.max(0, o.items.indexOf(cur));
+        }
+        el = h("div", { class: "rw-screen rw-fiches", attrs: { role: "listbox" } });
+        root().appendChild(el);
+        build();
+        onKey = (e) => {
+          if (e.key === "ArrowRight" || e.key === "d") select(index + 1, true);
+          else if (e.key === "ArrowLeft" || e.key === "q") select(index - 1, true);
+          else if (e.key === "Enter") opts.onSelect && opts.onSelect(opts.items[index], index);
+          else if (e.key === "Escape" && opts.onBack) opts.onBack();
+          else return;
+          e.stopPropagation();
+        };
+        addEventListener("keydown", onKey, true);
+        return this;
+      },
+      select: (i) => select(i, true),
+      update(items) {
+        if (opts) {
+          opts.items = opts.sortByRarity ? sortByRarity(items) : items;
+          build();
+        }
+      },
+      close() {
+        if (onKey) removeEventListener("keydown", onKey, true);
+        onKey = null;
+        if (el) el.remove();
+        el = null;
+      }
+    };
+  }
+  var RARITY, RARITY_ORDER, ALIAS, rarityKey, sortByRarity, norm;
+  var init_card = __esm({
+    "common/ui/card.js"() {
+      init_dom();
+      init_icons();
+      RARITY = {
+        common: { label: "Commun", color: "var(--rw-rarity-common)" },
+        rare: { label: "Rare", color: "var(--rw-rarity-rare)" },
+        epic: { label: "\xC9pique", color: "var(--rw-rarity-epic)" },
+        mythic: { label: "Mythique", color: "var(--rw-rarity-mythic)" },
+        legendary: { label: "L\xE9gendaire", color: "var(--rw-rarity-legendary)" }
+      };
+      RARITY_ORDER = ["common", "rare", "epic", "mythic", "legendary"];
+      ALIAS = { commun: "common", commune: "common", "\xE9pique": "epic", epique: "epic", mythique: "mythic", "l\xE9gendaire": "legendary", legendaire: "legendary" };
+      rarityKey = (r) => {
+        const k = String(r == null ? "" : r).toLowerCase();
+        const v = ALIAS[k] || k;
+        return RARITY[v] ? v : "common";
+      };
+      sortByRarity = (items, get = (x) => x.rarity) => items.map((x, i) => [x, i]).sort((a, b) => RARITY_ORDER.indexOf(rarityKey(get(a[0]))) - RARITY_ORDER.indexOf(rarityKey(get(b[0]))) || a[1] - b[1]).map((p) => p[0]);
+      norm = (v) => {
+        v = Number(v) || 0;
+        return Math.max(0, Math.min(1, v > 1 ? v / 100 : v));
+      };
     }
   });
 
@@ -1016,7 +1116,7 @@
       }
     }
     function vehicleRows() {
-      for (const v of g.vehicles || []) {
+      for (const v of sortByRarity(g.vehicles || [])) {
         const mine = v.id === g.vehicleId;
         const eq = equipOf();
         const actions = [];
@@ -1041,10 +1141,11 @@
             () => totals({ ...v, stats: v.statsNext || v.stats }, eq)
           ));
         }
+        const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
         list.append(h(
           "div",
-          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") },
-          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
+          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") + (rar ? " has-rar" : ""), style: rar ? { "--rar": rar.color } : {} },
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null, h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
           h("span", { class: "rw-gs-actions" }, actions)
         ));
       }
@@ -1102,6 +1203,7 @@
     "common/ui/garage-shop.js"() {
       init_dom();
       init_icons();
+      init_card();
       STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
       fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
       clamp2 = (n) => Math.max(0, Math.min(100, Math.round(n)));
@@ -1202,10 +1304,7 @@
       }
       card.classList.toggle("rw-panel-wide", id === "boutique" || id === "commandes" || id === "reglages");
       clear(body);
-      if (!id) {
-        body.append(h("p", { class: "rw-sub m-pause-hint", text: "Le jeu est en pause. \xC9chap ou \xAB Reprendre \xBB pour continuer." }));
-        return;
-      }
+      if (!id) return;
       if (id === "boutique") {
         const s = ctx.getShop ? ctx.getShop() : null;
         body.append(buildShopNode(s || { title: "Boutique", cash: 0, items: [] }));
@@ -1305,91 +1404,6 @@
     }
   });
 
-  // common/ui/card.js
-  function statBars(stats = {}) {
-    const mk = (ic, v) => h("div", { class: "rw-stat" }, h("span", { class: "rw-stat-ico", html: icon(ic) }), h("div", { class: "rw-bar", style: { "--v": norm(v).toFixed(2), "--c": "var(--rw-paper)" } }, h("i")));
-    return h("div", { class: "rw-stats" }, mk("engine", stats.engine), mk("shield", stats.armor), mk("heart", stats.health));
-  }
-  function createCard() {
-    let el = null, cols = [], opts = null, index = 0, onKey = null;
-    function build() {
-      clear(el);
-      cols = [];
-      opts.items.forEach((it, i) => {
-        const r = RARITY[it.rarity] || RARITY.common;
-        const stage = h("div", { class: "rw-fiche-stage" });
-        if (it.canvas) stage.appendChild(it.canvas);
-        const col = h(
-          "button",
-          { class: "rw-fiche", attrs: { type: "button", "aria-label": it.name + ", " + r.label }, style: { "--rar": r.color }, on: { click: () => select(i, true) } },
-          h("div", { class: "rw-fiche-name rw-num", text: it.name }),
-          h("div", { class: "rw-fiche-rar", text: r.label }),
-          stage,
-          statBars(it.stats)
-        );
-        cols.push(col);
-        el.appendChild(col);
-      });
-      select(index, false);
-    }
-    function select(i, fire) {
-      index = Math.max(0, Math.min(cols.length - 1, i));
-      cols.forEach((c, k) => c.classList.toggle("is-selected", k === index));
-      if (fire && opts.onSelect) opts.onSelect(opts.items[index], index);
-    }
-    return {
-      /** show({ items:[{name, rarity:'common'|'rare'|'epic'|'legendary', stats:{engine,armor,health} (0–1), canvas}], index, onSelect(item,i), onBack }) */
-      show(o) {
-        this.close();
-        opts = o;
-        index = o.index || 0;
-        el = h("div", { class: "rw-screen rw-fiches", attrs: { role: "listbox" } });
-        root().appendChild(el);
-        build();
-        onKey = (e) => {
-          if (e.key === "ArrowRight" || e.key === "d") select(index + 1, true);
-          else if (e.key === "ArrowLeft" || e.key === "q") select(index - 1, true);
-          else if (e.key === "Enter") opts.onSelect && opts.onSelect(opts.items[index], index);
-          else if (e.key === "Escape" && opts.onBack) opts.onBack();
-          else return;
-          e.stopPropagation();
-        };
-        addEventListener("keydown", onKey, true);
-        return this;
-      },
-      select: (i) => select(i, true),
-      update(items) {
-        if (opts) {
-          opts.items = items;
-          build();
-        }
-      },
-      close() {
-        if (onKey) removeEventListener("keydown", onKey, true);
-        onKey = null;
-        if (el) el.remove();
-        el = null;
-      }
-    };
-  }
-  var RARITY, norm;
-  var init_card = __esm({
-    "common/ui/card.js"() {
-      init_dom();
-      init_icons();
-      RARITY = {
-        common: { label: "Commun", color: "var(--rw-rarity-common)" },
-        rare: { label: "Rare", color: "var(--rw-rarity-rare)" },
-        epic: { label: "\xC9pique", color: "var(--rw-rarity-epic)" },
-        legendary: { label: "L\xE9gendaire", color: "var(--rw-rarity-legendary)" }
-      };
-      norm = (v) => {
-        v = Number(v) || 0;
-        return Math.max(0, Math.min(1, v > 1 ? v / 100 : v));
-      };
-    }
-  });
-
   // common/ui/garage.js
   function createGarage() {
     let el = null, opts = null, index = 0, items = [], onKey = null, onWheel = null;
@@ -1405,16 +1419,16 @@
       items.forEach((it, i) => R.car.appendChild(h("button", { class: "g-car", attrs: { type: "button", "aria-label": it.name }, on: { click: () => select(i) } }, h("div", { class: "g-thumb" }, thumb(it)))));
     }
     function counts() {
-      const c = { common: 0, rare: 0, epic: 0, legendary: 0 };
+      const c = { common: 0, rare: 0, epic: 0, mythic: 0, legendary: 0 };
       items.forEach((it) => {
-        if (!it.locked && c[it.rarity] != null) c[it.rarity]++;
+        if (!it.locked && it.rarity) c[rarityKey(it.rarity)]++;
       });
       return opts.counts ? { ...c, ...opts.counts } : c;
     }
     function refresh() {
       const it = items[index];
       if (!it) return;
-      const r = RARITY[it.rarity] || RARITY.epic;
+      const r = it.rarity && RARITY[rarityKey(it.rarity)] || RARITY.epic;
       el.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
       setText(R.name, it.name);
       setText(R.rar, r.label);
@@ -1453,11 +1467,17 @@
     }
     return {
       /** show({ items:[{id,name,rarity,stats,color,thumb,locked,price,upgrade:{level,max,price}}], index, stage:<canvas>, palette, cash,
-       *   counts, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
+       *   counts, sortByRarity?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
       show(o) {
         this.close();
         opts = o;
         items = o.items || [];
+        if (o.sortByRarity) {
+          const cur = items[o.index || 0];
+          items = sortByRarity(items);
+          o = Object.assign({}, o, { index: Math.max(0, items.indexOf(cur)) });
+          opts = o;
+        }
         index = Math.max(0, Math.min(items.length - 1, o.index || 0));
         R.ready = false;
         const pal = o.palette || PALETTE;
@@ -1534,7 +1554,7 @@
       /** Remplace la liste (après un achat, par exemple), en gardant l'élu. */
       update(newItems, extra) {
         if (!el) return;
-        items = newItems;
+        items = opts.sortByRarity || extra && extra.sortByRarity ? sortByRarity(newItems) : newItems;
         if (extra) Object.assign(opts, extra);
         index = Math.max(0, Math.min(items.length - 1, index));
         buildItems();
@@ -1574,7 +1594,7 @@
         for (let r = 0; r < 7; r++) for (let c = 0; c < 13; c++) out.push(hex((c * 27 + 330) % 360, r === 0 ? 0.5 : 0.85, L[r]));
         return out;
       })();
-      COUNT_COLORS = { common: "var(--rw-green)", rare: "var(--rw-blue)", epic: "var(--rw-violet-light)", legendary: "var(--rw-rarity-legendary)" };
+      COUNT_COLORS = { common: "var(--rw-green)", rare: "var(--rw-blue)", epic: "var(--rw-violet-light)", mythic: "var(--rw-rarity-mythic)", legendary: "var(--rw-rarity-legendary)" };
       cssColor = (c) => typeof c === "number" ? "#" + c.toString(16).padStart(6, "0") : c || "var(--rw-neutral)";
     }
   });
@@ -1592,6 +1612,123 @@
     }
   });
 
+  // common/ui/padnav.js
+  function topScope(doc = document) {
+    const all = [...doc.querySelectorAll(SCOPES)].filter((e) => !e.matches(SKIP) && visible(e));
+    return all.length ? all[all.length - 1] : null;
+  }
+  function key(target, k) {
+    const ev = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+    target.dispatchEvent(ev);
+    return ev;
+  }
+  function createPadNav() {
+    let raf = 0, pads = 0;
+    const held = { up: 0, down: 0, left: 0, right: 0, a: 0, b: 0 };
+    let prevScope = null;
+    const readPad = () => {
+      const list = navigator.getGamepads ? navigator.getGamepads() : [];
+      for (let i = 0; i < list.length; i++) if (list[i] && list[i].connected) return list[i];
+      return null;
+    };
+    const down = (pad) => {
+      const b = (n) => !!(pad.buttons[n] && pad.buttons[n].pressed);
+      const x = pad.axes[0] || 0, y = pad.axes[1] || 0;
+      return { up: b(12) || y < -0.6, down: b(13) || y > 0.6, left: b(14) || x < -0.6, right: b(15) || x > 0.6, a: b(0), b: b(1) };
+    };
+    const fire = (name, scope) => {
+      const cur = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : null;
+      if (name === "a") {
+        if (cur && cur.matches("button, [role=button], input[type=checkbox]")) cur.click();
+        else key(cur || scope, "Enter");
+        return;
+      }
+      if (name === "b") {
+        key(cur || scope, "Escape");
+        return;
+      }
+      if (cur && cur.matches("input[type=range]") && (name === "left" || name === "right")) {
+        name === "left" ? cur.stepDown() : cur.stepUp();
+        cur.dispatchEvent(new Event("input", { bubbles: true }));
+        cur.dispatchEvent(new Event("change", { bubbles: true }));
+        return;
+      }
+      const ev = key(cur || scope, DIRS[name]);
+      if (ev.defaultPrevented) return;
+      const items = [...scope.querySelectorAll(FOCUSABLE)].filter(visible);
+      if (!items.length) return;
+      const d = name === "down" || name === "right" ? 1 : -1, i = items.indexOf(cur);
+      items[i < 0 ? d > 0 ? 0 : items.length - 1 : (i + d + items.length) % items.length].focus();
+    };
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      const scope = topScope();
+      if (scope !== prevScope) {
+        prevScope = scope;
+        for (const k in held) held[k] = now + FIRST_DELAY * 2;
+        if (scope && !scope.contains(document.activeElement)) {
+          const f = scope.querySelector(PREFERRED) || [...scope.querySelectorAll(FOCUSABLE)].find(visible);
+          if (f && f.matches(FOCUSABLE)) f.focus({ preventScroll: true });
+        }
+      }
+      const pad = readPad();
+      if (!pad || !scope) {
+        for (const k in held) held[k] = 0;
+        return;
+      }
+      const d = down(pad);
+      for (const k in held) {
+        if (!d[k]) {
+          held[k] = 0;
+          continue;
+        }
+        if (held[k] === 0) {
+          held[k] = now + FIRST_DELAY;
+          fire(k, scope);
+        } else if (held[k] > 0 && now >= held[k] && k !== "a" && k !== "b") {
+          held[k] = now + REPEAT;
+          fire(k, scope);
+        }
+      }
+    };
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      prevScope = null;
+    };
+    addEventListener("gamepadconnected", () => {
+      pads++;
+      start();
+    });
+    addEventListener("gamepaddisconnected", () => {
+      pads = Math.max(0, pads - 1);
+      if (!pads) stop();
+    });
+    if (readPad()) {
+      pads = 1;
+      start();
+    }
+    return { start, stop, get active() {
+      return !!raf;
+    } };
+  }
+  var SCOPES, SKIP, FOCUSABLE, PREFERRED, DIRS, FIRST_DELAY, REPEAT, visible;
+  var init_padnav = __esm({
+    "common/ui/padnav.js"() {
+      SCOPES = "#rw-ui > .rw-screen, #rw-ui > .rw-title-screen";
+      SKIP = ".rw-loading, .rw-toasts";
+      FOCUSABLE = 'button:not([disabled]), input:not([type=file]):not([disabled]), [tabindex="0"]';
+      PREFERRED = '.is-current, .is-selected, .is-sel, [aria-selected="true"]';
+      DIRS = { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" };
+      FIRST_DELAY = 380;
+      REPEAT = 130;
+      visible = (e) => !e.hidden && !e.closest("[hidden]") && e.getClientRects().length > 0;
+    }
+  });
+
   // common/ui/index.js
   function createUI(ctx) {
     root();
@@ -1602,6 +1739,7 @@
       });
     }
     const overlays = createOverlays(ctx);
+    if (!ctx.padNav) ctx.padNav = createPadNav();
     const ui2 = {
       hud: createHud(ctx),
       pause: createPause(ctx, overlays),
@@ -1637,6 +1775,7 @@
       init_pause();
       init_money();
       init_card();
+      init_card();
       init_garage();
       init_settings();
       init_shop();
@@ -1647,6 +1786,8 @@
       init_title();
       init_shop();
       init_stars();
+      init_padnav();
+      init_padnav();
     }
   });
 
@@ -1699,7 +1840,7 @@
     }
   }
   function createSave(gameId, schema = 1, migrations = {}, opts = {}) {
-    const key = "roadworld." + gameId, bak = key + ".bak", legacyMark = key + ".legacy";
+    const key2 = "roadworld." + gameId, bak = key2 + ".bak", legacyMark = key2 + ".legacy";
     const legacyList = Array.isArray(opts.legacy) ? opts.legacy : [];
     const legacyMarked = (l) => {
       try {
@@ -1743,7 +1884,7 @@
     if (ls) {
       let j = null, raw = null;
       try {
-        raw = ls.getItem(key);
+        raw = ls.getItem(key2);
       } catch (e) {
       }
       if (raw) j = parse(raw);
@@ -1794,19 +1935,19 @@
       status.bytes = payload.length;
       if (payload.length > WARN_BYTES) fail("sauvegarde volumineuse (" + Math.round(payload.length / 1024) + " Ko)");
       try {
-        const prev = l.getItem(key);
+        const prev = l.getItem(key2);
         if (prev && prev !== payload && parse(prev)) {
           try {
             l.setItem(bak, prev);
           } catch (e) {
           }
         }
-        l.setItem(key, payload);
+        l.setItem(key2, payload);
         return true;
       } catch (e) {
         try {
           l.removeItem(bak);
-          l.setItem(key, payload);
+          l.setItem(key2, payload);
           return true;
         } catch (e2) {
           fail("\xE9criture refus\xE9e (espace plein ou stockage bloqu\xE9)");
@@ -1881,7 +2022,7 @@
         const l = store();
         try {
           if (l) {
-            l.removeItem(key);
+            l.removeItem(key2);
             l.removeItem(bak);
             for (const x of legacyList) if (x && x.key) l.removeItem(x.key);
             markLegacy(l);
@@ -2567,9 +2708,9 @@
         });
       },
       /** Objet partagé par clé (textures, matériaux, géométries communes) : créé une fois par factory(), jamais en double. */
-      shared(key, factory) {
-        if (!shared.has(key)) shared.set(key, factory());
-        return shared.get(key);
+      shared(key2, factory) {
+        if (!shared.has(key2)) shared.set(key2, factory());
+        return shared.get(key2);
       },
       /** Texture de halo : disque à dégradé radial blanc → transparent (pour sprites de flammes, phares, lueurs). Partagée. */
       radialGradient(size = 64) {
@@ -2786,14 +2927,14 @@
         return ran;
       }
     };
-    events.on("settings:change", ({ key, value }) => {
+    events.on("settings:change", ({ key: key2, value }) => {
       if (ownChange) return;
-      if (key === "quality" && !forced && value !== (auto ? "auto" : quality)) applyQuality(value);
-      else if (key === "resolutionScale" && typeof value === "number") {
+      if (key2 === "quality" && !forced && value !== (auto ? "auto" : quality)) applyQuality(value);
+      else if (key2 === "resolutionScale" && typeof value === "number") {
         scale = Math.min(1, Math.max(MIN_SCALE, value));
         ceiling = Math.max(ceiling, scale);
         apply();
-      } else if (key === "*") {
+      } else if (key2 === "*") {
         setting = settings.get("quality");
         if (!forced && setting !== (auto ? "auto" : quality)) applyQuality(setting);
       }
@@ -3206,7 +3347,7 @@
   }
   function createOverlay(ctx, { force = false, debug = false } = {}) {
     let el = null, last = "", nextText = 0, nextMem = 0, mem = 0;
-    const visible = () => force || !!ctx.settings.get("showFps");
+    const visible2 = () => force || !!ctx.settings.get("showFps");
     function ensure() {
       if (el) return el;
       el = document.createElement("pre");
@@ -3222,7 +3363,7 @@
     return {
       /** Appelé par le noyau à chaque image rendue. */
       update(now) {
-        if (!visible()) {
+        if (!visible2()) {
           if (el && el.style.display !== "none") el.style.display = "none";
           return;
         }
@@ -3432,8 +3573,8 @@
       if (loop) loop.resetTiming();
     };
     refreshCap();
-    events.on("settings:change", ({ key }) => {
-      if (key === "fpsCap" || key === "*") refreshCap();
+    events.on("settings:change", ({ key: key2 }) => {
+      if (key2 === "fpsCap" || key2 === "*") refreshCap();
       invalidate();
     });
     events.on("perf:quality", invalidate);

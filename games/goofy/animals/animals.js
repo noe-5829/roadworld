@@ -18,9 +18,9 @@ let animalTimer = 0.25;
 const SPECIES_BY_BIOME = [
   ['lib_wolf', 'lib_husky', 'lib_fox'], ['lib_stag', 'lib_deer', 'lib_wolf', 'lib_fox'], ['lib_cow', 'lib_bull', 'lib_horse', 'lib_horse_white', 'lib_sheep', 'lib_pig', 'lib_zebra'],
   ['lib_deer', 'lib_stag', 'lib_fox', 'lib_wolf'], ['lib_fox', 'lib_wolf'], ['lib_horse', 'lib_donkey', 'lib_alpaca', 'lib_zebra', 'lib_llama'],
-  ['lib_donkey', 'lib_alpaca'], ['lib_bull', 'lib_donkey', 'lib_alpaca'], ['lib_deer', 'lib_fox', 'lib_bull'], ['lib_deer', 'lib_stag', 'lib_fox']
+  ['lib_donkey', 'lib_alpaca'], ['lib_bull', 'lib_donkey', 'lib_alpaca'], ['lib_deer', 'lib_fox', 'lib_bull'], ['lib_deer', 'lib_stag', 'lib_fox', 'lib_para']
 ];
-const HERD = { lib_deer: 3, lib_stag: 2, lib_cow: 3, lib_bull: 2, lib_horse: 3, lib_horse_white: 2, lib_donkey: 2, lib_alpaca: 3, lib_wolf: 2, lib_fox: 2, lib_husky: 2, lib_shiba: 2, lib_sheep: 4, lib_pig: 2, lib_llama: 2, lib_zebra: 3 };
+const HERD = { lib_deer: 3, lib_stag: 2, lib_cow: 3, lib_bull: 2, lib_horse: 3, lib_horse_white: 2, lib_donkey: 2, lib_alpaca: 3, lib_wolf: 2, lib_fox: 2, lib_husky: 2, lib_shiba: 2, lib_sheep: 4, lib_pig: 2, lib_llama: 2, lib_zebra: 3, lib_para: 3 };
 const LEGACY_ID = { cow: 'lib_cow', bull: 'lib_bull', deer: 'lib_deer', stag: 'lib_stag', horse: 'lib_horse', donkey: 'lib_donkey', alpaca: 'lib_alpaca', fox: 'lib_fox', wolf: 'lib_wolf', husky: 'lib_husky', shiba: 'lib_shiba', sheep: 'lib_sheep', pig: 'lib_pig', llama: 'lib_llama', zebra: 'lib_zebra' };
 
 const sphGeos = new Map();
@@ -37,7 +37,7 @@ function ensureLoad(id) {                                            // chargeme
 export function makeAnimal(name) {
   const id = LIBRARY[name] ? name : LEGACY_ID[name] || 'lib_cow';
   if (!isLoaded(THREE, id)) { ensureLoad(id); return { g: new THREE.Group(), legs: [], body: { castShadow: false }, glb: null, name: LIBRARY[id].legacy }; }   // pas encore chargé (le préchauffage du menu appelle makeAnimal tôt) : coquille vide, chargement lancé
-  const cr = createCreature(id, { THREE, shadows: false });
+  const cr = createCreature(id, { THREE, shadows: false, lod: true });   // lod : maillage lointain allégé, utilisé par detailByDistance (appelé dans updateAnimals)
   return { g: cr.group, legs: [], body: { castShadow: false }, glb: cr, name: LIBRARY[id].legacy };
 }
 

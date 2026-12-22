@@ -1,13 +1,15 @@
 # Consignes agent 7
 
-**Rôle :** Créatures (`common/creatures/`)
+**Rôle :** créatures (`common/creatures/`, `games/goofy/animals/`, `bosses/`, `gabriel/`, `economy/wildlife.js`).
 
-Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Ta mission détaillée et l'historique sont dans `docs/TRAVAIL/agent-7.md` (`docs/TRAVAIL/` pour les agents 10 à 14 : crée-le si besoin).
+Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVAIL/agent-7.md`. Liste du 22 déc. au soir (lot 81) : **elle remplace les précédentes**.
+
+Fusionné (lot 81) : ta consolidation (pattes alternées, niveaux de détail, contournement, troupeaux). Libre : les animaux ne se tuent pas, Noé aime ça, n'y touche pas.
 
 ## Tes tâches, dans l'ordre (la première non faite)
-1. Étape B2 livrée (lot 73) : vérifie les orientations des animaux de ferme et dinosaures avec des captures
-2. Corrige la superposition des monstres de biome (`separateEnts` ignore les `wildmon`)
-3. PNJ communs Libre/Chaos Road (mêmes personnages dans les deux jeux)
-4. Tailles et vitesses des dinosaures (`len`, `spd`, `hp`)
+1. **Gros herbivores** : la voiture les tue **et** prend des dégâts (décision de Noé).
+2. **Démo des créatures** : elle plante sur `lib_trex` ; dans `buildGallery`, filtre les monstres `.glb` (`.filter((c) => !c.glb)`).
+3. **Araignée géante et un monstre par biome** : vérifie qu'ils apparaissent vraiment et qu'on peut les tuer.
+4. Contournement des grandes étendues d'eau (plus de 50 m).
 
-Quand tout est fait : écris-le en tête de `LIVRAISON.md` et demande une nouvelle liste au chef. Dernière mise à jour du chef : 21 déc.
+Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-7_(description)_AAAA-MM-JJ_HHhMM.zip`.

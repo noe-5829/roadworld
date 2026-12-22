@@ -32,3 +32,49 @@ Ne livre pas un petit zip puis stop : **enchaîne toute cette liste**, livre en 
 3. Ensuite : panneaux de signalisation, bouleaux d'automne, fumée de cheminée, PNJ communs (avec `common/creatures`), largeur des routes et marquages, et le bloc D (Chaos Road).
 4. Les véhicules légers sont demandés à l'agent 8, qui ne répond pas : si rien n'arrive, **fais toi-même des versions légères** (LOD sur `vehicle:*`, joueur 18 k → ≤ 6 k à distance) dans `common/render` ou `games/libre`.
 Livre en un gros zip, pas en cinq petits.
+
+## Lot 69 (agent 1, reprise depuis main) : cônes de chantier
+- Nouveau `common/world/roadworks.js` : files de 9 cônes (`TrafficCone.glb`, `transports/`, CC0) sur le bas-côté des autoroutes, ~1 zone sur 3 tronçons de 420 m, déterministes, hors chaussée/carrefours/villages. `InstancedMesh` (48 cônes max, rayon 110 m, ~140 triangles chacun), sans collision.
+- Branché dans `common/world/index.js` (même schéma que `crops.js`) ; `lib_cone` dans `models/catalog.js` et `manifest.js`.
+- Vérifié : capture en jeu à (1403, 60, yaw 3,14) : cônes orange visibles le long de la route ; `check-imports` OK, `check-licenses` OK (694), `smoke models` 366/366 sans défaut. `smoke offline` échoue à l'identique sur main pur (pas de CDN ici) : non lié.
+- Constats : aucun code de pont/tunnel n'existe dans `common/world` (les routes suivent le relief) ; largeur `HWY_HALF` laissée telle quelle (partagée avec le trafic et Chaos Road, pas touchée sans accord du chef). Panneaux : toujours construits en code (`signs.js`) ; passage aux GLB `TrafficSign*` non fait.
+
+## Lot 70 (agent 1) : poids, traces de pneus
+- `games/libre/drive/skids.js` : l'index couvrait toujours les 2 600 segments, donc 10 400 triangles invisibles étaient dessinés à chaque image même sans dérapage. Ajout de `setDrawRange` (segments posés seulement, remis à 0 dans `clear()`).
+- Mesuré (renderer.info, point de départ 1400,28, Libre, qualité low) : médiane 137 473 → 124 201 triangles par image ; p95 234 935 → 208 706. Objectif ≤ 150 k : médiane atteinte, pics (p95) pas encore.
+- Panneaux : `TrafficSign1-3.glb` sont des panneaux vierges (pas de chiffres ni symboles). Les panneaux en code (vitesse, stop, village) restent, les remplacer serait une régression.
+- Reste lourd après les cellules de terrain : véhicules (`vehicle:compact` 8,2 k, suv 4 k, pickup 3,9 k) ; piste : LOD des véhicules de trafic au-delà de ~60 m.
+- Essai abandonné (lot 70) : masquer les voitures du trafic au-delà de 230 m. A/B en alternance (4 lancements) : aucun gain mesurable ; la mesure varie de 120 k à 155 k triangles (médiane) d'un lancement à l'autre sur le même code (trafic aléatoire). Pour comparer, il faudra figer le hasard du trafic (graine) ou moyenner ≥ 5 lancements. Les modèles de voiture (8 k triangles pour `compact`) relèvent du module véhicules (agent 4).
+
+## Ponts / viaducs : étude (agent 1, lot 70) : à décider par le chef
+- Les routes ne traversent jamais d'eau : `roadAllowed()` vaut toujours 1 et le profil de route est `smoothHeight` (≥ 1,4 m), le terrain est aplati autour de la chaussée (`terrain.js`, jupes de ±28 m).
+- Scan des autoroutes (x,z ∈ ±4 km) : 31 tronçons de 40 à 340 m où la chaussée domine de > 5 m le relief naturel de chaque côté (jusqu'à 22 m, ex. x=-5600 z 680..1020 ; x=-1429 z -3180..-3010 ; x=-1400 z -2120..-1980). Aujourd'hui ce sont des remblais pleins.
+- Un vrai viaduc (vide sous le tablier, piles) oblige à modifier `heightAt` (laisser le vallon sous le tablier), qui est la vérité physique commune de Libre, Goofy et du trafic : sans cela les voitures ne peuvent pas passer dessous et le décor du dessous flotte. Risque élevé, partagé avec d'autres agents : non fait. Option sûre si voulue : habiller ces 31 remblais de piles et d'un garde-corps purement visuels (le sol reste plein), à ajouter dans `common/world/` ; ce n'est pas un vrai pont.
+- Tunnels : même contrainte (le relief devrait être percé).
+
+### Suite : glissières sur remblais (lot 71)
+- Nouveau `common/world/guardrails.js` : glissière grise (lisse + poteau) des deux côtés des autoroutes là où la chaussée domine de > 5 m le relief naturel (les 31 tronçons ci-dessus). InstancedMesh, rayon 120 m, 160 instances max (~1,5 k triangles), visuel seul. Branché dans `common/world/index.js`.
+- Constat à la capture (x=-1400, z=-2020) : beaucoup de ces tronçons sont des digues au milieu d'un lac. Un vrai pont y serait pertinent, mais reste bloqué par `heightAt` (voir ci-dessus).
+- Vérifié (lot 71) : la fumée de cheminée existe déjà (`common/world/cities/index.js`, statique, ~60 % des maisons) et les bouleaux ont déjà des teintes d'automne (`vegetation/goofy.js`, ligne `kind === 'birch'`). Rien à ajouter ; une fumée animée serait un chantier séparé.
+
+## Lot 75 (agent 1) : consignes du 21 déc.
+- **Tâche 1 faite** : largeur des autoroutes réglable. `common/world/roads.js` : `HWY_HALF_DEFAULT = 5.2` (défaut inchangé) ; pour essayer : `?routeW=3.7` dans l'adresse, plage 3,2 à 8. Tout le monde (terrain, marquages, maisons, panneaux, villageois, cônes, glissières) lit la même constante, donc tout suit. Capture avec 3,7 : chaussée plus étroite, marquages et carrefour corrects. Si Noé choisit : changer seulement `HWY_HALF_DEFAULT`.
+- **Tâche 2** : panneaux en code gardés (vitesse, stop, village). Évalués dans la bibliothèque : `TrafficSign1-3` (bleus, vierges, 264 à 318 sommets) et `TrafficLight` (2 526 sommets, trop lourd pour l'objectif de poids) : non adoptés. Bouleaux d'automne, fumée de cheminée : déjà dans main.
+- **Tâche 3** : étude faite (voir plus haut), en attente de l'accord du chef pour `heightAt`.
+- **Tâche 4** : `games/libre/villagers.js` utilise déjà les PNJ communs ; rien de plus ici (agent 7).
+- **Tâche 5, constat, non faite** : les maisons (`House_1` 5,8 k, `House_3` 4,7 k, `House_4` 3,0 k, `Barn` 2,9 k triangles) sont fondues dans la géométrie de chaque cellule proche (rayon 140 à 420 m, construite une seule fois à l'arrivée de la cellule, donc quand elle est encore loin). Un LOD à 80 m exige : (a) des versions décimées des 8 modèles (~600 à 1 000 triangles), (b) que la cellule soit reconstruite en détail à l'approche. Proposition : variante `*_lod` de chaque modèle + réutiliser le mécanisme `farStreamer` (cellules lointaines) avec ces versions simples, jusqu'à ~250 m ; au-delà, rien. À valider avant de s'y lancer (touche `cell.js` et le streamer).
+
+## Lot 76 (agent 1) : tâche 5 mesurée, correction de ma proposition précédente
+- **Les maisons ne sont pas le problème de poids.** A/B en alternance (maisons coupées par un interrupteur temporaire, retiré) à 3 endroits d'autoroute : écarts de ±2 % (bruit), pas de différence mesurable. Je retire donc ma proposition de LOD des maisons du lot 75.
+- **Ce qui pèse** (point (1400, -1500), forêt, médiane ~205 k, rendu) : les cellules de forêt, 27 à 30 k triangles chacune (cell 11,-12 : 30 488 ; 10,-12 : 26 810 ; puis 14 710, 13 292, 12 580), loin devant véhicules (compact 8,2 k, sedan 6,3 k), renards, foule. Les arbres coûtent 0,8 à 2,7 k triangles pièce (saule 2,75 k, pin neige 2,4 k, arbre mort 2,4 k, jungle 2,1 k, bouleau 1,1 à 1,5 k, chêne 0,8 à 1,2 k).
+- Constat : plaine/taïga à (1400, 1500) ~165 k ; forêt 205 k ; donc le plafond de 150 k se joue sur la **densité de végétation** en forêt, pas sur les bâtiments.
+- Pistes (aucune appliquée, à valider car elles changent le rendu) : (a) `vegetation` de la qualité `standard` 0,7 → ~0,55 (`common/world/index.js`, `QUALITY`) ; (b) arbres de forêt lointains en versions décimées (même mécanisme que `farStreamer`) ; (c) ne pas poser les arbres les plus lourds (saule, arbre mort) en forêt dense. Mesure fiable : ≥ 5 lancements, ou figer la graine du trafic.
+
+## Lot 77 (agent 1) : passages piétons dans les agglomérations (proposition 2, en partie)
+- `common/world/cell.js`, boucle des routes : passage piéton (9 bandes de 0,5 m sur 3 m, tous les mètres) à 8 m du bord de chaque carrefour entre deux autoroutes, seulement si le carrefour est dans une agglomération (`settlementNear`). Il s'ajoute à la ligne d'arrêt existante (12 m). 4 bras × 9 bandes × 2 triangles, ~72 triangles par carrefour, aucune collision.
+- Vérifié en jeu au carrefour de village (-1400, 0) : 4 passages visibles, ligne de stop derrière. `check-imports` OK, `check-licenses` OK, `smoke pages --only libre` 0 erreur.
+- Pas fait de cette proposition : le feu tricolore (`TrafficLight`, 2,5 k triangles pièce, contraire à l'objectif de poids) ; à reprendre quand le poids sera réglé.
+
+## Lot 78 (agent 1) : viaducs visuels, évalués et non faits
+- Capture latérale d'une digue (x=-1400, z=-2050, depuis le lac) : le remblai se lit comme une berge de sable avec ses glissières (lot 71). Des piles ou arches plaquées devant un remblai plein auraient l'air fausses ; un vrai viaduc exige que le sol sous le tablier descende (`heightAt`, physique commune). Je classe donc la proposition 3 : **bloquée par la décision `heightAt`**, rien d'ajouté.
+- La couleur du terrain (`groundColor`) ne connaît pas la route : on ne peut pas teinter le talus en béton sans lui passer le profil de route (changement du terrain commun, non fait).

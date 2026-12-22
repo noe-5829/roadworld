@@ -19,7 +19,7 @@ const LAMP = { headOn: 0xfff6d5, headOff: 0xb9b39a, tailOn: 0xd61a1a, tailBrake:
 
 /**
  * @param {object} ctx
- * @param {{model?:string, style?:'lowpoly'|'voxel', source?:'auto'|'code', color?:number, physics?:'arcade'|'realistic'|'goofy', hp?:number, detail?:'high'|'normal'|'low', halos?:boolean, world?:object, fx?:object}} spec
+ * @param {{model?:string, style?:'lowpoly'|'voxel', source?:'auto'|'code', color?:number, physics?:'arcade'|'realistic'|'explore'|'goofy', hp?:number, detail?:'high'|'normal'|'low', halos?:boolean, world?:object, fx?:object}} spec
  *  model : identifiant du catalogue (voir listVehicles) ; detail : 'high' pour le véhicule du joueur (creux plus nets), 'low' pour le trafic.
  */
 export function createVehicle(ctx, spec = {}) {
@@ -194,7 +194,7 @@ export function createVehicle(ctx, spec = {}) {
     }
     group.updateMatrixWorld(true);
     if (hitCopy) v.damage({ point: { x: hitCopy.px, y: hitCopy.py, z: hitCopy.pz }, normal: { x: hitCopy.nx, y: 0, z: hitCopy.nz }, impulse: hitCopy.sev });
-    if (s.landed > 8 && v.kind !== 'heli') v.damage({ point: { x: s.x, y: s.y + 0.2, z: s.z }, normal: { x: 0, y: 1, z: 0 }, impulse: 2 + (s.landed - 8) * 0.8 });
+    if (s.landed > 10 && v.kind !== 'heli') v.damage({ point: { x: s.x, y: s.y + 0.2, z: s.z }, normal: { x: 0, y: 1, z: 0 }, impulse: 2 + (s.landed - 10) * 0.7 });
     if (v.kind === 'heli' && v.destroyed && s.landed > 4) { /* l'épave de l'hélico se pose */ }
 
     // roues et pièces mobiles

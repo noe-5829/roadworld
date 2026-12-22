@@ -1,4 +1,5 @@
 // Groupe de modules (30-state.js, vehicle.js) : moins de requêtes au chargement. Voir AGENT.md.
+import { migrateProgress } from '../save/migrate.js';
 import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { camera, scene } from '../render/render-1.js';
@@ -12,7 +13,7 @@ import { createAirControl, createStuntHud, createStuntTracker } from '../../../c
 // ================= état =================
 // ---- sauvegarde : l'argent, les achats, les compteurs et les œufs de Pâques se retrouvent d'une partie à l'autre (ctx.save, clé « progress ») ----
 export const save = { money: GOOFY.START_MONEY, armor: false, cannon: false, lev: false, a: 0, c: 0, p: 0, o: 0 };   // a : animaux, c : voitures, p : passants, o : policiers
-{ const j = host.ctx.save.get('progress', null); if (j && typeof j === 'object') Object.assign(save, j); }
+{ const j = host.ctx.save.get('progress', null); if (j && typeof j === 'object') { const m = migrateProgress(j, save); for (const k in save) delete save[k]; Object.assign(save, m); } }      // sauvegarde validée et migrée (save/migrate.js) : une valeur abîmée ne plante plus le jeu
 const P = { x: 0, z: 0, y: 0, yaw: 0, vx: 0, vz: 0, nit: 100 };
 GS.P = P;
 GS.onFoot = false;
@@ -92,10 +93,12 @@ GS.panelMode = 0;
 
 // Commandes classiques : Z / ↑ avancer, S / ↓ reculer-freiner, Q / ← gauche, D / → droite (en voiture comme à pied).
 // Touches spéciales de Goofy : A croisière, Tab nitro, Espace drift/monter, E vol (re-appuie : retour), R turbo (re-appuie : retour), X conduite normale.
-GS.isFwd = () => host.ctx.input.down('accelerate');
-GS.isBack = () => host.ctx.input.down('brake');
-GS.isLeft = () => host.ctx.input.down('left');
-GS.isRight = () => host.ctx.input.down('right');
+// Z Q S D conduisent. Les flèches font les figures en l'air ; au sol (ou à pied) elles ne servent qu'en secours, comme Z Q S D.
+const arrowsDrive = () => GS.onFoot || GS.flying || GS.dashing || !!(veh && veh.state && veh.state.onGround);
+GS.isFwd = () => host.ctx.input.down('accelerate') || (arrowsDrive() && host.ctx.input.down('trickUp'));
+GS.isBack = () => host.ctx.input.down('brake') || (arrowsDrive() && host.ctx.input.down('trickDown'));
+GS.isLeft = () => host.ctx.input.down('left') || (arrowsDrive() && host.ctx.input.down('trickLeft'));
+GS.isRight = () => host.ctx.input.down('right') || (arrowsDrive() && host.ctx.input.down('trickRight'));
 // Actions à pression unique (une fois par image, appelée par la boucle de jeu) : modes, boutique, garage, vue, descendre, rappeler…
 export function pollInput() {
   const inp = host.ctx.input;
@@ -246,6 +249,7 @@ function bindStunts(v) {
 function adopt(v, id) {
   veh = v; dims = v.dims; modelId = id; P0 = { ...v.P };
   GS.veh = v; GS.car = v.group;
+  shadowProxy(v); for (const m of Object.values(v._R.meshes)) if (m && m.isMesh) m.castShadow = false;
   GS.carModel = id; GS.carLife = vehicleInfo(realModel(id)).stats.life || 3;
   placeLights(); placeExtras(); bindStunts(v);
   for (const f of GS.carAttachments) f(v);
@@ -307,8 +311,27 @@ function cabinShadows() {
   cabinLight.intensity = veh.view === "interior" ? 3.2 : 0;
   if (!veh._R) return;
   const on = veh.view !== 'interior';
-  for (const m of Object.values(veh._R.meshes)) if (m && m.isMesh) m.castShadow = on;
+  shadowProxy(veh);
+  for (const m of Object.values(veh._R.meshes)) if (m && m.isMesh) m.castShadow = false;   // l'ombre vient de la boîte invisible (shadowProxy)
+  if (veh._shadowProxy) for (const b of veh._shadowProxy.children) b.castShadow = on;
 }
+// lot perf (agent 9) : la carrosserie (≈ 18 k triangles) était dessinée deux fois dans la passe d'ombre ; deux boîtes invisibles la remplacent
+function shadowProxy(v) {
+  if (!v || !v._R || v._shadowProxy) return;
+  const box = new THREE.Box3();
+  for (const m of Object.values(v._R.meshes)) if (m && m.isMesh) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); }
+  if (box.isEmpty()) return;
+  const sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  const part = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; return m; };
+  const g = new THREE.Group(); g.name = 'shadow-proxy';
+  g.add(part(sz.x, sz.y * 0.55, sz.z, c.x, box.min.y + sz.y * 0.275, c.z));
+  g.add(part(sz.x * 0.86, sz.y * 0.45, sz.z * 0.5, c.x, box.min.y + sz.y * 0.775, c.z - sz.z * 0.04));
+  v.group.add(g); v._shadowProxy = g;
+  // common/vehicles/vehicle.js remet `paint.castShadow` à vrai à chaque image (distance < 125 m) : on le fige à faux pour ce véhicule
+  for (const m of Object.values(v._R.meshes)) if (m && m.isMesh) Object.defineProperty(m, 'castShadow', { get: () => false, set() {}, configurable: true });
+}
+
 
 GS.setView = setView;
 
@@ -351,6 +374,14 @@ export function driveStep(dt) {
     fly: GS.flying, dash: GS.dashing && !dead,
     lift: (keys.Space ? 1 : 0) - (GS.isBack() ? 1 : 0),
   };
+  {                                                       // figures en l'air : les flèches s'ajoutent à Z Q S D (S = salto arrière, Q/D = tonneau, Espace + Q/D = vrille, Espace + Z = salto avant)
+    const ia = host.ctx.input, au = ia.down('trickUp'), ad = ia.down('trickDown'), al = ia.down('trickLeft'), ar = ia.down('trickRight');
+    if ((au || ad || al || ar) && !veh.state.onGround && !GS.flying && !GS.dashing && !GS.onFoot && !dead) {
+      const spin = ctl.handbrake, thr = ctl.throttle, sd = ctl.steer;
+      const pitch = (thr < -0.5 ? 1 : (spin && thr > 0.5 ? -1 : 0)) + (ad ? 1 : 0) - (au ? 1 : 0), side = (spin ? 0 : sd) + (spin ? 0 : (ar ? 1 : 0) - (al ? 1 : 0)), yaw = (spin ? sd + (ar ? 1 : 0) - (al ? 1 : 0) : 0);
+      ctl.trick = { pitch: Math.max(-1, Math.min(1, pitch)), roll: Math.max(-1, Math.min(1, side)), yaw: Math.max(-1, Math.min(1, yaw)) };
+    }
+  }
 
   // réglages de la physique : Bolide X, moteur renforcé, triche de vitesse maximale
   const Pv = veh.P;
@@ -361,6 +392,13 @@ export function driveStep(dt) {
     Pv.maxRoad = Pv.maxOff = GS.cheat.vmax / 3.6 / Pv.kSpeed;
     const k = Math.max(1, GS.cheat.vmax / 3.6 / 60); Pv.accel = P0.accel * k; Pv.nitroAccel = P0.nitroAccel * k;
   } else { Pv.maxRoad = P0.maxRoad; Pv.maxOff = P0.maxOff; Pv.accel = P0.accel; Pv.nitroAccel = P0.nitroAccel; }
+
+  // hélicoptère : boost (Maj / Tab) = vitesse de pointe ×2,4 ; il vide la jauge de nitro (−24 /s) et elle se recharge (+14 /s) quand on lâche
+  if (veh.kind === 'heli' && !dead) {
+    const want = !!ctl.nitro && !s.nitroLock && s.nitro > 0, inf = GS.cheat.nitro;
+    s.nitroOn = want; if (want) { Pv.kSpeed *= 2.4; if (!(ctl.throttle < 0)) { s.vx -= Math.sin(s.yaw) * 30 * dt; s.vz -= Math.cos(s.yaw) * 30 * dt; } }      // + une poussée pour que le boost se sente tout de suite
+    if (!inf) { s.nitro = Math.max(0, Math.min(100, s.nitro + (want ? -24 : 14) * dt)); if (s.nitro <= 0) s.nitroLock = true; else if (s.nitro > 30) s.nitroLock = false; }
+  }
 
   // le turbo passe par-dessus les arbres et les bâtiments (règle de la v17)
   const fx_ = -Math.sin(P.yaw), fz_ = -Math.cos(P.yaw);

@@ -1,7 +1,7 @@
 // Garage complet (capture 07) : carrousel vertical, compteurs de raretés, bloc d'amélioration, palette 13 × 8, boutons carrés gris.
 import { h, root, clear, setText, setVar } from './dom.js';
 import { icon } from './icons.js';
-import { RARITY, statBars } from './card.js';
+import { RARITY, rarityKey, sortByRarity, statBars } from './card.js';
 
 const hex = (h_, s, l) => {
   const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h_ / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
@@ -15,7 +15,7 @@ export const PALETTE = (() => {
   for (let r = 0; r < 7; r++) for (let c = 0; c < 13; c++) out.push(hex((c * 27 + 330) % 360, r === 0 ? 0.5 : 0.85, L[r]));
   return out;
 })();
-const COUNT_COLORS = { common: 'var(--rw-green)', rare: 'var(--rw-blue)', epic: 'var(--rw-violet-light)', legendary: 'var(--rw-rarity-legendary)' };
+const COUNT_COLORS = { common: 'var(--rw-green)', rare: 'var(--rw-blue)', epic: 'var(--rw-violet-light)', mythic: 'var(--rw-rarity-mythic)', legendary: 'var(--rw-rarity-legendary)' };
 const cssColor = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c || 'var(--rw-neutral)');
 
 export function createGarage() {
@@ -33,13 +33,13 @@ export function createGarage() {
     items.forEach((it, i) => R.car.appendChild(h('button', { class: 'g-car', attrs: { type: 'button', 'aria-label': it.name }, on: { click: () => select(i) } }, h('div', { class: 'g-thumb' }, thumb(it)))));
   }
   function counts() {
-    const c = { common: 0, rare: 0, epic: 0, legendary: 0 };
-    items.forEach((it) => { if (!it.locked && c[it.rarity] != null) c[it.rarity]++; });
+    const c = { common: 0, rare: 0, epic: 0, mythic: 0, legendary: 0 };
+    items.forEach((it) => { if (!it.locked && it.rarity) c[rarityKey(it.rarity)]++; });
     return opts.counts ? { ...c, ...opts.counts } : c;
   }
   function refresh() {
     const it = items[index]; if (!it) return;
-    const r = RARITY[it.rarity] || RARITY.epic;
+    const r = (it.rarity && RARITY[rarityKey(it.rarity)]) || RARITY.epic;
     el.style.setProperty('--g-bg', it.rarity ? r.color : 'var(--rw-garage-bg)');
     setText(R.name, it.name); setText(R.rar, r.label);
     R.stats.replaceWith(R.stats = statBars(it.stats));
@@ -76,9 +76,11 @@ export function createGarage() {
 
   return {
     /** show({ items:[{id,name,rarity,stats,color,thumb,locked,price,upgrade:{level,max,price}}], index, stage:<canvas>, palette, cash,
-     *   counts, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
+     *   counts, sortByRarity?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
     show(o) {
-      this.close(); opts = o; items = o.items || []; index = Math.max(0, Math.min(items.length - 1, o.index || 0)); R.ready = false;
+      this.close(); opts = o; items = o.items || [];
+      if (o.sortByRarity) { const cur = items[o.index || 0]; items = sortByRarity(items); o = Object.assign({}, o, { index: Math.max(0, items.indexOf(cur)) }); opts = o; }   // tri optionnel : sans lui, les index d'Arcade ne bougent pas
+      index = Math.max(0, Math.min(items.length - 1, o.index || 0)); R.ready = false;
       const pal = o.palette || PALETTE;
       R.name = h('div', { class: 'g-name rw-num' }); R.rar = h('div', { class: 'g-rar rw-num' }); R.stats = h('div');
       R.total = h('div', { class: 'g-total rw-num' });
@@ -120,7 +122,7 @@ export function createGarage() {
     },
     select,
     /** Remplace la liste (après un achat, par exemple), en gardant l'élu. */
-    update(newItems, extra) { if (!el) return; items = newItems; if (extra) Object.assign(opts, extra); index = Math.max(0, Math.min(items.length - 1, index)); buildItems(); refresh(); },
+    update(newItems, extra) { if (!el) return; items = opts.sortByRarity || (extra && extra.sortByRarity) ? sortByRarity(newItems) : newItems; if (extra) Object.assign(opts, extra); index = Math.max(0, Math.min(items.length - 1, index)); buildItems(); refresh(); },
     close() { if (onKey) removeEventListener('keydown', onKey, true); onKey = null; if (el) el.remove(); el = null; },
     get current() { return items[index]; },
   };

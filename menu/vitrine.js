@@ -28,12 +28,13 @@ const GARAGE = () => [
   { name: 'Coupé', rarity: 'rare', color: '#fad24c', stats: { engine: .7, armor: .3, health: .4 }, upgrade: { level: 1, max: 5, price: 400 } },
   { name: 'Pick-up', rarity: 'common', color: '#e26858', stats: { engine: .4, armor: .4, health: .5 }, upgrade: { level: 0, max: 5, price: 150 } },
   { name: 'Dragster', rarity: 'legendary', color: '#e8a030', stats: { engine: 1, armor: .1, health: .2 }, upgrade: { level: 5, max: 5 } },
+  { name: 'Bolide', rarity: 'mythic', color: '#d6537a', stats: { engine: .9, armor: .4, health: .4 }, upgrade: { level: 1, max: 5, price: 2000 } },
   { name: 'Mystère', rarity: 'epic', locked: true, stats: {}, price: 5000 },
 ];
 function garage() {
   document.body.dataset.theme = 'arcade';
   const stage = draw('#2e6b4f');
-  ui.garage.show({ items: GARAGE(), stage, cash: 800, onSelect: (it) => { const g = stage.getContext('2d'); g.clearRect(0, 0, 160, 120); g.drawImage(draw(it.color || '#555'), 0, 0); },
+  ui.garage.show({ items: GARAGE(), stage, cash: 800, sortByRarity: true, onSelect: (it) => { const g = stage.getContext('2d'); g.clearRect(0, 0, 160, 120); g.drawImage(draw(it.color || '#555'), 0, 0); },
     onUpgrade: () => ui.toast('Amélioration achetée', { kind: 'good' }), onPlay: () => { ui.garage.close(); ui.toast('En route !'); }, onBack: () => ui.garage.close() });
 }
 function fiches() {
@@ -41,17 +42,20 @@ function fiches() {
     { name: 'Berline', rarity: 'common', stats: { engine: .4, armor: .3, health: .5 }, canvas: draw('#9aa5a0') },
     { name: 'Buggy', rarity: 'rare', stats: { engine: .6, armor: .4, health: .4 }, canvas: draw('#57b8f5') },
     { name: '4X4', rarity: 'epic', stats: { engine: .5, armor: .8, health: .7 }, canvas: draw('#7657c6') },
+    { name: 'Bolide', rarity: 'mythic', stats: { engine: .9, armor: .4, health: .4 }, canvas: draw('#d6537a') },
     { name: 'Dragster', rarity: 'legendary', stats: { engine: 1, armor: .2, health: .3 }, canvas: draw('#cbb166') },
-  ], onSelect: (it) => ui.toast(it.name), onBack: () => ui.card.close() });
+  ], sortByRarity: true, onSelect: (it) => ui.toast(it.name), onBack: () => ui.card.close() });
 }
 // Démo de la boutique « garage » : véhicules, améliorations, équipements ; au survol, les valeurs montrent « avant → après ».
 function garageShop() {
   const g = {
     cash: 1500, vehicleId: 'citadine',
     vehicles: [
-      { id: 'citadine', name: 'Citadine', owned: true, level: 2, maxLevel: 5, upgradePrice: 400, stats: { speed: 40, power: 35, life: 50, nitro: 20 }, statsNext: { speed: 46, power: 41, life: 56, nitro: 26 } },
-      { id: 'pickup', name: 'Pick-up', price: 800, level: 1, maxLevel: 5, upgradePrice: 600, stats: { speed: 45, power: 55, life: 70, nitro: 15 }, statsNext: { speed: 51, power: 61, life: 76, nitro: 21 } },
-      { id: 'bolide', name: 'Bolide', price: 2500, level: 1, maxLevel: 5, upgradePrice: 900, stats: { speed: 85, power: 70, life: 30, nitro: 60 }, statsNext: { speed: 91, power: 76, life: 36, nitro: 66 } },
+      { id: 'citadine', name: 'Citadine', rarity: 'common', owned: true, level: 2, maxLevel: 5, upgradePrice: 400, stats: { speed: 40, power: 35, life: 50, nitro: 20 }, statsNext: { speed: 46, power: 41, life: 56, nitro: 26 } },
+      { id: 'pickup', name: 'Pick-up', rarity: 'rare', price: 800, level: 1, maxLevel: 5, upgradePrice: 600, stats: { speed: 45, power: 55, life: 70, nitro: 15 }, statsNext: { speed: 51, power: 61, life: 76, nitro: 21 } },
+      { id: 'bolide', name: 'Bolide', rarity: 'mythic', price: 2500, level: 1, maxLevel: 5, upgradePrice: 900, stats: { speed: 85, power: 70, life: 30, nitro: 60 }, statsNext: { speed: 91, power: 76, life: 36, nitro: 66 } },
+      { id: 'hypercar', name: 'Hypercar', rarity: 'legendary', price: 6000, level: 1, maxLevel: 5, upgradePrice: 1500, stats: { speed: 95, power: 85, life: 35, nitro: 75 }, statsNext: { speed: 99, power: 89, life: 41, nitro: 81 } },
+      { id: '4x4', name: '4x4', rarity: 'epic', price: 1600, level: 1, maxLevel: 5, upgradePrice: 700, stats: { speed: 55, power: 65, life: 80, nitro: 25 }, statsNext: { speed: 61, power: 71, life: 86, nitro: 31 } },
     ],
     equipment: [
       { id: 'blindage', name: 'Blindage', icon: 'shield', price: 600, effect: { life: 20, speed: -4 } },

@@ -1,0 +1,4 @@
+# Demande de l'agent 9 à l'agent 1/11 (propriétaire de `common/world/`) : ne plus projeter l'ombre des cellules de terrain (Libre)
+`common/world/cell.js:82` : `mesh.castShadow = true` sur le maillage de chaque cellule (terrain + routes + bâtiments fusionnés, 13 à 19 k triangles). Chaque cellule proche est dessinée dans la passe d'ombre, deux fois avec la cascade.
+Mesure (profil + smoke, Libre) : passe d'ombre 81 k → 12 k triangles (une carte) ; smoke p95 241 k → 151 k triangles (cible du chef : ≤ 150 k) ; capture avant/après identique à l'œil (`common/render/PATCH-libre-ombre-cellules.patch`, une ligne).
+Contrepartie : plus d'ombre portée par les bâtiments et le relief sur le sol (la voiture, les arbres, les animaux gardent la leur). Si c'est gênant en ville : séparer les bâtiments dans un second maillage qui garde `castShadow = true`, et ne laisser le terrain et les routes sans ombre.

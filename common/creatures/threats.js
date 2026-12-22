@@ -87,6 +87,38 @@ export function createThreats(opts) {
   // ---------- un monstre, un pas ----------
   const CM = { mode: 'seek', sp: 0, h: 0, look: true, alert: 0 };        // commande de l'IA (réutilisée)
 
+  // Évitement d'obstacles : le jeu dit si un point est praticable (accept(x, z, rayon)). On sonde devant la bête, à une portée qui croît avec sa taille et sa vitesse ;
+  // si la direction voulue est barrée, on prend la plus proche qui est libre (en gardant le même côté ~1,2 s pour ne pas hésiter), et si la bête n'avance plus
+  // alors qu'elle devrait, on la dégage de côté un instant. Sans accept, rien ne change.
+  const FAN = [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.7, -1.7, 2.4, -2.4];
+  const clear = (m, h, d) => { const n1 = Math.max(1.2, m.rad * 0.8); for (const q of [n1, n1 * 2, d / 3, d * 2 / 3, d]) if (!accept(m.x - Math.sin(h) * q, m.z - Math.cos(h) * q, m.rad)) return false; return true; };   // sondes proches d'abord (bord immédiat), puis lointaines
+  function escapeDir(m, look) {                                           // sur tout le cercle : la direction qui reste libre le plus loin (la plus proche de l'avant à égalité)
+    let bestH = m.h + Math.PI, bestD = -1;
+    for (let k = 0; k < 16; k++) { const h = m.h + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8; let d = 0; while (d < look * 1.5 && accept(m.x - Math.sin(h) * (d + 2), m.z - Math.cos(h) * (d + 2), m.rad)) d += 2; if (d > bestD + 0.1) { bestD = d; bestH = h; } }
+    return bestH;
+  }
+  function steer(m, want, dt, sp) {
+    m.avT = Math.max(0, (m.avT || 0) - dt);
+    m.pt = (m.pt || 0) + dt;
+    if (m.pt >= 0.8) {                                                      // a-t-on avancé ? (vitesse demandée élevée mais déplacement quasi nul)
+      const moved = Math.hypot(m.x - (m.px === undefined ? m.x : m.px), m.z - (m.pz === undefined ? m.z : m.pz));
+      if (sp > 1 && m.px !== undefined && moved < sp * 0.8 * 0.2 && !m.leap) { m.escH = escapeDir(m, clamp(m.rad * 2.2 + 6, 6, 26)); m.escT = 1.6; m.sign = -m.sign; m.avSide = m.sign; m.avT = 3; }
+      m.px = m.x; m.pz = m.z; m.pt = 0;
+    }
+    m.blocked = false; m.escT = Math.max(0, (m.escT || 0) - dt);
+    if (m.escT > 0) { if (clear(m, m.escH, 5)) return m.escH; m.escT = 0; }          // on termine la sortie du cul-de-sac avant de reprendre la poursuite
+    if (sp < 0.1) return want;
+    const look = clamp(m.rad * 2.2 + Math.abs(m.sp) * 2.5, 14, 40);                  // portée de vue : assez loin pour choisir son côté avant d'entrer dans un creux
+    if (clear(m, want, look)) return want;
+    const first = m.avT > 0 && m.avSide ? m.avSide : m.sign;
+    for (const f of FAN) {
+      const a = f * first;                                                  // on essaie d'abord le côté déjà choisi
+      if (Math.abs(a) > 1.9) break;                                         // il faudrait tourner presque le dos à la cible : c'est un cul-de-sac
+      if (clear(m, want + a, look)) { m.avSide = Math.sign(a); m.avT = 5; return want + a; }
+    }
+    m.escH = escapeDir(m, look); m.escT = 2; m.avSide = first; m.avT = 5; m.blocked = false; return m.escH;   // tout est barré dans l'éventail (cul-de-sac) : on sort par la direction libre la plus longue
+  }
+
   function think(m, dt, tg, dist) {
     const ai = m.ai, wk = m.wk * m.speedMul, run = m.run * m.speedMul, cr = m.cr, style = ai.style, tr = tg.radius || 1.5, reach = ai.range + tr;
     m.t -= dt; m.cd -= dt; m.rt -= dt;
@@ -174,12 +206,14 @@ export function createThreats(opts) {
     }
     let want = CM.mode === 'hold' ? m.h : headingTo(dx, dz);
     if (CM.mode === 'seek' && CM.h && ai.style === 'skitter') want += CM.h;
-    if (accept && CM.sp > 0.1 && !accept(m.x - Math.sin(m.h) * 2.5, m.z - Math.cos(m.h) * 2.5)) want = m.h + 1.2 * m.sign;   // obstacle (eau…)
+    if (accept && CM.mode !== 'hold') want = steer(m, want, dt, CM.sp);                                   // contourne l'eau et les obstacles du jeu (accept)
     const charging = ai.style === 'charge' && m.st === 'charge', maxTurn = charging ? 0.55 : ai.style === 'skitter' ? 5 : m.st === 'recover' ? 0.8 : 2.4;
     if (CM.alert > 0 && CM.mode === 'hold' && tg) want = headingTo(tg.x - m.x, tg.z - m.z);              // préavis : face à la voiture
     const tr = clamp(wrap(want - m.h) * 4, -maxTurn, maxTurn); m.turn += (tr - m.turn) * Math.min(1, dt * 8); m.h += m.turn * dt;
-    m.sp += clamp(CM.sp - m.sp, -8 * dt, 5 * dt);
-    m.x += -Math.sin(m.h) * m.sp * dt + m.kx * dt; m.z += -Math.cos(m.h) * m.sp * dt + m.kz * dt; m.kx *= Math.max(0, 1 - 4 * dt); m.kz *= Math.max(0, 1 - 4 * dt);
+    m.sp += clamp((m.blocked ? Math.min(CM.sp, 1.2) : CM.sp) - m.sp, -8 * dt, 5 * dt);
+    const ox = m.x, oz = m.z, okBefore = !accept || accept(ox, oz, m.rad);
+    m.x += -Math.sin(m.h) * m.sp * dt + m.kx * dt; m.z += -Math.cos(m.h) * m.sp * dt + m.kz * dt;
+    if (accept && okBefore && !accept(m.x, m.z, m.rad)) { m.x = ox; m.z = oz; m.sp *= 0.5; m.kx = m.kz = 0; m.pt = 0.8; }   // mur dur : jamais en terrain interdit (eau…) ; le prochain contrôle de progression déclenchera la sortie m.kx *= Math.max(0, 1 - 4 * dt); m.kz *= Math.max(0, 1 - 4 * dt);
     cr.group.position.set(m.x, ground(m.x, m.z), m.z); cr.group.rotation.y = m.h;
     cr.setSpeed(m.sp < 0.08 ? 0 : m.sp); cr.bank = clamp(m.turn * 0.25, -0.4, 0.4);
     const a = CM.alert; cr.alert += (a - cr.alert) * Math.min(1, dt * 6);

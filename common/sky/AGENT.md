@@ -73,6 +73,15 @@ Sans aucun appel de rendu en plus : la brume existante est teintée, la météo 
 - Banc d'essai : `?biome=desert&draw=380`.
 - Contrôlé : simulation Node de 8 h par biome (désert 84 % dégagé/éclaircies sans pluie ; jungle 30 % de pluie ; toundra 28 % de neige) ; captures du vrai monde en désert et en marais ; brume de Chaos Road au palier high = 601,6 m ; smoke et hors connexion sans erreur. De nuit la teinte n'éclaircit rien. Non mesuré : GPU M1.
 
+## Lune : hauteur et force (`moonHeight`, `moonLight`, 21 décembre)
+Deux options de `createSky`, sans effet par défaut (Libre et Arcade inchangés). `moonHeight` (0,2 à 1) écrase la hauteur de la lune : le plan de session la fait monter presque au zénith (hauteur 0,6 à 0,94 de 19 h à 1 h), donc hors cadre derrière la voiture ; à 0,5 elle reste visible. `moonLight` (0 à 4) multiplie sa lumière directe (0,17) ; au-dessus de 1, les nuages ne la coupent plus qu'à 40 % au lieu de 85 % (le disque, lui, reste voilé).
+Chaos Road : `moonLight: 3, moonHeight: 0.5`. Mesuré en jeu à 22 h 30 : luminosité moyenne 20,0 → 32,3 ; orage de nuit 9,5 → 18,8. ×4 commence à délaver, d'où ×3.
+Banc d'essai : `?plan=session&night=0.55&moonlight=3&moonh=0.5`.
+
+## Couleur de la brume : espace d'AFFICHAGE (22 décembre)
+Piège de Three r128 : le shader des matériaux mélange la brume APRÈS l'encodage sRGB (`encodings_fragment` puis `fog_fragment`). La couleur de `scene.fog` doit donc être donnée telle qu'elle s'affiche, comme celle du dôme (composée en espace d'affichage). Avant, `pal.work` la convertissait en linéaire : tout le décor lointain tendait vers un bleu plus sombre et plus saturé que l'horizon du ciel (mesuré à 15 h : brume (101,163,229), horizon du ciel (165,205,238)), d'où une « dalle » bleue visible quand on survole le terrain chargé (le plan d'eau de 4 000 m fondu dans la brume). Maintenant `scene.fog.color.copy(fogCol)` ; le fond (`scene.background`), lui, reste converti (il est caché par le dôme). Sous l'horizon le dôme vaut `uHor` (plus `× 0,9`) : il prolonge exactement la brume. Mesuré : dalle (167,206,239) contre ciel (165,205,238). Nuit de Chaos Road : luminosité 32,3 → 32,9, arbres lointains lisibles sur l'horizon.
+Ne remets pas `pal.work` sur la brume ; si Three est mis à jour avec la gestion des couleurs (r152+), il faudra relire cette règle.
+
 ## Banc d'essai (`demo/lab.html`)
 Outil de développement, non précaché : caméra fixe, visée du soleil ou de la lune, vrai monde commun, phares. Adresse : `?hour=21&weather=clear&look=moon&dy=-8&moon=0.8` · `?world=1&at=-4000,0&yaw=0&pitch=-10&h=2.4&lights=1&beams=1&phong=1&cyaw=90` (`phong=1` essaie le correctif d'éclairage par pixel sur le monde) · `?quality=low|medium|high` · `?style=flat`. `window.__lab` donne `{ sky, ctx, THREE, beams, car, world }` pour les captures.
 ## Comment c'est fait (pour ne pas casser)

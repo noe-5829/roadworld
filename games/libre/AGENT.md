@@ -76,3 +76,13 @@ Un jeu de **liberté totale** : monde ouvert, réaliste et beau (esprit GTA / Mi
 - Train : décor seulement (pas de gare, pas de montée). Argent : `common/stunts` (préréglage `libre`). Faune : `common/creatures` (animaux seuls). Boutique : touche B, `drive/upgrades.js` (4 pièces × 3 niveaux, clé de sauvegarde `upgrades`), effets appliqués par `drive/car.js` (`applyUpgrades`).
 - Réalisme : `drive/realism.js` (masse, adhérence, boue, suspension visuelle), faisceaux via `createHeadlightBeams` (`common/sky`), `world.setWetness()`, eau animée (`common/world/water.js`), caméra vivante (`camera/rig.js`). Paramètres de test : `?weather=` et `?hour=`.
 - Décor : textures de détail (`assets/textures/`, shader du matériau du monde dans `common/world/index.js`), panneaux (`common/world/signs.js`), villageois (`games/libre/villagers.js`), reflets d'eau (`water.setSky`).
+
+## Menu triche (19 déc.)
+`cheats/index.js` : panneau ouvert par le petit carré discret de l'écran Réglages (`ctx.ui.settings.addHiddenEntry`). Météo (8 temps + automatique), heure (curseur et préréglages), voyage vers un biome (le monde se charge d'abord avec `world.prebuild`, puis `respawnCar`). Passe par `sky.weather.set`, `sky.setTime` et `teleport` donné par `game.js` ; n'écrit rien dans la sauvegarde. Le jeu est en pause derrière les réglages : le voyage se voit quand on reprend.
+Case « Voiture invincible » (même panneau) : `game.js` règle `car.vehicle.invulnerable` à chaque pas ; testée (libellé, état), effet lu dans `common/vehicles/damage.js`.
+
+## Caméra au clic droit (21 déc.)
+Clic droit maintenu = on tourne la vue (comme la souris verrouillée), sans verrouiller le pointeur ; le menu du navigateur est bloqué sur le jeu. Inactif sous une fenêtre ou à l'accueil. Attention : dans `common/core/input.js` le bouton droit est le bit 4 (`1 << e.button`), pas 2.
+
+## Brume courte (essai, 22 déc.)
+`?brume=courte` : `sky.setDrawDistance(1,5 × rayon de détail)`. Désactivé par défaut. Voir `docs/requests/5-9-brume-pop-in.md` pour les mesures.

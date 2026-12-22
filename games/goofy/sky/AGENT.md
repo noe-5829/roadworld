@@ -12,3 +12,5 @@ Règles : ne mets pas de seconde lumière directionnelle qui projette des ombres
 Reste à faire par l'Agent 2 après le patch : supprimer `DAY`, `DAY_PLAN`, `SKY_START` de `world/world-1.js` (plus utilisés), et `GS.time` ne sert plus au ciel.
 
 Climat (19 déc.) : `tick(dt)` appelle `sky.setBiome` quand `GS.curBiome` change (indices `B_*` → identifiants de `common/sky/biomes.js`) et `sky.setDrawDistance(GS.R × CH)` : la brume se ferme avant le bord des chunks (601,6 m au palier high). Aucun changement chez les autres agents.
+
+Nuit (21 déc.) : `moonLight: 3, moonHeight: 0.5` dans `createGoofySky` (voir `common/sky/AGENT.md`, « Lune »). Le chef avait déjà mis `nightLevel: 0.55` et les phares ×7 ; la lune s'y ajoute.

@@ -29,7 +29,7 @@ function bakeModel(THREE, id, style, variant) {
   if (m) return m;
   if (META[id].glbStatic) {                                       // modèle de la bibliothèque sans squelette : maillage fondu, animé par code
     const st = staticDef(THREE, id);
-    m = { def: st.def, body: st.geo, head: null, tail: null, limbs: [], tris: st.tris };
+    m = { def: st.def, body: st.geo, head: null, tail: null, limbs: st.limbGeos, tris: st.tris, lodGeo: st.lodGeo };
     e.baked.set(key, m); return m;
   }
   const def = META[id].build(variant);
@@ -98,6 +98,7 @@ export function createCreature(a, b, c) {
     group.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(model.matrixWorld).invert();
     baked.lod1 = mergeBaked(THREE, parts.map((p) => ({ geo: p.geo, m: new THREE.Matrix4().multiplyMatrices(inv, p.obj.matrixWorld) })));
+    if (baked.lodGeo) { baked.lod1.dispose(); baked.lod1 = baked.lodGeo; }         // modèle sans squelette : maillage allégé calculé au chargement (decimateGeo)
     baked.lod1Tris = baked.lod1.attributes.position.count / 3;
   }
   model.updateMatrix();
@@ -184,7 +185,7 @@ export function createCreature(a, b, c) {
     },
     /** Choisit le niveau selon la distance (m) : complet sous `near`, fusionné jusqu'à `far`, masqué au-delà ; une morte reste complète. */
     detailByDistance(d, near, far) {
-      const n = near === undefined ? 70 : near, f = far === undefined ? 260 : far;
+      const Lm = def.length * scale, n = near === undefined ? Math.max(70, Lm * 6) : near, f = far === undefined ? Math.max(260, Lm * 22) : far;   // un grand dinosaure garde son détail plus loin
       C.setDetail(C.dead ? 0 : d < (C.detail === 0 ? n * 1.12 : n) ? 0 : d < f ? 1 : -1);
     },
     setSpeed(v) { C.speed = v; C.anim = v < 0.05 ? 'idle' : v > g.walk * 1.6 ? 'run' : 'walk'; },
