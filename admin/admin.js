@@ -30,7 +30,7 @@ function renderQ() {
     const a = answers[q.id] || {};
     if (a.choix || a.texte) done++;
     const c = document.createElement('div'); c.className = 'card';
-    const h = document.createElement('h3'); h.textContent = q.titre;
+    const h = document.createElement('h3'); h.textContent = (q.groupe ? q.groupe + ' · ' : '') + q.titre;
     const p = document.createElement('p'); p.textContent = q.detail;
     c.append(h, p);
     if (q.choix.length) {
