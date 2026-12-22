@@ -697,12 +697,12 @@
     const maxAniso = renderer && renderer.capabilities ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1;
     const describe2 = (e) => e && e.message || e && e.type || String(e);
     function ensureGLTFLoader() {
-      if (THREE.GLTFLoader) return Promise.resolve();
+      if (THREE.GLTFLoader && window.MeshoptDecoder) return Promise.resolve();
       if (!gltfLoaderPromise) {
         gltfLoaderPromise = new Promise((res, rej) => {
           const s = document.createElement("script");
           s.src = GLTF_URL;
-          s.onload = () => THREE.GLTFLoader ? res() : rej(new Error("GLTFLoader charg\xE9 mais THREE.GLTFLoader absent (mauvaise version ? il faut celui de three r128)"));
+          s.onload = () => THREE.GLTFLoader ? loadScript(MESHOPT_URL).then(res) : rej(new Error("GLTFLoader charg\xE9 mais THREE.GLTFLoader absent (mauvaise version ? il faut celui de three r128)"));
           s.onerror = () => rej(new Error("GLTFLoader introuvable : le fichier vendor/three/GLTFLoader.js manque (voir docs/requests/1-chef-gltfloader.md)"));
           document.head.appendChild(s);
         });
@@ -744,7 +744,7 @@
           p = fetchOk(e.url, "son").then((r) => r.arrayBuffer()).then((b) => deps.decodeAudio(b));
           break;
         case "gltf":
-          p = ensureGLTFLoader().then(() => new Promise((res, rej) => new THREE.GLTFLoader().load(
+          p = ensureGLTFLoader().then(() => new Promise((res, rej) => newGLTFLoader(THREE).load(
             e.url,
             res,
             void 0,
@@ -975,10 +975,23 @@
     };
     return api;
   }
-  var GLTF_URL, CONCURRENCY;
+  var GLTF_URL, MESHOPT_URL, loadScript, newGLTFLoader, CONCURRENCY;
   var init_loader = __esm({
     "common/core/loader.js"() {
       GLTF_URL = new URL("../../vendor/three/GLTFLoader.js", window.__RW_BASE + "common/core/loader.js").href;
+      MESHOPT_URL = new URL("../../vendor/meshopt/meshopt_decoder.js", window.__RW_BASE + "common/core/loader.js").href;
+      loadScript = (url) => new Promise((res) => {
+        if (window.MeshoptDecoder) return res();
+        const s = document.createElement("script");
+        s.src = url;
+        s.onload = s.onerror = () => res();
+        document.head.appendChild(s);
+      });
+      newGLTFLoader = (THREE) => {
+        const l = new THREE.GLTFLoader();
+        if (window.MeshoptDecoder) l.setMeshoptDecoder(window.MeshoptDecoder);
+        return l;
+      };
       CONCURRENCY = 4;
     }
   });
