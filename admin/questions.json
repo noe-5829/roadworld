@@ -4,14 +4,25 @@
  "note": "Aucune donnée personnelle dans ce fichier.",
  "questions": [
   {
-   "id": "q05",
-   "groupe": "Monde",
-   "titre": "Brume plus pâle partout",
-   "detail": "Agent 5 a corrigé la fausse mer en altitude : la brume lointaine colle au ciel, donc le décor lointain est plus pâle (Libre et Chaos Road). Ça te plaît ? Et une brume plus courte dans Libre (agent 9) ?",
+   "id": "q21",
+   "groupe": "Jeux",
+   "titre": "Libre et Chaos Road sur la même carte",
+   "detail": "La première tentative était très buguée. On la refait quand ?",
    "choix": [
-    "Garder pâle, brume actuelle",
-    "Garder pâle, brume plus courte dans Libre",
-    "Revenir en arrière"
+    "Maintenant, à part",
+    "Après menus, police et vitesse",
+    "Plus tard"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q06",
+   "groupe": "Libre",
+   "titre": "Vitesse de Libre",
+   "detail": "J'ai noté « comme Chaos Road » (tu avais d'abord dit −20 %). Nettement moins rapide qu'aujourd'hui, Tab pour foncer. C'est ça ?",
+   "choix": [
+    "Oui, comme Chaos Road",
+    "Non, −20 %"
    ],
    "etat": "open"
   },
@@ -19,11 +30,22 @@
    "id": "q11",
    "groupe": "Chaos Road",
    "titre": "Boost de l'hélicoptère",
-   "detail": "Agent 2 : environ 470 km/h. Trop rapide ?",
+   "detail": "Environ 470 km/h.",
    "choix": [
     "Trop rapide",
     "Bien",
     "Pas assez"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q05",
+   "groupe": "Monde",
+   "titre": "Lointain plus pâle",
+   "detail": "Après avoir regardé en jeu.",
+   "choix": [
+    "Je garde",
+    "Je reviens en arrière"
    ],
    "etat": "open"
   }
