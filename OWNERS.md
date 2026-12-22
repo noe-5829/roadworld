@@ -34,14 +34,14 @@ Ajout d'un dossier ou d'un agent : le chef met à jour ce fichier.
 | `render/`, `fx/`, `make-preload.py` (rendu, appels, chargement ≤ 10 s) | **Agent 9** |
 | nouveau `sky/` (ciel commun à la place de celui de la v17) | **Agent 5** |
 
-
-## Nouveaux agents (21 déc.)
-Voir `docs/CONSIGNES/README.md` et `docs/CONSIGNES/agent-N.md`.
-| Dossier / tâche | Propriétaire |
+## Nouveaux agents (22 déc.) — ces lignes priment sur les tableaux au-dessus
+Détail dans `docs/CONSIGNES/agent-N.md`.
+| Dossier ou tâche | Propriétaire |
 |---|---|
-| Chaos Road : cheats « tout débloquer », météo, déblocage (`games/goofy/ui/cheats-ui.js`, `cheats.html`) | **Agent 10** |
-| Arcade : renfort (`games/arcade/`, en coordination avec l'agent 3) | **Agent 12** |
-| Libre : renfort (`games/libre/`, en coordination avec l'agent 5/8) | **Agent 13** |
-| Chaos Road : police 5 étoiles sur la v17 + LOD véhicules (`games/goofy/police/`) | **Agent 14** |
-| Agent 11 : reprise de l'agent 1 (même périmètre, `common/world/`) | **Agent 11** |
-| `docs/` (hors `docs/NOE`, `docs/CONSIGNES`) et tri d'assets inutiles (**Agent 15**) ; `admin/` (page d'administration de Noé) : le chef | **Agent 15** / chef |
+| `games/goofy/ui/`, `games/goofy/cheats.html`, menus de jeu (ajouts en fin de `common/ui/screens.css`) | **Agent 10** (repris à l'agent 6) |
+| `menu/` (page d'accueil), sauf `menu/vitrine.*` | **Agent 11** |
+| `games/arcade/eggs/`, `garage/`, `onfoot/`, `screens/`, `police/arrest.js` | **Agent 12** (le reste d'Arcade : agent 3) |
+| `games/libre/` | **Agent 13** |
+| `games/goofy/police/` ; allègement de `games/goofy/world/`, `render/`, voiture du joueur | **Agent 14** |
+| `docs/` (hors `docs/NOE`, `docs/CONSIGNES`), suppression d'assets inutiles | **Agent 15** |
+| `admin/` (page d'administration de Noé) | le chef |

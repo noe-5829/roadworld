@@ -86,3 +86,6 @@ Le rendu n'est mesurable que sur ton Mac (le test du chef n'a pas de carte graph
 - Agent 5 : un nouveau zip complet est attendu (avec l'anneau de montagnes) ; il remplace celui de 07h03.
 - Agent 2 doit répondre à la demande de l'agent 6 (`docs/requests/6-raretes-champ-rarity-agents-2-et-3.md`) pour débloquer ses menus du garage.
 - Agent 4 : « agent N » dans le prompt = agent 4 ; Noé doit remplacer N par le numéro.
+
+## Réponses de Noé du 22 déc. (soir)
+- Routes (largeur) : au chef → on garde 5,2 m. Forêts : des arbres lointains plus légers. Ponts : se concentrer d'abord sur ses priorités. Montagnes lointaines dans Libre : oui. Brume : il testera. Vitesse de base de Libre : « comme dans Chaos Road » (il a d'abord dit −20 %). Voiture cassée : remorquage payant. Ombres de Libre, argent par minute, couleur mythique, séances de test : au chef. Série de cascades ×3 : parfait. Boost d'hélico : pas de réponse. Export/import de sauvegarde : oui. Gros herbivores : la voiture les tue et prend des dégâts. Camion : la citerne d'Arcade. Accueil : un agent dédié. Mesures : la page admin ouverte par un lien. Code tiers copiant Smashy Road : pas de réponse, on ne le télécharge pas.

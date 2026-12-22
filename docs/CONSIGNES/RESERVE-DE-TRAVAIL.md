@@ -51,7 +51,6 @@ Règle : quand ta liste de `agent-N.md` est finie, prends ici la première tâch
 2. Compression des `.glb` : le décodeur est branché, reste à compresser sans casser les UV (voir `docs/PERFORMANCE.md`, « état au 22 déc. ») ; trier et supprimer les assets inutiles (liste `tools/assets-usage.mjs`).
 3. Chargement ≤ 10 s ; profil PC de bureautique.
 4. Synthétiser les vieux `.md` de `docs/` (ARCHITECTURE, CONTRACT, DESIGN, PERFORMANCE…) en peu de fichiers à jour ; supprimer les obsolètes.
-## Agent 10 — menus
-Voir la mission dans `agent-10.md`. Ensuite : cheats « tout débloquer », météo dans les triches, menu triches aussi dans Libre.
-## Agent 12 — Arcade renfort / Agent 13 — Libre renfort / Agent 14 — police
-Voir leurs fichiers ; si fini : Agent 12 écrit les easter eggs d'Arcade ; Agent 13 fait l'éjection et la réparation dans Libre avec l'agent 8 ; Agent 14 fait les LOD des véhicules de Chaos Road.
+
+## Agents 10 à 15
+La liste à jour est dans leur fichier `agent-N.md`. Liste finie : écris-le et propose trois grosses tâches dans ton périmètre.
