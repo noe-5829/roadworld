@@ -12,3 +12,7 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Ta mission détaillée e
 5. Allègement avec l'agent 9 : ≤ 150 k triangles, ≤ 100 appels
 
 Quand tout est fait : écris-le en tête de `LIVRAISON.md` et demande une nouvelle liste au chef. Dernière mise à jour du chef : 21 déc.
+
+## Ajouté le 22 déc. (chef)
+- Réponds à la demande de l'agent 6 `docs/requests/6-raretes-champ-rarity-agents-2-et-3.md` : ajoute le champ `rarity` aux véhicules de Chaos Road (communs → mythique → légendaire). Cela débloque son menu du garage.
+- Les questions que tu as posées (gain par minute, série ×3, boost hélico, export de sauvegarde) sont dans `admin/questions.json` ; attends les réponses de Noé, ne bloque pas dessus.
