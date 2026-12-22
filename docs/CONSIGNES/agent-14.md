@@ -10,3 +10,10 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Ta mission détaillée e
 3. LOD des véhicules `vehicle:*` (avec l'agent 8)
 
 Quand tout est fait : écris-le en tête de `LIVRAISON.md` et demande une nouvelle liste au chef. Dernière mise à jour du chef : 21 déc.
+
+## Tâche ajoutée le 22 déc. : alléger Chaos Road (mesure de l'agent 9, 21 déc.)
+Chaos Road fait ~330 000 triangles et ~190 appels pour une cible de 150 000 et 100. Détail mesuré : terrain 71 k, arbres ≈ 90 k, ≈ 224 petits décors, voiture 13–18 k ; les ombres de chunks ne pèsent que ≤ 46 k (inutile d'y toucher). À faire, avec mesure avant/après (`python3 tools/smoke.py pages --only goofy`, p95) :
+1. LOD des arbres (version simplifiée au-delà de ~60 m, billboard au loin).
+2. Fusion des petits décors (buissons, rochers) en un seul mesh par chunk (ou `InstancedMesh`).
+3. Voiture du joueur plus légère (modèle bibliothèque simplifié).
+Garde l'aspect : captures avant/après à l'appui. Tu touches `games/goofy/world/` : c'est le monde v17, ne le passe pas sur `common/world`.
