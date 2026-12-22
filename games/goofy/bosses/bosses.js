@@ -6,7 +6,8 @@ import { bleed, puff } from '../fx/fx.js';
 import { scene } from '../render/render-1.js';
 import { lamC, mbox, mergeByMaterial } from '../tools/tools.js';
 import { destroyTraffic, traffic } from '../traffic/traffic.js';
-import { ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt } from '../world/world-1.js';
+import { CH, ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt } from '../world/world-1.js';
+import { chunks } from '../world/world-2.js';
 import { createThreats, createCombat, createGore, isLoaded, loadLibrary } from '../../../common/creatures/index.js';
 
 // ======== bosses/61-entities.js ========
@@ -134,8 +135,16 @@ export function currentBiome() {
 }
 const MONSTER_OF = { taiga: 'wendigo', birch: 'cursed_birch', desert: 'sand_colossus', plains: 'mutant_cow', mountain: 'rock_troll', city: 'rat_king' };
 GS.webT = 0; GS.webK = 1;
+// Où un monstre peut poser le pied : pas dans l'eau, pas dans un gros obstacle (bâtiment, rocher, pylône : r ≥ 0,9). Les arbres et petits poteaux, il les piétine (sinon une forêt de taïga les bloquerait partout).
+function monsterCanStand(x, z, r) {
+  if (surfaceAt(x, z) <= WATER + 0.3) return false;
+  const c = chunks.get(Math.floor(x / CH) + ',' + Math.floor(z / CH)); if (!c) return true;
+  const rr = Math.min(r || 1, 2.5) * 0.6;
+  for (const t of c.solids) { if (t.r < 0.9 || t.air) continue; const ex = x - t.x, ez = z - t.z, m = t.r + rr; if (ex * ex + ez * ez < m * m) return false; }
+  return true;
+}
 export const threats = createThreats({
-  THREE, style: 'lowpoly', parent: croot, groundAt: ground, accept: (x, z) => surfaceAt(x, z) > WATER + 0.3, combat, maxActive: 9, ramDamage: 0.1, damageScale: 0.7,   // en chasse ils marchent sur la route ; seule l'eau les arrête
+  THREE, style: 'lowpoly', parent: croot, groundAt: ground, accept: monsterCanStand, combat, maxActive: 9, ramDamage: 0.1, damageScale: 0.7,   // en chasse ils marchent sur la route ; seule l'eau les arrête
   onHitPlayer(ev) {                                       // un monstre abîme la voiture (ou le piéton)
     if (GS.gameOver) return;
     GS.hurtPlayer(ev.damage, 'monster');                  // PV de la voiture (ou du piéton) ; hurtPlayer fait déjà le flash rouge
@@ -331,7 +340,7 @@ export function spawnChaos() {
 }
 
 // Ils se séparent : deux monstres qui se poursuivent ne se rentrent plus dedans (on les écarte l'un de l'autre à chaque image).
-// Les créatures du module (monstres de biome, boss, araignée) n'ont aucune séparation propre : on déplace donc aussi leur position `th`
+// Le module a sa propre séparation (threats.js, rayon réduit) : ici, avec les rayons de Goofy (plus grands), on la renforce en déplaçant aussi leur position `th`
 // (c'est elle que lit l'IA du module). Le plus petit cède davantage ; un décalage maximal par image évite les sauts.
 const SEP_MAX = 0.45;
 export function separateEnts() {

@@ -9,5 +9,6 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Chaos Road reste sur son
 2. **Escalade** : voiture blanche et bleue → SWAT → BRI → armée ; barrages et hélicoptère.
 3. **Allègement** (cible ≤ 150 000 triangles et ≤ 100 appels) : d'abord `git pull` et lis `games/goofy/perf/LISEZMOI.md` (travail de l'agent 9). Reste à faire : fusion ou instanciation des petits décors par tronçon, voiture du joueur plus légère, arbres lointains. Mesure avant/après (`python3 tools/smoke.py pages --only goofy`, p95) et captures.
 4. **Niveaux de détail des véhicules** de police et de trafic (avec l'agent 8).
+5. **Hauteur de terrain sans effet de bord** dans `games/goofy/world/world-1.js` (`heightAt` actuel écrit dans l'état des biomes) : l'agent 5 en a besoin pour les montagnes lointaines.
 
-Noé veut de la fluidité d'abord. Zip : `agent-14_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Déjà appliqué (lot 81) : arbres lointains éclaircis, buissons sans ombre, ombre de voiture simplifiée (≈ 330 k → 270 k triangles). Noé veut de la fluidité d'abord. Zip : `agent-14_(description)_AAAA-MM-JJ_HHhMM.zip`.

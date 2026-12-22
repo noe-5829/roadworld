@@ -27,6 +27,7 @@
   --rw-rarity-common: #9aa5a0;
   --rw-rarity-rare: #57b8f5;
   --rw-rarity-epic: #7657c6;
+  --rw-rarity-mythic: #d6537a;   /* rose-rouge, entre épique (violet) et légendaire (doré) ; encre dessus ≈ 4,9:1 */
   --rw-rarity-legendary: #cbb166;
   /* garage (capture 07) */
   --rw-garage-bg: #7a5ac7;    /* fond violet = couleur de rareté épique, relevé #7a5ac7 */

@@ -1,14 +1,16 @@
 # Consignes agent 3
 
-**Rôle :** Arcade (`games/arcade/`)
+**Rôle :** Arcade, sauf `eggs/`, `garage/`, `onfoot/`, `screens/`, `police/arrest.js` (agent 12).
 
-Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Ta mission détaillée et l'historique sont dans `docs/TRAVAIL/agent-3.md` (`docs/TRAVAIL/` pour les agents 10 à 14 : crée-le si besoin).
+Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVAIL/agent-3.md`. Liste du 22 déc. au soir (lot 81) : **elle remplace les précédentes**.
+
+But : la copie la plus fidèle de l'esprit de Smashy Road Wanted 2, sans copier assets, noms ni code. Si c'est trop gros, découpe en petites étapes et livre chacune.
 
 ## Tes tâches, dans l'ordre (la première non faite)
-1. Camions qui roulent dans la carte et servent de rampes (à la place des tremplins)
-2. Police : escalade petite voiture blanche/bleue → SWAT → BRI → armée → extraterrestres, plus facile à semer
-3. Icônes pour voir les éléments, objets qui descendent avec R visibles, carte cliquable
-4. Mêmes biomes que Chaos Road ; roues qui disparaissent, biome aux cubes noirs, rampe lente, objets traversés
-5. Camion « haut » qui n'explose pas : précise lequel avec Noé (question dans `docs/NOE/QUESTIONS.md`)
+1. **Camions qui roulent et servent de rampes** (à la place des tremplins fixes). Noé est passé à travers un tremplin : corrige.
+2. **Escalade policière** : petite voiture blanche et bleue → SWAT → BRI → armée → extraterrestres ; plus facile à semer.
+3. **Camion-citerne** : Noé confirme que c'est lui qui n'explosait pas. Vérifie en jeu qu'il explose.
+4. **Mêmes biomes que Chaos Road** ; corrige le biome aux cubes noirs et les roues qui disparaissent.
+5. **Garage** : option `sortByRarity` et champ `rarity` (`docs/requests/6-raretes-champ-rarity-agents-2-et-3.md`).
 
-Quand tout est fait : écris-le en tête de `LIVRAISON.md` et demande une nouvelle liste au chef. Dernière mise à jour du chef : 21 déc.
+Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-3_(description)_AAAA-MM-JJ_HHhMM.zip`.

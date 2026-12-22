@@ -69,7 +69,7 @@ void main() {
   // ----- dégradé atmosphérique : plus pâle vers l'horizon (épaisseur d'air), sol = couleur du brouillard -----
   float e = 1.0 - clamp(y, 0.0, 1.0);
   c = mix(uTop, uHor, pow(e, 3.4));
-  c = mix(c, uHor * 0.9, smoothstep(0.0, -0.2, y));
+  c = mix(c, uHor, smoothstep(0.0, -0.2, y));                // sous l'horizon : exactement la couleur de la brume (le grand plan d'eau lointain, fondu dans la brume, ne laisse plus de bord)
   // halos du soleil : voile large + couronne + disque
   float sPos = max(sd, 0.0);
   float ground = smoothstep(-0.12, 0.02, y);

@@ -1,5 +1,5 @@
 // LIBRE — monde ouvert réaliste et beau : on se balade, on conduit, on saute, on cherche des easter eggs.
-// Pas de police, pas de violence, pas de son, pas de triche (ni téléportation ni changement d'heure) ; tout fonctionne hors connexion.
+// Pas de police, pas de violence, pas de son ; une triche discrète (réglages) : météo, heure, voyage vers un biome ; tout fonctionne hors connexion.
 // Organisation : world/ (relief, routes, cellules) · vegetation/ · cities/ · wildlife/ · eggs/ · drive/ · camera/ · hud/ — voir AGENT.md.
 import { defineGame } from '../../common/core/index.js';
 import { createSky, createStreetLights, createCarLights } from '../../common/sky/index.js';
@@ -16,6 +16,7 @@ import { createWildlife } from './wildlife/index.js';
 import { createHud } from './hud/index.js';
 import { loadUpgrades, nextPrice, ORDER, UPGRADES, MAX_LEVEL } from './drive/upgrades.js';
 import { createTrains } from './trains/index.js';
+import { createCheats } from './cheats/index.js';
 import { createWorld, heightAt, biomeOf, SEA, flatLand, roadX, settlementNear } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
@@ -33,7 +34,7 @@ const NIGHT_PLAN = [
   { at: 1.00, hour: 29.6 },   // = 5,6 h le lendemain
 ];
 let skyT = 0, mirT = 0;
-let ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL;
+let cheats, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
 let towT = 0, mode = 'car', flying = false, cruise = false, photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
 const cur = { vehicle: 'vieille', color: 'creme' };
@@ -142,6 +143,8 @@ export default defineGame({
     const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);          // ?at=x,z,yaw : départ forcé (vérifications)
     const sp = at.length >= 2 && at.every(Number.isFinite) ? { x: at[0], z: at[1], yaw: at[2] || 0 } : ctx.save.get('pos', null) || findSpawn();
     const tier = ctx.perf.tier, R = Math.min(420, tier.viewDistance * 0.85);
+    // ?brume=courte (essai, désactivé par défaut) : la brume se ferme à 1,5 × le rayon où le détail apparaît (plus de pop-in visible, relief lointain plus court : 387 m au lieu de 485 m au palier medium)
+    if (new URLSearchParams(location.search).get('brume') === 'courte') sky.setDrawDistance(Math.max(140, Math.min(420, tier.viewDistance * 0.55)) * 1.5);
     await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p), { x: sp.x, z: sp.z, r: R });      // seulement les modèles de la zone de départ (peut-être aucun) ; le reste arrive en jeu (world.loadRest)
     fx = createFx(ctx);
     car = createCar(ctx, world, fx);
@@ -179,6 +182,22 @@ export default defineGame({
     await warmCameraModes(ctx, [ctx.camera], [car.vehicle.group, walker.group, world.water.mesh, ...dummies, ...wild.group.children]);
     walker.show(false);
 
+    // menu triche (entrée discrète des réglages) : météo, heure, voyage vers un biome
+    cheats = createCheats(ctx, {
+      sky: () => sky,
+      auto: () => sky.weather.auto(true),
+      async teleport(xz) {
+        const x = xz ? xz[0] : sp.x, z = xz ? xz[1] : sp.z, yaw = xz ? 0 : sp.yaw;
+        ctx.ui.toast('Voyage…', { kind: 'info', duration: 1500 });
+        await world.prebuild(x, z, R);
+        flying = false; cruise = false; respawnCar(x, z, yaw, 0);
+        if (mode === 'foot') walker.place(x + 3, z, yaw);
+        rig.snap();
+      },
+    });
+    ctx.ui.settings.addHiddenEntry?.({ label: 'Triche', onOpen: () => cheats.open() });
+
+    ctx.canvas.addEventListener('contextmenu', (e) => e.preventDefault());                 // clic droit = tourner la vue : pas de menu du navigateur
     ctx.canvas.addEventListener('click', () => { if (!ctx.paused && !document.querySelector('.rw-modal')) ctx.input.lockPointer(); });
     ctx.events.on('libre:easteregg', () => { ctx.save.flush && ctx.save.flush(); });     // une découverte est sauvegardée tout de suite
   },
@@ -210,7 +229,9 @@ export default defineGame({
     const i = ctx.input, m = i.mouse;
     modalT -= dt; if (modalT <= 0) { modalT = 0.25; modalOpen = !!document.querySelector('.rw-modal'); }
     const locked = i.pointerLocked && !modalOpen;
-    const mdx = locked ? m.dx : 0, mdy = locked ? m.dy : 0;
+    if (cheats) car.vehicle.invulnerable = cheats.god;                    // triche « voiture invincible »
+    const look = locked || ((m.buttons & 4) !== 0 && !modalOpen && !atTitle);                       // souris verrouillée, ou clic droit maintenu : on tourne la vue
+    const mdx = look ? m.dx : 0, mdy = look ? m.dy : 0;
     const dead = modalOpen || atTitle;                                      // une fenêtre ou l'accueil est ouvert : plus d'ordres au joueur
     const v = car.vehicle, vs = v.state;
 

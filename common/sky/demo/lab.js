@@ -5,7 +5,7 @@
 //          · ?world=1&at=x,z (le vrai monde commun, caméra libre au sol ; ?h=hauteur de la caméra) · ?ground=grass|snow|road · ?lights=1 (phares allumés) · ?quality=low|medium|high · ?az=-90 · ?moon=0.8 · ?bench=1 (mesure de temps de rendu)
 // Pour les captures : globalThis.__lab = { sky, ctx, THREE } ; globalThis.__ready passe à true quand la scène est prête.
 import { defineGame } from '../../core/index.js';
-import { createSky, createHeadlightBeams, createStreetLights, createCarLights } from '../index.js';
+import { createSky, SESSION_PLAN, SESSION_CYCLE, createHeadlightBeams, createStreetLights, createCarLights } from '../index.js';
 import { createWorld, heightAt } from '../../world/index.js';
 
 const Q = new URLSearchParams(location.search);
@@ -41,6 +41,8 @@ export default defineGame({
     ctx = c; THREE = ctx.THREE;
     if (Q.get('quality')) ctx.perf.setQuality(Q.get('quality'));
     sky = createSky(ctx, {
+      ...(Q.get('plan') === 'session' ? { plan: SESSION_PLAN, dayLengthSec: SESSION_CYCLE } : {}),   // ?plan=session : le jour court de Chaos Road et de Libre
+      ...(Q.get('night') != null ? { nightLevel: +Q.get('night') } : {}), ...(Q.get('moonlight') != null ? { moonLight: +Q.get('moonlight') } : {}), ...(Q.get('moonh') != null ? { moonHeight: +Q.get('moonh') } : {}),
       style: Q.get('style') === 'flat' ? 'flat' : 'realistic', startHour: +(Q.get('hour') || 12), weather: Q.get('weather') || 'partly',
       sunAzimuth: +(Q.get('az') || 0) * Math.PI / 180, moonPhase: Q.get('moon') != null ? +Q.get('moon') : undefined, weatherAuto: false,
     });

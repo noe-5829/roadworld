@@ -54,7 +54,8 @@
 /* ---------- étiquette ---------- */
 .rw-tag { display: inline-block; padding: .25em .6em .3em; font: 400 calc(var(--u) * 1.3) / 1 var(--rw-font-pixel); color: var(--rw-white); background: var(--rw-ink); border: 2px solid var(--rw-ink); }
 .rw-tag--common { background: var(--rw-rarity-common); } .rw-tag--rare { background: var(--rw-rarity-rare); color: var(--rw-ink); }
-.rw-tag--epic { background: var(--rw-rarity-epic); } .rw-tag--legendary { background: var(--rw-rarity-legendary); color: var(--rw-ink); }
+
+.rw-tag--epic { background: var(--rw-rarity-epic); } .rw-tag--mythic { background: var(--rw-rarity-mythic); color: var(--rw-ink); } .rw-tag--legendary { background: var(--rw-rarity-legendary); color: var(--rw-ink); }
 .rw-tag--good { background: var(--rw-green); color: var(--rw-ink); } .rw-tag--bad { background: var(--rw-red-deep); }
 
 /* ---------- touche de clavier ---------- */

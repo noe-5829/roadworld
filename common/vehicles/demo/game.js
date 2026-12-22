@@ -1,7 +1,7 @@
 // Démo « garage » : choisis un véhicule (◀ ▶), abîme-le, enflamme-le, fais-le exploser, passe en vue intérieure, suspends le sapin, conduis-le.
 // Commandes : Z/S avancer-reculer · Q/D tourner · Espace frein à main · Maj nitro · C changer de caméra (arrière → intérieur) · R réparer · X choc · B explosion
 //             armes (après « Armer niv. 1 ») : F mitrailleuse · G roquettes · H canon · T recharger ; en l'air : Z/S saut périlleux, Q/D tonneau
-// Adresse : ?model=sport · ?style=voxel · ?physics=goofy|realistic · ?source=code (modèles en code seulement) · ?hour=18 · ?quality=low
+// Adresse : ?model=sport · ?style=voxel · ?physics=goofy|realistic|explore · ?source=code (modèles en code seulement) · ?hour=18 · ?quality=low
 // Terrain : route au centre, herbe, SABLE à droite (x > 20), NEIGE à gauche (x < −20) : l'adhérence, la vitesse et le freinage changent.
 import { defineGame } from '../../core/index.js';
 import { createSky } from '../../sky/index.js';
@@ -11,7 +11,7 @@ import { createFx } from '../../fx/index.js';
 
 const Q = new URLSearchParams(location.search);
 const CARS = listVehicles();
-const PHYS = ['arcade', 'realistic', 'goofy'];
+const PHYS = ['arcade', 'realistic', 'explore', 'goofy'];
 let ctx, sky, fx, crowd, world, v, ui, info, picker;
 let idx = Math.max(0, CARS.findIndex((c) => c.id === Q.get('model'))), style = Q.get('style') || null, phys = Q.get('physics') || 'arcade';
 let view = 0, fir = null, firOn = false, cop = null, copTimer = 0, srcMode = Q.get('source') || 'auto', glbMsg = 'modèles Quaternius : chargement…';

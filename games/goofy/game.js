@@ -11,7 +11,8 @@ export default defineGame({
   saveSchema: 1,
   // Goofy repart de zéro : pas de reprise de la sauvegarde de la v17 (décision de Noé).
   bindings: {
-    accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],         // Z Q S D + flèches, voiture et à pied
+    accelerate: ['z'], brake: ['s'], left: ['q'], right: ['d'],                       // Z Q S D conduisent, en voiture et à pied
+    trickUp: ['ArrowUp'], trickDown: ['ArrowDown'], trickLeft: ['ArrowLeft'], trickRight: ['ArrowRight'],     // flèches : figures en l'air ; au sol, simple secours pour conduire
     handbrake: [' '], nitro: ['Tab', 'Shift'], cruise: ['a'], fly: ['e'], turbo: ['r'], normal: ['x'],
     dismount: ['f'], recall: ['c'], view: ['v'], garage: ['k'], upgrade: ['u'], confirm: ['Enter'],
     shop1: ['1'], shop2: ['2'], shop3: ['3'], shop4: ['4'], shop5: ['5'], shop6: ['6'], shop7: ['7'], shop8: ['8'], shop9: ['9'], shop0: ['0'],

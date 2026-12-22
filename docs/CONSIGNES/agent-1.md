@@ -1,14 +1,16 @@
 # Consignes agent 1
 
-**Rôle :** Monde commun et assets (`common/world/`, `games/libre/` côté monde)
+**Rôle :** monde commun (`common/world/`).
 
-Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Ta mission détaillée et l'historique sont dans `docs/TRAVAIL/agent-1.md` (`docs/TRAVAIL/` pour les agents 10 à 14 : crée-le si besoin).
+Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVAIL/agent-1.md`. Liste du 22 déc. au soir (lot 81) : **elle remplace les précédentes**.
+
+Fusionné : largeur réglable (`?routeW=`), passages piétons, cônes, glissières. Décisions : on garde 5,2 m de demi-largeur ; pas de ponts ni de viaducs pour l'instant.
 
 ## Tes tâches, dans l'ordre (la première non faite)
-1. Largeur des routes et marquages (`HWY_HALF` : Noé n'a pas encore répondu, prépare un réglage facile à changer, garde la valeur actuelle par défaut)
-2. Panneaux de signalisation (assets), bouleaux d'automne en plus, fumée de cheminée, nénuphars/blé sont faits
-3. Ponts et tunnels : fais l'étude de `heightAt` en proposition, sans toucher la physique commune sans accord
-4. PNJ de village avec `common/creatures` (agent 7)
-5. Poids de Libre ≤ 150 k triangles (LOD des maisons au-delà de 80 m)
+1. **Forêts plus légères** : arbres lointains décimés (Noé : oui). Mesure avant/après.
+2. **Apparition du monde** : les villes et les tronçons chargent mal ou surgissent. Noé y tient beaucoup, surtout en roulant et en volant vite.
+3. **Cailloux et souches qui flottent** : les poser au sol.
+4. **Terrain aberrant près des villages** : une route au bord d'un trou donne une falaise énorme avec des arbres bizarres. Lisser.
+5. **Feux tricolores** au carrefour central des villes.
 
-Quand tout est fait : écris-le en tête de `LIVRAISON.md` et demande une nouvelle liste au chef. Dernière mise à jour du chef : 21 déc.
+Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-1_(description)_AAAA-MM-JJ_HHhMM.zip`.

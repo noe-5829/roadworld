@@ -317,7 +317,7 @@ export function cullChunks(ox, oz) {
     const near = Math.abs(gx + CH / 2 - (GS.P.x - ox)) < CH / 2 + SHADOW_R && Math.abs(gz + CH / 2 - (GS.P.z - oz)) < CH / 2 + SHADOW_R;
     for (const m of c.meshes) {
       const k = m.userData.kind;
-      m.castShadow = near && k !== 'grass' && k !== 'flower' && k !== 'win' && k !== 'sign';
+      m.castShadow = near && k !== 'grass' && k !== 'flower' && k !== 'win' && k !== 'sign' && k !== 'bush' && k !== 'rock';   // lot perf : buissons et rochers sans ombre
       m.visible = (k === 'grass' || k === 'flower') ? dd <= 1 : ((k === 'bush' || k === 'rock') ? dd <= 2 : true);
     }
   }

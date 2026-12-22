@@ -48,6 +48,11 @@ export function updateTreeLod(dt) {
       if (!f) continue;
       const g = dd >= 2 ? f : GEO[k];
       if (g && o.geometry !== g) o.geometry = g;
+      // lot perf (agent 9) : au-delà des chunks voisins on ne dessine qu'une part des arbres (l'ordre des instances est aléatoire)
+      if (o.isInstancedMesh) {
+        const full = o.userData.fullCount === undefined ? (o.userData.fullCount = o.count) : o.userData.fullCount;
+        o.count = Math.ceil(full * (k === 'bush' ? (dd >= 2 ? 0.4 : dd === 1 ? 0.7 : 1) : (dd >= 4 ? 0.35 : dd === 3 ? 0.5 : dd === 2 ? 0.75 : 1)));
+      }
     }
   }
 }

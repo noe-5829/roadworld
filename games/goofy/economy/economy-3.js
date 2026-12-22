@@ -3,7 +3,7 @@ import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { PRESETS, listVehicles, vehicleInfo } from '../../../common/vehicles/index.js';
 import { SHOP } from './economy-2.js';
-import { $, OWN, refreshOwn, save, showHint, swapModel, paintCar } from '../player/player-1.js';
+import { $, OWN, refreshOwn, save, showHint, swapModel, paintCar, stunt } from '../player/player-1.js';
 
 // ======== economy/progress.js ========
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -115,9 +115,32 @@ paintProgress();
 // ---------- argent des cascades (common/stunts : sauts, figures, route), évolution de la voiture, biomes visités ----------
 let spawnT = 0, saveT = 0;
 GS.stuntMoney = (amount, source) => GS.addMoney(Math.round(amount), source === 'jump' ? 'Saut' : source === 'trick' ? 'Figure' : 'Route');
+// Série de cascades : chaque saut compté et réussi ajoute 1 à la série (atterrissage parfait : 2) ; l'argent des cascades suivantes est multiplié par
+// 1 + 0,25 × série (plafond : série 8 = ×3). Un saut raté, ou 25 s sans saut compté, remet la série à zéro. Le multiplicateur passe par
+// tracker.setMultiplier ; il joue sur l'argent versé après l'atterrissage qui l'a gagné (la série d'avant paie le saut en cours).
+const STREAK_STEP = 0.25, STREAK_MAX = 8, STREAK_IDLE = 25;
+let streak = 0, streakIdle = 0;
+const streakMult = () => 1 + STREAK_STEP * Math.min(streak, STREAK_MAX);
+const applyStreak = () => { if (stunt.tracker) stunt.tracker.setMultiplier(streakMult()); };
+GS.streak = () => streak;
 GS.stuntLand = e => {
-  const len = Math.round(e.distance || 0);
+  const len = Math.round(e.distance || 0), st = save.stunts = save.stunts || { jumps: 0, bails: 0, bestTrick: 0, bestAir: 0, bestHeight: 0, bestStreak: 0 };
   if (e.counted && len > (save.bestJump || 0)) { save.bestJump = len; host.ctx.ui.toast('Record de saut : ' + len + ' m', { kind: 'good', duration: 2000 }); GS.saveSoon(); }
+  if (!e.counted) return;
+  st.jumps++; streakIdle = 0;
+  if (e.bail) {
+    st.bails++; if (streak >= 2) showHint('RATÉ · série perdue', 1600);
+    streak = 0;
+  } else {
+    streak = Math.min(STREAK_MAX, streak + (e.perfect ? 2 : 1));
+    if (streak > st.bestStreak) st.bestStreak = streak;
+    if (streak >= 2) showHint('SÉRIE ×' + streakMult().toFixed(2).replace(/\.?0+$/, ''), 1600);
+    const tp = Math.round(e.trickPoints || 0);
+    if (tp >= 300 && tp > st.bestTrick) { st.bestTrick = tp; host.ctx.ui.toast('Record de figures : ' + tp + ' points', { kind: 'good', duration: 2000 }); }
+  }
+  if (e.airTime > st.bestAir) st.bestAir = Math.round(e.airTime * 10) / 10;
+  if (e.height > st.bestHeight) st.bestHeight = Math.round(e.height);
+  applyStreak(); GS.saveSoon();
 };
 // Ma voiture évolue : verte moche → rouge (3 améliorations) → jaune (8 améliorations ET 5 heures de jeu)
 function checkEvolution() {
@@ -133,6 +156,7 @@ GS.tickProgress = dt => {
   save.playT = (save.playT || 0) + dt;                   // secondes de jeu : la voiture jaune se mérite
   saveT += dt; if (saveT > 30) { saveT = 0; GS.saveSoon(); }
   checkEvolution();
+  if (streak > 0 && (streakIdle += dt) > STREAK_IDLE) { streak = 0; streakIdle = 0; applyStreak(); }       // plus de saut depuis un moment : la série retombe
   const b = GS.curBiome;
   if (b >= 0 && b < 10) { save.biomes = save.biomes || []; if (!save.biomes.includes(b)) { save.biomes.push(b); GS.saveSoon(); } }
   if (GS.tickWildlife) GS.tickWildlife(dt);

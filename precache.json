@@ -1,5 +1,5 @@
 {
- "version": "b2517c6f64d5",
+ "version": "1798ec783ec8",
  "files": [
   "./",
   "LICENSE",
@@ -603,6 +603,7 @@
   "common/ui/index.js",
   "common/ui/money.js",
   "common/ui/overlays.js",
+  "common/ui/padnav.js",
   "common/ui/panels.js",
   "common/ui/pause.js",
   "common/ui/screens.css",
@@ -736,6 +737,7 @@
   "games/goofy/render/render-2.js",
   "games/goofy/render/tree-lod.js",
   "games/goofy/save/cheats.js",
+  "games/goofy/save/migrate.js",
   "games/goofy/save/save.js",
   "games/goofy/shop/shop.js",
   "games/goofy/sky/PATCH-goofy-ciel.patch",
@@ -753,6 +755,7 @@
   "games/goofy/world/world-5.js",
   "games/libre/",
   "games/libre/camera/rig.js",
+  "games/libre/cheats/index.js",
   "games/libre/drive/car.js",
   "games/libre/drive/realism.js",
   "games/libre/drive/skids.js",

@@ -18,6 +18,7 @@ export function createGoofySky(ctx, GS) {
     startHour: qs.has('hour') ? +qs.get('hour') : 9,
     weather: qs.get('weather') || 'partly', weatherAuto: qs.get('weather') ? false : { minSec: 100, maxSec: 280 },
     stars: true, clouds: true, shadows: true, nightLevel: 0.55,
+    moonLight: 3, moonHeight: 0.5,                     // nuit lisible : la lune éclaire 3 fois plus et reste plus bas dans le ciel (visible derrière la voiture, ombres longues)
   });
   GS.daylight = 1; GS.sky = sky;                       // le panneau de triche règle l'heure et la météo par là
   let lastBiome = -2, lastDraw = -1;

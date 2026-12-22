@@ -63,7 +63,7 @@
     }
   }
   function createSave(gameId, schema = 1, migrations = {}, opts = {}) {
-    const key2 = "roadworld." + gameId, bak = key2 + ".bak", legacyMark = key2 + ".legacy";
+    const key3 = "roadworld." + gameId, bak = key3 + ".bak", legacyMark = key3 + ".legacy";
     const legacyList = Array.isArray(opts.legacy) ? opts.legacy : [];
     const legacyMarked = (l) => {
       try {
@@ -107,7 +107,7 @@
     if (ls) {
       let j = null, raw = null;
       try {
-        raw = ls.getItem(key2);
+        raw = ls.getItem(key3);
       } catch (e) {
       }
       if (raw) j = parse(raw);
@@ -158,19 +158,19 @@
       status.bytes = payload.length;
       if (payload.length > WARN_BYTES) fail("sauvegarde volumineuse (" + Math.round(payload.length / 1024) + " Ko)");
       try {
-        const prev = l.getItem(key2);
+        const prev = l.getItem(key3);
         if (prev && prev !== payload && parse(prev)) {
           try {
             l.setItem(bak, prev);
           } catch (e) {
           }
         }
-        l.setItem(key2, payload);
+        l.setItem(key3, payload);
         return true;
       } catch (e) {
         try {
           l.removeItem(bak);
-          l.setItem(key2, payload);
+          l.setItem(key3, payload);
           return true;
         } catch (e2) {
           fail("\xE9criture refus\xE9e (espace plein ou stockage bloqu\xE9)");
@@ -245,7 +245,7 @@
         const l = store();
         try {
           if (l) {
-            l.removeItem(key2);
+            l.removeItem(key3);
             l.removeItem(bak);
             for (const x of legacyList) if (x && x.key) l.removeItem(x.key);
             markLegacy(l);
@@ -931,9 +931,9 @@
         });
       },
       /** Objet partagé par clé (textures, matériaux, géométries communes) : créé une fois par factory(), jamais en double. */
-      shared(key2, factory) {
-        if (!shared.has(key2)) shared.set(key2, factory());
-        return shared.get(key2);
+      shared(key3, factory) {
+        if (!shared.has(key3)) shared.set(key3, factory());
+        return shared.get(key3);
       },
       /** Texture de halo : disque à dégradé radial blanc → transparent (pour sprites de flammes, phares, lueurs). Partagée. */
       radialGradient(size = 64) {
@@ -1150,14 +1150,14 @@
         return ran;
       }
     };
-    events.on("settings:change", ({ key: key2, value }) => {
+    events.on("settings:change", ({ key: key3, value }) => {
       if (ownChange) return;
-      if (key2 === "quality" && !forced && value !== (auto ? "auto" : quality)) applyQuality(value);
-      else if (key2 === "resolutionScale" && typeof value === "number") {
+      if (key3 === "quality" && !forced && value !== (auto ? "auto" : quality)) applyQuality(value);
+      else if (key3 === "resolutionScale" && typeof value === "number") {
         scale = Math.min(1, Math.max(MIN_SCALE, value));
         ceiling = Math.max(ceiling, scale);
         apply();
-      } else if (key2 === "*") {
+      } else if (key3 === "*") {
         setting = settings.get("quality");
         if (!forced && setting !== (auto ? "auto" : quality)) applyQuality(setting);
       }
@@ -1548,7 +1548,7 @@
   }
   function createOverlay(ctx2, { force = false, debug = false } = {}) {
     let el2 = null, last = "", nextText = 0, nextMem = 0, mem = 0;
-    const visible = () => force || !!ctx2.settings.get("showFps");
+    const visible2 = () => force || !!ctx2.settings.get("showFps");
     function ensure() {
       if (el2) return el2;
       el2 = document.createElement("pre");
@@ -1564,7 +1564,7 @@
     return {
       /** Appelé par le noyau à chaque image rendue. */
       update(now) {
-        if (!visible()) {
+        if (!visible2()) {
           if (el2 && el2.style.display !== "none") el2.style.display = "none";
           return;
         }
@@ -1692,8 +1692,8 @@
 
   // common/ui/icons.js
   function icon(name, cls = "rw-ico") {
-    const key2 = name + cls;
-    let s = cache.get(key2);
+    const key3 = name + cls;
+    let s = cache.get(key3);
     if (s) return s;
     const g = G[name] || G.star, w = Math.max(...g.map((r) => r.length)), hh = g.length;
     let d = "";
@@ -1710,7 +1710,7 @@
       }
     });
     s = `<svg class="${cls}" viewBox="0 0 ${w} ${hh}" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
-    cache.set(key2, s);
+    cache.set(key3, s);
     return s;
   }
   var G, iconNames, cache;
@@ -2168,10 +2168,10 @@
         applyAll();
       },
       /** Pose une valeur : score cash timer wanted health speed ammo slots minimap action (+ nitro hint biome counters help). */
-      set(key2, value) {
-        if (key2 in values && same(values[key2], value)) return;
-        values[key2] = value;
-        if (el2 && APPLY[key2]) APPLY[key2](value);
+      set(key3, value) {
+        if (key3 in values && same(values[key3], value)) return;
+        values[key3] = value;
+        if (el2 && APPLY[key3]) APPLY[key3](value);
       },
       unmount() {
         if (minimapTimer) {
@@ -2509,10 +2509,10 @@
           return;
         }
         if (["Shift", "Control", "Alt", "Meta"].includes(e.key) && e.key !== "Shift") return;
-        const key2 = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        const hit = Object.keys(rawBindings()).find((a) => a !== r.action && (rawBindings()[a] || []).includes(key2));
+        const key3 = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        const hit = Object.keys(rawBindings()).find((a) => a !== r.action && (rawBindings()[a] || []).includes(key3));
         const other = hit && (describe(ctx2).find((x) => x.action === hit) || { action: hit, label: hit });
-        save(r.action, [key2]);
+        save(r.action, [key3]);
         render();
         if (other && ctx2.ui) ctx2.ui.toast("Cette touche sert aussi \xE0 : " + (other.label || other.action), { kind: "bad" });
       };
@@ -2543,6 +2543,106 @@
       QUALITY = [["auto", "Auto"], ["low", "Bas"], ["medium", "Moyen"], ["high", "\xC9lev\xE9"]];
       FPSCAP = [[30, "30"], [60, "60"], [0, "Libre"]];
       confirmModal = (ctx2, o) => ctx2.ui && ctx2.ui.modal ? ctx2.ui.modal(o) : o.actions.find((a) => a.kind === "danger").onPress();
+    }
+  });
+
+  // common/ui/card.js
+  function statBars(stats = {}) {
+    const mk = (ic, v) => h("div", { class: "rw-stat" }, h("span", { class: "rw-stat-ico", html: icon(ic) }), h("div", { class: "rw-bar", style: { "--v": norm(v).toFixed(2), "--c": "var(--rw-paper)" } }, h("i")));
+    return h("div", { class: "rw-stats" }, mk("engine", stats.engine), mk("shield", stats.armor), mk("heart", stats.health));
+  }
+  function createCard() {
+    let el2 = null, cols = [], opts = null, index = 0, onKey = null;
+    function build() {
+      clear(el2);
+      cols = [];
+      opts.items.forEach((it, i) => {
+        const r = RARITY[rarityKey(it.rarity)];
+        const stage = h("div", { class: "rw-fiche-stage" });
+        if (it.canvas) stage.appendChild(it.canvas);
+        const col = h(
+          "button",
+          { class: "rw-fiche", attrs: { type: "button", "aria-label": it.name + ", " + r.label }, style: { "--rar": r.color }, on: { click: () => select(i, true) } },
+          h("div", { class: "rw-fiche-name rw-num", text: it.name }),
+          h("div", { class: "rw-fiche-rar", text: r.label }),
+          stage,
+          statBars(it.stats)
+        );
+        cols.push(col);
+        el2.appendChild(col);
+      });
+      select(index, false);
+    }
+    function select(i, fire) {
+      index = Math.max(0, Math.min(cols.length - 1, i));
+      cols.forEach((c, k) => c.classList.toggle("is-selected", k === index));
+      if (fire && opts.onSelect) opts.onSelect(opts.items[index], index);
+    }
+    return {
+      /** show({ items:[{name, rarity:'common'|'rare'|'epic'|'mythic'|'legendary', stats:{engine,armor,health} (0–1), canvas}], index, sortByRarity?, onSelect(item,i), onBack })
+       *  sortByRarity: true → fiches triées commun → légendaire (onSelect reçoit alors l'index de la liste triée ; sans l'option, rien ne change). */
+      show(o) {
+        this.close();
+        opts = o;
+        index = o.index || 0;
+        if (o.sortByRarity) {
+          const cur2 = o.items[index];
+          o.items = sortByRarity(o.items);
+          index = Math.max(0, o.items.indexOf(cur2));
+        }
+        el2 = h("div", { class: "rw-screen rw-fiches", attrs: { role: "listbox" } });
+        root().appendChild(el2);
+        build();
+        onKey = (e) => {
+          if (e.key === "ArrowRight" || e.key === "d") select(index + 1, true);
+          else if (e.key === "ArrowLeft" || e.key === "q") select(index - 1, true);
+          else if (e.key === "Enter") opts.onSelect && opts.onSelect(opts.items[index], index);
+          else if (e.key === "Escape" && opts.onBack) opts.onBack();
+          else return;
+          e.stopPropagation();
+        };
+        addEventListener("keydown", onKey, true);
+        return this;
+      },
+      select: (i) => select(i, true),
+      update(items) {
+        if (opts) {
+          opts.items = opts.sortByRarity ? sortByRarity(items) : items;
+          build();
+        }
+      },
+      close() {
+        if (onKey) removeEventListener("keydown", onKey, true);
+        onKey = null;
+        if (el2) el2.remove();
+        el2 = null;
+      }
+    };
+  }
+  var RARITY, RARITY_ORDER, ALIAS, rarityKey, sortByRarity, norm;
+  var init_card = __esm({
+    "common/ui/card.js"() {
+      init_dom();
+      init_icons();
+      RARITY = {
+        common: { label: "Commun", color: "var(--rw-rarity-common)" },
+        rare: { label: "Rare", color: "var(--rw-rarity-rare)" },
+        epic: { label: "\xC9pique", color: "var(--rw-rarity-epic)" },
+        mythic: { label: "Mythique", color: "var(--rw-rarity-mythic)" },
+        legendary: { label: "L\xE9gendaire", color: "var(--rw-rarity-legendary)" }
+      };
+      RARITY_ORDER = ["common", "rare", "epic", "mythic", "legendary"];
+      ALIAS = { commun: "common", commune: "common", "\xE9pique": "epic", epique: "epic", mythique: "mythic", "l\xE9gendaire": "legendary", legendaire: "legendary" };
+      rarityKey = (r) => {
+        const k = String(r == null ? "" : r).toLowerCase();
+        const v = ALIAS[k] || k;
+        return RARITY[v] ? v : "common";
+      };
+      sortByRarity = (items, get = (x) => x.rarity) => items.map((x, i) => [x, i]).sort((a, b) => RARITY_ORDER.indexOf(rarityKey(get(a[0]))) - RARITY_ORDER.indexOf(rarityKey(get(b[0]))) || a[1] - b[1]).map((p) => p[0]);
+      norm = (v) => {
+        v = Number(v) || 0;
+        return Math.max(0, Math.min(1, v > 1 ? v / 100 : v));
+      };
     }
   });
 
@@ -2610,7 +2710,7 @@
       }
     }
     function vehicleRows() {
-      for (const v of g.vehicles || []) {
+      for (const v of sortByRarity(g.vehicles || [])) {
         const mine = v.id === g.vehicleId;
         const eq = equipOf();
         const actions = [];
@@ -2635,10 +2735,11 @@
             () => totals({ ...v, stats: v.statsNext || v.stats }, eq)
           ));
         }
+        const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
         list.append(h(
           "div",
-          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") },
-          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
+          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") + (rar ? " has-rar" : ""), style: rar ? { "--rar": rar.color } : {} },
+          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null, h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
           h("span", { class: "rw-gs-actions" }, actions)
         ));
       }
@@ -2696,6 +2797,7 @@
     "common/ui/garage-shop.js"() {
       init_dom();
       init_icons();
+      init_card();
       STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
       fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
       clamp2 = (n) => Math.max(0, Math.min(100, Math.round(n)));
@@ -2796,10 +2898,7 @@
       }
       card.classList.toggle("rw-panel-wide", id === "boutique" || id === "commandes" || id === "reglages");
       clear(body);
-      if (!id) {
-        body.append(h("p", { class: "rw-sub m-pause-hint", text: "Le jeu est en pause. \xC9chap ou \xAB Reprendre \xBB pour continuer." }));
-        return;
-      }
+      if (!id) return;
       if (id === "boutique") {
         const s = ctx2.getShop ? ctx2.getShop() : null;
         body.append(buildShopNode(s || { title: "Boutique", cash: 0, items: [] }));
@@ -2899,91 +2998,6 @@
     }
   });
 
-  // common/ui/card.js
-  function statBars(stats = {}) {
-    const mk = (ic, v) => h("div", { class: "rw-stat" }, h("span", { class: "rw-stat-ico", html: icon(ic) }), h("div", { class: "rw-bar", style: { "--v": norm(v).toFixed(2), "--c": "var(--rw-paper)" } }, h("i")));
-    return h("div", { class: "rw-stats" }, mk("engine", stats.engine), mk("shield", stats.armor), mk("heart", stats.health));
-  }
-  function createCard() {
-    let el2 = null, cols = [], opts = null, index = 0, onKey = null;
-    function build() {
-      clear(el2);
-      cols = [];
-      opts.items.forEach((it, i) => {
-        const r = RARITY[it.rarity] || RARITY.common;
-        const stage = h("div", { class: "rw-fiche-stage" });
-        if (it.canvas) stage.appendChild(it.canvas);
-        const col = h(
-          "button",
-          { class: "rw-fiche", attrs: { type: "button", "aria-label": it.name + ", " + r.label }, style: { "--rar": r.color }, on: { click: () => select(i, true) } },
-          h("div", { class: "rw-fiche-name rw-num", text: it.name }),
-          h("div", { class: "rw-fiche-rar", text: r.label }),
-          stage,
-          statBars(it.stats)
-        );
-        cols.push(col);
-        el2.appendChild(col);
-      });
-      select(index, false);
-    }
-    function select(i, fire) {
-      index = Math.max(0, Math.min(cols.length - 1, i));
-      cols.forEach((c, k) => c.classList.toggle("is-selected", k === index));
-      if (fire && opts.onSelect) opts.onSelect(opts.items[index], index);
-    }
-    return {
-      /** show({ items:[{name, rarity:'common'|'rare'|'epic'|'legendary', stats:{engine,armor,health} (0–1), canvas}], index, onSelect(item,i), onBack }) */
-      show(o) {
-        this.close();
-        opts = o;
-        index = o.index || 0;
-        el2 = h("div", { class: "rw-screen rw-fiches", attrs: { role: "listbox" } });
-        root().appendChild(el2);
-        build();
-        onKey = (e) => {
-          if (e.key === "ArrowRight" || e.key === "d") select(index + 1, true);
-          else if (e.key === "ArrowLeft" || e.key === "q") select(index - 1, true);
-          else if (e.key === "Enter") opts.onSelect && opts.onSelect(opts.items[index], index);
-          else if (e.key === "Escape" && opts.onBack) opts.onBack();
-          else return;
-          e.stopPropagation();
-        };
-        addEventListener("keydown", onKey, true);
-        return this;
-      },
-      select: (i) => select(i, true),
-      update(items) {
-        if (opts) {
-          opts.items = items;
-          build();
-        }
-      },
-      close() {
-        if (onKey) removeEventListener("keydown", onKey, true);
-        onKey = null;
-        if (el2) el2.remove();
-        el2 = null;
-      }
-    };
-  }
-  var RARITY, norm;
-  var init_card = __esm({
-    "common/ui/card.js"() {
-      init_dom();
-      init_icons();
-      RARITY = {
-        common: { label: "Commun", color: "var(--rw-rarity-common)" },
-        rare: { label: "Rare", color: "var(--rw-rarity-rare)" },
-        epic: { label: "\xC9pique", color: "var(--rw-rarity-epic)" },
-        legendary: { label: "L\xE9gendaire", color: "var(--rw-rarity-legendary)" }
-      };
-      norm = (v) => {
-        v = Number(v) || 0;
-        return Math.max(0, Math.min(1, v > 1 ? v / 100 : v));
-      };
-    }
-  });
-
   // common/ui/garage.js
   function createGarage() {
     let el2 = null, opts = null, index = 0, items = [], onKey = null, onWheel = null;
@@ -2999,16 +3013,16 @@
       items.forEach((it, i) => R5.car.appendChild(h("button", { class: "g-car", attrs: { type: "button", "aria-label": it.name }, on: { click: () => select(i) } }, h("div", { class: "g-thumb" }, thumb(it)))));
     }
     function counts() {
-      const c = { common: 0, rare: 0, epic: 0, legendary: 0 };
+      const c = { common: 0, rare: 0, epic: 0, mythic: 0, legendary: 0 };
       items.forEach((it) => {
-        if (!it.locked && c[it.rarity] != null) c[it.rarity]++;
+        if (!it.locked && it.rarity) c[rarityKey(it.rarity)]++;
       });
       return opts.counts ? { ...c, ...opts.counts } : c;
     }
     function refresh() {
       const it = items[index];
       if (!it) return;
-      const r = RARITY[it.rarity] || RARITY.epic;
+      const r = it.rarity && RARITY[rarityKey(it.rarity)] || RARITY.epic;
       el2.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
       setText(R5.name, it.name);
       setText(R5.rar, r.label);
@@ -3047,11 +3061,17 @@
     }
     return {
       /** show({ items:[{id,name,rarity,stats,color,thumb,locked,price,upgrade:{level,max,price}}], index, stage:<canvas>, palette, cash,
-       *   counts, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
+       *   counts, sortByRarity?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
       show(o) {
         this.close();
         opts = o;
         items = o.items || [];
+        if (o.sortByRarity) {
+          const cur2 = items[o.index || 0];
+          items = sortByRarity(items);
+          o = Object.assign({}, o, { index: Math.max(0, items.indexOf(cur2)) });
+          opts = o;
+        }
         index = Math.max(0, Math.min(items.length - 1, o.index || 0));
         R5.ready = false;
         const pal = o.palette || PALETTE;
@@ -3128,7 +3148,7 @@
       /** Remplace la liste (après un achat, par exemple), en gardant l'élu. */
       update(newItems, extra) {
         if (!el2) return;
-        items = newItems;
+        items = opts.sortByRarity || extra && extra.sortByRarity ? sortByRarity(newItems) : newItems;
         if (extra) Object.assign(opts, extra);
         index = Math.max(0, Math.min(items.length - 1, index));
         buildItems();
@@ -3168,7 +3188,7 @@
         for (let r = 0; r < 7; r++) for (let c = 0; c < 13; c++) out.push(hex((c * 27 + 330) % 360, r === 0 ? 0.5 : 0.85, L3[r]));
         return out;
       })();
-      COUNT_COLORS = { common: "var(--rw-green)", rare: "var(--rw-blue)", epic: "var(--rw-violet-light)", legendary: "var(--rw-rarity-legendary)" };
+      COUNT_COLORS = { common: "var(--rw-green)", rare: "var(--rw-blue)", epic: "var(--rw-violet-light)", mythic: "var(--rw-rarity-mythic)", legendary: "var(--rw-rarity-legendary)" };
       cssColor = (c) => typeof c === "number" ? "#" + c.toString(16).padStart(6, "0") : c || "var(--rw-neutral)";
     }
   });
@@ -3220,6 +3240,123 @@
     }
   });
 
+  // common/ui/padnav.js
+  function topScope(doc = document) {
+    const all = [...doc.querySelectorAll(SCOPES)].filter((e) => !e.matches(SKIP) && visible(e));
+    return all.length ? all[all.length - 1] : null;
+  }
+  function key(target, k) {
+    const ev = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+    target.dispatchEvent(ev);
+    return ev;
+  }
+  function createPadNav() {
+    let raf = 0, pads = 0;
+    const held = { up: 0, down: 0, left: 0, right: 0, a: 0, b: 0 };
+    let prevScope = null;
+    const readPad = () => {
+      const list = navigator.getGamepads ? navigator.getGamepads() : [];
+      for (let i = 0; i < list.length; i++) if (list[i] && list[i].connected) return list[i];
+      return null;
+    };
+    const down = (pad) => {
+      const b = (n) => !!(pad.buttons[n] && pad.buttons[n].pressed);
+      const x = pad.axes[0] || 0, y = pad.axes[1] || 0;
+      return { up: b(12) || y < -0.6, down: b(13) || y > 0.6, left: b(14) || x < -0.6, right: b(15) || x > 0.6, a: b(0), b: b(1) };
+    };
+    const fire = (name, scope) => {
+      const cur2 = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : null;
+      if (name === "a") {
+        if (cur2 && cur2.matches("button, [role=button], input[type=checkbox]")) cur2.click();
+        else key(cur2 || scope, "Enter");
+        return;
+      }
+      if (name === "b") {
+        key(cur2 || scope, "Escape");
+        return;
+      }
+      if (cur2 && cur2.matches("input[type=range]") && (name === "left" || name === "right")) {
+        name === "left" ? cur2.stepDown() : cur2.stepUp();
+        cur2.dispatchEvent(new Event("input", { bubbles: true }));
+        cur2.dispatchEvent(new Event("change", { bubbles: true }));
+        return;
+      }
+      const ev = key(cur2 || scope, DIRS[name]);
+      if (ev.defaultPrevented) return;
+      const items = [...scope.querySelectorAll(FOCUSABLE)].filter(visible);
+      if (!items.length) return;
+      const d = name === "down" || name === "right" ? 1 : -1, i = items.indexOf(cur2);
+      items[i < 0 ? d > 0 ? 0 : items.length - 1 : (i + d + items.length) % items.length].focus();
+    };
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      const scope = topScope();
+      if (scope !== prevScope) {
+        prevScope = scope;
+        for (const k in held) held[k] = now + FIRST_DELAY * 2;
+        if (scope && !scope.contains(document.activeElement)) {
+          const f = scope.querySelector(PREFERRED) || [...scope.querySelectorAll(FOCUSABLE)].find(visible);
+          if (f && f.matches(FOCUSABLE)) f.focus({ preventScroll: true });
+        }
+      }
+      const pad = readPad();
+      if (!pad || !scope) {
+        for (const k in held) held[k] = 0;
+        return;
+      }
+      const d = down(pad);
+      for (const k in held) {
+        if (!d[k]) {
+          held[k] = 0;
+          continue;
+        }
+        if (held[k] === 0) {
+          held[k] = now + FIRST_DELAY;
+          fire(k, scope);
+        } else if (held[k] > 0 && now >= held[k] && k !== "a" && k !== "b") {
+          held[k] = now + REPEAT;
+          fire(k, scope);
+        }
+      }
+    };
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      prevScope = null;
+    };
+    addEventListener("gamepadconnected", () => {
+      pads++;
+      start();
+    });
+    addEventListener("gamepaddisconnected", () => {
+      pads = Math.max(0, pads - 1);
+      if (!pads) stop();
+    });
+    if (readPad()) {
+      pads = 1;
+      start();
+    }
+    return { start, stop, get active() {
+      return !!raf;
+    } };
+  }
+  var SCOPES, SKIP, FOCUSABLE, PREFERRED, DIRS, FIRST_DELAY, REPEAT, visible;
+  var init_padnav = __esm({
+    "common/ui/padnav.js"() {
+      SCOPES = "#rw-ui > .rw-screen, #rw-ui > .rw-title-screen";
+      SKIP = ".rw-loading, .rw-toasts";
+      FOCUSABLE = 'button:not([disabled]), input:not([type=file]):not([disabled]), [tabindex="0"]';
+      PREFERRED = '.is-current, .is-selected, .is-sel, [aria-selected="true"]';
+      DIRS = { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" };
+      FIRST_DELAY = 380;
+      REPEAT = 130;
+      visible = (e) => !e.hidden && !e.closest("[hidden]") && e.getClientRects().length > 0;
+    }
+  });
+
   // common/ui/index.js
   function createUI(ctx2) {
     root();
@@ -3230,6 +3367,7 @@
       });
     }
     const overlays = createOverlays(ctx2);
+    if (!ctx2.padNav) ctx2.padNav = createPadNav();
     const ui = {
       hud: createHud(ctx2),
       pause: createPause(ctx2, overlays),
@@ -3265,6 +3403,7 @@
       init_pause();
       init_money();
       init_card();
+      init_card();
       init_garage();
       init_settings2();
       init_shop();
@@ -3275,6 +3414,8 @@
       init_title();
       init_shop();
       init_stars();
+      init_padnav();
+      init_padnav();
     }
   });
 
@@ -3444,8 +3585,8 @@
       if (loop) loop.resetTiming();
     };
     refreshCap();
-    events.on("settings:change", ({ key: key2 }) => {
-      if (key2 === "fpsCap" || key2 === "*") refreshCap();
+    events.on("settings:change", ({ key: key3 }) => {
+      if (key3 === "fpsCap" || key3 === "*") refreshCap();
       invalidate();
     });
     events.on("perf:quality", invalidate);
@@ -3952,7 +4093,7 @@ void main() {
   // ----- d\xE9grad\xE9 atmosph\xE9rique : plus p\xE2le vers l'horizon (\xE9paisseur d'air), sol = couleur du brouillard -----
   float e = 1.0 - clamp(y, 0.0, 1.0);
   c = mix(uTop, uHor, pow(e, 3.4));
-  c = mix(c, uHor * 0.9, smoothstep(0.0, -0.2, y));
+  c = mix(c, uHor, smoothstep(0.0, -0.2, y));                // sous l'horizon : exactement la couleur de la brume (le grand plan d'eau lointain, fondu dans la brume, ne laisse plus de bord)
   // halos du soleil : voile large + couronne + disque
   float sPos = max(sd, 0.0);
   float ground = smoothstep(-0.12, 0.02, y);
@@ -4377,14 +4518,14 @@ void main() {
       const wts = [];
       let sum = 0;
       for (const k in table) {
-        let key2 = k, wt = table[k], bias = climate.bias;
+        let key3 = k, wt = table[k], bias = climate.bias;
         if (climate.cold && k === "rain") {
-          key2 = "snow";
+          key3 = "snow";
           wt *= (bias && bias.snow) ?? 1;
         } else if (k === "snow" && !autoCfg.snow && !climate.cold) continue;
         else if (bias && bias[k] !== void 0) wt *= bias[k];
         if (wt > 0) {
-          wts.push(key2, wt);
+          wts.push(key3, wt);
           sum += wt;
         }
       }
@@ -4454,10 +4595,10 @@ void main() {
         emit("sky:weather", { state: name, from: prev, duration: d, done: d <= 0 });
       },
       /** Règle une seule valeur tout de suite (ex. couverture nuageuse) sans changer d'état. */
-      setParam(key2, value) {
-        cur2[key2] = value;
-        from[key2] = value;
-        to[key2] = value;
+      setParam(key3, value) {
+        cur2[key3] = value;
+        from[key3] = value;
+        to[key3] = value;
       },
       /** Mode automatique : `true`/`false`, ou { minSec, maxSec, snow, seed }. */
       auto(on = true) {
@@ -5005,12 +5146,12 @@ void main() {
       glow,
       pool,
       /** Lampadaires d'une cellule : [x, ySol, z, …] (remplace ceux de la même clé). */
-      set(key2, positions) {
-        cells.set(key2, Float32Array.from(positions));
+      set(key3, positions) {
+        cells.set(key3, Float32Array.from(positions));
         dirty = true;
       },
-      drop(key2) {
-        if (cells.delete(key2)) dirty = true;
+      drop(key3) {
+        if (cells.delete(key3)) dirty = true;
       },
       /** night 0..1 ; camPos : position de la caméra (pour ne garder que les lampadaires proches). */
       update(night, camPos) {
@@ -5189,6 +5330,7 @@ void main() {
     const look = { color: new THREE2.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
     const moonPhase = clamp3(opts.moonPhase ?? 0.8, 0, 1);
+    const moonHeight = clamp3(opts.moonHeight ?? 1, 0.2, 1), moonLightK = clamp3(opts.moonLight ?? 1, 0, 4);
     const MOON_WARM = new THREE2.Color(1, 0.8, 0.58);
     const U = dome.uniforms;
     U.uGlow.value.copy(pal.glow);
@@ -5213,6 +5355,10 @@ void main() {
       const s = Math.sin(a);
       setDir(sunDir, a, flat);
       setDir(moonDir, a - Math.PI * Math.max(moonPhase, 0.04), flat);
+      if (moonHeight < 1) {
+        moonDir.y *= moonHeight;
+        moonDir.normalize();
+      }
       daylight = ss(-0.15, 0.25, s - 0.08);
       const dusk = clamp3(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
@@ -5291,12 +5437,13 @@ void main() {
       U.uFogCol.value.copy(fogCol);
       U.uFog.value = clamp3(fogAmt * 1.1, 0, 1);
       pal.work(p.hor, ctx2.scene.background);
-      if (ctx2.scene.fog) pal.work(fogCol, ctx2.scene.fog.color);
+      if (ctx2.scene.fog) ctx2.scene.fog.color.copy(fogCol);
       fogScale = W.fog * climate.cur.view;
       fogRange();
       const sunDay = opts.sunIntensity ?? (flat ? 1.25 : 0.85);
       const sunI = sunDay * Math.pow(daylight, 0.9) * (1 - W.sunDim);
-      const moonI = (flat ? 0.22 : 0.17) * moonAmt;
+      const moonCloud = moonLightK > 1 ? (1 - 0.4 * ov) / (1 - 0.85 * ov) : 1;
+      const moonI = (flat ? 0.22 : 0.17) * moonAmt * moonLightK * moonCloud;
       const wMoon = 1 - ss(0, 0.12, daylight);
       tmp.copy(sunDir);
       tmp.y = Math.max(tmp.y, flat ? 0.12 : 0.1);
@@ -5602,7 +5749,7 @@ void main() {
           c.building = false;
           stats.pending--;
           c.state = "dead";
-          cells.delete(key(c.cx, c.cz));
+          cells.delete(key2(c.cx, c.cz));
           console.error("[streamer] build", e);
           return;
         }
@@ -5626,7 +5773,7 @@ void main() {
             c.building = false;
             stats.pending--;
             c.state = "dead";
-            cells.delete(key(c.cx, c.cz));
+            cells.delete(key2(c.cx, c.cz));
             console.error("[streamer] build", e);
           });
         } else {
@@ -5665,7 +5812,7 @@ void main() {
         c.obj = null;
       }
       c.state = "dead";
-      cells.delete(key(c.cx, c.cz));
+      cells.delete(key2(c.cx, c.cz));
     }
     const streamer = {
       stats,
@@ -5696,7 +5843,7 @@ void main() {
           const d = Math.sqrt(mx * mx + mz * mz);
           const w = d > 1e-3 ? 0.5 + 0.5 * (mx * fx2 + mz * fz) / d : 1;
           const lim = back + (R5 - back) * ss2(0.15, 0.95, w);
-          const k = key(cx, cz);
+          const k = key2(cx, cz);
           const c = cells.get(k);
           if (!c) {
             if (d - cell * 0.7 <= lim) cand.push({ cx, cz, pri: 1e3 - d + w * 120 });
@@ -5710,7 +5857,7 @@ void main() {
           cand.sort((a, b) => b.pri - a.pri);
           for (let i = 0; i < cand.length && queued < maxQueue; i++) {
             const q = cand[i], c = { cx: q.cx, cz: q.cz, obj: null, state: "new", building: false, gen: null };
-            cells.set(key(q.cx, q.cz), c);
+            cells.set(key2(q.cx, q.cz), c);
             startBuild(c, q.pri);
           }
           cand.length = 0;
@@ -5721,7 +5868,7 @@ void main() {
             if (c.obj && c.state === "visible") sleep(c);
           }
           if (mx * mx + mz * mz > U * U) {
-            if (c.state === "pending") c.state = "dead", cells.delete(key(c.cx, c.cz));
+            if (c.state === "pending") c.state = "dead", cells.delete(key2(c.cx, c.cz));
             else free(c);
           }
         }
@@ -5731,14 +5878,14 @@ void main() {
         for (const c of [...cells.values()]) {
           if (c.state === "pending") {
             c.state = "dead";
-            cells.delete(key(c.cx, c.cz));
+            cells.delete(key2(c.cx, c.cz));
           } else free(c);
         }
         force = true;
       },
       /** Objet de la cellule qui contient le point monde (x, z), ou null si pas (encore) construite. */
       cellAt(x, z) {
-        const c = cells.get(key(Math.floor(x * inv), Math.floor(z * inv)));
+        const c = cells.get(key2(Math.floor(x * inv), Math.floor(z * inv)));
         return c ? c.obj : null;
       },
       /** Parcourt les cellules construites : fn(obj, cx, cz, visible). */
@@ -5756,11 +5903,11 @@ void main() {
     };
     return streamer;
   }
-  var KEEP, key, ss2;
+  var KEEP, key2, ss2;
   var init_streamer = __esm({
     "common/render/streamer.js"() {
       KEEP = 1.18;
-      key = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
+      key2 = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
       ss2 = (a, b, x) => {
         const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a);
         return t * t * (3 - 2 * t);
@@ -5929,8 +6076,8 @@ void main() {
     for (const [mat, meshes] of byMat) {
       if (meshes.length < minParts) continue;
       const mats2 = meshes.map((m) => new THREE2.Matrix4().multiplyMatrices(rootInv, m.matrixWorld));
-      const key2 = opts.cacheKey ? opts.cacheKey + "|" + mat.uuid : meshes.map((m, i) => m.geometry.uuid + ":" + mats2[i].elements.map((x) => Math.round(x * 1e4)).join(",")).join("|") + "|" + mat.uuid;
-      let entry = cacheMap.get(key2);
+      const key3 = opts.cacheKey ? opts.cacheKey + "|" + mat.uuid : meshes.map((m, i) => m.geometry.uuid + ":" + mats2[i].elements.map((x) => Math.round(x * 1e4)).join(",")).join("|") + "|" + mat.uuid;
+      let entry = cacheMap.get(key3);
       if (!entry) {
         let total = 0, hasColor = true;
         for (const m of meshes) {
@@ -5981,7 +6128,7 @@ void main() {
         geo2.boundingSphere.radius = geo2.boundingSphere.radius * (opts.inflate || 1.6) + 0.2;
         geo2.userData.shared = true;
         entry = { geometry: geo2 };
-        cacheMap.set(key2, entry);
+        cacheMap.set(key3, entry);
       }
       const skel = new THREE2.Skeleton(meshes);
       const sm = new THREE2.SkinnedMesh(entry.geometry, skinnedVariant(mat));
@@ -6674,20 +6821,20 @@ void main() {
   // common/world/colliders.js
   function createColliders(cell) {
     const map = /* @__PURE__ */ new Map();
-    const key2 = (cx, cz) => cx * 73856 + cz * 19349 + 1e7;
+    const key3 = (cx, cz) => cx * 73856 + cz * 19349 + 1e7;
     const inv = 1 / cell;
     const out = { x: 0, z: 0, nx: 0, nz: 0, hit: false };
     const EMPTY2 = [];
-    const get = (cx, cz) => map.get(key2(cx, cz));
+    const get = (cx, cz) => map.get(key3(cx, cz));
     return {
       /** Enregistre la cellule (cx, cz) : { circles:[x,z,r,top,…], boxes:[x,z,hw,hd,top,…], wedges:[x,z,fx,fz,len,wid,h0,h1,…] }. */
       set(cx, cz, data) {
-        map.set(key2(cx, cz), data);
+        map.set(key3(cx, cz), data);
       },
       remove(cx, cz) {
-        map.delete(key2(cx, cz));
+        map.delete(key3(cx, cz));
       },
-      has: (cx, cz) => map.has(key2(cx, cz)),
+      has: (cx, cz) => map.has(key3(cx, cz)),
       clear() {
         map.clear();
       },
@@ -6966,6 +7113,15 @@ void main() {
   });
 
   // common/world/roads.js
+  function readHwyHalf() {
+    try {
+      const q = typeof location !== "undefined" && new URLSearchParams(location.search).get("routeW");
+      const v = parseFloat(q || "");
+      if (v >= 3.2 && v <= 8) return v;
+    } catch (e) {
+    }
+    return HWY_HALF_DEFAULT;
+  }
   function envelope(t) {
     const f = t / S, d = Math.abs(f - Math.round(f)) * S;
     return ss3(70, 260, d);
@@ -7065,11 +7221,11 @@ void main() {
     return 1 - ss3(s.r0, s.r1, Math.hypot(x - s.x, z - s.z));
   }
   function roadFeatures(cx, cz, cell) {
-    const key2 = cx * 70001 + cz + cell * 13;
-    let f = featCache.get(key2);
+    const key3 = cx * 70001 + cz + cell * 13;
+    let f = featCache.get(key3);
     if (f) return f;
     f = { ramps: [], pads: [] };
-    featCache.set(key2, f);
+    featCache.set(key3, f);
     if (featCache.size > 400) featCache.delete(featCache.keys().next().value);
     const x0 = cx * cell, z0 = cz * cell, x1 = x0 + cell, z1 = z0 + cell;
     const t = { x: 0, z: 0 };
@@ -7105,14 +7261,15 @@ void main() {
       f.pads.push({ x: x + t.x * o, z: z + t.z * o, yaw, dir: -s });
     }
   }
-  var S, WARP, HWY_HALF, LANE_HALF, FREQ, isHwy, halfWidth, _r, cache2, SEG, featCache;
+  var S, WARP, HWY_HALF_DEFAULT, HWY_HALF, LANE_HALF, FREQ, isHwy, halfWidth, _r, cache2, SEG, featCache;
   var init_roads = __esm({
     "common/world/roads.js"() {
       init_noise();
       init_shape();
       S = 700;
       WARP = 46;
-      HWY_HALF = 5.2;
+      HWY_HALF_DEFAULT = 5.2;
+      HWY_HALF = readHwyHalf();
       LANE_HALF = 3.3;
       FREQ = 34e-4;
       isHwy = (idx) => (idx & 1) === 0;
@@ -8799,7 +8956,7 @@ void main() {
       if (F.vegetation) scatterGoofy(env2, h2, (ctx2.perf && ctx2.perf.tier ? ctx2.perf.tier.density : 1) * prof.vegetation * (deps.thin ? deps.thin() : 1), deps.gtemplates);
       const group = new THREE2.Group();
       const mesh = new THREE2.Mesh(b.build(THREE2), mat.world);
-      mesh.castShadow = true;
+      mesh.castShadow = false;
       mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
       group.add(mesh);
@@ -8875,6 +9032,17 @@ void main() {
             };
             bar(-hw + 0.7, -0.25);
             bar(0.25, hw - 0.7);
+          }
+          const z0c = cross(t0) - 8, z1c = cross(t1) - 8;
+          if (z0c * z1c <= 0 && z0c !== z1c) {
+            const tz = t0 + seg * z0c / (z0c - z1c), mid = pt(tz, 0), sn = settlementNear(mid[0] + x0, mid[2] + z0);
+            if (sn) for (let k = -hw + 0.9; k < hw - 1.2; k += 1) {
+              const a = pt(tz - 1.5, k), d = pt(tz - 1.5, k + 0.5), e = pt(tz + 1.5, k + 0.5), f = pt(tz + 1.5, k);
+              for (const q of [a, d, e, f]) q[1] = mh(q[0], q[2]) + y0 + 0.03;
+              const under = [a[0], a[1] - 5, a[2]];
+              b.triOut(a, d, e, WHITE3, under);
+              b.triOut(a, e, f, WHITE3, under);
+            }
           }
         }
         if (hwy && !junc) {
@@ -12263,7 +12431,7 @@ void main() {
     if (lift) for (const t of T5) for (let i = 1; i < 9; i += 3) t.P[i] += lift;
     const quatWheels = [];
     if (quat) {
-      const key2 = (x, y, z) => Math.round(x * 200) + "," + Math.round(y * 200) + "," + Math.round(z * 200), parent = /* @__PURE__ */ new Map();
+      const key3 = (x, y, z) => Math.round(x * 200) + "," + Math.round(y * 200) + "," + Math.round(z * 200), parent = /* @__PURE__ */ new Map();
       const find = (a) => {
         let r = a;
         while (parent.get(r) !== r) r = parent.get(r);
@@ -12279,19 +12447,19 @@ void main() {
         if (/^black$/i.test(t.mat)) blk.push(i);
       });
       for (const i of blk) for (let k = 0; k < 9; k += 3) {
-        const kk = key2(T5[i].P[k], T5[i].P[k + 1], T5[i].P[k + 2]);
+        const kk = key3(T5[i].P[k], T5[i].P[k + 1], T5[i].P[k + 2]);
         if (!parent.has(kk)) parent.set(kk, kk);
       }
       for (const i of blk) {
-        const t = T5[i], k0 = key2(t.P[0], t.P[1], t.P[2]);
+        const t = T5[i], k0 = key3(t.P[0], t.P[1], t.P[2]);
         for (const k of [3, 6]) {
-          const a = find(k0), b = find(key2(t.P[k], t.P[k + 1], t.P[k + 2]));
+          const a = find(k0), b = find(key3(t.P[k], t.P[k + 1], t.P[k + 2]));
           if (a !== b) parent.set(b, a);
         }
       }
       const comps = /* @__PURE__ */ new Map();
       for (const i of blk) {
-        const r = find(key2(T5[i].P[0], T5[i].P[1], T5[i].P[2]));
+        const r = find(key3(T5[i].P[0], T5[i].P[1], T5[i].P[2]));
         let c = comps.get(r);
         if (!c) comps.set(r, c = { ids: [], mn: [9, 9, 9], mx: [-9, -9, -9] });
         c.ids.push(i);
@@ -12401,9 +12569,9 @@ void main() {
     T5.forEach((t, i) => {
       const c = cls[i], lamp2 = c === "head" || c === "tail" || c === "rev" || c === "siren_a" || c === "siren_b";
       if (lamp2) return;
-      const layer = c === "paint" ? "paint" : "fixed", tag = c === "glass" ? "glass" : "", hex3 = c === "paint" ? 16777215 : t.hex, key2 = layer + "|" + tag + "|" + hex3;
-      let g = groups.get(key2);
-      if (!g) groups.set(key2, g = { pos: [], nor: [], hex: hex3, tag, layer });
+      const layer = c === "paint" ? "paint" : "fixed", tag = c === "glass" ? "glass" : "", hex3 = c === "paint" ? 16777215 : t.hex, key3 = layer + "|" + tag + "|" + hex3;
+      let g = groups.get(key3);
+      if (!g) groups.set(key3, g = { pos: [], nor: [], hex: hex3, tag, layer });
       g.pos.push(...t.P);
       g.nor.push(...t.N);
     });
@@ -12633,17 +12801,17 @@ void main() {
     if (!m) cache3.set(THREE2, m = /* @__PURE__ */ new Map());
     const spec = resolveSpec(id, tier), dl = DETAIL[detail] || DETAIL.normal;
     if (source !== "code" && style === "lowpoly") {
-      const key3 = id + "|glb|" + detail;
-      let t2 = m.get(key3);
+      const key4 = id + "|glb|" + detail;
+      let t2 = m.get(key4);
       if (!t2) {
         t2 = glbTemplateFor(THREE2, id, spec, dl, BUDGET[dl] || 9500);
-        if (t2) m.set(key3, t2);
+        if (t2) m.set(key4, t2);
       }
       if (t2) return t2;
     }
-    const key2 = id + "|" + style + "|" + detail + "|" + (spec.tier ?? 0);
-    let t = m.get(key2);
-    if (!t) m.set(key2, t = buildTemplate(THREE2, spec, style, dl));
+    const key3 = id + "|" + style + "|" + detail + "|" + (spec.tier ?? 0);
+    let t = m.get(key3);
+    if (!t) m.set(key3, t = buildTemplate(THREE2, spec, style, dl));
     return t;
   }
   function buildTemplate(THREE2, spec, style, detailLen) {
@@ -12764,8 +12932,8 @@ void main() {
   function wheelGeometry(THREE2, r, width, style) {
     let m = wheelCache.get(THREE2);
     if (!m) wheelCache.set(THREE2, m = /* @__PURE__ */ new Map());
-    const key2 = r.toFixed(2) + "|" + width.toFixed(2) + "|" + style;
-    let g = m.get(key2);
+    const key3 = r.toFixed(2) + "|" + width.toFixed(2) + "|" + style;
+    let g = m.get(key3);
     if (g) return g;
     const parts = [];
     if (style === "voxel") {
@@ -12791,7 +12959,7 @@ void main() {
     g.setAttribute("color", new THREE2.BufferAttribute(a.col, 3));
     g.computeBoundingSphere();
     g.userData.shared = true;
-    m.set(key2, g);
+    m.set(key3, g);
     return g;
   }
   function pieceGeometry(THREE2, piece) {
@@ -12837,12 +13005,12 @@ void main() {
       wheel: new THREE2.MeshLambertMaterial({ vertexColors: true }),
       /** burn : 0 neuve · 1 roussie · 2 calcinée */
       paint(hex3, burn = 0) {
-        const key2 = hex3 + ":" + burn;
-        let p = paints.get(key2);
+        const key3 = hex3 + ":" + burn;
+        let p = paints.get(key3);
         if (p) return p;
         const col = burn === 0 ? hex3 : burn === 1 ? mix2(hex3, 3814706, 0.55) : 1907482;
         p = style === "voxel" ? new THREE2.MeshLambertMaterial({ color: color(col), vertexColors: true }) : new THREE2.MeshPhongMaterial({ color: color(col), vertexColors: true, specular: new THREE2.Color(burn ? 328965 : 2763306), shininess: burn ? 6 : 55 });
-        paints.set(key2, p);
+        paints.set(key3, p);
         return p;
       },
       disc: new THREE2.MeshBasicMaterial({ color: 14014942, transparent: true, opacity: 0.14, depthWrite: false, side: THREE2.DoubleSide }),
@@ -13175,7 +13343,7 @@ void main() {
         v._sz = s.z;
         v._sn = 0;
         let nm = W.surface(s.x, s.z);
-        nm = ALIAS[nm] || nm;
+        nm = ALIAS2[nm] || nm;
         s.surface = SURF[nm] ? nm : "road";
       }
     } else if (!W || !W.surface) s.surface = "road";
@@ -13452,7 +13620,7 @@ void main() {
     s.rotor += dt * s.rotorSpeed;
     return hit;
   }
-  var clamp6, PRESETS2, SURF, ALIAS, mixTo, tmpHit;
+  var clamp6, PRESETS2, SURF, ALIAS2, mixTo, tmpHit;
   var init_physics = __esm({
     "common/vehicles/physics.js"() {
       clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -13460,7 +13628,9 @@ void main() {
         // durability : { hp : multiplicateur de points de vie, dmg : multiplicateur des pertes } ; terrain : force de l'effet du sol (0 = aucun, 1 = plein)
         arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4, hpMul: 1.8, dmgMul: 0.6, terrain: 0.6, airSpin: true, airPitch: 4.8, airRoll: 5.6, airYaw: 2.6 },
         realistic: { maxRoad: 76, maxOff: 44, accel: 11, accelTaper: 0.8, nitroAccel: 11, nitroMax: 1, revMax: 11, brake: 17, steerRate: 1.8, steerFalloff: 32, yawTau: 0.18, latRoad: 6.8, latOff: 3.4, latDrift: 0.9, drag: 0.028, driftYaw: 1.5, restitution: 0.12, jumpV: 0, gravity: 14, nitro: false, slope: 6, speedGripLoss: 0.35, inertia: true, hpMul: 2, dmgMul: 0.55, terrain: 1, airSpin: false },
-        goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, crest: 0.3, flyTurn: 2.6, fly: true, dash: true, hpMul: 2.4, dmgMul: 0.5, terrain: 0.35, airSpin: true, airPitch: 5.4, airRoll: 6.6, airYaw: 3 }
+        // explore : conduite vive en monde ouvert, sans nitro (docs/requests/5-chef-vitesse-voiture.md)
+        explore: { maxRoad: 68, maxOff: 46, accel: 30, accelTaper: 0.9, nitroAccel: 30, nitroMax: 1, revMax: 14, brake: 48, steerRate: 2, steerFalloff: 30, yawTau: 0.12, latRoad: 8, latOff: 4.2, latDrift: 1, drag: 0.03, driftYaw: 1.7, restitution: 0.15, jumpV: 0, gravity: 14, nitro: false, slope: 6, speedGripLoss: 0.25, inertia: true, hpMul: 2, dmgMul: 0.5, terrain: 1, airSpin: false },
+        goofy: { maxRoad: 72, maxOff: 46, accel: 38, nitroAccel: 85, nitroMax: 1.5, revMax: 17, brake: 50, steerRate: 2.1, steerFalloff: 38, yawTau: 0.03, latRoad: 7.5, latOff: 3.5, latDrift: 0.8, drag: 0.04, driftYaw: 2.2, restitution: 0.4, jumpV: 11, gravity: 32, nitro: true, slope: 4.4, flyTurn: 2.6, fly: true, dash: true, hpMul: 2.4, dmgMul: 0.5, terrain: 0.35, airSpin: true, airPitch: 5.4, airRoll: 6.6, airYaw: 3 }
       };
       SURF = {
         road: [1, 1, 1, 1],
@@ -13471,7 +13641,7 @@ void main() {
         ice: [0.16, 0.2, 0.9, 1.2],
         water: [0.3, 0.3, 0.3, 24]
       };
-      ALIAS = { rock: "dirt", gravel: "dirt", mud: "dirt", beach: "sand", desert: "sand", savanna: "dirt", asphalt: "road", concrete: "road", city: "road" };
+      ALIAS2 = { rock: "dirt", gravel: "dirt", mud: "dirt", beach: "sand", desert: "sand", savanna: "dirt", asphalt: "road", concrete: "road", city: "road" };
       mixTo = (v, k) => 1 + (v - 1) * k;
       tmpHit = { sev: 0, nx: 0, nz: 0, px: 0, py: 0, pz: 0 };
     }
@@ -14044,9 +14214,9 @@ void main() {
         sa.vz += j * ia * nz;
         sb.vx -= j * ib * nx;
         sb.vz -= j * ib * nz;
-        const key2 = a.group.id < b.group.id ? a.group.id + ":" + b.group.id : b.group.id + ":" + a.group.id, t = cool.get(key2) || 0;
+        const key3 = a.group.id < b.group.id ? a.group.id + ":" + b.group.id : b.group.id + ":" + a.group.id, t = cool.get(key3) || 0;
         if (-vn2 > 1.5 && t <= 0) {
-          cool.set(key2, 0.2);
+          cool.set(key3, 0.2);
           const px = (ca[bi].x + cb[bj].x) / 2, pz = (ca[bi].z + cb[bj].z) / 2;
           tmp.x = px;
           tmp.y = (sa.y + sb.y) / 2 + 0.6;
@@ -15030,7 +15200,7 @@ void main() {
       }
       group.updateMatrixWorld(true);
       if (hitCopy) v.damage({ point: { x: hitCopy.px, y: hitCopy.py, z: hitCopy.pz }, normal: { x: hitCopy.nx, y: 0, z: hitCopy.nz }, impulse: hitCopy.sev });
-      if (s.landed > 8 && v.kind !== "heli") v.damage({ point: { x: s.x, y: s.y + 0.2, z: s.z }, normal: { x: 0, y: 1, z: 0 }, impulse: 2 + (s.landed - 8) * 0.8 });
+      if (s.landed > 10 && v.kind !== "heli") v.damage({ point: { x: s.x, y: s.y + 0.2, z: s.z }, normal: { x: 0, y: 1, z: 0 }, impulse: 2 + (s.landed - 10) * 0.7 });
       if (v.kind === "heli" && v.destroyed && s.landed > 4) {
       }
       const cam = ctx2.camera, far = cam ? tp.copy(cam.position).sub(group.position).lengthSq() > 4900 : false;
@@ -16041,7 +16211,7 @@ ${K.spin} vrille`);
     const feed = el("ul", "rw-stunt__feed");
     root2.append(main, feed);
     parent.appendChild(root2);
-    let state = "idle", until = 0, clock = 0, jumpId = 0, best = 0, visible = true, lastDist = "", tierKey = "", noteKey = "", pops = 0;
+    let state = "idle", until = 0, clock = 0, jumpId = 0, best = 0, visible2 = true, lastDist = "", tierKey = "", noteKey = "", pops = 0;
     let countT0 = -1, countTarget = 0, comboKey = "", comboFlip = false;
     const items = [];
     const byKey = /* @__PURE__ */ new Map();
@@ -16049,7 +16219,7 @@ ${K.spin} vrille`);
       if (state === s) return;
       state = s;
       root2.dataset.state = s;
-      root2.hidden = !visible || s === "idle";
+      root2.hidden = !visible2 || s === "idle";
       if (s === "idle") {
         while (items.length) dropItem(0);
         countT0 = -1;
@@ -16110,15 +16280,15 @@ ${K.spin} vrille`);
       }
     }
     function pushTrick(e) {
-      const key2 = e.type === "twoWheels" ? "tw" + ++pops : e.type + ":" + jumpId;
-      let it = byKey.get(key2);
+      const key3 = e.type === "twoWheels" ? "tw" + ++pops : e.type + ":" + jumpId;
+      let it = byKey.get(key3);
       if (!it) {
         const li = el("li", "rw-stunt__trick"), ic = el("span", "rw-stunt__ic"), b = el("b"), p = el("i");
         ic.innerHTML = icon(ICONS[e.type] || "star");
         li.append(ic, b, p);
         feed.appendChild(li);
-        it = { key: key2, li, label: b, pts: p, expire: 0, flip: false };
-        byKey.set(key2, it);
+        it = { key: key3, li, label: b, pts: p, expire: 0, flip: false };
+        byKey.set(key3, it);
         items.push(it);
         while (items.length > 4) dropItem(0);
       } else {
@@ -16210,8 +16380,8 @@ ${K.spin} vrille`);
       el: root2,
       /** Montre/masque l'affichage (mode photo, cinématique…). */
       setVisible(on) {
-        visible = !!on;
-        root2.hidden = !visible || state === "idle";
+        visible2 = !!on;
+        root2.hidden = !visible2 || state === "idle";
       },
       destroy() {
         unobserve();
@@ -16522,11 +16692,11 @@ ${K.spin} vrille`);
   function personGeos(THREE2, o, style) {
     let m = cache5.get(THREE2);
     if (!m) cache5.set(THREE2, m = /* @__PURE__ */ new Map());
-    const key2 = style + JSON.stringify(o);
-    let e = m.get(key2);
+    const key3 = style + JSON.stringify(o);
+    let e = m.get(key3);
     if (e) return e;
     e = style === "voxel" ? buildVoxel(THREE2, o) : buildLowpoly(THREE2, o);
-    m.set(key2, e);
+    m.set(key3, e);
     return e;
   }
   function buildLowpoly(THREE2, o) {
@@ -17330,15 +17500,15 @@ ${K.spin} vrille`);
           for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) {
             const s = settlementAt(i, j);
             if (!s) continue;
-            const key2 = i + "," + j, d = Math.hypot(px - s.x, pz - s.z), reach = (s.kind === "city" ? 300 : 120) + 60;
+            const key3 = i + "," + j, d = Math.hypot(px - s.x, pz - s.z), reach = (s.kind === "city" ? 300 : 120) + 60;
             if (d < reach) {
-              seen.add(key2);
-              if (!folk.has(key2)) folk.set(key2, spawn(s));
+              seen.add(key3);
+              if (!folk.has(key3)) folk.set(key3, spawn(s));
             }
           }
-          for (const [key2, g] of folk) if (!seen.has(key2) && Math.hypot(px - g.s.x, pz - g.s.z) > (g.s.kind === "city" ? 420 : 200)) {
+          for (const [key3, g] of folk) if (!seen.has(key3) && Math.hypot(px - g.s.x, pz - g.s.z) > (g.s.kind === "city" ? 420 : 200)) {
             drop(g);
-            folk.delete(key2);
+            folk.delete(key3);
           }
         }
         for (const g of folk.values()) for (const p of g.list) {
@@ -17398,9 +17568,9 @@ ${K.spin} vrille`);
     const seen = /* @__PURE__ */ new Set();
     function vbox(cx, cy, cz, w, h2, d, hex3) {
       const sw = snapS(w), sh = snapS(h2), sd = snapS(d), x = snapC(cx, sw), y = snapC(cy, sh), z = snapC(cz, sd);
-      const key2 = x.toFixed(3) + "|" + y.toFixed(3) + "|" + z.toFixed(3) + "|" + sw.toFixed(3) + "|" + sh.toFixed(3) + "|" + sd.toFixed(3) + "|" + hex3;
-      if (seen.has(key2)) return;
-      seen.add(key2);
+      const key3 = x.toFixed(3) + "|" + y.toFixed(3) + "|" + z.toFixed(3) + "|" + sw.toFixed(3) + "|" + sh.toFixed(3) + "|" + sd.toFixed(3) + "|" + hex3;
+      if (seen.has(key3)) return;
+      seen.add(key3);
       const x0 = x - sw / 2, x1 = x + sw / 2, y0 = y - sh / 2, y1 = y + sh / 2, z0 = z - sd / 2, z1 = z + sd / 2;
       const F = [
         // 6 faces, sens antihoraire vu de l'extérieur
@@ -18580,13 +18750,13 @@ ${K.spin} vrille`);
     const spec = LIBRARY[id], m = store2(THREE2).done.get(id);
     if (!m || !m.static) throw new Error("createCreature(" + id + ") : mod\xE8le pas encore charg\xE9 : appelle loadLibrary(THREE, ['" + id + "']) et attends la promesse");
     const H = m.height, L3 = m.length;
-    return { geo: m.geo, tris: m.tris, def: {
+    return { geo: m.geo, lodGeo: m.lodGeo || null, limbGeos: m.limbGeos || [], tris: m.tris, def: {
       rig: "static",
       body: [],
       upper: null,
       head: null,
       tail: null,
-      limbs: [],
+      limbs: m.limbDefs || [],
       roll: 0,
       baseY: 0,
       height: H,
@@ -18844,11 +19014,11 @@ ${K.spin} vrille`);
       DINO = "assets/bibliotheque/dinosaures-statiques/";
       S3 = (name, file, len, walk, run, hp, mass, behaves, biomes, legacy, extra) => Object.assign({ name, file, len, walk, run, hp, mass, graze: false, behaves, biomes, legacy, static: true, gait: "sway", bob: 0.025, sway: 0.09, stride: len * 0.5, flip: Math.PI, kind: "animal" }, extra);
       Object.assign(LIBRARY, {
-        lib_sheep: S3("Mouton", FARM + "Sheep.glb", 1.3, 1, 5, 55, 70, "sheep", ["plains"], "sheep", { graze: true }),
-        lib_pig: S3("Cochon", FARM + "Pig.glb", 1.4, 1, 5, 70, 110, "sheep", ["plains"], "pig", { graze: true }),
-        lib_llama: S3("Lama", FARM + "Llama.glb", 1.8, 1.2, 6, 70, 150, "sheep", ["mountain", "plains"], "llama", { graze: true }),
-        lib_zebra: S3("Z\xE8bre", FARM + "Zebra.glb", 2.3, 1.5, 9, 90, 350, "deer", ["plains"], "zebra", { graze: true }),
-        lib_pug: S3("Carlin", FARM + "Pug.glb", 0.7, 1.2, 6, 25, 8, "dog", ["city"], "pug", { bob: 0.04 }),
+        lib_sheep: S3("Mouton", FARM + "Sheep.glb", 1.3, 1, 5, 55, 70, "sheep", ["plains"], "sheep", { graze: true, legs: 0.28 }),
+        lib_pig: S3("Cochon", FARM + "Pig.glb", 1.4, 1, 5, 70, 110, "sheep", ["plains"], "pig", { graze: true, legs: 0.28 }),
+        lib_llama: S3("Lama", FARM + "Llama.glb", 1.8, 1.2, 6, 70, 150, "sheep", ["mountain", "plains"], "llama", { graze: true, legs: 0.28 }),
+        lib_zebra: S3("Z\xE8bre", FARM + "Zebra.glb", 2.3, 1.5, 9, 90, 350, "deer", ["plains"], "zebra", { graze: true, legs: 0.28 }),
+        lib_pug: S3("Carlin", FARM + "Pug.glb", 0.7, 1.2, 6, 25, 8, "dog", ["city"], "pug", { bob: 0.04, legs: 0.28, legAmp: 0.8 }),
         lib_para: S3("Parasaurolophus", DINO + "Parasaurolophus.glb", 7, 1.6, 6, 300, 2500, "cow", ["birch"], "dino", { graze: true, bob: 0.015, sway: 0.05 }),
         // dinosaures hostiles : les monstres de biome de Goofy (tirés au sort comme les autres, voir BIOMES[x].dinos)
         lib_trex: S3("Tyrannosaure", DINO + "Trex.glb", 10, 1.6, 7, 380, 3500, "cow", ["taiga"], "trex", { kind: "monster", bob: 0.015, sway: 0.05, blood: 8002074, resist: { ram: 0.5 } }),
@@ -19067,13 +19237,13 @@ ${K.spin} vrille`);
     return unlit ? e.unlit : e.mat;
   }
   function bakeModel(THREE2, id, style, variant) {
-    const e = env(THREE2), key2 = id + "|" + style + "|" + variant;
-    let m = e.baked.get(key2);
+    const e = env(THREE2), key3 = id + "|" + style + "|" + variant;
+    let m = e.baked.get(key3);
     if (m) return m;
     if (META[id].glbStatic) {
       const st = staticDef(THREE2, id);
-      m = { def: st.def, body: st.geo, head: null, tail: null, limbs: [], tris: st.tris };
-      e.baked.set(key2, m);
+      m = { def: st.def, body: st.geo, head: null, tail: null, limbs: st.limbGeos, tris: st.tris, lodGeo: st.lodGeo };
+      e.baked.set(key3, m);
       return m;
     }
     const def = META[id].build(variant);
@@ -19081,7 +19251,7 @@ ${K.spin} vrille`);
     const bake = (parts) => bakeParts(THREE2, parts, style, unit);
     m = { def, body: bake(def.body), head: def.head ? bake(def.head.parts) : null, tail: def.tail ? bake(def.tail.parts) : null, limbs: def.limbs.map((l) => bake(l.parts)), tris: 0 };
     for (const g of [m.body, m.head, m.tail, ...m.limbs]) if (g) m.tris += g.attributes.position.count / 3;
-    e.baked.set(key2, m);
+    e.baked.set(key3, m);
     return m;
   }
   function createCreature(a, b, c) {
@@ -19150,6 +19320,10 @@ ${K.spin} vrille`);
       group.updateMatrixWorld(true);
       const inv = new THREE2.Matrix4().copy(model.matrixWorld).invert();
       baked.lod1 = mergeBaked(THREE2, parts.map((p) => ({ geo: p.geo, m: new THREE2.Matrix4().multiplyMatrices(inv, p.obj.matrixWorld) })));
+      if (baked.lodGeo) {
+        baked.lod1.dispose();
+        baked.lod1 = baked.lodGeo;
+      }
       baked.lod1Tris = baked.lod1.attributes.position.count / 3;
     }
     model.updateMatrix();
@@ -19317,7 +19491,7 @@ ${K.spin} vrille`);
       },
       /** Choisit le niveau selon la distance (m) : complet sous `near`, fusionné jusqu'à `far`, masqué au-delà ; une morte reste complète. */
       detailByDistance(d, near, far) {
-        const n = near === void 0 ? 70 : near, f = far === void 0 ? 260 : far;
+        const Lm = def.length * scale, n = near === void 0 ? Math.max(70, Lm * 6) : near, f = far === void 0 ? Math.max(260, Lm * 22) : far;
         C2.setDetail(C2.dead ? 0 : d < (C2.detail === 0 ? n * 1.12 : n) ? 0 : d < f ? 1 : -1);
       },
       setSpeed(v) {
@@ -19934,32 +20108,32 @@ ${K.spin} vrille`);
         const refresh = () => marks.forEach((m) => {
           m.el.style.outline = m.on() ? "3px solid #fff" : "none";
         });
-        for (const [key2, v] of Object.entries(VEHICLES)) {
-          const ok = un.vehicles.includes(key2), b = document.createElement("button");
+        for (const [key3, v] of Object.entries(VEHICLES)) {
+          const ok = un.vehicles.includes(key3), b = document.createElement("button");
           b.className = "rw-btn rw-btn--small";
           b.textContent = v.name;
           if (!ok) b.insertAdjacentHTML("afterbegin", icon("lock") + " ");
           b.disabled = !ok;
           b.onclick = () => {
-            cur2.vehicle = key2;
-            hooks.vehicle(key2);
+            cur2.vehicle = key3;
+            hooks.vehicle(key3);
             refresh();
           };
           vRow.append(b);
-          marks.push({ el: b, on: () => cur2.vehicle === key2 });
+          marks.push({ el: b, on: () => cur2.vehicle === key3 });
         }
-        for (const [key2, c] of Object.entries(COLORS)) {
-          const ok = un.colors.includes(key2), b = document.createElement("button");
+        for (const [key3, c] of Object.entries(COLORS)) {
+          const ok = un.colors.includes(key3), b = document.createElement("button");
           b.title = ok ? c.name : "Verrouill\xE9e";
           b.disabled = !ok;
           b.style.cssText = "width:34px;height:34px;border:3px solid #111;cursor:" + (ok ? "pointer" : "not-allowed") + ";background:" + (ok ? hex2(c.hex) : "#555") + ";opacity:" + (ok ? 1 : 0.45);
           b.onclick = () => {
-            cur2.color = key2;
-            hooks.color(key2);
+            cur2.color = key3;
+            hooks.color(key3);
             refresh();
           };
           cRow.append(b);
-          marks.push({ el: b, on: () => cur2.color === key2 });
+          marks.push({ el: b, on: () => cur2.color === key3 });
         }
         refresh();
         return ctx2.ui.modal({ title: "Garage", body, actions: [{ label: "Fermer", kind: "primary" }] });
@@ -20024,8 +20198,8 @@ ${K.spin} vrille`);
     const WAIT = 25, TL = (len) => (SEG3 - 2 * MARGIN + len) / V2;
     function schedule(idx, k, now, len) {
       const run = TL(len), cyc = run + WAIT, c = (now + hash(idx, k) * cyc) % cyc, zA = k * SEG3 + MARGIN, span = SEG3 - 2 * MARGIN;
-      const dir = hash(k, idx + 7) < 0.5 ? 1 : -1, visible = c < run, s = -len / 2 + (visible ? V2 * c : 0);
-      return { z: dir > 0 ? zA + s : zA + span - s, dir, visible };
+      const dir = hash(k, idx + 7) < 0.5 ? 1 : -1, visible2 = c < run, s = -len / 2 + (visible2 ? V2 * c : 0);
+      return { z: dir > 0 ? zA + s : zA + span - s, dir, visible: visible2 };
     }
     function rebuild(idx, kc) {
       const pos = [], col = [], nor = [], side = trackSide(idx);
@@ -20151,21 +20325,21 @@ ${K.spin} vrille`);
         if (state.idx !== null && idx !== state.idx && Math.abs(roadX(state.idx, pz) - px) < Math.abs(roadX(idx, pz) - px) + 60) idx = state.idx;
         if (state.win.idx !== idx || state.win.k !== kc) rebuild(idx, kc);
         for (let k = kc - 1; k <= kc + 1; k++) {
-          const key2 = idx + ":" + k;
+          const key3 = idx + ":" + k;
           if (!segOk(idx, k)) continue;
-          let tr = state.trains.get(key2);
+          let tr = state.trains.get(key3);
           if (!ready) continue;
           if (!tr) {
             tr = makeTrain(idx, k);
             tr.idx = idx;
             tr.k = k;
-            state.trains.set(key2, tr);
+            state.trains.set(key3, tr);
           }
           place(tr, idx, k, now);
         }
-        for (const [key2, tr] of state.trains) if (tr.idx !== idx || Math.abs(tr.k - kc) > 1) {
+        for (const [key3, tr] of state.trains) if (tr.idx !== idx || Math.abs(tr.k - kc) > 1) {
           ctx2.scene.remove(tr.g);
-          state.trains.delete(key2);
+          state.trains.delete(key3);
         }
         state.idx = idx;
       },
@@ -20202,6 +20376,133 @@ ${K.spin} vrille`);
         h2 = Math.imul(h2 ^ h2 >>> 13, 1274126177);
         return ((h2 ^ h2 >>> 16) >>> 0) / 4294967296;
       };
+    }
+  });
+
+  // games/libre/cheats/index.js
+  function createCheats(ctx2, api) {
+    let root2 = null, msg = null, slider2 = null, label = null, god = false;
+    const fmtH = (h2) => {
+      const hh = Math.floor(h2), mm = Math.round((h2 - hh) * 60);
+      return String(hh).padStart(2, "0") + " h " + String(mm === 60 ? 0 : mm).padStart(2, "0");
+    };
+    const say = (t) => {
+      if (msg) msg.textContent = t;
+    };
+    function btn(text, onClick) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "rw-btn rw-btn--small";
+      b.textContent = text;
+      b.style.margin = "3px";
+      b.addEventListener("click", onClick);
+      return b;
+    }
+    function group(title2, buttons) {
+      const g = document.createElement("div");
+      g.style.margin = "10px 0";
+      const h2 = document.createElement("div");
+      h2.textContent = title2;
+      h2.style.cssText = "font-weight:700;margin-bottom:4px";
+      g.append(h2, ...buttons);
+      return g;
+    }
+    function build() {
+      root2 = document.createElement("div");
+      root2.setAttribute("role", "dialog");
+      root2.setAttribute("aria-label", "Menu triche");
+      root2.style.cssText = "position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-family:inherit";
+      const card = document.createElement("div");
+      card.style.cssText = "background:#fff;color:#1d2433;border-radius:12px;padding:14px 18px;max-width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+      const title2 = document.createElement("div");
+      title2.textContent = "Triche";
+      title2.style.cssText = "font-size:1.25em;font-weight:800";
+      const weather = group("M\xE9t\xE9o", [
+        ...WEATHER.map(([k, t]) => btn(t, () => {
+          api.sky().weather.auto(false);
+          api.sky().weather.set(k, { duration: 6 });
+          say("M\xE9t\xE9o : " + t + ".");
+        })),
+        btn("Automatique", () => {
+          api.auto();
+          say("M\xE9t\xE9o automatique (selon le pays travers\xE9).");
+        })
+      ]);
+      slider2 = document.createElement("input");
+      slider2.type = "range";
+      slider2.min = "0";
+      slider2.max = "24";
+      slider2.step = "0.25";
+      slider2.style.cssText = "width:100%";
+      label = document.createElement("div");
+      label.style.cssText = "text-align:center;font-weight:700";
+      slider2.addEventListener("input", () => {
+        api.sky().setTime(+slider2.value % 24);
+        label.textContent = fmtH(+slider2.value % 24);
+      });
+      const hour = group("Heure", [label, slider2, ...HOURS.map(([h2, t]) => btn(t, () => {
+        api.sky().setTime(h2);
+        slider2.value = h2;
+        label.textContent = fmtH(h2);
+        say("Heure : " + fmtH(h2) + ".");
+      }))]);
+      const places = group("Se balader (la voiture est d\xE9plac\xE9e, le monde se charge d\u2019abord)", PLACES.map(([t, xz]) => btn(t, async () => {
+        say("Voyage vers : " + t + "\u2026");
+        close();
+        try {
+          await api.teleport(xz);
+        } catch (e) {
+          console.warn("[libre] triche :", e);
+        }
+      })));
+      const godB = btn("Voiture invincible : non", () => {
+        god = !god;
+        godB.textContent = "Voiture invincible : " + (god ? "oui" : "non");
+        godB.setAttribute("aria-pressed", String(god));
+        say(god ? "Plus aucun d\xE9g\xE2t." : "Les d\xE9g\xE2ts reviennent.");
+      });
+      godB.setAttribute("aria-pressed", "false");
+      places.append(godB);
+      msg = document.createElement("div");
+      msg.style.cssText = "min-height:1.4em;margin:6px 0;color:#2b6a3a";
+      msg.setAttribute("aria-live", "polite");
+      const closeB = btn("Fermer", () => close());
+      closeB.classList.add("rw-btn--primary");
+      card.append(title2, weather, hour, places, msg, closeB);
+      root2.append(card);
+      root2.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          close();
+        }
+      });
+      root2.addEventListener("click", (e) => {
+        if (e.target === root2) close();
+      });
+      document.body.append(root2);
+    }
+    function open() {
+      if (!root2) build();
+      const h2 = api.sky().hour % 24;
+      slider2.value = h2;
+      label.textContent = fmtH(h2);
+      say("");
+      root2.style.display = "flex";
+      ctx2.input && ctx2.input.unlockPointer && ctx2.input.unlockPointer();
+    }
+    function close() {
+      if (root2) root2.style.display = "none";
+    }
+    return { open, close, get god() {
+      return god;
+    } };
+  }
+  var WEATHER, HOURS, PLACES;
+  var init_cheats = __esm({
+    "games/libre/cheats/index.js"() {
+      WEATHER = [["clear", "Grand soleil"], ["partly", "\xC9claircies"], ["cloudy", "Nuageux"], ["overcast", "Couvert"], ["fog", "Brouillard"], ["rain", "Pluie"], ["storm", "Orage"], ["snow", "Neige"]];
+      HOURS = [[6, "Aube"], [9, "Matin"], [12, "Midi"], [15, "Apr\xE8s-midi"], [18.5, "Coucher du soleil"], [22, "Nuit"], [0, "Minuit"]];
+      PLACES = [["D\xE9part", null], ["D\xE9sert", [-93, 3199]], ["Jungle", [1600, 0]], ["Neige", [2800, 0]], ["For\xEAt de ta\xEFga", [-12, 400]], ["Marais", [3624, 9320]], ["Terres rouges", [-7174, -3540]]];
     }
   });
 
@@ -20269,7 +20570,7 @@ ${K.spin} vrille`);
     ctx.save.set("vehicle", cur.vehicle);
     ctx.save.set("color", cur.color);
   }
-  var MODE_FR, HELP, NIGHT_CYCLE, NIGHT_PLAN, skyT, mirT, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL, thin, thinT, towT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, ICONS2, fmtDmg, game_default;
+  var MODE_FR, HELP, NIGHT_CYCLE, NIGHT_PLAN, skyT, mirT, cheats, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL, thin, thinT, towT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, ICONS2, fmtDmg, game_default;
   var init_game = __esm({
     "games/libre/game.js"() {
       init_core();
@@ -20287,6 +20588,7 @@ ${K.spin} vrille`);
       init_hud3();
       init_upgrades();
       init_trains();
+      init_cheats();
       init_world();
       MODE_FR = { back: "Vue arri\xE8re", interior: "Vue int\xE9rieure", front: "Vue avant" };
       HELP = "Z/S avancer, reculer \xB7 Q/D tourner \xB7 Espace frein \xE0 main \xB7 Maj turbo \xB7 E voler \xB7 C cam\xE9ra \xB7 F descendre \xB7 P photo \xB7 J journal \xB7 G garage \xB7 B boutique \xB7 \xC9chap menu";
@@ -20399,6 +20701,7 @@ ${K.spin} vrille`);
           const at = (new URLSearchParams(location.search).get("at") || "").split(",").map(Number);
           const sp = at.length >= 2 && at.every(Number.isFinite) ? { x: at[0], z: at[1], yaw: at[2] || 0 } : ctx.save.get("pos", null) || findSpawn();
           const tier = ctx.perf.tier, R5 = Math.min(420, tier.viewDistance * 0.85);
+          if (new URLSearchParams(location.search).get("brume") === "courte") sky.setDrawDistance(Math.max(140, Math.min(420, tier.viewDistance * 0.55)) * 1.5);
           await world.load((p) => ctx.ui.loading.progress(0.02 + 0.08 * p), { x: sp.x, z: sp.z, r: R5 });
           fx = createFx(ctx);
           car = createCar(ctx, world, fx);
@@ -20440,6 +20743,22 @@ ${K.spin} vrille`);
           walker.group.position.set(sp.x, 0, sp.z);
           await warmCameraModes(ctx, [ctx.camera], [car.vehicle.group, walker.group, world.water.mesh, ...dummies, ...wild.group.children]);
           walker.show(false);
+          cheats = createCheats(ctx, {
+            sky: () => sky,
+            auto: () => sky.weather.auto(true),
+            async teleport(xz) {
+              const x = xz ? xz[0] : sp.x, z = xz ? xz[1] : sp.z, yaw = xz ? 0 : sp.yaw;
+              ctx.ui.toast("Voyage\u2026", { kind: "info", duration: 1500 });
+              await world.prebuild(x, z, R5);
+              flying = false;
+              cruise = false;
+              respawnCar(x, z, yaw, 0);
+              if (mode === "foot") walker.place(x + 3, z, yaw);
+              rig.snap();
+            }
+          });
+          ctx.ui.settings.addHiddenEntry?.({ label: "Triche", onOpen: () => cheats.open() });
+          ctx.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
           ctx.canvas.addEventListener("click", () => {
             if (!ctx.paused && !document.querySelector(".rw-modal")) ctx.input.lockPointer();
           });
@@ -20480,7 +20799,9 @@ ${K.spin} vrille`);
             modalOpen = !!document.querySelector(".rw-modal");
           }
           const locked = i.pointerLocked && !modalOpen;
-          const mdx = locked ? m.dx : 0, mdy = locked ? m.dy : 0;
+          if (cheats) car.vehicle.invulnerable = cheats.god;
+          const look = locked || (m.buttons & 4) !== 0 && !modalOpen && !atTitle;
+          const mdx = look ? m.dx : 0, mdy = look ? m.dy : 0;
           const dead = modalOpen || atTitle;
           const v = car.vehicle, vs = v.state;
           if (!dead && i.pressed("photo")) {

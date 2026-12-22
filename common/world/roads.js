@@ -5,7 +5,18 @@ import { smoothHeight, roadAllowed, flatLand } from './shape.js';
 
 export const S = 700;                         // pas du quadrillage (m)
 export const WARP = 46;                       // sinuosité maximale (m)
-export const HWY_HALF = 5.2, LANE_HALF = 3.3; // demi-largeurs
+// Demi-largeurs (m). Réglage facile de la largeur des autoroutes (Noé n'a pas encore tranché) : valeur par défaut ci-dessous, ou, pour essayer,
+// `?routeW=3.7` dans l'adresse. 5,2 = chaussée de 10,4 m (défaut) ; 3,7 = 2 voies de 3,7 m, plus réaliste ; plage 3,2 à 8.
+export const HWY_HALF_DEFAULT = 5.2;
+function readHwyHalf() {
+  try {
+    const q = typeof location !== 'undefined' && new URLSearchParams(location.search).get('routeW');
+    const v = parseFloat(q || '');
+    if (v >= 3.2 && v <= 8) return v;
+  } catch (e) { /* hors navigateur : valeur par défaut */ }
+  return HWY_HALF_DEFAULT;
+}
+export const HWY_HALF = readHwyHalf(), LANE_HALF = 3.3;
 const FREQ = 0.0034;
 
 export const isHwy = (idx) => (idx & 1) === 0;

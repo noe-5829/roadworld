@@ -102,8 +102,8 @@
 .rw-cmd-keys { display: inline-flex; gap: calc(var(--u) * .4); min-width: calc(var(--u) * 9); }
 .m-pause-tabs[hidden] { display: none; }
 @media (max-width: 720px) { .rw-cmd-list { grid-template-columns: 1fr; } }
-/* onglet actif : face sombre + liseré d'accent (comme le bouton principal de l'accueil) ; « Reprendre » garde l'accent plein */
-.m-pause-tabs .rw-btn.is-current { --b: var(--rw-ink); --b-deep: var(--rw-ink); --b-ink: var(--rw-paper); outline: 0; box-shadow: inset 0 calc(var(--u) * .7) 0 var(--rw-accent), var(--rw-shadow); }
+/* onglet actif : face sombre, texte d'accent, sans liseré (Noé : la barre violette en haut était bizarre) */
+.m-pause-tabs .rw-btn.is-current { --b: var(--rw-ink); --b-deep: var(--rw-ink); --b-ink: var(--rw-accent); outline: 0; box-shadow: var(--rw-shadow); }
 .rw-shop-row { padding-top: calc(var(--u) * .5); padding-bottom: calc(var(--u) * .5); }
 /* menu ouvert (pause, réglages…) : les notifications passent en bas pour ne pas couvrir les onglets */
 body:has(.rw-screen.rw-dim:not([hidden])) .rw-toasts { top: auto; bottom: calc(var(--u) * 3); }
@@ -142,3 +142,36 @@ body:has(.rw-screen.rw-dim:not([hidden])) .rw-toasts { top: auto; bottom: calc(v
 .rw-pause:has(.m-pause-tabs) { width: min(calc(var(--u) * 58), 94vw); }
 .m-pause-tabs .rw-btn { flex: 1 1 auto; white-space: nowrap; overflow: hidden; letter-spacing: 0; font-size: calc(var(--u) * 1.4); padding-left: calc(var(--u) * .8); padding-right: calc(var(--u) * .8); }
 @media (max-width: 720px) { .m-pause-tabs { flex-wrap: wrap; } .m-pause-tabs .rw-btn { flex: 1 1 40%; } }
+
+/* rareté des véhicules dans la boutique garage (agent 6) */
+.rw-gs-rar { align-self: flex-start; padding: .2em .55em .25em; background: var(--rar); color: var(--rw-ink); border: 2px solid var(--rw-ink); font: 400 calc(var(--u) * 1.1) / 1 var(--rw-font-pixel); }
+.rw-gs-row.has-rar { border-left: calc(var(--u) * .9) solid var(--rar); }
+/* boutique garage dans une fenêtre : plus de lignes visibles au-dessus de l'en-tête collant, barre de défilement visible (agent 6) */
+.rw-modal:has(.rw-gs) { padding-top: 0; scrollbar-width: thin; scrollbar-color: var(--rw-accent) var(--rw-ink); }
+.rw-modal:has(.rw-gs) > :first-child { margin-top: calc(var(--u) * 2); }
+.rw-modal:has(.rw-gs)::-webkit-scrollbar { width: calc(var(--u) * 1); }
+.rw-modal:has(.rw-gs)::-webkit-scrollbar-track { background: var(--rw-ink); }
+.rw-modal:has(.rw-gs)::-webkit-scrollbar-thumb { background: var(--rw-accent); border: 2px solid var(--rw-ink); }
+
+/* ---- tactile (agent 6) : sur écran tactile, les menus (pas le HUD) ont une unité un peu plus grande, des cibles plus larges ---- */
+@media (pointer: coarse) {
+  #rw-ui > .rw-screen, #rw-ui > .rw-title-screen { --u: clamp(9px, min(1.2vw, 2.3vh), 30px); }
+  .rw-switch { width: calc(var(--u) * 6.8); height: calc(var(--u) * 3.8); }
+  .rw-range { height: calc(var(--u) * 4.4); }
+  .rw-range::-webkit-slider-thumb { width: calc(var(--u) * 1.8); height: calc(var(--u) * 3); margin-top: calc(var(--u) * -1.1); }
+  .rw-range::-moz-range-thumb { width: calc(var(--u) * 1.6); height: calc(var(--u) * 3); }
+  .rw-tab, .rw-tabs .rw-btn { min-height: 40px; }
+  .g-sw { position: relative; }
+  .g-sw::before { content: ''; position: absolute; inset: -2px; }       /* zone de toucher un peu plus grande que la pastille */
+}
+/* téléphone en paysage : réglages sur 2 colonnes, titre, marges et pied compacts pour voir plus de lignes */
+@media (max-height: 520px) and (min-width: 560px) {
+  .rw-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rw-pause { padding: calc(var(--u) * 1.2) calc(var(--u) * 2); gap: calc(var(--u) * .7); width: min(calc(var(--u) * 56), 94vw); }
+  .rw-pause .rw-title { font-size: calc(var(--u) * 2.4); }
+  .rw-pause .rw-foot { gap: calc(var(--u) * .8); }
+  .rw-pause .rw-foot .rw-btn, .rw-pause > .rw-btn { padding-block: calc(var(--u) * .5); font-size: calc(var(--u) * 1.5); min-height: 0; }
+  .m-pause-body { max-height: calc(100vh - calc(var(--u) * 15)); }
+  .rw-cols .rw-row:has(> .rw-tabs) { flex-direction: column; align-items: stretch; gap: calc(var(--u) * .5); }   /* libellé au-dessus, boutons sur une ligne */
+  .rw-cols .rw-row > .rw-tabs { justify-content: flex-start; }
+}

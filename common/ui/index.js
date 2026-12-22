@@ -5,6 +5,7 @@ import { createOverlays } from './overlays.js';
 import { createPause } from './pause.js';
 import { createBanknotes } from './money.js';
 import { createCard } from './card.js';
+export { RARITY, RARITY_ORDER, rarityKey, sortByRarity } from './card.js';
 import { createGarage } from './garage.js';
 import { applyMotion } from './settings.js';
 import { createShop } from './shop.js';
@@ -20,6 +21,8 @@ export { createTitleScreen } from './title.js';
 export { createShop } from './shop.js';
 // Étoiles de police (vraies étoiles, Goofy 0–5, Arcade 0–6) : voir stars.js.
 export { createStars } from './stars.js';
+import { createPadNav } from './padnav.js';
+export { topScope } from './padnav.js';
 
 export function createUI(ctx) {
   root();
@@ -28,6 +31,7 @@ export function createUI(ctx) {
     ctx.events && ctx.events.on && ctx.events.on('settings:change', (e) => { if (!e || e.key === 'reducedMotion' || e.key === '*') applyMotion(ctx.settings); });
   }
   const overlays = createOverlays(ctx);
+  if (!ctx.padNav) ctx.padNav = createPadNav();   // manette dans les menus ; ne tourne que si une manette est branchée
   const ui = {
     hud: createHud(ctx),
     pause: createPause(ctx, overlays),

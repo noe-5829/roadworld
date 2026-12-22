@@ -6,8 +6,16 @@ export const RARITY = {
   common: { label: 'Commun', color: 'var(--rw-rarity-common)' },
   rare: { label: 'Rare', color: 'var(--rw-rarity-rare)' },
   epic: { label: 'Épique', color: 'var(--rw-rarity-epic)' },
+  mythic: { label: 'Mythique', color: 'var(--rw-rarity-mythic)' },
   legendary: { label: 'Légendaire', color: 'var(--rw-rarity-legendary)' },
 };
+/** Ordre d'affichage : du plus courant au plus rare. */
+export const RARITY_ORDER = ['common', 'rare', 'epic', 'mythic', 'legendary'];
+const ALIAS = { commun: 'common', commune: 'common', 'épique': 'epic', epique: 'epic', mythique: 'mythic', 'légendaire': 'legendary', legendaire: 'legendary' };
+/** Clé de rareté normalisée (accepte aussi les noms français) ; inconnue ou absente → 'common'. */
+export const rarityKey = (r) => { const k = String(r == null ? '' : r).toLowerCase(); const v = ALIAS[k] || k; return RARITY[v] ? v : 'common'; };
+/** Copie triée commun → légendaire (tri stable : l'ordre d'origine est gardé à rareté égale). */
+export const sortByRarity = (items, get = (x) => x.rarity) => items.map((x, i) => [x, i]).sort((a, b) => (RARITY_ORDER.indexOf(rarityKey(get(a[0]))) - RARITY_ORDER.indexOf(rarityKey(get(b[0])))) || (a[1] - b[1])).map((p) => p[0]);
 const norm = (v) => { v = Number(v) || 0; return Math.max(0, Math.min(1, v > 1 ? v / 100 : v)); };
 
 /** Trois barres de stats avec pictogramme : moteur, protection, vie. Réutilisé par le garage. */
@@ -21,7 +29,7 @@ export function createCard() {
   function build() {
     clear(el); cols = [];
     opts.items.forEach((it, i) => {
-      const r = RARITY[it.rarity] || RARITY.common;
+      const r = RARITY[rarityKey(it.rarity)];
       const stage = h('div', { class: 'rw-fiche-stage' });
       if (it.canvas) stage.appendChild(it.canvas);
       const col = h('button', { class: 'rw-fiche', attrs: { type: 'button', 'aria-label': it.name + ', ' + r.label }, style: { '--rar': r.color }, on: { click: () => select(i, true) } },
@@ -36,9 +44,11 @@ export function createCard() {
     if (fire && opts.onSelect) opts.onSelect(opts.items[index], index);
   }
   return {
-    /** show({ items:[{name, rarity:'common'|'rare'|'epic'|'legendary', stats:{engine,armor,health} (0–1), canvas}], index, onSelect(item,i), onBack }) */
+    /** show({ items:[{name, rarity:'common'|'rare'|'epic'|'mythic'|'legendary', stats:{engine,armor,health} (0–1), canvas}], index, sortByRarity?, onSelect(item,i), onBack })
+     *  sortByRarity: true → fiches triées commun → légendaire (onSelect reçoit alors l'index de la liste triée ; sans l'option, rien ne change). */
     show(o) {
       this.close(); opts = o; index = o.index || 0;
+      if (o.sortByRarity) { const cur = o.items[index]; o.items = sortByRarity(o.items); index = Math.max(0, o.items.indexOf(cur)); }
       el = h('div', { class: 'rw-screen rw-fiches', attrs: { role: 'listbox' } });
       root().appendChild(el); build();
       onKey = (e) => {
@@ -53,7 +63,7 @@ export function createCard() {
       return this;
     },
     select: (i) => select(i, true),
-    update(items) { if (opts) { opts.items = items; build(); } },
+    update(items) { if (opts) { opts.items = opts.sortByRarity ? sortByRarity(items) : items; build(); } },
     close() { if (onKey) removeEventListener('keydown', onKey, true); onKey = null; if (el) el.remove(); el = null; },
   };
 }

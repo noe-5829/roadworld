@@ -15,7 +15,7 @@ v.place(x, z, yaw);
 v.step(dt, { throttle: 1, steer: -0.4, brake: 0, handbrake: false, nitro: false, jump: false });   // + fly, dash, lift (goofy) · aim (char)
 fx.update(dt);
 ```
-`model` : voir le catalogue ci-dessous (`listVehicles()` renvoie les fiches pour le garage). `style` : `'lowpoly'` (Libre/Goofy) ou `'voxel'` (Arcade) ; par défaut `lowpoly` pour la gamme de la route et `voxel` pour les 15 originaux (tous les modèles existent dans les deux styles). `physics` : `'arcade'` (défaut), `'realistic'`, `'goofy'`. `detail` : `'high'` pour **le véhicule du joueur** (tôle très fine, creux nets, ≤ 18 000 triangles), `'normal'`, `'low'` pour **le trafic** (≤ 4 400 triangles). `halos: true` ajoute les halos de phares / feux de freinage / feux de recul (sprites, aucune lumière dynamique) ; les gyrophares existent d'office sur la police et l'ambulance.
+`model` : voir le catalogue ci-dessous (`listVehicles()` renvoie les fiches pour le garage). `style` : `'lowpoly'` (Libre/Goofy) ou `'voxel'` (Arcade) ; par défaut `lowpoly` pour la gamme de la route et `voxel` pour les 15 originaux (tous les modèles existent dans les deux styles). `physics` : `'arcade'` (défaut), `'realistic'`, `'explore'`, `'goofy'`. `detail` : `'high'` pour **le véhicule du joueur** (tôle très fine, creux nets, ≤ 18 000 triangles), `'normal'`, `'low'` pour **le trafic** (≤ 4 400 triangles). `halos: true` ajoute les halos de phares / feux de freinage / feux de recul (sprites, aucune lumière dynamique) ; les gyrophares existent d'office sur la police et l'ambulance.
 
 ## Nouveautés de la v2 (retours de Noé du 6 décembre et suivants) — API inchangée, tout est optionnel
 - **Solidité réglée par `physics`** : points de vie × (`arcade` 1,8 · `realistic` 2,0 · `goofy` 2,4) et pertes × (0,6 · 0,55 · 0,5) — soit une voiture arcade qui encaisse ≈ 4 fois plus qu'avant ; berline : 180 / 200 / 240 PV. `spec.durability` (défaut 1) multiplie encore les PV, `v.damageScale` les pertes ; `spec.hp` reste absolu. La formule `perte = max(0, impulse − 3,5) × 1,7 × damageScale × dmgMul × (1,3 − 0,14 × protection)` garde la conversion des dégâts de tir d'Arcade (`hurt`).
@@ -65,6 +65,10 @@ Habitacle propre construit à la première demande (donc **à préchauffer** : p
 
 ## Physique (préréglages, portés de la v17 et améliorés)
 `arcade` (adhérence forte, drift facile au frein à main, nitro 26 %/s, saut) · `realistic` (accélération limitée par la puissance, sous-virage, perte d'adhérence avec la vitesse, inertie de lacet, masse, pas de nitro, freinage mesuré : ≈ 35 m depuis 52 m/s) · `goofy` (v17 : vol, turbo, nitro ×1,5, braquage immédiat). Facteurs par modèle (`handling` : vitesse, accélération, direction, adhérence, masse) × fiche (`engine`). Hélicoptère : vol stationnaire, tangage à la poussée, lacet libre. Char/bouteur : chenilles, pivotent sur place, tourelle suit `aim`.
+
+## Loi de vol
+Décollage et adhérence : loi unique de `common/stunts/AGENT.md` (débattement `travel`, 0,12 m par défaut). Gravité : `realistic` et `explore` 14, `arcade` 30, `goofy` 32. Dégâts d'atterrissage à partir de 10 m/s d'arrivée relative au sol (`impulse = 2 + (landed − 10) × 0,7`).
+`explore` : conduite vive en monde ouvert (68 m/s sur route, sans nitro, `dmgMul` 0,5, PV ×2).
 
 ## Catalogue (39 modèles : 13 de la route + 15 originaux voxel + 2 réservés aux `.glb` (`berline_b`, `coupe`) + la voiture d'évolution)
 Fiche : moteur/protection/vie (1 à 5) · PV (préréglage `arcade`) · longueur×largeur×hauteur (m) · triangles par niveau de détail (haut / normal / bas, modèle en code) · appels de rendu. Plafond de la mission : ≤ 20 000 triangles — tenu à **18 000** même au niveau haut ; les `.glb` Quaternius font 3 000 à 4 900 triangles.

@@ -1,3 +1,56 @@
+# MESSAGE POUR LE CHEF (agent 2, tâche C « sauvegarde et CPU », 21 déc. 21h30) : ce zip contient aussi les livraisons précédentes (série de cascades, simulateur, flèches, hélico)
+**Fait**
+- **Sauvegarde versionnée** : `games/goofy/save/migrate.js` (`SAVE_VERSION = 2`, pur JavaScript). `player-1.js` y passe la clé `progress` au chargement : chaque champ est validé (type, bornes, `NaN`/infini, tableaux, objets), une valeur abîmée revient à sa valeur par défaut au lieu de planter, les clés inconnues sont gardées, les anciennes sauvegardes sont converties (v0 : `step` → `carLv.evo` ; v1 → v2 : `stunts`). Pour ajouter une migration : `SAVE_VERSION + 1` et une ligne dans `MIGRATIONS`. Le noyau (`common/core/save.js`) garde son enveloppe et sa copie de secours : je n'y touche pas.
+- **Tests automatiques** : `node games/goofy/tools/test-save.mjs` : 54 vérifications (vide, v0, à jour, abîmé, texte, plafonds, clés inconnues, idempotence, source intacte). Test réel dans le navigateur : sauvegarde volontairement abîmée (`cars` en texte, `money: 'abc'`, `carLv` faux…) → le jeu démarre, 0 erreur, sauvegarde réécrite en v2.
+- **Profil CPU** : `tools/profil-cpu.mjs` (30 s de conduite, profileur de Chrome). Résultat : **98 % du temps est natif** (rendu, émulé en logiciel ici), three.js 1,4 %, tout le code du jeu confondu ≈ 0,5 % ; `player/` et `economy/` ne figurent même pas dans le haut du classement (`worldTick` 20 ms sur 30 s). Le goulot est le rendu (200 appels, 320 k triangles) : agent 9. Limite : le navigateur de test émule le GPU ; les proportions sur une vraie machine peuvent différer, mais le JS du jeu y reste petit.
+- `index.html` : liste `modulepreload` régénérée avec `make-preload.py` (ajoute `save/migrate.js` ; elle corrige aussi des modules déjà utilisés mais absents de la liste de `main` : `common/sky/*`, `common/people/*`, `garage-shop.js`).
+- Contrôles : `check-imports` OK, `check-licenses` OK, smoke 0 erreur (177 appels, 319 k triangles).
+**Pas fait** : export/import de sauvegarde côté interface (le noyau a `export/import`, mais aucun bouton dans Goofy : dossier des menus = agent 10) ; police, trafic, allègement (autres agents).
+**Questions**
+1. Veux-tu un bouton « Exporter / importer ma sauvegarde » dans le menu de Goofy ? Je le demande à l'agent 10 par une demande écrite si oui.
+2. Toujours ouvertes : ton gain par minute (équilibrage des prix), série de cascades jusqu'à ×3 (trop ?), un raté abîme-t-il la voiture ?, boost d'hélico (≈ 470 km/h), libellés français des flèches.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tâche B « figures et série », 21 déc. 21h) : ce zip contient aussi les livraisons précédentes (simulateur, flèches, hélico)
+**Fait** (`economy/economy-3.js`, mon dossier) : les combos de figures et l'atterrissage parfait existaient déjà dans `common/stunts` (agent cascades) ; il manquait leur usage côté Goofy.
+- **Série de sauts** : chaque saut compté et réussi = +1 à la série (atterrissage parfait = +2) ; l'argent des cascades est multiplié par 1 + 0,25 × série (plafond série 8 = ×3), via `tracker.setMultiplier`. Un saut raté ou 25 s sans saut compté remet la série à 0. Message « SÉRIE ×N » dans le HUD (`GS.streak()` pour les autres modules).
+- **Records sauvegardés** (`save.stunts` : sauts, ratés, meilleur score de figures, temps en l'air, hauteur, meilleure série) et message « Record de figures : N points ».
+- Test navigateur : 3 sauts réels → série 2, 3, 5 ; un raté → série 0 ; records enregistrés ; 0 erreur console ; smoke 0 erreur. « SÉRIE ×2 » vérifié dans le DOM (pas de capture : le message dure 1,6 s, trop court pour le navigateur de test lent). Capture des toasts de record : « Record de saut : 30 m » et « Record de figures : 520 points ».
+**Pas fait** : dégâts quand on rate une réception (pas touché aux points de vie sans ton accord) ; affichage de la série dans le HUD permanent (dossier `common/stunts/hud.js` = autre agent) ; réglage du gain fait en l'absence de tes chiffres (voir question).
+**Questions**
+1. La série vaut jusqu'à ×3 : trop généreux ou pas assez ? (constantes `STREAK_STEP`, `STREAK_MAX` en haut du bloc, une ligne chacune.)
+2. Un raté doit-il aussi abîmer la voiture (par ex. −8 % de vie) ? Sans réponse, non.
+3. Toujours ouvertes : ton gain par minute (pour l'équilibrage), le boost d'hélico, les libellés des flèches.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tâche A « progression », 21 déc. 20h40) : ce zip contient aussi la livraison précédente (flèches, hélico)
+**Fait** : `games/goofy/tools/simu-progression.mjs` (`node games/goofy/tools/simu-progression.mjs 1500 4000 10000`) : temps de jeu jusqu'à chaque étape pour un gain donné ($/min au niveau 1). Formules copiées d'`economy-3.js` / `economy-2.js`. Aucun prix ni niveau modifié.
+**Constat chiffré** (catalogue réel, 31 voitures) : tout débloquer = **5 091 900 $** (voitures 1 592 400 + 8 améliorations par voiture 2 371 500 + équipements 1 128 000 dont Bolide X 1 000 000). Niveau 10 = 320 000 $ gagnés, soit **6 % du total** : le niveau n'est jamais le facteur limitant, c'est l'argent. Exemple à 4 000 $/min : niveau 9 à 22 min, mais la 1re légendaire (304 000 $) seulement à 60 min.
+Hélicoptère (`heli_police`) : **mythique, 112 000 $, niveau 7** ; accessible en jeu normal dans le garage, achetable à ≈ 74 min à 4 000 $/min.
+Temps pour TOUT débloquer : 27 h à 1 500 $/min, 10 h à 4 000, 4 h à 10 000 (le cahier des charges parle de ≈ 5 h pour la voiture jaune).
+**Pas fait** : aucun changement d'équilibrage : il me faut ton vrai gain par minute (début de partie et vers le niveau 5) pour proposer des nouveaux prix.
+**Question** : combien gagnes-tu environ par minute en jouant normalement (niveau 1, puis niveau 5) ? Avec ça j'ajuste `LEVEL_AT`, `TIERS.base` et `stepCost`. Idée à valider : faire dépendre le prix des légendaires du niveau (rendre le niveau utile) et viser ≈ 5 h pour tout sauf Bolide X.
+Aussi en attente (livraison précédente) : boost d'hélico trop rapide ? libellés français des flèches côté noyau ?
+
+---
+# MESSAGE POUR LE CHEF (agent 2, 21 déc.)
+**Fait** (tâche 2 de `docs/CONSIGNES/agent-2.md`, plus un extra de la mission A4)
+- **Flèches = figures** : Z Q S D conduisent seuls (`game.js` : `accelerate/brake/left/right` sans flèches). Les flèches sont les actions `trickUp/Down/Left/Right` : en l'air ↓ salto arrière, ↑ salto avant, ←/→ tonneau, Espace + ←/→ vrille ; elles s'ajoutent à Z Q S D, qui font toujours les mêmes figures. Au sol et à pied, elles ne servent qu'en secours pour conduire. Les figures rapportent des points et de l'argent (capture : « Saut en arrière ×2 +750 »).
+- **Hélicoptère** (`heli_police`, déjà au catalogue) : il vole dans Goofy sans rien changer ; **boost** Maj/Tab = vitesse de pointe ×2,4 + poussée, il vide la jauge de nitro (−24 /s), se recharge à +14 /s, et se verrouille à 0 jusqu'à 30. Mesuré : de 44 à 130 m/s.
+- **Mode vol** : déjà plus rapide que la route (mesuré 79,7 m/s en vol contre 39,8 sur la route, règle de `physics.js` inchangée).
+- Déjà dans `main` (lot 73) et inchangé : données du garage (`GS.garage`), raretés, menu de triche complet.
+- Tests : `check-imports` OK, `check-licenses` OK, smoke Goofy 0 erreur (200 appels, 324 k triangles : pas encore d'allègement), tests navigateur avec captures (salto en l'air, hélico en boost), 0 erreur console.
+**Pas fait, bloqué par les propriétaires de dossier** : police (`police/` = agents 3 et 14, rien livré depuis le 11 déc.), trafic de ville (`traffic/` = agent 8), allègement (`render/` = agent 9), armes (`cannon/` = agent 8). Demande écrite : `docs/requests/2-coordination-police-trafic-allegement.md`. **Ma liste est donc vide dans mon périmètre.** Assets utilisés : 0 nouveau modèle (hélico et voitures déjà au catalogue).
+**Trois grosses tâches que je propose (périmètre `player/`, `economy/`, `save/`, `boot/`)**
+A. Progression agréable sans tricher : courbe niveaux/prix/gains, accès à l'hélico et aux voitures légendaires en jeu normal, simulation chiffrée du temps pour tout débloquer.
+B. Figures : enchaînements et multiplicateur de combo, atterrissage parfait, points et argent équilibrés, retour dans le HUD.
+C. Sauvegarde et PC de bureautique : version de sauvegarde et migration (`carLv`, garage), tests automatiques de sauvegarde, profil CPU de la boucle `player/` + `economy/`.
+**Questions**
+1. Le boost d'hélico monte à ~470 km/h : trop ? Je peux baisser le multiplicateur (2,4) ou la poussée (30).
+2. Les actions `trickUp/Down/Left/Right` s'affichent sans libellé français dans l'écran Commandes du noyau : demande à faire à l'agent du noyau (`ACTION_LABELS` de `common/core/input.js`) ?
+3. Comment le joueur obtient-il l'hélico en jeu normal (prix, niveau) ? Je ne l'ai testé que par la triche « faire apparaître ».
+Fichiers modifiés (+ `docs/requests/2-coordination-police-trafic-allegement.md`) : `games/goofy/game.js`, `games/goofy/index.html` (légende des commandes uniquement), `games/goofy/player/player-1.js` (petits ajouts, `PLAYER_MODEL` et nitro Tab/Maj intacts).
+
 # Mission 6 · Goofy — livraison
 
 Contenu du zip : `games/goofy/`, `legacy/` (v17 d'origine, intacte), ce fichier. Les deux demandes sont dans `docs/requests/` du dépôt (copies à la fin).
