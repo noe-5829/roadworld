@@ -261,3 +261,8 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - Fusion des livraisons des agents 1, 2, 5, 6, 7, 8, 9. Smoke 0 erreur : Libre ≈ 125 à 132 k triangles (192 k avant), Chaos Road ≈ 270 à 280 k (331 k avant), Arcade 54 k.
 - Chef : aide du HUD qui recouvrait la voiture (bottom 7u, 90u), phrase « le jeu est en pause » retirée, barre violette de l'onglet choisi retirée.
 - Consignes des agents 1 à 9 réécrites.
+
+## 23 déc. matin — lot 83
+- Page admin : onglet « Agents » (copie du message de chaque agent, dernier zip reçu : `admin/agents.json`, à tenir à jour à chaque fusion) et bouton « Tout mesurer » (machine + les trois jeux, un seul fichier JSON avec les réponses).
+- Réglages ouverts depuis l'accueil : titre « Réglages », sans « Quitter ».
+- Test de conduite de 6 min par jeu : 0 erreur, 0 plantage, mémoire stable. Vérifiés en jeu : explosion de la citerne (Arcade), menu de triche de Libre.

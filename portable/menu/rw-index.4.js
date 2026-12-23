@@ -1292,7 +1292,7 @@
     )));
   }
   function createPause(ctx, overlays) {
-    let el = null, card = null, tabBar = null, body = null, current = "reprendre";
+    let el = null, card = null, tabBar = null, body = null, title = null, quit = null, current = "reprendre";
     function setTab(id) {
       current = id;
       for (const b of tabBar.children) {
@@ -1331,7 +1331,7 @@
         }))
       );
       body = h("div", { class: "m-pause-body" });
-      const quit = h("button", {
+      quit = h("button", {
         class: "rw-btn rw-btn--danger rw-btn--small m-pause-quit",
         attrs: { type: "button" },
         html: icon("exit"),
@@ -1345,7 +1345,7 @@
       card = h(
         "div",
         { class: "rw-card rw-pause", attrs: { role: "dialog", "aria-modal": "true", "aria-label": "Pause" } },
-        h("h1", { class: "rw-title", text: "Pause" }),
+        title = h("h1", { class: "rw-title", text: "Pause" }),
         tabBar,
         body,
         quit
@@ -1360,6 +1360,8 @@
         if (!el) build();
         el.hidden = false;
         tabBar.hidden = false;
+        title.textContent = "Pause";
+        quit.hidden = false;
         setTab(null);
       },
       close() {
@@ -1371,6 +1373,8 @@
         el.hidden = false;
         card.classList.add("rw-panel-wide");
         tabBar.hidden = true;
+        title.textContent = "R\xE9glages";
+        quit.hidden = true;
         clear(body);
         body.append(buildSettings(ctx, () => {
           if (onClose) {
