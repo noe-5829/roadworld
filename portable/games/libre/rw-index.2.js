@@ -16447,6 +16447,7 @@ ${K.spin} vrille`);
     };
     const skids = createSkids(ctx2, (x, z) => world2.terrainAt(x, z), (x, z) => world2.terrainAt(x, z));
     let flyOn = false;
+    let pedal = PEDAL_MIN;
     const st = { pitch: 0, roll: 0, air: false, airTime: 0, boost: 0, onPad: false };
     const api = {
       st,
@@ -16503,7 +16504,7 @@ ${K.spin} vrille`);
         if (stuntHud) stuntHud.destroy();
         if (tracker) tracker.dispose();
         veh = createVehicle(ctx2, { model: spec.model, style: "lowpoly", color: spec.color, physics: "realistic", detail: "normal", halos: true, world: vworld });
-        Object.assign(veh.P, { accel: 90, maxRoad: 204, maxOff: 138, brake: 96, steerRate: 2, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
+        Object.assign(veh.P, { accel: 13, maxRoad: 38, maxOff: 30, brake: 36, steerRate: 2, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
         Reflect.set(globalThis, "__rw", { veh });
         baseP = { accel: veh.P.accel, maxRoad: veh.P.maxRoad, maxOff: veh.P.maxOff, latOff: veh.P.latOff, restitution: veh.P.restitution };
         veh.damageScale = 0.5;
@@ -16524,6 +16525,7 @@ ${K.spin} vrille`);
         st.air = false;
         st.airTime = 0;
         st.boost = 0;
+        pedal = PEDAL_MIN;
         tracker = createStuntTracker(veh, { config: "libre", events: ctx2.events });
         air = createAirControl(veh, { config: "libre" });
         stuntHud = createStuntHud(ctx2, tracker);
@@ -16553,13 +16555,24 @@ ${K.spin} vrille`);
             tracker.reset();
           }
           real.prepare(veh, world2, api.wet);
+          pedal = c.throttle > 0 ? Math.min(1, pedal + (1 - PEDAL_MIN) * dt / PEDAL_TIME) : PEDAL_MIN;
           if (flyOn || s.flying) {
             veh.step(dt, { ...ctl, fly: flyOn, lift: c.lift, nitro: !!c.nitro });
           } else {
-            veh.step(dt, air.filter(ctl));
+            const boost = c.nitro && c.throttle > 0 || st.boost > 0, P3 = veh.P, v0 = P3.maxRoad, o0 = P3.maxOff, a0 = P3.accel;
+            if (boost) {
+              const k = 1.85 + 0.12 * up.boost;
+              P3.maxRoad *= k;
+              P3.maxOff *= k;
+              P3.accel *= 3.2;
+            }
+            const d = air.filter(ctl);
+            veh.step(dt, d.throttle > 0 ? { ...d, throttle: boost ? 1 : d.throttle * pedal } : d);
+            P3.maxRoad = v0;
+            P3.maxOff = o0;
+            P3.accel = a0;
             air.update(dt, ctl);
           }
-          if (c.nitro && c.throttle > 0 && s.onGround && !s.flying) s.speed = Math.min(s.speed + 24 * (1 + 0.35 * up.boost) * dt, 78 + 6 * up.boost);
         } else {
           veh.step(dt, { throttle: 0, steer: 0, brake: 0.6, handbrake: true, nitro: false, jump: false });
         }
@@ -16575,10 +16588,7 @@ ${K.spin} vrille`);
         if (beams) beams.update(api.night, api.haze);
         st.onPad = s.onGround && world2.padAt(s.x, s.z);
         if (st.onPad) st.boost = 0.7 + 0.2 * up.boost;
-        if (st.boost > 0) {
-          st.boost -= dt;
-          if (s.speed > 3) s.speed = Math.min(s.speed + 80 * (1 + 0.25 * up.boost) * dt, 88 + 6 * up.boost);
-        }
+        if (st.boost > 0) st.boost -= dt;
         if (active && !flyOn && !s.flying) tracker.update(dt);
         st.air = !s.onGround;
         st.airTime = st.air ? st.airTime + dt : 0;
@@ -16596,6 +16606,7 @@ ${K.spin} vrille`);
     };
     return api;
   }
+  var PEDAL_MIN, PEDAL_TIME;
   var init_car = __esm({
     "games/libre/drive/car.js"() {
       init_skids();
@@ -16603,6 +16614,8 @@ ${K.spin} vrille`);
       init_sky();
       init_realism();
       init_stunts();
+      PEDAL_MIN = 0.25;
+      PEDAL_TIME = 2.5;
     }
   });
 
