@@ -269,3 +269,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 23 déc. — lot 84
 - Accueil (fait par le chef, l'agent 11 n'ayant rien livré) : hors connexion et zip en haut et bien distincts, réglages plus petit, fond ciel et sol, plus de zoom au survol, textes inutiles retirés. `menu/IMAGES-CARTES.md` pour le générateur d'images de Noé.
+
+## 23 déc. — lot 85
+- Vitesse de Libre (fait par le chef) : environ 135 km/h sur route (avant : 334 km/h en 1,5 s), accélérateur progressif, Tab ou Maj pour pousser jusqu'à environ 250 km/h. Le turbo et les plaques de vitesse passent désormais par les réglages de la physique (l'ancienne écriture de la vitesse était ignorée).

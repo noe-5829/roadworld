@@ -8,6 +8,8 @@ import { createHeadlightBeams } from '../../../common/sky/index.js';
 import { createRealism } from './realism.js';
 import { createStuntTracker, createAirControl, createStuntHud } from '../../../common/stunts/index.js';   // argent, sauts, tricks : module partagé (Agent 9)
 
+const PEDAL_MIN = 0.25, PEDAL_TIME = 2.5;                              // part de puissance au premier contact, secondes pour arriver au maximum
+
 export function createCar(ctx, world, fx) {
   let veh = null, view = 'exterior', tracker = null, air = null, stuntHud = null;
   const moneyListeners = [];
@@ -19,6 +21,7 @@ export function createCar(ctx, world, fx) {
   fx.tireMark = () => {};                                             // les tampons plats de common/fx sont remplacés par les rubans de skids.js
   const skids = createSkids(ctx, (x, z) => world.terrainAt(x, z), (x, z) => world.terrainAt(x, z));
   let flyOn = false;
+  let pedal = PEDAL_MIN;                                            // accélérateur progressif : un appui court avance doucement, un appui long pousse de plus en plus
   const st = { pitch: 0, roll: 0, air: false, airTime: 0, boost: 0, onPad: false };
 
   const api = {
@@ -50,8 +53,8 @@ export function createCar(ctx, world, fx) {
       if (beams) beams.dispose();
       if (stuntHud) stuntHud.destroy(); if (tracker) tracker.dispose();
       veh = createVehicle(ctx, { model: spec.model, style: 'lowpoly', color: spec.color, physics: 'realistic', detail: 'normal', halos: true, world: vworld });
-      // ×3 sur demande de Noé (13 déc.) : accel 90, maxRoad 204 m/s (≈ 735 km/h), maxOff 138 ; voiture plus vive que le préréglage « realistic » brut : réglage propre à Libre, en attendant un préréglage dédié de l'Agent 8
-      Object.assign(veh.P, { accel: 90, maxRoad: 204, maxOff: 138, brake: 96, steerRate: 2.0, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
+      // Demande de Noé (21 et 22 déc.) : moins vite, facile à doser, comme dans Chaos Road (≈ 135 km/h sur route), Tab pour pousser fort.
+      Object.assign(veh.P, { accel: 13, maxRoad: 38, maxOff: 30, brake: 36, steerRate: 2.0, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
       Reflect.set(globalThis, '__rw', { veh });                           // outil de test (console) : __rw.veh.P.maxRoad *= 4 ; ne sert pas au jeu
       baseP = { accel: veh.P.accel, maxRoad: veh.P.maxRoad, maxOff: veh.P.maxOff, latOff: veh.P.latOff, restitution: veh.P.restitution };
       veh.damageScale = 0.5;                                              // dégâts visibles mais jamais fatals (réparation automatique)
@@ -62,7 +65,7 @@ export function createCar(ctx, world, fx) {
       ctx.scene.add(veh.group);
       // habitacle : construit et préchauffé maintenant (aucune pause à la première vue intérieure), sapin au rétroviseur
       veh.setView('interior'); veh.interior.hang(makeFir(ctx)); ctx.loader.warm(veh.group); veh.setView('exterior'); view = 'exterior';
-      st.pitch = 0; st.roll = 0; st.air = false; st.airTime = 0; st.boost = 0;
+      st.pitch = 0; st.roll = 0; st.air = false; st.airTime = 0; st.boost = 0; pedal = PEDAL_MIN;
       tracker = createStuntTracker(veh, { config: 'libre', events: ctx.events });
       air = createAirControl(veh, { config: 'libre' });
       stuntHud = createStuntHud(ctx, tracker);
@@ -82,9 +85,17 @@ export function createCar(ctx, world, fx) {
         const ctl = { throttle: c.throttle, steer: c.steer, brake: c.brake, handbrake: c.handbrake, nitro: false, jump: false };
         if (!!c.fly !== flyOn) { flyOn = !!c.fly; veh.P.fly = true; tracker.reset(); }        // le vol (E) : la physique de common/vehicles le gère ; aucune cascade ni argent en vol
         real.prepare(veh, world, api.wet);
+        pedal = c.throttle > 0 ? Math.min(1, pedal + (1 - PEDAL_MIN) * dt / PEDAL_TIME) : PEDAL_MIN;
         if (flyOn || s.flying) { veh.step(dt, { ...ctl, fly: flyOn, lift: c.lift, nitro: !!c.nitro }); }
-        else { veh.step(dt, air.filter(ctl)); air.update(dt, ctl); }
-        if (c.nitro && c.throttle > 0 && s.onGround && !s.flying) s.speed = Math.min(s.speed + 24 * (1 + 0.35 * up.boost) * dt, 78 + 6 * up.boost);
+        else {
+          // turbo (Tab, Maj, ou plaque de vitesse) : vitesse maximale et poussée relevées le temps du pas, puis rendues
+          const boost = (c.nitro && c.throttle > 0) || st.boost > 0, P = veh.P, v0 = P.maxRoad, o0 = P.maxOff, a0 = P.accel;
+          if (boost) { const k = 1.85 + 0.12 * up.boost; P.maxRoad *= k; P.maxOff *= k; P.accel *= 3.2; }
+          const d = air.filter(ctl);
+          veh.step(dt, d.throttle > 0 ? { ...d, throttle: boost ? 1 : d.throttle * pedal } : d);
+          P.maxRoad = v0; P.maxOff = o0; P.accel = a0;
+          air.update(dt, ctl);
+        }
       } else {
         veh.step(dt, { throttle: 0, steer: 0, brake: 0.6, handbrake: true, nitro: false, jump: false });
       }
@@ -96,7 +107,7 @@ export function createCar(ctx, world, fx) {
       if (beams) beams.update(api.night, api.haze);
       st.onPad = s.onGround && world.padAt(s.x, s.z);
       if (st.onPad) st.boost = 0.7 + 0.2 * up.boost;
-      if (st.boost > 0) { st.boost -= dt; if (s.speed > 3) s.speed = Math.min(s.speed + 80 * (1 + 0.25 * up.boost) * dt, 88 + 6 * up.boost); }
+      if (st.boost > 0) st.boost -= dt;
       if (active && !flyOn && !s.flying) tracker.update(dt);
       st.air = !s.onGround; st.airTime = st.air ? st.airTime + dt : 0; st.pitch = s.pitch; st.roll = s.roll;
       return s;

@@ -14,7 +14,7 @@ b) après les menus, la police et la vitesse de Libre (mon conseil)
 c) plus tard
 Réponse :
 
-**2. Vitesse de Libre.** J'ai noté « comme Chaos Road » (tu avais d'abord dit −20 %). Ce serait nettement moins rapide qu'aujourd'hui, avec Tab pour foncer. C'est bien ça ?
+**2. Vitesse de Libre.** C'est en ligne : environ 135 km/h sur route, accélération progressive (appui long = de plus en plus vite), Tab pour pousser jusqu'à 250. C'est bien, encore trop rapide, ou trop lent ?
 Réponse :
 
 **3. Boost de l'hélicoptère** (environ 470 km/h) : trop rapide, bien, ou pas assez ? (ta réponse était coupée)

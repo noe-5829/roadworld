@@ -31,10 +31,11 @@
    "id": "q06",
    "groupe": "Libre",
    "titre": "Vitesse de Libre",
-   "detail": "J'ai noté « comme Chaos Road » (tu avais d'abord dit −20 %). Nettement moins rapide qu'aujourd'hui, Tab pour foncer. C'est ça ?",
+   "detail": "C'est en ligne : environ 135 km/h sur route, accélération progressive, Tab pour pousser jusqu'à 250. C'est bien ?",
    "choix": [
-    "Oui, comme Chaos Road",
-    "Non, −20 %"
+    "Oui",
+    "Encore trop rapide",
+    "Trop lent maintenant"
    ],
    "etat": "open"
   },
