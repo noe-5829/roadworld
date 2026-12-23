@@ -4,35 +4,38 @@
   var btn = document.getElementById('offline-btn');
   var zipBtn = document.getElementById('zip-btn'), cancelBtn = document.getElementById('cancel-btn');
   if (!btn) return;
-  var label = function (t, title) { btn.textContent = t; if (title) btn.title = title; };
+  // chaque bouton a un titre et une ligne d'explication : on écrit dans ces deux éléments, l'icône reste
+  var write = function (b, t, sub) { b.querySelector('.m-dl-title').textContent = t; if (sub !== undefined) b.querySelector('.m-dl-sub').textContent = sub; };
+  var label = function (t, sub, title) { write(btn, t, sub); if (title) btn.title = title; };
   if (!('serviceWorker' in navigator) || (location.protocol !== 'https:' && !(location.hostname === 'localhost' && /[?&]sw\b/.test(location.search)))) {
     btn.hidden = true; if (zipBtn) zipBtn.hidden = true; return;
   }
   var mine = null, latest = null, working = false;
   function show() {
     if (working) return;
-    if (mine && (!latest || latest === mine)) label('Prêt hors connexion', 'Tout le jeu est sur cet appareil.');
-    else if (mine) label('Mettre à jour le jeu', 'Une nouvelle version est disponible.');
-    else label('Télécharger pour jouer hors connexion', 'Copie tout le jeu sur cet appareil (quelques Mo).');
+    if (mine && (!latest || latest === mine)) label('Prêt hors connexion', 'Copié dans ce navigateur', 'Tout le jeu est sur cet appareil.');
+    else if (mine) label('Mettre à jour le jeu', 'Une nouvelle version existe', 'Recopie le jeu dans ce navigateur.');
+    else label('Jouer hors connexion', 'Copié dans ce navigateur', 'Copie tout le jeu dans ce navigateur (environ 55 Mo).');
   }
   function send(msg) { navigator.serviceWorker.ready.then(function (r) { (r.active || navigator.serviceWorker.controller).postMessage(msg); }); }
   navigator.serviceWorker.addEventListener('message', function (e) {
     var d = e.data || {};
     if (d.type === 'status') { mine = d.mine; latest = d.latest; show(); }
-    if (d.type === 'progress') { working = true; if (cancelBtn) cancelBtn.hidden = false; label('Copie dans le navigateur ' + Math.round(d.done / d.total * 100) + ' %'); }
+    if (d.type === 'progress') { working = true; if (cancelBtn) cancelBtn.hidden = false; label('Copie ' + Math.round(d.done / d.total * 100) + ' %', 'Laisse la page ouverte'); }
     if (d.type === 'cancelled') { working = false; if (cancelBtn) cancelBtn.hidden = true; send({ type: 'status' }); }
     if (d.type === 'ready') { working = false; if (cancelBtn) cancelBtn.hidden = true; mine = d.version; latest = d.version; show(); }
-    if (d.type === 'error') { working = false; if (cancelBtn) cancelBtn.hidden = true; label('Échec : réessayer', d.message); }
+    if (d.type === 'error') { working = false; if (cancelBtn) cancelBtn.hidden = true; label('Échec : réessayer', 'La copie s’est arrêtée', d.message); }
   });
   btn.addEventListener('click', function () {
     if (working) return;
     if (mine && (!latest || latest === mine)) return;
-    working = true; if (cancelBtn) cancelBtn.hidden = false; label('Copie dans le navigateur 0 %');
+    working = true; if (cancelBtn) cancelBtn.hidden = false; label('Copie 0 %', 'Laisse la page ouverte');
     send({ type: 'download' });
   });
 
   /* --- Télécharger le jeu en .zip (dans Téléchargements) : fichiers « stockés » sans compression, écrits ici, sans bibliothèque. --- */
-  var zipping = false, zipStop = false, zipLabel = zipBtn && zipBtn.textContent;
+  var zipping = false, zipStop = false;
+  var zipReset = function () { write(zipBtn, 'Télécharger le zip', 'Fichiers pour un ordinateur'); };
   var crcTable = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = crcTable[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
   function buildZip(entries) {
@@ -55,10 +58,10 @@
     end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, csize, true); end.setUint32(16, offset, true);
     return new Blob(parts.concat(central, [end.buffer]), { type: 'application/zip' });
   }
-  function zipDone(text) { zipping = false; zipStop = false; if (cancelBtn) cancelBtn.hidden = !working; zipBtn.disabled = false; zipBtn.textContent = text || zipLabel; }
+  function zipDone(text, sub) { zipping = false; zipStop = false; if (cancelBtn) cancelBtn.hidden = !working; zipBtn.disabled = false; if (text) write(zipBtn, text, sub); else zipReset(); }
   if (zipBtn) zipBtn.addEventListener('click', function () {
     if (zipping) return;
-    zipping = true; zipStop = false; zipBtn.disabled = true; if (cancelBtn) cancelBtn.hidden = false; zipBtn.textContent = 'Préparation du zip 0 %';
+    zipping = true; zipStop = false; zipBtn.disabled = true; if (cancelBtn) cancelBtn.hidden = false; write(zipBtn, 'Zip 0 %', 'Préparation');
     fetch('portable/files.json', { cache: 'reload' }).then(function (r) { return r.json(); }).then(function (files) {
       // version « double-clic » (dossier portable/) : marche sur n'importe quel PC en ouvrant index.html, sans serveur ni internet
       var all = files.map(function (f) { return { name: f, url: 'portable/' + f }; });
@@ -69,7 +72,7 @@
         if (!batch.length) return Promise.resolve();
         return Promise.all(batch.map(function (en) {
           return fetch(en.url).then(function (r) { if (!r.ok) throw new Error(en.name + ' : ' + r.status); return r.arrayBuffer(); })
-            .then(function (b) { en.data = new Uint8Array(b); entries.push(en); done++; zipBtn.textContent = 'Préparation du zip ' + Math.round(done / all.length * 100) + ' %'; });
+            .then(function (b) { en.data = new Uint8Array(b); entries.push(en); done++; write(zipBtn, 'Zip ' + Math.round(done / all.length * 100) + ' %'); });
         })).then(next);
       }
       return next().then(function () {
@@ -77,10 +80,10 @@
         var url = URL.createObjectURL(buildZip(entries)), a = document.createElement('a');
         a.href = url; a.download = 'roadworld.zip'; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-        zipDone('Zip téléchargé : dézippe, puis double-clique sur index.html');
-        setTimeout(function () { if (!zipping) zipBtn.textContent = zipLabel; }, 12000);
+        zipDone('Zip téléchargé', 'Dézippe, puis ouvre index.html');
+        setTimeout(function () { if (!zipping) zipReset(); }, 12000);
       });
-    }).catch(function (e) { zipDone(String(e && e.message) === 'annulé' ? zipLabel : 'Échec du zip : réessayer'); });
+    }).catch(function (e) { if (String(e && e.message) === 'annulé') zipDone(); else zipDone('Échec : réessayer', 'Le zip n’a pas été créé'); });
   });
   if (cancelBtn) cancelBtn.addEventListener('click', function () {
     if (zipping) zipStop = true;

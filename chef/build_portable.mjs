@@ -71,7 +71,7 @@ for (const page of pages) {
   html = html.replace(/href="((?:\.\.?\/)*(?:menu|games\/[a-z_]+)?\/?)"/g, (m, h) => /^(\.\.?\/|games\/|menu\/)/.test(h) || h === '' ? `href="${h}${h.endsWith('/') || h === '' ? 'index.html' : ''}"` : m);
   html = html.replace(/<link rel="(?:manifest|preload)"[^>]*>\s*/g, '');
   html = html.replace(/<script[^>]*offline\.js[^>]*><\/script>\s*/g, '');
-  html = html.replace(/<p class="m-offline[^"]*">[\s\S]*?<\/p>\s*/g, '');
+  html = html.replace(/<button[^>]*id="(?:offline|zip|cancel)-btn"[\s\S]*?<\/button>\s*/g, '');   // boutons de téléchargement : sans objet dans la copie locale
   const head = `<script>window.__RW_BASE=new URL(${JSON.stringify(up || './')},location.href).href;</script>\n<script src="${up}rw-shim.js"></script>\n` + (needsPack ? `<script src="${up}rw-pack.js"></script>\n` : '');
   html = html.replace(/<head>/, '<head>\n' + head);
   put(page, html);

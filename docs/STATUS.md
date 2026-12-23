@@ -266,3 +266,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - Page admin : onglet « Agents » (copie du message de chaque agent, dernier zip reçu : `admin/agents.json`, à tenir à jour à chaque fusion) et bouton « Tout mesurer » (machine + les trois jeux, un seul fichier JSON avec les réponses).
 - Réglages ouverts depuis l'accueil : titre « Réglages », sans « Quitter ».
 - Test de conduite de 6 min par jeu : 0 erreur, 0 plantage, mémoire stable. Vérifiés en jeu : explosion de la citerne (Arcade), menu de triche de Libre.
+
+## 23 déc. — lot 84
+- Accueil (fait par le chef, l'agent 11 n'ayant rien livré) : hors connexion et zip en haut et bien distincts, réglages plus petit, fond ciel et sol, plus de zoom au survol, textes inutiles retirés. `menu/IMAGES-CARTES.md` pour le générateur d'images de Noé.
