@@ -29,7 +29,7 @@ button.b.sec,a.b.sec{background:var(--panel2);color:var(--ink);border:2px solid 
 button.b.on{outline:3px solid var(--ink)}
 textarea{width:100%;min-height:60px;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:8px;font:inherit;margin-top:8px}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}th{color:var(--mute);font-weight:400}
-.tag{font-size:13px;padding:2px 8px;background:var(--panel2);color:var(--mute)}.tag.ok{color:var(--ok)}
+.tag{font-size:13px;padding:2px 8px;background:var(--panel2);color:var(--mute)}.tag:empty{display:none}.fichier{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}.tag.ok{color:var(--ok)}
 .num{font:28px Silk,monospace;color:var(--ok)}
 .warn{border-color:var(--bad)}
 pre{background:var(--bg);padding:10px;overflow:auto;max-height:260px;font-size:13px}
@@ -38,9 +38,10 @@ pre{background:var(--bg);padding:10px;overflow:auto;max-height:260px;font-size:1
 <body>
 <header>
 <h1>Road World, administration</h1>
-<p class="sub">Page privée de Noé pour répondre aux questions et tester sur plusieurs machines. Rien n'est envoyé : tout reste dans ce navigateur, tu télécharges toi-même les fichiers.</p>
+<p class="sub">Pour répondre aux questions, copier les messages des agents et tester sur plusieurs machines. Rien n'est envoyé : tout reste dans ce navigateur, tu télécharges toi-même les fichiers.</p>
 <nav role="tablist">
 <button role="tab" data-t="q" aria-selected="true">Questions</button>
+<button role="tab" data-t="a" aria-selected="false">Agents</button>
 <button role="tab" data-t="t" aria-selected="false">Test de cette machine</button>
 <button role="tab" data-t="j" aria-selected="false">Jeux et outils</button>
 </nav>
@@ -55,9 +56,16 @@ pre{background:var(--bg);padding:10px;overflow:auto;max-height:260px;font-size:1
 </div>
 <div id="qs"></div>
 </section>
+<section id="a">
+<p class="sub">« Continuer » : à coller dans le chat d'un agent qui a déjà commencé. « Nouveau chat » : à coller dans un chat vide.</p>
+<div id="ags"></div>
+</section>
 <section id="t">
+<div class="card"><h3>Tout mesurer en une fois</h3><p>Un seul bouton : la machine, puis les trois jeux qui se conduisent tout seuls (environ 3 minutes). Laisse cet onglet au premier plan, sans toucher au clavier ni à la souris. Un fichier se télécharge à la fin, avec tes réponses aux questions : donne-le moi.</p>
+<div class="row"><button class="b" id="all">Tout mesurer</button><span class="tag" id="allst"></span></div>
+<iframe id="allframe" title="mesure du jeu" hidden style="width:100%;height:640px;border:2px solid var(--line);margin-top:10px"></iframe></div>
 <div class="card"><h3>Matériel détecté</h3><p>Le rapport contient le processeur, la mémoire, l'écran et la carte graphique tels que le navigateur les annonce. Pas de nom, pas d'adresse IP, pas de compte. Relis-le avant de l'envoyer.</p><table id="hw"></table></div>
-<div class="card"><h3>Mesure rapide de fluidité (10 s)</h3><p>Dessine des centaines de milliers de triangles sur cet écran et compte les images par seconde. Ce n'est pas le jeu, mais ça classe les machines entre elles. Pour la mesure complète du jeu, ouvre « Mesure du jeu » dans l'onglet suivant.</p>
+<div class="card"><h3>Mesure rapide de la carte graphique (10 s)</h3><p>Dessine des centaines de milliers de triangles sur cet écran et compte les images par seconde. Ce n'est pas le jeu, mais ça classe les machines entre elles. Déjà comprise dans « Tout mesurer ».</p>
 <div class="row"><button class="b" id="go">Lancer la mesure</button><span class="num" id="fps">-</span><span class="tag" id="fpsd"></span></div>
 <canvas id="cv" width="640" height="360" style="width:100%;max-width:640px;margin-top:10px;background:#000"></canvas></div>
 <div class="card"><h3>Rapport</h3><div class="row"><button class="b" id="dlRep">Télécharger le rapport (JSON)</button></div><pre id="rep"></pre></div>

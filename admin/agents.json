@@ -1,0 +1,110 @@
+{
+ "maj": "2026-12-23",
+ "agents": [
+  {
+   "n": 1,
+   "role": "Monde commun",
+   "livraison": "agent-1_(viaducs-evalues)_2026-12-22_17h58",
+   "etat": "fusionnée",
+   "note": "On garde la largeur de 5,2 m, pas de ponts ni de viaducs, et oui aux arbres lointains plus légers."
+  },
+  {
+   "n": 2,
+   "role": "Cœur de Chaos Road",
+   "livraison": "agent-2_(sauvegarde-migration-…-helico)_2026-12-21_21h30",
+   "etat": "fusionnée",
+   "note": "Série ×3 parfaite, export/import de sauvegarde oui (l'agent 10 fait le bouton), hélico inchangé."
+  },
+  {
+   "n": 3,
+   "role": "Arcade",
+   "livraison": "",
+   "etat": "rien reçu",
+   "note": "L'agent 12 prend une partie d'Arcade (eggs, garage, onfoot, screens, arrest.js). Découpe les grosses tâches et livre chaque étape."
+  },
+  {
+   "n": 4,
+   "role": "Testeur",
+   "livraison": "",
+   "etat": "rien reçu",
+   "note": "Livre d'abord ton zip. Des séances courtes suffisent."
+  },
+  {
+   "n": 5,
+   "role": "Ciel, météo, lumière",
+   "livraison": "agent-5_(brume-horizon-nuit-triche)_2026-12-22_07h03",
+   "etat": "fusionnée, anneau de montagnes attendu",
+   "note": "Oui aux montagnes lointaines dans Libre : livre-les dans un zip complet."
+  },
+  {
+   "n": 6,
+   "role": "Garage, HUD, manette",
+   "livraison": "agent-6_(raretes-garage-hud-manette-tactile)_2026-12-22_17h06",
+   "etat": "fusionnée",
+   "note": "Ordinateur seulement (ni téléphone ni portrait). Ne remonte pas l'aide du HUD. Les menus de pause et de triches sont à l'agent 10."
+  },
+  {
+   "n": 7,
+   "role": "Créatures",
+   "livraison": "agent-7_(consolidation-lot78)_2026-12-22_11h48",
+   "etat": "fusionnée",
+   "note": "Les gros herbivores meurent et abîment la voiture, puis la démo qui plante."
+  },
+  {
+   "n": 8,
+   "role": "Véhicules et physique",
+   "livraison": "livraison-08d1-vehicules",
+   "etat": "fusionnée",
+   "note": "Go pour la vue intérieure (route visible à travers le capot)."
+  },
+  {
+   "n": 9,
+   "role": "Rendu et performance",
+   "livraison": "agent-9_(allegement-libre-meshopt)_2026-12-21_12h01",
+   "etat": "fusionnée",
+   "note": "La compression des .glb faisait disparaître le sol de Libre. Commence par le profil automatique."
+  },
+  {
+   "n": 10,
+   "role": "Menus et triches",
+   "livraison": "",
+   "etat": "rien reçu",
+   "note": ""
+  },
+  {
+   "n": 11,
+   "role": "Page d'accueil",
+   "livraison": "",
+   "etat": "rien reçu",
+   "note": ""
+  },
+  {
+   "n": 12,
+   "role": "Renfort Arcade",
+   "livraison": "",
+   "etat": "rien reçu",
+   "note": ""
+  },
+  {
+   "n": 13,
+   "role": "Libre",
+   "livraison": "",
+   "etat": "rien reçu",
+   "note": ""
+  },
+  {
+   "n": 14,
+   "role": "Police et allègement de Chaos Road",
+   "livraison": "",
+   "etat": "rien reçu",
+   "note": ""
+  },
+  {
+   "n": 15,
+   "role": "Rangement docs et assets",
+   "livraison": "",
+   "etat": "rien reçu",
+   "note": ""
+  }
+ ]
+}
