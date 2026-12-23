@@ -4,10 +4,6 @@
 
 ## Questions
 
-**0. Agents 3, 4 et 10 à 15.** Je n'ai reçu aucun zip d'eux. Tu les as lancés ?
-a) oui, ils travaillent  b) non, fais leurs tâches toi-même  c) je les lance aujourd'hui
-Réponse :
-
 **1. Libre et Chaos Road sur la même carte.** Tu as dit que tu voulais que les deux jeux soient sur la même carte avec seulement le jeu qui change. La première tentative était très buguée. On la refait quand ?
 a) maintenant, avec un agent dédié, dans une version à part que tu testes avant
 b) après les menus, la police et la vitesse de Libre (mon conseil)

@@ -4,18 +4,6 @@
  "note": "Aucune donnée personnelle dans ce fichier.",
  "questions": [
   {
-   "id": "q22",
-   "groupe": "Agents",
-   "titre": "Agents 3, 4 et 10 à 15",
-   "detail": "Je n'ai reçu aucun zip d'eux. Les as-tu lancés ?",
-   "choix": [
-    "Oui, ils travaillent",
-    "Non : le chef fait leurs tâches",
-    "Je les lance aujourd'hui"
-   ],
-   "etat": "open"
-  },
-  {
    "id": "q21",
    "groupe": "Jeux",
    "titre": "Libre et Chaos Road sur la même carte",

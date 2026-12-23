@@ -10,7 +10,20 @@
   const START = `(() => { for (const e of document.querySelectorAll('button,a,[role=button]')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     if (/^\\s*(jouer|commencer|démarrer|lancer|conduire)/i.test(e.textContent || '')) { e.click(); return (e.textContent || '').trim(); } } return null; })()`;
   const START_TEST = START.replace('e.click(); return', 'return');                        // même recherche du bouton, sans cliquer
-  let stopped = false;
+  let stopped = false, hiddenCount = 0;
+  // onglet caché = le navigateur ne dessine plus : on attend le retour, et la mesure du jeu en cours est refaite
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenCount++; });
+  async function visible() { while (document.hidden && !stopped) await sleep(500); }
+  async function measure(g, q, sec) {
+    let r;
+    for (let essai = 1; essai <= 3 && !stopped; essai++) {
+      await visible(); const n = hiddenCount; r = await runGame(g, q, sec);
+      if (hiddenCount === n && (r.images > 0 || r.erreur)) return r;
+      r.ongletCaché = hiddenCount !== n;
+      if (essai < 3) log('   mesure interrompue ou sans image : on recommence (reste sur cet onglet)');
+    }
+    return r || { jeu: g, erreur: 'arrêté' };
+  }
 
   async function machine() {
     const m = { userAgent: navigator.userAgent, cpus: navigator.hardwareConcurrency, memoryGo: navigator.deviceMemory || null, dpr: devicePixelRatio, screen: `${screen.width}×${screen.height}`, date: new Date().toISOString() };
@@ -73,7 +86,7 @@
     stopped = false; $('go').disabled = true; $('stop').disabled = false; $('copy').disabled = $('save').disabled = true; $('log').textContent = ''; $('out').value = '';
     const sel = $('game').value, games = sel === 'all' ? ['games/libre/', 'games/goofy/', 'games/arcade/'] : [sel], q = $('quality').value, sec = +$('dur').value;
     const out = { machine: await machine(), résultats: [] }; log('Machine : ' + out.machine.gpu + ' · ' + out.machine.cpus + ' cœurs · batterie ' + JSON.stringify(out.machine.batterie));
-    for (const g of games) { if (stopped) break; log('→ ' + g + ' (' + (q || 'auto') + ', ' + sec + ' s)'); try { const r = await runGame(g, q, sec); out.résultats.push(r); log(`   ${r.fpsMoyen} i/s · p95 ${r.msImage && r.msImage.p95} ms · ${r.appels && r.appels.p95} appels · ${r.triangles && Math.round(r.triangles.p95 / 1000)} k triangles` + (r.erreurs && r.erreurs.length ? ' · ERREURS ' + r.erreurs.length : '')); } catch (e) { out.résultats.push({ jeu: g, erreur: String(e) }); log('   erreur : ' + e); } }
+    for (const g of games) { if (stopped) break; log('→ ' + g + ' (' + (q || 'auto') + ', ' + sec + ' s)'); try { const r = await measure(g, q, sec); out.résultats.push(r); log(`   ${r.fpsMoyen} i/s · p95 ${r.msImage && r.msImage.p95} ms · ${r.appels && r.appels.p95} appels · ${r.triangles && Math.round(r.triangles.p95 / 1000)} k triangles` + (r.erreurs && r.erreurs.length ? ' · ERREURS ' + r.erreurs.length : '')); } catch (e) { out.résultats.push({ jeu: g, erreur: String(e) }); log('   erreur : ' + e); } }
     $('stage').src = 'about:blank'; out.machine.batterieFin = (await machine()).batterie;
     $('out').value = JSON.stringify(out, null, 1); $('status').textContent = stopped ? 'Arrêté.' : 'Terminé : copie le résultat ci-dessous.'; $('go').disabled = false; $('stop').disabled = true; $('copy').disabled = $('save').disabled = false;
   };

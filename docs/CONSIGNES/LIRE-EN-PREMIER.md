@@ -23,3 +23,11 @@
 - **Quand ta liste est vide** : ouvre `docs/CONSIGNES/RESERVE-DE-TRAVAIL.md` et prends la première tâche non faite de ta section. Mentionne dans ton message le numéro de ta livraison (le chef les liste dans `docs/LIVRAISONS.md`).
 - **`LIVRAISON.md` dans le zip** : il est pour le chef, pas pour Noé (Noé ne le lit pas). Mets-y tous les détails techniques. Ton message à Noé reste court : fait / pas fait / questions, en quelques lignes.
 - **Ordinateur uniquement** (Mac et PC ordinaire) : pas de version téléphone.
+
+## Longue autonomie (23 déc.) — prime sur ce qui précède
+Noé te lance pour très longtemps et ne répondra pas en route.
+- **Aucune question en cours de route.** Prends le choix le plus raisonnable, note-le dans `LIVRAISON.md` (« choix faits ») et continue.
+- **Enchaîne** : ta liste, puis ta section de `RESERVE-DE-TRAVAIL.md`. Une tâche bloquée : note pourquoi, passe à la suivante.
+- **Un zip après chaque tâche finie**, **cumulatif** (tout ce que tu as modifié depuis le début) : Noé n'a besoin que du dernier. Donne-le, puis continue sans attendre.
+- Avant un `git pull`, fais un commit local puis `git pull --rebase`, pour ne rien perdre.
+- **Quand tout est fait**, recommence des tours de qualité dans ton périmètre : jouer 10 minutes avec captures, lister les défauts, corriger les plus visibles, mesurer la fluidité, livrer.
