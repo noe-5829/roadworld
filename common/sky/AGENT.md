@@ -82,6 +82,17 @@ Banc d'essai : `?plan=session&night=0.55&moonlight=3&moonh=0.5`.
 Piège de Three r128 : le shader des matériaux mélange la brume APRÈS l'encodage sRGB (`encodings_fragment` puis `fog_fragment`). La couleur de `scene.fog` doit donc être donnée telle qu'elle s'affiche, comme celle du dôme (composée en espace d'affichage). Avant, `pal.work` la convertissait en linéaire : tout le décor lointain tendait vers un bleu plus sombre et plus saturé que l'horizon du ciel (mesuré à 15 h : brume (101,163,229), horizon du ciel (165,205,238)), d'où une « dalle » bleue visible quand on survole le terrain chargé (le plan d'eau de 4 000 m fondu dans la brume). Maintenant `scene.fog.color.copy(fogCol)` ; le fond (`scene.background`), lui, reste converti (il est caché par le dôme). Sous l'horizon le dôme vaut `uHor` (plus `× 0,9`) : il prolonge exactement la brume. Mesuré : dalle (167,206,239) contre ciel (165,205,238). Nuit de Chaos Road : luminosité 32,3 → 32,9, arbres lointains lisibles sur l'horizon.
 Ne remets pas `pal.work` sur la brume ; si Three est mis à jour avec la gestion des couleurs (r152+), il faudra relire cette règle.
 
+## Horizon lointain (`horizon.js`, 22 décembre)
+Option `createSky(ctx, { horizon: { heightAt, sea } })` : le relief au-delà du terrain chargé (montagnes à 3–10 km, jusqu'à 286 m dans `common/world`), en basse définition, noyé dans la brume. Sans l'option : rien ne change. Le jeu passe sa fonction de hauteur (`common/sky` n'importe rien de `common/world`). Elle doit être **sans effet de bord** : celle de Chaos Road écrit dans l'état des biomes, il n'est donc pas branché (`docs/requests/5-11-hauteur-pure.md`).
+- `sky.horizon.reset()` après une téléportation ; `sky.horizon.setVisible(false)` pour le couper.
+- 1 maillage, 1 appel de rendu, 1 548 sommets ; les sommets gardent leur direction (silhouette exacte) sur un rayon unitaire, puis le maillage est mis à l'échelle juste au-delà de la fin de la brume (1,12 × `fog.far`, ≤ 0,92 × `camera.far`) : il passe devant le grand plan d'eau (qui montrait une fausse mer à la place de la terre) et reste derrière le terrain chargé. Part de brume : 0,99 au raccord → 0,64 très loin. 1 rangée recalculée au plus par mise à jour (20 Hz) : 129 appels de `heightAt` à 13 µs ≈ 1,7 ms (mesuré sous Node). Invisible tant que les 12 rangées ne sont pas prêtes.
+- Banc d'essai : `?horizon=1`. Libre est branché. Vu en capture dans le désert à 30 m de haut. Dans Chromium (sans GPU) à 60 m/s : médiane 0,2 ms, 95e centile 3 ms, moyenne 0,53 ms, un pic à 13,6 ms. Vu en vol dans Libre (96 à 182 m). Non mesuré : fluidité sur GPU.
+
+### Temps bouché et nuit de Libre (23 déc.)
+- L'anneau suit la météo (`update(..., visibility)`) : sous la pluie et l'orage les montagnes s'assombrissent et se noient (avant, un sommet enneigé brillait plus que le ciel gris).
+- Libre prend aussi `moonLight: 3, moonHeight: 0.5` : orage de nuit, luminosité moyenne 18,0 → 34,6 au banc d'essai ; nuit claire 32,5 → 42,3.
+- Ombres au soleil bas vérifiées (vue plongeante à 6 h 48) : longues et présentes, rien à changer.
+
 ## Banc d'essai (`demo/lab.html`)
 Outil de développement, non précaché : caméra fixe, visée du soleil ou de la lune, vrai monde commun, phares. Adresse : `?hour=21&weather=clear&look=moon&dy=-8&moon=0.8` · `?world=1&at=-4000,0&yaw=0&pitch=-10&h=2.4&lights=1&beams=1&phong=1&cyaw=90` (`phong=1` essaie le correctif d'éclairage par pixel sur le monde) · `?quality=low|medium|high` · `?style=flat`. `window.__lab` donne `{ sky, ctx, THREE, beams, car, world }` pour les captures.
 ## Comment c'est fait (pour ne pas casser)
@@ -110,4 +121,4 @@ Contrôles faits dans un navigateur sans GPU : démo et jeu modèle sans erreur 
 `attachSkyDebug(ctx, sky, { extra })` (`debug.js`) : panneau heure / vitesse du temps / boutons de météo / éclair / météo automatique / ombres. Outil de développement : à n'activer que sous `?debug`. Démo : `demo/index.html` (`?weather=storm&hour=18&az=-90`…).
 
 ## Fichiers
-`index.js` (orchestrateur) · `biomes.js` (climat par biome) · `plan.js` (horloge) · `palette.js` (couleurs) · `dome.js` (shader) · `stars.js` · `beams.js` · `flatclouds.js` · `shadows.js` · `weather.js` (états et transitions) · `precip.js` (pluie, neige, éclairs) · `debug.js` · `demo/`.
+`index.js` (orchestrateur) · `biomes.js` (climat par biome) · `horizon.js` (relief lointain) · `plan.js` (horloge) · `palette.js` (couleurs) · `dome.js` (shader) · `stars.js` · `beams.js` · `flatclouds.js` · `shadows.js` · `weather.js` (états et transitions) · `precip.js` (pluie, neige, éclairs) · `debug.js` · `demo/`.

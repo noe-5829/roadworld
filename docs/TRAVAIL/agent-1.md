@@ -78,3 +78,45 @@ Livre en un gros zip, pas en cinq petits.
 ## Lot 78 (agent 1) : viaducs visuels, évalués et non faits
 - Capture latérale d'une digue (x=-1400, z=-2050, depuis le lac) : le remblai se lit comme une berge de sable avec ses glissières (lot 71). Des piles ou arches plaquées devant un remblai plein auraient l'air fausses ; un vrai viaduc exige que le sol sous le tablier descende (`heightAt`, physique commune). Je classe donc la proposition 3 : **bloquée par la décision `heightAt`**, rien d'ajouté.
 - La couleur du terrain (`groundColor`) ne connaît pas la route : on ne peut pas teinter le talus en béton sans lui passer le profil de route (changement du terrain commun, non fait).
+
+## 22 déc. soir : réserve, tâche 2 « les villes qui chargent mal » (demande de Noé du 21 déc.)
+Causes trouvées : (1) les cellules lointaines n'avaient aucun bâtiment : la ville (tours jusqu'à ~140 m) surgissait au rayon détaillé (140 m en palier low, 220 m medium, 420 m high, hors avance liée à la vitesse) ; (2) tant que les modèles GLB n'étaient pas là, une autre ville (`cities/code.js`) était dessinée puis remplacée.
+Fait :
+- `cities/goofy.js` + `cell.js` + `index.js` : en cellule lointaine, la même ville réduite aux volumes et à des bandes de fenêtres (une sur deux, deux fois plus hautes, allumées la nuit). Ni rues, ni lampadaires, ni parcs. Volumes rentrés de 25 cm (cachés dans le bâtiment détaillé quand la cellule lointaine est abaissée de 1,4 m).
+- `cities/index.js`, `cities/code.js` : la ville Goofy (en code) est dessinée dès la première image ; les villages de secours en code restent tant que les modèles manquent.
+Vérifié (ville x=4200 z=-7000, palier medium) : captures avant/après à z=-6300 et -6440, sans `.glb`, de nuit, au milieu de la ville ; géométrie proche identique sommet par sommet et colliders identiques sur 81 cellules (ancien code contre nouveau) ; silhouettes de la ville entière 10 712 triangles (714 max par cellule), aucun sommet hors d'un bâtiment détaillé ; appels de dessin 99 → ~106 ; `check-imports`, `check-licenses`, `smoke pages --only libre` 0 erreur.
+Non traité : villages, maisons de bord de route et arbres apparaissent toujours au rayon détaillé.
+Constaté en lisant (non testé) : `vehicle-world.js` relève le sol selon les tuiles `P = 60` d'une ancienne ville qui n'est plus appelée (`city()` dans `cities/index.js`), pas selon les rues et trottoirs de la ville Goofy (+0,1 / +0,24 m). À vérifier en roulant. `city()` de `cities/code.js` n'est plus appelée non plus.
+
+## Correction du lot 76 (poids des maisons) : ma conclusion était fausse
+- L'essai A/B « avec/sans maisons » a été fait à 3 points qui n'avaient **aucune maison** dans les 140 m dessinés (palier low). Il ne prouvait rien.
+- Compte direct avec les vrais modèles : **villages : ~35 000 triangles de maisons par village (max 51 377, 12 villages)**, plus ~13 000 d'autres modèles. Maisons de bord de route : rares (219 sur 11 × 11 km ; en moyenne 0,9 à moins de 420 m, max 5), là ma conclusion tient.
+- La tâche 5 (LOD au-delà de 80 m) reste donc utile **pour les villages**. Proposition : modèles décimés des 6 bâtiments (`lib_v_house1-4`, auberge, forge ; 3 000 à 7 800 triangles chacun) ou volumes en code comme pour les villes au loin.
+- Les mesures de poids des lots précédents étaient en palier low. En medium, la vue près de la ville (taïga) donne 420 000 à 550 000 triangles : l'objectif de 150 000 doit préciser le palier visé.
+
+## 23 déc. : liste du lot 81, tâche 1 « forêts plus légères » : faite
+- `models/tree-lod.js` (nouveau) : version légère (50 à 60 triangles, buissons 20) de chaque arbre, calculée depuis le modèle (silhouette et couleurs gardées). Cactus, arbres morts, rochers, souches : inchangés.
+- `cell.js`, `vegetation/goofy.js`, `builder.js` : un seul maillage par cellule, rangé en [végétation détaillée | reste | simplifiée] ; `index.js` choisit par `setDrawRange` selon la distance au bord de la cellule (80 m low, 110 m medium, 160 m high ; marge 12 m). Aucun appel de rendu en plus. Au loin, herbes et fleurs ne sont plus dessinées.
+- Mesuré sur les mêmes cellules, palier medium, allègement automatique coupé : triangles des cellules visibles 487 741 → 243 523 en (1400, -1500), 516 680 → 251 698 en (1400, 1500), 323 833 → 234 437 en (-1400, -600). Coût : ~3 à 4 k triangles de plus en mémoire par cellule.
+- Piège pour les mesures futures : `game.js` allège la végétation (`setThin`) quand le rendu est lent, donc sans carte graphique deux lancements n'ont pas les mêmes arbres. Comparer dans la même session.
+- Non testé sur Mac : la bascule en roulant (changement de forme à ~110 m) est à juger à l'écran.
+
+## 23 déc. : tâche 2 (ce qui surgit au loin), forêts et villages
+- Les cellules lointaines (au-delà du rayon détaillé, jusqu'à ~475 m en medium) contiennent maintenant les arbres (silhouettes de ~26 triangles) et les villages (maisons en 14 triangles), aux mêmes emplacements que de près. Cachés (`setDrawRange`) dès que la cellule détaillée est affichée. +15 à 24 k triangles, aucun appel de rendu en plus.
+- Pour que ce soient les mêmes arbres : les tirages de taille/teinte sont propres à chaque arbre (un arbre écarté ne décale plus les suivants). Vérifié : 25 000 arbres sur 1 600 cellules, 1 différence. La disposition de la végétation a donc changé par rapport à avant.
+- Les cellules lointaines construites avant l'arrivée des modèles sont refaites comme les proches (`restream`).
+- Pas fait : isolées en bord de route (roadsideHouses) toujours absentes au loin.
+
+## 23 déc. : tâche 3, cailloux, souches et troncs qui flottent : faite
+- Deux causes : `hAt` (végétation) découpait le sol avec une autre diagonale que le maillage dessiné ; et les objets larges étaient posés d'après leur seul centre.
+- `vegetation/goofy.js` : mêmes diagonales que `cell.js`, et `sit()` pose l'objet sur son point d'appui le plus bas (emprise = taille réelle du modèle).
+- Mesure sur 900 cellules (~3 400 objets) : en l'air de plus de 15 cm : 992 avant, 6 après. En contrepartie 8 objets très plats se retrouvent sous le sol.
+
+## 23 déc. : tâche 4, falaises au bord des routes : faite
+- Cause : la route garde sa hauteur lissée au-dessus d'un creux et le raccord au sol se faisait sur 26 m, quel que soit le dénivelé (jusqu'à 28 m).
+- `terrain.js` : largeur du talus = 2,3 × dénivelé, entre 26 et 80 m. La chaussée ne change pas.
+- Points à plus de 42° dus à ce raccord autour des 61 villages : 369 avant, 13 après. Change aussi le relief le long des routes partout ailleurs (talus et tranchées plus doux en montagne).
+
+## 23 déc. : tâche 5, feux tricolores : faite (visuel et collision)
+- `city-lights.js` : croisement central + les deux rues à ±40 m sur l'avenue, cycle 24 s, 7 appels de rendu près d'une ville seulement.
+- Le trafic ne s'arrête pas encore au rouge : demande dans `docs/requests/5-8-feux-tricolores.md`.

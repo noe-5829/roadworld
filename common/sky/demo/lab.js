@@ -41,6 +41,7 @@ export default defineGame({
     ctx = c; THREE = ctx.THREE;
     if (Q.get('quality')) ctx.perf.setQuality(Q.get('quality'));
     sky = createSky(ctx, {
+      ...(Q.get('horizon') === '1' ? { horizon: { heightAt, sea: 0 } } : {}),   // ?horizon=1 : relief lointain (montagnes à 3–10 km)
       ...(Q.get('plan') === 'session' ? { plan: SESSION_PLAN, dayLengthSec: SESSION_CYCLE } : {}),   // ?plan=session : le jour court de Chaos Road et de Libre
       ...(Q.get('night') != null ? { nightLevel: +Q.get('night') } : {}), ...(Q.get('moonlight') != null ? { moonLight: +Q.get('moonlight') } : {}), ...(Q.get('moonh') != null ? { moonHeight: +Q.get('moonh') } : {}),
       style: Q.get('style') === 'flat' ? 'flat' : 'realistic', startHour: +(Q.get('hour') || 12), weather: Q.get('weather') || 'partly',

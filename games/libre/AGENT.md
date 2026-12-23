@@ -86,3 +86,6 @@ Clic droit maintenu = on tourne la vue (comme la souris verrouillée), sans verr
 
 ## Brume courte (essai, 22 déc.)
 `?brume=courte` : `sky.setDrawDistance(1,5 × rayon de détail)`. Désactivé par défaut. Voir `docs/requests/5-9-brume-pop-in.md` pour les mesures.
+
+## Horizon lointain (22 déc.)
+`createSky` reçoit `horizon: { heightAt, sea: SEA }` : montagnes visibles au loin (`common/sky/horizon.js`). La téléportation de la triche appelle `sky.horizon.reset()`.

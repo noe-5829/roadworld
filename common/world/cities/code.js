@@ -18,7 +18,7 @@ export function buildCodeSettlements(env) {
     for (let j = Math.floor((z0 - 320) / S); j <= Math.floor((z0 + cell + 320) / S) + 1; j++) {
       const s = settlementAt(i, j);
       if (!s || s.x + s.r1 < x0 || s.x - s.r1 > x0 + cell || s.z + s.r1 < z0 || s.z - s.r1 > z0 + cell) continue;
-      if (s.kind === 'city') city(env, s); else village(env, s);
+      if (s.kind !== 'city') village(env, s);                     // les villes sont toujours celles de goofy.js (voir index.js) : pas de ville qui change de forme au chargement
     }
   }
 }

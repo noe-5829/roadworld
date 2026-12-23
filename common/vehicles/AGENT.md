@@ -66,6 +66,12 @@ Habitacle propre construit à la première demande (donc **à préchauffer** : p
 ## Physique (préréglages, portés de la v17 et améliorés)
 `arcade` (adhérence forte, drift facile au frein à main, nitro 26 %/s, saut) · `realistic` (accélération limitée par la puissance, sous-virage, perte d'adhérence avec la vitesse, inertie de lacet, masse, pas de nitro, freinage mesuré : ≈ 35 m depuis 52 m/s) · `goofy` (v17 : vol, turbo, nitro ×1,5, braquage immédiat). Facteurs par modèle (`handling` : vitesse, accélération, direction, adhérence, masse) × fiche (`engine`). Hélicoptère : vol stationnaire, tangage à la poussée, lacet libre. Char/bouteur : chenilles, pivotent sur place, tourelle suit `aim`.
 
+## Vue intérieure des `.glb`
+La coque d'un `.glb` n'a qu'une face. `interior.js` ajoute une doublure (mêmes sommets, face arrière, donc déformée avec la voiture ; `paint`, ou `fixed` sans les vitres pour taxi et police), un tableau de bord et un plancher. Les yeux sont à mi-hauteur des vitres (`glb.js`, `interior.eye`).
+
+## Ombre
+Voitures, camions et bus : deux blocs invisibles (`shadow-proxy`, un maillage, 24 triangles) projettent l'ombre, et `paint`, `fixed`, `lamp` n'en projettent plus. Coupée à plus de 125 m et en vue intérieure. `spec.shadowProxy: false` rend l'ancienne ombre. Motos, chars, hélicos : inchangés.
+
 ## Loi de vol
 Décollage et adhérence : loi unique de `common/stunts/AGENT.md` (débattement `travel`, 0,12 m par défaut). Gravité : `realistic` et `explore` 14, `arcade` 30, `goofy` 32. Dégâts d'atterrissage à partir de 10 m/s d'arrivée relative au sol (`impulse = 2 + (landed − 10) × 0,7`).
 `explore` : conduite vive en monde ouvert (68 m/s sur route, sans nitro, `dmgMul` 0,5, PV ×2).

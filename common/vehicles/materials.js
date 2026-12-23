@@ -22,6 +22,7 @@ export function sharedMaterials(THREE, style) {
         : new THREE.MeshPhongMaterial({ color: color(col), vertexColors: true, specular: new THREE.Color(burn ? 0x050505 : 0x2a2a2a), shininess: burn ? 6 : 55 });
       paints.set(key, p); return p;
     },
+    shadow: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),     // ombre simplifiée : invisible, mais projette
     disc: new THREE.MeshBasicMaterial({ color: 0xd5d9de, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),   // disque flou des rotors
     halo: new Map(),
   };

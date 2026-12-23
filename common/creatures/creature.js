@@ -5,6 +5,7 @@
 // Mode « sans maillage » (options._noMesh) : la hiérarchie existe et s'anime mais ne dessine rien ; crowd.js lit
 // `parts` (objet + géométrie partagée) pour dessiner des centaines d'instances en quelques appels de rendu.
 import { bakeParts, mergeBaked, TAU } from './geo.js';
+import { makeFlex, applyFlex, strikePose } from './flex.js';
 import { buildZones } from './combat.js';
 import { createGlbCreature, staticDef } from './glb.js';
 import { batchRigidMeshes } from '../render/index.js';     // pièces rigides → un SkinnedMesh (agent 9) : 1 appel de rendu par créature au lieu de 5 à 12
@@ -136,6 +137,24 @@ export function createCreature(a, b, c) {
     if (C.deadT > corpse) C.removable = true;
   }
 
+  // modèles sans squelette ni pattes découpées (dinosaures) : géométrie propre à la créature, déformée (queue, morsure) quand on la voit de près
+  let flexMesh = null, flexData = null, strikeT = -1, strikeW = 0.6, flexed = false;
+  const canFlex = !noMesh && meta.glbStatic && !limbs.length;
+  function flexStep(dt, sp, moving) {
+    if (strikeT >= 0) strikeT += dt;
+    let pose = strikeT >= 0 ? strikePose(strikeT, strikeW) : null; if (strikeT >= 0 && !pose) strikeT = -1;
+    if (!flexMesh) {
+      const src = meshes.find((m) => m.geometry === baked.body); if (!src) return;
+      if (!baked.flex) baked.flex = makeFlex(baked.body.attributes.position.array);
+      flexData = baked.flex; src.geometry = baked.body.clone(); src.geometry.userData = {}; flexMesh = src;
+    }
+    const tailYaw = (moving ? Math.sin(cycle - 0.9) * 0.16 : 0) + Math.sin(t * 1.3 + seed) * 0.09;
+    const head = pose ? pose.pitch : Math.sin(t * 0.8 + seed) * 0.04, reach = pose ? pose.reach * flexData.headLen * 0.12 : 0;
+    const g2 = flexMesh.geometry, P2 = g2.attributes.position, N2 = g2.attributes.normal;
+    applyFlex(flexData, baked.body.attributes.position.array, baked.body.attributes.normal.array, P2.array, N2.array, head, reach, tailYaw);
+    P2.needsUpdate = true; N2.needsUpdate = true; flexed = true;
+  }
+
   const C = {
     group, model, lod1: baked.lod1 || null, lod1Tris: baked.lod1Tris || 0, id, name: meta.name, kind: meta.kind, look: null, alert: 0,
     zones: baked.zones, hp: meta.hp, maxHp: meta.hp, dead: false, deadT: 0, removable: false, hurt: 0, fallSide: 1, resist: meta.resist, mass: meta.mass, blood: meta.blood, hitKind: meta.kind, onDamage: null, onDeath: null, detail: 0,
@@ -188,6 +207,8 @@ export function createCreature(a, b, c) {
       const Lm = def.length * scale, n = near === undefined ? Math.max(70, Lm * 6) : near, f = far === undefined ? Math.max(260, Lm * 22) : far;   // un grand dinosaure garde son détail plus loin
       C.setDetail(C.dead ? 0 : d < (C.detail === 0 ? n * 1.12 : n) ? 0 : d < f ? 1 : -1);
     },
+    /** Morsure / coup de tête (modèles sans squelette) : la tête s'arme pendant `windup` secondes puis frappe. Sans effet sur les autres créatures. */
+    strike(windup) { if (canFlex) { strikeT = 0; strikeW = Math.max(0.1, windup || 0.6); } },
     setSpeed(v) { C.speed = v; C.anim = v < 0.05 ? 'idle' : v > g.walk * 1.6 ? 'run' : 'walk'; },
     /** Tourne vers une direction monde (dx, dz) : l'avant du modèle est −Z. */
     face(dx, dz) { group.rotation.y = Math.atan2(-dx, -dz); },
@@ -205,6 +226,7 @@ export function createCreature(a, b, c) {
       const gal = isQuad && k === 'trot' ? clamp((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;   // trot → galop
       const wk = isQuad && k === 'trot' ? 1 - clamp((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;   // 1 = allure de pas
       const e = Math.min(1, dt * 6); bk += (C.bank - bk) * e; pt += (C.pitch - pt) * e;
+      if (canFlex) flexStep(dt, sp, moving);
       if (flying) fl += dt * g.flap * (1 - 0.8 * C.glide);
       if (swimming) sw += dt * (2.2 + sp * 2.6);
 
@@ -280,7 +302,7 @@ export function createCreature(a, b, c) {
         if (tGone) tail.scale.set(0, 0, 0);
       }
     },
-    dispose() { if (batch) batch.dispose(); if (group.parent) group.parent.remove(group); },
+    dispose() { if (flexMesh) { flexMesh.geometry.dispose(); flexMesh = null; } if (batch) batch.dispose(); if (group.parent) group.parent.remove(group); },
   };
   if (head) detachables.push({ name: 'head', obj: head, geo: baked.head, gone: false });
   if (tail) detachables.push({ name: 'tail', obj: tail, geo: baked.tail, gone: false });

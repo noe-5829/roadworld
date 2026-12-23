@@ -1063,6 +1063,7 @@
   function buildGarageShopNode(g, articles) {
     let tab = g.vehicles && g.vehicles.length ? "vehicules" : g.equipment && g.equipment.length ? "equipements" : "articles";
     let preview = null;
+    let sel = null;
     const cashEl = h("p", { class: "rw-shop-cash" });
     const tabBar = h("nav", { class: "rw-gs-tabs", attrs: { role: "tablist" } });
     const list = h("div", { class: "rw-gs-list" });
@@ -1071,12 +1072,15 @@
     const equipOf = () => g.equipment || [];
     const apply = (ok, local) => {
       preview = null;
-      if (!ok) return render();
-      if (g.refresh) {
+      if (ok && g.refresh) {
         const r = g.refresh() || {};
         for (const k of ["cash", "vehicleId", "vehicles", "equipment"]) if (r[k] !== void 0) g[k] = r[k];
-      } else local();
+      } else if (ok) local();
       render();
+      if (tab === "vehicules") {
+        const f = panel.querySelector(".rw-gc-act:not([disabled])") || list.querySelector(".rw-gc.is-seen");
+        if (f) f.focus({ preventScroll: true });
+      }
     };
     const hover = (btn, after) => {
       const on = () => {
@@ -1098,57 +1102,105 @@
       text: label,
       on: { click: () => can && onClick() }
     }), after);
-    function renderStats() {
-      clear(panel);
-      const v = cur();
-      const before = totals(v, equipOf());
-      const after = preview || before;
-      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }));
-      for (const [k, label] of STATS) {
+    function bars(before, after) {
+      return STATS.map(([k, label]) => {
         const b = before[k], a = after[k], lo = Math.min(a, b), d = Math.abs(a - b);
-        panel.append(h(
+        return h(
           "div",
           { class: "rw-gs-stat" },
           h("span", { class: "rw-gs-label", text: label }),
           h("div", { class: "rw-gs-bar" }, h("i", { class: "f", style: { width: lo + "%" } }), d ? h("i", { class: "d " + (a > b ? "up" : "down"), style: { left: lo + "%", width: d + "%" } }) : null),
           h("span", { class: "rw-gs-num" + (a > b ? " is-up" : a < b ? " is-down" : ""), text: a === b ? String(b) : b + " \u2192 " + a })
+        );
+      });
+    }
+    function renderStats() {
+      if (tab === "vehicules") return renderDetail();
+      clear(panel);
+      const v = cur();
+      const before = totals(v, equipOf());
+      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }), ...bars(before, preview || before));
+    }
+    const selected = () => (g.vehicles || []).find((v) => v.id === sel) || cur();
+    const rarOf = (v) => v.rarity ? RARITY[rarityKey(v.rarity)] : null;
+    const maxed = (v) => !!v.maxLevel && (v.level || 1) >= v.maxLevel;
+    const stateOf = (v) => v.id === g.vehicleId ? "Choisie" : v.owned ? "\xC0 toi" : v.locked ? v.note || "Verrouill\xE9e" : fmt(v.price);
+    const look = (v) => {
+      sel = v.id;
+      for (const t of list.querySelectorAll(".rw-gc")) t.classList.toggle("is-seen", t.dataset.id === String(v.id));
+      renderDetail();
+    };
+    function vehicleGrid() {
+      const seen = selected();
+      for (const v of sortByRarity(g.vehicles || [])) {
+        const mine = v.id === g.vehicleId, rar = rarOf(v);
+        list.append(h(
+          "button",
+          {
+            class: "rw-gc" + (mine ? " is-current" : "") + (seen && v.id === seen.id ? " is-seen" : "") + (v.owned ? " is-owned" : "") + (!v.owned && v.locked ? " is-locked" : ""),
+            style: rar ? { "--rar": rar.color } : {},
+            attrs: { type: "button", "data-id": String(v.id), "aria-label": v.name + (rar ? ", " + rar.label : "") + ", " + stateOf(v) },
+            on: { focus: () => look(v), click: (e) => {
+              look(v);
+              if (e.detail === 0) {
+                const a = panel.querySelector(".rw-gc-act:not([disabled])");
+                if (a) a.focus({ preventScroll: true });
+              }
+            } }
+          },
+          h("b", { class: "rw-gc-name", text: v.name }),
+          h("span", { class: "rw-gc-state" }, h("span", { text: stateOf(v) }), v.owned && v.maxLevel ? h("span", { text: (v.level || 1) + "/" + v.maxLevel }) : null)
         ));
       }
     }
-    function vehicleRows() {
-      for (const v of sortByRarity(g.vehicles || [])) {
-        const mine = v.id === g.vehicleId;
-        const eq = equipOf();
-        const actions = [];
-        if (!v.owned) actions.push(button("Acheter " + fmt(v.price), g.cash >= v.price, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
+    function renderDetail() {
+      clear(panel);
+      const v = selected(), c = cur();
+      if (!v) {
+        panel.append(h("h3", { class: "rw-section", text: "Aucun v\xE9hicule" }));
+        return;
+      }
+      const eq = equipOf(), mine = v.id === g.vehicleId, rar = rarOf(v);
+      const next = mine && !maxed(v) && v.statsNext ? totals({ ...v, stats: v.statsNext }, eq) : null;
+      let act = null, why = "";
+      const buy = (price) => g.cash >= price ? "" : "Il te manque " + fmt(price - g.cash);
+      if (!v.owned) {
+        why = v.locked ? (v.note || "Verrouill\xE9e") + " requis" : buy(v.price);
+        act = ["Acheter " + fmt(v.price), !why, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
           v.owned = true;
           g.cash -= v.price;
-        }), () => totals(v, eq)));
-        else if (!mine) actions.push(button("Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
+        })];
+      } else if (!mine) {
+        act = ["Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
           g.vehicleId = v.id;
-        }), () => totals(v, eq)));
-        else actions.push(h("span", { class: "rw-sub", text: "Choisi" }));
-        if (v.owned && mine) {
-          const maxed = v.maxLevel && (v.level || 1) >= v.maxLevel;
-          actions.push(maxed ? h("span", { class: "rw-sub", text: "Niveau max" }) : button(
-            "Am\xE9liorer " + fmt(v.upgradePrice),
-            g.cash >= v.upgradePrice,
-            () => apply(g.onUpgrade && g.onUpgrade(v), () => {
-              v.level = (v.level || 1) + 1;
-              if (v.statsNext) v.stats = v.statsNext;
-              g.cash -= v.upgradePrice;
-            }),
-            () => totals({ ...v, stats: v.statsNext || v.stats }, eq)
-          ));
-        }
-        const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
-        list.append(h(
-          "div",
-          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") + (rar ? " has-rar" : ""), style: rar ? { "--rar": rar.color } : {} },
-          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null, h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
-          h("span", { class: "rw-gs-actions" }, actions)
-        ));
+        })];
+      } else if (maxed(v)) {
+        why = "Niveau maximum";
+      } else {
+        why = buy(v.upgradePrice);
+        act = ["Am\xE9liorer " + fmt(v.upgradePrice), !why, () => apply(g.onUpgrade && g.onUpgrade(v), () => {
+          v.level = (v.level || 1) + 1;
+          if (v.statsNext) v.stats = v.statsNext;
+          g.cash -= v.upgradePrice;
+        })];
       }
+      panel.append(...[
+        h("h3", { class: "rw-section rw-gc-title", text: v.name }),
+        h(
+          "div",
+          { class: "rw-gc-meta", style: rar ? { "--rar": rar.color } : {} },
+          rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null,
+          v.maxLevel ? h(
+            "span",
+            { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + (v.level || 1) + " sur " + v.maxLevel } },
+            Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < (v.level || 1) ? "on" : "" }))
+          ) : null
+        ),
+        act ? h("button", { class: "rw-btn rw-btn--small rw-gc-act" + (act[1] ? "" : " rw-btn--secondary"), attrs: { type: "button", ...act[1] ? {} : { disabled: "" } }, text: act[0], on: { click: () => act[1] && act[2]() } }) : null,
+        why ? h("p", { class: "rw-gc-why", text: why }) : null,
+        h("p", { class: "rw-gc-cap", text: mine ? next ? "Au niveau suivant" : "Ta voiture" : "Compar\xE9e \xE0 ta voiture" }),
+        ...bars(mine ? totals(v, eq) : totals(c, eq), mine ? next || totals(v, eq) : totals(v, eq))
+      ].filter(Boolean));
     }
     function equipmentRows() {
       const v = cur();
@@ -1188,14 +1240,32 @@
         preview = null;
         render();
       } } }));
+      const keep = list.scrollTop;
       clear(list);
-      if (tab === "vehicules") vehicleRows();
+      list.classList.toggle("is-grid", tab === "vehicules");
+      if (tab === "vehicules") vehicleGrid();
       else if (tab === "equipements") equipmentRows();
       else if (articles) list.append(articles);
       renderStats();
       panel.hidden = tab === "articles";
+      list.scrollTop = keep;
     }
+    list.addEventListener("keydown", (e) => {
+      const t = [...list.querySelectorAll(".rw-gc")], i = t.indexOf(document.activeElement);
+      if (i < 0) return;
+      const cols = t.filter((x) => x.offsetTop === t[0].offsetTop).length || 1;
+      const n = t[i + ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key] || 0)];
+      if (!n || n === t[i]) return;
+      e.preventDefault();
+      e.stopPropagation();
+      n.focus();
+      n.scrollIntoView({ block: "nearest" });
+    });
     render();
+    requestAnimationFrame(() => {
+      const t = list.querySelector(".rw-gc.is-current");
+      if (t) list.scrollTop = Math.max(0, t.offsetTop - (list.clientHeight - t.offsetHeight) / 2);
+    });
     return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list, panel));
   }
   var STATS, fmt, clamp2;

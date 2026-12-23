@@ -204,7 +204,7 @@ export function bakeScene(THREE, scene, entry) {
   const interior = hasGlass
     ? { hasCabin: true, cabW: gx * 2, zmin: gz0, zmax: gz1, top: gy1, belt: gy0, roofZ0: rz0, roofZ1: rz1, eye: null }
     : { hasCabin: false, cabW: bb.x * 1.6, eye: [-bb.x * 0.2, H * 0.7, bb.zmin + L * 0.3] };
-  if (hasGlass) interior.eye = [-gx * 0.4, Math.min(gy0 + 0.3 * s, gy1 - 0.45 * s + 0.12), Math.min(Math.max(rz0 + 0.55 * s, gz0 + 0.9 * s), gz1 - 0.45 * s)];
+  if (hasGlass) interior.eye = [-gx * 0.4, gy0 + 0.5 * (gy1 - gy0), Math.min(rz0 + 0.3 * s, gz1 - 0.45 * s)];   // yeux à mi-hauteur des vitres, près du bord du pavillon
   // capot : dessus de la partie avant ; ancrage des flammes
   let hy = 0, hz = 0, hn = 0;
   for (const t of T) { const c = cen(t); if (c[2] < bb.zmin + 0.38 * L && c[2] < (hasGlass ? gz0 : bb.zmin + 0.3 * L) && Math.abs(c[0]) < 0.4 * bb.x && t.N[1] > 0.5) { hy = Math.max(hy, c[1]); hz += c[2]; hn++; } }

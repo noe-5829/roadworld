@@ -4,16 +4,16 @@
   {
    "n": 1,
    "role": "Monde commun",
-   "livraison": "agent-1_(viaducs-evalues)_2026-12-22_17h58",
+   "livraison": "agent-1_(taches-1-a-5)_2026-12-23_09h41",
    "etat": "fusionnée",
-   "note": "On garde la largeur de 5,2 m, pas de ponts ni de viaducs, et oui aux arbres lointains plus légers."
+   "note": "Ton zip est fusionné (lot 87)."
   },
   {
    "n": 2,
    "role": "Cœur de Chaos Road",
-   "livraison": "agent-2_(sauvegarde-migration-…-helico)_2026-12-21_21h30",
+   "livraison": "agent-2_(herbivores-raretes-commandes-prix-armes)_2026-12-23_14h00",
    "etat": "fusionnée",
-   "note": "Série ×3 parfaite, export/import de sauvegarde oui (l'agent 10 fait le bouton), hélico inchangé."
+   "note": "Ton zip est fusionné (lot 87)."
   },
   {
    "n": 3,
@@ -32,30 +32,30 @@
   {
    "n": 5,
    "role": "Ciel, météo, lumière",
-   "livraison": "agent-5_(brume-horizon-nuit-triche)_2026-12-22_07h03",
-   "etat": "fusionnée, anneau de montagnes attendu",
-   "note": "Oui aux montagnes lointaines dans Libre : livre-les dans un zip complet."
+   "livraison": "agent-5_(ciel-nuit-montagnes)_2026-12-23_08h46",
+   "etat": "fusionnée",
+   "note": "Ton zip est fusionné (lot 87)."
   },
   {
    "n": 6,
    "role": "Garage, HUD, manette",
-   "livraison": "agent-6_(raretes-garage-hud-manette-tactile)_2026-12-22_17h06",
+   "livraison": "agent-6_(garage-clair-etoiles)_2026-12-23_08h42",
    "etat": "fusionnée",
-   "note": "Ordinateur seulement (ni téléphone ni portrait). Ne remonte pas l'aide du HUD. Les menus de pause et de triches sont à l'agent 10."
+   "note": "Ton zip est fusionné (lot 87)."
   },
   {
    "n": 7,
    "role": "Créatures",
-   "livraison": "agent-7_(consolidation-lot78)_2026-12-22_11h48",
+   "livraison": "agent-7_(reactions-troupeaux-et-precedents)_2026-12-23_08h28",
    "etat": "fusionnée",
-   "note": "Les gros herbivores meurent et abîment la voiture, puis la démo qui plante."
+   "note": "Ton zip est fusionné (lot 87)."
   },
   {
    "n": 8,
    "role": "Véhicules et physique",
-   "livraison": "livraison-08d1-vehicules",
+   "livraison": "livraison-08d4-vehicules",
    "etat": "fusionnée",
-   "note": "Go pour la vue intérieure (route visible à travers le capot)."
+   "note": "Ton zip est fusionné (lot 87)."
   },
   {
    "n": 9,

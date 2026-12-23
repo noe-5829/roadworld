@@ -52,6 +52,13 @@ export class MeshBuilder {
     }
     this.n += t.n;
   }
+  /** Ajoute à la suite tous les triangles d'un autre constructeur. */
+  append(o) {
+    this.grow(o.n);
+    const at = this.n * 3, end = o.n * 3;
+    this.pos.set(o.pos.subarray(0, end), at); this.nor.set(o.nor.subarray(0, end), at); this.col.set(o.col.subarray(0, end), at);
+    this.n += o.n;
+  }
   /** Comme tri() mais le sens est corrigé pour que la face regarde à l'opposé du point `inside` (formes fermées). */
   triOut(a, b, c, col, inside) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];

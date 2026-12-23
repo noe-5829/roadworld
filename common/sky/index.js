@@ -7,6 +7,7 @@ import { createBiomeClimate } from './biomes.js';
 import { createClock } from './plan.js';
 import { createPalette, isSrgbOut } from './palette.js';
 import { createDome } from './dome.js';
+import { createHorizon } from './horizon.js';
 import { createStars } from './stars.js';
 import { createFlatClouds } from './flatclouds.js';
 import { createShadowRig } from './shadows.js';
@@ -33,7 +34,7 @@ const FALLBACK_TIER = { shadowMapSize: 1024, shadowDistance: 80, viewDistance: 5
  * @param {{style?:'realistic'|'flat', dayLengthSec?:number, startHour?:number, plan?:Array<{hour:number,at?:number,sec?:number}>,
  *   weather?:string, weatherAuto?:boolean|object, weatherSeed?:number, precipitation?:boolean,
  *   stars?:boolean, clouds?:boolean, cloudCover?:number, shadows?:boolean, shadowsHalfRate?:boolean, fog?:boolean, fogRange?:boolean,
- *   sunAzimuth?:number, moonPhase?:number, sunIntensity?:number, hemiIntensity?:number, nightLevel?:number, moonLight?:number, moonHeight?:number, autoFollow?:boolean, toneMapped?:boolean}} opts
+ *   sunAzimuth?:number, moonPhase?:number, sunIntensity?:number, hemiIntensity?:number, nightLevel?:number, moonLight?:number, moonHeight?:number, horizon?:{heightAt:(x:number,z:number)=>number, sea?:number}, autoFollow?:boolean, toneMapped?:boolean}} opts
  */
 export { createHeadlightBeams } from './beams.js';
 export { BIOME_CLIMATES } from './biomes.js';
@@ -63,6 +64,8 @@ export function createSky(ctx, opts = {}) {
   const dome = createDome(ctx, { flat, cloudQuality: flat || !cloudsOn ? 0 : (opts.cloudQuality ?? CLOUDQ[quality()] ?? 2), srgbOut: pal.srgb });
   if (opts.toneMapped === false) dome.mesh.material.toneMapped = false;   // couleurs du ciel exactes même si le rendu a un tone mapping (léger raccord avec le brouillard)
   group.add(dome.mesh);
+  const horizon = opts.horizon && typeof opts.horizon.heightAt === 'function' ? createHorizon(ctx, { ...opts.horizon, srgb: pal.srgb }) : null;   // relief lointain (voir horizon.js)
+  if (horizon) ctx.scene.add(horizon.mesh);
   const stars = opts.stars === false ? null : createStars(ctx, { count: 1400 });
   if (stars) { group.add(stars.points); stars.uniforms.uSharp.value = flat ? 1 : 0; stars.setCount(STARS[quality()] || 1000); if (!flat && cloudsOn) stars.link(dome.uniforms); }   // étoiles cachées par les nuages et la lueur de la lune
   const flatClouds = flat && cloudsOn ? createFlatClouds(ctx) : null;
@@ -247,6 +250,8 @@ export function createSky(ctx, opts = {}) {
     get daylight() { return daylight; },
     /** Lumière réellement disponible (jour × météo) : à utiliser pour allumer les phares. */
     get brightness() { return brightness; },
+    /** Anneau de relief lointain (ou null) : `horizon.reset()` après une téléportation, `horizon.setVisible(false)` pour le couper. */
+    horizon,
     get hour() { return clock.hour; },
     get phase() { return phase; },
     get dayLengthSec() { return clock.dayLengthSec; },
@@ -281,6 +286,7 @@ export function createSky(ctx, opts = {}) {
       U.uWind.value.set(0.004 + 0.012 * weather.wind, 0.0015 + 0.004 * weather.wind);   // les nuages vont plus vite quand il y a du vent
       if (dirty || (++count % 3) === 0) {                       // l'état change lentement : 20 mises à jour/s suffisent
         refresh();
+        if (horizon) { const ce = ctx.camera.matrixWorld.elements; const Wp = weather.params; horizon.update({ x: ce[12], y: ce[13], z: ce[14] }, fogCol, daylight * (1 - 0.6 * Wp.overcast), clamp(Wp.fog * (1 - 0.7 * Wp.overcast), 0, 1)); }   // temps bouché : montagnes plus sombres et noyées
         if (stars) stars.uniforms.uRot.value.makeRotationAxis(starAxis, clock.u * Math.PI * 2);
       }
       if (stars) stars.uniforms.uTime.value = elapsed % 1000;
@@ -305,6 +311,7 @@ export function createSky(ctx, opts = {}) {
       offs.forEach((off) => off && off());
       ctx.scene.remove(group);
       rig.dispose(); dome.dispose();
+      if (horizon) { ctx.scene.remove(horizon.mesh); horizon.dispose(); }
       if (stars) stars.dispose();
       if (flatClouds) flatClouds.dispose();
       if (precip) precip.dispose();

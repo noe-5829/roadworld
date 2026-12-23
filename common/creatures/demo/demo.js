@@ -81,7 +81,7 @@ function buildGallery() {
   fieldMode = false; runMode = 'gallery'; clearWorld();
   const all = st.biome === 'all' && !st.focus, blocks = [], list = st.biome === 'all' ? BIOME_IDS : [st.biome];
   for (const b of list) {
-    const ids = b === 'ambient' ? listCreatures({ kind: 'ambient' }).map((c) => c.id) : [...listCreatures({ biome: b, kind: 'animal' }).filter((c) => !c.glb), ...listCreatures({ biome: b, kind: 'monster' })].map((c) => c.id);   // les animaux de la bibliothèque ont leur propre onglet (chargement à la demande)
+    const ids = b === 'ambient' ? listCreatures({ kind: 'ambient' }).map((c) => c.id) : [...listCreatures({ biome: b, kind: 'animal' }).filter((c) => !c.glb), ...listCreatures({ biome: b, kind: 'monster' }).filter((c) => !c.glb)].map((c) => c.id);   // les animaux de la bibliothèque ont leur propre onglet (chargement à la demande)
     if (!all && b !== 'ambient') ids.push('spider');
     blocks.push({ b, ids });
   }

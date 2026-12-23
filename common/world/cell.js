@@ -23,7 +23,7 @@ export function createCellBuilder(ctx, deps) {
   return function* build(cx, cz) {
     const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;     // version des modèles au DÉBUT de la construction
     const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T, excl: [], G: deps.gtemplates, M: deps.models, N, STEP };
+    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T, excl: [], G: deps.gtemplates, M: deps.models, far: !!deps.far, N, STEP };
     // 1) hauteurs (grille avec marge, pour des normales sans couture entre cellules)
     const H = new Float32Array(M * M);
     for (let j = 0; j < M; j++) {
@@ -68,21 +68,39 @@ export function createCellBuilder(ctx, deps) {
     if (F.signs !== false && !deps.far) roadsideSigns(env);
     if (F.houses !== false && !deps.far && F.villages) roadsideHouses(env);
     // 5) villes, villages, sites, décor du jeu (hooks.decorate)
-    if (F.villages) buildSettlements(env);
+    if (deps.far) env.deco = new MeshBuilder(256);                   // arbres et villages lointains : cachés dès que la cellule détaillée est là
+    if (F.villages || (deps.far && F.silhouettes)) buildSettlements(env);
     yield;
     if (F.sites) makeSites(env, h);
     if (deps.decorate) deps.decorate(env, h);
     yield;
     // 6) végétation
     env.far = !!deps.far;
-    if (F.vegetation) scatterGoofy(env, h, (ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1) * prof.vegetation * (deps.thin ? deps.thin() : 1), deps.gtemplates);
+    const np = deps.nearProfile || prof, density = (ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1) * np.vegetation * (deps.thin ? deps.thin() : 1);
+    if (F.vegetation && !deps.far) { env.vf = new MeshBuilder(8192); env.vl = new MeshBuilder(1024); scatterGoofy(env, h, density, deps.gtemplates); }
+    if (F.vegetation && deps.far) {                                  // mêmes hauteurs que la cellule détaillée (grille fine, calculée à la demande)
+      const res = np.res, step = CELL / res, memo = new Map();
+      const hn = (i, j) => { const k = j * 1000 + i; let v = memo.get(k); if (v === undefined) memo.set(k, v = heightAt(x0 + i * step, z0 + j * step)); return v; };
+      // posés au plus bas du relief fin et du relief grossier dessiné au loin : un arbre enfoncé ne se voit pas, un arbre en l'air si
+      scatterGoofy({ ...env, b: env.deco, N: res, STEP: step, ground: (lx, lz) => meshAt(H, M, STEP, lx, lz) }, hn, density, deps.gtemplates);
+    }
     // 7) objets Three
     const group = new THREE.Group();
-    const mesh = new THREE.Mesh(b.build(THREE), mat.world);
+    // géométrie : [végétation détaillée | tout le reste | végétation simplifiée] ; de près on dessine les deux premiers blocs, de loin les deux derniers
+    let all = b, lod = null, ground = 0;
+    if (env.deco && env.deco.n) { ground = b.n; b.append(env.deco); }      // vue lointaine : [terrain | arbres et villages]
+    if (env.vf && env.vf.n) {
+      lod = { detail: env.vf.n, base: b.n, far: env.vl.n };
+      all = env.vf; all.append(b); all.append(env.vl);
+    }
+    const geo = all.build(THREE);
+    if (lod) { geo.userData.lod = lod; geo.setDrawRange(0, lod.detail + lod.base); }
+    if (ground) geo.userData.ground = ground;
+    const mesh = new THREE.Mesh(geo, mat.world);
     mesh.castShadow = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
     group.add(mesh);
     if (win.n) { const w = new THREE.Mesh(win.build(THREE), mat.windows); w.matrixAutoUpdate = false; group.add(w); }
-    group.userData.tris = b.n / 3 + win.n / 3; if (gv) { group.userData.genSet = gv.set; group.userData.genNat = gv.nat; }
+    group.userData.tris = (lod ? lod.detail + lod.base : b.n) / 3 + win.n / 3; if (gv) { group.userData.genSet = gv.set; group.userData.genNat = gv.nat; }
     group.userData.colliders = { circles: env.circles, boxes: env.boxes, wedges: env.wedges };
     deps.colliders.set(cx, cz, group.userData.colliders);
     if (deps.lamps && env.lamps.length) deps.lamps.set(cx + ',' + cz, env.lamps);

@@ -157,10 +157,12 @@ export const threats = createThreats({
   },
 });
 const setLabel = (E) => E.label.userData.set((E.kind === 'boss' ? 'BOSS ' : 'ARAIGNÉE ') + E.hp + '/' + E.maxhp);
+// dinosaures monstres de biome : PV « d'avant » (tirs de canon pour les abattre) et récompense par espèce ; la vitesse vient du module (META walk/run de chaque espèce)
+const DINO_HP = { lib_raptor: 2, lib_trex: 5, lib_triceratops: 5, lib_stegosaurus: 6, lib_apatosaurus: 9 };
 export function adopt(m, kind, name) {                           // proxy dans `ents` pour une menace du module
-  const cr = m.cr, base = LEGACY[kind], hp = Math.ceil(base.hp * (GS.diff || 1));
+  const cr = m.cr, base = LEGACY[kind], dino = kind === 'wildmon' ? DINO_HP[m.type] : 0, hp = Math.ceil((dino || base.hp) * (GS.diff || 1));
   const E = { kind, g: new THREE.Object3D(), cr, th: m, legs: [], arms: [], label: null, x: m.x, z: m.z, y: cr.group.position.y, yaw: m.h, tyaw: m.h, t: 0, hitCd: 0, ph: 0, hop: 0,
-    r: Math.max(2, cr.info.radius * 1.1), spd: 0, hp, maxhp: hp, dmgUnit: cr.maxHp / hp, reward: Math.round(base.reward * (GS.rewardK || 1)), name };
+    r: Math.max(2, cr.info.radius * 1.1), spd: 0, hp, maxhp: hp, dmgUnit: cr.maxHp / hp, reward: Math.round((dino ? 120 + 30 * dino : base.reward) * (GS.rewardK || 1)), name };
   if (kind !== 'wildmon') { E.label = labelSprite('', kind === 'boss' ? '#f87171' : '#c4a3ff'); E.label.position.set(0, cr.info.height + 1.6, 0); cr.group.add(E.label); setLabel(E); }
   const prev = cr.onDamage;
   cr.onDamage = (a, info) => { if (prev) prev(a, info); E.hp = Math.max(0, Math.ceil(cr.hp / E.dmgUnit)); if (E.label) setLabel(E); };

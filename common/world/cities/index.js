@@ -8,6 +8,7 @@ import { hash2 } from '../noise.js';
 import { HOUSES, TILE } from '../models/catalog.js';
 import { buildCodeSettlements } from './code.js';
 import { goofyCity, picketFence } from './goofy.js';
+import { farModels } from '../models/tree-lod.js';
 
 export const P = 60;                                         // pas des rues d'une ville : 6 tuiles (rue d'une tuile + îlot de 5)
 const SLAB = lin(0xb9b7ae), LAWN = lin(0x78b052), PARK = lin(0x6aa84b), SOIL = lin(0x9b8a63);
@@ -15,14 +16,15 @@ const Y0 = 0.14;
 
 export function buildSettlements(env) {
   const M = env.M;
-  if (env.far) return;
-  if (!M || !M.ready || !M.has('straight') || !M.has('crossroad') || !M.has('house_a')) return buildCodeSettlements(env);
+  const ready = !!(M && M.ready && M.has('straight') && M.has('crossroad') && M.has('house_a'));
+  if (!ready && !env.far) buildCodeSettlements(env);                 // villages de secours en code tant que les modèles ne sont pas là
   const { x0, z0, cell } = env;
   for (let i = Math.floor((x0 - 320) / S); i <= Math.floor((x0 + cell + 320) / S) + 1; i++) {
     for (let j = Math.floor((z0 - 320) / S); j <= Math.floor((z0 + cell + 320) / S) + 1; j++) {
       const s = settlementAt(i, j);
       if (!s || s.x + s.r1 < x0 || s.x - s.r1 > x0 + cell || s.z + s.r1 < z0 || s.z - s.r1 > z0 + cell) continue;
-      if (s.kind === 'city') { try { goofyCity(env, s); } catch (e) { console.error('[ville] ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } } else village(env, s);
+      // la ville de Goofy est en code : elle ne dépend d'aucun modèle, on la dessine dès la première image (et en silhouette au loin)
+      if (s.kind === 'city') { try { goofyCity(env, s); } catch (e) { console.error('[ville] ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } } else if (ready) village(env.far ? { ...env, b: env.deco, M: farModels(M) } : env, s);
     }
   }
 }

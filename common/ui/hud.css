@@ -120,3 +120,5 @@
 .h-hint { white-space: normal; width: max-content; max-width: calc(100vw - var(--u) * 4); text-align: center; }
 /* aide courte : posée AU-DESSUS de la rangée basse (vie · vitesse · nitro), elle ne recouvre plus la vitesse (agent 6) */
 .rw-hud .h-hint { bottom: calc(var(--u) * 7); max-width: min(calc(var(--u) * 90), calc(100vw - var(--u) * 4)); }
+/* étoile vide : fond sombre pour rester lisible sur un ciel clair ou des nuages (agent 6) */
+.rw-stars .rw-star:not(.is-on) polygon { fill: rgba(18, 18, 14, .5); }

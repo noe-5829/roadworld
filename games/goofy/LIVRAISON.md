@@ -1,3 +1,36 @@
+# MESSAGE POUR LE CHEF (agent 2, tâches 2 à 5, 23 déc.) : ce zip contient aussi l'ÉQUILIBRAGE et les ARMES (pas encore dans `main`)
+**Fait**
+- **Tâche 2, gros herbivores** : chaque dinosaure a son nom et sa récompense affichés au-dessus de lui (Vélociraptor 600, Parasaurolophus 800, Tricératops 1 500, Stégosaure 1 600, Tyrannosaure 2 500, Apatosaure 4 000, × bonus de niveau). Avant, un chemin d'apparition payait 120 $ pour tous. Testé : T-rex tué → +2 500 $.
+- **Tâche 3, raretés** : les cinq niveaux sont utilisés ; « mythique » est une liste explicite dans `economy/prices.js` (le catalogue n'a pas `mythic`, demande écrite). `tools/test-prix.mjs` : 86 vérifications.
+- **Tâche 4, libellés des flèches** : écran Commandes en français (`player/commands.js`), à jour : flèches = figures, armes ; la ligne périmée « G : un truc goofy » disparaît. `shop/shop.js` n'est pas modifié.
+**Pas fait**
+- **Tâche 5** : l'agent 14 n'a encore rien demandé côté cœur ; ce que le cœur fournit déjà est décrit dans `docs/requests/2-coordination-police-trafic-allegement.md`.
+- Parasaurolophus : sa récompense est prête, mais il n'apparaît dans aucun biome.
+- Dégâts à la voiture par les gros animaux : tâche de l'agent 7.
+**À savoir** : `economy/wildlife.js` (agent 7) n'est importé par personne, le code actif est sa copie dans `economy-2.js` : voir `docs/requests/2-herbivores-et-raretes.md`.
+**Ma liste est finie. Trois grosses tâches proposées** : A. missions et contrats avec récompenses ; B. écran de progression (records, collection, prochain objectif) ; C. mesurer les vrais gains en jeu (compteur $/min dans la sauvegarde) pour recaler les prix sur des chiffres réels.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, équilibrage des prix, 23 déc.) : ce zip contient aussi les ARMES (livraison précédente, pas encore dans `main`)
+**Fait** (tâche 1) : nouveaux prix dans `economy/prices.js` (module unique lu par le jeu et le simulateur). Avec 2 000 $/min au niveau 1 : 1re amélioration à 3 min, un véhicule toutes les 11 min en médiane (7 à 21) sur le parcours de référence, véhicule le plus cher à 3 h 10, Bolide X à 4 h 24 (son verrou « 5 h de jeu » de `cannon/` est inchangé). Tableau complet : `docs/TRAVAIL/agent-2.md`.
+Avant → après : amélioration 1 : 300 → 8 000 $ (puis × 1,4) ; kart 600 → 17 000 $ ; légendaire la plus chère 304 000 → 66 500 $ ; blindage 3 000 → 10 000 ; moteur 25 000 → 30 000 ; canon 100 000 → 60 000 ; Bolide X 1 000 000 → 250 000 ; mitrailleuse 20 000 ; lance-roquettes 60 000 → 45 000.
+**Limite** : le gain de 2 000 $/min est une hypothèse, pas une mesure ; à 1 000 $/min tout est deux fois plus lent. Les sauvegardes existantes gardent leur argent et leurs achats.
+**Pas fait** : tâches 2 à 5 (herbivores, raretés, libellés des flèches, police) : dans cet ordre à la suite.
+**Question** : en jouant, combien gagnes-tu à peu près en 10 minutes ? Si c'est loin de 20 000 $, je recale tout avec un seul réglage.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, armes de Chaos Road, 21 déc. 22h30) : ce zip contient aussi toutes les livraisons précédentes (sauvegarde, série, simulateur, flèches, hélico)
+**Fait** (ligne « Armes dans Chaos Road » de `DEMANDES-A-FAIRE.md`, agents 8 et 2 ; partie cœur)
+- `player/weapons.js` (nouveau) : **mitrailleuse** (20 000 $, niveau 3, 11 tirs/s, réserve 100) et **lance-roquettes** (60 000 $, niveau 5, réserve 6, explosion de zone). **G** tirer (maintenir), **T** arme suivante ; petite aide à la visée (≈ 6°) sur police, agents, bêtes et boss ; les munitions se rechargent seules ; compteur en bas à gauche.
+- Achat dans le menu Échap → Boutique → Équipements ; « Équiper » / « Retirer » ; « Tout débloquer » les donne ; sauvegardé (`save.weapons`, validé par `migrate.js`).
+- Tests navigateur : mitrailleuse 260 → 120 PV sur un fourgon, roquettes −70 PV par tir, achat réel par le menu (90 000 → 70 000 $), « Retirer » range l'arme, 0 erreur. `test-save` 58 OK, `check-imports`, `check-licenses`, smoke OK.
+**Pas fait** : lames/pointes et canon amélioré (`cannon/` = agent 8, demande `docs/requests/2-armes-agent8-et-boutique.md`) ; son des tirs (`gunshot` est vide dans `audio/`) ; tir à pied (personnage = agent 8). La boutique a un défaut d'affichage (texte recouvert par les boutons), signalé dans la demande.
+**Questions**
+1. Touches G / T : ça te va ? (le clic souris tirerait aussi sur les menus, je l'ai évité.)
+2. Prix 20 000 / 60 000 $ : à ajuster avec ton gain par minute, toujours attendu.
+
+---
+
 # MESSAGE POUR LE CHEF (agent 2, tâche C « sauvegarde et CPU », 21 déc. 21h30) : ce zip contient aussi les livraisons précédentes (série de cascades, simulateur, flèches, hélico)
 **Fait**
 - **Sauvegarde versionnée** : `games/goofy/save/migrate.js` (`SAVE_VERSION = 2`, pur JavaScript). `player-1.js` y passe la clé `progress` au chargement : chaque champ est validé (type, bornes, `NaN`/infini, tableaux, objets), une valeur abîmée revient à sa valeur par défaut au lieu de planter, les clés inconnues sont gardées, les anciennes sauvegardes sont converties (v0 : `step` → `carLv.evo` ; v1 → v2 : `stunts`). Pour ajouter une migration : `SAVE_VERSION + 1` et une ligne dans `MIGRATIONS`. Le noyau (`common/core/save.js`) garde son enveloppe et sa copie de secours : je n'y touche pas.
