@@ -1,6 +1,7 @@
 // Groupe de modules (62-shop.js, wildlife.js) : moins de requêtes au chargement. Voir AGENT.md.
+import { DINO_REWARD, EQUIP_PRICE } from './prices.js';
 import { GS, host } from '../engine/shared.js';
-import { ents, pushCreature, spawnBoss, spawnChaos, spawnGabriel, spawnMeteors } from '../bosses/bosses.js';
+import { adoptPlan, ents, pushCreature, spawnBoss, spawnChaos, spawnGabriel, spawnMeteors } from '../bosses/bosses.js';
 import { $ } from '../player/player-1.js';
 import { BIOMES, createBiomeTracker, createCreature, isLoaded, loadLibrary, planSpawn, setBiomeAlias } from '../../../common/creatures/index.js';
 import { ROAD_HALF, WATER, roadOffset, surfaceAt } from '../world/world-1.js';
@@ -15,10 +16,10 @@ export const SHOP = [
   { n: 'Pluie de météores', cost: 400, fn: spawnMeteors },
   { n: 'Boss', cost: 500, fn: spawnBoss },
   { n: 'Chaos total', cost: 600, fn: spawnChaos },
-  { n: 'Blindage', cost: 3000, fn: () => GS.buyArmor(), own: () => GS.armorOn },
-  { n: 'Moteur renforcé', cost: 25000, fn: () => GS.buyEngine(), own: () => GS.engineOn },
-  { n: 'Canon automatique', cost: 100000, fn: () => GS.buyCannon(), own: () => GS.cannonOn },
-  { n: 'Bolide X', cost: 1000000, gate: () => GS.bolideGate(), fn: () => GS.buyBolide(), own: () => GS.levOn },
+  { n: 'Blindage', cost: EQUIP_PRICE.armor, fn: () => GS.buyArmor(), own: () => GS.armorOn },
+  { n: 'Moteur renforcé', cost: EQUIP_PRICE.engine, fn: () => GS.buyEngine(), own: () => GS.engineOn },
+  { n: 'Canon automatique', cost: EQUIP_PRICE.cannon, fn: () => GS.buyCannon(), own: () => GS.cannonOn },
+  { n: 'Bolide X', cost: EQUIP_PRICE.lev, gate: () => GS.bolideGate(), fn: () => GS.buyBolide(), own: () => GS.levOn },
   { n: 'Araignée géante', cost: 800, fn: () => GS.spawnSpider() }
 ];
 const costOf = it => typeof it.cost === 'function' ? it.cost() : it.cost;
@@ -105,7 +106,11 @@ function spawnAnimals(biome) {
 // réglages des dinosaures (vitesse en m/s, points de vie) : le raptor est rapide et fragile, l'apatosaure lent et très solide ; les autres monstres gardent spd 11 / hp 3
 const DINO_STATS = { lib_raptor: { spd: 15, hp: 2 }, lib_trex: { spd: 12, hp: 5 }, lib_triceratops: { spd: 10, hp: 5 }, lib_stegosaurus: { spd: 7, hp: 6 }, lib_apatosaurus: { spd: 4.5, hp: 9 } };
 function spawnMonsters(plan) {
-  const th = plan.threat; if (!th || th.role !== 'monster') return;
+  const th = plan.threat; if (!th || (th.role !== 'monster' && th.role !== 'spider')) return;
+  if (th.role === 'spider') {                                                  // araignée géante tirée au sort (aucun monstre sorti) : elle n'apparaissait jamais, ce rôle était ignoré
+    if (adoptPlan(plan).length) host.ctx.ui.toast('Une araignée géante arrive !', { kind: 'bad', duration: 2600 });
+    return;
+  }
   if (th.type.indexOf('lib_') === 0 && !isLoaded(THREE, th.type)) { loadLibrary(THREE, [th.type]).then(() => spawnMonsters(plan)).catch(() => {}); return; }   // modèle chargé à la demande (jamais tout au démarrage)         // jamais l'araignée géante : pas de boss tout seul
   const extra = Math.min(3, Math.floor((GS.level - 1) / 2));                  // la difficulté monte : plus de monstres
   let first = null;
@@ -122,7 +127,27 @@ GS.spawnBiomeMonster = () => {
   const id = biomeId() || 'taiga';
   spawnMonsters(planSpawn(id, Object.assign(context(), { threat: 'monster', animals: false, rng: () => 0.01 })));
 };
+// Dinosaures : nom et récompense affichés au-dessus de chacun, quel que soit le chemin d'apparition (bosses/ paie sinon 120 $ à tous).
+const dinoTags = {};                                            // une texture par espèce, partagée
+function dinoTag(text) {
+  if (!dinoTags[text]) {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 80;
+    const c = cv.getContext('2d'); c.font = 'bold 38px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(20,16,30,.85)'; const w = Math.min(508, c.measureText(text).width + 36); c.fillRect(256 - w / 2, 10, w, 60); c.fillStyle = '#ffd166'; c.fillText(text, 256, 42);
+    dinoTags[text] = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false });
+  }
+  const s = new THREE.Sprite(dinoTags[text]); s.scale.set(12, 1.875, 1); return s;
+}
+function tagDinos() {
+  for (const E of ents) {
+    if (E.dinoTag !== undefined || !E.cr || !DINO_REWARD[E.cr.id]) continue;
+    E.reward = Math.round(DINO_REWARD[E.cr.id] * (GS.rewardK || 1)); E.name = E.cr.name;
+    E.dinoTag = dinoTag(E.name + ' · ' + E.reward.toLocaleString('fr-FR') + ' $');
+    E.dinoTag.position.set(0, E.cr.info.height + 1.2, 0); E.cr.group.add(E.dinoTag);
+  }
+}
 GS.tickWildlife = dt => {
+  tagDinos();
   const id = biomeId();
   for (const ev of tracker.update(dt, Object.assign(context(), { biome: id }))) {
     if (ev.type === 'enter') { spawnAnimals(ev.biome); const d = BIOMES[ev.biome] && BIOMES[ev.biome].dino; if (d && !isLoaded(THREE, d)) loadLibrary(THREE, [d]).catch(() => {}); }   // préchauffe le dinosaure du biome

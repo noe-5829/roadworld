@@ -10,6 +10,7 @@
 // des rats zigzague, l'araignée saute sur la voiture. Entre eux ils se contournent (flanquement, séparation, vitesses et tailles
 // légèrement différentes) : plus de monstres confondus. Les attaques sont précédées d'un préavis lisible (alerte, regard) : esquivable.
 import { createCreature } from './creature.js';
+import { findPath, lineClear } from './path.js';
 import { resolveType } from './registry.js';
 
 const TAU = Math.PI * 2, PI = Math.PI, G = 14;
@@ -119,6 +120,21 @@ export function createThreats(opts) {
     m.escH = escapeDir(m, look); m.escT = 2; m.avSide = first; m.avT = 5; m.blocked = false; return m.escH;   // tout est barré dans l'éventail (cul-de-sac) : on sort par la direction libre la plus longue
   }
 
+  // Grand détour : si la ligne droite vers la cible est coupée (lac, baie), on suit un chemin calculé sur une grille, refait au plus toutes les 2 s.
+  // Ne s'applique que lorsque la bête cherche vraiment à rejoindre la cible (direction voulue à moins de 100° d'elle) : flancs et reculs gardent leur cap.
+  function route(m, tg, want, dt) {
+    m.rt = (m.rt || 0) - dt;
+    const toT = Math.atan2(-(tg.x - m.x), -(tg.z - m.z));
+    if (Math.abs(Math.atan2(Math.sin(want - toT), Math.cos(want - toT))) > 1.75) return want;
+    if (m.rt <= 0) {
+      m.rt = 1.6 + rng() * 0.8;
+      m.path = lineClear(accept, m.x, m.z, tg.x, tg.z, m.rad) ? null : findPath(accept, m.x, m.z, tg.x, tg.z, m.rad);
+    }
+    const P = m.path; if (!P || !P.length) return want;
+    while (P.length > 1 && (Math.hypot(P[0][0] - m.x, P[0][1] - m.z) < 7 || lineClear(accept, m.x, m.z, P[1][0], P[1][1], m.rad, 3, 60))) P.shift();
+    return Math.atan2(-(P[0][0] - m.x), -(P[0][1] - m.z));
+  }
+
   function think(m, dt, tg, dist) {
     const ai = m.ai, wk = m.wk * m.speedMul, run = m.run * m.speedMul, cr = m.cr, style = ai.style, tr = tg.radius || 1.5, reach = ai.range + tr;
     m.t -= dt; m.cd -= dt; m.rt -= dt;
@@ -206,10 +222,12 @@ export function createThreats(opts) {
     }
     let want = CM.mode === 'hold' ? m.h : headingTo(dx, dz);
     if (CM.mode === 'seek' && CM.h && ai.style === 'skitter') want += CM.h;
-    if (accept && CM.mode !== 'hold') want = steer(m, want, dt, CM.sp);                                   // contourne l'eau et les obstacles du jeu (accept)
+    if (accept && CM.mode !== 'hold') want = steer(m, route(m, tg, want, dt), dt, CM.sp);                                   // contourne l'eau et les obstacles du jeu (accept)
     const charging = ai.style === 'charge' && m.st === 'charge', maxTurn = charging ? 0.55 : ai.style === 'skitter' ? 5 : m.st === 'recover' ? 0.8 : 2.4;
     if (CM.alert > 0 && CM.mode === 'hold' && tg) want = headingTo(tg.x - m.x, tg.z - m.z);              // préavis : face à la voiture
     const tr = clamp(wrap(want - m.h) * 4, -maxTurn, maxTurn); m.turn += (tr - m.turn) * Math.min(1, dt * 8); m.h += m.turn * dt;
+    if ((m.st === 'attack' || m.st === 'telegraph') && m.pst !== m.st && m.cr && m.cr.strike) m.cr.strike((AI[m.type] || {}).windup);   // les dinosaures arment la tête puis mordent
+    m.pst = m.st;
     m.sp += clamp((m.blocked ? Math.min(CM.sp, 1.2) : CM.sp) - m.sp, -8 * dt, 5 * dt);
     const ox = m.x, oz = m.z, okBefore = !accept || accept(ox, oz, m.rad);
     m.x += -Math.sin(m.h) * m.sp * dt + m.kx * dt; m.z += -Math.cos(m.h) * m.sp * dt + m.kz * dt;

@@ -114,7 +114,8 @@ export function installDamage(R) {
     trimBits(); return true;
   }
 
-  function startFire(size) {
+  function startFire(base) {
+    const size = base * clamp(tpl.dims.height / 1.2, 1, 1.35);     // véhicules hauts : sinon le toit cache les flammes
     if (R.flame) { R.flame.setSize(size); return; }
     R.flame = fx.flame(R.hoodAnchor, null, size, { extent: R.hoodExtent });
   }
@@ -174,7 +175,7 @@ export function installDamage(R) {
     const ratio = v.hp / v.maxHp;
     v.perfK = (ratio >= 0.35 ? 1 : 0.72 + ratio / 0.35 * 0.28) * Math.pow(0.88, v.wheelsLost);
     if (v.destroyed) return;
-    if (ratio < 0.4) startFire(0.7 + (0.4 - ratio) * 2.6);
+    if (ratio < 0.4) startFire(1.15 + (0.4 - ratio) * 3.2);
     else if (R.flame) { R.flame.stop(); R.flame = null; }
   }
   R.refreshHealth = refreshHealth;
@@ -203,7 +204,7 @@ export function installDamage(R) {
     const n = 1 + (Math.random() < 0.5 ? 1 : 0); for (let k = 0; k < n; k++) loseWheel((Math.random() * R.wheels.length) | 0, 5);
     R.deformer.push(0, tpl.dims.height * 0.7, tpl.dims.zFront + 0.6, 0, -0.3, 1, 1.1, R.maxDepth * 0.8);
     setGlass('burnt'); setBurn(2); lampsOff();
-    startFire(1.5); R.wreckT = 0;
+    startFire(2.1); R.wreckT = 0;
     v.state.vy = Math.max(v.state.vy, 4.5); v.state.onGround = false; v.state.vx *= 0.6; v.state.vz *= 0.6; v.state.flying = false;
     vehicleCollisions(ctx).splash(wp.x, wp.y, wp.z, 7 * clamp(power, 0.8, 2), 24 * clamp(power, 0.8, 2), v);      // l'explosion blesse et repousse les voisins
     ctx.events.emit('vehicle:destroyed', { vehicle: v });
@@ -285,7 +286,7 @@ export function installDamage(R) {
     }
     if (R.flame) {
       if (v.destroyed) {                                               // l'épave brûle, puis s'éteint
-        R.wreckT += dt; if (R.wreckT > 16) { R.flame.stop(); R.flame = null; } else R.flame.setSize(1.5 * (1 - R.wreckT / 18));
+        R.wreckT += dt; if (R.wreckT > 16) { R.flame.stop(); R.flame = null; } else startFire(2.1 * (1 - R.wreckT / 18));      // même échelle qu'à l'explosion, puis le feu baisse
       } else if (v.hp / v.maxHp < 0.4) {                               // brûlure progressive de la peinture
         R.burnT += dt; setBurn(R.burnT > 25 ? 2 : R.burnT > 8 ? 1 : R.burn);
       }

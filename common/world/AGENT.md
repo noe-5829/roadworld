@@ -19,6 +19,8 @@ await world.load(); await world.prebuild(x, z, 420);  // puis, à chaque image :
 | `builder.js` | `MeshBuilder` et primitives (boîte, cylindre, blob, toit, rampe) |
 | `cities/` | villes et villages : `index.js` avec les modèles GLB, `code.js` en repli |
 | `models/` | catalogue GLB, chargement unique, conversion en gabarits (couleur de palette cuite dans les sommets), arbres/rochers |
+| `city-lights.js` | feux tricolores du centre des villes ; `lightState(dx, dz)` pour le trafic |
+| `models/tree-lod.js` | arbres et buissons simplifiés au loin (fabriqués depuis le modèle). `cell.js` range la géométrie en [végétation détaillée, reste, végétation simplifiée] et `index.js` choisit selon la distance (`setDrawRange`) |
 | `vegetation/goofy.js` | arbres, rochers, fleurs, herbes de Goofy (modèles et règles de placement portés, même graine par cellule) ; `templates.js` = repli des villes |
 | `sites.js` `water.js` `vehicle-world.js` | petits sites isolés, eau, monde vu par `createVehicle` |
 

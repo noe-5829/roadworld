@@ -22,6 +22,19 @@ const LAMP = { headOn: 0xfff6d5, headOff: 0xb9b39a, tailOn: 0xd61a1a, tailBrake:
  * @param {{model?:string, style?:'lowpoly'|'voxel', source?:'auto'|'code', color?:number, physics?:'arcade'|'realistic'|'explore'|'goofy', hp?:number, detail?:'high'|'normal'|'low', halos?:boolean, world?:object, fx?:object}} spec
  *  model : identifiant du catalogue (voir listVehicles) ; detail : 'high' pour le véhicule du joueur (creux plus nets), 'low' pour le trafic.
  */
+// Ombre simplifiée (demande 9 → 8) : un bloc bas (toute la carrosserie) et un bloc haut (là où elle dépasse à mi-hauteur), 24 triangles.
+function shadowGeometry(THREE, layers) {
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], all = [layers.paint.pos, layers.fixed.pos];
+  for (const P of all) for (let i = 0; i < P.length; i++) { const k = i % 3; lo[k] = Math.min(lo[k], P[i]); hi[k] = Math.max(hi[k], P[i]); }
+  const mid = lo[1] + (hi[1] - lo[1]) * 0.55, a = [1e9, 1e9], c = [-1e9, -1e9];
+  for (const P of all) for (let i = 0; i < P.length; i += 3) if (P[i + 1] > mid + 0.1) { a[0] = Math.min(a[0], P[i]); c[0] = Math.max(c[0], P[i]); a[1] = Math.min(a[1], P[i + 2]); c[1] = Math.max(c[1], P[i + 2]); }
+  const box = (x0, x1, y0, y1, z0, z1) => new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).toNonIndexed().attributes.position.array;
+  const low = box(lo[0] * 0.9, hi[0] * 0.9, lo[1], mid, lo[2] * 0.97, hi[2] * 0.97), up = c[0] > a[0] ? box(a[0], c[0], mid, hi[1], a[1], c[1]) : [];
+  const pos = new Float32Array(low.length + up.length); pos.set(low); pos.set(up, low.length);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.computeBoundingSphere();
+  return g;
+}
+
 export function createVehicle(ctx, spec = {}) {
   const THREE = ctx.THREE, model = spec.model || 'sedan', tier = spec.tier | 0, rs = resolveSpec(model, tier);
   const style = spec.style || (ORIGINALS[model] ? 'voxel' : 'lowpoly');
@@ -42,6 +55,12 @@ export function createVehicle(ctx, spec = {}) {
     const m = new THREE.Mesh(g, name === 'paint' ? mats.paint(hex, 0) : mats[name]);
     m.castShadow = name === 'paint'; group.add(m); R.meshes[name] = m;
     for (let i = 0; i < L.pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], L.pos[i + k]); hi[k] = Math.max(hi[k], L.pos[i + k]); }
+  }
+  // voitures, camions, bus : des blocs invisibles projettent l'ombre à la place de la carrosserie (spec.shadowProxy:false pour s'en passer)
+  if ((rs.kind || 'car') === 'car' && tpl.wheels.length >= 4 && spec.shadowProxy !== false) {
+    const g = shadowGeometry(THREE, tpl.layers), m = new THREE.Mesh(g, mats.shadow);
+    m.name = 'shadow-proxy'; m.castShadow = true; m.raycast = () => {};       // jamais touché par les tirs ni les clics
+    group.add(m); R.shadow = m; R.pieceGeos.push(g); R.meshes.paint.castShadow = false;
   }
   R.maxDepth = clamp(tpl.dims.width * 0.12, 0.1, 0.24);
   R.deformer = createDeformer(R.layerNames.map((n) => R.meshes[n]), { scuff: tpl.glb && !tpl.paintable ? [0, 1] : [0], glass: tpl.layers.fixed.regions.get('glass') || [], maxDepth: R.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
@@ -128,7 +147,7 @@ export function createVehicle(ctx, spec = {}) {
   v.rebase = (dx, dz) => { v.state.x -= dx; v.state.z -= dz; group.position.x -= dx; group.position.z -= dz; for (const b of R.bits) { b.obj.position.x -= dx; b.obj.position.z -= dz; } };
 
   // --- vue intérieure ---
-  Object.defineProperty(v, 'interior', { get() { if (!R.interior) { R.interior = buildInterior(THREE, tpl, style); group.add(R.interior.group); } return R.interior; } });
+  Object.defineProperty(v, 'interior', { get() { if (!R.interior) { R.interior = buildInterior(THREE, tpl, style, R.meshes); group.add(R.interior.group); } return R.interior; } });
   /** 'interior' : habitacle propre, pare-brise dégagé, rétroviseur ; 'exterior' : vue normale. Renvoie la vue active. */
   v.setView = (view) => {
     const inside = view === 'interior'; v.view = inside ? 'interior' : 'exterior';
@@ -204,7 +223,11 @@ export function createVehicle(ctx, spec = {}) {
       w.pivot.visible = !far;
       if (!far) { w.mesh.rotation.x = s.wheelAng * ((rs.wheelR || 0.34) / w.r); if (w.front && v.kind !== 'tank') w.pivot.rotation.y = -s.steer * 0.5; }
     }
-    R.meshes.paint.castShadow = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
+    const near = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
+    if (R.shadow) {
+      R.shadow.castShadow = near && v.view !== 'interior';                      // en vue intérieure, pas d'ombre sur l'habitacle
+      for (const n of R.layerNames) R.meshes[n].castShadow = false;             // même si le jeu l'a activée en parcourant le groupe
+    } else R.meshes.paint.castShadow = near;
     for (const p of R.pieces) {
       if (p.disc) p.disc.visible = s.rotorSpeed > 16;                                    // disque flou quand le rotor tourne vite
       if (p.spin === 'y') p.pivot.rotation.y = s.rotor; else if (p.spin === 'x') p.pivot.rotation.x = s.rotor * 1.2;

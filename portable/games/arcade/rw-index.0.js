@@ -2657,6 +2657,7 @@
   function buildGarageShopNode(g, articles) {
     let tab = g.vehicles && g.vehicles.length ? "vehicules" : g.equipment && g.equipment.length ? "equipements" : "articles";
     let preview = null;
+    let sel = null;
     const cashEl = h("p", { class: "rw-shop-cash" });
     const tabBar = h("nav", { class: "rw-gs-tabs", attrs: { role: "tablist" } });
     const list = h("div", { class: "rw-gs-list" });
@@ -2665,12 +2666,15 @@
     const equipOf = () => g.equipment || [];
     const apply = (ok, local) => {
       preview = null;
-      if (!ok) return render();
-      if (g.refresh) {
+      if (ok && g.refresh) {
         const r = g.refresh() || {};
         for (const k of ["cash", "vehicleId", "vehicles", "equipment"]) if (r[k] !== void 0) g[k] = r[k];
-      } else local();
+      } else if (ok) local();
       render();
+      if (tab === "vehicules") {
+        const f = panel.querySelector(".rw-gc-act:not([disabled])") || list.querySelector(".rw-gc.is-seen");
+        if (f) f.focus({ preventScroll: true });
+      }
     };
     const hover = (btn, after) => {
       const on = () => {
@@ -2692,57 +2696,105 @@
       text: label,
       on: { click: () => can && onClick() }
     }), after);
-    function renderStats() {
-      clear(panel);
-      const v = cur();
-      const before = totals(v, equipOf());
-      const after = preview || before;
-      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }));
-      for (const [k, label] of STATS) {
+    function bars(before, after) {
+      return STATS.map(([k, label]) => {
         const b = before[k], a = after[k], lo = Math.min(a, b), d = Math.abs(a - b);
-        panel.append(h(
+        return h(
           "div",
           { class: "rw-gs-stat" },
           h("span", { class: "rw-gs-label", text: label }),
           h("div", { class: "rw-gs-bar" }, h("i", { class: "f", style: { width: lo + "%" } }), d ? h("i", { class: "d " + (a > b ? "up" : "down"), style: { left: lo + "%", width: d + "%" } }) : null),
           h("span", { class: "rw-gs-num" + (a > b ? " is-up" : a < b ? " is-down" : ""), text: a === b ? String(b) : b + " \u2192 " + a })
+        );
+      });
+    }
+    function renderStats() {
+      if (tab === "vehicules") return renderDetail();
+      clear(panel);
+      const v = cur();
+      const before = totals(v, equipOf());
+      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }), ...bars(before, preview || before));
+    }
+    const selected = () => (g.vehicles || []).find((v) => v.id === sel) || cur();
+    const rarOf = (v) => v.rarity ? RARITY[rarityKey(v.rarity)] : null;
+    const maxed = (v) => !!v.maxLevel && (v.level || 1) >= v.maxLevel;
+    const stateOf = (v) => v.id === g.vehicleId ? "Choisie" : v.owned ? "\xC0 toi" : v.locked ? v.note || "Verrouill\xE9e" : fmt(v.price);
+    const look = (v) => {
+      sel = v.id;
+      for (const t of list.querySelectorAll(".rw-gc")) t.classList.toggle("is-seen", t.dataset.id === String(v.id));
+      renderDetail();
+    };
+    function vehicleGrid() {
+      const seen = selected();
+      for (const v of sortByRarity(g.vehicles || [])) {
+        const mine = v.id === g.vehicleId, rar = rarOf(v);
+        list.append(h(
+          "button",
+          {
+            class: "rw-gc" + (mine ? " is-current" : "") + (seen && v.id === seen.id ? " is-seen" : "") + (v.owned ? " is-owned" : "") + (!v.owned && v.locked ? " is-locked" : ""),
+            style: rar ? { "--rar": rar.color } : {},
+            attrs: { type: "button", "data-id": String(v.id), "aria-label": v.name + (rar ? ", " + rar.label : "") + ", " + stateOf(v) },
+            on: { focus: () => look(v), click: (e) => {
+              look(v);
+              if (e.detail === 0) {
+                const a = panel.querySelector(".rw-gc-act:not([disabled])");
+                if (a) a.focus({ preventScroll: true });
+              }
+            } }
+          },
+          h("b", { class: "rw-gc-name", text: v.name }),
+          h("span", { class: "rw-gc-state" }, h("span", { text: stateOf(v) }), v.owned && v.maxLevel ? h("span", { text: (v.level || 1) + "/" + v.maxLevel }) : null)
         ));
       }
     }
-    function vehicleRows() {
-      for (const v of sortByRarity(g.vehicles || [])) {
-        const mine = v.id === g.vehicleId;
-        const eq = equipOf();
-        const actions = [];
-        if (!v.owned) actions.push(button("Acheter " + fmt(v.price), g.cash >= v.price, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
+    function renderDetail() {
+      clear(panel);
+      const v = selected(), c = cur();
+      if (!v) {
+        panel.append(h("h3", { class: "rw-section", text: "Aucun v\xE9hicule" }));
+        return;
+      }
+      const eq = equipOf(), mine = v.id === g.vehicleId, rar = rarOf(v);
+      const next = mine && !maxed(v) && v.statsNext ? totals({ ...v, stats: v.statsNext }, eq) : null;
+      let act = null, why = "";
+      const buy = (price) => g.cash >= price ? "" : "Il te manque " + fmt(price - g.cash);
+      if (!v.owned) {
+        why = v.locked ? (v.note || "Verrouill\xE9e") + " requis" : buy(v.price);
+        act = ["Acheter " + fmt(v.price), !why, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
           v.owned = true;
           g.cash -= v.price;
-        }), () => totals(v, eq)));
-        else if (!mine) actions.push(button("Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
+        })];
+      } else if (!mine) {
+        act = ["Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
           g.vehicleId = v.id;
-        }), () => totals(v, eq)));
-        else actions.push(h("span", { class: "rw-sub", text: "Choisi" }));
-        if (v.owned && mine) {
-          const maxed = v.maxLevel && (v.level || 1) >= v.maxLevel;
-          actions.push(maxed ? h("span", { class: "rw-sub", text: "Niveau max" }) : button(
-            "Am\xE9liorer " + fmt(v.upgradePrice),
-            g.cash >= v.upgradePrice,
-            () => apply(g.onUpgrade && g.onUpgrade(v), () => {
-              v.level = (v.level || 1) + 1;
-              if (v.statsNext) v.stats = v.statsNext;
-              g.cash -= v.upgradePrice;
-            }),
-            () => totals({ ...v, stats: v.statsNext || v.stats }, eq)
-          ));
-        }
-        const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
-        list.append(h(
-          "div",
-          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") + (rar ? " has-rar" : ""), style: rar ? { "--rar": rar.color } : {} },
-          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null, h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
-          h("span", { class: "rw-gs-actions" }, actions)
-        ));
+        })];
+      } else if (maxed(v)) {
+        why = "Niveau maximum";
+      } else {
+        why = buy(v.upgradePrice);
+        act = ["Am\xE9liorer " + fmt(v.upgradePrice), !why, () => apply(g.onUpgrade && g.onUpgrade(v), () => {
+          v.level = (v.level || 1) + 1;
+          if (v.statsNext) v.stats = v.statsNext;
+          g.cash -= v.upgradePrice;
+        })];
       }
+      panel.append(...[
+        h("h3", { class: "rw-section rw-gc-title", text: v.name }),
+        h(
+          "div",
+          { class: "rw-gc-meta", style: rar ? { "--rar": rar.color } : {} },
+          rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null,
+          v.maxLevel ? h(
+            "span",
+            { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + (v.level || 1) + " sur " + v.maxLevel } },
+            Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < (v.level || 1) ? "on" : "" }))
+          ) : null
+        ),
+        act ? h("button", { class: "rw-btn rw-btn--small rw-gc-act" + (act[1] ? "" : " rw-btn--secondary"), attrs: { type: "button", ...act[1] ? {} : { disabled: "" } }, text: act[0], on: { click: () => act[1] && act[2]() } }) : null,
+        why ? h("p", { class: "rw-gc-why", text: why }) : null,
+        h("p", { class: "rw-gc-cap", text: mine ? next ? "Au niveau suivant" : "Ta voiture" : "Compar\xE9e \xE0 ta voiture" }),
+        ...bars(mine ? totals(v, eq) : totals(c, eq), mine ? next || totals(v, eq) : totals(v, eq))
+      ].filter(Boolean));
     }
     function equipmentRows() {
       const v = cur();
@@ -2782,14 +2834,32 @@
         preview = null;
         render();
       } } }));
+      const keep = list.scrollTop;
       clear(list);
-      if (tab === "vehicules") vehicleRows();
+      list.classList.toggle("is-grid", tab === "vehicules");
+      if (tab === "vehicules") vehicleGrid();
       else if (tab === "equipements") equipmentRows();
       else if (articles) list.append(articles);
       renderStats();
       panel.hidden = tab === "articles";
+      list.scrollTop = keep;
     }
+    list.addEventListener("keydown", (e) => {
+      const t = [...list.querySelectorAll(".rw-gc")], i = t.indexOf(document.activeElement);
+      if (i < 0) return;
+      const cols = t.filter((x) => x.offsetTop === t[0].offsetTop).length || 1;
+      const n = t[i + ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key] || 0)];
+      if (!n || n === t[i]) return;
+      e.preventDefault();
+      e.stopPropagation();
+      n.focus();
+      n.scrollIntoView({ block: "nearest" });
+    });
     render();
+    requestAnimationFrame(() => {
+      const t = list.querySelector(".rw-gc.is-current");
+      if (t) list.scrollTop = Math.max(0, t.offsetTop - (list.clientHeight - t.offsetHeight) / 2);
+    });
     return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list, panel));
   }
   var STATS, fmt, clamp2;
@@ -4188,6 +4258,144 @@ void main() {
     }
   });
 
+  // common/sky/horizon.js
+  function createHorizon(ctx2, opts = {}) {
+    const THREE = ctx2.THREE, heightAt = opts.heightAt, sea = opts.sea ?? 0, toOut = opts.srgb === false ? (c) => c : toLin;
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(NV * 3), col = new Float32Array(NV * 3);
+    const idx = new Uint16Array(AZ * (NR - 1) * 6);
+    {
+      let k = 0;
+      for (let r = 0; r < NR - 1; r++) for (let i = 0; i < AZ; i++) {
+        const a = r * (AZ + 1) + i, b = a + 1, c = a + AZ + 1, d = c + 1;
+        idx[k++] = a;
+        idx[k++] = c;
+        idx[k++] = b;
+        idx[k++] = b;
+        idx[k++] = c;
+        idx[k++] = d;
+      }
+    }
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = -10;
+    mesh.name = "sky-horizon";
+    const usable = typeof heightAt === "function";
+    let want = usable, built = 0;
+    mesh.visible = false;
+    const hs = new Float32Array(NV);
+    const anchor = ROWS.map(() => ({ x: 1e9, y: 0, z: 1e9 }));
+    const cosA = new Float32Array(AZ + 1), sinA = new Float32Array(AZ + 1);
+    for (let i = 0; i <= AZ; i++) {
+      const t = i % AZ * Math.PI * 2 / AZ;
+      cosA[i] = Math.cos(t);
+      sinA[i] = Math.sin(t);
+    }
+    let started = false;
+    function row2(r, cx, cy, cz) {
+      const D = ROWS[r], base2 = r * (AZ + 1);
+      const shell = 1 - (NR - 1 - r) * 6e-3;
+      for (let i = 0; i <= AZ; i++) {
+        const h2 = i === AZ ? hs[base2] : Math.max(heightAt(cx + D * cosA[i], cz + D * sinA[i]), sea - 1.5);
+        hs[base2 + i] = h2;
+        const vx = D * cosA[i], vy = h2 - cy, vz = D * sinA[i], s = shell / Math.hypot(vx, vy, vz), o = (base2 + i) * 3;
+        pos[o] = vx * s;
+        pos[o + 1] = vy * s;
+        pos[o + 2] = vz * s;
+      }
+      if (anchor[r].x === 1e9) built++;
+      anchor[r].x = cx;
+      anchor[r].y = cy;
+      anchor[r].z = cz;
+    }
+    function land(h2, out) {
+      const t = clamp3((h2 - sea) / 240, 0, 1), rock = ss(0.1, 0.45, t), snow = ss(0.58, 0.8, t);
+      if (h2 < sea + 0.5) {
+        out[0] = 0.2;
+        out[1] = 0.38;
+        out[2] = 0.5;
+        return out;
+      }
+      out[0] = 0.3 + 0.15 * rock;
+      out[1] = 0.46 - 0.06 * rock;
+      out[2] = 0.26 + 0.07 * rock;
+      out[0] += (0.92 - out[0]) * snow;
+      out[1] += (0.94 - out[1]) * snow;
+      out[2] += (0.98 - out[2]) * snow;
+      return out;
+    }
+    const tmp = [0, 0, 0];
+    return {
+      mesh,
+      /** À appeler ~20 fois par seconde. cam : position de la caméra ; fog : couleur de brume en espace d'AFFICHAGE ({r,g,b} 0..1) ; daylight : 0 nuit … 1 jour ; visibility : 1 temps clair … 0 bouché (les montagnes disparaissent dans la brume). */
+      update(cam, fog, daylight, visibility = 1) {
+        if (!want) return;
+        const far = ctx2.camera.far || 1500, fg = ctx2.scene.fog;
+        mesh.scale.setScalar(clamp3((fg ? fg.far : far) * 1.12, 300, far * 0.92));
+        mesh.position.set(cam.x, cam.y, cam.z);
+        let todo = started ? 1 : 4;
+        for (let r = 0; r < NR && todo > 0; r++) {
+          const a = anchor[r], moved = Math.hypot(cam.x - a.x, cam.y - a.y, cam.z - a.z);
+          if (moved > ROWS[r] * 0.05) {
+            row2(r, cam.x, cam.y, cam.z);
+            todo--;
+          }
+        }
+        started = true;
+        mesh.visible = built >= NR;
+        geo.attributes.position.needsUpdate = true;
+        const lk = 0.28 + 0.72 * clamp3(daylight, 0, 1);
+        for (let r = 0; r < NR; r++) {
+          const D = ROWS[r], f = 1 - (0.36 - 0.35 * Math.exp(-(D - 420) / 1900)) * visibility;
+          for (let i = 0; i <= AZ; i++) {
+            const v = r * (AZ + 1) + i, c = land(hs[v], tmp), o = v * 3;
+            col[o] = toOut(c[0] * lk + (fog.r - c[0] * lk) * f);
+            col[o + 1] = toOut(c[1] * lk + (fog.g - c[1] * lk) * f);
+            col[o + 2] = toOut(c[2] * lk + (fog.b - c[2] * lk) * f);
+          }
+        }
+        geo.attributes.color.needsUpdate = true;
+      },
+      /** Force un recalcul complet (téléportation, nouveau monde). */
+      reset() {
+        for (const a of anchor) {
+          a.x = 1e9;
+          a.z = 1e9;
+        }
+        started = false;
+        built = 0;
+        mesh.visible = false;
+      },
+      setVisible(v) {
+        want = !!v && usable;
+        if (!want) mesh.visible = false;
+      },
+      dispose() {
+        geo.dispose();
+        mat.dispose();
+      }
+    };
+  }
+  var AZ, ROWS, NR, NV, clamp3, ss, toLin;
+  var init_horizon = __esm({
+    "common/sky/horizon.js"() {
+      AZ = 128;
+      ROWS = [420, 560, 760, 1e3, 1350, 1800, 2400, 3200, 4300, 5800, 7800, 10500];
+      NR = ROWS.length;
+      NV = (AZ + 1) * NR;
+      clamp3 = (x, a, b) => Math.min(b, Math.max(a, x));
+      ss = (a, b, x) => {
+        const t = clamp3((x - a) / (b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      toLin = (c) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+  });
+
   // common/sky/stars.js
   function createStars2(ctx2, { count = 1400 } = {}) {
     const THREE = ctx2.THREE;
@@ -4986,7 +5194,7 @@ void main() {
       if (ctx2.events) ctx2.events.emit(name, data);
     };
     const weather = createWeather({ initial: opts.weather || "partly", seed: opts.weatherSeed, emit });
-    if (opts.cloudCover !== void 0) weather.setParam("cover", clamp3(opts.cloudCover, 0, 1));
+    if (opts.cloudCover !== void 0) weather.setParam("cover", clamp4(opts.cloudCover, 0, 1));
     if (opts.weatherAuto) weather.auto(opts.weatherAuto);
     const group = new THREE.Group();
     group.name = "sky";
@@ -4997,6 +5205,8 @@ void main() {
     const dome = createDome(ctx2, { flat, cloudQuality: flat || !cloudsOn ? 0 : opts.cloudQuality ?? CLOUDQ[quality()] ?? 2, srgbOut: pal.srgb });
     if (opts.toneMapped === false) dome.mesh.material.toneMapped = false;
     group.add(dome.mesh);
+    const horizon = opts.horizon && typeof opts.horizon.heightAt === "function" ? createHorizon(ctx2, { ...opts.horizon, srgb: pal.srgb }) : null;
+    if (horizon) ctx2.scene.add(horizon.mesh);
     const stars = opts.stars === false ? null : createStars2(ctx2, { count: 1400 });
     if (stars) {
       group.add(stars.points);
@@ -5050,8 +5260,8 @@ void main() {
     const climate = createBiomeClimate(THREE);
     const look = { color: new THREE.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
-    const moonPhase = clamp3(opts.moonPhase ?? 0.8, 0, 1);
-    const moonHeight = clamp3(opts.moonHeight ?? 1, 0.2, 1), moonLightK = clamp3(opts.moonLight ?? 1, 0, 4);
+    const moonPhase = clamp4(opts.moonPhase ?? 0.8, 0, 1);
+    const moonHeight = clamp4(opts.moonHeight ?? 1, 0.2, 1), moonLightK = clamp4(opts.moonLight ?? 1, 0, 4);
     const MOON_WARM = new THREE.Color(1, 0.8, 0.58);
     const U = dome.uniforms;
     U.uGlow.value.copy(pal.glow);
@@ -5080,10 +5290,10 @@ void main() {
         moonDir.y *= moonHeight;
         moonDir.normalize();
       }
-      daylight = ss(-0.15, 0.25, s - 0.08);
-      const dusk = clamp3(1 - Math.abs(s) / 0.32, 0, 1);
+      daylight = ss2(-0.15, 0.25, s - 0.08);
+      const dusk = clamp4(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
-      const W2 = weather.params, ov = W2.overcast, dk = W2.dark, fogAmt = clamp3(1 - W2.fog, 0, 1);
+      const W2 = weather.params, ov = W2.overcast, dk = W2.dark, fogAmt = clamp4(1 - W2.fog, 0, 1);
       if (!flat && climate.cur.hazeAmt > 4e-3) {
         const lh0 = lum(p.hor), lt0 = Math.max(lum(climate.haze), 0.05);
         hazeCol.copy(climate.haze).multiplyScalar(lh0 / lt0);
@@ -5116,7 +5326,7 @@ void main() {
       const hl = Math.hypot(sunDir.x, sunDir.z) || 1;
       U.uSunAz.value.set(sunDir.x / hl, sunDir.z / hl);
       U.uSunCol.value.copy(p.sun);
-      U.uSunAmt.value = ss(-0.05, 0.02, s) * (1 - W2.sunDim);
+      U.uSunAmt.value = ss2(-0.05, 0.02, s) * (1 - W2.sunDim);
       U.uSunVis.value = 1 - 0.92 * W2.sunDim;
       U.uDusk.value = flat ? 0 : dusk * (1 - 0.7 * ov);
       U.uCloudLit.value.copy(p.cloudLit);
@@ -5125,8 +5335,8 @@ void main() {
       U.uSoft.value = W2.soft;
       U.uFlat.value = W2.flat;
       U.uDark.value = W2.dark;
-      const mEl = clamp3(moonDir.y, 0, 1);
-      const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov) * (0.62 + 0.38 * Math.sqrt(mEl));
+      const mEl = clamp4(moonDir.y, 0, 1);
+      const moonAmt = ss2(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov) * (0.62 + 0.38 * Math.sqrt(mEl));
       U.uMoonCol.value.copy(pal.moon).lerp(MOON_WARM, Math.pow(1 - mEl, 3) * 0.6);
       U.uMoonR.value = 0.028 * (1 + 0.1 * (1 - mEl));
       U.uMoonAmt.value = moonAmt;
@@ -5139,7 +5349,7 @@ void main() {
       U.uMoonUp.value.copy(moonUp);
       U.uMoonLight.value.set(sunDir.dot(moonRight), sunDir.dot(moonUp), -sunDir.dot(moonDir)).normalize();
       if (stars) {
-        const v = (1 - ss(-0.2, 0, s)) * clamp3(1 - ss(0.35, 0.9, W2.cover) * 0.97 - fogAmt, 0, 1);
+        const v = (1 - ss2(-0.2, 0, s)) * clamp4(1 - ss2(0.35, 0.9, W2.cover) * 0.97 - fogAmt, 0, 1);
         stars.uniforms.uVis.value = v;
         stars.points.visible = v > 0.01;
       }
@@ -5148,15 +5358,15 @@ void main() {
         flatClouds.setCover(W2.cover);
       }
       fogCol.copy(p.hor);
-      if (fogAmt > 1e-3) toGrey(fogCol, clamp3(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
+      if (fogAmt > 1e-3) toGrey(fogCol, clamp4(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
       fogCol.multiplyScalar(1 - 0.3 * dk);
       if (!flat && climate.cur.hazeAmt > 4e-3 && fogAmt > 1e-3) {
         tmpCol.copy(climate.haze).multiplyScalar(lum(fogCol) / Math.max(lum(climate.haze), 0.05));
-        fogCol.lerp(tmpCol, clamp3(climate.cur.hazeAmt * 1.5, 0, 0.7) * Math.min(1, fogAmt * 1.4));
+        fogCol.lerp(tmpCol, clamp4(climate.cur.hazeAmt * 1.5, 0, 0.7) * Math.min(1, fogAmt * 1.4));
       }
       if (!flat) fogCol.lerp(pal.glow, dusk * 0.14 * (1 - fogAmt));
       U.uFogCol.value.copy(fogCol);
-      U.uFog.value = clamp3(fogAmt * 1.1, 0, 1);
+      U.uFog.value = clamp4(fogAmt * 1.1, 0, 1);
       pal.work(p.hor, ctx2.scene.background);
       if (ctx2.scene.fog) ctx2.scene.fog.color.copy(fogCol);
       fogScale = W2.fog * climate.cur.view;
@@ -5165,7 +5375,7 @@ void main() {
       const sunI = sunDay * Math.pow(daylight, 0.9) * (1 - W2.sunDim);
       const moonCloud = moonLightK > 1 ? (1 - 0.4 * ov) / (1 - 0.85 * ov) : 1;
       const moonI = (flat ? 0.22 : 0.17) * moonAmt * moonLightK * moonCloud;
-      const wMoon = 1 - ss(0, 0.12, daylight);
+      const wMoon = 1 - ss2(0, 0.12, daylight);
       tmp.copy(sunDir);
       tmp.y = Math.max(tmp.y, flat ? 0.12 : 0.1);
       tmp.normalize();
@@ -5177,7 +5387,7 @@ void main() {
       tmpCol.copy(p.sun).lerp(white, (flat ? 0.45 : 0.15) + 0.35 * ov).lerp(pal.moonLight, wMoon);
       pal.work(tmpCol, sun.color);
       const hemiDay = opts.hemiIntensity ?? (flat ? 0.5 : 0.52), hemiNight = opts.nightLevel ?? (flat ? 0.34 : 0.22);
-      const amb = ss(-0.3, 0.2, s);
+      const amb = ss2(-0.3, 0.2, s);
       hemiBase = (hemiNight + (hemiDay - hemiNight) * amb) * (1 - 0.28 * dk) + 0.35 * sunDay * Math.pow(daylight, 0.9) * W2.sunDim;
       tmpCol.copy(p.top).lerp(p.hor, 0.45).lerp(white, 0.2 * daylight);
       floorCol(tmpCol, 0.056, 0.082, 0.16, 1 - daylight);
@@ -5228,6 +5438,8 @@ void main() {
       get brightness() {
         return brightness;
       },
+      /** Anneau de relief lointain (ou null) : `horizon.reset()` après une téléportation, `horizon.setVisible(false)` pour le couper. */
+      horizon,
       get hour() {
         return clock.hour;
       },
@@ -5279,7 +5491,7 @@ void main() {
       },
       /** Règle la couverture nuageuse (0 = ciel vide, 0,45 = éclaircies, 1 = couvert) sans changer d'état météo. */
       setCloudCover(c) {
-        weather.setParam("cover", clamp3(c, 0, 1));
+        weather.setParam("cover", clamp4(c, 0, 1));
         dirty = true;
       },
       setShadowsHalfRate(on) {
@@ -5295,6 +5507,11 @@ void main() {
         U.uWind.value.set(4e-3 + 0.012 * weather.wind, 15e-4 + 4e-3 * weather.wind);
         if (dirty || ++count % 3 === 0) {
           refresh();
+          if (horizon) {
+            const ce = ctx2.camera.matrixWorld.elements;
+            const Wp = weather.params;
+            horizon.update({ x: ce[12], y: ce[13], z: ce[14] }, fogCol, daylight * (1 - 0.6 * Wp.overcast), clamp4(Wp.fog * (1 - 0.7 * Wp.overcast), 0, 1));
+          }
           if (stars) stars.uniforms.uRot.value.makeRotationAxis(starAxis, clock.u * Math.PI * 2);
         }
         if (stars) stars.uniforms.uTime.value = elapsed % 1e3;
@@ -5340,6 +5557,10 @@ void main() {
         ctx2.scene.remove(group);
         rig.dispose();
         dome.dispose();
+        if (horizon) {
+          ctx2.scene.remove(horizon.mesh);
+          horizon.dispose();
+        }
         if (stars) stars.dispose();
         if (flatClouds) flatClouds.dispose();
         if (precip) precip.dispose();
@@ -5348,13 +5569,14 @@ void main() {
     };
     return api;
   }
-  var clamp3, ss, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
+  var clamp4, ss2, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
   var init_sky = __esm({
     "common/sky/index.js"() {
       init_biomes();
       init_plan();
       init_palette();
       init_dome();
+      init_horizon();
       init_stars2();
       init_flatclouds();
       init_shadows();
@@ -5366,9 +5588,9 @@ void main() {
       init_beams();
       init_biomes();
       init_nightlights();
-      clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
-      ss = (a, b, x) => {
-        const t = clamp3((x - a) / (b - a), 0, 1);
+      clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
+      ss2 = (a, b, x) => {
+        const t = clamp4((x - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
       };
       lum = (c) => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
@@ -5563,7 +5785,7 @@ void main() {
           const mx = (cx + 0.5) * cell - x, mz = (cz + 0.5) * cell - z;
           const d = Math.sqrt(mx * mx + mz * mz);
           const w = d > 1e-3 ? 0.5 + 0.5 * (mx * fx + mz * fz) / d : 1;
-          const lim = back + (R3 - back) * ss2(0.15, 0.95, w);
+          const lim = back + (R3 - back) * ss3(0.15, 0.95, w);
           const k = key2(cx, cz);
           const c = cells.get(k);
           if (!c) {
@@ -5624,12 +5846,12 @@ void main() {
     };
     return streamer;
   }
-  var KEEP, key2, ss2;
+  var KEEP, key2, ss3;
   var init_streamer = __esm({
     "common/render/streamer.js"() {
       KEEP = 1.18;
       key2 = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
-      ss2 = (a, b, x) => {
+      ss3 = (a, b, x) => {
         const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a);
         return t * t * (3 - 2 * t);
       };
@@ -8930,7 +9152,7 @@ void main() {
       }
     }
     const interior = hasGlass ? { hasCabin: true, cabW: gx * 2, zmin: gz0, zmax: gz1, top: gy1, belt: gy0, roofZ0: rz0, roofZ1: rz1, eye: null } : { hasCabin: false, cabW: bb.x * 1.6, eye: [-bb.x * 0.2, H * 0.7, bb.zmin + L * 0.3] };
-    if (hasGlass) interior.eye = [-gx * 0.4, Math.min(gy0 + 0.3 * s, gy1 - 0.45 * s + 0.12), Math.min(Math.max(rz0 + 0.55 * s, gz0 + 0.9 * s), gz1 - 0.45 * s)];
+    if (hasGlass) interior.eye = [-gx * 0.4, gy0 + 0.5 * (gy1 - gy0), Math.min(rz0 + 0.3 * s, gz1 - 0.45 * s)];
     let hy = 0, hz = 0, hn = 0;
     for (const t of T3) {
       const c = cen(t);
@@ -9297,6 +9519,8 @@ void main() {
         paints.set(key5, p);
         return p;
       },
+      shadow: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+      // ombre simplifiée : invisible, mais projette
       disc: new THREE.MeshBasicMaterial({ color: 14014942, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),
       // disque flou des rotors
       halo: /* @__PURE__ */ new Map()
@@ -9612,7 +9836,7 @@ void main() {
   }
   function stepGround(v, dt, c) {
     const s = v.state, P2 = v.P, W2 = v.world, d = v.dims, dead = v.destroyed, tank = v.spec.kind === "tank";
-    const thrIn = dead ? 0 : clamp4(c.throttle || 0, -1, 1), brk0 = dead ? 0.35 : clamp4(c.brake || 0, 0, 1), st = dead ? 0 : clamp4(c.steer || 0, -1, 1);
+    const thrIn = dead ? 0 : clamp5(c.throttle || 0, -1, 1), brk0 = dead ? 0.35 : clamp5(c.brake || 0, 0, 1), st = dead ? 0 : clamp5(c.steer || 0, -1, 1);
     const grounded = s.onGround && !s.flying;
     const hb = !dead && !!c.handbrake && grounded && !tank;
     const brk = s.onGround && !s.flying || dead ? brk0 : 0;
@@ -9631,7 +9855,7 @@ void main() {
         s.surface = SURF[nm] ? nm : "road";
       }
     } else if (!W2 || !W2.surface) s.surface = "road";
-    const base2 = SURF[s.surface] || SURF.road, K = P2.terrain ?? 1, steep = clamp4(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K;
+    const base2 = SURF[s.surface] || SURF.road, K = P2.terrain ?? 1, steep = clamp5(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K;
     const surf = [mixTo(base2[0], K) * (1 - steep * 0.6), mixTo(base2[1], K) * (1 - steep), mixTo(base2[2], K), 1 + (base2[3] - 1) * K];
     s.grip = surf[0];
     const road = s.surface === "road", air = !s.onGround || s.flying;
@@ -9648,7 +9872,7 @@ void main() {
       if (s.nitro <= 0) s.nitroLock = true;
     } else s.nitro = Math.min(100, s.nitro + (c.nitro ? 5 : 14) * dt);
     s.nitroOn = wantNit;
-    const sf = clamp4(vf / 6, -1, 1), drift = hb && vf > 8;
+    const sf = clamp5(vf / 6, -1, 1), drift = hb && vf > 8;
     s.drifting = drift;
     let target;
     if (tank) target = -s.steer * 1.05 * (1 - 0.35 * Math.min(1, Math.abs(vf) / 12));
@@ -9656,7 +9880,7 @@ void main() {
       const fall = P2.inertia ? 1 / (1 + Math.abs(vf) / P2.steerFalloff) : 1 / (1 + Math.abs(vf) / (s.dashing ? 160 : P2.steerFalloff));
       target = -s.steer * P2.steerRate * P2.kSteer * sf * fall * (drift ? P2.driftYaw : 1) * (0.55 + 0.45 * surf[0]) / (P2.inertia ? Math.sqrt(P2.mass) : 1) * (s.flying && P2.flyTurn ? P2.flyTurn : 1);
     }
-    target += v.pull * clamp4(vf / 20, -1, 1);
+    target += v.pull * clamp5(vf / 20, -1, 1);
     s.yawVel += (target - s.yawVel) * Math.min(1, dt / P2.yawTau);
     s.yaw += s.yawVel * dt * (air ? 0.25 : 1);
     const fx2 = -Math.sin(s.yaw), fz2 = -Math.cos(s.yaw);
@@ -9699,7 +9923,7 @@ void main() {
     if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (drift ? 5 : 18) * dt);
     let grip = hb ? P2.latDrift * (0.5 + 0.5 * surf[0]) : air ? 1.5 : (road ? P2.latRoad : Math.min(P2.latRoad, P2.latOff + (P2.latRoad - P2.latOff) * 0.35)) * surf[0];
     grip *= P2.kGrip * (tank ? 1.8 : 1);
-    if (P2.speedGripLoss && !hb) grip *= 1 - P2.speedGripLoss * clamp4(Math.abs(vf) / 55, 0, 1);
+    if (P2.speedGripLoss && !hb) grip *= 1 - P2.speedGripLoss * clamp5(Math.abs(vf) / 55, 0, 1);
     vl *= Math.exp(-grip * dt);
     s.vx = fx2 * vf + rx * vl;
     s.vz = fz2 * vf + rz * vl;
@@ -9728,7 +9952,7 @@ void main() {
   }
   function collide(v, alt) {
     const s = v.state, W2 = v.world, d = v.dims, r = Math.max(0.45, d.width * 0.46);
-    const n = clamp4(Math.ceil(d.length / (1.7 * r)), 2, 5), z0 = d.zFront + r, z1 = d.zBack - r, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+    const n = clamp5(Math.ceil(d.length / (1.7 * r)), 2, 5), z0 = d.zFront + r, z1 = d.zBack - r, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
     let best = null;
     for (let i = 0; i < n; i++) {
       const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -9794,7 +10018,7 @@ void main() {
     const sp = Math.hypot(s.vx, s.vz);
     if (!G3 || sp < 0.5) return 0;
     const d = 0.4 / sp;
-    return clamp4((G3(s.x + s.vx * d, s.z + s.vz * d) - G3(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
+    return clamp5((G3(s.x + s.vx * d, s.z + s.vz * d) - G3(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
   }
   function vertical(v, dt, c, fx, fz, rx, rz, vf) {
     const s = v.state, P2 = v.P, W2 = v.world, d = v.dims, G3 = W2 && W2.groundAt ? W2.groundAt : null;
@@ -9855,18 +10079,18 @@ void main() {
       }
     }
     s.alt = s.y - gh;
-    const k = Math.min(1, dt * 12), ground = clamp4(1 - s.alt / 3, 0, 1);
+    const k = Math.min(1, dt * 12), ground = clamp5(1 - s.alt / 3, 0, 1);
     const wbase = Math.max(1, d.wheelBase);
-    const tp = Math.atan2(hF - hR, wbase) * ground + clamp4(s.vy / Math.max(30, Math.abs(vf)), -0.6, 0.6) * (1 - ground);
+    const tp = Math.atan2(hF - hR, wbase) * ground + clamp5(s.vy / Math.max(30, Math.abs(vf)), -0.6, 0.6) * (1 - ground);
     let tr = Math.atan2(hRt - hL, hw * 2) * ground + s.steer * 0.45 * (1 - ground);
-    if (v.spec.bike) tr = -s.steer * 0.5 * clamp4(Math.abs(vf) / 15, 0, 1) + tr * 0.3;
+    if (v.spec.bike) tr = -s.steer * 0.5 * clamp5(Math.abs(vf) / 15, 0, 1) + tr * 0.3;
     else if (s.flying) tr = -s.steer * 0.5;
     s.pitch += (tp - s.pitch) * k;
     s.roll += (tr - s.roll) * k;
   }
   function stepHeli(v, dt, c) {
     const s = v.state, P2 = v.P, W2 = v.world, dead = v.destroyed, G3 = W2 && W2.groundAt;
-    const thr = dead ? 0 : clamp4(c.throttle || 0, -1, 1), st = dead ? 0 : clamp4(c.steer || 0, -1, 1);
+    const thr = dead ? 0 : clamp5(c.throttle || 0, -1, 1), st = dead ? 0 : clamp5(c.steer || 0, -1, 1);
     const lift = dead ? -1 : c.lift !== void 0 ? c.lift : (c.nitro ? 1 : 0) - (c.handbrake ? 1 : 0);
     s.steer += (st - s.steer) * Math.min(1, dt * 5);
     s.yawVel += (-s.steer * 1.6 - s.yawVel) * Math.min(1, dt * 4);
@@ -9881,13 +10105,13 @@ void main() {
     vl *= Math.exp(-2.2 * dt);
     s.vx = fx * vf + rx * vl;
     s.vz = fz * vf + rz * vl;
-    s.targetAlt = clamp4(s.targetAlt + lift * 14 * dt, 1.5, 70);
+    s.targetAlt = clamp5(s.targetAlt + lift * 14 * dt, 1.5, 70);
     let hit = null;
     s.x += s.vx * dt;
     s.z += s.vz * dt;
     if (W2 && W2.blocked && s.alt < 12) hit = collide(v, s.alt);
     const gh = G3 ? G3(s.x, s.z) : 0, want = gh + (dead ? 0 : s.targetAlt);
-    s.vy = clamp4((want - s.y) * 1.6, -12, 12);
+    s.vy = clamp5((want - s.y) * 1.6, -12, 12);
     if (dead) s.vy = -10;
     s.y += s.vy * dt;
     if (s.y < gh + (dead ? 0 : 1)) {
@@ -9898,16 +10122,16 @@ void main() {
     s.onGround = s.alt < 1.1;
     s.speed = vf;
     const k = Math.min(1, dt * 4);
-    s.pitch += (-thr * 0.22 - clamp4(vf / 200, -0.2, 0.2) - s.pitch) * k;
+    s.pitch += (-thr * 0.22 - clamp5(vf / 200, -0.2, 0.2) - s.pitch) * k;
     s.roll += (-s.steer * 0.4 - s.roll) * k;
     s.rotorSpeed = (dead ? 4 : 38) * (1 - (dead && s.onGround ? 0.8 : 0));
     s.rotor += dt * s.rotorSpeed;
     return hit;
   }
-  var clamp4, PRESETS2, SURF, ALIAS2, mixTo, tmpHit;
+  var clamp5, PRESETS2, SURF, ALIAS2, mixTo, tmpHit;
   var init_physics = __esm({
     "common/vehicles/physics.js"() {
-      clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp5 = (v, a, b) => v < a ? a : v > b ? b : v;
       PRESETS2 = {
         // durability : { hp : multiplicateur de points de vie, dmg : multiplicateur des pertes } ; terrain : force de l'effet du sol (0 = aucun, 1 = plein)
         arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4, hpMul: 1.8, dmgMul: 0.6, terrain: 0.6, airSpin: true, airPitch: 4.8, airRoll: 5.6, airYaw: 2.6 },
@@ -9949,7 +10173,7 @@ void main() {
     let ptr = 0;
     const circ = [];
     function circlesOf(v) {
-      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp5(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp6(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
       circ.length = 0;
       for (let i = 0; i < n; i++) {
         const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -9978,7 +10202,7 @@ void main() {
       for (const t of targetsNear(x, y, z, R3 + 4, owner, near)) {
         const dx = t.x - x, dz = t.z - z, d = Math.hypot(dx, dz) - (t.isVehicle ? t.v.dims.width * 0.5 : t.r || 0.5);
         if (d > R3) continue;
-        const k = 1 - clamp5(d, 0, R3) / R3, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
+        const k = 1 - clamp6(d, 0, R3) / R3, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
         const was = t.isVehicle ? t.v.destroyed : false;
         hurtAt(t, hp, info);
         if (t.isVehicle) {
@@ -10258,7 +10482,7 @@ void main() {
     const w = {
       type,
       slot: opts.slot || DEFAULT_SLOT[type],
-      level: clamp5(opts.level | 0 || 1, 1, 5),
+      level: clamp6(opts.level | 0 || 1, 1, 5),
       ammo: 0,
       mag: 0,
       reloading: 0,
@@ -10349,7 +10573,7 @@ void main() {
       if (type === "canon") {
         const g = 14, vv = st.speed, h2 = Math.hypot(wd.x, wd.z) || 1, lock = lastAimRange > 0 ? { d: lastAimRange } : sys.nearestAhead(muz.x, muz.z, wd.x / h2, wd.z / h2, st.range, 0.25, v);
         if (lock) {
-          const th = 0.5 * Math.asin(clamp5(g * lock.d / (vv * vv), 0, 1));
+          const th = 0.5 * Math.asin(clamp6(g * lock.d / (vv * vv), 0, 1));
           const hdir = Math.atan2(-wd.x, -wd.z);
           wd.set(-Math.sin(hdir) * Math.cos(th), Math.sin(th), -Math.cos(hdir) * Math.cos(th));
         }
@@ -10385,11 +10609,11 @@ void main() {
         const want2 = c.aim !== void 0 ? c.aim - v.state.yaw : 0;
         let dd = want2 - w.aim;
         dd = Math.atan2(Math.sin(dd), Math.cos(dd));
-        w.aim += clamp5(dd, -6 * dt, 6 * dt);
+        w.aim += clamp6(dd, -6 * dt, 6 * dt);
         model.turret.rotation.y = w.aim;
         if (type === "canon") {
           lastAimRange = c.aimRange || 0;
-          if (c.aimPitch !== void 0) model.turret.userData.barrel.rotation.x = clamp5(c.aimPitch, 0, 0.7);
+          if (c.aimPitch !== void 0) model.turret.userData.barrel.rotation.x = clamp6(c.aimPitch, 0, 0.7);
         }
       }
       for (const g of model.spin) g.rotation.x += (v.destroyed ? 0 : 14 + Math.abs(v.state.speed) * 0.6) * dt;
@@ -10425,12 +10649,12 @@ void main() {
     w.ammo = w.mag;
     return w;
   }
-  var clamp5, WEAPON_TYPES, DEFAULT_SLOT, GUN, WEAPON_STATS, systems;
+  var clamp6, WEAPON_TYPES, DEFAULT_SLOT, GUN, WEAPON_STATS, systems;
   var init_weapons = __esm({
     "common/vehicles/weapons.js"() {
       init_fx();
       init_geo();
-      clamp5 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
       WEAPON_TYPES = ["mitrailleuse", "roquettes", "canon", "lames", "pointes"];
       DEFAULT_SLOT = { mitrailleuse: "toit", roquettes: "capot", canon: "arriere", lames: "flancs", pointes: "avant" };
       GUN = { color: 3816772, steel: 9278617, dark: 2303531, olive: 4872750, red: 14033691 };
@@ -10452,7 +10676,7 @@ void main() {
     const set = /* @__PURE__ */ new Set(), cool = /* @__PURE__ */ new Map();
     const tmp = { x: 0, y: 0, z: 0 }, nrm = { x: 0, y: 0, z: 0 };
     function circles(v, out) {
-      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp6(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp7(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
       out.length = 0;
       for (let i = 0; i < n; i++) {
         const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -10541,7 +10765,7 @@ void main() {
           if (v === from) continue;
           const s = v.state, dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) - v.dims.width * 0.5;
           if (d > radius) continue;
-          const k = 1 - clamp6(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
+          const k = 1 - clamp7(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
           s.vx += nx * imp * 0.6 / Math.sqrt(v.mass);
           s.vz += nz * imp * 0.6 / Math.sqrt(v.mass);
           if (s.onGround) s.vy = Math.max(s.vy, imp * 0.18 / Math.sqrt(v.mass));
@@ -10552,12 +10776,12 @@ void main() {
     regs.set(ctx2, r);
     return r;
   }
-  var regs, clamp6;
+  var regs, clamp7;
   var init_collisions = __esm({
     "common/vehicles/collisions.js"() {
       init_weapons();
       regs = /* @__PURE__ */ new WeakMap();
-      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
     }
   });
 
@@ -10565,7 +10789,7 @@ void main() {
   function installDamage(R3) {
     const { THREE, ctx: ctx2, v, tpl, fx } = R3;
     const tmpP = new THREE.Vector3(), tmpN = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpC = new THREE.Vector3(), tmpB = new THREE.Vector3();
-    const sizeK = clamp7(Math.sqrt(tpl.dims.length / 4.2), 0.7, 1.5), W2 = tpl.dims.width;
+    const sizeK = clamp8(Math.sqrt(tpl.dims.length / 4.2), 0.7, 1.5), W2 = tpl.dims.width;
     const center = new THREE.Vector3(0, tpl.dims.height * 0.45, (tpl.dims.zFront + tpl.dims.zBack) / 2);
     const partCenters = {};
     if (tpl.glb) {
@@ -10712,7 +10936,8 @@ void main() {
       trimBits();
       return true;
     }
-    function startFire(size) {
+    function startFire(base2) {
+      const size = base2 * clamp8(tpl.dims.height / 1.2, 1, 1.35);
       if (R3.flame) {
         R3.flame.setSize(size);
         return;
@@ -10748,7 +10973,7 @@ void main() {
       tmpN.y *= 0.5;
       tmpN.normalize();
       if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();
-      const depth = clamp7((0.03 + impulse * 7e-3) * sizeK, 0.04, R3.maxDepth), radius = clamp7((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+      const depth = clamp8((0.03 + impulse * 7e-3) * sizeK, 0.04, R3.maxDepth), radius = clamp8((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
       if (impulse < 4.5 && !info.force) {
       } else if (!v.destroyed || info.force) R3.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
       v.dent = R3.deformer.total;
@@ -10763,7 +10988,7 @@ void main() {
       if (impulse > 8) for (const tag of DETACH) {
         const pc = partCenters[tag];
         if (!pc || v.parts[tag] === false) continue;
-        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp7((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
+        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp8((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
       }
       if (impulse > 9 && R3.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
       if (impulse > 22) for (let i = 0; i < R3.wheels.length; i++) {
@@ -10786,7 +11011,7 @@ void main() {
       const ratio = v.hp / v.maxHp;
       v.perfK = (ratio >= 0.35 ? 1 : 0.72 + ratio / 0.35 * 0.28) * Math.pow(0.88, v.wheelsLost);
       if (v.destroyed) return;
-      if (ratio < 0.4) startFire(0.7 + (0.4 - ratio) * 2.6);
+      if (ratio < 0.4) startFire(1.15 + (0.4 - ratio) * 3.2);
       else if (R3.flame) {
         R3.flame.stop();
         R3.flame = null;
@@ -10797,7 +11022,7 @@ void main() {
       if (v.invulnerable || v.destroyed || hp <= 0) return 0;
       const loss = hp * v.damageScale, before = v.hp;
       v.hp = Math.max(0, v.hp - loss);
-      if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp7(4.5 + hp * 0.12, 4.5, 14), hp: false });
+      if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp8(4.5 + hp * 0.12, 4.5, 14), hp: false });
       refreshHealth();
       if (ctx2.events) ctx2.events.emit("vehicle:hurt", { vehicle: v, amount: before - v.hp, source: info.source, weapon: info.weapon });
       if (v.hp <= 0) v.explode();
@@ -10810,7 +11035,7 @@ void main() {
       v.perfK = 0.4;
       v.group.updateMatrixWorld(true);
       const wp = v.group.localToWorld(tmpC.copy(center)).clone();
-      fx.explosion(wp, clamp7(power * (0.8 + tpl.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
+      fx.explosion(wp, clamp8(power * (0.8 + tpl.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
       fx.debris(wp, [v.color, 1382170, 10134944, 16437836], 18, { style: v.style === "voxel" ? "cubes" : "shards", speed: 9, size: 1.1 });
       for (const tag of ["hood", "door_l", "door_r", "mirror_l", "mirror_r"]) if (Math.random() < 0.85) detach(tag, 6, 1.4);
       if (Math.random() < 0.6) detach("bumper_f", 5);
@@ -10821,14 +11046,14 @@ void main() {
       setGlass("burnt");
       setBurn(2);
       lampsOff();
-      startFire(1.5);
+      startFire(2.1);
       R3.wreckT = 0;
       v.state.vy = Math.max(v.state.vy, 4.5);
       v.state.onGround = false;
       v.state.vx *= 0.6;
       v.state.vz *= 0.6;
       v.state.flying = false;
-      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp7(power, 0.8, 2), 24 * clamp7(power, 0.8, 2), v);
+      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp8(power, 0.8, 2), 24 * clamp8(power, 0.8, 2), v);
       ctx2.events.emit("vehicle:destroyed", { vehicle: v });
     };
     v.repair = function repair(amount = v.maxHp) {
@@ -10836,7 +11061,7 @@ void main() {
       v.hp = Math.min(v.maxHp, v.hp + amount);
       if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
       else if (v.hp > before) {
-        R3.deformer.relax(clamp7((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
+        R3.deformer.relax(clamp8((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
         v.dent = R3.deformer.total;
         refreshHealth();
       }
@@ -10981,7 +11206,7 @@ void main() {
           if (R3.wreckT > 16) {
             R3.flame.stop();
             R3.flame = null;
-          } else R3.flame.setSize(1.5 * (1 - R3.wreckT / 18));
+          } else startFire(2.1 * (1 - R3.wreckT / 18));
         } else if (v.hp / v.maxHp < 0.4) {
           R3.burnT += dt;
           setBurn(R3.burnT > 25 ? 2 : R3.burnT > 8 ? 1 : R3.burn);
@@ -11003,12 +11228,12 @@ void main() {
     R3.setGlass = setGlass;
     R3.setBurn = setBurn;
   }
-  var clamp7, GLASS_COL, DETACH;
+  var clamp8, GLASS_COL, DETACH;
   var init_damage = __esm({
     "common/vehicles/damage.js"() {
       init_geo();
       init_collisions();
-      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
       GLASS_COL = { ok: 989992, cracked: 11122884, burnt: 460551 };
       DETACH = ["hood", "door_l", "door_r", "bumper_f", "bumper_r", "mirror_l", "mirror_r"];
     }
@@ -11023,7 +11248,17 @@ void main() {
     g.computeBoundingSphere();
     return g;
   }
-  function buildInterior(THREE, tpl, style) {
+  function liningGeo(THREE, tpl, meshes) {
+    if (tpl.paintable) return meshes.paint.geometry;
+    const src = meshes.fixed.geometry, g = new THREE.BufferGeometry(), glass = tpl.layers.fixed.regions.get("glass") || [], idx = [];
+    g.setAttribute("position", src.attributes.position);
+    g.setAttribute("normal", src.attributes.normal);
+    for (let i = 0; i < src.attributes.position.count; i++) if (!glass.some((r) => i >= r.start && i < r.start + r.count)) idx.push(i);
+    g.setIndex(idx);
+    g.boundingSphere = src.boundingSphere;
+    return g;
+  }
+  function buildInterior(THREE, tpl, style, meshes) {
     const I = tpl.interior, w = tpl.spec.w, [ex, ey, ez] = I.eye, B2 = (c, s, hex3, rot) => boxPart(THREE, c, s, hex3, "", "fixed", rot);
     const GLB = !!tpl.glb, parts = [], sideX = Math.abs(ex) < 0.05 ? 0.5 : -ex;
     const cabW = I.cabW, dashW = I.hasCabin ? cabW * 0.96 : Math.min(w * 0.8, 1.6);
@@ -11039,13 +11274,23 @@ void main() {
         parts.push(B2([0, ey - 0.64, bz], [cabW * 0.82, 0.16, 0.55], SEAT), B2([0, ey - 0.3, bz + 0.32], [cabW * 0.82, 0.66, 0.13], SEAT));
       }
     }
+    if (GLB && I.hasCabin) {
+      const floorY = I.belt - 0.55, front = I.zmin - 0.25, back = Math.max(front + 0.3, Math.min(I.zmin + 0.34, ez - 0.55));
+      parts.push(
+        B2([0, I.belt - 0.14, (front + back) / 2], [cabW * 0.98, 0.18, back - front], DASH),
+        // tableau de bord (passe sous le capot)
+        B2([0, (floorY + I.belt - 0.2) / 2, front + 0.04], [cabW * 0.98, I.belt - 0.2 - floorY, 0.08], DASH2),
+        // tablier
+        B2([0, floorY, (front + I.zmax) / 2], [cabW * 0.98, 0.04, I.zmax - front], SEAT)
+      );
+    }
     let mirrorPos;
     if (I.hasCabin) {
       const x = cabW / 2 - 0.045, dy = I.top - I.belt, dz = I.roofZ0 - I.zmin, L = Math.hypot(dy, dz), ang = -Math.atan2(dy, dz);
       if (!GLB) for (const s of [-1, 1]) parts.push(B2([s * x, (I.belt + I.top) / 2, (I.zmin + I.roofZ0) / 2], [0.07, 0.07, L], PILLAR, [ang, 0, 0]));
       if (!GLB) parts.push(B2([0, I.top - 0.06, I.roofZ0 - 0.03], [cabW - 0.02, 0.17, 0.2], PILLAR));
-      parts.push(B2([0, I.top - 0.102, (I.roofZ0 - 0.12 + I.zmax - 0.1) / 2], [cabW - 0.04, 0.024, I.zmax - I.roofZ0 - 0.1 + 0.12], SEAT2));
-      mirrorPos = [0, I.top - 0.2, I.roofZ0 + 0.16];
+      if (!GLB) parts.push(B2([0, I.top - 0.102, (I.roofZ0 - 0.12 + I.zmax - 0.1) / 2], [cabW - 0.04, 0.024, I.zmax - I.roofZ0 - 0.1 + 0.12], SEAT2));
+      mirrorPos = GLB ? [0, I.top - 0.14, I.roofZ0 - 0.15] : [0, I.top - 0.2, I.roofZ0 + 0.16];
     } else mirrorPos = [0, ey + 0.3, ez - 0.7];
     parts.push(B2([mirrorPos[0], mirrorPos[1] + 0.085, mirrorPos[2] - 0.02], [0.03, 0.12, 0.03], MIRROR), B2(mirrorPos, [0.3, 0.085, 0.04], MIRROR), B2([mirrorPos[0], mirrorPos[1], mirrorPos[2] + 0.022], [0.27, 0.06, 8e-3], MIRRORFACE));
     const geo = toGeo(THREE, parts);
@@ -11055,19 +11300,21 @@ void main() {
     group.visible = false;
     const mesh = new THREE.Mesh(geo, mat);
     group.add(mesh);
+    const shell = GLB ? liningGeo(THREE, tpl, meshes) : null, lining = shell ? new THREE.MeshLambertMaterial({ color: 3816773, side: THREE.BackSide }) : null;
+    if (lining) group.add(new THREE.Mesh(shell, lining));
     const wheelTilt = new THREE.Group();
-    wheelTilt.position.set(ex, ey - 0.4, ez - 0.55);
+    wheelTilt.position.set(ex, ey - (GLB ? 0.36 : 0.4), ez - (GLB ? 0.45 : 0.55));
     wheelTilt.rotation.x = -0.5;
     group.add(wheelTilt);
     const wheelSpin = new THREE.Group();
     wheelTilt.add(wheelSpin);
-    const rim = [];
-    if (style === "voxel") for (const [c, s] of [[[0, 0.17, 0], [0.38, 0.045, 0.05]], [[0, -0.17, 0], [0.38, 0.045, 0.05]], [[0.17, 0, 0], [0.045, 0.38, 0.05]], [[-0.17, 0, 0], [0.045, 0.38, 0.05]]]) rim.push(boxPart(THREE, c, s, WHEEL, "", "fixed"));
+    const rim = [], rimHex = GLB ? 4869977 : WHEEL;
+    if (style === "voxel") for (const [c, s] of [[[0, 0.17, 0], [0.38, 0.045, 0.05]], [[0, -0.17, 0], [0.38, 0.045, 0.05]], [[0.17, 0, 0], [0.045, 0.38, 0.05]], [[-0.17, 0, 0], [0.045, 0.38, 0.05]]]) rim.push(boxPart(THREE, c, s, rimHex, "", "fixed"));
     else {
       const t = new THREE.TorusGeometry(0.17, 0.02, 6, 16).toNonIndexed();
-      rim.push({ pos: Float32Array.from(t.attributes.position.array), nor: Float32Array.from(t.attributes.normal.array), hex: WHEEL, tag: "", layer: "fixed" });
+      rim.push({ pos: Float32Array.from(t.attributes.position.array), nor: Float32Array.from(t.attributes.normal.array), hex: rimHex, tag: "", layer: "fixed" });
     }
-    rim.push(boxPart(THREE, [0, 0, 0], [0.09, 0.09, 0.05], CHROME, "", "fixed"), boxPart(THREE, [0, 0, 0], [0.34, 0.03, 0.03], WHEEL, "", "fixed"), boxPart(THREE, [0, -0.08, 0], [0.03, 0.15, 0.03], WHEEL, "", "fixed"));
+    rim.push(boxPart(THREE, [0, 0, 0], [0.09, 0.09, 0.05], CHROME, "", "fixed"), boxPart(THREE, [0, 0, 0], [0.34, 0.03, 0.03], rimHex, "", "fixed"), boxPart(THREE, [0, -0.08, 0], [0.03, 0.15, 0.03], rimHex, "", "fixed"));
     const wheelMesh = new THREE.Mesh(toGeo(THREE, rim), mat);
     wheelSpin.add(wheelMesh);
     const hook = new THREE.Group();
@@ -11117,6 +11364,10 @@ void main() {
         geo.dispose();
         wheelMesh.geometry.dispose();
         mat.dispose();
+        if (lining) {
+          lining.dispose();
+          if (!tpl.paintable) shell.dispose();
+        }
       }
     };
     return I2;
@@ -11138,6 +11389,30 @@ void main() {
   });
 
   // common/vehicles/vehicle.js
+  function shadowGeometry(THREE, layers) {
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], all = [layers.paint.pos, layers.fixed.pos];
+    for (const P2 of all) for (let i = 0; i < P2.length; i++) {
+      const k = i % 3;
+      lo[k] = Math.min(lo[k], P2[i]);
+      hi[k] = Math.max(hi[k], P2[i]);
+    }
+    const mid = lo[1] + (hi[1] - lo[1]) * 0.55, a = [1e9, 1e9], c = [-1e9, -1e9];
+    for (const P2 of all) for (let i = 0; i < P2.length; i += 3) if (P2[i + 1] > mid + 0.1) {
+      a[0] = Math.min(a[0], P2[i]);
+      c[0] = Math.max(c[0], P2[i]);
+      a[1] = Math.min(a[1], P2[i + 2]);
+      c[1] = Math.max(c[1], P2[i + 2]);
+    }
+    const box2 = (x0, x1, y0, y1, z0, z1) => new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).toNonIndexed().attributes.position.array;
+    const low = box2(lo[0] * 0.9, hi[0] * 0.9, lo[1], mid, lo[2] * 0.97, hi[2] * 0.97), up = c[0] > a[0] ? box2(a[0], c[0], mid, hi[1], a[1], c[1]) : [];
+    const pos = new Float32Array(low.length + up.length);
+    pos.set(low);
+    pos.set(up, low.length);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.computeBoundingSphere();
+    return g;
+  }
   function createVehicle(ctx2, spec = {}) {
     const THREE = ctx2.THREE, model = spec.model || "sedan", tier = spec.tier | 0, rs = resolveSpec(model, tier);
     const style = spec.style || (ORIGINALS[model] ? "voxel" : "lowpoly");
@@ -11166,7 +11441,18 @@ void main() {
         hi[k] = Math.max(hi[k], L.pos[i + k]);
       }
     }
-    R3.maxDepth = clamp8(tpl.dims.width * 0.12, 0.1, 0.24);
+    if ((rs.kind || "car") === "car" && tpl.wheels.length >= 4 && spec.shadowProxy !== false) {
+      const g = shadowGeometry(THREE, tpl.layers), m = new THREE.Mesh(g, mats3.shadow);
+      m.name = "shadow-proxy";
+      m.castShadow = true;
+      m.raycast = () => {
+      };
+      group.add(m);
+      R3.shadow = m;
+      R3.pieceGeos.push(g);
+      R3.meshes.paint.castShadow = false;
+    }
+    R3.maxDepth = clamp9(tpl.dims.width * 0.12, 0.1, 0.24);
     R3.deformer = createDeformer(R3.layerNames.map((n) => R3.meshes[n]), { scuff: tpl.glb && !tpl.paintable ? [0, 1] : [0], glass: tpl.layers.fixed.regions.get("glass") || [], maxDepth: R3.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
     const ww = rs.wheelW ?? (style === "voxel" ? 0.34 : 0.3);
     tpl.wheels.forEach(([x, z, front, r], wi) => {
@@ -11362,7 +11648,7 @@ void main() {
     };
     Object.defineProperty(v, "interior", { get() {
       if (!R3.interior) {
-        R3.interior = buildInterior(THREE, tpl, style);
+        R3.interior = buildInterior(THREE, tpl, style, R3.meshes);
         group.add(R3.interior.group);
       }
       return R3.interior;
@@ -11418,8 +11704,8 @@ void main() {
       s.yaw = eul.y;
       const ok = upright > 0.3;
       if (ok) {
-        s.pitch = clamp8(pitch, -1.2, 1.2);
-        s.roll = clamp8(roll, -1.2, 1.2);
+        s.pitch = clamp9(pitch, -1.2, 1.2);
+        s.roll = clamp9(roll, -1.2, 1.2);
       } else {
         s.pitch = 0;
         s.roll = 0;
@@ -11466,7 +11752,11 @@ void main() {
           if (w.front && v.kind !== "tank") w.pivot.rotation.y = -s.steer * 0.5;
         }
       }
-      R3.meshes.paint.castShadow = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
+      const near = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
+      if (R3.shadow) {
+        R3.shadow.castShadow = near && v.view !== "interior";
+        for (const n of R3.layerNames) R3.meshes[n].castShadow = false;
+      } else R3.meshes.paint.castShadow = near;
       for (const p of R3.pieces) {
         if (p.disc) p.disc.visible = s.rotorSpeed > 16;
         if (p.spin === "y") p.pivot.rotation.y = s.rotor;
@@ -11475,7 +11765,7 @@ void main() {
           const want = c.aim !== void 0 ? c.aim - s.yaw : 0;
           let d = want - R3.turret;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          R3.turret += clamp8(d, -2.2 * dt, 2.2 * dt);
+          R3.turret += clamp9(d, -2.2 * dt, 2.2 * dt);
           p.pivot.rotation.y = R3.turret;
         }
       }
@@ -11544,7 +11834,7 @@ void main() {
     v._R = R3;
     return v;
   }
-  var clamp8, LAMP;
+  var clamp9, LAMP;
   var init_vehicle = __esm({
     "common/vehicles/vehicle.js"() {
       init_core();
@@ -11559,7 +11849,7 @@ void main() {
       init_collisions();
       init_weapons();
       init_glb();
-      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp9 = (v, a, b) => v < a ? a : v > b ? b : v;
       LAMP = { headOn: 16774869, headOff: 12170138, tailOn: 14031386, tailBrake: 16734788, revOff: 3485740, revOn: 16777215, sirenA: [16724016, 5903380], sirenB: [3824383, 1317978], dead: 1579032 };
     }
   });
@@ -13930,7 +14220,7 @@ void main() {
       bump("spin", Math.abs(a.y), Math.PI, tol.spin, a.y > 0 ? "left" : "right");
     }
     function twoWheelsStep(dt, s) {
-      const L = cfg.landing, lean = Math.abs(Math.asin(clamp9(ax.rightY, -1, 1))) * DEG;
+      const L = cfg.landing, lean = Math.abs(Math.asin(clamp10(ax.rightY, -1, 1))) * DEG;
       const sp = Math.hypot(s.vx || 0, s.vz || 0) || Math.abs(s.speed || 0);
       const ok = lean >= L.twoWheelsMin && lean <= L.twoWheelsMax && ax.upY > 0.1 && sp >= L.twoWheelsMinSpeed;
       if (ok && tw.armed) {
@@ -13975,7 +14265,7 @@ void main() {
       if (!a.confirmed) return;
       const J = cfg.jump, L = cfg.landing;
       const distance = Math.hypot(s.x - a.x0, s.z - a.z0), impact = Math.max(0, -a.lastVy);
-      const tilt = Math.acos(clamp9(ax.upY, -1, 1)) * DEG, bail = tilt > L.bailTilt;
+      const tilt = Math.acos(clamp10(ax.upY, -1, 1)) * DEG, bail = tilt > L.bailTilt;
       const counted = distance >= J.minDistance && a.t >= J.minAirTime;
       if (cfg.tricks.enabled && !bail && counted && tilt <= L.perfectTilt && impact <= L.perfectImpact) {
         air = a;
@@ -14039,7 +14329,7 @@ void main() {
         snap.height = 0;
         snap.rotation.pitch = snap.rotation.roll = snap.rotation.yaw = 0;
       }
-      snap.tilt = Math.acos(clamp9(ax.upY, -1, 1)) * DEG;
+      snap.tilt = Math.acos(clamp10(ax.upY, -1, 1)) * DEG;
       for (const fn of observers) fn(snap);
     }
     function update(dt) {
@@ -14174,7 +14464,7 @@ void main() {
       }
     };
   }
-  var TAU, DEG, clamp9, LABELS, ROTATION_TRICKS;
+  var TAU, DEG, clamp10, LABELS, ROTATION_TRICKS;
   var init_tracker = __esm({
     "common/stunts/tracker.js"() {
       init_config();
@@ -14182,7 +14472,7 @@ void main() {
       init_money2();
       TAU = Math.PI * 2;
       DEG = 180 / Math.PI;
-      clamp9 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp10 = (v, a, b) => Math.max(a, Math.min(b, v));
       LABELS = { barrelRoll: "Tonneau", backflip: "Saut en arri\xE8re", frontflip: "Saut en avant", spin: "Vrille", twoWheels: "Deux roues", perfectLanding: "Atterrissage parfait" };
       ROTATION_TRICKS = ["barrelRoll", "backflip", "frontflip", "spin"];
     }
@@ -14214,11 +14504,11 @@ void main() {
         let pitch, roll, yaw;
         const T3 = controls.trick;
         if (T3) {
-          pitch = clamp10(T3.pitch || 0, -1, 1);
-          roll = clamp10(T3.roll || 0, -1, 1);
-          yaw = clamp10(T3.yaw || 0, -1, 1);
+          pitch = clamp11(T3.pitch || 0, -1, 1);
+          roll = clamp11(T3.roll || 0, -1, 1);
+          yaw = clamp11(T3.yaw || 0, -1, 1);
         } else {
-          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp10(controls.steer, -1, 1);
+          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp11(controls.steer, -1, 1);
           pitch = thr < -0.5 || (controls.brake || 0) > 0.5 ? 1 : spin && thr > 0.5 ? -1 : 0;
           roll = spin ? 0 : st;
           yaw = spin ? st : 0;
@@ -14240,7 +14530,7 @@ void main() {
         w.x = w.y = w.z = 0;
         apply(g);
         axes(g.quaternion, ax);
-        const tiltDeg = Math.acos(clamp10(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp10(ax.rightY, -1, 1))) * DEG2;
+        const tiltDeg = Math.acos(clamp11(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp11(ax.rightY, -1, 1))) * DEG2;
         hold = tiltDeg > L.bailTilt ? A.bailHold : lean >= L.twoWheelsMin && lean <= L.twoWheelsMax && ax.upY > 0.1 ? A.holdTwoWheels : 0;
         return;
       }
@@ -14285,13 +14575,13 @@ void main() {
       }
     };
   }
-  var DEG2, clamp10;
+  var DEG2, clamp11;
   var init_air = __esm({
     "common/stunts/air.js"() {
       init_config();
       init_quat();
       DEG2 = 180 / Math.PI;
-      clamp10 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp11 = (v, a, b) => Math.max(a, Math.min(b, v));
     }
   });
 

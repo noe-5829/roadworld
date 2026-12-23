@@ -1,47 +1,36 @@
-// Simulateur de progression de Chaos Road : « combien de temps de jeu pour atteindre chaque étape ? »
-//   node games/goofy/tools/simu-progression.mjs [gain_par_minute_au_niveau_1 ...]     (défaut : 1500 4000 10000)
-// Modèle : on gagne g $/min × rewardK(niveau) (rewardK = 1 + 0,12 × (niveau − 1), comme economy-3.js) ; Bolide X double les gains.
-// Les points = tous les gains cumulés (jamais dépensés). Le temps est celui d'un joueur qui ne fait que gagner ; l'argent est dépensé au fur et à mesure
-// (cumul des achats = « total à gagner »). Les formules de prix/niveaux sont COPIÉES de economy-3.js / economy-2.js : à garder en phase.
+// Simulateur de progression de Chaos Road.   node games/goofy/tools/simu-progression.mjs [gain_par_minute_au_niveau_1 ...]   (défaut : 2000 1000 4000)
+// Les prix viennent d'economy/prices.js (les mêmes que le jeu). Modèle : on gagne g $/min × rewardK(niveau) ; les points = tous les gains cumulés.
+// « Parcours de référence » : un joueur normal qui achète au fil de l'eau, dans l'ordre ci-dessous (pas tout le catalogue).
 import { listVehicles } from '../../../common/vehicles/index.js';
-const LEVEL_AT = [0, 400, 1200, 3000, 7000, 15000, 32000, 70000, 150000, 320000];
-const TIERS = [{ id: 'commune', base: 600, lvl: 1 }, { id: 'rare', base: 5000, lvl: 3 }, { id: 'épique', base: 25000, lvl: 5 }, { id: 'mythique', base: 70000, lvl: 7 }, { id: 'légendaire', base: 160000, lvl: 9 }];
-const tierOf = f => TIERS[{ common: 0, rare: 1, epic: 2 }[f.rarity] ?? (f.stats.engine + f.stats.protection + f.stats.life >= 12 ? 4 : 3)];
-const priceOf = f => Math.round(tierOf(f).base * (0.6 + (f.stats.engine + f.stats.protection + f.stats.life) / 10) / 50) * 50;
-const stepCost = n => Math.round(300 * Math.pow(2, n));
+import { EQUIP_PRICE as E, LEVEL_AT, TIER_LEVEL, rewardK, stepCost, tierIdOf, vehiclePrice } from '../economy/prices.js';
 const levelOf = p => { let l = 1; for (let i = 1; i < LEVEL_AT.length; i++) if (p >= LEVEL_AT[i]) l = i + 1; return l; };
-const rewardK = l => 1 + 0.12 * (l - 1);
-const cars = listVehicles();
-const sumUp = (steps) => { let s = 0; for (let i = 0; i < steps; i++) s += stepCost(i); return s; };
 const fmt = n => Math.round(n).toLocaleString('fr-FR');
-const hm = min => min < 90 ? Math.round(min) + ' min' : (min / 60).toFixed(1) + ' h';
-
-// durée pour avoir gagné `cum` $ au total (intégration par paliers de niveau)
-function timeFor(cum, g) {
+const hm = m => m < 90 ? Math.round(m) + ' min' : Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0');
+function timeFor(cum, g) {                                   // minutes pour avoir gagné `cum` $ au total
   let t = 0, p = 0;
-  while (p < cum) { const l = levelOf(p), next = l < LEVEL_AT.length ? Math.min(cum, LEVEL_AT[l]) : cum, rate = g * rewardK(l); t += (next - p) / rate; p = next; }
+  while (p < cum) { const l = levelOf(p), next = l < LEVEL_AT.length ? Math.min(cum, LEVEL_AT[l]) : cum; t += (next - p) / (g * rewardK(l)); p = next; }
   return t;
 }
-const jalons = [];
-const byTier = id => cars.filter(f => tierOf(f).id === id).sort((a, b) => priceOf(a) - priceOf(b));
-let cumul = 0;                                                       // ordre d'achat d'un joueur raisonnable : une voiture de chaque rareté + ses améliorations
-for (const T of TIERS) {
-  const list = byTier(T.id); if (!list.length) continue;
-  const f = list[0]; cumul += priceOf(f);
-  jalons.push({ nom: '1re voiture ' + T.id + ' (' + f.id + ', ' + fmt(priceOf(f)) + ' $)', cum: cumul, niv: T.lvl });
-  cumul += sumUp(4); jalons.push({ nom: '  … améliorée 4 étapes', cum: cumul, niv: 0 });
-}
-const heli = cars.find(f => f.kind === 'heli' || /heli/.test(f.id));
-if (heli) jalons.push({ nom: 'Hélicoptère ' + heli.id + ' (' + fmt(priceOf(heli)) + ' $, niveau ' + tierOf(heli).lvl + ')', cum: cumul + priceOf(heli), niv: tierOf(heli).lvl });
-cumul += 3000 + 25000 + 100000; jalons.push({ nom: 'Blindage + moteur + canon (128 000 $)', cum: cumul, niv: 0 });
-const totalCars = cars.reduce((s, f) => s + priceOf(f), 0), totalUp = cars.length * sumUp(8), equip = 3000 + 25000 + 100000 + 1000000;
-const TOUT = totalCars + totalUp + equip;
-const gs = process.argv.slice(2).map(Number).filter(Boolean); if (!gs.length) gs.push(1500, 4000, 10000);
-console.log('Catalogue : ' + cars.length + ' voitures = ' + fmt(totalCars) + ' $ ; 8 améliorations chacune = ' + fmt(totalUp) + ' $ ; équipements (dont Bolide X 1 000 000) = ' + fmt(equip) + ' $ ; TOUT = ' + fmt(TOUT) + ' $');
-console.log('Niveau 10 = ' + fmt(LEVEL_AT[9]) + ' $ gagnés, soit ' + (100 * LEVEL_AT[9] / TOUT).toFixed(1) + ' % du total : l\'argent, pas le niveau, limite les achats.\n');
+const cars = listVehicles().filter(f => f.id !== 'evolution');
+const tier = id => cars.filter(f => tierIdOf(f) === id).sort((a, b) => vehiclePrice(a) - vehiclePrice(b));
+const pick = (id, n) => { const l = tier(id); return Array.from({ length: Math.min(n, l.length) }, (_, i) => l[Math.round(i * (l.length - 1) / Math.max(1, n - 1))]); };
+const car = f => ({ nom: f.id + ' (' + tierIdOf(f) + ')', prix: vehiclePrice(f), veh: true, niv: TIER_LEVEL[tierIdOf(f)] });
+const up = n => ({ nom: 'amélioration ' + (n + 1), prix: stepCost(n) });
+const eq = (nom, k) => ({ nom, prix: E[k] });
+const C = pick('common', 4), R = pick('rare', 4), P = pick('epic', 4), M = pick('mythic', 2), L = pick('legendary', 2);
+const PATH = [up(0), car(C[0]), eq('blindage', 'armor'), car(C[1]), up(1), car(C[2]), car(C[3]), eq('mitrailleuse', 'mg'), car(R[0]), car(R[1]), up(2), car(R[2]), car(R[3]),
+  eq('moteur renforcé', 'engine'), car(P[0]), car(P[1]), car(P[2]), car(P[3]), eq('lance-roquettes', 'rocket'), car(M[0]), car(M[M.length - 1]), car(L[0]), car(L[L.length - 1]), eq('canon automatique', 'cannon'), eq('Bolide X', 'lev')];
+const gs = process.argv.slice(2).map(Number).filter(Boolean); if (!gs.length) gs.push(2000, 1000, 4000);
 for (const g of gs) {
   console.log('=== Gain au niveau 1 : ' + fmt(g) + ' $/min ===');
-  for (let l = 2; l <= 10; l += 2) console.log('  niveau ' + l + ' atteint après ' + hm(timeFor(LEVEL_AT[l - 1], g)));
-  for (const j of jalons) console.log('  ' + j.nom + ' : ' + hm(timeFor(j.cum, g)) + (j.niv ? ' (niveau ' + j.niv + ' requis : atteint à ' + hm(timeFor(LEVEL_AT[j.niv - 1], g)) + ')' : ''));
-  console.log('  TOUT débloquer : ' + hm(timeFor(TOUT, g)) + '\n');
+  let cum = 0, lastCar = 0; const gaps = [];
+  for (const it of PATH) {
+    cum += it.prix; let t = timeFor(cum, g); if (it.niv > 1) t = Math.max(t, timeFor(LEVEL_AT[it.niv - 1], g));
+    let gap = ''; if (it.veh) { gaps.push(t - lastCar); gap = '   (+' + Math.round(t - lastCar) + ' min depuis le véhicule précédent)'; lastCar = t; }
+    console.log('  ' + hm(t).padStart(8) + '  ' + it.nom.padEnd(36) + (fmt(it.prix) + ' $').padStart(11) + gap);
+  }
+  const s = gaps.slice().sort((a, b) => a - b);
+  console.log('  → 1re amélioration : ' + hm(timeFor(stepCost(0), g)) + ' · véhicules : écart médian ' + Math.round(s[s.length >> 1]) + ' min (de ' + Math.round(s[0]) + ' à ' + Math.round(s[s.length - 1]) + ') · véhicule le plus cher à ' + hm(lastCar) + '\n');
 }
+const all = cars.reduce((a, f) => a + vehiclePrice(f), 0);
+console.log('Catalogue complet : ' + cars.length + ' véhicules = ' + fmt(all) + ' $ (hors parcours : le reste s\'achète après ou à la place).');

@@ -132,7 +132,7 @@ export default defineGame({
     cur.vehicle = ctx.save.get('vehicle', 'vieille'); cur.color = ctx.save.get('color', 'creme');
 
     const qs = new URLSearchParams(location.search);                                                    // ?weather=rain|fog|… et ?hour=22 : départ forcé (vérifications)
-    sky = createSky(ctx, { style: 'realistic', dayLengthSec: NIGHT_CYCLE, plan: NIGHT_PLAN, startHour: qs.has('hour') ? +qs.get('hour') : ctx.save.get('hour', 9), weather: qs.get('weather') || 'partly', weatherAuto: qs.get('weather') ? false : { minSec: 100, maxSec: 280 }, stars: true, clouds: true, shadows: true });
+    sky = createSky(ctx, { style: 'realistic', horizon: { heightAt, sea: SEA }, moonLight: 3, moonHeight: 0.5, dayLengthSec: NIGHT_CYCLE, plan: NIGHT_PLAN, startHour: qs.has('hour') ? +qs.get('hour') : ctx.save.get('hour', 9), weather: qs.get('weather') || 'partly', weatherAuto: qs.get('weather') ? false : { minSec: 100, maxSec: 280 }, stars: true, clouds: true, shadows: true });
     eggs = createEggs(ctx);
     // le monde est commun à Libre et Goofy (common/world) : qualité maximale ici ; les easter eggs sont dessinés par notre crochet decorate
     const qp = new URLSearchParams(location.search).get('q'), tn = ctx.perf.tier.viewDistance;           // niveau de détail : choisi selon la machine (?q=max|standard|light pour forcer)
@@ -190,7 +190,7 @@ export default defineGame({
         const x = xz ? xz[0] : sp.x, z = xz ? xz[1] : sp.z, yaw = xz ? 0 : sp.yaw;
         ctx.ui.toast('Voyage…', { kind: 'info', duration: 1500 });
         await world.prebuild(x, z, R);
-        flying = false; cruise = false; respawnCar(x, z, yaw, 0);
+        flying = false; cruise = false; respawnCar(x, z, yaw, 0); if (sky.horizon) sky.horizon.reset();
         if (mode === 'foot') walker.place(x + 3, z, yaw);
         rig.snap();
       },

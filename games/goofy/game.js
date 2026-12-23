@@ -2,6 +2,7 @@
 // Le noyau (common/core) fournit la boucle, le rendu, la pause, la sauvegarde, les réglages et l'interface ; ici : le jeu.
 import { defineGame } from '../../common/core/index.js';
 import { GS, host } from './engine/shared.js';
+import { commandList } from './player/commands.js';
 
 let M = null;                                   // modules du jeu (chargés dans init)
 
@@ -16,6 +17,7 @@ export default defineGame({
     handbrake: [' '], nitro: ['Tab', 'Shift'], cruise: ['a'], fly: ['e'], turbo: ['r'], normal: ['x'],
     dismount: ['f'], recall: ['c'], view: ['v'], garage: ['k'], upgrade: ['u'], confirm: ['Enter'],
     shop1: ['1'], shop2: ['2'], shop3: ['3'], shop4: ['4'], shop5: ['5'], shop6: ['6'], shop7: ['7'], shop8: ['8'], shop9: ['9'], shop0: ['0'],
+    fire: ['g'], weapon: ['t'],                                                       // armes manuelles (player/weapons.js)
     pause: ['Escape', 'p'],
   },         // les touches de conduite sont lues au clavier brut (player/30-state.js) : dette, voir AGENT.md
   async init(ctx) {
@@ -27,6 +29,8 @@ export default defineGame({
       sv.set = (k, v) => { if (!GS.wiping) set(k, v); }; }
     // Entrée discrète des réglages (carré dans un coin) vers la page de triche, en plus du carré de l'accueil.
     ctx.ui.settings.addHiddenEntry?.({ label: 'Triche', onOpen: () => GS.openCheats() });
+    // écran « Commandes » : notre liste à jour (flèches nommées, armes) remplace celle, fixe, que shop/shop.js installe
+    Object.defineProperty(ctx, 'getCommands', { get: () => () => commandList(ctx.input), set() {}, configurable: true });
     M = await import('./engine/modules.js');    // charge tous les systèmes (ils ont besoin de host.ctx)
     M.prepareMenu();
     if (new URLSearchParams(location.search).has('triche')) GS.openCheats();      // cheats.html mène ici

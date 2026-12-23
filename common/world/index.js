@@ -9,6 +9,7 @@ import { makeGoofyTemplates } from './vegetation/goofy.js';
 import { createCrops } from './crops.js';
 import { createRoadworks } from './roadworks.js';
 import { createGuardrails } from './guardrails.js';
+import { createCityLights } from './city-lights.js';
 import { createModels } from './models/index.js';
 import { applyNature, applyLibrary } from './models/nature.js';
 import { heightAt, biomeOf } from './terrain.js';
@@ -95,8 +96,8 @@ export function createWorld(ctx, opts = {}) {
   // vue lointaine : mêmes cellules de 128 m, mais très peu de points, sans objets ni collisions ; légèrement repoussée en profondeur pour ne jamais passer devant le décor détaillé
   const farMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 0, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
   const farBuild = createCellBuilder(ctx, {
-    models, thin: () => 1, templates, gtemplates, far: true, profile: { res: 8, vegetation: 0, view: 1 },
-    features: { ramps: false, pads: false, villages: false, sites: false, vegetation: false, water: true },
+    models, gen: () => gen, thin: () => state.thin, templates, gtemplates, far: true, profile: { res: 8, vegetation: 0, view: 1 }, nearProfile: profile,
+    features: { ramps: false, pads: false, villages: false, silhouettes: features.villages, sites: false, vegetation: features.vegetation, water: true },
     materials: { world: farMat, windows }, colliders: { set() {}, remove() {} }, decorate: null,
   });
   const farStreamer = createStreamer(ctx, {
@@ -126,24 +127,27 @@ export function createWorld(ctx, opts = {}) {
     if (!job) {
       const g0 = gen.set, g1 = gen.nat;
       let best = null, bd = 1e18;
-      streamer.forEachLoaded((obj, cx, cz) => {
+      const look = (make, penalty) => (obj, cx, cz) => {
         const u = obj.userData, vs = u.genSet || 0, vn = u.genNat || 0;
         if (vs >= g0 && vn >= g1) return;
         if (vs < g0 && vn >= g1 && !hasSettlement(cx, cz)) { u.genSet = g0; return; }     // aucune route ni maison ici : rien à refaire
-        const d = Math.hypot((cx + 0.5) * CELL - cam.x, (cz + 0.5) * CELL - cam.z);
-        if (d < bd) { bd = d; best = { obj, cx, cz }; }
-      });
+        const d = Math.hypot((cx + 0.5) * CELL - cam.x, (cz + 0.5) * CELL - cam.z) + penalty;
+        if (d < bd) { bd = d; best = { obj, cx, cz, make, far: make === farBuild }; }
+      };
+      streamer.forEachLoaded(look(build, 0));
+      farStreamer.forEachLoaded(look(farBuild, 1e6));                  // les cellules lointaines après les proches
       if (!best) return;
-      job = { ...best, it: build(best.cx, best.cz) };
+      job = { ...best, it: best.make(best.cx, best.cz) };
     }
     const t0 = performance.now();
     let r;
     do { r = job.it.next(); } while (!r.done && performance.now() - t0 < 3);
     if (!r.done) return;
-    const fresh = r.value, old = job.obj; job = null;
+    const fresh = r.value, { obj: old, far, cx, cz } = job; job = null;
     for (const c of [...old.children]) { old.remove(c); if (c.geometry) c.geometry.dispose(); }
     for (const c of [...fresh.children]) { fresh.remove(c); old.add(c); }
     Object.assign(old.userData, fresh.userData);
+    if (far) { old.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); farFix(old, cx, cz); }
   }
 
   async function loadDetail() {
@@ -172,11 +176,27 @@ export function createWorld(ctx, opts = {}) {
     for (let a = -1; a <= 1 && all; a++) for (let b = -1; b <= 1; b++) if (!nearShown(cx + a, cz + b)) { all = false; break; }
     obj.visible = !all;
     obj.position.y = own ? -1.4 : 0;
+    const geo = obj.children[0] && obj.children[0].geometry;
+    if (geo && geo.userData.ground) geo.setDrawRange(0, own ? geo.userData.ground : geo.attributes.position.count);    // pas d'arbres lointains sous ceux de près
   }
   let farT = 0;
+  // Au-delà de `lodDist` mètres (du bord de la cellule), les arbres sont dessinés en version simplifiée ; marge de 12 m contre le clignotement.
+  function treeDistance(camPos) {
+    const lodDist = Math.max(80, Math.min(160, vdist() * 0.22));        // bas 80 m, moyen 110 m, haut 160 m
+    streamer.forEachLoaded((obj) => {
+      const mesh = obj.children[0], geo = mesh && mesh.geometry, lod = geo && geo.userData.lod;
+      if (!lod) return;
+      const dx = Math.max(obj.position.x - camPos.x, 0, camPos.x - obj.position.x - CELL), dz = Math.max(obj.position.z - camPos.z, 0, camPos.z - obj.position.z - CELL);
+      const d = Math.hypot(dx, dz), far = geo.userData.far ? d > lodDist - 12 : d > lodDist;
+      if (far === !!geo.userData.far) return;
+      geo.userData.far = far;
+      geo.setDrawRange(far ? lod.detail : 0, far ? lod.base + lod.far : lod.detail + lod.base);
+    });
+  }
   let surf = null, wetK = 1;
   const crops = createCrops(ctx, { models, material: world, heightAt: (x, z) => api.terrainAt(x, z) });
   const roadworks = createRoadworks(ctx, { models, material: world, heightAt: (x, z) => api.terrainAt(x, z) });
+  const cityLights = createCityLights(ctx, { material: world });
   const guardrails = createGuardrails(ctx, { material: world, heightAt: (x, z) => api.terrainAt(x, z) });
   const api = {
     quality, config: { seed: opts.seed || 0, quality, features, profile },
@@ -267,12 +287,14 @@ export function createWorld(ctx, opts = {}) {
       const aheadPos = { x: camPos.x + forward.x / fl * sh, z: camPos.z + forward.z / fl * sh };       // centre de chargement décalé devant
       streamer.update(aheadPos, forward);
       if (gen.set || gen.nat) restream(camPos);
+      treeDistance(camPos);
       if ((farT -= dt) <= 0) { farT = 0.35; farStreamer.forEachLoaded((obj, cx, cz) => farFix(obj, cx, cz)); }
       farStreamer.update(aheadPos, forward);
       water.update(camPos, time);
       crops.update(dt, camPos);
       roadworks.update(dt, camPos);
       guardrails.update(dt, camPos);
+      cityLights.update(dt, camPos);
       const k = 1 - daylight;                                       // fenêtres : sombres le jour, allumées la nuit
       windows.color.setRGB(0.22 + 0.78 * k, 0.32 + 0.68 * k, 0.5 + 0.5 * k);
     },

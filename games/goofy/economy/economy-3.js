@@ -3,13 +3,15 @@ import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { PRESETS, listVehicles, vehicleInfo } from '../../../common/vehicles/index.js';
 import { SHOP } from './economy-2.js';
+import { WEAPONS, buyWeapon, giveWeapon, ownsWeapon, toggleWeapon, updateWeapons } from '../player/weapons.js';
 import { $, OWN, refreshOwn, save, showHint, swapModel, paintCar, stunt } from '../player/player-1.js';
 
 // ======== economy/progress.js ========
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 // ---------- niveaux et difficulté ----------
-export const LEVEL_AT = [0, 400, 1200, 3000, 7000, 15000, 32000, 70000, 150000, 320000];   // points cumulés pour atteindre le niveau 1, 2, 3…
+import { LEVEL_AT, STEP_MAX, TIER_LEVEL, TIER_PRICE, rewardK, stepCost, tierIdOf, vehiclePrice } from './prices.js';
+export { LEVEL_AT, STEP_MAX, stepCost };
 export const levelOf = p => { let l = 1; for (let i = 1; i < LEVEL_AT.length; i++) if (p >= LEVEL_AT[i]) l = i + 1; return l; };
 GS.levelOf = levelOf;
 GS.points = save.points || 0;
@@ -18,7 +20,7 @@ function setDifficulty() {
   GS.diff = 1 + 0.22 * (GS.level - 1);                // points de vie des monstres
   GS.speedK = 1 + 0.05 * (GS.level - 1);              // vitesse des monstres
   GS.heatK = 1 + 0.12 * (GS.level - 1);               // les « étoiles » montent plus vite
-  GS.rewardK = 1 + 0.12 * (GS.level - 1);             // et les monstres rapportent plus
+  GS.rewardK = rewardK(GS.level);             // et les monstres rapportent plus
 }
 setDifficulty();
 GS.addPoints = n => {                                  // les points ne se dépensent jamais : ce sont tous les gains de la partie
@@ -28,9 +30,7 @@ GS.addPoints = n => {                                  // les points ne se dépe
 };
 
 // ---------- voiture améliorée par étapes (touche U) ----------
-export const STEP_MAX = 8;
 export const EVO_HOURS = 5;                           // heures de jeu pour la voiture jaune (avec 8 améliorations)
-export const stepCost = n => Math.round(300 * Math.pow(2, n));          // 300, 600, 1 200 … 38 400
 if (!save.carLv || typeof save.carLv !== 'object') save.carLv = {};
 if (save.step && !save.carLv.evo) save.carLv.evo = save.step;                // anciennes sauvegardes : l'échelle d'amélioration était unique
 export const lvOf = id => Math.min(STEP_MAX, save.carLv[id] || 0);
@@ -50,13 +50,12 @@ GS.buyUpgrade = () => {
 
 // ---------- concession : toutes les voitures du catalogue ----------
 export const TIERS = [
-  { id: 'common', nom: 'Commune', color: '#c9ced6', base: 600, lvl: 1 }, { id: 'rare', nom: 'Rare', color: '#4aa3ff', base: 5000, lvl: 3 },
-  { id: 'epic', nom: 'Épique', color: '#b060ff', base: 25000, lvl: 5 }, { id: 'mythic', nom: 'Mythique', color: '#ff4d6d', base: 70000, lvl: 7 },
-  { id: 'legendary', nom: 'Légendaire', color: '#ffb02e', base: 160000, lvl: 9 },
-];
-export const tierOf = f => TIERS[{ common: 0, rare: 1, epic: 2 }[f.rarity] ?? (f.stats.engine + f.stats.protection + f.stats.life >= 12 ? 4 : 3)];
+  { id: 'common', nom: 'Commune', color: '#c9ced6' }, { id: 'rare', nom: 'Rare', color: '#4aa3ff' }, { id: 'epic', nom: 'Épique', color: '#b060ff' },
+  { id: 'mythic', nom: 'Mythique', color: '#ff4d6d' }, { id: 'legendary', nom: 'Légendaire', color: '#ffb02e' },
+].map(T => ({ ...T, base: TIER_PRICE[T.id], lvl: TIER_LEVEL[T.id] }));
+export const tierOf = f => TIERS.find(T => T.id === tierIdOf(f));
 const cars = [{ id: 'evo', name: 'Ma voiture', rarity: 'common', stats: { engine: 2, protection: 2, life: 3 } }].concat(listVehicles());
-export const priceOf = f => Math.round(tierOf(f).base * (0.6 + (f.stats.engine + f.stats.protection + f.stats.life) / 10) / 50) * 50;
+export const priceOf = vehiclePrice;
 export const levelNeeded = f => tierOf(f).lvl;
 if (!Array.isArray(save.cars)) save.cars = [];                       // « ma voiture » (evo) est toujours à toi ; les autres s'achètent
 if (!save.car || (save.car !== 'evo' && !save.cars.includes(save.car))) save.car = 'evo';
@@ -156,6 +155,7 @@ GS.tickProgress = dt => {
   save.playT = (save.playT || 0) + dt;                   // secondes de jeu : la voiture jaune se mérite
   saveT += dt; if (saveT > 30) { saveT = 0; GS.saveSoon(); }
   checkEvolution();
+  updateWeapons(dt);
   if (streak > 0 && (streakIdle += dt) > STREAK_IDLE) { streak = 0; streakIdle = 0; applyStreak(); }       // plus de saut depuis un moment : la série retombe
   const b = GS.curBiome;
   if (b >= 0 && b < 10) { save.biomes = save.biomes || []; if (!save.biomes.includes(b)) { save.biomes.push(b); GS.saveSoon(); } }
@@ -209,15 +209,16 @@ GS.garage = () => {
         level: lv, maxLevel: STEP_MAX, upgradePrice: lv >= STEP_MAX ? 0 : stepCost(lv),
         stats: norm(raw(f, lv, eq)), statsNext: lv >= STEP_MAX ? undefined : norm(raw(f, lv + 1, eq)) };
     }),
-    equipment: EQUIP.map(e => { const it = SHOP.find(s => s.n === e.shop), g = it && it.gate ? it.gate() : ''; return { id: e.id, name: e.shop, icon: e.icon, price: it ? (typeof it.cost === 'function' ? it.cost() : it.cost) : 0, owned: !!hasEq(e.id), equipped: !!hasEq(e.id), effect: garageEffect(e), note: !hasEq(e.id) && g ? String(g) : '' }; }),
+    equipment: EQUIP.map(e => { const it = SHOP.find(s => s.n === e.shop), g = it && it.gate ? it.gate() : ''; return { id: e.id, name: e.shop, icon: e.icon, price: it ? (typeof it.cost === 'function' ? it.cost() : it.cost) : 0, owned: !!hasEq(e.id), equipped: !!hasEq(e.id), effect: garageEffect(e), note: !hasEq(e.id) && g ? String(g) : '' }; })
+      .concat(WEAPONS.map(w => ({ id: w.id, name: w.name, icon: w.icon, price: w.price, owned: ownsWeapon(w.id), equipped: (save.weapons || {}).cur === w.id, effect: { power: 5 * w.power }, note: !ownsWeapon(w.id) && GS.level < w.level ? 'Niveau ' + w.level : '' }))),
   });
   return {
     ...view(),
     onBuyVehicle: v => { const f = cars.find(c => c.id === v.id); return !!f && !owned(f) && buyCar(f); },
     onSelectVehicle: v => { const f = cars.find(c => c.id === v.id); return !!f && selectCar(f); },
     onUpgrade: v => { const f = cars.find(c => c.id === v.id); if (!f || !owned(f)) return false; if (save.car !== f.id) selectCar(f); const n = GS.carStep; GS.buyUpgrade(); return GS.carStep > n; },
-    onBuyEquip: e => { const i = SHOP.findIndex(s => s.n === e.name); if (i < 0 || hasEq(e.id)) return false; GS.buyShop(i); return !!hasEq(e.id); },
-    onEquip: () => false,                                        // les équipements de Goofy sont permanents une fois achetés
+    onBuyEquip: e => { if (WEAPONS.some(w => w.id === e.id)) return buyWeapon(e.id); const i = SHOP.findIndex(s => s.n === e.name); if (i < 0 || hasEq(e.id)) return false; GS.buyShop(i); return !!hasEq(e.id); },
+    onEquip: e => toggleWeapon(e.id),                            // seules les armes s'équipent et se rangent ; les autres équipements sont permanents
     refresh: view,
   };
 };
@@ -236,6 +237,7 @@ GS.cheatUnlockAll = () => {
   if (GS.points < LEVEL_AT[LEVEL_AT.length - 1]) GS.addPoints(LEVEL_AT[LEVEL_AT.length - 1] - GS.points);     // niveau maximum
   if (!GS.armorOn) GS.buyArmor(); if (!GS.engineOn) GS.buyEngine(); if (!GS.cannonOn) GS.buyCannon();      // leurs effets visuels (prise d'air, canon) suivent
   GS.levOn = true; save.lev = true;
+  for (const w of WEAPONS) giveWeapon(w.id);
   GS.evo = 2; save.evo = 2; refreshOwn();
   GS.carHp = GS.maxCarHp(); GS.shopDirty = true; paintCar(); paintProgress(); GS.saveSoon();
   host.ctx.ui.toast('Tout est débloqué', { kind: 'good', duration: 2000 });

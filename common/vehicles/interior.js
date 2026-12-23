@@ -12,7 +12,19 @@ function toGeo(THREE, parts) {
   g.computeBoundingSphere(); return g;
 }
 
-export function buildInterior(THREE, tpl, style) {
+// Géométrie de la doublure d'un .glb : la carrosserie peinte, ou (livrée d'origine : taxi, police) les éléments fixes sans les vitres.
+// Les attributs sont partagés avec le véhicule : la doublure se déforme avec lui.
+function liningGeo(THREE, tpl, meshes) {
+  if (tpl.paintable) return meshes.paint.geometry;
+  const src = meshes.fixed.geometry, g = new THREE.BufferGeometry(), glass = tpl.layers.fixed.regions.get('glass') || [], idx = [];
+  g.setAttribute('position', src.attributes.position); g.setAttribute('normal', src.attributes.normal);
+  for (let i = 0; i < src.attributes.position.count; i++) if (!glass.some((r) => i >= r.start && i < r.start + r.count)) idx.push(i);
+  g.setIndex(idx); g.boundingSphere = src.boundingSphere;
+  return g;
+}
+
+/** meshes : les maillages du véhicule ({ paint, fixed }), nécessaires à la doublure des .glb. */
+export function buildInterior(THREE, tpl, style, meshes) {
   const I = tpl.interior, w = tpl.spec.w, [ex, ey, ez] = I.eye, B = (c, s, hex, rot) => boxPart(THREE, c, s, hex, '', 'fixed', rot);
   const GLB = !!tpl.glb, parts = [], sideX = Math.abs(ex) < 0.05 ? 0.5 : -ex;
   const cabW = I.cabW, dashW = I.hasCabin ? cabW * 0.96 : Math.min(w * 0.8, 1.6);
@@ -29,13 +41,20 @@ export function buildInterior(THREE, tpl, style) {
     parts.push(B([0, ey - 0.64, bz], [cabW * 0.82, 0.16, 0.55], SEAT), B([0, ey - 0.3, bz + 0.32], [cabW * 0.82, 0.66, 0.13], SEAT));
   }
   }
+  // .glb : la coque n'a qu'une face (vers l'extérieur). On ajoute le bas de l'habitacle, sinon la route se voit à travers.
+  if (GLB && I.hasCabin) {
+    const floorY = I.belt - 0.55, front = I.zmin - 0.25, back = Math.max(front + 0.3, Math.min(I.zmin + 0.34, ez - 0.55));
+    parts.push(B([0, I.belt - 0.14, (front + back) / 2], [cabW * 0.98, 0.18, back - front], DASH),      // tableau de bord (passe sous le capot)
+      B([0, (floorY + I.belt - 0.2) / 2, front + 0.04], [cabW * 0.98, I.belt - 0.2 - floorY, 0.08], DASH2),   // tablier
+      B([0, floorY, (front + I.zmax) / 2], [cabW * 0.98, 0.04, I.zmax - front], SEAT));                  // plancher
+  }
   let mirrorPos;
   if (I.hasCabin) {
     const x = cabW / 2 - 0.045, dy = I.top - I.belt, dz = I.roofZ0 - I.zmin, L = Math.hypot(dy, dz), ang = -Math.atan2(dy, dz);
     if (!GLB) for (const s of [-1, 1]) parts.push(B([s * x, (I.belt + I.top) / 2, (I.zmin + I.roofZ0) / 2], [0.07, 0.07, L], PILLAR, [ang, 0, 0]));    // montants de pare-brise, fins (le .glb a les siens, vus de l'extérieur seulement)
     if (!GLB) parts.push(B([0, I.top - 0.06, I.roofZ0 - 0.03], [cabW - 0.02, 0.17, 0.2], PILLAR));        // bandeau de pavillon : cache le bord de la tôle peinte, le ciel de pavillon se prolonge derrière
-    parts.push(B([0, I.top - 0.102, (I.roofZ0 - 0.12 + I.zmax - 0.1) / 2], [cabW - 0.04, 0.024, I.zmax - I.roofZ0 - 0.1 + 0.12], SEAT2));         // ciel de pavillon gris : cache l'envers de la tôle peinte
-    mirrorPos = [0, I.top - 0.2, I.roofZ0 + 0.16];
+    if (!GLB) parts.push(B([0, I.top - 0.102, (I.roofZ0 - 0.12 + I.zmax - 0.1) / 2], [cabW - 0.04, 0.024, I.zmax - I.roofZ0 - 0.1 + 0.12], SEAT2));         // ciel de pavillon gris : cache l'envers de la tôle peinte
+    mirrorPos = GLB ? [0, I.top - 0.14, I.roofZ0 - 0.15] : [0, I.top - 0.2, I.roofZ0 + 0.16];
   } else mirrorPos = [0, ey + 0.3, ez - 0.7];
   // rétroviseur : tige + boîtier + face miroir côté conducteur (+Z)
   parts.push(B([mirrorPos[0], mirrorPos[1] + 0.085, mirrorPos[2] - 0.02], [0.03, 0.12, 0.03], MIRROR), B(mirrorPos, [0.3, 0.085, 0.04], MIRROR), B([mirrorPos[0], mirrorPos[1], mirrorPos[2] + 0.022], [0.27, 0.06, 0.008], MIRRORFACE));
@@ -44,13 +63,16 @@ export function buildInterior(THREE, tpl, style) {
 
   const group = new THREE.Group(); group.name = 'interior'; group.visible = false;
   const mesh = new THREE.Mesh(geo, mat); group.add(mesh);
+  // doublure : l'envers de la carrosserie (portes, montants, ailes) en sombre, visible seulement de l'intérieur
+  const shell = GLB ? liningGeo(THREE, tpl, meshes) : null, lining = shell ? new THREE.MeshLambertMaterial({ color: 0x3a3d45, side: THREE.BackSide }) : null;
+  if (lining) group.add(new THREE.Mesh(shell, lining));
   // volant : anneau + moyeu + branches, incliné vers le conducteur, tourne avec la direction
-  const wheelTilt = new THREE.Group(); wheelTilt.position.set(ex, ey - 0.4, ez - 0.55); wheelTilt.rotation.x = -0.5; group.add(wheelTilt);
+  const wheelTilt = new THREE.Group(); wheelTilt.position.set(ex, ey - (GLB ? 0.36 : 0.4), ez - (GLB ? 0.45 : 0.55)); wheelTilt.rotation.x = -0.5; group.add(wheelTilt);
   const wheelSpin = new THREE.Group(); wheelTilt.add(wheelSpin);
-  const rim = [];
-  if (style === 'voxel') for (const [c, s] of [[[0, 0.17, 0], [0.38, 0.045, 0.05]], [[0, -0.17, 0], [0.38, 0.045, 0.05]], [[0.17, 0, 0], [0.045, 0.38, 0.05]], [[-0.17, 0, 0], [0.045, 0.38, 0.05]]]) rim.push(boxPart(THREE, c, s, WHEEL, '', 'fixed'));
-  else { const t = new THREE.TorusGeometry(0.17, 0.02, 6, 16).toNonIndexed(); rim.push({ pos: Float32Array.from(t.attributes.position.array), nor: Float32Array.from(t.attributes.normal.array), hex: WHEEL, tag: '', layer: 'fixed' }); }
-  rim.push(boxPart(THREE, [0, 0, 0], [0.09, 0.09, 0.05], CHROME, '', 'fixed'), boxPart(THREE, [0, 0, 0], [0.34, 0.03, 0.03], WHEEL, '', 'fixed'), boxPart(THREE, [0, -0.08, 0], [0.03, 0.15, 0.03], WHEEL, '', 'fixed'));
+  const rim = [], rimHex = GLB ? 0x4a4f59 : WHEEL;     // .glb : volant plus clair, sinon il se fond dans le tableau de bord
+  if (style === 'voxel') for (const [c, s] of [[[0, 0.17, 0], [0.38, 0.045, 0.05]], [[0, -0.17, 0], [0.38, 0.045, 0.05]], [[0.17, 0, 0], [0.045, 0.38, 0.05]], [[-0.17, 0, 0], [0.045, 0.38, 0.05]]]) rim.push(boxPart(THREE, c, s, rimHex, '', 'fixed'));
+  else { const t = new THREE.TorusGeometry(0.17, 0.02, 6, 16).toNonIndexed(); rim.push({ pos: Float32Array.from(t.attributes.position.array), nor: Float32Array.from(t.attributes.normal.array), hex: rimHex, tag: '', layer: 'fixed' }); }
+  rim.push(boxPart(THREE, [0, 0, 0], [0.09, 0.09, 0.05], CHROME, '', 'fixed'), boxPart(THREE, [0, 0, 0], [0.34, 0.03, 0.03], rimHex, '', 'fixed'), boxPart(THREE, [0, -0.08, 0], [0.03, 0.15, 0.03], rimHex, '', 'fixed'));
   const wheelMesh = new THREE.Mesh(toGeo(THREE, rim), mat); wheelSpin.add(wheelMesh);
   // point d'accroche : pendule sous le rétroviseur (on y suspend le sapin avec hang())
   const hook = new THREE.Group(); hook.position.set(mirrorPos[0], mirrorPos[1] - 0.05, mirrorPos[2] + 0.03); group.add(hook);
@@ -72,7 +94,7 @@ export function buildInterior(THREE, tpl, style) {
       sw.vx += ((tx - sw.ax) * 110 - sw.vx * 3.2) * dt; sw.ax += sw.vx * dt;
       hook.rotation.z = sw.az; hook.rotation.x = sw.ax;
     },
-    dispose() { geo.dispose(); wheelMesh.geometry.dispose(); mat.dispose(); },
+    dispose() { geo.dispose(); wheelMesh.geometry.dispose(); mat.dispose(); if (lining) { lining.dispose(); if (!tpl.paintable) shell.dispose(); } },
   };
   return I2;
 }

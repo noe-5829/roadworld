@@ -4,6 +4,9 @@ import { naturalHeight, biomeAt, SEA } from './shape.js';
 import { roadX, roadZ, nearestRoad, roadHeight, roadAllowed, settlementNear, settlementWeight, halfWidth, S } from './roads.js';
 import { lin, mix } from './builder.js';
 
+const TALUS_MAX = 80;
+const talus = (dh) => Math.min(TALUS_MAX, Math.max(26, 2.3 * Math.abs(dh)));   // pente moyenne ≤ 0,45, pointe ≈ 0,65 (33°)
+
 /** Hauteur du sol (m) : ce que touchent les roues et les pieds. */
 export function heightAt(x, z) {
   let h = naturalHeight(x, z);
@@ -16,8 +19,9 @@ export function heightAt(x, z) {
   for (let j = jH - 1; j <= jH + 1; j++) { const c = roadZ(j, x), d = Math.abs(z - c); if (d < dH) { dH = d; jH = j; czH = c; } }
   const hwV = halfWidth(iV), hwH = halfWidth(jH);
   let kV = 0, kH = 0, hV = 0, hH = 0;
-  if (dV < hwV + 30) { const ra = roadAllowed(cxV, z); kV = (1 - ss(hwV + 2, hwV + 28, dV)) * ss(0.5, 0.95, ra); if (kV > 0) hV = roadHeight(cxV, z); }
-  if (dH < hwH + 30) { const ra = roadAllowed(x, czH); kH = (1 - ss(hwH + 2, hwH + 28, dH)) * ss(0.5, 0.95, ra); if (kH > 0) hH = roadHeight(x, czH); }
+  // Talus : 26 m de large au moins, davantage quand la route domine un creux (ou entaille une butte), pour ne pas faire de falaise au bord.
+  if (dV < hwV + 2 + TALUS_MAX) { hV = roadHeight(cxV, z); kV = (1 - ss(hwV + 2, hwV + 2 + talus(hV - h), dV)) * ss(0.5, 0.95, roadAllowed(cxV, z)); }
+  if (dH < hwH + 2 + TALUS_MAX) { hH = roadHeight(x, czH); kH = (1 - ss(hwH + 2, hwH + 2 + talus(hH - h), dH)) * ss(0.5, 0.95, roadAllowed(x, czH)); }
   if (kV > 0 || kH > 0) {
     // Chaque route devient un plateau de niveau « hJ » autour de chaque carrefour (hauteur du croisement) : les deux chaussées
     // se rejoignent exactement et leur profil en travers reste plat, donc plus de sol qui recouvre la route.

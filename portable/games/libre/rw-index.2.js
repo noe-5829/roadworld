@@ -1801,12 +1801,12 @@
   function createOdometer(suffix = "") {
     const el2 = h("span", { class: "rw-od rw-num", attrs: { "aria-live": "off" } });
     let cols = [], current = null, label = null;
-    const strip2 = "0\n1\n2\n3\n4\n5\n6\n7\n8\n9";
+    const strip = "0\n1\n2\n3\n4\n5\n6\n7\n8\n9";
     function build(digits) {
       el2.textContent = "";
       cols = [];
       for (let i = 0; i < digits.length; i++) {
-        const i1 = h("i", { text: strip2 });
+        const i1 = h("i", { text: strip });
         const col = h("span", { class: "rw-od-d" }, i1);
         col.style.setProperty("--k", String(digits.length - 1 - i));
         cols.push(col);
@@ -2657,6 +2657,7 @@
   function buildGarageShopNode(g, articles) {
     let tab = g.vehicles && g.vehicles.length ? "vehicules" : g.equipment && g.equipment.length ? "equipements" : "articles";
     let preview = null;
+    let sel = null;
     const cashEl = h("p", { class: "rw-shop-cash" });
     const tabBar = h("nav", { class: "rw-gs-tabs", attrs: { role: "tablist" } });
     const list = h("div", { class: "rw-gs-list" });
@@ -2665,12 +2666,15 @@
     const equipOf = () => g.equipment || [];
     const apply = (ok, local) => {
       preview = null;
-      if (!ok) return render();
-      if (g.refresh) {
+      if (ok && g.refresh) {
         const r = g.refresh() || {};
         for (const k of ["cash", "vehicleId", "vehicles", "equipment"]) if (r[k] !== void 0) g[k] = r[k];
-      } else local();
+      } else if (ok) local();
       render();
+      if (tab === "vehicules") {
+        const f = panel.querySelector(".rw-gc-act:not([disabled])") || list.querySelector(".rw-gc.is-seen");
+        if (f) f.focus({ preventScroll: true });
+      }
     };
     const hover = (btn, after) => {
       const on = () => {
@@ -2692,57 +2696,105 @@
       text: label,
       on: { click: () => can && onClick() }
     }), after);
-    function renderStats() {
-      clear(panel);
-      const v = cur2();
-      const before = totals(v, equipOf());
-      const after = preview || before;
-      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }));
-      for (const [k, label] of STATS) {
+    function bars(before, after) {
+      return STATS.map(([k, label]) => {
         const b = before[k], a = after[k], lo = Math.min(a, b), d = Math.abs(a - b);
-        panel.append(h(
+        return h(
           "div",
           { class: "rw-gs-stat" },
           h("span", { class: "rw-gs-label", text: label }),
           h("div", { class: "rw-gs-bar" }, h("i", { class: "f", style: { width: lo + "%" } }), d ? h("i", { class: "d " + (a > b ? "up" : "down"), style: { left: lo + "%", width: d + "%" } }) : null),
           h("span", { class: "rw-gs-num" + (a > b ? " is-up" : a < b ? " is-down" : ""), text: a === b ? String(b) : b + " \u2192 " + a })
+        );
+      });
+    }
+    function renderStats() {
+      if (tab === "vehicules") return renderDetail();
+      clear(panel);
+      const v = cur2();
+      const before = totals(v, equipOf());
+      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }), ...bars(before, preview || before));
+    }
+    const selected = () => (g.vehicles || []).find((v) => v.id === sel) || cur2();
+    const rarOf = (v) => v.rarity ? RARITY[rarityKey(v.rarity)] : null;
+    const maxed = (v) => !!v.maxLevel && (v.level || 1) >= v.maxLevel;
+    const stateOf = (v) => v.id === g.vehicleId ? "Choisie" : v.owned ? "\xC0 toi" : v.locked ? v.note || "Verrouill\xE9e" : fmt(v.price);
+    const look = (v) => {
+      sel = v.id;
+      for (const t of list.querySelectorAll(".rw-gc")) t.classList.toggle("is-seen", t.dataset.id === String(v.id));
+      renderDetail();
+    };
+    function vehicleGrid() {
+      const seen = selected();
+      for (const v of sortByRarity(g.vehicles || [])) {
+        const mine = v.id === g.vehicleId, rar = rarOf(v);
+        list.append(h(
+          "button",
+          {
+            class: "rw-gc" + (mine ? " is-current" : "") + (seen && v.id === seen.id ? " is-seen" : "") + (v.owned ? " is-owned" : "") + (!v.owned && v.locked ? " is-locked" : ""),
+            style: rar ? { "--rar": rar.color } : {},
+            attrs: { type: "button", "data-id": String(v.id), "aria-label": v.name + (rar ? ", " + rar.label : "") + ", " + stateOf(v) },
+            on: { focus: () => look(v), click: (e) => {
+              look(v);
+              if (e.detail === 0) {
+                const a = panel.querySelector(".rw-gc-act:not([disabled])");
+                if (a) a.focus({ preventScroll: true });
+              }
+            } }
+          },
+          h("b", { class: "rw-gc-name", text: v.name }),
+          h("span", { class: "rw-gc-state" }, h("span", { text: stateOf(v) }), v.owned && v.maxLevel ? h("span", { text: (v.level || 1) + "/" + v.maxLevel }) : null)
         ));
       }
     }
-    function vehicleRows() {
-      for (const v of sortByRarity(g.vehicles || [])) {
-        const mine = v.id === g.vehicleId;
-        const eq = equipOf();
-        const actions = [];
-        if (!v.owned) actions.push(button("Acheter " + fmt(v.price), g.cash >= v.price, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
+    function renderDetail() {
+      clear(panel);
+      const v = selected(), c = cur2();
+      if (!v) {
+        panel.append(h("h3", { class: "rw-section", text: "Aucun v\xE9hicule" }));
+        return;
+      }
+      const eq = equipOf(), mine = v.id === g.vehicleId, rar = rarOf(v);
+      const next = mine && !maxed(v) && v.statsNext ? totals({ ...v, stats: v.statsNext }, eq) : null;
+      let act = null, why = "";
+      const buy = (price) => g.cash >= price ? "" : "Il te manque " + fmt(price - g.cash);
+      if (!v.owned) {
+        why = v.locked ? (v.note || "Verrouill\xE9e") + " requis" : buy(v.price);
+        act = ["Acheter " + fmt(v.price), !why, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
           v.owned = true;
           g.cash -= v.price;
-        }), () => totals(v, eq)));
-        else if (!mine) actions.push(button("Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
+        })];
+      } else if (!mine) {
+        act = ["Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
           g.vehicleId = v.id;
-        }), () => totals(v, eq)));
-        else actions.push(h("span", { class: "rw-sub", text: "Choisi" }));
-        if (v.owned && mine) {
-          const maxed = v.maxLevel && (v.level || 1) >= v.maxLevel;
-          actions.push(maxed ? h("span", { class: "rw-sub", text: "Niveau max" }) : button(
-            "Am\xE9liorer " + fmt(v.upgradePrice),
-            g.cash >= v.upgradePrice,
-            () => apply(g.onUpgrade && g.onUpgrade(v), () => {
-              v.level = (v.level || 1) + 1;
-              if (v.statsNext) v.stats = v.statsNext;
-              g.cash -= v.upgradePrice;
-            }),
-            () => totals({ ...v, stats: v.statsNext || v.stats }, eq)
-          ));
-        }
-        const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
-        list.append(h(
-          "div",
-          { class: "rw-row rw-gs-row" + (mine ? " is-current" : "") + (v.owned ? "" : " is-locked") + (rar ? " has-rar" : ""), style: rar ? { "--rar": rar.color } : {} },
-          h("span", { class: "rw-gs-name" }, h("b", { class: "rw-pixel-text", text: v.name }), rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null, h("small", { class: "rw-sub", text: v.owned ? "Niveau " + (v.level || 1) + (v.maxLevel ? "/" + v.maxLevel : "") : "\xC0 acheter" })),
-          h("span", { class: "rw-gs-actions" }, actions)
-        ));
+        })];
+      } else if (maxed(v)) {
+        why = "Niveau maximum";
+      } else {
+        why = buy(v.upgradePrice);
+        act = ["Am\xE9liorer " + fmt(v.upgradePrice), !why, () => apply(g.onUpgrade && g.onUpgrade(v), () => {
+          v.level = (v.level || 1) + 1;
+          if (v.statsNext) v.stats = v.statsNext;
+          g.cash -= v.upgradePrice;
+        })];
       }
+      panel.append(...[
+        h("h3", { class: "rw-section rw-gc-title", text: v.name }),
+        h(
+          "div",
+          { class: "rw-gc-meta", style: rar ? { "--rar": rar.color } : {} },
+          rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null,
+          v.maxLevel ? h(
+            "span",
+            { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + (v.level || 1) + " sur " + v.maxLevel } },
+            Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < (v.level || 1) ? "on" : "" }))
+          ) : null
+        ),
+        act ? h("button", { class: "rw-btn rw-btn--small rw-gc-act" + (act[1] ? "" : " rw-btn--secondary"), attrs: { type: "button", ...act[1] ? {} : { disabled: "" } }, text: act[0], on: { click: () => act[1] && act[2]() } }) : null,
+        why ? h("p", { class: "rw-gc-why", text: why }) : null,
+        h("p", { class: "rw-gc-cap", text: mine ? next ? "Au niveau suivant" : "Ta voiture" : "Compar\xE9e \xE0 ta voiture" }),
+        ...bars(mine ? totals(v, eq) : totals(c, eq), mine ? next || totals(v, eq) : totals(v, eq))
+      ].filter(Boolean));
     }
     function equipmentRows() {
       const v = cur2();
@@ -2782,14 +2834,32 @@
         preview = null;
         render();
       } } }));
+      const keep = list.scrollTop;
       clear(list);
-      if (tab === "vehicules") vehicleRows();
+      list.classList.toggle("is-grid", tab === "vehicules");
+      if (tab === "vehicules") vehicleGrid();
       else if (tab === "equipements") equipmentRows();
       else if (articles) list.append(articles);
       renderStats();
       panel.hidden = tab === "articles";
+      list.scrollTop = keep;
     }
+    list.addEventListener("keydown", (e) => {
+      const t = [...list.querySelectorAll(".rw-gc")], i = t.indexOf(document.activeElement);
+      if (i < 0) return;
+      const cols = t.filter((x) => x.offsetTop === t[0].offsetTop).length || 1;
+      const n = t[i + ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key] || 0)];
+      if (!n || n === t[i]) return;
+      e.preventDefault();
+      e.stopPropagation();
+      n.focus();
+      n.scrollIntoView({ block: "nearest" });
+    });
     render();
+    requestAnimationFrame(() => {
+      const t = list.querySelector(".rw-gc.is-current");
+      if (t) list.scrollTop = Math.max(0, t.offsetTop - (list.clientHeight - t.offsetHeight) / 2);
+    });
     return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list, panel));
   }
   var STATS, fmt, clamp2;
@@ -4188,6 +4258,144 @@ void main() {
     }
   });
 
+  // common/sky/horizon.js
+  function createHorizon(ctx2, opts = {}) {
+    const THREE2 = ctx2.THREE, heightAt2 = opts.heightAt, sea = opts.sea ?? 0, toOut = opts.srgb === false ? (c) => c : toLin;
+    const geo2 = new THREE2.BufferGeometry();
+    const pos = new Float32Array(NV * 3), col = new Float32Array(NV * 3);
+    const idx = new Uint16Array(AZ * (NR - 1) * 6);
+    {
+      let k = 0;
+      for (let r = 0; r < NR - 1; r++) for (let i = 0; i < AZ; i++) {
+        const a = r * (AZ + 1) + i, b = a + 1, c = a + AZ + 1, d = c + 1;
+        idx[k++] = a;
+        idx[k++] = c;
+        idx[k++] = b;
+        idx[k++] = b;
+        idx[k++] = c;
+        idx[k++] = d;
+      }
+    }
+    geo2.setAttribute("position", new THREE2.BufferAttribute(pos, 3).setUsage(THREE2.DynamicDrawUsage));
+    geo2.setAttribute("color", new THREE2.BufferAttribute(col, 3).setUsage(THREE2.DynamicDrawUsage));
+    geo2.setIndex(new THREE2.BufferAttribute(idx, 1));
+    const mat = new THREE2.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE2.DoubleSide });
+    const mesh = new THREE2.Mesh(geo2, mat);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = -10;
+    mesh.name = "sky-horizon";
+    const usable = typeof heightAt2 === "function";
+    let want = usable, built = 0;
+    mesh.visible = false;
+    const hs = new Float32Array(NV);
+    const anchor = ROWS.map(() => ({ x: 1e9, y: 0, z: 1e9 }));
+    const cosA = new Float32Array(AZ + 1), sinA = new Float32Array(AZ + 1);
+    for (let i = 0; i <= AZ; i++) {
+      const t = i % AZ * Math.PI * 2 / AZ;
+      cosA[i] = Math.cos(t);
+      sinA[i] = Math.sin(t);
+    }
+    let started = false;
+    function row2(r, cx, cy, cz) {
+      const D = ROWS[r], base = r * (AZ + 1);
+      const shell = 1 - (NR - 1 - r) * 6e-3;
+      for (let i = 0; i <= AZ; i++) {
+        const h2 = i === AZ ? hs[base] : Math.max(heightAt2(cx + D * cosA[i], cz + D * sinA[i]), sea - 1.5);
+        hs[base + i] = h2;
+        const vx = D * cosA[i], vy = h2 - cy, vz = D * sinA[i], s = shell / Math.hypot(vx, vy, vz), o = (base + i) * 3;
+        pos[o] = vx * s;
+        pos[o + 1] = vy * s;
+        pos[o + 2] = vz * s;
+      }
+      if (anchor[r].x === 1e9) built++;
+      anchor[r].x = cx;
+      anchor[r].y = cy;
+      anchor[r].z = cz;
+    }
+    function land(h2, out) {
+      const t = clamp3((h2 - sea) / 240, 0, 1), rock = ss(0.1, 0.45, t), snow = ss(0.58, 0.8, t);
+      if (h2 < sea + 0.5) {
+        out[0] = 0.2;
+        out[1] = 0.38;
+        out[2] = 0.5;
+        return out;
+      }
+      out[0] = 0.3 + 0.15 * rock;
+      out[1] = 0.46 - 0.06 * rock;
+      out[2] = 0.26 + 0.07 * rock;
+      out[0] += (0.92 - out[0]) * snow;
+      out[1] += (0.94 - out[1]) * snow;
+      out[2] += (0.98 - out[2]) * snow;
+      return out;
+    }
+    const tmp = [0, 0, 0];
+    return {
+      mesh,
+      /** À appeler ~20 fois par seconde. cam : position de la caméra ; fog : couleur de brume en espace d'AFFICHAGE ({r,g,b} 0..1) ; daylight : 0 nuit … 1 jour ; visibility : 1 temps clair … 0 bouché (les montagnes disparaissent dans la brume). */
+      update(cam, fog, daylight, visibility = 1) {
+        if (!want) return;
+        const far = ctx2.camera.far || 1500, fg = ctx2.scene.fog;
+        mesh.scale.setScalar(clamp3((fg ? fg.far : far) * 1.12, 300, far * 0.92));
+        mesh.position.set(cam.x, cam.y, cam.z);
+        let todo = started ? 1 : 4;
+        for (let r = 0; r < NR && todo > 0; r++) {
+          const a = anchor[r], moved = Math.hypot(cam.x - a.x, cam.y - a.y, cam.z - a.z);
+          if (moved > ROWS[r] * 0.05) {
+            row2(r, cam.x, cam.y, cam.z);
+            todo--;
+          }
+        }
+        started = true;
+        mesh.visible = built >= NR;
+        geo2.attributes.position.needsUpdate = true;
+        const lk = 0.28 + 0.72 * clamp3(daylight, 0, 1);
+        for (let r = 0; r < NR; r++) {
+          const D = ROWS[r], f = 1 - (0.36 - 0.35 * Math.exp(-(D - 420) / 1900)) * visibility;
+          for (let i = 0; i <= AZ; i++) {
+            const v = r * (AZ + 1) + i, c = land(hs[v], tmp), o = v * 3;
+            col[o] = toOut(c[0] * lk + (fog.r - c[0] * lk) * f);
+            col[o + 1] = toOut(c[1] * lk + (fog.g - c[1] * lk) * f);
+            col[o + 2] = toOut(c[2] * lk + (fog.b - c[2] * lk) * f);
+          }
+        }
+        geo2.attributes.color.needsUpdate = true;
+      },
+      /** Force un recalcul complet (téléportation, nouveau monde). */
+      reset() {
+        for (const a of anchor) {
+          a.x = 1e9;
+          a.z = 1e9;
+        }
+        started = false;
+        built = 0;
+        mesh.visible = false;
+      },
+      setVisible(v) {
+        want = !!v && usable;
+        if (!want) mesh.visible = false;
+      },
+      dispose() {
+        geo2.dispose();
+        mat.dispose();
+      }
+    };
+  }
+  var AZ, ROWS, NR, NV, clamp3, ss, toLin;
+  var init_horizon = __esm({
+    "common/sky/horizon.js"() {
+      AZ = 128;
+      ROWS = [420, 560, 760, 1e3, 1350, 1800, 2400, 3200, 4300, 5800, 7800, 10500];
+      NR = ROWS.length;
+      NV = (AZ + 1) * NR;
+      clamp3 = (x, a, b) => Math.min(b, Math.max(a, x));
+      ss = (a, b, x) => {
+        const t = clamp3((x - a) / (b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      toLin = (c) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+  });
+
   // common/sky/stars.js
   function createStars2(ctx2, { count = 1400 } = {}) {
     const THREE2 = ctx2.THREE;
@@ -5262,14 +5470,14 @@ void main() {
     const THREE2 = ctx2.THREE;
     const flat = opts.style === "flat";
     const pal = createPalette(ctx2, flat);
-    const clock = createClock({ dayLengthSec: opts.dayLengthSec, startHour: opts.startHour, plan: opts.plan });
+    const clock2 = createClock({ dayLengthSec: opts.dayLengthSec, startHour: opts.startHour, plan: opts.plan });
     const tier = () => ctx2.perf && ctx2.perf.tier || FALLBACK_TIER;
     const quality = () => ctx2.perf && ctx2.perf.quality || "medium";
     const emit = (name, data) => {
       if (ctx2.events) ctx2.events.emit(name, data);
     };
     const weather = createWeather({ initial: opts.weather || "partly", seed: opts.weatherSeed, emit });
-    if (opts.cloudCover !== void 0) weather.setParam("cover", clamp3(opts.cloudCover, 0, 1));
+    if (opts.cloudCover !== void 0) weather.setParam("cover", clamp4(opts.cloudCover, 0, 1));
     if (opts.weatherAuto) weather.auto(opts.weatherAuto);
     const group = new THREE2.Group();
     group.name = "sky";
@@ -5280,6 +5488,8 @@ void main() {
     const dome = createDome(ctx2, { flat, cloudQuality: flat || !cloudsOn ? 0 : opts.cloudQuality ?? CLOUDQ[quality()] ?? 2, srgbOut: pal.srgb });
     if (opts.toneMapped === false) dome.mesh.material.toneMapped = false;
     group.add(dome.mesh);
+    const horizon = opts.horizon && typeof opts.horizon.heightAt === "function" ? createHorizon(ctx2, { ...opts.horizon, srgb: pal.srgb }) : null;
+    if (horizon) ctx2.scene.add(horizon.mesh);
     const stars = opts.stars === false ? null : createStars2(ctx2, { count: 1400 });
     if (stars) {
       group.add(stars.points);
@@ -5333,8 +5543,8 @@ void main() {
     const climate = createBiomeClimate(THREE2);
     const look = { color: new THREE2.Color(), light: 1, white };
     const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
-    const moonPhase = clamp3(opts.moonPhase ?? 0.8, 0, 1);
-    const moonHeight = clamp3(opts.moonHeight ?? 1, 0.2, 1), moonLightK = clamp3(opts.moonLight ?? 1, 0, 4);
+    const moonPhase = clamp4(opts.moonPhase ?? 0.8, 0, 1);
+    const moonHeight = clamp4(opts.moonHeight ?? 1, 0.2, 1), moonLightK = clamp4(opts.moonLight ?? 1, 0, 4);
     const MOON_WARM = new THREE2.Color(1, 0.8, 0.58);
     const U = dome.uniforms;
     U.uGlow.value.copy(pal.glow);
@@ -5344,7 +5554,7 @@ void main() {
       const ph = (1 - moonPhase) * Math.PI;
       U.uMoonLight.value.set(Math.sin(ph), 0, Math.cos(ph));
     }
-    let daylight = 1, brightness = 1, phase = "", elapsed = 0, count = 0, dirty = true, hasFollow = false, hemiBase = 0.5;
+    let daylight = 1, brightness = 1, phase2 = "", elapsed = 0, count = 0, dirty = true, hasFollow = false, hemiBase = 0.5;
     const fp = { x: 0, y: 0, z: 0 };
     const starAxis = new THREE2.Vector3(0.3, 0.9, 0.3).normalize();
     const flatSun = 0.36;
@@ -5354,7 +5564,7 @@ void main() {
       out.set(x * cosAz + z * sinAz, y, -x * sinAz + z * cosAz).normalize();
     }
     function refresh() {
-      const hour = clock.hour;
+      const hour = clock2.hour;
       const a = (hour - 6) / 12 * Math.PI;
       const s = Math.sin(a);
       setDir(sunDir, a, flat);
@@ -5363,10 +5573,10 @@ void main() {
         moonDir.y *= moonHeight;
         moonDir.normalize();
       }
-      daylight = ss(-0.15, 0.25, s - 0.08);
-      const dusk = clamp3(1 - Math.abs(s) / 0.32, 0, 1);
+      daylight = ss2(-0.15, 0.25, s - 0.08);
+      const dusk = clamp4(1 - Math.abs(s) / 0.32, 0, 1);
       const p = pal.sample(s);
-      const W = weather.params, ov = W.overcast, dk = W.dark, fogAmt = clamp3(1 - W.fog, 0, 1);
+      const W = weather.params, ov = W.overcast, dk = W.dark, fogAmt = clamp4(1 - W.fog, 0, 1);
       if (!flat && climate.cur.hazeAmt > 4e-3) {
         const lh0 = lum(p.hor), lt0 = Math.max(lum(climate.haze), 0.05);
         hazeCol.copy(climate.haze).multiplyScalar(lh0 / lt0);
@@ -5388,9 +5598,9 @@ void main() {
         floorCol(p.cloudShade, 0.038, 0.044, 0.062, ov);
       }
       const ph = daylight < 0.03 ? "night" : s < 0.3 ? hour < 12 ? "dawn" : "dusk" : "day";
-      if (ph !== phase) {
-        phase = ph;
-        emit("sky:phase", { phase });
+      if (ph !== phase2) {
+        phase2 = ph;
+        emit("sky:phase", { phase: phase2 });
       }
       brightness = daylight * (1 - 0.45 * ov - 0.25 * dk);
       U.uTop.value.copy(p.top);
@@ -5399,7 +5609,7 @@ void main() {
       const hl = Math.hypot(sunDir.x, sunDir.z) || 1;
       U.uSunAz.value.set(sunDir.x / hl, sunDir.z / hl);
       U.uSunCol.value.copy(p.sun);
-      U.uSunAmt.value = ss(-0.05, 0.02, s) * (1 - W.sunDim);
+      U.uSunAmt.value = ss2(-0.05, 0.02, s) * (1 - W.sunDim);
       U.uSunVis.value = 1 - 0.92 * W.sunDim;
       U.uDusk.value = flat ? 0 : dusk * (1 - 0.7 * ov);
       U.uCloudLit.value.copy(p.cloudLit);
@@ -5408,8 +5618,8 @@ void main() {
       U.uSoft.value = W.soft;
       U.uFlat.value = W.flat;
       U.uDark.value = W.dark;
-      const mEl = clamp3(moonDir.y, 0, 1);
-      const moonAmt = ss(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov) * (0.62 + 0.38 * Math.sqrt(mEl));
+      const mEl = clamp4(moonDir.y, 0, 1);
+      const moonAmt = ss2(-0.02, 0.12, moonDir.y) * (1 - daylight * 0.92) * (1 - 0.85 * ov) * (0.62 + 0.38 * Math.sqrt(mEl));
       U.uMoonCol.value.copy(pal.moon).lerp(MOON_WARM, Math.pow(1 - mEl, 3) * 0.6);
       U.uMoonR.value = 0.028 * (1 + 0.1 * (1 - mEl));
       U.uMoonAmt.value = moonAmt;
@@ -5422,7 +5632,7 @@ void main() {
       U.uMoonUp.value.copy(moonUp);
       U.uMoonLight.value.set(sunDir.dot(moonRight), sunDir.dot(moonUp), -sunDir.dot(moonDir)).normalize();
       if (stars) {
-        const v = (1 - ss(-0.2, 0, s)) * clamp3(1 - ss(0.35, 0.9, W.cover) * 0.97 - fogAmt, 0, 1);
+        const v = (1 - ss2(-0.2, 0, s)) * clamp4(1 - ss2(0.35, 0.9, W.cover) * 0.97 - fogAmt, 0, 1);
         stars.uniforms.uVis.value = v;
         stars.points.visible = v > 0.01;
       }
@@ -5431,15 +5641,15 @@ void main() {
         flatClouds.setCover(W.cover);
       }
       fogCol.copy(p.hor);
-      if (fogAmt > 1e-3) toGrey(fogCol, clamp3(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
+      if (fogAmt > 1e-3) toGrey(fogCol, clamp4(fogAmt * 1.3, 0, 1), lum(p.hor), 0.98, 1, 1.03);
       fogCol.multiplyScalar(1 - 0.3 * dk);
       if (!flat && climate.cur.hazeAmt > 4e-3 && fogAmt > 1e-3) {
         tmpCol.copy(climate.haze).multiplyScalar(lum(fogCol) / Math.max(lum(climate.haze), 0.05));
-        fogCol.lerp(tmpCol, clamp3(climate.cur.hazeAmt * 1.5, 0, 0.7) * Math.min(1, fogAmt * 1.4));
+        fogCol.lerp(tmpCol, clamp4(climate.cur.hazeAmt * 1.5, 0, 0.7) * Math.min(1, fogAmt * 1.4));
       }
       if (!flat) fogCol.lerp(pal.glow, dusk * 0.14 * (1 - fogAmt));
       U.uFogCol.value.copy(fogCol);
-      U.uFog.value = clamp3(fogAmt * 1.1, 0, 1);
+      U.uFog.value = clamp4(fogAmt * 1.1, 0, 1);
       pal.work(p.hor, ctx2.scene.background);
       if (ctx2.scene.fog) ctx2.scene.fog.color.copy(fogCol);
       fogScale = W.fog * climate.cur.view;
@@ -5448,7 +5658,7 @@ void main() {
       const sunI = sunDay * Math.pow(daylight, 0.9) * (1 - W.sunDim);
       const moonCloud = moonLightK > 1 ? (1 - 0.4 * ov) / (1 - 0.85 * ov) : 1;
       const moonI = (flat ? 0.22 : 0.17) * moonAmt * moonLightK * moonCloud;
-      const wMoon = 1 - ss(0, 0.12, daylight);
+      const wMoon = 1 - ss2(0, 0.12, daylight);
       tmp.copy(sunDir);
       tmp.y = Math.max(tmp.y, flat ? 0.12 : 0.1);
       tmp.normalize();
@@ -5460,7 +5670,7 @@ void main() {
       tmpCol.copy(p.sun).lerp(white, (flat ? 0.45 : 0.15) + 0.35 * ov).lerp(pal.moonLight, wMoon);
       pal.work(tmpCol, sun.color);
       const hemiDay = opts.hemiIntensity ?? (flat ? 0.5 : 0.52), hemiNight = opts.nightLevel ?? (flat ? 0.34 : 0.22);
-      const amb = ss(-0.3, 0.2, s);
+      const amb = ss2(-0.3, 0.2, s);
       hemiBase = (hemiNight + (hemiDay - hemiNight) * amb) * (1 - 0.28 * dk) + 0.35 * sunDay * Math.pow(daylight, 0.9) * W.sunDim;
       tmpCol.copy(p.top).lerp(p.hor, 0.45).lerp(white, 0.2 * daylight);
       floorCol(tmpCol, 0.056, 0.082, 0.16, 1 - daylight);
@@ -5511,14 +5721,16 @@ void main() {
       get brightness() {
         return brightness;
       },
+      /** Anneau de relief lointain (ou null) : `horizon.reset()` après une téléportation, `horizon.setVisible(false)` pour le couper. */
+      horizon,
       get hour() {
-        return clock.hour;
+        return clock2.hour;
       },
       get phase() {
-        return phase;
+        return phase2;
       },
       get dayLengthSec() {
-        return clock.dayLengthSec;
+        return clock2.dayLengthSec;
       },
       get cloudCover() {
         return weather.params.cover;
@@ -5544,25 +5756,25 @@ void main() {
       },
       /** Règle l'heure (0–24) immédiatement. */
       setTime(h2) {
-        clock.setHour(h2);
+        clock2.setHour(h2);
         dirty = true;
         refresh();
       },
       /** 0 = temps figé, 1 = normal, 10 = accéléré (pratique pour régler les couleurs). */
       setTimeScale(k) {
-        clock.setSpeed(k);
+        clock2.setSpeed(k);
       },
       setDayLength(sec) {
-        clock.setDayLength(sec);
+        clock2.setDayLength(sec);
       },
       /** Remplace la courbe du temps (voir plan.js). */
       setPlan(plan) {
-        clock.setPlan(plan);
+        clock2.setPlan(plan);
         dirty = true;
       },
       /** Règle la couverture nuageuse (0 = ciel vide, 0,45 = éclaircies, 1 = couvert) sans changer d'état météo. */
       setCloudCover(c) {
-        weather.setParam("cover", clamp3(c, 0, 1));
+        weather.setParam("cover", clamp4(c, 0, 1));
         dirty = true;
       },
       setShadowsHalfRate(on) {
@@ -5570,7 +5782,7 @@ void main() {
       },
       /** Avance le cycle de dt secondes ; à appeler à chaque pas de jeu. */
       update(dt) {
-        clock.advance(dt);
+        clock2.advance(dt);
         weather.update(dt);
         if (climate.update(dt)) dirty = true;
         elapsed += dt;
@@ -5578,7 +5790,12 @@ void main() {
         U.uWind.value.set(4e-3 + 0.012 * weather.wind, 15e-4 + 4e-3 * weather.wind);
         if (dirty || ++count % 3 === 0) {
           refresh();
-          if (stars) stars.uniforms.uRot.value.makeRotationAxis(starAxis, clock.u * Math.PI * 2);
+          if (horizon) {
+            const ce = ctx2.camera.matrixWorld.elements;
+            const Wp = weather.params;
+            horizon.update({ x: ce[12], y: ce[13], z: ce[14] }, fogCol, daylight * (1 - 0.6 * Wp.overcast), clamp4(Wp.fog * (1 - 0.7 * Wp.overcast), 0, 1));
+          }
+          if (stars) stars.uniforms.uRot.value.makeRotationAxis(starAxis, clock2.u * Math.PI * 2);
         }
         if (stars) stars.uniforms.uTime.value = elapsed % 1e3;
         const e = ctx2.camera.matrixWorld.elements;
@@ -5623,6 +5840,10 @@ void main() {
         ctx2.scene.remove(group);
         rig2.dispose();
         dome.dispose();
+        if (horizon) {
+          ctx2.scene.remove(horizon.mesh);
+          horizon.dispose();
+        }
         if (stars) stars.dispose();
         if (flatClouds) flatClouds.dispose();
         if (precip) precip.dispose();
@@ -5631,13 +5852,14 @@ void main() {
     };
     return api;
   }
-  var clamp3, ss, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
+  var clamp4, ss2, lum, toGrey, floorCol, CLOUDQ, STARS, FALLBACK_TIER;
   var init_sky = __esm({
     "common/sky/index.js"() {
       init_biomes();
       init_plan();
       init_palette();
       init_dome();
+      init_horizon();
       init_stars2();
       init_flatclouds();
       init_shadows();
@@ -5649,9 +5871,9 @@ void main() {
       init_beams();
       init_biomes();
       init_nightlights();
-      clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
-      ss = (a, b, x) => {
-        const t = clamp3((x - a) / (b - a), 0, 1);
+      clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
+      ss2 = (a, b, x) => {
+        const t = clamp4((x - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
       };
       lum = (c) => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
@@ -5846,7 +6068,7 @@ void main() {
           const mx = (cx + 0.5) * cell - x, mz = (cz + 0.5) * cell - z;
           const d = Math.sqrt(mx * mx + mz * mz);
           const w = d > 1e-3 ? 0.5 + 0.5 * (mx * fx2 + mz * fz) / d : 1;
-          const lim = back + (R5 - back) * ss2(0.15, 0.95, w);
+          const lim = back + (R5 - back) * ss3(0.15, 0.95, w);
           const k = key2(cx, cz);
           const c = cells.get(k);
           if (!c) {
@@ -5907,12 +6129,12 @@ void main() {
     };
     return streamer;
   }
-  var KEEP, key2, ss2;
+  var KEEP, key2, ss3;
   var init_streamer = __esm({
     "common/render/streamer.js"() {
       KEEP = 1.18;
       key2 = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
-      ss2 = (a, b, x) => {
+      ss3 = (a, b, x) => {
         const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a);
         return t * t * (3 - 2 * t);
       };
@@ -6945,13 +7167,13 @@ void main() {
       return ((r ^ r >>> 14) >>> 0) / 4294967296;
     };
   }
-  var clamp4, lerp, ss3, SEED;
+  var clamp5, lerp, ss4, SEED;
   var init_noise = __esm({
     "common/world/noise.js"() {
-      clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp5 = (v, a, b) => v < a ? a : v > b ? b : v;
       lerp = (a, b, t) => a + (b - a) * t;
-      ss3 = (a, b, x) => {
-        const t = clamp4((x - a) / (b - a), 0, 1);
+      ss4 = (a, b, x) => {
+        const t = clamp5((x - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
       };
       SEED = 0;
@@ -6986,18 +7208,18 @@ void main() {
   function biomeWeights(x, z) {
     const T5 = 0.65 * vn(x * 6e-4 + 300, z * 6e-4 + 120) + 0.35 * vn(x * 13e-4 + 50, z * 13e-4 + 70);
     const M = 0.65 * vn(x * 6e-4 + 900, z * 6e-4 + 40) + 0.35 * vn(x * 13e-4 + 400, z * 13e-4 + 20);
-    const cold = 1 - ss4(0.29, 0.45, T5), hot = ss4(0.55, 0.71, T5), tmp = 1 - cold - hot;
-    const dry = 1 - ss4(0.33, 0.49, M), wet = ss4(0.51, 0.67, M), mid = 1 - dry - wet;
+    const cold = 1 - ss5(0.29, 0.45, T5), hot = ss5(0.55, 0.71, T5), tmp = 1 - cold - hot;
+    const dry = 1 - ss5(0.33, 0.49, M), wet = ss5(0.51, 0.67, M), mid = 1 - dry - wet;
     BW[B_TUNDRA] = cold * dry;
     BW[B_TAIGA] = cold * (1 - dry);
     BW[B_PLAINS] = tmp * (dry + mid * 0.35);
     BW[B_FOREST] = tmp * (mid * 0.65 + wet);
     BW[B_JUNGLE] = hot * wet;
     BW[B_SAVANNA] = hot * mid;
-    const wd = hot * dry, bm = ss4(0.5, 0.75, vn(x * 9e-4 + 40, z * 9e-4 + 80));
+    const wd = hot * dry, bm = ss5(0.5, 0.75, vn(x * 9e-4 + 40, z * 9e-4 + 80));
     BW[B_BADLANDS] = wd * bm;
     BW[B_DESERT] = wd * (1 - bm);
-    const swN = ss4(0.77, 0.85, vn(x * 11e-4 + 500, z * 11e-4 + 300)), bN = ss4(0.72, 0.8, vn(x * 1e-3 + 700, z * 1e-3 + 900));
+    const swN = ss5(0.77, 0.85, vn(x * 11e-4 + 500, z * 11e-4 + 300)), bN = ss5(0.72, 0.8, vn(x * 1e-3 + 700, z * 1e-3 + 900));
     BW[B_SWAMP] = 0;
     BW[B_BIRCH] = 0;
     const pf0 = BW[B_PLAINS] + BW[B_FOREST];
@@ -7039,7 +7261,7 @@ void main() {
     if (wd > 1e-3) t += ((vn(x * 0.012 + 5, z * 0.012 + 9) - 0.5) * 16 + (vn(x * 0.03, z * 0.03) - 0.5) * 3) * wd;
     if (wb > 1e-3) {
       const s = t / 7, f = Math.floor(s), fr = s - f;
-      t += ((f + ss4(0.3, 0.7, fr)) * 7 - t) * wb * 0.85;
+      t += ((f + ss5(0.3, 0.7, fr)) * 7 - t) * wb * 0.85;
     }
     return t + LIFT;
   }
@@ -7050,16 +7272,16 @@ void main() {
     return (gfbm(x * 35e-4, z * 35e-4) - 0.5) * 80 + LIFT;
   }
   function mountainMass(x, z) {
-    return ss4(0.47, 0.56, vn(x * 7e-4 + 100, z * 7e-4 + 50));
+    return ss5(0.47, 0.56, vn(x * 7e-4 + 100, z * 7e-4 + 50));
   }
-  var LIFT, clamp5, ss4, mixv, B_TUNDRA, B_TAIGA, B_PLAINS, B_FOREST, B_JUNGLE, B_SAVANNA, B_DESERT, B_BADLANDS, B_SWAMP, B_BIRCH, BW;
+  var LIFT, clamp6, ss5, mixv, B_TUNDRA, B_TAIGA, B_PLAINS, B_FOREST, B_JUNGLE, B_SAVANNA, B_DESERT, B_BADLANDS, B_SWAMP, B_BIRCH, BW;
   var init_relief = __esm({
     "common/world/relief.js"() {
       init_noise();
       LIFT = 13;
-      clamp5 = (v, a, b) => Math.max(a, Math.min(b, v));
-      ss4 = (a, b, x) => {
-        const t = clamp5((x - a) / (b - a), 0, 1);
+      clamp6 = (v, a, b) => Math.max(a, Math.min(b, v));
+      ss5 = (a, b, x) => {
+        const t = clamp6((x - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
       };
       mixv = (a, b, t) => a + (b - a) * t;
@@ -7085,7 +7307,7 @@ void main() {
     return 1;
   }
   function flatLand(x, z) {
-    return (1 - mountainMass(x, z)) * ss4(3, 8, baseHeight(x, z));
+    return (1 - mountainMass(x, z)) * ss5(3, 8, baseHeight(x, z));
   }
   function biomeAt(x, z, h2) {
     if (h2 < SEA - 0.2) return "ocean";
@@ -7128,7 +7350,7 @@ void main() {
   }
   function envelope(t) {
     const f = t / S, d = Math.abs(f - Math.round(f)) * S;
-    return ss3(70, 260, d);
+    return ss4(70, 260, d);
   }
   function roadX(i, z) {
     return i * S + WARP * Math.sin(z * FREQ + i * 2.1) * envelope(z);
@@ -7222,7 +7444,7 @@ void main() {
     return best;
   }
   function settlementWeight(x, z, s) {
-    return 1 - ss3(s.r0, s.r1, Math.hypot(x - s.x, z - s.z));
+    return 1 - ss4(s.r0, s.r1, Math.hypot(x - s.x, z - s.z));
   }
   function roadFeatures(cx, cz, cell) {
     const key3 = cx * 70001 + cz + cell * 13;
@@ -7447,6 +7669,15 @@ void main() {
           }
           this.n += t.n;
         }
+        /** Ajoute à la suite tous les triangles d'un autre constructeur. */
+        append(o) {
+          this.grow(o.n);
+          const at = this.n * 3, end = o.n * 3;
+          this.pos.set(o.pos.subarray(0, end), at);
+          this.nor.set(o.nor.subarray(0, end), at);
+          this.col.set(o.col.subarray(0, end), at);
+          this.n += o.n;
+        }
         /** Comme tri() mais le sens est corrigé pour que la face regarde à l'opposé du point `inside` (formes fermées). */
         triOut(a, b, c, col, inside) {
           const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -7514,19 +7745,17 @@ void main() {
     }
     const hwV = halfWidth(iV), hwH = halfWidth(jH);
     let kV = 0, kH = 0, hV = 0, hH = 0;
-    if (dV < hwV + 30) {
-      const ra = roadAllowed(cxV, z);
-      kV = (1 - ss3(hwV + 2, hwV + 28, dV)) * ss3(0.5, 0.95, ra);
-      if (kV > 0) hV = roadHeight(cxV, z);
+    if (dV < hwV + 2 + TALUS_MAX) {
+      hV = roadHeight(cxV, z);
+      kV = (1 - ss4(hwV + 2, hwV + 2 + talus(hV - h2), dV)) * ss4(0.5, 0.95, roadAllowed(cxV, z));
     }
-    if (dH < hwH + 30) {
-      const ra = roadAllowed(x, czH);
-      kH = (1 - ss3(hwH + 2, hwH + 28, dH)) * ss3(0.5, 0.95, ra);
-      if (kH > 0) hH = roadHeight(x, czH);
+    if (dH < hwH + 2 + TALUS_MAX) {
+      hH = roadHeight(x, czH);
+      kH = (1 - ss4(hwH + 2, hwH + 2 + talus(hH - h2), dH)) * ss4(0.5, 0.95, roadAllowed(x, czH));
     }
     if (kV > 0 || kH > 0) {
       const jx = iV * S, jz = jH * S;
-      const pV = 1 - ss3(9, 40, Math.abs(z - jz)), pH = 1 - ss3(9, 40, Math.abs(x - jx));
+      const pV = 1 - ss4(9, 40, Math.abs(z - jz)), pH = 1 - ss4(9, 40, Math.abs(x - jx));
       if (kV > 0 && pV > 0 || kH > 0 && pH > 0) {
         const hJ = roadHeight(jx, jz);
         if (kV > 0 && pV > 0) hV = lerp(hV, hJ, pV);
@@ -7552,21 +7781,21 @@ void main() {
     let r = 0, g = 0, b = 0, w;
     w = BW[B_TUNDRA];
     if (w > 0) {
-      const pt = ss4(0.62, 0.8, big);
+      const pt = ss5(0.62, 0.8, big);
       r += w * (0.9 - 0.25 * pt);
       g += w * (0.93 - 0.22 * pt);
       b += w * (0.96 - 0.18 * pt);
     }
     w = BW[B_TAIGA];
     if (w > 0) {
-      const ps = ss4(0.4, 0.6, mid);
+      const ps = ss5(0.4, 0.6, mid);
       r += w * mixv(0.14 * sh, 0.88, ps);
       g += w * mixv(0.27 * sh, 0.92, ps);
       b += w * mixv(0.18 * sh, 0.94, ps);
     }
     w = BW[B_PLAINS];
     if (w > 0) {
-      const l = ss4(0.45, 0.7, big);
+      const l = ss5(0.45, 0.7, big);
       r += w * mixv(0.3, 0.42, l) * sh;
       g += w * mixv(0.56, 0.64, l) * sh;
       b += w * mixv(0.18, 0.2, l) * sh;
@@ -7585,7 +7814,7 @@ void main() {
     }
     w = BW[B_SAVANNA];
     if (w > 0) {
-      const p = ss4(0.4, 0.65, mid);
+      const p = ss5(0.4, 0.65, mid);
       r += w * mixv(0.66, 0.5, p) * sh;
       g += w * mixv(0.57, 0.42, p) * sh;
       b += w * mixv(0.22, 0.18, p) * sh;
@@ -7617,16 +7846,16 @@ void main() {
       g += w * 0.58 * sh;
       b += w * 0.17 * sh;
     }
-    const sand = (1 - ss4(-12, -7, hg)) * (1 - 0.85 * Math.min(1, BW[B_SWAMP] * 1.2)), sk = 0.85 + dn * 0.2;
+    const sand = (1 - ss5(-12, -7, hg)) * (1 - 0.85 * Math.min(1, BW[B_SWAMP] * 1.2)), sk = 0.85 + dn * 0.2;
     r = mixv(r, 0.78 * sk, sand);
     g = mixv(g, 0.7 * sk, sand);
     b = mixv(b, 0.5 * sk, sand);
     const hotW = BW[B_DESERT] + BW[B_BADLANDS] + BW[B_SAVANNA];
-    const rock = Math.max(ss4(48, 80, hg), ss4(0.6, 1.6, slope)), rk = 0.8 + dn * 0.35;
+    const rock = Math.max(ss5(48, 80, hg), ss5(0.6, 1.6, slope)), rk = 0.8 + dn * 0.35;
     r = mixv(r, mixv(0.43, 0.6, hotW) * rk, rock);
     g = mixv(g, mixv(0.42, 0.45, hotW) * rk, rock);
     b = mixv(b, mixv(0.43, 0.35, hotW) * rk, rock);
-    const ss0 = snowLine() - LIFT, snow = ss4(ss0, ss0 + 14, hg) * (1 - ss4(0.8, 1.8, slope) * 0.6);
+    const ss0 = snowLine() - LIFT, snow = ss5(ss0, ss0 + 14, hg) * (1 - ss5(0.8, 1.8, slope) * 0.6);
     r = mixv(r, 0.93, snow);
     g = mixv(g, 0.95, snow);
     b = mixv(b, 0.98, snow);
@@ -7635,7 +7864,7 @@ void main() {
     out[2] = Math.pow(b, 2.2);
     const rr = nearestRoad(x, z);
     if (rr.d < rr.half + 3.5) {
-      const k = 1 - ss3(rr.half, rr.half + 3.5, rr.d);
+      const k = 1 - ss4(rr.half, rr.half + 3.5, rr.d);
       const a = mix(out, P.verge, k * 0.8 * roadAllowed(x, z));
       out[0] = a[0];
       out[1] = a[1];
@@ -7643,7 +7872,7 @@ void main() {
     }
     const s = settlementNear(x, z);
     if (s) {
-      const w2 = s.kind === "city" ? 1 - ss3(0, 30, Math.max(Math.abs(x - s.x) - 345, Math.abs(z - s.z) - 357)) : ss3(s.r0, s.r0 - 30, Math.hypot(x - s.x, z - s.z)) * 0.5;
+      const w2 = s.kind === "city" ? 1 - ss4(0, 30, Math.max(Math.abs(x - s.x) - 345, Math.abs(z - s.z) - 357)) : ss4(s.r0, s.r0 - 30, Math.hypot(x - s.x, z - s.z)) * 0.5;
       const a = mix(out, P.concrete, w2);
       out[0] = a[0];
       out[1] = a[1];
@@ -7651,7 +7880,7 @@ void main() {
     }
     return out;
   }
-  var P;
+  var TALUS_MAX, talus, P;
   var init_terrain = __esm({
     "common/world/terrain.js"() {
       init_noise();
@@ -7660,6 +7889,8 @@ void main() {
       init_builder();
       init_relief();
       init_shape();
+      TALUS_MAX = 80;
+      talus = (dh) => Math.min(TALUS_MAX, Math.max(26, 2.3 * Math.abs(dh)));
       P = { concrete: lin(9277588), verge: lin(7301709) };
     }
   });
@@ -7867,23 +8098,6 @@ void main() {
     face(cx + w / 2, cz, 0, -1, 1, 0, d);
     face(cx - w / 2, cz, 0, 1, -1, 0, d);
   }
-  function tower(b, win, x, y, z, w, d, h2, r) {
-    const glass = r() < 0.6, wall = glass ? GLASS[Math.floor(r() * GLASS.length)] : WALLS[Math.floor(r() * 5)];
-    box(b, x, y, z, w + 5, 5, d + 5, shade(wall, 1.15));
-    box(b, x, y + 5, z, w, h2 - 5, d, wall, 0, shade(wall, 0.7));
-    box(b, x, y + h2, z, w * 0.55, 3.5, d * 0.55, shade(wall, 0.8));
-    if (h2 > 60) cyl(b, x, y + h2 + 3.5, z, 0.25, 0.1, 12, 4, lin(11580600));
-    windows(win, x, z, w, d, y + 5, h2 - 5, r, 3.6, 0.28);
-    return h2;
-  }
-  function block(b, win, x, y, z, w, d, h2, r) {
-    const wall = WALLS[Math.floor(r() * WALLS.length)];
-    box(b, x, y, z, w, h2, d, wall, 0, shade(wall, 0.72));
-    box(b, x, y + h2, z, w + 0.5, 0.6, d + 0.5, shade(wall, 0.85));
-    if (r() < 0.6) box(b, x + (r() - 0.5) * w * 0.4, y + h2 + 0.6, z + (r() - 0.5) * d * 0.4, 3.5, 2.2, 3, lin(9343640));
-    windows(win, x, z, w, d, y, h2, r, 3.3, 0.35);
-    return h2;
-  }
   function house(b, win, x, y, z, w, d, h2, yaw, r) {
     const wall = WALLS[Math.floor(r() * 5)], roof2 = ROOFS[Math.floor(r() * ROOFS.length)];
     box(b, x, y, z, w, h2, d, wall, yaw);
@@ -7912,84 +8126,9 @@ void main() {
       for (let j = Math.floor((z0 - 320) / S); j <= Math.floor((z0 + cell + 320) / S) + 1; j++) {
         const s = settlementAt(i, j);
         if (!s || s.x + s.r1 < x0 || s.x - s.r1 > x0 + cell || s.z + s.r1 < z0 || s.z - s.r1 > z0 + cell) continue;
-        if (s.kind === "city") city(env2, s);
-        else village(env2, s);
+        if (s.kind !== "city") village(env2, s);
       }
     }
-  }
-  function strip(b, env2, ax, az, bx, bz, half, y, col) {
-    const x1 = Math.max(Math.min(ax, bx), env2.x0), x2 = Math.min(Math.max(ax, bx), env2.x0 + env2.cell);
-    const z1 = Math.max(Math.min(az, bz), env2.z0), z2 = Math.min(Math.max(az, bz), env2.z0 + env2.cell);
-    if (x2 <= x1 || z2 <= z1) return;
-    b.quad([x1 - env2.x0, y, z2 - env2.z0], [x2 - env2.x0, y, z2 - env2.z0], [x2 - env2.x0, y, z1 - env2.z0], [x1 - env2.x0, y, z1 - env2.z0], col);
-  }
-  function city(env2, s) {
-    const { b, win, boxes, circles, T: T5 } = env2;
-    const R5 = P_CODE * 3, y = s.h;
-    for (let k = -3; k <= 3; k++) {
-      if (k === 0) continue;
-      const o = k * P_CODE;
-      strip(b, env2, s.x - R5, s.z + o - 4.5, s.x + R5, s.z + o + 4.5, 4.5, y + 0.14, ASPHALT);
-      strip(b, env2, s.x + o - 4.5, s.z - R5, s.x + o + 4.5, s.z + R5, 4.5, y + 0.14, ASPHALT);
-      for (let t = -R5 + 4; t < R5 - 6; t += 9) {
-        if (Math.abs((t + R5) % P_CODE - P_CODE / 2) > 1e9) continue;
-        const m = (t % P_CODE + P_CODE) % P_CODE;
-        if (m < 8 || m > P_CODE - 8) continue;
-        strip(b, env2, s.x + t, s.z + o - 0.12, s.x + t + 4, s.z + o + 0.12, 0.12, y + 0.17, LINE);
-        strip(b, env2, s.x + o - 0.12, s.z + t, s.x + o + 0.12, s.z + t + 4, 0.12, y + 0.17, LINE);
-      }
-    }
-    for (let kx = -3; kx < 3; kx++) for (let kz = -3; kz < 3; kz++) {
-      const cx = s.x + (kx + 0.5) * P_CODE, cz = s.z + (kz + 0.5) * P_CODE;
-      if (!inCell(env2, cx, cz)) continue;
-      const r = rng(s.seed * 31 + (kx + 5) * 97 + (kz + 5) * 13);
-      const q = Math.hypot(kx + 0.5, kz + 0.5) / 3.2;
-      const [lx, lz] = L(env2, cx, cz);
-      const w = P_CODE - 10;
-      const park = r() < 0.11 && q > 0.25;
-      const suburb = !park && (q > 0.62 || q > 0.45 && r() < 0.3);
-      box(b, lx, y, lz, w, 0.28, w, park ? PARK : suburb ? LAWN : SIDEWALK);
-      if (park) {
-        for (let n = 0; n < 7; n++) {
-          const tx = lx + (r() - 0.5) * (w - 8), tz = lz + (r() - 0.5) * (w - 8), t = T5[r() < 0.7 ? "oak" : "birch"][n % 3];
-          b.add(t, tx, y + 0.28, tz, r() * 6, 0.9 + r() * 0.5);
-          circles.push(tx + env2.x0, tz + env2.z0, 0.6, y + 8);
-        }
-        cyl(b, lx, y + 0.28, lz, 3.2, 3, 0.9, 10, STONE);
-        cyl(b, lx, y + 1.18, lz, 2.5, 2.5, 0.05, 10, lin(5941193));
-        circles.push(cx, cz, 3.2, y + 1.2);
-      } else if (suburb) {
-        for (let a = 0; a < 2; a++) for (let c = 0; c < 2; c++) {
-          const hx = lx + (a - 0.5) * 21 + (r() - 0.5) * 2, hz = lz + (c - 0.5) * 21 + (r() - 0.5) * 2;
-          const hw = 11 + r() * 4, hd = 8 + r() * 3, h2 = 3.6 + r() * 1.2, yaw = r() < 0.5 ? 0 : Math.PI / 2;
-          house(b, win, hx, y + 0.28, hz, hw, hd, h2, yaw, r);
-          const turned = yaw > 1;
-          boxes.push(hx + env2.x0, hz + env2.z0, (turned ? hd : hw) / 2, (turned ? hw : hd) / 2, y + h2 + 4.5);
-          if (r() < 0.7) {
-            const t = T5.oak[Math.floor(r() * 3)], tx = hx + (r() < 0.5 ? -1 : 1) * 8.5, tz = hz + (r() - 0.5) * 6;
-            b.add(t, tx, y + 0.28, tz, r() * 6, 0.7 + r() * 0.4);
-            circles.push(tx + env2.x0, tz + env2.z0, 0.5, y + 6);
-          }
-        }
-      } else {
-        const core = q < 0.28 ? 1 : q < 0.5 ? 0.5 : 0;
-        const bw = 24 + r() * 10, bd = 24 + r() * 10;
-        let h2;
-        if (core === 1 || core === 0.5 && r() < 0.25) h2 = tower(b, win, lx, y + 0.28, lz, bw * 0.85, bd * 0.85, 42 + r() * (core === 1 ? 62 : 30), r);
-        else h2 = block(b, win, lx, y + 0.28, lz, bw, bd, 11 + r() * (core ? 22 : 12), r);
-        boxes.push(cx, cz, (core === 1 ? bw * 0.85 + 5 : bw) / 2, (core === 1 ? bd * 0.85 + 5 : bd) / 2, y + 0.28 + (core === 1 ? 5 : h2));
-      }
-    }
-    for (let kx = -3; kx <= 3; kx++) for (let kz = -3; kz <= 3; kz++) {
-      const px = s.x + kx * P_CODE + 6.5, pz = s.z + kz * P_CODE + 6.5;
-      if (!inCell(env2, px, pz)) continue;
-      const [lx, lz] = L(env2, px, pz);
-      cyl(b, lx, y, lz, 0.14, 0.1, 6.2, 4, lin(4869973));
-      box(b, lx - 0.5, y + 6.1, lz, 1.4, 0.18, 0.35, lin(4869973));
-      circles.push(px, pz, 0.25, y + 6);
-      env2.lamps.push(px, y, pz);
-    }
-    env2.excl.push(s.x, s.z, s.r0 + 30);
   }
   function village(env2, s) {
     const { b, win, boxes, circles, T: T5 } = env2;
@@ -8027,14 +8166,13 @@ void main() {
     }
     env2.excl.push(s.x, s.z, s.r0 + 10);
   }
-  var P_CODE, ASPHALT, LINE, SIDEWALK, LAWN, PARK, STONE, inCell, L;
+  var ASPHALT, LINE, SIDEWALK, LAWN, PARK, STONE, inCell, L;
   var init_code = __esm({
     "common/world/cities/code.js"() {
       init_roads();
       init_noise();
       init_builder();
       init_buildings();
-      P_CODE = 52;
       ASPHALT = lin(4474700);
       LINE = lin(15255114);
       SIDEWALK = lin(12171182);
@@ -8046,9 +8184,124 @@ void main() {
     }
   });
 
+  // common/world/city-lights.js
+  function lightPoles(s) {
+    const out = [];
+    for (const j of junctions(s)) {
+      for (const [dx, dz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const ns = dx === 0, own = ns ? j.hx : j.hz, cross = ns ? j.hz : j.hx;
+        const before = cross + j.back, side = own + 1;
+        out.push({ x: j.x - dx * before - dz * side, z: j.z - dz * before + dx * side, dx, dz, ns, jx: j.x, jz: j.z });
+      }
+    }
+    return out;
+  }
+  function phase(ns, t) {
+    let u = t % PERIOD;
+    if (!ns) u = (u + PERIOD / 2) % PERIOD;
+    return u < 9 ? "green" : u < 11 ? "amber" : "red";
+  }
+  function createCityLights(ctx2, { material: material2 }) {
+    const THREE2 = ctx2.THREE, group = new THREE2.Group();
+    group.name = "city-lights";
+    group.visible = false;
+    let city = null, timer = 0, meshes = null;
+    const lamps = [];
+    function mesh(t, mat, name) {
+      const g = new THREE2.BufferGeometry();
+      g.setAttribute("position", new THREE2.BufferAttribute(t.pos, 3));
+      g.setAttribute("normal", new THREE2.BufferAttribute(t.nor, 3));
+      g.setAttribute("color", new THREE2.BufferAttribute(t.col, 3));
+      const m = new THREE2.Mesh(g, mat);
+      m.name = name;
+      m.castShadow = false;
+      group.add(m);
+      return m;
+    }
+    function build(s) {
+      if (meshes) meshes.forEach((m) => {
+        group.remove(m);
+        m.geometry.dispose();
+      });
+      meshes = [];
+      lamps.forEach((l) => l.mat.dispose());
+      lamps.length = 0;
+      const poles = lightPoles(s), dark = lin(2435116), metal = lin(3817285);
+      meshes.push(mesh(template((b) => {
+        for (const p of poles) {
+          const x = p.x - s.x, z = p.z - s.z, w = p.ns ? 0.46 : 0.3, d = p.ns ? 0.3 : 0.46;
+          box(b, x, 0, z, 0.16, 3.35, 0.16, metal);
+          box(b, x, 3.35, z, w, 1.1, d, dark);
+        }
+      }), material2, "city-lights:poles"));
+      for (const ns of [true, false]) for (const color2 of ["red", "amber", "green"]) {
+        const t = template((b) => {
+          for (const p of poles) {
+            if (p.ns !== ns) continue;
+            const x = p.x - s.x - p.dx * 0.17, z = p.z - s.z - p.dz * 0.17, y = HEIGHT[color2];
+            box(b, x, y - 0.12, z, ns ? 0.24 : 0.06, 0.24, ns ? 0.06 : 0.24, [1, 1, 1]);
+          }
+        });
+        const mat = new THREE2.MeshBasicMaterial({ color: 16777215, toneMapped: false });
+        meshes.push(mesh(t, mat, "city-lights:" + (ns ? "ns-" : "ew-") + color2));
+        lamps.push({ mat, ns, color: color2, on: null });
+      }
+    }
+    ctx2.scene.add(group);
+    return {
+      update(dt, cam) {
+        clock += dt;
+        const o = ctx2.origin && ctx2.origin.toWorld ? ctx2.origin.toWorld(0, 0) : { x: 0, z: 0 };
+        if ((timer -= dt) <= 0) {
+          timer = 0.7;
+          const s = settlementNear(cam.x + o.x, cam.z + o.z);
+          const near = s && s.kind === "city" && Math.hypot(cam.x + o.x - s.x, cam.z + o.z - s.z) < SHOW ? s : null;
+          if (near && near !== city) {
+            city = near;
+            build(city);
+          }
+          group.visible = !!near;
+        }
+        if (!group.visible) return;
+        group.position.set(city.x - o.x, city.h, city.z - o.z);
+        for (const l of lamps) {
+          const on = phase(l.ns, clock) === l.color;
+          if (on === l.on) continue;
+          l.on = on;
+          const c = COLORS2[l.color][on ? 0 : 1];
+          l.mat.color.setRGB(c[0], c[1], c[2]);
+        }
+      },
+      dispose() {
+        ctx2.scene.remove(group);
+        if (meshes) meshes.forEach((m) => m.geometry.dispose());
+        lamps.forEach((l) => l.mat.dispose());
+      }
+    };
+  }
+  var PERIOD, STREET_HALF, SHOW, clock, junctions, COLORS2, HEIGHT;
+  var init_city_lights = __esm({
+    "common/world/city-lights.js"() {
+      init_roads();
+      init_builder();
+      PERIOD = 24;
+      STREET_HALF = 8;
+      SHOW = 420;
+      clock = 0;
+      junctions = (s) => [
+        { x: s.x, z: s.z, hx: HWY_HALF, hz: HWY_HALF, back: 4.4 },
+        { x: s.x, z: s.z - 40, hx: HWY_HALF, hz: STREET_HALF, back: 1.6 },
+        { x: s.x, z: s.z + 40, hx: HWY_HALF, hz: STREET_HALF, back: 1.6 }
+      ];
+      COLORS2 = { red: [[1, 0.12, 0.08], [0.16, 0.03, 0.02]], amber: [[1, 0.65, 0.05], [0.16, 0.1, 0.02]], green: [[0.1, 1, 0.35], [0.02, 0.15, 0.06]] };
+      HEIGHT = { red: 4.22, amber: 3.9, green: 3.58 };
+    }
+  });
+
   // common/world/cities/goofy.js
   function goofyCity(env2, s) {
     const { b, win, x0, z0, cell } = env2, y = s.h;
+    const far = !!env2.far, I = far ? 0.25 : 0;
     const rng2 = mulberry322(s.seed * 2654435761 >>> 0);
     const inC = (x, z) => x >= x0 && x < x0 + cell && z >= z0 && z < z0 + cell;
     const near = (x, z, m) => x > x0 - m && x < x0 + cell + m && z > z0 - m && z < z0 + cell + m;
@@ -8058,19 +8311,24 @@ void main() {
       const [lx, lz] = L3(cx, cz), yy = y + off;
       b.quadOut([lx - w / 2, yy, lz + d / 2], [lx + w / 2, yy, lz + d / 2], [lx + w / 2, yy, lz - d / 2], [lx - w / 2, yy, lz - d / 2], col, [lx, yy - 5, lz]);
     };
-    for (const v of VS) {
-      if (near(s.x, s.z + v, CITY_HU + 20)) {
-        for (const [a, e] of [[-340, -28], [28, 340]]) {
-          const cx = s.x + (a + e) / 2;
-          if (near(cx, s.z + v, (e - a) / 2 + 12)) flat(cx, s.z + v, e - a, 16, 0.1, ASPH);
+    if (!far) {
+      for (const p of lightPoles(s)) if (inC(p.x, p.z)) env2.circles.push(p.x, p.z, 0.2, y + 3.4);
+    }
+    if (!far) {
+      for (const v of VS) {
+        if (near(s.x, s.z + v, CITY_HU + 20)) {
+          for (const [a, e] of [[-340, -28], [28, 340]]) {
+            const cx = s.x + (a + e) / 2;
+            if (near(cx, s.z + v, (e - a) / 2 + 12)) flat(cx, s.z + v, e - a, 16, 0.1, ASPH);
+          }
         }
       }
+      for (const u of US) for (let j = 0; j < VS.length - 1; j++) {
+        const cz = s.z + (VS[j] + VS[j + 1]) / 2;
+        flat(s.x + u, cz, 16, VS[j + 1] - VS[j] - 16, 0.1, ASPH);
+      }
+      for (const u of US) for (let j = 0; j < VS.length - 1; j++) for (let t = VS[j] + 14; t < VS[j + 1] - 18; t += 12) if (inC(s.x + u, s.z + t + 3)) flat(s.x + u, s.z + t + 3, 0.3, 6, 0.14, YEL);
     }
-    for (const u of US) for (let j = 0; j < VS.length - 1; j++) {
-      const cz = s.z + (VS[j] + VS[j + 1]) / 2;
-      flat(s.x + u, cz, 16, VS[j + 1] - VS[j] - 16, 0.1, ASPH);
-    }
-    for (const u of US) for (let j = 0; j < VS.length - 1; j++) for (let t = VS[j] + 14; t < VS[j + 1] - 18; t += 12) if (inC(s.x + u, s.z + t + 3)) flat(s.x + u, s.z + t + 3, 0.3, 6, 0.14, YEL);
     const doLamp = (u, v) => {
       const wx = s.x + u, wz = s.z + v;
       if (!inC(wx, wz)) return;
@@ -8080,9 +8338,10 @@ void main() {
       env2.circles.push(wx, wz, 0.35, y + 6);
     };
     const windows2 = (cx, cz, hw, hd, ya, yb, lit) => {
-      const fl = Math.max(1, Math.floor((yb - ya) / 3.6)), col = lit ? WIN_LIT2 : WIN_DARK;
+      const step = far ? 7.2 : 3.6, high = far ? 3.2 : 1.6;
+      const fl = Math.max(1, Math.floor((yb - ya) / step)), col = lit ? WIN_LIT2 : WIN_DARK;
       for (let f = 0; f < fl; f++) {
-        const y0 = ya + 1.2 + f * 3.6, y1 = y0 + 1.6, ins = [cx, y0, cz];
+        const y0 = ya + 1.2 + f * step, y1 = y0 + high, ins = [cx, y0, cz];
         if (y1 > yb - 0.4) break;
         const c = lit && (f * 7 + Math.floor(cx) & 3) === 0 ? WIN_DARK : col;
         win.quadOut([cx - hw + 1, y0, cz + hd + 0.06], [cx + hw - 1, y0, cz + hd + 0.06], [cx + hw - 1, y1, cz + hd + 0.06], [cx - hw + 1, y1, cz + hd + 0.06], c, ins);
@@ -8097,6 +8356,7 @@ void main() {
       if (!inC(wx, wz)) return;
       const [lx, lz] = L3(wx, wz);
       if (rr < 0.1) {
+        if (far) return;
         flat(wx, wz, 28, 28, 0.28, GRASS);
         for (let i = 0; i < 6; i++) {
           const tx = wx + (tw0 + i * 0.37 % 1 - 0.5) * 24, tz = wz + (tw1 * (i + 3) % 1 - 0.5) * 24, sc = 0.8 + tw2 * (i + 1) % 1 * 0.6;
@@ -8110,39 +8370,39 @@ void main() {
       let top;
       if (cf > 0.3 && rr < 0.22 + cf * 0.5) {
         const H = 45 + cf * 95 * (0.4 + tw0 * 0.6), pod = 9 + tw1 * 5, tw = 8 + tw2 * 2;
-        box(b, lx, y, lz, 27, pod, 27, col);
-        windows2(lx, lz, 13.5, 13.5, y, y + pod, tw3 < 0.5);
-        box(b, lx, y + pod - 1, lz, (tw + 2.5) * 2, H - pod + 1, (tw + 2.5) * 2, gl);
-        windows2(lx, lz, tw + 2.5, tw + 2.5, y + pod, y + H, tw3 < 0.5);
-        box(b, lx, y + H - 1, lz, (tw - 1) * 2, H * 0.12 + 1, (tw - 1) * 2, gl);
-        box(b, lx, y + H * 1.12, lz, 0.4, 10 + ac * 14, 0.4, [0.45, 0.45, 0.48]);
+        box(b, lx, y, lz, 27 - 2 * I, pod, 27 - 2 * I, col);
+        windows2(lx, lz, 13.5 - I, 13.5 - I, y, y + pod, tw3 < 0.5);
+        box(b, lx, y + pod - 1, lz, (tw + 2.5 - I) * 2, H - pod + 1, (tw + 2.5 - I) * 2, gl);
+        windows2(lx, lz, tw + 2.5 - I, tw + 2.5 - I, y + pod, y + H, tw3 < 0.5);
+        box(b, lx, y + H - 1, lz, (tw - 1 - I) * 2, H * 0.12 + 1, (tw - 1 - I) * 2, gl);
+        if (!far) box(b, lx, y + H * 1.12, lz, 0.4, 10 + ac * 14, 0.4, [0.45, 0.45, 0.48]);
         env2.boxes.push(wx, wz, 13.5, 13.5, y + pod);
         env2.boxes.push(wx, wz, tw + 2.5, tw + 2.5, y + H);
         top = y + pod;
       } else if (rr < 0.78) {
         const H = 14 + tw0 * 26 * (0.5 + cf), w = 11.5 + tw1 * 2;
-        box(b, lx, y, lz, w * 2, H, w * 2, col);
-        windows2(lx, lz, w, w, y, y + H, tw3 < 0.5);
+        box(b, lx, y, lz, (w - I) * 2, H, (w - I) * 2, col);
+        windows2(lx, lz, w - I, w - I, y, y + H, tw3 < 0.5);
         env2.boxes.push(wx, wz, w, w, y + H);
         top = y + H;
       } else {
         const H = 7 + tw0 * 5;
-        box(b, lx, y, lz, 27, H, 27, col);
-        windows2(lx, lz, 13.5, 13.5, y, y + H, true);
-        const zf = lz + sv * 13.8;
+        box(b, lx, y, lz, 27 - 2 * I, H, 27 - 2 * I, col);
+        windows2(lx, lz, 13.5 - I, 13.5 - I, y, y + H, true);
+        const zf = lz + sv * (13.8 - 2 * I);
         win.quadOut([lx - 4, y + 4, zf], [lx + 4, y + 4, zf], [lx + 4, y + 5.6, zf], [lx - 4, y + 5.6, zf], neon, [lx, y + 4, zf - sv * 6]);
         win.quadOut([lx + 4, y + 4, zf], [lx - 4, y + 4, zf], [lx - 4, y + 5.6, zf], [lx + 4, y + 5.6, zf], neon, [lx, y + 4, zf + sv * 6]);
         env2.boxes.push(wx, wz, 13.5, 13.5, y + H);
         top = y + H;
       }
-      for (let i = 0; i < 2; i++) box(b, lx + (tw1 * (i + 1) % 1 - 0.5) * 12, top, lz + (tw2 * (i + 2) % 1 - 0.5) * 12, 2.4, 1.4, 2.4, [0.2, 0.21, 0.22]);
+      for (let i = 0; i < 2 && !far; i++) box(b, lx + (tw1 * (i + 1) % 1 - 0.5) * 12, top, lz + (tw2 * (i + 2) % 1 - 0.5) * 12, 2.4, 1.4, 2.4, [0.2, 0.21, 0.22]);
     };
     for (const side of [-1, 1]) for (let n = 0; n < 4; n++) for (let r = -4; r <= 4; r++) {
-      const bu = side * (60 + 80 * n), bv = 80 * r, cf = 1 - clamp5(Math.hypot(bu * 0.8, bv) / 420, 0, 1);
+      const bu = side * (60 + 80 * n), bv = 80 * r, cf = 1 - clamp6(Math.hypot(bu * 0.8, bv) / 420, 0, 1);
       const bx = s.x + bu, bz = s.z + bv;
       const lamps = [];
       for (const sU of [-1, 1]) for (const sV of [-1, 1]) lamps.push([bu + sU * 31, bv + sV * 20]);
-      if (near(bx, bz, 50)) {
+      if (!far && near(bx, bz, 50)) {
         if (nearestRoad(bx, bz).d > 40) flat(bx, bz, 64, 64, 0.24, SIDE);
         for (const [u, v] of lamps) doLamp(u, v);
       }
@@ -8167,6 +8427,7 @@ void main() {
       init_relief();
       init_roads();
       init_builder();
+      init_city_lights();
       G2 = (c) => [Math.pow(c[0], 2.2), Math.pow(c[1], 2.2), Math.pow(c[2], 2.2)];
       WALL = [[0.8, 0.76, 0.7], [0.66, 0.7, 0.76], [0.74, 0.52, 0.44], [0.6, 0.64, 0.62], [0.86, 0.84, 0.76], [0.55, 0.58, 0.66]].map(G2);
       GLASS2 = [[0.34, 0.56, 0.72], [0.3, 0.52, 0.58], [0.42, 0.5, 0.66]].map(G2);
@@ -8185,11 +8446,177 @@ void main() {
     }
   });
 
+  // common/world/models/tree-lod.js
+  function slice(t, Y) {
+    const P3 = t.pos, C2 = t.col, pts = [];
+    let sx = 0, sz = 0, len = 0, r = 0, g = 0, b = 0;
+    for (let i = 0; i < t.n; i += 3) {
+      const q = [];
+      for (let e = 0; e < 3; e++) {
+        const a = (i + e) * 3, c = (i + (e + 1) % 3) * 3, ya = P3[a + 1], yc = P3[c + 1];
+        if ((ya - Y) * (yc - Y) < 0) {
+          const k = (Y - ya) / (yc - ya);
+          q.push(P3[a] + (P3[c] - P3[a]) * k, P3[a + 2] + (P3[c + 2] - P3[a + 2]) * k);
+        }
+      }
+      if (q.length !== 4) continue;
+      const l = Math.hypot(q[2] - q[0], q[3] - q[1]) + 1e-6;
+      sx += (q[0] + q[2]) / 2 * l;
+      sz += (q[1] + q[3]) / 2 * l;
+      len += l;
+      for (let v = 0; v < 3; v++) {
+        const o = (i + v) * 3;
+        r += C2[o] * l / 3;
+        g += C2[o + 1] * l / 3;
+        b += C2[o + 2] * l / 3;
+      }
+      pts.push(q[0], q[1], q[2], q[3]);
+    }
+    if (!len) return null;
+    const x = sx / len, z = sz / len, d = [];
+    for (let i = 0; i < pts.length; i += 2) d.push(Math.hypot(pts[i] - x, pts[i + 1] - z));
+    d.sort((u, v) => u - v);
+    return { y: Y, x, z, r: d[Math.floor((d.length - 1) * 0.9)], c: [r / len, g / len, b / len] };
+  }
+  function lathe(b, rings, sides, bottom, top) {
+    const at = (q, i) => {
+      const a = i / sides * 6.2832;
+      return [q.x + Math.cos(a) * q.r, q.y, q.z + Math.sin(a) * q.r];
+    };
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
+    for (let i = 0; i < sides; i++) {
+      const first = rings[0], last = rings[rings.length - 1];
+      b.triOut([first.x, bottom, first.z], at(first, i), at(first, i + 1), first.c, [first.x, first.y + 0.1, first.z]);
+      for (let k = 0; k + 1 < rings.length; k++) {
+        const p = rings[k], q = rings[k + 1], inside = [(p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2];
+        b.quadOut(at(p, i), at(p, i + 1), at(q, i + 1), at(q, i), mid(p.c, q.c), inside);
+      }
+      b.triOut(at(last, i), at(last, i + 1), [last.x, top, last.z], last.c, [last.x, last.y - 0.1, last.z]);
+    }
+  }
+  function make(t, bush, far) {
+    let top = 0;
+    for (let i = 1; i < t.n * 3; i += 3) if (t.pos[i] > top) top = t.pos[i];
+    const s = [];
+    for (let k = 0; k < SLICES; k++) {
+      const q = slice(t, top * (k + 0.5) / SLICES);
+      if (q) s.push(q);
+    }
+    if (s.length < 3) return t;
+    const rmax = Math.max(...s.map((q) => q.r));
+    let start = 0;
+    if (!bush) {
+      const foot = s[0].r;
+      start = s.findIndex((q) => q.r > Math.max(foot * 1.8, rmax * 0.3));
+      if (start < 0) start = 0;
+    }
+    const crown = s.slice(start), n = Math.min(bush || far ? 2 : 4, crown.length), rings = [];
+    for (let k = 0; k < n; k++) {
+      const part = crown.slice(Math.floor(k * crown.length / n), Math.floor((k + 1) * crown.length / n));
+      const av = (f) => part.reduce((a, q) => a + f(q), 0) / part.length;
+      const r = (av((q) => q.r) + Math.max(...part.map((q) => q.r))) / 2;
+      rings.push({ x: av((q) => q.x), y: av((q) => q.y), z: av((q) => q.z), r: r * 0.9, c: [av((q) => q.c[0]), av((q) => q.c[1]), av((q) => q.c[2])] });
+    }
+    return template((b) => {
+      if (start > 0) {
+        const f = s[0], h2 = s[start].y, r = Math.max(0.08, f.r * 0.8);
+        for (let i = 0; i < 3; i++) {
+          const a0 = i / 3 * 6.2832, a1 = (i + 1) / 3 * 6.2832, p = (a, y) => [f.x + Math.cos(a) * r, y, f.z + Math.sin(a) * r];
+          b.quadOut(p(a0, 0), p(a1, 0), p(a1, h2), p(a0, h2), f.c, [f.x, h2 / 2, f.z]);
+        }
+      }
+      const step = top / SLICES;
+      lathe(b, rings, bush || far ? 5 : 6, Math.max(0, crown[0].y - step / 2), top);
+    });
+  }
+  function treeLod(t, kind, far = false) {
+    const c = far ? farCache : cache3;
+    let l = c.get(t);
+    if (!l) {
+      const bush = kind === "bush" || kind === "bushS";
+      l = t.n / 3 <= (bush || far ? 24 : 70) ? t : make(t, bush, far);
+      c.set(t, l);
+    }
+    return l;
+  }
+  function houseLod(t) {
+    let l = houseCache.get(t);
+    if (l) return l;
+    const P3 = t.pos, C2 = t.col;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, h2 = 0;
+    for (let i = 0; i < t.n * 3; i += 3) {
+      x0 = Math.min(x0, P3[i]);
+      x1 = Math.max(x1, P3[i]);
+      z0 = Math.min(z0, P3[i + 2]);
+      z1 = Math.max(z1, P3[i + 2]);
+      h2 = Math.max(h2, P3[i + 1]);
+    }
+    const sum = [[0, 0, 0, 0], [0, 0, 0, 0]];
+    for (let i = 0; i < t.n; i += 3) {
+      const a = i * 3, b = a + 3, c = a + 6, ux = P3[b] - P3[a], uy = P3[b + 1] - P3[a + 1], uz = P3[b + 2] - P3[a + 2], vx = P3[c] - P3[a], vy = P3[c + 1] - P3[a + 1], vz = P3[c + 2] - P3[a + 2];
+      const area = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx), s = sum[(P3[a + 1] + P3[b + 1] + P3[c + 1]) / 3 > h2 * 0.55 ? 1 : 0];
+      for (let k = 0; k < 3; k++) s[k] += area * (C2[a + k] + C2[b + k] + C2[c + k]) / 3;
+      s[3] += area;
+    }
+    const [wall, roof2] = sum.map((s) => [s[0] / (s[3] || 1), s[1] / (s[3] || 1), s[2] / (s[3] || 1)]);
+    const ix = (x1 - x0) * 0.08, iz = (z1 - z0) * 0.08, ax = x0 + ix, bx = x1 - ix, az = z0 + iz, bz = z1 - iz, e = h2 * 0.55, mx = (ax + bx) / 2, mz = (az + bz) / 2, top = h2 * 0.92;
+    l = template((m) => {
+      const inside = [mx, e * 0.5, mz], along = bx - ax >= bz - az;
+      const q = (a, b, c, d, col) => m.quadOut(a, b, c, d, col, inside);
+      q([ax, 0, az], [bx, 0, az], [bx, e, az], [ax, e, az], wall);
+      q([ax, 0, bz], [bx, 0, bz], [bx, e, bz], [ax, e, bz], wall);
+      q([ax, 0, az], [ax, 0, bz], [ax, e, bz], [ax, e, az], wall);
+      q([bx, 0, az], [bx, 0, bz], [bx, e, bz], [bx, e, az], wall);
+      const r1 = along ? [ax, top, mz] : [mx, top, az], r2 = along ? [bx, top, mz] : [mx, top, bz];
+      if (along) {
+        q([ax, e, az], [bx, e, az], r2, r1, roof2);
+        q([ax, e, bz], [bx, e, bz], r2, r1, roof2);
+        m.triOut([ax, e, az], [ax, e, bz], r1, wall, inside);
+        m.triOut([bx, e, az], [bx, e, bz], r2, wall, inside);
+      } else {
+        q([ax, e, az], [ax, e, bz], r2, r1, roof2);
+        q([bx, e, az], [bx, e, bz], r2, r1, roof2);
+        m.triOut([ax, e, az], [bx, e, az], r1, wall, inside);
+        m.triOut([ax, e, bz], [bx, e, bz], r2, wall, inside);
+      }
+    });
+    houseCache.set(t, l);
+    return l;
+  }
+  function farModels(models) {
+    return {
+      ready: models.ready,
+      has: (n) => models.has(n),
+      get(n) {
+        const t = models.get(n);
+        if (!t) return null;
+        let l;
+        if (/^lib_(oak|birch)_|^(gardenTree|oak|tree)$/.test(n)) l = treeLod(t, "oak", true);
+        else if (/house|inn|smith|mill|barn|stable|sawmill|gazebo/i.test(n)) l = houseLod(t);
+        else l = NOTHING;
+        return { ...l, w: t.w, h: t.h, d: t.d };
+      }
+    };
+  }
+  var LOD_KINDS, SLICES, cache3, farCache, houseCache, NOTHING;
+  var init_tree_lod = __esm({
+    "common/world/models/tree-lod.js"() {
+      init_builder();
+      LOD_KINDS = /* @__PURE__ */ new Set(["oak", "birch", "pine", "snowpine", "jungle", "acacia", "palm", "willow", "bush", "bushS"]);
+      SLICES = 24;
+      cache3 = /* @__PURE__ */ new WeakMap();
+      farCache = /* @__PURE__ */ new WeakMap();
+      houseCache = /* @__PURE__ */ new WeakMap();
+      NOTHING = template(() => {
+      });
+    }
+  });
+
   // common/world/cities/index.js
   function buildSettlements(env2) {
     const M = env2.M;
-    if (env2.far) return;
-    if (!M || !M.ready || !M.has("straight") || !M.has("crossroad") || !M.has("house_a")) return buildCodeSettlements(env2);
+    const ready = !!(M && M.ready && M.has("straight") && M.has("crossroad") && M.has("house_a"));
+    if (!ready && !env2.far) buildCodeSettlements(env2);
     const { x0, z0, cell } = env2;
     for (let i = Math.floor((x0 - 320) / S); i <= Math.floor((x0 + cell + 320) / S) + 1; i++) {
       for (let j = Math.floor((z0 - 320) / S); j <= Math.floor((z0 + cell + 320) / S) + 1; j++) {
@@ -8201,7 +8628,7 @@ void main() {
           } catch (e) {
             console.error("[ville] " + e.message + " " + (e.stack || "").split("\n")[1]);
           }
-        } else village2(env2, s);
+        } else if (ready) village2(env2.far ? { ...env2, b: env2.deco, M: farModels(M) } : env2, s);
       }
     }
   }
@@ -8268,6 +8695,7 @@ void main() {
       init_catalog();
       init_code();
       init_goofy();
+      init_tree_lod();
       P2 = 60;
       SLAB = lin(12171182);
       LAWN2 = lin(7909458);
@@ -8634,7 +9062,7 @@ void main() {
           for (let v = 0; v < 3; v++) {
             const y = a.getY(t + v);
             pos.push(a.getX(t + v), y, a.getZ(t + v));
-            const k = (0.62 + 0.55 * clamp5((y - minY) / H, 0, 1)) * rf;
+            const k = (0.62 + 0.55 * clamp6((y - minY) / H, 0, 1)) * rf;
             col.push(lg(part.c[0] * k), lg(part.c[1] * k), lg(part.c[2] * k));
           }
         }
@@ -8767,9 +9195,16 @@ void main() {
       return true;
     };
     const hAt = (x, z) => {
-      const fi = (x - x0) / STEP6, fj = (z - z0) / STEP6, i = clamp5(Math.floor(fi), 0, N2 - 1), j = clamp5(Math.floor(fj), 0, N2 - 1), u = fi - i, v = fj - j;
-      const A = h2(i, j), B3 = h2(i + 1, j), C2 = h2(i, j + 1);
-      return u + v <= 1 ? A + (B3 - A) * u + (C2 - A) * v : h2(i + 1, j + 1) + (B3 - h2(i + 1, j + 1)) * (1 - v) + (C2 - h2(i + 1, j + 1)) * (1 - u);
+      const fi = (x - x0) / STEP6, fj = (z - z0) / STEP6, i = clamp6(Math.floor(fi), 0, N2 - 1), j = clamp6(Math.floor(fj), 0, N2 - 1), u = fi - i, v = fj - j;
+      const A = h2(i, j), B3 = h2(i + 1, j), C2 = h2(i, j + 1), D = h2(i + 1, j + 1);
+      if ((i + j & 1) === 0) return u >= v ? A + (B3 - A) * u + (D - B3) * v : A + (C2 - A) * v + (D - C2) * u;
+      return u + v <= 1 ? A + (B3 - A) * u + (C2 - A) * v : D + (C2 - D) * (1 - u) + (B3 - D) * (1 - v);
+    };
+    const sit = (x, z, y, w, l, yaw, max) => {
+      const cs = Math.cos(yaw), sn = Math.sin(yaw);
+      let low = y;
+      for (const [a, c] of [[-w, -l], [w, -l], [-w, l], [w, l]]) low = Math.min(low, hAt(x + a * cs + c * sn, z - a * sn + c * cs));
+      return Math.max(low, y - max);
     };
     const near = (x, z, margin) => {
       const r = nearestRoad(x, z);
@@ -8779,8 +9214,20 @@ void main() {
     };
     const put2 = (kind, x, z, y, sx, sy, sz, dy, tint2, yaw) => {
       const tp = G_T[kind], m = tp.alt ? tp.alt[Math.floor(gh2(Math.floor(x * 3.1), Math.floor(z * 3.1)) * tp.alt.length)] : tp;
-      b.add(m, x - x0, y + dy, z - z0, yaw, sx, sy, tint2 ? m.lib ? gtl(tint2) : gt(tint2) : null, sz);
+      const c = tint2 ? m.lib ? gtl(tint2) : gt(tint2) : null, lx = x - x0, lz = z - z0;
+      if (env2.far) {
+        b.add(treeLod(m, kind, true), lx, (env2.ground ? Math.min(y, env2.ground(lx, lz)) : y) + dy, lz, yaw, sx, sy, c, sz);
+        return;
+      }
+      const small = kind === "grass" || kind === "flower";
+      if (!env2.vf || !(small || LOD_KINDS.has(kind))) {
+        b.add(m, lx, y + dy, lz, yaw, sx, sy, c, sz);
+        return;
+      }
+      env2.vf.add(m, lx, y + dy, lz, yaw, sx, sy, c, sz);
+      if (!small) env2.vl.add(treeLod(m, kind), lx, y + dy, lz, yaw, sx, sy, c, sz);
     };
+    const own = (x, z) => mulberry322(gh2(Math.floor(x * 10), Math.floor(z * 10)) * 4294967296 | 0);
     let count = 0;
     for (let t = 0; t < 70 && count < 38; t++) {
       const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), kr = rng2(), s = 0.75 + rng2() * 0.85, ry = rng2() * 6.283;
@@ -8792,8 +9239,9 @@ void main() {
       const bi = roulette(pick4);
       if (keep > DENS[bi] * 1.25 * density) continue;
       const kind = hg > 38 && bi !== B_DESERT && bi !== B_BADLANDS ? bi <= B_TAIGA ? "snowpine" : "pine" : vegKind(bi, kr);
-      const sc = kind === "jungle" ? s * 1.15 : kind === "cactus" || kind === "dead" ? 0.7 + rng2() * 0.7 : s, syy = sc * (0.9 + rng2() * 0.3);
-      put2(kind, x, z, y, sc, syy, sc, -0.15, kind === "dead" ? null : leafTint(bi, rng2, kind), ry);
+      const r2 = own(x, z);
+      const sc = kind === "jungle" ? s * 1.15 : kind === "cactus" || kind === "dead" ? 0.7 + r2() * 0.7 : s, syy = sc * (0.9 + r2() * 0.3);
+      put2(kind, x, z, y, sc, syy, sc, -0.15, kind === "dead" ? null : leafTint(bi, r2, kind), ry);
       env2.circles.push(x, z, (kind === "jungle" ? 0.8 : 0.55) * sc + 0.1, y + G_T[kind].h * syy);
       count++;
     }
@@ -8806,11 +9254,13 @@ void main() {
       const bi = roulette(pick4);
       if (bi <= B_TAIGA || keep > 0.4 * density) continue;
       if ((bi === B_JUNGLE || bi === B_SAVANNA || bi === B_DESERT) && v < 0.75) {
-        put2("palm", x, z, y, s, s * (0.95 + rng2() * 0.3), s, -0.15, leafTint(bi, rng2, "palm"), ry);
+        const r2 = own(x, z);
+        put2("palm", x, z, y, s, s * (0.95 + r2() * 0.3), s, -0.15, leafTint(bi, r2, "palm"), ry);
         env2.circles.push(x, z, 0.45 * s, y + G_T.palm.h * s);
         ns++;
       } else if (!env2.far) {
-        for (let q = 0; q < 3; q++) put2("grass", x + (rng2() - 0.5) * 2, z + (rng2() - 0.5) * 2, y, 1.1, 2.2 + rng2() * 1.2, 1.1, -0.05, leafTint(bi, rng2, "grass"), rng2() * 6.283);
+        const r2 = own(x, z);
+        for (let q = 0; q < 3; q++) put2("grass", x + (r2() - 0.5) * 2, z + (r2() - 0.5) * 2, y, 1.1, 2.2 + r2() * 1.2, 1.1, -0.05, leafTint(bi, r2, "grass"), r2() * 6.283);
         ns++;
       }
     }
@@ -8863,9 +9313,10 @@ void main() {
       if (keep > (hg > 35 ? 0.55 : ROCKD[bi]) * Math.max(density, 0.5)) continue;
       const tall = bi === B_BADLANDS ? 1.8 + rng2() * 2.4 : 1;
       const rk = bi <= B_TAIGA || hg > 38 ? "rockS" : (bi === B_FOREST || bi === B_JUNGLE || bi === B_SWAMP || bi === B_BIRCH) && keep < 0.02 ? "rockM" : "rock";
-      put2(rk, x, z, y, s, s * sy * tall, s * sz, -0.25 * s, leafTint(bi, rng2, "rock"), ry);
+      const yr = sit(x, z, y, 0.85 * s, 0.9 * s * sz, ry, 0.6 * s);
+      put2(rk, x, z, yr, s, s * sy * tall, s * sz, -0.2 * s, leafTint(bi, rng2, "rock"), ry);
       nr++;
-      if (s > 1.4) env2.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy * tall - 0.25) * s);
+      if (s > 1.4) env2.circles.push(x, z, 0.9 * s, yr + Math.max(0.6, 1.5 * sy * tall - 0.2) * s);
     }
     for (let t = 0, nl = 0; t < 30 && nl < 8; t++) {
       const x = x0 + rng2() * CELL2, z = z0 + rng2() * CELL2, keep = rng2(), pick4 = rng2(), s = 0.8 + rng2() * 0.7, ry = rng2() * 6.283, kd = rng2();
@@ -8875,9 +9326,10 @@ void main() {
       const bi = roulette(pick4);
       if (keep > LOGD[bi] * density) continue;
       const kind = bi <= B_TAIGA ? "snowstump" : kd < 0.5 ? "stump" : "log";
-      put2(kind, x, z, y, s, s, s, -0.05, null, ry);
+      const yl = kind === "log" ? sit(x, z, y, 0.4 * s, 1.5 * s, ry, 0.5 * s) : sit(x, z, y, 0.8 * s, 0.65 * s, ry, 0.4 * s);
+      put2(kind, x, z, yl, s, s, s, -0.08, null, ry);
       nl++;
-      if (kind === "stump") env2.circles.push(x, z, 0.6 * s, y + 0.7 * s);
+      if (kind === "stump") env2.circles.push(x, z, 0.6 * s, yl + 0.7 * s);
     }
   }
   var G3, lg, DENS, GRASSD, BUSHD, FLOWD, ROCKD, LOGD, FLOWER_COLORS, gtl, gt;
@@ -8886,6 +9338,7 @@ void main() {
       init_relief();
       init_roads();
       init_shape();
+      init_tree_lod();
       G3 = 2.2;
       lg = (v) => Math.pow(v, G3);
       DENS = [0.07, 0.55, 0.11, 0.75, 0.88, 0.13, 0.025, 8e-3, 0.62, 0.85];
@@ -8909,7 +9362,7 @@ void main() {
     return function* build(cx, cz) {
       const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;
       const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, N: N2, STEP: STEP6 };
+      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, far: !!deps.far, N: N2, STEP: STEP6 };
       const H = new Float32Array(M * M);
       for (let j = 0; j < M; j++) {
         for (let i = 0; i < M; i++) H[j * M + i] = heightAt(x0 + (i - 1) * STEP6, z0 + (j - 1) * STEP6);
@@ -8951,15 +9404,48 @@ void main() {
       if (F.ramps || F.pads) features(env2, cx, cz, F);
       if (F.signs !== false && !deps.far) roadsideSigns(env2);
       if (F.houses !== false && !deps.far && F.villages) roadsideHouses(env2);
-      if (F.villages) buildSettlements(env2);
+      if (deps.far) env2.deco = new MeshBuilder(256);
+      if (F.villages || deps.far && F.silhouettes) buildSettlements(env2);
       yield;
       if (F.sites) makeSites(env2, h2);
       if (deps.decorate) deps.decorate(env2, h2);
       yield;
       env2.far = !!deps.far;
-      if (F.vegetation) scatterGoofy(env2, h2, (ctx2.perf && ctx2.perf.tier ? ctx2.perf.tier.density : 1) * prof.vegetation * (deps.thin ? deps.thin() : 1), deps.gtemplates);
+      const np = deps.nearProfile || prof, density = (ctx2.perf && ctx2.perf.tier ? ctx2.perf.tier.density : 1) * np.vegetation * (deps.thin ? deps.thin() : 1);
+      if (F.vegetation && !deps.far) {
+        env2.vf = new MeshBuilder(8192);
+        env2.vl = new MeshBuilder(1024);
+        scatterGoofy(env2, h2, density, deps.gtemplates);
+      }
+      if (F.vegetation && deps.far) {
+        const res = np.res, step = CELL / res, memo = /* @__PURE__ */ new Map();
+        const hn = (i, j) => {
+          const k = j * 1e3 + i;
+          let v = memo.get(k);
+          if (v === void 0) memo.set(k, v = heightAt(x0 + i * step, z0 + j * step));
+          return v;
+        };
+        scatterGoofy({ ...env2, b: env2.deco, N: res, STEP: step, ground: (lx, lz) => meshAt(H, M, STEP6, lx, lz) }, hn, density, deps.gtemplates);
+      }
       const group = new THREE2.Group();
-      const mesh = new THREE2.Mesh(b.build(THREE2), mat.world);
+      let all = b, lod = null, ground = 0;
+      if (env2.deco && env2.deco.n) {
+        ground = b.n;
+        b.append(env2.deco);
+      }
+      if (env2.vf && env2.vf.n) {
+        lod = { detail: env2.vf.n, base: b.n, far: env2.vl.n };
+        all = env2.vf;
+        all.append(b);
+        all.append(env2.vl);
+      }
+      const geo2 = all.build(THREE2);
+      if (lod) {
+        geo2.userData.lod = lod;
+        geo2.setDrawRange(0, lod.detail + lod.base);
+      }
+      if (ground) geo2.userData.ground = ground;
+      const mesh = new THREE2.Mesh(geo2, mat.world);
       mesh.castShadow = false;
       mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
@@ -8969,7 +9455,7 @@ void main() {
         w.matrixAutoUpdate = false;
         group.add(w);
       }
-      group.userData.tris = b.n / 3 + win.n / 3;
+      group.userData.tris = (lod ? lod.detail + lod.base : b.n) / 3 + win.n / 3;
       if (gv) {
         group.userData.genSet = gv.set;
         group.userData.genNat = gv.nat;
@@ -9013,7 +9499,7 @@ void main() {
           y0 -= 0.06;
           y1 -= 0.06;
         }
-        const strip2 = (k0, k1, ya, yb, c) => {
+        const strip = (k0, k1, ya, yb, c) => {
           const a = pt(t0, k0), d = pt(t0, k1), e = pt(t1, k1), f = pt(t1, k0);
           a[1] = mh(a[0], a[2]) + ya;
           d[1] = mh(d[0], d[2]) + ya;
@@ -9023,7 +9509,7 @@ void main() {
           b.triOut(a, d, e, c, under);
           b.triOut(a, e, f, c, under);
         };
-        strip2(-hw, hw, y0, y1, road);
+        strip(-hw, hw, y0, y1, road);
         if (hwy && isHwy(Math.round((t0 + t1) / 2 / S)) && !junc) {
           const c0 = cross(t0) - 12, c1 = cross(t1) - 12;
           if (c0 * c1 <= 0 && c0 !== c1) {
@@ -9073,10 +9559,10 @@ void main() {
             slab(e, o, 0.1, 0.1, KERB_TOP);
             slab(o, q, 0.1, -0.1, KERB_SIDE);
           }
-          strip2(-hw + 0.35, -hw + 0.6, y0 + 0.03, y1 + 0.03, WHITE3);
-          strip2(hw - 0.6, hw - 0.35, y0 + 0.03, y1 + 0.03, WHITE3);
+          strip(-hw + 0.35, -hw + 0.6, y0 + 0.03, y1 + 0.03, WHITE3);
+          strip(hw - 0.6, hw - 0.35, y0 + 0.03, y1 + 0.03, WHITE3);
           const m = (t0 % S + S) % S;
-          if (n % 4 < 2 && m > 20 && m < S - 20) strip2(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL3);
+          if (n % 4 < 2 && m > 20 && m < S - 20) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL3);
         }
       }
     };
@@ -9168,7 +9654,7 @@ void main() {
   // common/world/vegetation/templates.js
   function makeTemplates() {
     const T5 = {};
-    const make = (name, r, h2, fn) => {
+    const make2 = (name, r, h2, fn) => {
       T5[name] = [];
       for (let i = 0; i < V; i++) {
         const t = template((b) => fn(b, i));
@@ -9177,45 +9663,45 @@ void main() {
         T5[name].push(t);
       }
     };
-    make("oak", 0.55, 7, (b, i) => {
+    make2("oak", 0.55, 7, (b, i) => {
       const bark = pick2(BARK, i, 1), g = pick2(OAK, i, 2), h2 = 2.6 + rnd(i, 3) * 1.2;
       cyl(b, 0, 0, 0, 0.42, 0.28, h2, 5, bark);
       blob(b, 0, h2 + 1.6, 0, 3.2, 2.5, 3.2, g, i * 2 + 1);
       blob(b, 1.4, h2 + 0.7, 0.6, 2.1, 1.7, 2.1, shade(g, 0.94), i * 2 + 2);
     });
-    make("birch", 0.4, 9, (b, i) => {
+    make2("birch", 0.4, 9, (b, i) => {
       const h2 = 5 + rnd(i, 4) * 1.5, g = pick2(BIRCH, i, 5);
       cyl(b, 0, 0, 0, 0.26, 0.2, h2, 5, BIRCH_BARK);
       for (let k = 0; k < 3; k++) box(b, 0, 0.8 + k * 1.5, 0, 0.5, 0.12, 0.5, lin(3815990));
       blob(b, 0, h2 + 1.2, 0, 1.9, 2.8, 1.9, g, i + 7, 0.14);
     });
-    make("pine", 0.45, 10, (b, i) => {
+    make2("pine", 0.45, 10, (b, i) => {
       const g = pick2(PINE, i, 6), s = 0.9 + rnd(i, 7) * 0.4;
       cyl(b, 0, 0, 0, 0.35, 0.25, 2.2, 4, pick2(BARK, i, 8));
       cyl(b, 0, 1.6, 0, 2.7 * s, 0, 3.6, 6, g);
       cyl(b, 0, 3.6, 0, 2.1 * s, 0, 3.2, 6, shade(g, 1.06));
       cyl(b, 0, 5.5, 0, 1.4 * s, 0, 3, 6, shade(g, 1.12));
     });
-    make("snowpine", 0.45, 10, (b, i) => {
+    make2("snowpine", 0.45, 10, (b, i) => {
       const g = pick2(PINE, i, 9), s = 0.9 + rnd(i, 10) * 0.4;
       cyl(b, 0, 0, 0, 0.35, 0.25, 2.2, 4, pick2(BARK, i, 8));
       cyl(b, 0, 1.6, 0, 2.7 * s, 0, 3.6, 6, mix(g, SNOWCAP, 0.45));
       cyl(b, 0, 3.6, 0, 2.1 * s, 0, 3.2, 6, mix(g, SNOWCAP, 0.6));
       cyl(b, 0, 5.5, 0, 1.4 * s, 0, 3, 6, SNOWCAP);
     });
-    make("acacia", 0.4, 6, (b, i) => {
+    make2("acacia", 0.4, 6, (b, i) => {
       const h2 = 3.6 + rnd(i, 11) * 1.4, g = pick2(ACACIA, i, 12);
       cyl(b, 0, 0, 0, 0.3, 0.2, h2, 5, lin(8018490));
       blob(b, 0, h2 + 0.5, 0, 4.4, 1, 4.4, g, i + 3, 0.12);
     });
-    make("jungle", 0.7, 14, (b, i) => {
+    make2("jungle", 0.7, 14, (b, i) => {
       const h2 = 6 + rnd(i, 13) * 3, g = pick2(JUNGLE, i, 14);
       cyl(b, 0, 0, 0, 0.6, 0.38, h2, 6, lin(6243888));
       blob(b, 0, h2 + 2.2, 0, 4.2, 3.1, 4.2, g, i + 5);
       blob(b, 2.6, h2 + 0.6, 1, 2.6, 2.1, 2.6, shade(g, 1.08), i + 6);
       blob(b, -2.2, h2 + 1, -1.4, 2.4, 2, 2.4, shade(g, 0.92), i + 8);
     });
-    make("palm", 0.3, 9, (b, i) => {
+    make2("palm", 0.3, 9, (b, i) => {
       const h2 = 5.5 + rnd(i, 15) * 2, lean = 0.5 + rnd(i, 16) * 0.5, tr = lin(10321237);
       cyl(b, 0, 0, 0, 0.26, 0.2, h2 * 0.5, 5, tr);
       cyl(b, lean * 0.4, h2 * 0.5, 0, 0.2, 0.16, h2 * 0.5, 5, tr);
@@ -9226,7 +9712,7 @@ void main() {
         b.tri(tx, ty, 0, tx + c * 3.4 + s * 0.55, ty - 1, s * 3.4 - c * 0.55, tx + c * 3.4 - s * 0.55, ty - 1, s * 3.4 + c * 0.55, shade(g, 0.8));
       }
     });
-    make("cactus", 0.5, 4, (b, i) => {
+    make2("cactus", 0.5, 4, (b, i) => {
       const h2 = 2.2 + rnd(i, 17) * 1.8;
       cyl(b, 0, 0, 0, 0.36, 0.3, h2, 6, CACTUS);
       cyl(b, 0.9, h2 * 0.45, 0, 0.2, 0.18, 1.2, 5, CACTUS);
@@ -9236,9 +9722,9 @@ void main() {
         cyl(b, -0.5, h2 * 0.6, 0, 0.18, 0.18, 0.5, 5, CACTUS);
       }
     });
-    make("bush", 0, 1.4, (b, i) => blob(b, 0, 0.55, 0, 1.2 + rnd(i, 18) * 0.5, 0.85, 1.2, pick2(BUSH, i, 19), i + 20, 0.2));
-    make("drybush", 0, 1, (b, i) => blob(b, 0, 0.4, 0, 1 + rnd(i, 21) * 0.4, 0.6, 1, shade(DRY, 0.9 + rnd(i, 22) * 0.2), i + 30, 0.25));
-    make("rock", 1.2, 2, (b, i) => {
+    make2("bush", 0, 1.4, (b, i) => blob(b, 0, 0.55, 0, 1.2 + rnd(i, 18) * 0.5, 0.85, 1.2, pick2(BUSH, i, 19), i + 20, 0.2));
+    make2("drybush", 0, 1, (b, i) => blob(b, 0, 0.4, 0, 1 + rnd(i, 21) * 0.4, 0.6, 1, shade(DRY, 0.9 + rnd(i, 22) * 0.2), i + 30, 0.25));
+    make2("rock", 1.2, 2, (b, i) => {
       const g = pick2(ROCK, i, 23), s = 1 + rnd(i, 24) * 1.2;
       blob(b, 0, 0.5 * s, 0, 1.6 * s, 1 * s, 1.3 * s, g, i + 40, 0.3);
       if (i !== 0) blob(b, 1.3 * s, 0.3 * s, 0.5, 0.9 * s, 0.6 * s, 0.8 * s, shade(g, 1.08), i + 50, 0.3);
@@ -10237,12 +10723,14 @@ void main() {
     const farMat = new THREE2.MeshPhongMaterial({ vertexColors: true, specular: 0, shininess: 0, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
     const farBuild = createCellBuilder(ctx2, {
       models,
-      thin: () => 1,
+      gen: () => gen,
+      thin: () => state.thin,
       templates: templates2,
       gtemplates,
       far: true,
       profile: { res: 8, vegetation: 0, view: 1 },
-      features: { ramps: false, pads: false, villages: false, sites: false, vegetation: false, water: true },
+      nearProfile: profile,
+      features: { ramps: false, pads: false, villages: false, silhouettes: features2.villages, sites: false, vegetation: features2.vegetation, water: true },
       materials: { world: farMat, windows: windows2 },
       colliders: { set() {
       }, remove() {
@@ -10303,21 +10791,23 @@ void main() {
       if (!job) {
         const g0 = gen.set, g1 = gen.nat;
         let best = null, bd = 1e18;
-        streamer.forEachLoaded((obj, cx, cz) => {
+        const look = (make2, penalty) => (obj, cx2, cz2) => {
           const u = obj.userData, vs = u.genSet || 0, vn2 = u.genNat || 0;
           if (vs >= g0 && vn2 >= g1) return;
-          if (vs < g0 && vn2 >= g1 && !hasSettlement(cx, cz)) {
+          if (vs < g0 && vn2 >= g1 && !hasSettlement(cx2, cz2)) {
             u.genSet = g0;
             return;
           }
-          const d = Math.hypot((cx + 0.5) * CELL - cam.x, (cz + 0.5) * CELL - cam.z);
+          const d = Math.hypot((cx2 + 0.5) * CELL - cam.x, (cz2 + 0.5) * CELL - cam.z) + penalty;
           if (d < bd) {
             bd = d;
-            best = { obj, cx, cz };
+            best = { obj, cx: cx2, cz: cz2, make: make2, far: make2 === farBuild };
           }
-        });
+        };
+        streamer.forEachLoaded(look(build, 0));
+        farStreamer.forEachLoaded(look(farBuild, 1e6));
         if (!best) return;
-        job = { ...best, it: build(best.cx, best.cz) };
+        job = { ...best, it: best.make(best.cx, best.cz) };
       }
       const t0 = performance.now();
       let r;
@@ -10325,7 +10815,7 @@ void main() {
         r = job.it.next();
       } while (!r.done && performance.now() - t0 < 3);
       if (!r.done) return;
-      const fresh = r.value, old = job.obj;
+      const fresh = r.value, { obj: old, far, cx, cz } = job;
       job = null;
       for (const c of [...old.children]) {
         old.remove(c);
@@ -10336,6 +10826,15 @@ void main() {
         old.add(c);
       }
       Object.assign(old.userData, fresh.userData);
+      if (far) {
+        old.traverse((o) => {
+          if (o.isMesh) {
+            o.castShadow = false;
+            o.receiveShadow = false;
+          }
+        });
+        farFix(old, cx, cz);
+      }
     }
     async function loadDetail() {
       try {
@@ -10379,11 +10878,26 @@ void main() {
       }
       obj.visible = !all;
       obj.position.y = own ? -1.4 : 0;
+      const geo2 = obj.children[0] && obj.children[0].geometry;
+      if (geo2 && geo2.userData.ground) geo2.setDrawRange(0, own ? geo2.userData.ground : geo2.attributes.position.count);
     }
     let farT = 0;
+    function treeDistance(camPos) {
+      const lodDist = Math.max(80, Math.min(160, vdist() * 0.22));
+      streamer.forEachLoaded((obj) => {
+        const mesh = obj.children[0], geo2 = mesh && mesh.geometry, lod = geo2 && geo2.userData.lod;
+        if (!lod) return;
+        const dx = Math.max(obj.position.x - camPos.x, 0, camPos.x - obj.position.x - CELL), dz = Math.max(obj.position.z - camPos.z, 0, camPos.z - obj.position.z - CELL);
+        const d = Math.hypot(dx, dz), far = geo2.userData.far ? d > lodDist - 12 : d > lodDist;
+        if (far === !!geo2.userData.far) return;
+        geo2.userData.far = far;
+        geo2.setDrawRange(far ? lod.detail : 0, far ? lod.base + lod.far : lod.detail + lod.base);
+      });
+    }
     let surf = null, wetK = 1;
     const crops = createCrops(ctx2, { models, material: world2, heightAt: (x, z) => api.terrainAt(x, z) });
     const roadworks = createRoadworks(ctx2, { models, material: world2, heightAt: (x, z) => api.terrainAt(x, z) });
+    const cityLights = createCityLights(ctx2, { material: world2 });
     const guardrails = createGuardrails(ctx2, { material: world2, heightAt: (x, z) => api.terrainAt(x, z) });
     const api = {
       quality,
@@ -10514,6 +11028,7 @@ void main() {
         const aheadPos = { x: camPos.x + forward.x / fl * sh, z: camPos.z + forward.z / fl * sh };
         streamer.update(aheadPos, forward);
         if (gen.set || gen.nat) restream(camPos);
+        treeDistance(camPos);
         if ((farT -= dt) <= 0) {
           farT = 0.35;
           farStreamer.forEachLoaded((obj, cx, cz) => farFix(obj, cx, cz));
@@ -10523,6 +11038,7 @@ void main() {
         crops.update(dt, camPos);
         roadworks.update(dt, camPos);
         guardrails.update(dt, camPos);
+        cityLights.update(dt, camPos);
         const k = 1 - daylight;
         windows2.color.setRGB(0.22 + 0.78 * k, 0.32 + 0.68 * k, 0.5 + 0.5 * k);
       },
@@ -10541,6 +11057,7 @@ void main() {
       init_crops();
       init_roadworks();
       init_guardrails();
+      init_city_lights();
       init_models();
       init_nature();
       init_terrain();
@@ -12650,7 +13167,7 @@ void main() {
       }
     }
     const interior = hasGlass ? { hasCabin: true, cabW: gx * 2, zmin: gz0, zmax: gz1, top: gy1, belt: gy0, roofZ0: rz0, roofZ1: rz1, eye: null } : { hasCabin: false, cabW: bb.x * 1.6, eye: [-bb.x * 0.2, H * 0.7, bb.zmin + L3 * 0.3] };
-    if (hasGlass) interior.eye = [-gx * 0.4, Math.min(gy0 + 0.3 * s, gy1 - 0.45 * s + 0.12), Math.min(Math.max(rz0 + 0.55 * s, gz0 + 0.9 * s), gz1 - 0.45 * s)];
+    if (hasGlass) interior.eye = [-gx * 0.4, gy0 + 0.5 * (gy1 - gy0), Math.min(rz0 + 0.3 * s, gz1 - 0.45 * s)];
     let hy = 0, hz = 0, hn = 0;
     for (const t of T5) {
       const c = cen(t);
@@ -12801,8 +13318,8 @@ void main() {
     return spec;
   }
   function getTemplate(THREE2, id, style, detail = "normal", source = "auto", tier = 0) {
-    let m = cache3.get(THREE2);
-    if (!m) cache3.set(THREE2, m = /* @__PURE__ */ new Map());
+    let m = cache4.get(THREE2);
+    if (!m) cache4.set(THREE2, m = /* @__PURE__ */ new Map());
     const spec = resolveSpec(id, tier), dl = DETAIL[detail] || DETAIL.normal;
     if (source !== "code" && style === "lowpoly") {
       const key4 = id + "|glb|" + detail;
@@ -12976,7 +13493,7 @@ void main() {
     g.computeBoundingSphere();
     return g;
   }
-  var GLASS5, TRIM4, HEADC, TAILC, REVC, ALL, MODEL_IDS, cache3, wheelCache;
+  var GLASS5, TRIM4, HEADC, TAILC, REVC, ALL, MODEL_IDS, cache4, wheelCache;
   var init_build = __esm({
     "common/vehicles/build.js"() {
       init_catalog2();
@@ -12992,15 +13509,15 @@ void main() {
       REVC = 3485740;
       ALL = { ...REGULAR, ...ORIGINALS, ...GLB_ONLY, ...EVOLUTION };
       MODEL_IDS = Object.keys(ALL);
-      cache3 = /* @__PURE__ */ new WeakMap();
+      cache4 = /* @__PURE__ */ new WeakMap();
       wheelCache = /* @__PURE__ */ new WeakMap();
     }
   });
 
   // common/vehicles/materials.js
   function sharedMaterials(THREE2, style) {
-    let m = cache4.get(THREE2);
-    if (!m) cache4.set(THREE2, m = {});
+    let m = cache5.get(THREE2);
+    if (!m) cache5.set(THREE2, m = {});
     if (m[style]) return m[style];
     const paints = /* @__PURE__ */ new Map();
     const shared = {
@@ -13017,6 +13534,8 @@ void main() {
         paints.set(key3, p);
         return p;
       },
+      shadow: new THREE2.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+      // ombre simplifiée : invisible, mais projette
       disc: new THREE2.MeshBasicMaterial({ color: 14014942, transparent: true, opacity: 0.14, depthWrite: false, side: THREE2.DoubleSide }),
       // disque flou des rotors
       halo: /* @__PURE__ */ new Map()
@@ -13024,11 +13543,11 @@ void main() {
     m[style] = shared;
     return shared;
   }
-  var cache4, mix2;
+  var cache5, mix2;
   var init_materials = __esm({
     "common/vehicles/materials.js"() {
       init_core();
-      cache4 = /* @__PURE__ */ new WeakMap();
+      cache5 = /* @__PURE__ */ new WeakMap();
       mix2 = (a, b, k) => {
         const f = (s) => (a >> s & 255) * (1 - k) + (b >> s & 255) * k | 0;
         return f(16) << 16 | f(8) << 8 | f(0);
@@ -13207,7 +13726,7 @@ void main() {
       ux /= ul;
       uz /= ul;
       const vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
-      const phase = hash3(Math.round(cx * 4), Math.round(cy * 4), Math.round(cz * 4)) * 6.283;
+      const phase2 = hash3(Math.round(cx * 4), Math.round(cy * 4), Math.round(cz * 4)) * 6.283;
       const maxD = lim.maxDepth;
       for (const it of items) {
         prepare(it);
@@ -13228,7 +13747,7 @@ void main() {
             it.colDirty = true;
           }
           let amt = depth * (1 - sstep(0.55, 0.95, t)) * aw;
-          const th = Math.atan2(pv, pu), fold = Math.pow(Math.max(0, Math.cos(3 * th + phase)), 6);
+          const th = Math.atan2(pv, pu), fold = Math.pow(Math.max(0, Math.cos(3 * th + phase2)), 6);
           amt += depth * 0.16 * fold * sstep(0.5, 0.75, t) * (1 - sstep(0.85, 1.2, t)) * aw;
           if (amt < 1e-4) continue;
           let nx = p[i * 3] + dx * amt, ny = p[i * 3 + 1] + dy * amt, nz = p[i * 3 + 2] + dz * amt;
@@ -13332,7 +13851,7 @@ void main() {
   }
   function stepGround(v, dt, c) {
     const s = v.state, P3 = v.P, W = v.world, d = v.dims, dead = v.destroyed, tank = v.spec.kind === "tank";
-    const thrIn = dead ? 0 : clamp6(c.throttle || 0, -1, 1), brk0 = dead ? 0.35 : clamp6(c.brake || 0, 0, 1), st = dead ? 0 : clamp6(c.steer || 0, -1, 1);
+    const thrIn = dead ? 0 : clamp7(c.throttle || 0, -1, 1), brk0 = dead ? 0.35 : clamp7(c.brake || 0, 0, 1), st = dead ? 0 : clamp7(c.steer || 0, -1, 1);
     const grounded = s.onGround && !s.flying;
     const hb = !dead && !!c.handbrake && grounded && !tank;
     const brk = s.onGround && !s.flying || dead ? brk0 : 0;
@@ -13351,7 +13870,7 @@ void main() {
         s.surface = SURF[nm] ? nm : "road";
       }
     } else if (!W || !W.surface) s.surface = "road";
-    const base = SURF[s.surface] || SURF.road, K = P3.terrain ?? 1, steep = clamp6(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K;
+    const base = SURF[s.surface] || SURF.road, K = P3.terrain ?? 1, steep = clamp7(Math.hypot(v.gx || 0, v.gz || 0) * 0.9, 0, 0.55) * K;
     const surf = [mixTo(base[0], K) * (1 - steep * 0.6), mixTo(base[1], K) * (1 - steep), mixTo(base[2], K), 1 + (base[3] - 1) * K];
     s.grip = surf[0];
     const road = s.surface === "road", air = !s.onGround || s.flying;
@@ -13368,7 +13887,7 @@ void main() {
       if (s.nitro <= 0) s.nitroLock = true;
     } else s.nitro = Math.min(100, s.nitro + (c.nitro ? 5 : 14) * dt);
     s.nitroOn = wantNit;
-    const sf = clamp6(vf / 6, -1, 1), drift = hb && vf > 8;
+    const sf = clamp7(vf / 6, -1, 1), drift = hb && vf > 8;
     s.drifting = drift;
     let target;
     if (tank) target = -s.steer * 1.05 * (1 - 0.35 * Math.min(1, Math.abs(vf) / 12));
@@ -13376,7 +13895,7 @@ void main() {
       const fall = P3.inertia ? 1 / (1 + Math.abs(vf) / P3.steerFalloff) : 1 / (1 + Math.abs(vf) / (s.dashing ? 160 : P3.steerFalloff));
       target = -s.steer * P3.steerRate * P3.kSteer * sf * fall * (drift ? P3.driftYaw : 1) * (0.55 + 0.45 * surf[0]) / (P3.inertia ? Math.sqrt(P3.mass) : 1) * (s.flying && P3.flyTurn ? P3.flyTurn : 1);
     }
-    target += v.pull * clamp6(vf / 20, -1, 1);
+    target += v.pull * clamp7(vf / 20, -1, 1);
     s.yawVel += (target - s.yawVel) * Math.min(1, dt / P3.yawTau);
     s.yaw += s.yawVel * dt * (air ? 0.25 : 1);
     const fx22 = -Math.sin(s.yaw), fz2 = -Math.cos(s.yaw);
@@ -13419,7 +13938,7 @@ void main() {
     if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (drift ? 5 : 18) * dt);
     let grip = hb ? P3.latDrift * (0.5 + 0.5 * surf[0]) : air ? 1.5 : (road ? P3.latRoad : Math.min(P3.latRoad, P3.latOff + (P3.latRoad - P3.latOff) * 0.35)) * surf[0];
     grip *= P3.kGrip * (tank ? 1.8 : 1);
-    if (P3.speedGripLoss && !hb) grip *= 1 - P3.speedGripLoss * clamp6(Math.abs(vf) / 55, 0, 1);
+    if (P3.speedGripLoss && !hb) grip *= 1 - P3.speedGripLoss * clamp7(Math.abs(vf) / 55, 0, 1);
     vl *= Math.exp(-grip * dt);
     s.vx = fx22 * vf + rx * vl;
     s.vz = fz2 * vf + rz * vl;
@@ -13448,7 +13967,7 @@ void main() {
   }
   function collide(v, alt) {
     const s = v.state, W = v.world, d = v.dims, r = Math.max(0.45, d.width * 0.46);
-    const n = clamp6(Math.ceil(d.length / (1.7 * r)), 2, 5), z0 = d.zFront + r, z1 = d.zBack - r, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+    const n = clamp7(Math.ceil(d.length / (1.7 * r)), 2, 5), z0 = d.zFront + r, z1 = d.zBack - r, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
     let best = null;
     for (let i = 0; i < n; i++) {
       const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -13514,7 +14033,7 @@ void main() {
     const sp = Math.hypot(s.vx, s.vz);
     if (!G4 || sp < 0.5) return 0;
     const d = 0.4 / sp;
-    return clamp6((G4(s.x + s.vx * d, s.z + s.vz * d) - G4(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
+    return clamp7((G4(s.x + s.vx * d, s.z + s.vz * d) - G4(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
   }
   function vertical(v, dt, c, fx2, fz, rx, rz, vf) {
     const s = v.state, P3 = v.P, W = v.world, d = v.dims, G4 = W && W.groundAt ? W.groundAt : null;
@@ -13575,18 +14094,18 @@ void main() {
       }
     }
     s.alt = s.y - gh;
-    const k = Math.min(1, dt * 12), ground = clamp6(1 - s.alt / 3, 0, 1);
+    const k = Math.min(1, dt * 12), ground = clamp7(1 - s.alt / 3, 0, 1);
     const wbase = Math.max(1, d.wheelBase);
-    const tp = Math.atan2(hF - hR, wbase) * ground + clamp6(s.vy / Math.max(30, Math.abs(vf)), -0.6, 0.6) * (1 - ground);
+    const tp = Math.atan2(hF - hR, wbase) * ground + clamp7(s.vy / Math.max(30, Math.abs(vf)), -0.6, 0.6) * (1 - ground);
     let tr = Math.atan2(hRt - hL, hw * 2) * ground + s.steer * 0.45 * (1 - ground);
-    if (v.spec.bike) tr = -s.steer * 0.5 * clamp6(Math.abs(vf) / 15, 0, 1) + tr * 0.3;
+    if (v.spec.bike) tr = -s.steer * 0.5 * clamp7(Math.abs(vf) / 15, 0, 1) + tr * 0.3;
     else if (s.flying) tr = -s.steer * 0.5;
     s.pitch += (tp - s.pitch) * k;
     s.roll += (tr - s.roll) * k;
   }
   function stepHeli(v, dt, c) {
     const s = v.state, P3 = v.P, W = v.world, dead = v.destroyed, G4 = W && W.groundAt;
-    const thr = dead ? 0 : clamp6(c.throttle || 0, -1, 1), st = dead ? 0 : clamp6(c.steer || 0, -1, 1);
+    const thr = dead ? 0 : clamp7(c.throttle || 0, -1, 1), st = dead ? 0 : clamp7(c.steer || 0, -1, 1);
     const lift = dead ? -1 : c.lift !== void 0 ? c.lift : (c.nitro ? 1 : 0) - (c.handbrake ? 1 : 0);
     s.steer += (st - s.steer) * Math.min(1, dt * 5);
     s.yawVel += (-s.steer * 1.6 - s.yawVel) * Math.min(1, dt * 4);
@@ -13601,13 +14120,13 @@ void main() {
     vl *= Math.exp(-2.2 * dt);
     s.vx = fx2 * vf + rx * vl;
     s.vz = fz * vf + rz * vl;
-    s.targetAlt = clamp6(s.targetAlt + lift * 14 * dt, 1.5, 70);
+    s.targetAlt = clamp7(s.targetAlt + lift * 14 * dt, 1.5, 70);
     let hit = null;
     s.x += s.vx * dt;
     s.z += s.vz * dt;
     if (W && W.blocked && s.alt < 12) hit = collide(v, s.alt);
     const gh = G4 ? G4(s.x, s.z) : 0, want = gh + (dead ? 0 : s.targetAlt);
-    s.vy = clamp6((want - s.y) * 1.6, -12, 12);
+    s.vy = clamp7((want - s.y) * 1.6, -12, 12);
     if (dead) s.vy = -10;
     s.y += s.vy * dt;
     if (s.y < gh + (dead ? 0 : 1)) {
@@ -13618,16 +14137,16 @@ void main() {
     s.onGround = s.alt < 1.1;
     s.speed = vf;
     const k = Math.min(1, dt * 4);
-    s.pitch += (-thr * 0.22 - clamp6(vf / 200, -0.2, 0.2) - s.pitch) * k;
+    s.pitch += (-thr * 0.22 - clamp7(vf / 200, -0.2, 0.2) - s.pitch) * k;
     s.roll += (-s.steer * 0.4 - s.roll) * k;
     s.rotorSpeed = (dead ? 4 : 38) * (1 - (dead && s.onGround ? 0.8 : 0));
     s.rotor += dt * s.rotorSpeed;
     return hit;
   }
-  var clamp6, PRESETS2, SURF, ALIAS2, mixTo, tmpHit;
+  var clamp7, PRESETS2, SURF, ALIAS2, mixTo, tmpHit;
   var init_physics = __esm({
     "common/vehicles/physics.js"() {
-      clamp6 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
       PRESETS2 = {
         // durability : { hp : multiplicateur de points de vie, dmg : multiplicateur des pertes } ; terrain : force de l'effet du sol (0 = aucun, 1 = plein)
         arcade: { maxRoad: 62, maxOff: 46, accel: 30, nitroAccel: 70, nitroMax: 1.45, revMax: 16, brake: 55, steerRate: 2.5, steerFalloff: 42, yawTau: 0.07, latRoad: 9, latOff: 5, latDrift: 1.1, drag: 0.035, driftYaw: 2.1, restitution: 0.25, jumpV: 9, gravity: 30, nitro: true, slope: 4.4, hpMul: 1.8, dmgMul: 0.6, terrain: 0.6, airSpin: true, airPitch: 4.8, airRoll: 5.6, airYaw: 2.6 },
@@ -13669,7 +14188,7 @@ void main() {
     let ptr = 0;
     const circ = [];
     function circlesOf(v) {
-      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp7(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp8(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
       circ.length = 0;
       for (let i = 0; i < n; i++) {
         const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -13698,7 +14217,7 @@ void main() {
       for (const t of targetsNear(x, y, z, R5 + 4, owner, near)) {
         const dx = t.x - x, dz = t.z - z, d = Math.hypot(dx, dz) - (t.isVehicle ? t.v.dims.width * 0.5 : t.r || 0.5);
         if (d > R5) continue;
-        const k = 1 - clamp7(d, 0, R5) / R5, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
+        const k = 1 - clamp8(d, 0, R5) / R5, hp = p.dmg * (0.35 + 0.65 * k), info = { point: { x: t.x, y: t.y + 0.7, z: t.z }, normal: { x: dx / (Math.hypot(dx, dz) || 1), y: 0.2, z: dz / (Math.hypot(dx, dz) || 1) }, source: owner, weapon: p.weapon, kind: p.kind };
         const was = t.isVehicle ? t.v.destroyed : false;
         hurtAt(t, hp, info);
         if (t.isVehicle) {
@@ -13978,7 +14497,7 @@ void main() {
     const w = {
       type,
       slot: opts.slot || DEFAULT_SLOT[type],
-      level: clamp7(opts.level | 0 || 1, 1, 5),
+      level: clamp8(opts.level | 0 || 1, 1, 5),
       ammo: 0,
       mag: 0,
       reloading: 0,
@@ -14069,7 +14588,7 @@ void main() {
       if (type === "canon") {
         const g = 14, vv = st.speed, h2 = Math.hypot(wd.x, wd.z) || 1, lock = lastAimRange > 0 ? { d: lastAimRange } : sys.nearestAhead(muz.x, muz.z, wd.x / h2, wd.z / h2, st.range, 0.25, v);
         if (lock) {
-          const th = 0.5 * Math.asin(clamp7(g * lock.d / (vv * vv), 0, 1));
+          const th = 0.5 * Math.asin(clamp8(g * lock.d / (vv * vv), 0, 1));
           const hdir = Math.atan2(-wd.x, -wd.z);
           wd.set(-Math.sin(hdir) * Math.cos(th), Math.sin(th), -Math.cos(hdir) * Math.cos(th));
         }
@@ -14105,11 +14624,11 @@ void main() {
         const want2 = c.aim !== void 0 ? c.aim - v.state.yaw : 0;
         let dd = want2 - w.aim;
         dd = Math.atan2(Math.sin(dd), Math.cos(dd));
-        w.aim += clamp7(dd, -6 * dt, 6 * dt);
+        w.aim += clamp8(dd, -6 * dt, 6 * dt);
         model.turret.rotation.y = w.aim;
         if (type === "canon") {
           lastAimRange = c.aimRange || 0;
-          if (c.aimPitch !== void 0) model.turret.userData.barrel.rotation.x = clamp7(c.aimPitch, 0, 0.7);
+          if (c.aimPitch !== void 0) model.turret.userData.barrel.rotation.x = clamp8(c.aimPitch, 0, 0.7);
         }
       }
       for (const g of model.spin) g.rotation.x += (v.destroyed ? 0 : 14 + Math.abs(v.state.speed) * 0.6) * dt;
@@ -14145,12 +14664,12 @@ void main() {
     w.ammo = w.mag;
     return w;
   }
-  var clamp7, WEAPON_TYPES, DEFAULT_SLOT, GUN, WEAPON_STATS, systems;
+  var clamp8, WEAPON_TYPES, DEFAULT_SLOT, GUN, WEAPON_STATS, systems;
   var init_weapons = __esm({
     "common/vehicles/weapons.js"() {
       init_fx();
       init_geo();
-      clamp7 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
       WEAPON_TYPES = ["mitrailleuse", "roquettes", "canon", "lames", "pointes"];
       DEFAULT_SLOT = { mitrailleuse: "toit", roquettes: "capot", canon: "arriere", lames: "flancs", pointes: "avant" };
       GUN = { color: 3816772, steel: 9278617, dark: 2303531, olive: 4872750, red: 14033691 };
@@ -14172,7 +14691,7 @@ void main() {
     const set = /* @__PURE__ */ new Set(), cool = /* @__PURE__ */ new Map();
     const tmp = { x: 0, y: 0, z: 0 }, nrm = { x: 0, y: 0, z: 0 };
     function circles(v, out) {
-      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp8(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
+      const s = v.state, d = v.dims, rad = Math.max(0.45, d.width * 0.44), n = clamp9(Math.ceil(d.length / (1.6 * rad)), 2, 5), z0 = d.zFront + rad, z1 = d.zBack - rad, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw);
       out.length = 0;
       for (let i = 0; i < n; i++) {
         const zl = z0 + (z1 - z0) * (i / (n - 1));
@@ -14261,7 +14780,7 @@ void main() {
           if (v === from) continue;
           const s = v.state, dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) - v.dims.width * 0.5;
           if (d > radius) continue;
-          const k = 1 - clamp8(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
+          const k = 1 - clamp9(d, 0, radius) / radius, imp = maxImpulse * k, nx = dx / (Math.hypot(dx, dz) || 1), nz = dz / (Math.hypot(dx, dz) || 1);
           s.vx += nx * imp * 0.6 / Math.sqrt(v.mass);
           s.vz += nz * imp * 0.6 / Math.sqrt(v.mass);
           if (s.onGround) s.vy = Math.max(s.vy, imp * 0.18 / Math.sqrt(v.mass));
@@ -14272,12 +14791,12 @@ void main() {
     regs.set(ctx2, r);
     return r;
   }
-  var regs, clamp8;
+  var regs, clamp9;
   var init_collisions = __esm({
     "common/vehicles/collisions.js"() {
       init_weapons();
       regs = /* @__PURE__ */ new WeakMap();
-      clamp8 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp9 = (v, a, b) => v < a ? a : v > b ? b : v;
     }
   });
 
@@ -14285,7 +14804,7 @@ void main() {
   function installDamage(R5) {
     const { THREE: THREE2, ctx: ctx2, v, tpl: tpl2, fx: fx2 } = R5;
     const tmpP = new THREE2.Vector3(), tmpN = new THREE2.Vector3(), tmpQ = new THREE2.Quaternion(), tmpC = new THREE2.Vector3(), tmpB = new THREE2.Vector3();
-    const sizeK = clamp9(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
+    const sizeK = clamp10(Math.sqrt(tpl2.dims.length / 4.2), 0.7, 1.5), W = tpl2.dims.width;
     const center = new THREE2.Vector3(0, tpl2.dims.height * 0.45, (tpl2.dims.zFront + tpl2.dims.zBack) / 2);
     const partCenters = {};
     if (tpl2.glb) {
@@ -14432,7 +14951,8 @@ void main() {
       trimBits();
       return true;
     }
-    function startFire(size) {
+    function startFire(base) {
+      const size = base * clamp10(tpl2.dims.height / 1.2, 1, 1.35);
       if (R5.flame) {
         R5.flame.setSize(size);
         return;
@@ -14468,7 +14988,7 @@ void main() {
       tmpN.y *= 0.5;
       tmpN.normalize();
       if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();
-      const depth = clamp9((0.03 + impulse * 7e-3) * sizeK, 0.04, R5.maxDepth), radius = clamp9((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+      const depth = clamp10((0.03 + impulse * 7e-3) * sizeK, 0.04, R5.maxDepth), radius = clamp10((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
       if (impulse < 4.5 && !info.force) {
       } else if (!v.destroyed || info.force) R5.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
       v.dent = R5.deformer.total;
@@ -14483,7 +15003,7 @@ void main() {
       if (impulse > 8) for (const tag of DETACH) {
         const pc = partCenters[tag];
         if (!pc || v.parts[tag] === false) continue;
-        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp9((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
+        if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp10((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
       }
       if (impulse > 9 && R5.glassState === "ok" && Math.random() < 0.7) setGlass("cracked");
       if (impulse > 22) for (let i = 0; i < R5.wheels.length; i++) {
@@ -14506,7 +15026,7 @@ void main() {
       const ratio = v.hp / v.maxHp;
       v.perfK = (ratio >= 0.35 ? 1 : 0.72 + ratio / 0.35 * 0.28) * Math.pow(0.88, v.wheelsLost);
       if (v.destroyed) return;
-      if (ratio < 0.4) startFire(0.7 + (0.4 - ratio) * 2.6);
+      if (ratio < 0.4) startFire(1.15 + (0.4 - ratio) * 3.2);
       else if (R5.flame) {
         R5.flame.stop();
         R5.flame = null;
@@ -14517,7 +15037,7 @@ void main() {
       if (v.invulnerable || v.destroyed || hp <= 0) return 0;
       const loss = hp * v.damageScale, before = v.hp;
       v.hp = Math.max(0, v.hp - loss);
-      if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp9(4.5 + hp * 0.12, 4.5, 14), hp: false });
+      if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp10(4.5 + hp * 0.12, 4.5, 14), hp: false });
       refreshHealth();
       if (ctx2.events) ctx2.events.emit("vehicle:hurt", { vehicle: v, amount: before - v.hp, source: info.source, weapon: info.weapon });
       if (v.hp <= 0) v.explode();
@@ -14530,7 +15050,7 @@ void main() {
       v.perfK = 0.4;
       v.group.updateMatrixWorld(true);
       const wp = v.group.localToWorld(tmpC.copy(center)).clone();
-      fx2.explosion(wp, clamp9(power * (0.8 + tpl2.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
+      fx2.explosion(wp, clamp10(power * (0.8 + tpl2.dims.length / 9), 0.8, 2.2), { style: v.style === "voxel" ? "cubes" : "normal" });
       fx2.debris(wp, [v.color, 1382170, 10134944, 16437836], 18, { style: v.style === "voxel" ? "cubes" : "shards", speed: 9, size: 1.1 });
       for (const tag of ["hood", "door_l", "door_r", "mirror_l", "mirror_r"]) if (Math.random() < 0.85) detach(tag, 6, 1.4);
       if (Math.random() < 0.6) detach("bumper_f", 5);
@@ -14541,14 +15061,14 @@ void main() {
       setGlass("burnt");
       setBurn(2);
       lampsOff();
-      startFire(1.5);
+      startFire(2.1);
       R5.wreckT = 0;
       v.state.vy = Math.max(v.state.vy, 4.5);
       v.state.onGround = false;
       v.state.vx *= 0.6;
       v.state.vz *= 0.6;
       v.state.flying = false;
-      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp9(power, 0.8, 2), 24 * clamp9(power, 0.8, 2), v);
+      vehicleCollisions(ctx2).splash(wp.x, wp.y, wp.z, 7 * clamp10(power, 0.8, 2), 24 * clamp10(power, 0.8, 2), v);
       ctx2.events.emit("vehicle:destroyed", { vehicle: v });
     };
     v.repair = function repair(amount = v.maxHp) {
@@ -14556,7 +15076,7 @@ void main() {
       v.hp = Math.min(v.maxHp, v.hp + amount);
       if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
       else if (v.hp > before) {
-        R5.deformer.relax(clamp9((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
+        R5.deformer.relax(clamp10((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9);
         v.dent = R5.deformer.total;
         refreshHealth();
       }
@@ -14701,7 +15221,7 @@ void main() {
           if (R5.wreckT > 16) {
             R5.flame.stop();
             R5.flame = null;
-          } else R5.flame.setSize(1.5 * (1 - R5.wreckT / 18));
+          } else startFire(2.1 * (1 - R5.wreckT / 18));
         } else if (v.hp / v.maxHp < 0.4) {
           R5.burnT += dt;
           setBurn(R5.burnT > 25 ? 2 : R5.burnT > 8 ? 1 : R5.burn);
@@ -14723,12 +15243,12 @@ void main() {
     R5.setGlass = setGlass;
     R5.setBurn = setBurn;
   }
-  var clamp9, GLASS_COL, DETACH;
+  var clamp10, GLASS_COL, DETACH;
   var init_damage = __esm({
     "common/vehicles/damage.js"() {
       init_geo();
       init_collisions();
-      clamp9 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp10 = (v, a, b) => v < a ? a : v > b ? b : v;
       GLASS_COL = { ok: 989992, cracked: 11122884, burnt: 460551 };
       DETACH = ["hood", "door_l", "door_r", "bumper_f", "bumper_r", "mirror_l", "mirror_r"];
     }
@@ -14743,7 +15263,17 @@ void main() {
     g.computeBoundingSphere();
     return g;
   }
-  function buildInterior(THREE2, tpl2, style) {
+  function liningGeo(THREE2, tpl2, meshes) {
+    if (tpl2.paintable) return meshes.paint.geometry;
+    const src = meshes.fixed.geometry, g = new THREE2.BufferGeometry(), glass = tpl2.layers.fixed.regions.get("glass") || [], idx = [];
+    g.setAttribute("position", src.attributes.position);
+    g.setAttribute("normal", src.attributes.normal);
+    for (let i = 0; i < src.attributes.position.count; i++) if (!glass.some((r) => i >= r.start && i < r.start + r.count)) idx.push(i);
+    g.setIndex(idx);
+    g.boundingSphere = src.boundingSphere;
+    return g;
+  }
+  function buildInterior(THREE2, tpl2, style, meshes) {
     const I = tpl2.interior, w = tpl2.spec.w, [ex, ey, ez] = I.eye, B3 = (c, s, hex3, rot) => boxPart(THREE2, c, s, hex3, "", "fixed", rot);
     const GLB = !!tpl2.glb, parts = [], sideX = Math.abs(ex) < 0.05 ? 0.5 : -ex;
     const cabW = I.cabW, dashW = I.hasCabin ? cabW * 0.96 : Math.min(w * 0.8, 1.6);
@@ -14759,13 +15289,23 @@ void main() {
         parts.push(B3([0, ey - 0.64, bz], [cabW * 0.82, 0.16, 0.55], SEAT), B3([0, ey - 0.3, bz + 0.32], [cabW * 0.82, 0.66, 0.13], SEAT));
       }
     }
+    if (GLB && I.hasCabin) {
+      const floorY = I.belt - 0.55, front = I.zmin - 0.25, back = Math.max(front + 0.3, Math.min(I.zmin + 0.34, ez - 0.55));
+      parts.push(
+        B3([0, I.belt - 0.14, (front + back) / 2], [cabW * 0.98, 0.18, back - front], DASH),
+        // tableau de bord (passe sous le capot)
+        B3([0, (floorY + I.belt - 0.2) / 2, front + 0.04], [cabW * 0.98, I.belt - 0.2 - floorY, 0.08], DASH2),
+        // tablier
+        B3([0, floorY, (front + I.zmax) / 2], [cabW * 0.98, 0.04, I.zmax - front], SEAT)
+      );
+    }
     let mirrorPos;
     if (I.hasCabin) {
       const x = cabW / 2 - 0.045, dy = I.top - I.belt, dz = I.roofZ0 - I.zmin, L3 = Math.hypot(dy, dz), ang = -Math.atan2(dy, dz);
       if (!GLB) for (const s of [-1, 1]) parts.push(B3([s * x, (I.belt + I.top) / 2, (I.zmin + I.roofZ0) / 2], [0.07, 0.07, L3], PILLAR, [ang, 0, 0]));
       if (!GLB) parts.push(B3([0, I.top - 0.06, I.roofZ0 - 0.03], [cabW - 0.02, 0.17, 0.2], PILLAR));
-      parts.push(B3([0, I.top - 0.102, (I.roofZ0 - 0.12 + I.zmax - 0.1) / 2], [cabW - 0.04, 0.024, I.zmax - I.roofZ0 - 0.1 + 0.12], SEAT2));
-      mirrorPos = [0, I.top - 0.2, I.roofZ0 + 0.16];
+      if (!GLB) parts.push(B3([0, I.top - 0.102, (I.roofZ0 - 0.12 + I.zmax - 0.1) / 2], [cabW - 0.04, 0.024, I.zmax - I.roofZ0 - 0.1 + 0.12], SEAT2));
+      mirrorPos = GLB ? [0, I.top - 0.14, I.roofZ0 - 0.15] : [0, I.top - 0.2, I.roofZ0 + 0.16];
     } else mirrorPos = [0, ey + 0.3, ez - 0.7];
     parts.push(B3([mirrorPos[0], mirrorPos[1] + 0.085, mirrorPos[2] - 0.02], [0.03, 0.12, 0.03], MIRROR), B3(mirrorPos, [0.3, 0.085, 0.04], MIRROR), B3([mirrorPos[0], mirrorPos[1], mirrorPos[2] + 0.022], [0.27, 0.06, 8e-3], MIRRORFACE));
     const geo2 = toGeo(THREE2, parts);
@@ -14775,19 +15315,21 @@ void main() {
     group.visible = false;
     const mesh = new THREE2.Mesh(geo2, mat);
     group.add(mesh);
+    const shell = GLB ? liningGeo(THREE2, tpl2, meshes) : null, lining = shell ? new THREE2.MeshLambertMaterial({ color: 3816773, side: THREE2.BackSide }) : null;
+    if (lining) group.add(new THREE2.Mesh(shell, lining));
     const wheelTilt = new THREE2.Group();
-    wheelTilt.position.set(ex, ey - 0.4, ez - 0.55);
+    wheelTilt.position.set(ex, ey - (GLB ? 0.36 : 0.4), ez - (GLB ? 0.45 : 0.55));
     wheelTilt.rotation.x = -0.5;
     group.add(wheelTilt);
     const wheelSpin = new THREE2.Group();
     wheelTilt.add(wheelSpin);
-    const rim = [];
-    if (style === "voxel") for (const [c, s] of [[[0, 0.17, 0], [0.38, 0.045, 0.05]], [[0, -0.17, 0], [0.38, 0.045, 0.05]], [[0.17, 0, 0], [0.045, 0.38, 0.05]], [[-0.17, 0, 0], [0.045, 0.38, 0.05]]]) rim.push(boxPart(THREE2, c, s, WHEEL, "", "fixed"));
+    const rim = [], rimHex = GLB ? 4869977 : WHEEL;
+    if (style === "voxel") for (const [c, s] of [[[0, 0.17, 0], [0.38, 0.045, 0.05]], [[0, -0.17, 0], [0.38, 0.045, 0.05]], [[0.17, 0, 0], [0.045, 0.38, 0.05]], [[-0.17, 0, 0], [0.045, 0.38, 0.05]]]) rim.push(boxPart(THREE2, c, s, rimHex, "", "fixed"));
     else {
       const t = new THREE2.TorusGeometry(0.17, 0.02, 6, 16).toNonIndexed();
-      rim.push({ pos: Float32Array.from(t.attributes.position.array), nor: Float32Array.from(t.attributes.normal.array), hex: WHEEL, tag: "", layer: "fixed" });
+      rim.push({ pos: Float32Array.from(t.attributes.position.array), nor: Float32Array.from(t.attributes.normal.array), hex: rimHex, tag: "", layer: "fixed" });
     }
-    rim.push(boxPart(THREE2, [0, 0, 0], [0.09, 0.09, 0.05], CHROME, "", "fixed"), boxPart(THREE2, [0, 0, 0], [0.34, 0.03, 0.03], WHEEL, "", "fixed"), boxPart(THREE2, [0, -0.08, 0], [0.03, 0.15, 0.03], WHEEL, "", "fixed"));
+    rim.push(boxPart(THREE2, [0, 0, 0], [0.09, 0.09, 0.05], CHROME, "", "fixed"), boxPart(THREE2, [0, 0, 0], [0.34, 0.03, 0.03], rimHex, "", "fixed"), boxPart(THREE2, [0, -0.08, 0], [0.03, 0.15, 0.03], rimHex, "", "fixed"));
     const wheelMesh = new THREE2.Mesh(toGeo(THREE2, rim), mat);
     wheelSpin.add(wheelMesh);
     const hook = new THREE2.Group();
@@ -14837,6 +15379,10 @@ void main() {
         geo2.dispose();
         wheelMesh.geometry.dispose();
         mat.dispose();
+        if (lining) {
+          lining.dispose();
+          if (!tpl2.paintable) shell.dispose();
+        }
       }
     };
     return I2;
@@ -14888,6 +15434,30 @@ void main() {
   });
 
   // common/vehicles/vehicle.js
+  function shadowGeometry(THREE2, layers) {
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], all = [layers.paint.pos, layers.fixed.pos];
+    for (const P3 of all) for (let i = 0; i < P3.length; i++) {
+      const k = i % 3;
+      lo[k] = Math.min(lo[k], P3[i]);
+      hi[k] = Math.max(hi[k], P3[i]);
+    }
+    const mid = lo[1] + (hi[1] - lo[1]) * 0.55, a = [1e9, 1e9], c = [-1e9, -1e9];
+    for (const P3 of all) for (let i = 0; i < P3.length; i += 3) if (P3[i + 1] > mid + 0.1) {
+      a[0] = Math.min(a[0], P3[i]);
+      c[0] = Math.max(c[0], P3[i]);
+      a[1] = Math.min(a[1], P3[i + 2]);
+      c[1] = Math.max(c[1], P3[i + 2]);
+    }
+    const box3 = (x0, x1, y0, y1, z0, z1) => new THREE2.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).toNonIndexed().attributes.position.array;
+    const low = box3(lo[0] * 0.9, hi[0] * 0.9, lo[1], mid, lo[2] * 0.97, hi[2] * 0.97), up = c[0] > a[0] ? box3(a[0], c[0], mid, hi[1], a[1], c[1]) : [];
+    const pos = new Float32Array(low.length + up.length);
+    pos.set(low);
+    pos.set(up, low.length);
+    const g = new THREE2.BufferGeometry();
+    g.setAttribute("position", new THREE2.BufferAttribute(pos, 3));
+    g.computeBoundingSphere();
+    return g;
+  }
   function createVehicle(ctx2, spec = {}) {
     const THREE2 = ctx2.THREE, model = spec.model || "sedan", tier = spec.tier | 0, rs = resolveSpec(model, tier);
     const style = spec.style || (ORIGINALS[model] ? "voxel" : "lowpoly");
@@ -14916,7 +15486,18 @@ void main() {
         hi[k] = Math.max(hi[k], L3.pos[i + k]);
       }
     }
-    R5.maxDepth = clamp10(tpl2.dims.width * 0.12, 0.1, 0.24);
+    if ((rs.kind || "car") === "car" && tpl2.wheels.length >= 4 && spec.shadowProxy !== false) {
+      const g = shadowGeometry(THREE2, tpl2.layers), m = new THREE2.Mesh(g, mats2.shadow);
+      m.name = "shadow-proxy";
+      m.castShadow = true;
+      m.raycast = () => {
+      };
+      group.add(m);
+      R5.shadow = m;
+      R5.pieceGeos.push(g);
+      R5.meshes.paint.castShadow = false;
+    }
+    R5.maxDepth = clamp11(tpl2.dims.width * 0.12, 0.1, 0.24);
     R5.deformer = createDeformer(R5.layerNames.map((n) => R5.meshes[n]), { scuff: tpl2.glb && !tpl2.paintable ? [0, 1] : [0], glass: tpl2.layers.fixed.regions.get("glass") || [], maxDepth: R5.maxDepth, lo: lo.map((x) => x - 0.03), hi: hi.map((x) => x + 0.03) });
     const ww = rs.wheelW ?? (style === "voxel" ? 0.34 : 0.3);
     tpl2.wheels.forEach(([x, z, front, r], wi) => {
@@ -15112,7 +15693,7 @@ void main() {
     };
     Object.defineProperty(v, "interior", { get() {
       if (!R5.interior) {
-        R5.interior = buildInterior(THREE2, tpl2, style);
+        R5.interior = buildInterior(THREE2, tpl2, style, R5.meshes);
         group.add(R5.interior.group);
       }
       return R5.interior;
@@ -15168,8 +15749,8 @@ void main() {
       s.yaw = eul.y;
       const ok = upright > 0.3;
       if (ok) {
-        s.pitch = clamp10(pitch, -1.2, 1.2);
-        s.roll = clamp10(roll, -1.2, 1.2);
+        s.pitch = clamp11(pitch, -1.2, 1.2);
+        s.roll = clamp11(roll, -1.2, 1.2);
       } else {
         s.pitch = 0;
         s.roll = 0;
@@ -15216,7 +15797,11 @@ void main() {
           if (w.front && v.kind !== "tank") w.pivot.rotation.y = -s.steer * 0.5;
         }
       }
-      R5.meshes.paint.castShadow = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
+      const near = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
+      if (R5.shadow) {
+        R5.shadow.castShadow = near && v.view !== "interior";
+        for (const n of R5.layerNames) R5.meshes[n].castShadow = false;
+      } else R5.meshes.paint.castShadow = near;
       for (const p of R5.pieces) {
         if (p.disc) p.disc.visible = s.rotorSpeed > 16;
         if (p.spin === "y") p.pivot.rotation.y = s.rotor;
@@ -15225,7 +15810,7 @@ void main() {
           const want = c.aim !== void 0 ? c.aim - s.yaw : 0;
           let d = want - R5.turret;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          R5.turret += clamp10(d, -2.2 * dt, 2.2 * dt);
+          R5.turret += clamp11(d, -2.2 * dt, 2.2 * dt);
           p.pivot.rotation.y = R5.turret;
         }
       }
@@ -15294,7 +15879,7 @@ void main() {
     v._R = R5;
     return v;
   }
-  var clamp10, LAMP;
+  var clamp11, LAMP;
   var init_vehicle = __esm({
     "common/vehicles/vehicle.js"() {
       init_core();
@@ -15309,7 +15894,7 @@ void main() {
       init_collisions();
       init_weapons();
       init_glb();
-      clamp10 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp11 = (v, a, b) => v < a ? a : v > b ? b : v;
       LAMP = { headOn: 16774869, headOff: 12170138, tailOn: 14031386, tailBrake: 16734788, revOff: 3485740, revOn: 16777215, sirenA: [16724016, 5903380], sirenB: [3824383, 1317978], dead: 1579032 };
     }
   });
@@ -15400,7 +15985,7 @@ void main() {
   // games/libre/drive/realism.js
   function createRealism() {
     const r = { ax: 0, pitch: 0, pv: 0, roll: 0, rv: 0, heave: 0, hv: 0, lastSpeed: 0, lastYaw: 0, lastY: 0, lastVy: 0, yawRate: 0, p0: null, ready: false, surface: "road", grip: 1, mud: 0 };
-    const clamp15 = (v, a, b) => v < a ? a : v > b ? b : v;
+    const clamp16 = (v, a, b) => v < a ? a : v > b ? b : v;
     r.base = (P3) => {
       r.p0 = { latRoad: P3.latRoad, latOff: P3.latOff, maxOff: P3.maxOff, brake: P3.brake };
     };
@@ -15423,7 +16008,7 @@ void main() {
     };
     r.visual = (dt, veh, susp = 0) => {
       const s = veh.state, g = veh.group;
-      dt = clamp15(dt, 1 / 240, 1 / 20);
+      dt = clamp16(dt, 1 / 240, 1 / 20);
       if (!r.ready) {
         r.lastSpeed = s.speed;
         r.lastYaw = s.yaw;
@@ -15439,21 +16024,21 @@ void main() {
       r.lastY = s.y;
       r.lastVy = vy;
       const f = 1 - Math.exp(-dt * 6);
-      r.ax += (clamp15(ax, -30, 30) - r.ax) * f;
-      r.yawRate += (clamp15(yr, -4, 4) - r.yawRate) * f;
+      r.ax += (clamp16(ax, -30, 30) - r.ax) * f;
+      r.yawRate += (clamp16(yr, -4, 4) - r.yawRate) * f;
       const k = 95, c = 12 + 3 * susp;
       const ground = s.onGround;
       const ay = r.yawRate * s.speed;
-      const tp = ground ? clamp15(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp15(-ay * 32e-4, -0.075, 0.075) : 0;
+      const tp = ground ? clamp16(r.ax * 28e-4, -0.055, 0.045) : 0, tr = ground ? clamp16(-ay * 32e-4, -0.075, 0.075) : 0;
       r.pv += ((tp - r.pitch) * k - r.pv * c) * dt;
       r.pitch += r.pv * dt;
       r.rv += ((tr - r.roll) * k - r.rv * c) * dt;
       r.roll += r.rv * dt;
-      const forced = ground ? clamp15(-az * 0.012, -0.5, 0.5) : 0;
+      const forced = ground ? clamp16(-az * 0.012, -0.5, 0.5) : 0;
       r.hv += ((forced - r.heave) * 160 - r.hv * (14 + 4 * susp)) * dt;
       r.heave += r.hv * dt;
       if (s.landed > 1.5) r.hv -= Math.min(2.4, s.landed * 0.18) / (1 + 0.4 * susp);
-      r.heave = clamp15(r.heave, -0.16, 0.08);
+      r.heave = clamp16(r.heave, -0.16, 0.08);
       g.rotation.x += r.pitch;
       g.rotation.z += r.roll;
       g.position.y += r.heave;
@@ -15700,7 +16285,7 @@ void main() {
       });
     }
     let paidStep = 0, lastJump = null;
-    let enabled = true, clock = 0, mult = 1, prev = null, wasGrounded = null, air = null, lastLand = -1e9, chain = 0;
+    let enabled = true, clock2 = 0, mult = 1, prev = null, wasGrounded = null, air = null, lastLand = -1e9, chain = 0;
     let pendRoad = 0, roadFrac = 0, surfT = 0, surfOk = true, capT0 = 0, capSpent = 0;
     const tw = { armed: true, t: 0 };
     const stats = {
@@ -15763,8 +16348,8 @@ void main() {
       roadFrac -= money3;
       const cap = cfg.distance.capPerMinute;
       if (cap > 0) {
-        if (clock - capT0 >= 60) {
-          capT0 = clock;
+        if (clock2 - capT0 >= 60) {
+          capT0 = clock2;
           capSpent = 0;
         }
         money3 = Math.max(0, Math.min(money3, cap - capSpent));
@@ -15799,7 +16384,7 @@ void main() {
       bump("spin", Math.abs(a.y), Math.PI, tol.spin, a.y > 0 ? "left" : "right");
     }
     function twoWheelsStep(dt, s) {
-      const L3 = cfg.landing, lean = Math.abs(Math.asin(clamp11(ax.rightY, -1, 1))) * DEG;
+      const L3 = cfg.landing, lean = Math.abs(Math.asin(clamp12(ax.rightY, -1, 1))) * DEG;
       const sp = Math.hypot(s.vx || 0, s.vz || 0) || Math.abs(s.speed || 0);
       const ok = lean >= L3.twoWheelsMin && lean <= L3.twoWheelsMax && ax.upY > 0.1 && sp >= L3.twoWheelsMinSpeed;
       if (ok && tw.armed) {
@@ -15809,7 +16394,7 @@ void main() {
           const points = cfg.tricks.points.twoWheels, money3 = Math.round(trickReward(cfg, points, 1) * scale());
           stats.tricks++;
           stats.trickPoints += points;
-          emit("trick", { type: "twoWheels", name: LABELS.twoWheels, label: LABELS.twoWheels, count: 1, degrees: Math.round(lean), dir: ax.rightY > 0 ? "right" : "left", points, total: points, combo: 1, pending: false, landing: clock - lastLand < 1.5, money: money3 });
+          emit("trick", { type: "twoWheels", name: LABELS.twoWheels, label: LABELS.twoWheels, count: 1, degrees: Math.round(lean), dir: ax.rightY > 0 ? "right" : "left", points, total: points, combo: 1, pending: false, landing: clock2 - lastLand < 1.5, money: money3 });
           pay(money3, "trick", { type: "twoWheels" });
         }
       } else if (!ok) {
@@ -15819,8 +16404,8 @@ void main() {
     }
     function takeoff(s) {
       copy(q, qPrev);
-      const J = cfg.jump, chainNow = clock - lastLand < J.farmWindow ? chain + 1 : 0;
-      air = { chain: chainNow, farm: Math.max(J.farmFloor, Math.pow(J.farmDecay, chainNow)), raw: 0, combo: 0, t: 0, clock0: clock, x0: s.x, z0: s.z, y0: s.y, maxAlt: 0, lastVy: s.vy || 0, confirmed: false, acc: { x: 0, y: 0, z: 0 }, counts: { barrelRoll: 0, backflip: 0, frontflip: 0, spin: 0 }, tricks: {} };
+      const J = cfg.jump, chainNow = clock2 - lastLand < J.farmWindow ? chain + 1 : 0;
+      air = { chain: chainNow, farm: Math.max(J.farmFloor, Math.pow(J.farmDecay, chainNow)), raw: 0, combo: 0, t: 0, clock0: clock2, x0: s.x, z0: s.z, y0: s.y, maxAlt: 0, lastVy: s.vy || 0, confirmed: false, acc: { x: 0, y: 0, z: 0 }, counts: { barrelRoll: 0, backflip: 0, frontflip: 0, spin: 0 }, tricks: {} };
     }
     function airStep(dt, s) {
       air.t += dt;
@@ -15844,7 +16429,7 @@ void main() {
       if (!a.confirmed) return;
       const J = cfg.jump, L3 = cfg.landing;
       const distance = Math.hypot(s.x - a.x0, s.z - a.z0), impact = Math.max(0, -a.lastVy);
-      const tilt = Math.acos(clamp11(ax.upY, -1, 1)) * DEG, bail = tilt > L3.bailTilt;
+      const tilt = Math.acos(clamp12(ax.upY, -1, 1)) * DEG, bail = tilt > L3.bailTilt;
       const counted = distance >= J.minDistance && a.t >= J.minAirTime;
       if (cfg.tricks.enabled && !bail && counted && tilt <= L3.perfectTilt && impact <= L3.perfectImpact) {
         air = a;
@@ -15870,7 +16455,7 @@ void main() {
         stats.bestHeight = Math.max(stats.bestHeight, a.maxAlt);
       }
       stats.bestTrickScore = Math.max(stats.bestTrickScore, trickPoints);
-      lastLand = clock;
+      lastLand = clock2;
       tw.t = 0;
       lastJump = { x: s.x, z: s.z, from: { x: a.x0, z: a.z0 }, distance, airTime: a.t, height: a.maxAlt, impact, tilt, clean: !bail, bail, perfect: !!a.tricks.perfectLanding, counted, tricks: list, trickPoints, combo, comboMult, farm, jumpMoney, trickMoney, money: money3, record };
       emit("land", lastJump);
@@ -15908,14 +16493,14 @@ void main() {
         snap.height = 0;
         snap.rotation.pitch = snap.rotation.roll = snap.rotation.yaw = 0;
       }
-      snap.tilt = Math.acos(clamp11(ax.upY, -1, 1)) * DEG;
+      snap.tilt = Math.acos(clamp12(ax.upY, -1, 1)) * DEG;
       for (const fn of observers) fn(snap);
     }
     function update(dt) {
       paidStep = 0;
-      clock += dt;
+      clock2 += dt;
       snap.dt = dt;
-      snap.clock = clock;
+      snap.clock = clock2;
       const s = vehicle.state;
       if (!enabled || !s) {
         prev = null;
@@ -16043,7 +16628,7 @@ void main() {
       }
     };
   }
-  var TAU, DEG, clamp11, LABELS, ROTATION_TRICKS;
+  var TAU, DEG, clamp12, LABELS, ROTATION_TRICKS;
   var init_tracker = __esm({
     "common/stunts/tracker.js"() {
       init_config();
@@ -16051,7 +16636,7 @@ void main() {
       init_money2();
       TAU = Math.PI * 2;
       DEG = 180 / Math.PI;
-      clamp11 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp12 = (v, a, b) => Math.max(a, Math.min(b, v));
       LABELS = { barrelRoll: "Tonneau", backflip: "Saut en arri\xE8re", frontflip: "Saut en avant", spin: "Vrille", twoWheels: "Deux roues", perfectLanding: "Atterrissage parfait" };
       ROTATION_TRICKS = ["barrelRoll", "backflip", "frontflip", "spin"];
     }
@@ -16060,7 +16645,7 @@ void main() {
   // common/stunts/air.js
   function createAirControl(vehicle, opts = {}) {
     const cfg = resolveConfig(opts.config), A = cfg.air, L3 = cfg.landing;
-    let enabled = A.enabled, phase = "ground", timer = 0, hold = 0;
+    let enabled = A.enabled, phase2 = "ground", timer = 0, hold = 0;
     const tilt = identity(), dq = identity(), base = identity(), comp = identity(), ax = { upY: 1, rightY: 0, fwdY: 0 };
     const w = { x: 0, y: 0, z: 0 };
     const apply = (g) => {
@@ -16075,19 +16660,19 @@ void main() {
       const suspended = s.flying || vehicle.kind === "heli" || vehicle.destroyed;
       const air = !s.onGround && !suspended;
       if (air && enabled) {
-        if (phase !== "air") {
-          phase = "air";
+        if (phase2 !== "air") {
+          phase2 = "air";
           copy(identity(), tilt);
           w.x = w.y = w.z = 0;
         }
         let pitch, roll, yaw;
         const T5 = controls.trick;
         if (T5) {
-          pitch = clamp12(T5.pitch || 0, -1, 1);
-          roll = clamp12(T5.roll || 0, -1, 1);
-          yaw = clamp12(T5.yaw || 0, -1, 1);
+          pitch = clamp13(T5.pitch || 0, -1, 1);
+          roll = clamp13(T5.roll || 0, -1, 1);
+          yaw = clamp13(T5.yaw || 0, -1, 1);
         } else {
-          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp12(controls.steer, -1, 1);
+          const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp13(controls.steer, -1, 1);
           pitch = thr < -0.5 || (controls.brake || 0) > 0.5 ? 1 : spin && thr > 0.5 ? -1 : 0;
           roll = spin ? 0 : st;
           yaw = spin ? st : 0;
@@ -16103,22 +16688,22 @@ void main() {
         apply(g);
         return;
       }
-      if (phase === "air") {
-        phase = "landed";
+      if (phase2 === "air") {
+        phase2 = "landed";
         timer = 0;
         w.x = w.y = w.z = 0;
         apply(g);
         axes(g.quaternion, ax);
-        const tiltDeg = Math.acos(clamp12(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp12(ax.rightY, -1, 1))) * DEG2;
+        const tiltDeg = Math.acos(clamp13(ax.upY, -1, 1)) * DEG2, lean = Math.abs(Math.asin(clamp13(ax.rightY, -1, 1))) * DEG2;
         hold = tiltDeg > L3.bailTilt ? A.bailHold : lean >= L3.twoWheelsMin && lean <= L3.twoWheelsMax && ax.upY > 0.1 ? A.holdTwoWheels : 0;
         return;
       }
-      if (phase === "landed") {
+      if (phase2 === "landed") {
         timer += dt;
         if (timer > hold) easeToIdentity(tilt, Math.min(1, dt / Math.max(0.016, A.recover) * 3));
         if (isIdentity()) {
           copy(identity(), tilt);
-          phase = "ground";
+          phase2 = "ground";
         } else apply(g);
         return;
       }
@@ -16140,27 +16725,27 @@ void main() {
         enabled = !!on;
         if (!enabled) {
           copy(identity(), tilt);
-          phase = "ground";
+          phase2 = "ground";
         }
       },
       /** Après une téléportation ou une réparation : remet la caisse droite. */
       reset() {
         copy(identity(), tilt);
         w.x = w.y = w.z = 0;
-        phase = "ground";
+        phase2 = "ground";
       },
       get active() {
-        return phase !== "ground";
+        return phase2 !== "ground";
       }
     };
   }
-  var DEG2, clamp12;
+  var DEG2, clamp13;
   var init_air = __esm({
     "common/stunts/air.js"() {
       init_config();
       init_quat();
       DEG2 = 180 / Math.PI;
-      clamp12 = (v, a, b) => Math.max(a, Math.min(b, v));
+      clamp13 = (v, a, b) => Math.max(a, Math.min(b, v));
     }
   });
 
@@ -16215,7 +16800,7 @@ ${K.spin} vrille`);
     const feed = el("ul", "rw-stunt__feed");
     root2.append(main, feed);
     parent.appendChild(root2);
-    let state = "idle", until = 0, clock = 0, jumpId = 0, best = 0, visible2 = true, lastDist = "", tierKey = "", noteKey = "", pops = 0;
+    let state = "idle", until = 0, clock2 = 0, jumpId = 0, best = 0, visible2 = true, lastDist = "", tierKey = "", noteKey = "", pops = 0;
     let countT0 = -1, countTarget = 0, comboKey = "", comboFlip = false;
     const items = [];
     const byKey = /* @__PURE__ */ new Map();
@@ -16301,9 +16886,9 @@ ${K.spin} vrille`);
       }
       setText2(it.label, e.label);
       setText2(it.pts, "+" + e.total);
-      it.expire = state === "air" ? Infinity : clock + H.trickTime;
+      it.expire = state === "air" ? Infinity : clock2 + H.trickTime;
       if (state === "idle") {
-        until = clock + H.trickTime;
+        until = clock2 + H.trickTime;
         show("tricks");
       }
     }
@@ -16334,7 +16919,7 @@ ${K.spin} vrille`);
         gain.hidden = e.money <= 0;
         if (e.money > 0) {
           countTarget = e.money;
-          countT0 = clock;
+          countT0 = clock2;
           setText2(gain, "+$0");
         }
         const parts = [];
@@ -16350,8 +16935,8 @@ ${K.spin} vrille`);
         else if (e.perfect) setNote("good", "Parfait");
         else setNote(null);
         if (e.counted) best = Math.max(best, e.distance);
-        until = clock + H.holdTime;
-        for (const it of items) it.expire = clock + H.trickTime;
+        until = clock2 + H.holdTime;
+        for (const it of items) it.expire = clock2 + H.trickTime;
         show("land");
         if (opts.banknotes && e.money > 0 && ctx2 && ctx2.ui && ctx2.ui.banknote) {
           const r = main.getBoundingClientRect();
@@ -16360,7 +16945,7 @@ ${K.spin} vrille`);
       })
     ];
     const unobserve = tracker.observe((snap) => {
-      clock = snap.clock;
+      clock2 = snap.clock;
       if (state === "air") {
         if (!snap.confirmed) show("idle");
         else {
@@ -16373,12 +16958,12 @@ ${K.spin} vrille`);
           hint.hidden = !(hintMode === "always" || hintMode === "learn" && tracker.stats.jumps < 8);
         }
       } else if (countT0 >= 0) {
-        const p = Math.min(1, (clock - countT0) / H.countTime);
+        const p = Math.min(1, (clock2 - countT0) / H.countTime);
         setText2(gain, "+$" + money(countTarget * (1 - (1 - p) * (1 - p))));
         if (p >= 1) countT0 = -1;
       }
-      for (let i = items.length - 1; i >= 0; i--) if (clock >= items[i].expire) dropItem(i);
-      if ((state === "land" || state === "tricks") && clock >= until) show("idle");
+      for (let i = items.length - 1; i >= 0; i--) if (clock2 >= items[i].expire) dropItem(i);
+      if ((state === "land" || state === "tricks") && clock2 >= until) show("idle");
     });
     return {
       el: root2,
@@ -16707,8 +17292,8 @@ ${K.spin} vrille`);
 
   // common/people/build.js
   function personGeos(THREE2, o, style) {
-    let m = cache5.get(THREE2);
-    if (!m) cache5.set(THREE2, m = /* @__PURE__ */ new Map());
+    let m = cache6.get(THREE2);
+    if (!m) cache6.set(THREE2, m = /* @__PURE__ */ new Map());
     const key3 = style + JSON.stringify(o);
     let e = m.get(key3);
     if (e) return e;
@@ -16771,11 +17356,11 @@ ${K.spin} vrille`);
     const wp = o.weapon === "rifle" ? limb([[0.08, 0.12, 0.6, 1184534, 0, 0.02, -0.25]]) : o.weapon === "pistol" ? limb([[0.07, 0.1, 0.24, 1316119, 0, 0.02, -0.12]]) : null;
     return { body: merge(THREE2, parts), leg, arm, wp, hip: HIP, sh: SH, hipX: 0.13, shX: 0.34, armLen: 0.57, h: 1.5 };
   }
-  var cache5;
+  var cache6;
   var init_build2 = __esm({
     "common/people/build.js"() {
       init_geo2();
-      cache5 = /* @__PURE__ */ new WeakMap();
+      cache6 = /* @__PURE__ */ new WeakMap();
     }
   });
 
@@ -17454,10 +18039,10 @@ ${K.spin} vrille`);
     let parkedCount = 0;
     const rnd2 = Math.random;
     function spawn(s) {
-      const city2 = s.kind === "city", n = Math.round((city2 ? 16 : 5) + rnd2() * (city2 ? 6 : 3)), list = [];
+      const city = s.kind === "city", n = Math.round((city ? 16 : 5) + rnd2() * (city ? 6 : 3)), list = [];
       for (let k = 0; k < n; k++) {
-        const vertical2 = rnd2() < 0.5, line = city2 ? Math.floor(rnd2() * 5 - 2) * CITY_P : 0, side = rnd2() < 0.5 ? -1 : 1;
-        const ext = city2 ? 230 : 55, a = (rnd2() * 2 - 1) * ext, fixed = (vertical2 ? s.x : s.z) + line + side * (HWY_HALF + 2.6 + rnd2() * 1.2);
+        const vertical2 = rnd2() < 0.5, line = city ? Math.floor(rnd2() * 5 - 2) * CITY_P : 0, side = rnd2() < 0.5 ? -1 : 1;
+        const ext = city ? 230 : 55, a = (rnd2() * 2 - 1) * ext, fixed = (vertical2 ? s.x : s.z) + line + side * (HWY_HALF + 2.6 + rnd2() * 1.2);
         const id = crowd.add({ x: 0, y: -999, z: 0, yaw: 0, speed: 0 });
         if (id < 0) break;
         list.push({ id, vertical: vertical2, fixed, t: a, dir: rnd2() < 0.5 ? -1 : 1, ext, speed: 1.1 + rnd2() * 0.6, pause: rnd2() * 4, c: vertical2 ? s.z : s.x });
@@ -17469,10 +18054,10 @@ ${K.spin} vrille`);
         t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
         return ((t ^ t >>> 14) >>> 0) / 4294967296;
       };
-      const parked = [], np = Math.min(city2 ? 7 : 3, maxParked - parkedCount);
+      const parked = [], np = Math.min(city ? 7 : 3, maxParked - parkedCount);
       if (!picker) picker = createTrafficPicker({ originals: true });
       for (let k = 0; k < np; k++) {
-        const vertical2 = prnd() < 0.5, side = prnd() < 0.5 ? -1 : 1, line = city2 ? Math.floor(prnd() * 5 - 2) * CITY_P : 0, a = (prnd() * 2 - 1) * (city2 ? 200 : 45);
+        const vertical2 = prnd() < 0.5, side = prnd() < 0.5 ? -1 : 1, line = city ? Math.floor(prnd() * 5 - 2) * CITY_P : 0, a = (prnd() * 2 - 1) * (city ? 200 : 45);
         if (Math.abs(a) < 14 && line === 0) continue;
         const x = vertical2 ? s.x + line + side * (HWY_HALF - 1.1) : s.x + a, z = vertical2 ? s.z + a : s.z + line + side * (HWY_HALF - 1.1);
         try {
@@ -18960,7 +19545,7 @@ ${K.spin} vrille`);
           mixer.update(dt);
           const corpse = 12;
           if (deadT > corpse - 1.5) {
-            const sh = clamp13((corpse - deadT) / 1.5, 0, 1);
+            const sh = clamp14((corpse - deadT) / 1.5, 0, 1);
             holder.scale.setScalar(m.scale * scale * sh);
           }
           if (deadT > corpse) C2.removable = true;
@@ -18982,8 +19567,8 @@ ${K.spin} vrille`);
           role = "hit";
           idleT = 0.6;
         } else if (role === "hit" && cur2 && cur2.isRunning() && sp < 0.3) {
-        } else if (sp > spec.walk * 1.6) fade("run", clamp13(sp / spec.run, 0.6, 1.7));
-        else if (sp > 0.1) fade("walk", clamp13(sp / spec.walk, 0.5, 1.8));
+        } else if (sp > spec.walk * 1.6) fade("run", clamp14(sp / spec.run, 0.6, 1.7));
+        else if (sp > 0.1) fade("walk", clamp14(sp / spec.walk, 0.5, 1.8));
         else {
           idleT -= dt;
           if (role === "idle" || role === "idle2" || role === "eat") {
@@ -19008,11 +19593,11 @@ ${K.spin} vrille`);
     mixer.update(Math.random() * 3);
     return C2;
   }
-  var TAU4, clamp13, LIBRARY, FARM, DINO, S3, CLIPS, stores, store2;
+  var TAU4, clamp14, LIBRARY, FARM, DINO, S3, CLIPS, stores, store2;
   var init_glb2 = __esm({
     "common/creatures/glb.js"() {
       TAU4 = Math.PI * 2;
-      clamp13 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp14 = (v, a, b) => v < a ? a : v > b ? b : v;
       LIBRARY = {
         lib_cow: { name: "Vache", file: "assets/bibliotheque/animaux-animes/Cow.glb", len: 2.3, walk: 1.1, run: 6, hp: 110, mass: 600, graze: true, behaves: "cow", biomes: ["plains"], legacy: "cow" },
         lib_bull: { name: "Taureau", file: "assets/bibliotheque/animaux-animes/Bull.glb", len: 2.6, walk: 1.2, run: 7, hp: 170, mass: 900, graze: true, behaves: "cow", biomes: ["plains"], legacy: "bull" },
@@ -19229,6 +19814,85 @@ ${K.spin} vrille`);
     }
   });
 
+  // common/creatures/flex.js
+  function makeFlex(pos) {
+    let y1 = 0, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < pos.length; i += 3) {
+      y1 = Math.max(y1, pos[i + 1]);
+      z0 = Math.min(z0, pos[i + 2]);
+      z1 = Math.max(z1, pos[i + 2]);
+    }
+    let f0 = 1e9, f1 = -1e9;
+    for (let i = 0; i < pos.length; i += 3) if (pos[i + 1] < y1 * 0.08) {
+      f0 = Math.min(f0, pos[i + 2]);
+      f1 = Math.max(f1, pos[i + 2]);
+    }
+    if (f0 > f1) {
+      f0 = f1 = (z0 + z1) / 2;
+    }
+    const L3 = z1 - z0, zn = f0 - L3 * 0.01, zh = f1 + L3 * 0.02, n = pos.length / 3, wh = new Float32Array(n), wt = new Float32Array(n);
+    let ys = 0, c = 0;
+    for (let i = 0; i < n; i++) {
+      const y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+      wh[i] = z < zn ? smooth4(zn, z0 + (zn - z0) * 0.05, z) : 0;
+      wt[i] = z > zh ? smooth4(zh, z1, z) : 0;
+      if (Math.abs(z - zn) < L3 * 0.06) {
+        ys += y;
+        c++;
+      }
+    }
+    return { wh, wt, zn, zh, py: c ? ys / c : y1 * 0.5, headLen: zn - z0, tailLen: z1 - zh };
+  }
+  function applyFlex(flex, base, baseN, pos, nor, pitch, reach, yaw) {
+    const { wh, wt, zn, zh, py } = flex;
+    for (let i = 0, j = 0; i < wh.length; i++, j += 3) {
+      let x = base[j], y = base[j + 1], z = base[j + 2], nx = baseN[j], ny = baseN[j + 1], nz = baseN[j + 2];
+      const h2 = wh[i], t = wt[i];
+      if (h2 > 0) {
+        const a = pitch * h2, s = Math.sin(a), c = Math.cos(a), dy = y - py, dz = z - zn;
+        y = py + dy * c - dz * s;
+        z = zn + dz * c + dy * s - reach * h2;
+        const oy = ny;
+        ny = oy * c - nz * s;
+        nz = oy * s + nz * c;
+      } else if (t > 0) {
+        const a = yaw * t, s = Math.sin(a), c = Math.cos(a), dz = z - zh, ox = x;
+        x = ox * c + dz * s;
+        z = zh - ox * s + dz * c;
+        const nox = nx;
+        nx = nox * c + nz * s;
+        nz = -nox * s + nz * c;
+      }
+      pos[j] = x;
+      pos[j + 1] = y;
+      pos[j + 2] = z;
+      nor[j] = nx;
+      nor[j + 1] = ny;
+      nor[j + 2] = nz;
+    }
+  }
+  function strikePose(t, windup) {
+    if (t < windup) return { pitch: 0.28 * smooth4(0, windup, t), reach: 0 };
+    if (t < windup + 0.18) {
+      const k = smooth4(0, 0.18, t - windup);
+      return { pitch: 0.28 - 0.62 * k, reach: k };
+    }
+    if (t < windup + 0.63) {
+      const k = 1 - smooth4(0, 0.45, t - windup - 0.18);
+      return { pitch: -0.34 * k, reach: k };
+    }
+    return null;
+  }
+  var smooth4;
+  var init_flex = __esm({
+    "common/creatures/flex.js"() {
+      smooth4 = (a, b, v) => {
+        const t = Math.max(0, Math.min(1, (v - a) / (b - a || 1e-6)));
+        return t * t * (3 - 2 * t);
+      };
+    }
+  });
+
   // common/creatures/combat.js
   function buildZones(def, hitScale) {
     const k = hitScale || 1;
@@ -19393,11 +20057,34 @@ ${K.spin} vrille`);
         if (tGone) tail.scale.set(0, 0, 0);
       }
       if (C2.deadT > corpse - 1.5) {
-        const sh = clamp14((corpse - C2.deadT) / 1.5, 0, 1);
+        const sh = clamp15((corpse - C2.deadT) / 1.5, 0, 1);
         model.scale.setScalar(scale * sh);
         model.updateMatrix();
       }
       if (C2.deadT > corpse) C2.removable = true;
+    }
+    let flexMesh = null, flexData = null, strikeT = -1, strikeW = 0.6, flexed = false;
+    const canFlex = !noMesh && meta.glbStatic && !limbs.length;
+    function flexStep(dt, sp, moving) {
+      if (strikeT >= 0) strikeT += dt;
+      let pose = strikeT >= 0 ? strikePose(strikeT, strikeW) : null;
+      if (strikeT >= 0 && !pose) strikeT = -1;
+      if (!flexMesh) {
+        const src = meshes.find((m) => m.geometry === baked.body);
+        if (!src) return;
+        if (!baked.flex) baked.flex = makeFlex(baked.body.attributes.position.array);
+        flexData = baked.flex;
+        src.geometry = baked.body.clone();
+        src.geometry.userData = {};
+        flexMesh = src;
+      }
+      const tailYaw = (moving ? Math.sin(cycle - 0.9) * 0.16 : 0) + Math.sin(t * 1.3 + seed) * 0.09;
+      const head2 = pose ? pose.pitch : Math.sin(t * 0.8 + seed) * 0.04, reach = pose ? pose.reach * flexData.headLen * 0.12 : 0;
+      const g2 = flexMesh.geometry, P22 = g2.attributes.position, N2 = g2.attributes.normal;
+      applyFlex(flexData, baked.body.attributes.position.array, baked.body.attributes.normal.array, P22.array, N2.array, head2, reach, tailYaw);
+      P22.needsUpdate = true;
+      N2.needsUpdate = true;
+      flexed = true;
     }
     const C2 = {
       group,
@@ -19511,6 +20198,13 @@ ${K.spin} vrille`);
         const Lm = def.length * scale, n = near === void 0 ? Math.max(70, Lm * 6) : near, f = far === void 0 ? Math.max(260, Lm * 22) : far;
         C2.setDetail(C2.dead ? 0 : d < (C2.detail === 0 ? n * 1.12 : n) ? 0 : d < f ? 1 : -1);
       },
+      /** Morsure / coup de tête (modèles sans squelette) : la tête s'arme pendant `windup` secondes puis frappe. Sans effet sur les autres créatures. */
+      strike(windup) {
+        if (canFlex) {
+          strikeT = 0;
+          strikeW = Math.max(0.1, windup || 0.6);
+        }
+      },
       setSpeed(v) {
         C2.speed = v;
         C2.anim = v < 0.05 ? "idle" : v > g.walk * 1.6 ? "run" : "walk";
@@ -19533,14 +20227,15 @@ ${K.spin} vrille`);
         t += dt;
         const sp = C2.speed, moving = sp > 0.05, flying2 = k === "fly", swimming = k === "swim";
         if (moving && !flying2 && !swimming) cycle += dt * (sp / g.stride) * TAU3;
-        amp += ((moving ? clamp14(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
+        amp += ((moving ? clamp15(0.5 + 0.5 * sp / g.run, 0.5, 1.15) : 0) - amp) * Math.min(1, dt * 8);
         al += (C2.alert - al) * Math.min(1, dt * 5);
         const A = amp, idle = (1 - Math.min(1, A * 1.5)) * (1 - al * 0.7), ph = cycle, bob = g.bob * A;
-        const gal = isQuad && k === "trot" ? clamp14((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
-        const wk = isQuad && k === "trot" ? 1 - clamp14((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
+        const gal = isQuad && k === "trot" ? clamp15((sp - g.walk * 1.8) / (g.run - g.walk * 1.8 + 1e-3), 0, 1) : 0;
+        const wk = isQuad && k === "trot" ? 1 - clamp15((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;
         const e = Math.min(1, dt * 6);
         bk += (C2.bank - bk) * e;
         pt += (C2.pitch - pt) * e;
+        if (canFlex) flexStep(dt, sp, moving);
         if (flying2) fl += dt * g.flap * (1 - 0.8 * C2.glide);
         if (swimming) sw += dt * (2.2 + sp * 2.6);
         for (let i = 0; i < limbs.length; i++) {
@@ -19582,7 +20277,7 @@ ${K.spin} vrille`);
           rig2.rotation.x = pt;
           pitch = pt;
         } else if (swimming) {
-          const sa = 0.18 + 0.32 * clamp14(sp / g.run, 0, 1);
+          const sa = 0.18 + 0.32 * clamp15(sp / g.run, 0, 1);
           rig2.rotation.y = Math.sin(sw - 1.1) * sa * 0.3;
           rig2.rotation.z = bk;
           rig2.rotation.x = pt;
@@ -19629,7 +20324,7 @@ ${K.spin} vrille`);
           head.rotation.x = hb.x - pitch * 0.8 - gr * 0.85 + (k === "bound" ? -Math.cos(ph) * 0.12 * A : Math.sin(ph * 2) * 0.05 * A) + Math.sin(t * 0.9) * 0.03 * idle;
           const lw = C2.look ? C2.look.w : 0;
           lk += (lw - lk) * Math.min(1, dt * 4);
-          if (C2.look) lyaw += (clamp14(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
+          if (C2.look) lyaw += (clamp15(wrapA(Math.atan2(-(C2.look.x - group.position.x), -(C2.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
           else lyaw -= lyaw * Math.min(1, dt * 4);
           head.rotation.y = hb.y + Math.sin(t * 0.55 + seed) * 0.2 * idle * (1 - gr) * (1 - lk) + lyaw * lk;
           head.rotation.z = hb.z;
@@ -19641,7 +20336,7 @@ ${K.spin} vrille`);
         }
         if (tail) {
           if (swimming) {
-            const sa = 0.18 + 0.32 * clamp14(sp / g.run, 0, 1);
+            const sa = 0.18 + 0.32 * clamp15(sp / g.run, 0, 1);
             tail.rotation.y = Math.sin(sw) * sa * 1.6;
           } else {
             tail.rotation.y = (k === "crawl" ? -Math.sin(ph) * 0.18 * A : Math.sin(ph * 2 - 0.9) * 0.25 * A) + Math.sin(t * 2.4 + seed) * 0.12 * idle;
@@ -19652,6 +20347,10 @@ ${K.spin} vrille`);
         }
       },
       dispose() {
+        if (flexMesh) {
+          flexMesh.geometry.dispose();
+          flexMesh = null;
+        }
         if (batch) batch.dispose();
         if (group.parent) group.parent.remove(group);
       }
@@ -19667,15 +20366,16 @@ ${K.spin} vrille`);
     C2.update(0);
     return C2;
   }
-  var clamp14, wrapA, caches;
+  var clamp15, wrapA, caches;
   var init_creature = __esm({
     "common/creatures/creature.js"() {
       init_geo3();
+      init_flex();
       init_combat();
       init_glb2();
       init_render();
       init_registry();
-      clamp14 = (v, a, b) => v < a ? a : v > b ? b : v;
+      clamp15 = (v, a, b) => v < a ? a : v > b ? b : v;
       wrapA = (a) => {
         while (a > Math.PI) a -= TAU3;
         while (a < -Math.PI) a += TAU3;
@@ -19725,11 +20425,18 @@ ${K.spin} vrille`);
     }
   });
 
+  // common/creatures/path.js
+  var init_path = __esm({
+    "common/creatures/path.js"() {
+    }
+  });
+
   // common/creatures/threats.js
   var TAU8;
   var init_threats = __esm({
     "common/creatures/threats.js"() {
       init_creature();
+      init_path();
       init_registry();
       TAU8 = Math.PI * 2;
     }
@@ -19851,9 +20558,9 @@ ${K.spin} vrille`);
       }
       let cr = null;
       if (!bird2) {
-        const city2 = settlementNear(x, z), cb = city2 ? "city" : CBIOME[biome];
+        const city = settlementNear(x, z), cb = city ? "city" : CBIOME[biome];
         if (!cb) return;
-        if (!city2 && nearestRoad(x, z).d < 12) return;
+        if (!city && nearestRoad(x, z).d < 12) return;
         const opts = FAUNA[cb] || (FAUNA[cb] = listCreatures2({ biome: cb, kind: "animal" }).filter((f2) => !String(f2.id).startsWith("lib_")));
         if (!opts.length) return;
         const f = opts[Math.floor(rnd2() * opts.length)];
@@ -20697,7 +21404,7 @@ ${K.spin} vrille`);
           cur.vehicle = ctx.save.get("vehicle", "vieille");
           cur.color = ctx.save.get("color", "creme");
           const qs = new URLSearchParams(location.search);
-          sky = createSky(ctx, { style: "realistic", dayLengthSec: NIGHT_CYCLE, plan: NIGHT_PLAN, startHour: qs.has("hour") ? +qs.get("hour") : ctx.save.get("hour", 9), weather: qs.get("weather") || "partly", weatherAuto: qs.get("weather") ? false : { minSec: 100, maxSec: 280 }, stars: true, clouds: true, shadows: true });
+          sky = createSky(ctx, { style: "realistic", horizon: { heightAt, sea: SEA }, moonLight: 3, moonHeight: 0.5, dayLengthSec: NIGHT_CYCLE, plan: NIGHT_PLAN, startHour: qs.has("hour") ? +qs.get("hour") : ctx.save.get("hour", 9), weather: qs.get("weather") || "partly", weatherAuto: qs.get("weather") ? false : { minSec: 100, maxSec: 280 }, stars: true, clouds: true, shadows: true });
           eggs = createEggs(ctx);
           const qp = new URLSearchParams(location.search).get("q"), tn = ctx.perf.tier.viewDistance;
           world = createWorld(ctx, { quality: ["max", "standard", "light"].includes(qp) ? qp : tn >= 700 ? "max" : tn >= 400 ? "standard" : "light", hooks: { decorate: (env2, h2) => eggs.draw(env2, h2) } });
@@ -20770,6 +21477,7 @@ ${K.spin} vrille`);
               flying = false;
               cruise = false;
               respawnCar(x, z, yaw, 0);
+              if (sky.horizon) sky.horizon.reset();
               if (mode === "foot") walker.place(x + 3, z, yaw);
               rig.snap();
             }

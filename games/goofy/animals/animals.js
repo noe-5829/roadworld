@@ -1,5 +1,6 @@
 // Groupe de modules (52-animals.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS } from '../engine/shared.js';
+import { alarmHerd, chargeStep } from './herd.js';
 import { addSplat, bleed } from '../fx/fx.js';
 import { $, save } from '../player/player-1.js';
 import { camera, renderer, scene } from '../render/render-1.js';
@@ -16,11 +17,15 @@ let animalTimer = 0.25;
 // Chargement à la demande (~2 Mo par espèce, une ou deux à la fois, jamais tout au démarrage) ; un animal à squelette coûte 4 à 8 appels de rendu : on en garde peu
 // (MAXA) et le module fige puis masque ceux qui sont loin (niveau de détail). Biomes de Goofy : 0 toundra, 1 taïga, 2 plaine, 3 forêt, 4 jungle, 5 savane, 6 désert, 7 badlands, 8 marais, 9 bouleaux.
 const SPECIES_BY_BIOME = [
-  ['lib_wolf', 'lib_husky', 'lib_fox'], ['lib_stag', 'lib_deer', 'lib_wolf', 'lib_fox'], ['lib_cow', 'lib_bull', 'lib_horse', 'lib_horse_white', 'lib_sheep', 'lib_pig', 'lib_zebra'],
+  ['lib_wolf', 'lib_husky', 'lib_fox'], ['lib_stag', 'lib_deer', 'lib_wolf', 'lib_fox'], ['lib_cow', 'lib_bull', 'lib_horse', 'lib_horse_white', 'lib_sheep', 'lib_pig', 'lib_zebra', 'lib_triceratops'],
   ['lib_deer', 'lib_stag', 'lib_fox', 'lib_wolf'], ['lib_fox', 'lib_wolf'], ['lib_horse', 'lib_donkey', 'lib_alpaca', 'lib_zebra', 'lib_llama'],
-  ['lib_donkey', 'lib_alpaca'], ['lib_bull', 'lib_donkey', 'lib_alpaca'], ['lib_deer', 'lib_fox', 'lib_bull'], ['lib_deer', 'lib_stag', 'lib_fox', 'lib_para']
+  ['lib_donkey', 'lib_alpaca', 'lib_stegosaurus'], ['lib_bull', 'lib_donkey', 'lib_alpaca', 'lib_apatosaurus'], ['lib_deer', 'lib_fox', 'lib_bull'], ['lib_deer', 'lib_stag', 'lib_fox', 'lib_para']
 ];
-const HERD = { lib_deer: 3, lib_stag: 2, lib_cow: 3, lib_bull: 2, lib_horse: 3, lib_horse_white: 2, lib_donkey: 2, lib_alpaca: 3, lib_wolf: 2, lib_fox: 2, lib_husky: 2, lib_shiba: 2, lib_sheep: 4, lib_pig: 2, lib_llama: 2, lib_zebra: 3, lib_para: 3 };
+const HERD = { lib_deer: 3, lib_stag: 2, lib_cow: 3, lib_bull: 2, lib_horse: 3, lib_horse_white: 2, lib_donkey: 2, lib_alpaca: 3, lib_wolf: 2, lib_fox: 2, lib_husky: 2, lib_shiba: 2, lib_sheep: 4, lib_pig: 2, lib_llama: 2, lib_zebra: 3, lib_para: 3, lib_triceratops: 2, lib_stegosaurus: 2, lib_apatosaurus: 1 };
+// gros herbivores (décision de Noé) : la voiture les tue ET prend des dégâts. Valeur = dégâts à pleine vitesse (35 m/s et plus) ; moins vite, moins de dégâts.
+const HEAVY = { lib_para: 14, lib_stegosaurus: 24, lib_triceratops: 30, lib_apatosaurus: 45 };
+/** Dégâts infligés à la voiture en écrasant la bête `id` à la vitesse `spd` (0 pour les petites bêtes). */
+export function crushDamage(id, spd) { return HEAVY[id] ? Math.round(HEAVY[id] * clamp(spd / 35, 0.35, 1)) : 0; }
 const LEGACY_ID = { cow: 'lib_cow', bull: 'lib_bull', deer: 'lib_deer', stag: 'lib_stag', horse: 'lib_horse', donkey: 'lib_donkey', alpaca: 'lib_alpaca', fox: 'lib_fox', wolf: 'lib_wolf', husky: 'lib_husky', shiba: 'lib_shiba', sheep: 'lib_sheep', pig: 'lib_pig', llama: 'lib_llama', zebra: 'lib_zebra' };
 
 const sphGeos = new Map();
@@ -45,6 +50,7 @@ export const auraGeo = new THREE.SphereGeometry(1, 14, 10);
 export const auraMats = [null,
   new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }),
   new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending })];
+let herdSeq = 0;                                 // numéro de troupeau (les réactions se propagent entre membres)
 function spawnAnimalHerd() {
   const ang = Math.random() * Math.PI * 2, dist = 55 + Math.random() * 300;
   const x = GS.P.x + Math.cos(ang) * dist, z = GS.P.z + Math.sin(ang) * dist;
@@ -59,6 +65,7 @@ function spawnAnimalHerd() {
   const name = list[Math.floor(Math.random() * list.length)];
   if (!isLoaded(THREE, name)) { ensureLoad(name); return; }            // pas encore chargé : on le demande, l'espèce arrivera au prochain essai
   const n = Math.min(HERD[name] + (Math.random() < 0.7 ? 1 : 0), MAXA - animals.length);
+  const herd = ++herdSeq;
   for (let i = 0; i < n; i++) {
     const m = makeAnimal(name);
     const roll = Math.random(), tier = roll < 0.015 ? 2 : (roll < 0.085 ? 1 : 0);
@@ -74,7 +81,7 @@ function spawnAnimalHerd() {
     }
     scene.add(m.g);
     animals.push({
-      tier, aura, g: m.g, body: m.body, name: m.name, glb: m.glb, legs: m.legs, x: x + (Math.random() - 0.5) * 10, z: z + (Math.random() - 0.5) * 10, y: h,
+      herd, tier, aura, g: m.g, body: m.body, name: m.name, glb: m.glb, legs: m.legs, x: x + (Math.random() - 0.5) * 10, z: z + (Math.random() - 0.5) * 10, y: h,
       yaw: Math.random() * 6.283, tyaw: 0, sp: 0, state: 'idle', t: Math.random() * 4, phase: Math.random() * 6, sc, legsOn: true, n: 0
     });
   }
@@ -82,6 +89,8 @@ function spawnAnimalHerd() {
 
 function removeAnimal(i) { const a = animals[i]; a.glb.dispose(); scene.remove(a.g); animals.splice(i, 1); }
 let prefetched = false;
+// rayon de choc : un gros herbivore (long de 8 à 20 m) se heurte aussi par le flanc, pas seulement près de son centre
+function hitRadius(a) { const r = 2.4 * Math.max(0.8, a.sc); return a.glb && HEAVY[a.glb.id] ? Math.max(r, a.glb.info.length * 0.22) : r; }
 export function updateAnimals(dt) {
   if (!prefetched) { prefetched = true; biomeAt(GS.P.x, GS.P.z); ensureLoad(SPECIES_BY_BIOME[rouletteBiome(Math.random())][0]); }   // UNE espèce en avance (~2 Mo, en arrière-plan) : des bêtes bientôt, sans peser sur le chargement
   animalTimer -= dt;
@@ -96,14 +105,17 @@ export function updateAnimals(dt) {
     {
       const sx = GS.P.x - GS.P.px, sz = GS.P.z - GS.P.pz, l2 = sx * sx + sz * sz;
       const tt = l2 > 1e-6 ? clamp(((a.x - GS.P.px) * sx + (a.z - GS.P.pz) * sz) / l2, 0, 1) : 0;
-      if (GS.P.alt < 3 && pspd > 5 && Math.hypot(GS.P.px + sx * tt - a.x, GS.P.pz + sz * tt - a.z) < 2.4 * Math.max(0.8, a.sc)) { killAnimal(a, pspd); continue; }
+      if (GS.P.alt < 3 && pspd > 5 && Math.hypot(GS.P.px + sx * tt - a.x, GS.P.pz + sz * tt - a.z) < hitRadius(a)) {
+        const dmg = crushDamage(a.glb && a.glb.id, pspd); killAnimal(a, pspd); if (dmg && GS.hurtPlayer) GS.hurtPlayer(dmg, 'monster'); continue; }
     }
-    if (pd < 35 && pspd > 4) {
-      if (a.state !== 'flee') { a.state = 'flee'; a.t = 6; }
+    const charging = chargeStep(a, dt, { pd, dx, dz, speed: Math.hypot(GS.P.vx, GS.P.vz), reach: Math.max(hitRadius(a), a.glb ? a.glb.info.length * 0.45 : 0), onFoot: GS.onFoot }, (d) => { if (GS.hurtPlayer) GS.hurtPlayer(d, 'monster'); });
+    if (charging) { /* la charge pilote le cap et la vitesse */ }
+    else if (pd < 35 && pspd > 4) {
+      if (a.state !== 'flee') { a.state = 'flee'; a.t = 6; alarmHerd(animals, a, GS.P.x, GS.P.z); }
       a.tyaw = Math.atan2(-dx, -dz); a.sp = 8 * a.sc;
     } else if (a.state === 'flee' && (pd > 90 || a.t <= 0)) { a.state = 'idle'; a.sp = 0; a.t = 2; }
-    a.t -= dt;
-    if (a.state !== 'flee' && a.t <= 0) {
+    if (!charging) a.t -= dt;                                        // chargeStep décompte déjà son propre temps
+    if (a.state !== 'flee' && a.state !== 'charge' && a.t <= 0) {
       a.t = 3 + Math.random() * 6;
       if (Math.random() < 0.55) { a.state = 'walk'; a.tyaw = Math.random() * 6.283; a.sp = 1.1 * a.sc; }
       else { a.state = 'idle'; a.sp = 0; }

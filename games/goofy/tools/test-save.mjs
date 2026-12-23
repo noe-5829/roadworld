@@ -49,6 +49,11 @@ t('argent plafonné', migrateProgress({ money: 1e30 }, DEF).money === 1e12);
 const fut = migrateProgress({ v: 99, secret: { a: 1 }, money: 10 }, DEF);
 t('clé inconnue conservée', eq(fut.secret, { a: 1 }));
 t('version future ramenée à la version courante sans casser', fut.v === SAVE_VERSION && fut.money === 10);
+// armes
+t('armes absentes → inventaire vide', eq(migrateProgress({}, DEF).weapons, { owned: [], cur: '' }));
+t('armes abîmées → inventaire vide', eq(migrateProgress({ weapons: 'x' }, DEF).weapons, { owned: [], cur: '' }));
+t('arme choisie non possédée → première possédée', migrateProgress({ weapons: { owned: ['mg'], cur: 'rocket' } }, DEF).weapons.cur === 'mg');
+t('arme rangée le reste', migrateProgress({ weapons: { owned: ['mg'], cur: '' } }, DEF).weapons.cur === '');
 // 7. la source n'est pas modifiée
 const src = { money: 10, step: 2 }, copy = JSON.stringify(src); migrateProgress(src, DEF);
 t('la source reste intacte', JSON.stringify(src) === copy);

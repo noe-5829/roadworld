@@ -276,3 +276,8 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 ## 23 déc. après-midi — lot 86
 - Mesure : un onglet caché met en pause et fait recommencer le jeu en cours (rapport de Noé : Chaos Road et Arcade à 0 image, cause probable).
 - Agents 10 à 15 : listes longues et règle « Longue autonomie ».
+
+## 23 déc. soir — lot 87
+- Fusion des livraisons des agents 1 (villes de loin, forêts allégées, feux), 2 (herbivores, raretés, prix, armes), 5 (ciel, nuit, montagnes), 6 (garage en grille, étoiles), 7 (troupeaux) et 8 (véhicules 08d4).
+- Vérifié : imports, licences, tests de sauvegarde et de prix, démarrage et 1,5 min de conduite par jeu (0 erreur), garage de Chaos Road à l'écran.
+- Pas vu en jeu : charge du tricératops, montagnes lointaines, feux tricolores, nouvelles armes.

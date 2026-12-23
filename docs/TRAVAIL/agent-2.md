@@ -31,3 +31,43 @@ Correction : `main` contient **Goofy v17 stable** (monde dans `games/goofy/world
 9. Chargement ≤ 10 s, pas d'overlay, fluidité d'abord.
 **C. Migration**
 10. Reprends la migration sur `goofy-common-world` : routes continues, sol sans trous, voiture jamais hors-route (ce que Noé a refusé). Ne l'envoie sur `main` que si c'est aussi propre que la v17.
+
+## 23 déc. : équilibrage des prix (tâche 1 de la liste du 22 au soir)
+Prix et paliers au même endroit : `games/goofy/economy/prices.js`. Hypothèse : **2 000 $/min au niveau 1** (non mesuré en jeu réel).
+À 1 000 $/min : 1re amélioration 6 min, véhicules toutes les 23 min (médiane), le plus cher à 6 h 19. À 4 000 $/min : 2 min, 6 min, 1 h 35.
+
+```
+=== Gain au niveau 1 : 2 000 $/min ===
+     3 min  amélioration 1                          8 000 $
+     9 min  kart (common)                          17 000 $   (+9 min depuis le véhicule précédent)
+    12 min  blindage                               10 000 $
+    18 min  sedan (common)                         22 000 $   (+9 min depuis le véhicule précédent)
+    21 min  amélioration 2                         11 000 $
+    28 min  taxi (common)                          24 000 $   (+10 min depuis le véhicule précédent)
+    35 min  police_patrol (common)                 25 500 $   (+7 min depuis le véhicule précédent)
+    40 min  mitrailleuse                           20 000 $
+    47 min  glacier (rare)                         25 000 $   (+12 min depuis le véhicule précédent)
+    54 min  buggy (rare)                           27 500 $   (+7 min depuis le véhicule précédent)
+    58 min  amélioration 3                         15 500 $
+    66 min  ambulance (rare)                       33 500 $   (+13 min depuis le véhicule précédent)
+    75 min  truck (rare)                           35 500 $   (+9 min depuis le véhicule précédent)
+    83 min  moteur renforcé                        30 000 $
+    1 h 33  limousine (epic)                       39 000 $   (+17 min depuis le véhicule précédent)
+    1 h 43  camion_militaire (epic)                41 500 $   (+10 min depuis le véhicule précédent)
+    1 h 53  camion_pompiers (epic)                 44 000 $   (+11 min depuis le véhicule précédent)
+    2 h 04  blinde (epic)                          47 000 $   (+11 min depuis le véhicule précédent)
+    2 h 15  lance-roquettes                        45 000 $
+    2 h 25  bolide (mythic)                        40 500 $   (+21 min depuis le véhicule précédent)
+    2 h 38  char (mythic)                          52 500 $   (+13 min depuis le véhicule précédent)
+    2 h 54  police_swat (legendary)                66 500 $   (+16 min depuis le véhicule précédent)
+    3 h 10  monster (legendary)                    66 500 $   (+16 min depuis le véhicule précédent)
+    3 h 24  canon automatique                      60 000 $
+    4 h 24  Bolide X                              250 000 $
+  → 1re amélioration : 3 min · véhicules : écart médian 11 min (de 7 à 21) · véhicule le plus cher à 3 h 10
+
+Catalogue complet : 30 véhicules = 1 046 000 $ (hors parcours : le reste s'achète après ou à la place).
+```
+Armes (`player/weapons.js`, pas encore fusionné le 23) : voir `LIVRAISON.md`.
+
+## 23 déc. : tâches 2 à 5 de la liste du 22 au soir
+2 fait (nom + récompense des dinosaures, `DINO_REWARD`) · 3 fait côté cœur (`MYTHIC_IDS`, `tools/test-prix.mjs`, demande `mythic` au catalogue) · 4 fait (`player/commands.js`) · 5 en attente d'une demande de l'agent 14. Liste finie.

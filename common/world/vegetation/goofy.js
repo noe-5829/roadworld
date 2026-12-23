@@ -3,6 +3,7 @@
 import { mulberry32, gh2, roulette, biomeWeights, clamp, B_TUNDRA, B_TAIGA, B_PLAINS, B_FOREST, B_JUNGLE, B_SAVANNA, B_DESERT, B_BADLANDS, B_SWAMP, B_BIRCH, LIFT } from '../relief.js';
 import { nearestRoad, roadAllowed, settlementNear, settlementWeight } from '../roads.js';
 import { SEA } from '../shape.js';
+import { treeLod, LOD_KINDS } from '../models/tree-lod.js';
 
 const G = 2.2, lg = (v) => Math.pow(v, G);
 
@@ -136,14 +137,31 @@ export function scatterGoofy(env, h, density, G_T) {
   const ex = env.excl, ok = (x, z) => { for (let e = 0; e < ex.length; e += 3) { const dx = x - ex[e], dz = z - ex[e + 1]; if (dx * dx + dz * dz < ex[e + 2] * ex[e + 2]) return false; } return true; };
   const hAt = (x, z) => {
     const fi = (x - x0) / STEP, fj = (z - z0) / STEP, i = clamp(Math.floor(fi), 0, N - 1), j = clamp(Math.floor(fj), 0, N - 1), u = fi - i, v = fj - j;
-    const A = h(i, j), B = h(i + 1, j), C = h(i, j + 1);
-    return u + v <= 1 ? A + (B - A) * u + (C - A) * v : h(i + 1, j + 1) + (B - h(i + 1, j + 1)) * (1 - v) + (C - h(i + 1, j + 1)) * (1 - u);
+    const A = h(i, j), B = h(i + 1, j), C = h(i, j + 1), D = h(i + 1, j + 1);
+    if (((i + j) & 1) === 0) return u >= v ? A + (B - A) * u + (D - B) * v : A + (C - A) * v + (D - C) * u;       // mêmes diagonales que le sol dessiné (cell.js)
+    return u + v <= 1 ? A + (B - A) * u + (C - A) * v : D + (C - D) * (1 - u) + (B - D) * (1 - v);
+  };
+  // pose un objet bas et large (rocher, souche, tronc) sur son point d'appui le plus bas : rien ne dépasse dans le vide sur une pente.
+  // w, l : demi-largeur et demi-longueur de l'emprise (l le long de l'axe z du modèle)
+  const sit = (x, z, y, w, l, yaw, max) => {
+    const cs = Math.cos(yaw), sn = Math.sin(yaw);
+    let low = y;
+    for (const [a, c] of [[-w, -l], [w, -l], [-w, l], [w, l]]) low = Math.min(low, hAt(x + a * cs + c * sn, z - a * sn + c * cs));
+    return Math.max(low, y - max);                                              // bord de falaise : on n'enterre pas l'objet en entier
   };
   const near = (x, z, margin) => { const r = nearestRoad(x, z); if (r.d < r.half + margin && roadAllowed(x, z) > 0.2) return true; const s = settlementNear(x, z); return !!(s && settlementWeight(x, z, s) > 0.02); };
   const put = (kind, x, z, y, sx, sy, sz, dy, tint, yaw) => {
     const tp = G_T[kind], m = tp.alt ? tp.alt[Math.floor(gh2(Math.floor(x * 3.1), Math.floor(z * 3.1)) * tp.alt.length)] : tp;     // modèles de la bibliothèque : 3 variantes, choisies par position
-    b.add(m, x - x0, y + dy, z - z0, yaw, sx, sy, tint ? (m.lib ? gtl(tint) : gt(tint)) : null, sz);
+    const c = tint ? (m.lib ? gtl(tint) : gt(tint)) : null, lx = x - x0, lz = z - z0;
+    if (env.far) { b.add(treeLod(m, kind, true), lx, (env.ground ? Math.min(y, env.ground(lx, lz)) : y) + dy, lz, yaw, sx, sy, c, sz); return; }        // vue lointaine : silhouettes
+    // env.vf / env.vl : végétation détaillée / simplifiée, dessinées l'une ou l'autre selon la distance (voir cell.js)
+    const small = kind === 'grass' || kind === 'flower';
+    if (!env.vf || !(small || LOD_KINDS.has(kind))) { b.add(m, lx, y + dy, lz, yaw, sx, sy, c, sz); return; }
+    env.vf.add(m, lx, y + dy, lz, yaw, sx, sy, c, sz);
+    if (!small) env.vl.add(treeLod(m, kind), lx, y + dy, lz, yaw, sx, sy, c, sz);       // herbes et fleurs : invisibles de loin, pas de version lointaine
   };
+  // tirages propres à chaque arbre : un arbre écarté (route, maison) ne décale pas les suivants, la vue lointaine retrouve donc les mêmes arbres
+  const own = (x, z) => mulberry32((gh2(Math.floor(x * 10), Math.floor(z * 10)) * 4294967296) | 0);
   let count = 0;
   for (let t = 0; t < 70 && count < 38; t++) {                                 // arbres
     const x = x0 + rng() * CELL, z = z0 + rng() * CELL, keep = rng(), pick = rng(), kr = rng(), s = 0.75 + rng() * 0.85, ry = rng() * 6.283;
@@ -155,8 +173,9 @@ export function scatterGoofy(env, h, density, G_T) {
     const bi = roulette(pick);
     if (keep > DENS[bi] * 1.25 * density) continue;
     const kind = hg > 38 && bi !== B_DESERT && bi !== B_BADLANDS ? (bi <= B_TAIGA ? 'snowpine' : 'pine') : vegKind(bi, kr);
-    const sc = kind === 'jungle' ? s * 1.15 : (kind === 'cactus' || kind === 'dead' ? 0.7 + rng() * 0.7 : s), syy = sc * (0.9 + rng() * 0.3);
-    put(kind, x, z, y, sc, syy, sc, -0.15, kind === 'dead' ? null : leafTint(bi, rng, kind), ry);
+    const r2 = own(x, z);
+    const sc = kind === 'jungle' ? s * 1.15 : (kind === 'cactus' || kind === 'dead' ? 0.7 + r2() * 0.7 : s), syy = sc * (0.9 + r2() * 0.3);
+    put(kind, x, z, y, sc, syy, sc, -0.15, kind === 'dead' ? null : leafTint(bi, r2, kind), ry);
     env.circles.push(x, z, (kind === 'jungle' ? 0.8 : 0.55) * sc + 0.1, y + G_T[kind].h * syy);
     count++;
   }
@@ -169,9 +188,11 @@ export function scatterGoofy(env, h, density, G_T) {
     const bi = roulette(pick);
     if (bi <= B_TAIGA || keep > 0.4 * density) continue;
     if ((bi === B_JUNGLE || bi === B_SAVANNA || bi === B_DESERT) && v < 0.75) {
-      put('palm', x, z, y, s, s * (0.95 + rng() * 0.3), s, -0.15, leafTint(bi, rng, 'palm'), ry); env.circles.push(x, z, 0.45 * s, y + G_T.palm.h * s); ns++;
+      const r2 = own(x, z);
+      put('palm', x, z, y, s, s * (0.95 + r2() * 0.3), s, -0.15, leafTint(bi, r2, 'palm'), ry); env.circles.push(x, z, 0.45 * s, y + G_T.palm.h * s); ns++;
     } else if (!env.far) {
-      for (let q = 0; q < 3; q++) put('grass', x + (rng() - 0.5) * 2, z + (rng() - 0.5) * 2, y, 1.1, 2.2 + rng() * 1.2, 1.1, -0.05, leafTint(bi, rng, 'grass'), rng() * 6.283);
+      const r2 = own(x, z);
+      for (let q = 0; q < 3; q++) put('grass', x + (r2() - 0.5) * 2, z + (r2() - 0.5) * 2, y, 1.1, 2.2 + r2() * 1.2, 1.1, -0.05, leafTint(bi, r2, 'grass'), r2() * 6.283);
       ns++;
     }
   }
@@ -221,8 +242,9 @@ export function scatterGoofy(env, h, density, G_T) {
     if (keep > (hg > 35 ? 0.55 : ROCKD[bi]) * Math.max(density, 0.5)) continue;
     const tall = bi === B_BADLANDS ? 1.8 + rng() * 2.4 : 1;                    // badlands : pitons rocheux hauts
     const rk = bi <= B_TAIGA || hg > 38 ? 'rockS' : (bi === B_FOREST || bi === B_JUNGLE || bi === B_SWAMP || bi === B_BIRCH) && keep < 0.02 ? 'rockM' : 'rock';       // neige / mousse / roche nue
-    put(rk, x, z, y, s, s * sy * tall, s * sz, -0.25 * s, leafTint(bi, rng, 'rock'), ry); nr++;
-    if (s > 1.4) env.circles.push(x, z, 0.9 * s, y + Math.max(0.6, 1.5 * sy * tall - 0.25) * s);
+    const yr = sit(x, z, y, 0.85 * s, 0.9 * s * sz, ry, 0.6 * s);
+    put(rk, x, z, yr, s, s * sy * tall, s * sz, -0.2 * s, leafTint(bi, rng, 'rock'), ry); nr++;
+    if (s > 1.4) env.circles.push(x, z, 0.9 * s, yr + Math.max(0.6, 1.5 * sy * tall - 0.2) * s);
   }
   for (let t = 0, nl = 0; t < 30 && nl < 8; t++) {                             // souches et troncs couchés (forêts, taïga, marais)
     const x = x0 + rng() * CELL, z = z0 + rng() * CELL, keep = rng(), pick = rng(), s = 0.8 + rng() * 0.7, ry = rng() * 6.283, kd = rng();
@@ -232,7 +254,8 @@ export function scatterGoofy(env, h, density, G_T) {
     const bi = roulette(pick);
     if (keep > LOGD[bi] * density) continue;
     const kind = bi <= B_TAIGA ? 'snowstump' : (kd < 0.5 ? 'stump' : 'log');
-    put(kind, x, z, y, s, s, s, -0.05, null, ry); nl++;
-    if (kind === 'stump') env.circles.push(x, z, 0.6 * s, y + 0.7 * s);
+    const yl = kind === 'log' ? sit(x, z, y, 0.4 * s, 1.5 * s, ry, 0.5 * s) : sit(x, z, y, 0.8 * s, 0.65 * s, ry, 0.4 * s);
+    put(kind, x, z, yl, s, s, s, -0.08, null, ry); nl++;
+    if (kind === 'stump') env.circles.push(x, z, 0.6 * s, yl + 0.7 * s);
   }
 }

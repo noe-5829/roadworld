@@ -43,6 +43,8 @@ export function migrateProgress(raw, defaults = {}) {
   s.eggs = Array.isArray(s.eggs) ? [...new Set(s.eggs.filter(e => typeof e === 'string' || Number.isFinite(e)))].slice(0, 500) : [];
   const st = s.stunts && typeof s.stunts === 'object' && !Array.isArray(s.stunts) ? s.stunts : {};
   s.stunts = { jumps: int(st.jumps, 0, 0, 1e9), bails: int(st.bails, 0, 0, 1e9), bestTrick: int(st.bestTrick, 0, 0, 1e9), bestAir: num(st.bestAir, 0, 0, 1e4), bestHeight: int(st.bestHeight, 0, 0, 1e5), bestStreak: int(st.bestStreak, 0, 0, 1000) };
+  const wp = s.weapons && typeof s.weapons === 'object' && !Array.isArray(s.weapons) ? s.weapons : {}, owned = strs(wp.owned);
+  s.weapons = { owned, cur: owned.includes(wp.cur) ? wp.cur : (wp.cur === '' ? '' : owned[0] || '') };     // '' = arme rangée
   s.v = SAVE_VERSION;
   return s;
 }
