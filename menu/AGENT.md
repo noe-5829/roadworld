@@ -5,7 +5,7 @@ Ce dossier fait partie de la mission 2 : l'API de l'interface est décrite dans 
 ## Contenu
 | Fichier | Rôle |
 |---|---|
-| `index.html`, `menu.css`, `menu.js` | **Menu principal** : trois tuiles (Libre, Goofy, Arcade) de même grille, chacune avec ses couleurs (`data-theme`), bouton « Réglages » (même écran que dans le jeu), touches 1/2/3, ←/→, Entrée. Tient sans défilement à 1280×720 ; une colonne sous 960 px. |
+| `index.html`, `menu.css`, `menu.js` | **Menu principal** : trois tuiles (Libre, Chaos Road, Arcade) de même grille, chacune avec ses couleurs (`data-theme`), en haut « Jouer hors connexion », « Télécharger le zip » et « Réglages » (logique des deux premiers : `../offline.js`), touches 1/2/3, ←/→, Entrée. Tient sans défilement à 1280×720 ; une colonne sous 960 px. |
 | `jeux.json` | **Adresses des jeux**, relatives à la racine du dépôt. Une `"note"` ajoute une étiquette sur la tuile. Sans ce fichier (ouverture sans serveur), les liens écrits dans la page restent. |
 | `make_racine.py` → `index-racine.html` | La même page avec les chemins corrigés pour la **racine** du dépôt. Le chef lance `python3 menu/make_racine.py` puis copie `menu/index-racine.html` vers `index.html`. `menu.css`, `menu.js`, `jeux.json` et `icon/` restent dans `menu/`. |
 | `vitrine.html` + `vitrine.js` | **Banc d'essai visuel** : HUD arcade/libre/goofy/minimal avec valeurs de test, billets, pause, réglages, commandes, chargement, toast, modale, fin de partie, fiches, garage (faux contexte, aucun jeu, aucune 3D). Boutons en bas ; `?d=garage` ouvre directement un élément. |

@@ -1,8 +1,12 @@
-# Noé : ce qu'il te reste à répondre (22 déc. au soir)
+# Noé : ce qu'il te reste à répondre (23 déc.)
 
 Écris après « Réponse : ». Un mot suffit. Tout le reste est décidé.
 
 ## Questions
+
+**0. Agents 3, 4 et 10 à 15.** Je n'ai reçu aucun zip d'eux. Tu les as lancés ?
+a) oui, ils travaillent  b) non, fais leurs tâches toi-même  c) je les lance aujourd'hui
+Réponse :
 
 **1. Libre et Chaos Road sur la même carte.** Tu as dit que tu voulais que les deux jeux soient sur la même carte avec seulement le jeu qui change. La première tentative était très buguée. On la refait quand ?
 a) maintenant, avec un agent dédié, dans une version à part que tu testes avant
@@ -26,14 +30,15 @@ Réponse :
 - Libre : il est plus léger ; les ombres te vont ?
 - Chaos Road la nuit : on voit mieux avec la lune ?
 - Flèches : figures en l'air ; Z Q S D pour conduire.
-- Arcade : le camion-citerne explose ?
+- Page d'accueil : nouveaux boutons et nouveau fond.
 - Animaux de ferme et dinosaures : ils marchent dans le bon sens ?
 Réponse :
 
 ## À faire une fois (5 minutes)
-Ouvre https://noe-5829.github.io/roadworld/admin/
-1. Onglet « Test de cette machine » : « Lancer la mesure », puis « Télécharger le rapport ». Envoie-moi le fichier.
-2. Onglet « Jeux et outils » : « Mesure de fluidité ». Copie le texte qui s'affiche à la fin et envoie-le moi.
+Ouvre https://noe-5829.github.io/roadworld/admin/ puis l'onglet « Test de cette machine » : « Tout mesurer ». Laisse l'onglet au premier plan. Un fichier se télécharge à la fin : envoie-le moi.
+
+## Images des cartes (quand tu veux)
+Le texte à donner à ton générateur d'images est dans `menu/IMAGES-CARTES.md`.
 
 ## Ce que j'ai décidé à ta place (réponds seulement si tu n'es pas d'accord)
 - Largeur des routes inchangée ; pas de ponts pour l'instant.
