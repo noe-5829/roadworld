@@ -133,7 +133,9 @@ const startMsg = (a) => `Tu es l'agent ${a.n} du projet Road World (trois jeux d
 3. Commence la première tâche non faite, sans attendre de confirmation. Teste vraiment (captures d'écran, 0 erreur).
 4. Livre un zip léger (seulement les fichiers modifiés ou nouveaux) avec LIVRAISON.md pour le chef. Nom : agent-${a.n}_(ce-que-tu-as-fait)_AAAA-MM-JJ_HHhMM.zip
 5. Termine par un seul bloc court pour Noé : fait / pas fait / questions.
-6. Puis relis ton fichier sur le dépôt et enchaîne avec la tâche suivante.`;
+6. Puis relis ton fichier sur le dépôt et enchaîne avec la tâche suivante.
+
+Tu travailles longtemps et seul : n'attends jamais de réponse et ne t'arrête pas (voir « Longue autonomie » dans LIRE-EN-PREMIER.md).`;
 const goMsg = (a) => `${a.note ? a.note + ' ' : ''}git pull, puis lis docs/CONSIGNES/agent-${a.n}.md et enchaîne avec la première tâche non faite, sans t'arrêter. Livre un zip nommé agent-${a.n}_(description)_AAAA-MM-JJ_HHhMM.zip.`;
 
 async function copy(btn, text) {

@@ -272,3 +272,7 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 23 déc. — lot 85
 - Vitesse de Libre (fait par le chef) : environ 135 km/h sur route (avant : 334 km/h en 1,5 s), accélérateur progressif, Tab ou Maj pour pousser jusqu'à environ 250 km/h. Le turbo et les plaques de vitesse passent désormais par les réglages de la physique (l'ancienne écriture de la vitesse était ignorée).
+
+## 23 déc. après-midi — lot 86
+- Mesure : un onglet caché met en pause et fait recommencer le jeu en cours (rapport de Noé : Chaos Road et Arcade à 0 image, cause probable).
+- Agents 10 à 15 : listes longues et règle « Longue autonomie ».
