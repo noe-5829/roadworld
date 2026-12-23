@@ -23,7 +23,7 @@ function commandsNode(list) {
 }
 
 export function createPause(ctx, overlays) {
-  let el = null, card = null, tabBar = null, body = null, current = 'reprendre';
+  let el = null, card = null, tabBar = null, body = null, title = null, quit = null, current = 'reprendre';
 
   function setTab(id) {
     current = id;
@@ -57,7 +57,7 @@ export function createPause(ctx, overlays) {
         html: icon(t.ic), text: t.label, on: { click: () => (t.action ? ctx.resume() : setTab(t.id)) },
       })));
     body = h('div', { class: 'm-pause-body' });
-    const quit = h('button', {
+    quit = h('button', {
       class: 'rw-btn rw-btn--danger rw-btn--small m-pause-quit', attrs: { type: 'button' }, html: icon('exit'), text: 'Quitter',
       on: { click: () => overlays.modal({
         title: 'Quitter ?', body: 'La partie est sauvegardée automatiquement. Tu retournes au menu principal.',
@@ -65,7 +65,7 @@ export function createPause(ctx, overlays) {
       }) },
     });
     card = h('div', { class: 'rw-card rw-pause', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Pause' } },
-      h('h1', { class: 'rw-title', text: 'Pause' }), tabBar, body, quit);
+      (title = h('h1', { class: 'rw-title', text: 'Pause' })), tabBar, body, quit);
     el = h('div', { class: 'rw-screen rw-dim' }, card);
     arrowNav(card);
     root().appendChild(el);
@@ -77,6 +77,7 @@ export function createPause(ctx, overlays) {
       if (!el) build();
       el.hidden = false;
       tabBar.hidden = false;                 // openSettings() la masque : on la rend toujours à la pause
+      title.textContent = 'Pause'; quit.hidden = false;
       setTab(null);
     },
     close() { if (el) el.hidden = true; },
@@ -86,6 +87,7 @@ export function createPause(ctx, overlays) {
       el.hidden = false;
       card.classList.add('rw-panel-wide');
       tabBar.hidden = true;                  // hors pause : pas d'onglets (et on ne les détruit pas : la vraie pause en a besoin)
+      title.textContent = 'Réglages'; quit.hidden = true;           // depuis l'accueil : ce n'est pas une pause, rien à quitter
       clear(body);
       body.append(buildSettings(ctx, () => { if (onClose) { el.hidden = true; onClose(); } else this.open(); }, () => { this.open(); setTab('commandes'); }));
     },
