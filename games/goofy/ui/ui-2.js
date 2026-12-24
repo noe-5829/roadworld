@@ -7,7 +7,7 @@ import { FOOT_SPRINT, avatar } from '../foot/foot.js';
 import { bleed, clearParticles, flushParticles, puff } from '../fx/fx.js';
 import { $, save, updateVehicleLook } from '../player/player-1.js';
 import { hpFrac, hurtEl } from '../player/player-3.js';
-import { heatStars, syncCops } from '../police/police.js';
+import { heatStars, searching, syncCops } from '../police/police.js';
 import { camera, envDay, hemi, lightDir, renderer, scene, setEnv, skyGroup, sun, updateSky } from '../render/render-1.js';
 import { makeTrafficCar, traffic, wrecks } from '../traffic/traffic.js';
 import { BIOME_NAMES, CH, ROAD_HALF, WATER, clamp, normAngle, roadOffset, surfaceAt, uOrigin } from '../world/world-1.js';
@@ -160,7 +160,7 @@ export function updateHud() {
   if (eg !== lastEggs) { lastEggs = eg; hud.set('help', [{ keys: ['★'], label: GS.levelTxt || '' }].concat(HELP, [{ keys: ['?'], label: 'Œufs de Pâques ' + (GS.eggsTxt || '') }])); }
   const hf = hpFrac();
   hud.set('health', hf);
-  hud.set('wanted', heatStars());
+  hud.set('wanted', { level: heatStars(), searching: searching() });
   const hop = Math.min(0.9, GS.hurtFlash + (hf < 0.25 && !GS.gameOver ? 0.15 + 0.1 * Math.sin(GS.time * 7) : 0));
   if (Math.abs(hop - lastHurtOp) > 0.02) { lastHurtOp = hop; hurtEl.style.opacity = hop.toFixed(2); }
   if (GS.shopDirty) GS.refreshShop();
