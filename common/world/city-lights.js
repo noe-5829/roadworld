@@ -37,6 +37,26 @@ export function phase(ns, t) {
 }
 export const lightState = (dx, dz, t = clock) => phase(Math.abs(dz) > Math.abs(dx), t);
 
+const poleCache = new Map();                                                     // poteaux par ville (évite de les recalculer à chaque image)
+/** Distance (m) jusqu'au feu non vert devant un véhicule placé en (x, z) et roulant vers (hx, hz) ; Infinity s'il peut passer. */
+export function redAhead(x, z, hx, hz, speed = 0) {
+  const s = settlementNear(x, z);
+  if (!s || s.kind !== 'city') return Infinity;
+  const key = s.x + ',' + s.z;
+  let poles = poleCache.get(key);
+  if (!poles) poleCache.set(key, poles = lightPoles(s));
+  let best = Infinity;
+  for (const p of poles) {
+    if (p.dx * hx + p.dz * hz < 0.9) continue;
+    const f = (p.x - x) * p.dx + (p.z - z) * p.dz, lat = Math.abs((p.x - x) * p.dz - (p.z - z) * p.dx);
+    if (f < 1.5 || f > 45 || f >= best || lat > 10) continue;                     // déjà engagé, trop loin, ou feu d'une autre rue
+    const state = lightState(p.dx, p.dz);
+    if (state === 'green' || (state === 'amber' && f < speed * 0.9)) continue;    // orange trop près pour freiner : on passe
+    best = f;
+  }
+  return best;
+}
+
 const COLORS = { red: [[1, 0.12, 0.08], [0.16, 0.03, 0.02]], amber: [[1, 0.65, 0.05], [0.16, 0.1, 0.02]], green: [[0.1, 1, 0.35], [0.02, 0.15, 0.06]] };
 const HEIGHT = { red: 4.22, amber: 3.9, green: 3.58 };
 

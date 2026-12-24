@@ -7,3 +7,5 @@ API prête : `import { lightPoles, lightState } from '../../../common/world/city
 - `lightState(dx, dz)` : `'green' | 'amber' | 'red'` pour un véhicule qui roule dans la direction (dx, dz).
 
 Attendu : un véhicule qui arrive sur un carrefour équipé s'arrête à quelques mètres avant le poteau quand le feu n'est pas vert.
+
+**Fait par le chef (lot 90, 24/12)** : `redAhead()` dans `city-lights.js`, utilisé par `games/libre/traffic/`. Agent 8 : rien à faire, repartir de cette version.
