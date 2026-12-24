@@ -33,8 +33,8 @@ const spark = (x, y, z, s, life, r, g, b) => GS.pt(GS.fire, x, y, z, 0, 0, 0, s,
 function shootMG(o) {
   const t = aimTarget(o), j = () => (Math.random() - 0.5) * 0.8;
   const ex = t ? t.x + j() : o.x + o.fx * 60 + j() * 3, ey = t ? t.y + j() : o.y + j(), ez = t ? t.z + j() : o.z + o.fz * 60 + j() * 3;
-  spark(o.x, o.y, o.z, 0.3, 0.06, 1, 0.75, 0.3);
-  for (let i = 1; i <= 5; i++) { const u = i / 6 + Math.random() * 0.08; spark(o.x + (ex - o.x) * u, o.y + (ey - o.y) * u, o.z + (ez - o.z) * u, 0.1, 0.07, 1, 0.9, 0.5); }
+  spark(o.x, o.y, o.z, 0.45, 0.08, 1, 0.75, 0.3);
+  for (let i = 1; i <= 5; i++) { const u = i / 6 + Math.random() * 0.08; spark(o.x + (ex - o.x) * u, o.y + (ey - o.y) * u, o.z + (ez - o.z) * u, 0.28, 0.1, 1, 0.85, 0.3); }
   if (!t) return;
   if (t.kind === 'cop') hurtCop(t.ref, 5);
   else if (t.kind === 'officer') hurtOfficer(t.ref, 5, 'cannon');
@@ -96,12 +96,37 @@ export function buyWeapon(id) {
   GS.money -= w.price; GS.setMoney(); giveWeapon(id); host.ctx.ui.toast(w.name + ' installée · G pour tirer', { kind: 'good', duration: 2400 }); return true;
 }
 
+// l'arme équipée est montée sur le toit (sans elle, on ne voit pas d'où partent les tirs)
+let mount = null, mountId = '';
+function paintMount(w) {
+  const g = GS.veh && GS.veh.group, id = w ? w.id : '';
+  if (!g || (id === mountId && (!mount || mount.parent === g))) return;
+  if (mount && mount.parent) mount.parent.remove(mount);
+  mount = null; mountId = id;
+  if (!w) return;
+  // hauteur du toit : rayon tiré d'en haut (la boîte englobante compte aussi des éléments cachés, l'arme flottait)
+  g.updateMatrixWorld(true);
+  const from = g.localToWorld(new THREE.Vector3(0, 12, 0.2)), down = g.localToWorld(new THREE.Vector3(0, 0, 0.2)).sub(from).normalize();
+  const shown = o => { for (; o && o !== g; o = o.parent) if (!o.visible) return false; return true; };
+  const meshes = [];
+  g.traverse(o => { if (o.isMesh && shown(o) && !(o.material && o.material.transparent)) meshes.push(o); });   // pas les halos (sprites)
+  const hit = new THREE.Raycaster(from, down, 0, 14).intersectObjects(meshes, false)[0];
+  const roof = hit ? g.worldToLocal(hit.point.clone()).y : 1.5;
+  const dark = new THREE.MeshLambertMaterial({ color: 0x2b2f36 }), metal = new THREE.MeshLambertMaterial({ color: 0x8d949e }), red = new THREE.MeshLambertMaterial({ color: 0xac1f1d });
+  const part = (sx, sy, sz, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.castShadow = true; mount.add(b); };
+  mount = new THREE.Group();
+  part(0.5, 0.16, 0.5, 0, 0.08, 0, dark);                                   // socle
+  if (id === 'mg') { part(0.42, 0.28, 0.55, 0, 0.3, 0.05, dark); for (const x of [-0.1, 0.1]) part(0.09, 0.09, 1.0, x, 0.34, -0.65, metal); }
+  else for (const x of [-0.24, 0.24]) { part(0.36, 0.36, 1.25, x, 0.34, -0.1, dark); part(0.22, 0.22, 0.2, x, 0.34, -0.78, red); }
+  mount.position.set(0, roof - 0.04, 0.2); g.add(mount);
+}
+
 function paintHud(w) {
   const txt = w ? w.name + '  ' + Math.floor(ammo[w.id]) + ' / ' + w.max + '  ·  G' : '';
   if (txt === shown) return; shown = txt;
   if (!el) {
     el = document.createElement('div'); el.id = 'weapon-hud';
-    el.style.cssText = 'position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;pointer-events:none;padding:6px 10px;background:rgba(20,16,30,.7);color:#fff;font-family:inherit;font-size:13px;white-space:pre';
+    el.style.cssText = 'position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;pointer-events:none;padding:8px 12px;background:var(--rw-night,#171d26);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-ink,#12120e);font-family:var(--rw-font-text,inherit);font-size:15px;white-space:pre';
     document.body.appendChild(el);
   }
   el.textContent = txt; el.style.display = txt ? 'block' : 'none';
@@ -119,9 +144,10 @@ export function updateWeapons(dt) {
     if (cool <= 0) {
       cool = 1 / w.rate; ammo[w.id] -= 1;
       const P = GS.P, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
-      w.shoot({ x: P.x + fx * 2.2, y: (P.y || 0) + 1.1, z: P.z + fz * 2.2, fx, fz });
+      w.shoot({ x: P.x + fx * 2.2, y: (P.y || 0) + 1.9, z: P.z + fz * 2.2, fx, fz });
     }
   }
   if (idle > 0.6) for (const W of WEAPONS) ammo[W.id] = Math.min(W.max, ammo[W.id] + W.regen * dt);
   paintHud(w);
+  paintMount(ownsWeapon(I.cur) ? byId(I.cur) : null);                       // reste sur le toit même à pied
 }
