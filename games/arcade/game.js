@@ -254,7 +254,7 @@ const biomeColor = (x, z) => ({ city: '#8f8a7a', suburb: '#5f8f4f', country: '#4
 
 function hud(dt) {
   const h = ctx.ui.hud, v = S.player.vehicle, p = S.player.person;
-  h.set('score', S.run.score); h.set('wanted', S.wanted.level);
+  h.set('score', S.run.score); h.set('wanted', { level: S.wanted.level, searching: S.wanted.sinceCrime > 4 && S.police.nearestDist() > 60 });
   if (v) { h.set('health', Math.max(0, v.hp / v.maxHp)); h.set('speed', Math.round(Math.abs(v.speed) * 3.6)); h.set('nitro', v.nitro); }
   else if (p) { h.set('health', Math.max(0, p.hp / S.player.maxHp)); h.set('speed', null); }
   const slots = JSON.stringify([v ? Math.round((1 - v.nitro) * 20) : 20, S.items.repair]);

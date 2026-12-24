@@ -35,6 +35,10 @@ const COP_TYPES = {
 };
 
 export function heatStars() { let s = 0; for (let i = 0; i < STAR_AT.length; i++) if (GS.heat >= STAR_AT[i]) s = i + 1; return s; }
+// La police t'a perdu : plus de crime depuis 4 s et aucune voiture à moins de 70 m (les étoiles clignotent).
+export function searching() {
+  return GS.heat > 0 && GS.time - GS.lastCrime > 4 && !cops.some(c => !c.dead && c.state !== 'abandon' && c.dist < 70);
+}
 function heatAdd(n, why) {
   if (!GOOFY.POLICE_STARS || GS.cheat.nopolice) return;
   n *= GS.heatK || 1;                                    // la difficulté monte avec le niveau                       // interrupteur de Noé : config.js (false = plus d'étoiles, plus de poursuite)
