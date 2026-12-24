@@ -75,9 +75,11 @@ export function createHorizon(ctx, opts = {}) {
       }
       started = true; mesh.visible = built >= NR;
       geo.attributes.position.needsUpdate = true;
-      const lk = 0.28 + 0.72 * clamp(daylight, 0, 1);
+      const lk = 0.28 + 0.72 * clamp(daylight, 0, 1), alt = ss(90, 420, cam.y);
       for (let r = 0; r < NR; r++) {
-        const D = ROWS[r], f = 1 - (0.36 - 0.35 * Math.exp(-(D - 420) / 1900)) * visibility;   // part de brume : 0,99 au bord du terrain chargé (raccord invisible) → 0,64 très loin (silhouettes douces)
+        const D = ROWS[r], low = 0.36 - 0.35 * Math.exp(-(D - 420) / 1900);
+        // vu d'en haut, le terrain chargé est loin : plus besoin de s'y raccorder, le relief garde ses couleurs
+        const high = 0.82 - 0.4 * (D / ROWS[NR - 1]), f = 1 - (low + (high - low) * alt) * visibility;   // part de brume : 0,99 au bord du terrain chargé (raccord invisible) → 0,64 très loin (silhouettes douces)
         for (let i = 0; i <= AZ; i++) {
           const v = r * (AZ + 1) + i, c = land(hs[v], tmp), o = v * 3;
           col[o] = toOut(c[0] * lk + (fog.r - c[0] * lk) * f);

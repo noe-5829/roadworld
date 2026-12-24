@@ -281,3 +281,7 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 - Fusion des livraisons des agents 1 (villes de loin, forêts allégées, feux), 2 (herbivores, raretés, prix, armes), 5 (ciel, nuit, montagnes), 6 (garage en grille, étoiles), 7 (troupeaux) et 8 (véhicules 08d4).
 - Vérifié : imports, licences, tests de sauvegarde et de prix, démarrage et 1,5 min de conduite par jeu (0 erreur), garage de Chaos Road à l'écran.
 - Pas vu en jeu : charge du tricératops, montagnes lointaines, feux tricolores, nouvelles armes.
+
+## 24 déc. — lot 88
+- Horizon en altitude : relief, lacs et neige visibles (avant le lot 87 : rien ; après : très délavé).
+- Vérifié : la mesure de la page admin recommence bien quand on quitte l’onglet.
