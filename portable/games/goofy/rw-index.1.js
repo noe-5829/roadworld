@@ -4816,9 +4816,10 @@ void main() {
         started = true;
         mesh.visible = built2 >= NR;
         geo.attributes.position.needsUpdate = true;
-        const lk = 0.28 + 0.72 * clamp4(daylight, 0, 1);
+        const lk = 0.28 + 0.72 * clamp4(daylight, 0, 1), alt = ss2(90, 420, cam.y);
         for (let r = 0; r < NR; r++) {
-          const D = ROWS[r], f = 1 - (0.36 - 0.35 * Math.exp(-(D - 420) / 1900)) * visibility;
+          const D = ROWS[r], low = 0.36 - 0.35 * Math.exp(-(D - 420) / 1900);
+          const high = 0.82 - 0.4 * (D / ROWS[NR - 1]), f = 1 - (low + (high - low) * alt) * visibility;
           for (let i = 0; i <= AZ; i++) {
             const v = r * (AZ + 1) + i, c = land(hs[v], tmp), o = v * 3;
             col[o] = toOut(c[0] * lk + (fog.r - c[0] * lk) * f);

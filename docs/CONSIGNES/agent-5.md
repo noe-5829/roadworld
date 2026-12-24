@@ -13,3 +13,6 @@ Fusionné : brume raccordée au ciel, nuit avec la lune, météo par biome. Noé
 4. Menu triche de Libre (`games/libre/cheats/`) : passe-le à l'agent 13.
 
 Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-5_(description)_AAAA-MM-JJ_HHhMM.zip`.
+
+## 23-24 déc. (chef) — à reprendre
+- Horizon vu d’en haut : le chef a renforcé les couleurs au-dessus de 90 m (`common/sky/horizon.js`, lot 88). Le relief reste très grossier près de la voiture : affiner les premières rangées quand on vole (sans dépasser 1 appel de rendu), et faire apparaître les routes et les forêts au loin.
