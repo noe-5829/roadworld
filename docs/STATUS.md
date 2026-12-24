@@ -289,3 +289,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 ## 24/12, lots 89 et 90
 - Chaos Road et Arcade : les étoiles clignotent quand la police vous a perdu.
 - Libre : le trafic s’arrête aux feux rouges des villes.
+
+## 24/12, lot 91
+- Libre : menu Triche refait au style du jeu, tout tient à l’écran (agent 10 : partir de cette version de `games/libre/cheats/`).

@@ -13,34 +13,35 @@ export function createCheats(ctx, api) {
   const say = (t) => { if (msg) msg.textContent = t; };
   function btn(text, onClick) {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'rw-btn rw-btn--small'; b.textContent = text; b.style.margin = '3px';
+    b.type = 'button'; b.className = 'rw-btn rw-btn--small rw-btn--dark'; b.textContent = text; b.style.margin = '0 8px 8px 0';
     b.addEventListener('click', onClick); return b;
   }
   function group(title, buttons) {
-    const g = document.createElement('div'); g.style.margin = '10px 0';
-    const h = document.createElement('div'); h.textContent = title; h.style.cssText = 'font-weight:700;margin-bottom:4px'; g.append(h, ...buttons); return g;
+    const g = document.createElement('div'); g.style.margin = 'var(--u) 0 0';
+    const h = document.createElement('div'); h.textContent = title; h.style.cssText = 'color:var(--rw-yellow);font-size:calc(var(--u) * 1.8);margin-bottom:8px'; g.append(h, ...buttons); return g;
   }
   function build() {
     root = document.createElement('div'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Menu triche');
-    root.style.cssText = 'position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-family:inherit';
+    root.style.cssText = 'position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(18,18,14,.7);font-family:var(--rw-font-text)';
     const card = document.createElement('div');
-    card.style.cssText = 'background:#fff;color:#1d2433;border-radius:12px;padding:14px 18px;max-width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)';
-    const title = document.createElement('div'); title.textContent = 'Triche'; title.style.cssText = 'font-size:1.25em;font-weight:800';
+    card.style.cssText = 'background:var(--rw-night);color:var(--rw-paper);border:4px solid var(--rw-ink);box-shadow:8px 8px 0 var(--rw-ink);padding:calc(var(--u) * 2) calc(var(--u) * 2.4);width:min(calc(var(--u) * 86), 94vw);max-height:94vh;overflow:auto';
+    const title = document.createElement('div'); title.textContent = 'Triche'; title.style.cssText = 'font-size:calc(var(--u) * 3)';
     const weather = group('Météo', [...WEATHER.map(([k, t]) => btn(t, () => { api.sky().weather.auto(false); api.sky().weather.set(k, { duration: 6 }); say('Météo : ' + t + '.'); })),
       btn('Automatique', () => { api.auto(); say('Météo automatique (selon le pays traversé).'); })]);
-    slider = document.createElement('input'); slider.type = 'range'; slider.min = '0'; slider.max = '24'; slider.step = '0.25'; slider.style.cssText = 'width:100%';
-    label = document.createElement('div'); label.style.cssText = 'text-align:center;font-weight:700';
+    slider = document.createElement('input'); slider.type = 'range'; slider.min = '0'; slider.max = '24'; slider.step = '0.25'; slider.style.cssText = 'width:100%;margin:8px 0 12px;accent-color:var(--rw-yellow)';
+    label = document.createElement('div'); label.style.cssText = 'text-align:center;font-size:calc(var(--u) * 2)';
     slider.addEventListener('input', () => { api.sky().setTime(+slider.value % 24); label.textContent = fmtH(+slider.value % 24); });
     const hour = group('Heure', [label, slider, ...HOURS.map(([h, t]) => btn(t, () => { api.sky().setTime(h); slider.value = h; label.textContent = fmtH(h); say('Heure : ' + fmtH(h) + '.'); }))]);
-    const places = group('Se balader (la voiture est déplacée, le monde se charge d’abord)', PLACES.map(([t, xz]) => btn(t, async () => {
+    const places = group('Se balader', PLACES.map(([t, xz]) => btn(t, async () => {
       say('Voyage vers : ' + t + '…'); close(); try { await api.teleport(xz); } catch (e) { console.warn('[libre] triche :', e); }
     })));
     const godB = btn('Voiture invincible : non', () => { god = !god; godB.textContent = 'Voiture invincible : ' + (god ? 'oui' : 'non'); godB.setAttribute('aria-pressed', String(god)); say(god ? 'Plus aucun dégât.' : 'Les dégâts reviennent.'); });
     godB.setAttribute('aria-pressed', 'false');
     places.append(godB);
-    msg = document.createElement('div'); msg.style.cssText = 'min-height:1.4em;margin:6px 0;color:#2b6a3a'; msg.setAttribute('aria-live', 'polite');
-    const closeB = btn('Fermer', () => close()); closeB.classList.add('rw-btn--primary');
-    card.append(title, weather, hour, places, msg, closeB); root.append(card);
+    msg = document.createElement('div'); msg.style.cssText = 'min-height:1.4em;margin:6px 0;color:var(--rw-money)'; msg.setAttribute('aria-live', 'polite');
+    const closeB = btn('Fermer', () => close()); closeB.classList.remove('rw-btn--dark'); closeB.style.margin = '0';
+    const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:16px'; head.append(title, closeB);
+    card.append(head, weather, hour, places, msg); root.append(card);
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
     root.addEventListener('click', (e) => { if (e.target === root) close(); });
     document.body.append(root);
