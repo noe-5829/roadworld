@@ -2,6 +2,7 @@
 // grandes routes autour du joueur. Pilotage simple (cap vers un point devant, vitesse régulée, distance de sécurité).
 // Le nombre de voitures suit ctx.perf.tier.maxCars × le facteur d'allègement (thin) : si le jeu rame, on retire des voitures.
 import { createVehicle, createTrafficPicker } from '../../../common/vehicles/index.js';
+import { redAhead } from '../../../common/world/city-lights.js';
 import { LANE_HALF, S, isHwy, roadAllowed, roadTangent, roadX, roadZ } from '../../../common/world/index.js';
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -73,8 +74,10 @@ export function createTraffic(ctx, world) {
         for (const o of cars) if (o !== c) look(o.v.state.x, o.v.state.z);
         look(ps.x, ps.z);
         let tv = c.want * thinSpeed(d2); if (gap < 28) tv = Math.min(tv, Math.max(0, (gap - 8) * 0.6));
+        const red = redAhead(s.x, s.z, hx, hz, Math.abs(s.speed));        // feux des villes : arrêt quelques mètres avant le poteau
+        if (red < Infinity) tv = Math.min(tv, Math.max(0, (red - 3.5) * 0.55));
         const diff = tv - s.speed;
-        c.v.step(dt, { throttle: diff > 0 ? Math.min(1, diff * 0.3) : 0, steer: Math.max(-1, Math.min(1, -err * 1.8)), brake: diff < -1.5 ? Math.min(1, -diff * 0.15) : 0, handbrake: false, nitro: false, jump: false });
+        c.v.step(dt, { throttle: diff > 0 ? Math.min(1, diff * 0.3) : 0, steer: Math.max(-1, Math.min(1, -err * 1.8)), brake: red < 7 && s.speed > 0.3 ? 0.7 : diff < -1.5 ? Math.min(1, -diff * 0.15) : 0, handbrake: red < 7 && Math.abs(s.speed) <= 0.3, nitro: false, jump: false });
         c.v.setHeadlights(night > 0.45);
       }
       // choc avec la voiture du joueur : deux disques de 1,9 m

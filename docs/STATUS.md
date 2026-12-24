@@ -285,3 +285,7 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 ## 24 déc. — lot 88
 - Horizon en altitude : relief, lacs et neige visibles (avant le lot 87 : rien ; après : très délavé).
 - Vérifié : la mesure de la page admin recommence bien quand on quitte l’onglet.
+
+## 24/12, lots 89 et 90
+- Chaos Road et Arcade : les étoiles clignotent quand la police vous a perdu.
+- Libre : le trafic s’arrête aux feux rouges des villes.
