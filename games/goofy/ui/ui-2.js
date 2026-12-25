@@ -104,9 +104,9 @@ export function syncScene(dt) {
       cwy = Math.max(GS.P.y + hgt, surfaceAt(cwx, cwz) + 1.3);
       tx = GS.P.x + cfx * 4; ty = GS.P.y + 1.1; tz = GS.P.z + cfz * 4;
     } else {
-      const dist = 7.5 + spd * 0.02;
+      const big = bulk(), dist = 7.5 + big * 2.8 + spd * 0.02;
       cwx = GS.P.x + cfx * dist; cwz = GS.P.z + cfz * dist;
-      cwy = Math.max(GS.P.y + 2.2, surfaceAt(cwx, cwz) + 1.3);
+      cwy = Math.max(GS.P.y + 2.2 + big * 1.2, surfaceAt(cwx, cwz) + 1.3);
       tx = GS.P.x; ty = GS.P.y + 0.9; tz = GS.P.z;
     }
     camera.position.set(cwx - ox, cwy, cwz - oz);
