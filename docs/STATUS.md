@@ -295,3 +295,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 24/12, lot 92
 - Chaos Road : la mitrailleuse et le lance-roquettes sont visibles sur le toit, tirs plus gros, affichage des munitions au style du jeu. Agents 2 et 10 : partir de cette version de `games/goofy/player/weapons.js`.
+
+## 25/12, lot 94
+- Chaos Road : la caméra recule et monte pour les grands véhicules (bus, camions) ; arme sous le nez de l’hélicoptère. Agents : repartir de `games/goofy/ui/ui-2.js` et `player/weapons.js`.

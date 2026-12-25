@@ -119,6 +119,7 @@ function paintMount(w) {
   if (id === 'mg') { part(0.42, 0.28, 0.55, 0, 0.3, 0.05, dark); for (const x of [-0.1, 0.1]) part(0.09, 0.09, 1.0, x, 0.34, -0.65, metal); }
   else for (const x of [-0.24, 0.24]) { part(0.36, 0.36, 1.25, x, 0.34, -0.1, dark); part(0.22, 0.22, 0.2, x, 0.34, -0.78, red); }
   if (car === 'moto' || car === 'kart') { mount.scale.setScalar(0.55); mount.position.set(0, car === 'moto' ? 0.75 : 0.3, -0.85); }   // pas de toit : à l'avant, pas au-dessus du pilote
+  else if (car === 'heli_police') { mount.scale.setScalar(0.55); mount.position.set(0, 0.15, -1.6); }    // sous le nez, pas dans le rotor
   else mount.position.set(0, roof - 0.04, 0.2);
   g.add(mount);
 }
