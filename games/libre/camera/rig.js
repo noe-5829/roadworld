@@ -47,7 +47,8 @@ export function createCameraRig(ctx, world) {
         cam.position.y += Math.sin(shakeT) * sh; cam.position.x += Math.cos(shakeT * 0.83) * sh * 0.6;
         cam.rotateZ((t.roll || 0) * 0.35);
       } else if (s.mode === 'front') {
-        want.set(t.x - Math.sin(s.camYaw) * 8.5, t.y + 2.6, t.z - Math.cos(s.camYaw) * 8.5);
+        const big = t.big || 0, d = 8.5 + big * 2.8;
+        want.set(t.x - Math.sin(s.camYaw) * d, t.y + 2.6 + big * 1.2, t.z - Math.cos(s.camYaw) * d);
         if (first) cam.position.copy(want); else cam.position.lerp(want, k);
         clampGround(1.0);
         look.set(t.x, t.y + 1.2, t.z); cam.lookAt(look); setFov(64 + Math.min(14, sp * 0.2));
