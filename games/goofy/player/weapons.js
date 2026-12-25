@@ -97,12 +97,12 @@ export function buyWeapon(id) {
 }
 
 // l'arme équipée est montée sur le toit (sans elle, on ne voit pas d'où partent les tirs)
-let mount = null, mountId = '';
+let mount = null, mountId = '', mountCar = '';
 function paintMount(w) {
-  const g = GS.veh && GS.veh.group, id = w ? w.id : '';
-  if (!g || (id === mountId && (!mount || mount.parent === g))) return;
+  const g = GS.veh && GS.veh.group, id = w ? w.id : '', car = save.car;
+  if (!g || (id === mountId && car === mountCar && (!mount || mount.parent === g))) return;
   if (mount && mount.parent) mount.parent.remove(mount);
-  mount = null; mountId = id;
+  mount = null; mountId = id; mountCar = car;
   if (!w) return;
   // hauteur du toit : rayon tiré d'en haut (la boîte englobante compte aussi des éléments cachés, l'arme flottait)
   g.updateMatrixWorld(true);
@@ -118,7 +118,9 @@ function paintMount(w) {
   part(0.5, 0.16, 0.5, 0, 0.08, 0, dark);                                   // socle
   if (id === 'mg') { part(0.42, 0.28, 0.55, 0, 0.3, 0.05, dark); for (const x of [-0.1, 0.1]) part(0.09, 0.09, 1.0, x, 0.34, -0.65, metal); }
   else for (const x of [-0.24, 0.24]) { part(0.36, 0.36, 1.25, x, 0.34, -0.1, dark); part(0.22, 0.22, 0.2, x, 0.34, -0.78, red); }
-  mount.position.set(0, roof - 0.04, 0.2); g.add(mount);
+  if (car === 'moto' || car === 'kart') { mount.scale.setScalar(0.55); mount.position.set(0, car === 'moto' ? 0.75 : 0.3, -0.85); }   // pas de toit : à l'avant, pas au-dessus du pilote
+  else mount.position.set(0, roof - 0.04, 0.2);
+  g.add(mount);
 }
 
 function paintHud(w) {
