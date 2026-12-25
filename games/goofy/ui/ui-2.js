@@ -18,6 +18,20 @@ import { installShop } from '../shop/shop.js';
 
 // ======== ui/80-display.js ========
 // ================= affichage =================
+let bulkOf = null, bulkVal = 0, bulkAt = 0;
+/** Mètres de hauteur du véhicule au-delà d'une voiture ordinaire (mesurés sur ses pièces visibles, revus chaque seconde). */
+function bulk() {
+  const g = GS.veh && GS.veh.group;
+  if (!g) return 0;
+  if (g === bulkOf && GS.time - bulkAt < 1) return bulkVal;
+  bulkOf = g; bulkAt = GS.time;
+  const box = new THREE.Box3(), part = new THREE.Box3();
+  g.updateMatrixWorld(true);
+  g.traverseVisible(o => { if (o.isMesh && !(o.material && o.material.transparent)) box.union(part.setFromObject(o)); });
+  bulkVal = box.isEmpty() ? 0 : Math.min(3, Math.max(0, box.max.y - g.position.y - 2));
+  return bulkVal;
+}
+
 export function syncScene(dt) {
   const ox = Math.round(GS.P.x / 1000) * 1000, oz = Math.round(GS.P.z / 1000) * 1000;
   uOrigin.value.set(ox, oz);
@@ -84,7 +98,8 @@ export function syncScene(dt) {
     const cfx = -Math.sin(GS.camYaw), cfz = -Math.cos(GS.camYaw);
     let cwx, cwz, cwy, tx, ty, tz;
     if (GS.camMode === 1) {
-      const dist = 8.2 + spd * 0.035 + Math.min(GS.P.alt, 200) * 0.05 + (GS.dashing ? 5 : 0), hgt = 2.9 + spd * 0.01 + Math.min(GS.P.alt, 200) * 0.04;
+      const big = bulk();                                                       // bus, camions… : la caméra recule et monte, sinon ils cachent la route
+      const dist = 8.2 + big * 2.8 + spd * 0.035 + Math.min(GS.P.alt, 200) * 0.05 + (GS.dashing ? 5 : 0), hgt = 2.9 + big * 1.5 + spd * 0.01 + Math.min(GS.P.alt, 200) * 0.04;
       cwx = GS.P.x - cfx * dist; cwz = GS.P.z - cfz * dist;
       cwy = Math.max(GS.P.y + hgt, surfaceAt(cwx, cwz) + 1.3);
       tx = GS.P.x + cfx * 4; ty = GS.P.y + 1.1; tz = GS.P.z + cfz * 4;
