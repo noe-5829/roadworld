@@ -276,7 +276,7 @@ export default defineGame({
       const lift = flying && !dead ? (i.down('handbrake') || i.down('jump') ? 1 : 0) - (i.down('down') ? 1 : 0) : undefined;
       car.update(dt, { throttle, steer: dead ? 0 : i.axis('left', 'right'), brake, handbrake: !dead && !flying && i.down('handbrake'), nitro: !dead && i.down('nitro'), fly: flying, lift }, true);
       car.setView(rig.s.mode === 'interior' ? 'interior' : 'exterior');
-      rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed, boost: car.st.boost > 0, roll: car.realism.roll }, mdx, mdy, (p, q) => car.eyePose(p, q));
+      rig.car(dt, { x: vs.x, y: vs.y, z: vs.z, yaw: vs.yaw, pitch: car.st.pitch, roll: car.st.roll, speed: vs.speed, boost: car.st.boost > 0, roll: car.realism.roll, big: Math.max(0, Math.min(3, (car.vehicle.dims ? car.vehicle.dims.height : 0) - 2)) }, mdx, mdy, (p, q) => car.eyePose(p, q));
     } else {
       car.setView('exterior');
       car.update(dt, { throttle: 0, steer: 0, brake: 1, handbrake: true, nitro: false }, false);

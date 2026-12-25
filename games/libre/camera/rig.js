@@ -35,7 +35,8 @@ export function createCameraRig(ctx, world) {
       let dy = t.yaw + s.yawOff - s.camYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
       s.camYaw = first ? t.yaw + s.yawOff : s.camYaw + dy * (1 - Math.exp(-dt * 5));
       if (s.mode === 'back') {
-        const dist = 8 + Math.min(5, sp * 0.07), hgt = 2.9 + Math.min(1.2, sp * 0.02) + s.pitchOff * 3;
+        const big = t.big || 0;                                               // bus, camion : reculer et monter pour voir la route
+        const dist = 8 + big * 2.8 + Math.min(5, sp * 0.07), hgt = 2.9 + big * 1.5 + Math.min(1.2, sp * 0.02) + s.pitchOff * 3;
         want.set(t.x + Math.sin(s.camYaw) * dist, t.y + hgt, t.z + Math.cos(s.camYaw) * dist);
         if (first) cam.position.copy(want); else cam.position.lerp(want, k);
         clampGround(1.0);

@@ -298,3 +298,6 @@ Fusionnés dans `main` : Libre (agent 1, zip 31 = 28 à 31 : **routes continues*
 
 ## 25/12, lot 94
 - Chaos Road : la caméra recule et monte pour les grands véhicules (bus, camions) ; arme sous le nez de l’hélicoptère. Agents : repartir de `games/goofy/ui/ui-2.js` et `player/weapons.js`.
+
+## 25/12, lot 95
+- Libre : la caméra recule et monte avec le bus et le camion.
