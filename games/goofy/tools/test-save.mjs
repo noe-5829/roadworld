@@ -54,6 +54,16 @@ t('armes absentes → inventaire vide', eq(migrateProgress({}, DEF).weapons, { o
 t('armes abîmées → inventaire vide', eq(migrateProgress({ weapons: 'x' }, DEF).weapons, { owned: [], cur: '' }));
 t('arme choisie non possédée → première possédée', migrateProgress({ weapons: { owned: ['mg'], cur: 'rocket' } }, DEF).weapons.cur === 'mg');
 t('arme rangée le reste', migrateProgress({ weapons: { owned: ['mg'], cur: '' } }, DEF).weapons.cur === '');
+// mesure des gains
+t('gains absents → vides', eq(migrateProgress({}, DEF).gains, { sec: 0, total: 0, lv: {}, src: {} }));
+const gd = migrateProgress({ gains: { sec: 'x', total: -5, lv: { 1: [100, 60], 2: 'non' }, src: { Saut: 100, b: null } }, cheated: 'oui' }, DEF);
+t('gains abîmés nettoyés', gd.gains.sec === 0 && gd.gains.total === 0 && eq(gd.gains.lv, { 1: [100, 60] }) && gd.gains.src.Saut === 100 && gd.gains.src.b === 0 && gd.cheated === false);
+// conseils vus
+t('conseils absents → aucun', eq(migrateProgress({}, DEF).tips, {}));
+t('conseils abîmés nettoyés', eq(migrateProgress({ tips: { car: true, x: 'oui', y: false } }, DEF).tips, { car: true }) && eq(migrateProgress({ tips: 'abc' }, DEF).tips, {}));
+// missions
+t('missions absentes → 0', migrateProgress({}, DEF).missions.done === 0);
+t('missions abîmées → 0', migrateProgress({ missions: 'x' }, DEF).missions.done === 0 && migrateProgress({ missions: { done: 7 } }, DEF).missions.done === 7);
 // 7. la source n'est pas modifiée
 const src = { money: 10, step: 2 }, copy = JSON.stringify(src); migrateProgress(src, DEF);
 t('la source reste intacte', JSON.stringify(src) === copy);

@@ -1,4 +1,5 @@
 // Groupe de modules (60-economy.js, 69-easter-eggs.js) : moins de requêtes au chargement. Voir AGENT.md.
+import { addGain, emptyGains } from './gains.js';
 import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { $, save, showHint } from '../player/player-1.js';
@@ -44,6 +45,7 @@ let lastNote = -9;
 function addMoney(n, label) {
   if (GS.levOn) n *= 2;                                         // Bolide X : gains doublés
   GS.money += n; GS.addPoints(n); setMoney(); saveSoon();
+  if (!GS.cheating()) addGain(save.gains || (save.gains = emptyGains()), n, GS.level, label);      // mesure des gains réels (touche J)
   // billets discrets : un seul à la fois, seulement pour un gain notable, près du compteur d'argent (en haut à droite), jamais au milieu de l'écran
   if (n >= 150 && performance.now() / 1000 - lastNote > 2.5) { lastNote = performance.now() / 1000; host.ctx.ui.banknote({ x: innerWidth * 0.9, y: innerHeight * 0.16 }, n); }
   if (label) showHint(label + ' · +' + fmtMoney(n) + ' $', 1200);

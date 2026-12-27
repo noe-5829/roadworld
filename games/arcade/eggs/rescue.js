@@ -3,6 +3,8 @@
 import { createPed, removePed } from '../people/ped.js';
 import { CELL, roadHalf } from '../world/layout.js';
 
+import { belowHud } from '../screens/hudzone.js';
+
 export function createRescue(S) {
   const THREE = S.ctx.THREE, v3 = new THREE.Vector3();
   const mats = { person: new THREE.MeshBasicMaterial({ color: 0x65d69a, transparent: true, opacity: 0.5, depthWrite: false }), hospital: new THREE.MeshBasicMaterial({ color: 0xe24b4b, transparent: true, opacity: 0.5, depthWrite: false }) };
@@ -52,7 +54,7 @@ export function createRescue(S) {
       S.camera.updateMatrixWorld(); v3.set(st.x, 3, st.z).project(S.camera);
       if (!label) { label = document.createElement('div'); label.className = 'ar-beacon-label'; document.getElementById('rw-ui').append(label); }
       const W = window.innerWidth, H = window.innerHeight, behind = v3.z > 1; let sx = (v3.x * 0.5 + 0.5) * W, sy = (-v3.y * 0.5 + 0.5) * H;
-      sx = Math.max(110, Math.min(W - 230, behind ? W - sx : sx)); sy = Math.max(130, Math.min(H - 130, sy));
+      sx = Math.max(110, Math.min(W - 230, behind ? W - sx : sx)); sy = belowHud(sx, Math.max(130, Math.min(H - 130, sy)), 100, 14);
       label.style.left = sx + 'px'; label.style.top = sy + 'px'; label.style.background = st.stage === 'fetch' ? '#2e9e5a' : '#c0392b';
       label.textContent = (st.stage === 'fetch' ? 'PERSONNE ' : 'HÔPITAL ') + Math.round(Math.hypot(st.x - pp.x, st.z - pp.z)) + ' m';
     },

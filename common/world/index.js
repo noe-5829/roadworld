@@ -3,12 +3,17 @@
 // API publique de tout `common/world/` : les jeux n'importent QUE ce fichier. Description et choix de conception : docs/requests/5-monde-commun.md.
 import { createStreamer } from '../render/index.js';
 import { createColliders } from './colliders.js';
-import { createCellBuilder, CELL } from './cell.js';
+import { createCellBuilder, lodGroups, CELL } from './cell.js';
 import { makeTemplates } from './vegetation/templates.js';
 import { makeGoofyTemplates } from './vegetation/goofy.js';
+import { mayHaveFarm } from './fields.js';
 import { createCrops } from './crops.js';
+import { createFadeMaterials, FADE_STEPS, FADE_MS, APPEAR_MS } from './lod-fade.js';
 import { createRoadworks } from './roadworks.js';
 import { createGuardrails } from './guardrails.js';
+import { createVillageLife } from './village-life.js';
+import { createLandmarkLife } from './landmarks.js';
+import { createSeasideLife } from './seaside.js';
 import { createCityLights } from './city-lights.js';
 import { createModels } from './models/index.js';
 import { applyNature, applyLibrary } from './models/nature.js';
@@ -20,6 +25,7 @@ import { roadFeatures, settlementNear } from './roads.js';
 import { createVehicleWorld } from './vehicle-world.js';
 
 // Outils que les jeux utilisent pour lire la carte ou dessiner leurs propres monuments dans une cellule.
+export { redAhead } from './city-lights.js';                        // feux des villes (trafic)
 export { heightAt, biomeOf, normalAt } from './terrain.js';
 export { biomeAt } from './shape.js';
 export { biomeWeights, dominant, BW } from './relief.js';        // climat « pur » (10 biomes, poids mélangés) : Goofy lit le biome ici, sans l'altitude ni les villes
@@ -34,7 +40,7 @@ export const QUALITY = {
   standard: { res: 16, vegetation: 0.7, view: 0.8 },
   light: { res: 12, vegetation: 0.4, view: 0.6 },
 };
-const FEATURES = { ramps: true, pads: true, villages: true, sites: true, vegetation: true, water: true };
+const FEATURES = { ramps: true, pads: true, villages: true, sites: true, vegetation: true, water: true, landmarks: true, seaside: true };
 
 /**
  * @param {object} ctx
@@ -71,6 +77,24 @@ export function createWorld(ctx, opts = {}) {
   };
   world.customProgramCacheKey = () => 'world-detail';
   const windows = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  // la nuit, les fenêtres allumées (rouge du sommet > 0,9) percent le brouillard : une ville se repère de loin à ses lumières
+  const night = { value: 0 };
+  windows.onBeforeCompile = (sh) => {
+    sh.uniforms.uNight = night;
+    const fog = THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor', 'fogColor, fogFactor * (1.0 - 0.7 * uNight * step(0.9, vColor.r))');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(position, 1.0)).xyz;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nif (color.b < 0.25 && uNight < 0.35) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);');   // vitres des maisons (bleu < 0,25) : la nuit seulement
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying vec3 vWp;').replace('#include <fog_fragment>', `
+      { // de loin (150 à 280 m), les bandes allumées deviennent des fenêtres séparées, plus chaudes, certaines éteintes
+        float far = uNight * step(0.9, vColor.r) * smoothstep(150.0, 280.0, length(vWp - cameraPosition));
+        float on = step(0.4, fract(sin(dot(floor(vWp / vec3(3.5, 3.0, 3.5)), vec3(12.9898, 78.233, 37.719))) * 43758.5453));
+        gl_FragColor.rgb *= mix(vec3(1.0), mix(vec3(0.1, 0.11, 0.14), vec3(1.0, 0.8, 0.46), on), far);
+        float dark = step(abs(vColor.r - 0.5) + abs(vColor.g - 0.62) + abs(vColor.b - 0.8), 0.02);   // vitres éteintes (WIN_DARK) : sombres la nuit
+        gl_FragColor.rgb *= mix(1.0, 0.16, uNight * dark);
+      }
+      ` + fog);
+  };
+  windows.customProgramCacheKey = () => 'world-windows';
   const colliders = createColliders(CELL);
   const prebuilt = new Map(), farPre = new Map(), lastCam = { x: 1e9, z: 1e9, n: 0 };                                     // cellules construites d'avance (écran de chargement)
   const templates = makeTemplates();
@@ -79,8 +103,14 @@ export function createWorld(ctx, opts = {}) {
   const gen = { set: 0, nat: 0 };                                // versions des modèles : une cellule construite avant leur arrivée est refaite en jeu
   const state = { thin: 1 };                                      // 1 = tout ; plus bas = moins d'objets (végétation) quand le jeu rame
   const lampSink = { set() {}, drop() {} };                        // le jeu y branche les lampadaires de nuit (common/sky) : set(clé, [x, y, z, …]) / drop(clé)
+  const life = new Map();                                          // cheminées et enclos des cellules proches (village-life.js)
+  const fade = createFadeMaterials(world);                       // fondu des arbres (lod-fade.js)
+  // un triangle sans surface, toujours dessiné : le programme du fondu suit les lumières du moment et n'est jamais compilé en roulant (à-coup)
+  const keepFade = new THREE.Mesh(new THREE.BufferGeometry(), fade[1]);
+  for (const a of ['position', 'normal', 'color']) keepFade.geometry.setAttribute(a, new THREE.BufferAttribute(new Float32Array(9), 3));
+  keepFade.frustumCulled = false; keepFade.receiveShadow = true; ctx.scene.add(keepFade);
   const build = createCellBuilder(ctx, {
-    lamps: lampSink, models, gen: () => gen, thin: () => state.thin, templates, gtemplates, profile, features, materials: { world, windows }, colliders, decorate: hooks.decorate,
+    lamps: lampSink, life, models, gen: () => gen, thin: () => state.thin, templates, gtemplates, profile, features, materials: { world, windows, fade }, colliders, decorate: hooks.decorate,
   });
   const vdist = () => (ctx.perf && ctx.perf.tier && ctx.perf.tier.viewDistance) || 600;
   const ahead = { lead: 0, v: 0, px: 0, pz: 0 };                                                            // anticipation : plus on roule vite, plus on charge loin devant (la voiture va jusqu'à 200 m/s)
@@ -90,7 +120,7 @@ export function createWorld(ctx, opts = {}) {
     cell: CELL,
     get loadRadius() { return nearR(); },
     build(cx, cz) { const k = cx + ',' + cz, p = prebuilt.get(k); if (p) { prebuilt.delete(k); return p; } return build(cx, cz); },
-    onUnload(obj, cx, cz) { colliders.remove(cx, cz); lampSink.drop(cx + ',' + cz); },
+    onUnload(obj, cx, cz) { colliders.remove(cx, cz); lampSink.drop(cx + ',' + cz); life.delete(cx + ',' + cz); },
     maxQueue: 10,
   });
   // vue lointaine : mêmes cellules de 128 m, mais très peu de points, sans objets ni collisions ; légèrement repoussée en profondeur pour ne jamais passer devant le décor détaillé
@@ -109,6 +139,30 @@ export function createWorld(ctx, opts = {}) {
     onLoad(obj, cx, cz) { obj.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); farFix(obj, cx, cz); },
     maxQueue: 6,
   });
+  // Une cellule qui arrive dans la scène n'apparaît pas d'un bloc : elle se dessine par une trame de plus en plus pleine (0,6 s), par-dessus
+  // la vue lointaine qu'elle remplace, ou sur le ciel pour une cellule lointaine.
+  const farFade = createFadeMaterials(farMat, '-far');
+  const keepFar = keepFade.clone(); keepFar.material = farFade[1]; keepFar.frustumCulled = false; keepFar.receiveShadow = false; ctx.scene.add(keepFar);
+  const appearNear = fade.map((m) => fade.map(() => m));          // toutes les plages d'une cellule proche au même palier
+  let fresh = 0;                                                  // cellules en train d'apparaître
+  function appear(now, instant) {
+    fresh = 0;
+    const look = (far) => (obj, cx, cz, visible) => {
+      const u = obj.userData;
+      if (visible && !u.shown) { u.shown = true; if (!instant) u.born = now; }
+      if (!u.born) return;
+      const step = Math.floor((now - u.born) / APPEAR_MS) + 1, done = step > FADE_STEPS || !visible;
+      const mesh = obj.children[0];
+      if (mesh) {
+        const full = mesh.userData.full || (mesh.userData.full = mesh.material);
+        mesh.material = done ? full : far ? farFade[step] : Array.isArray(full) ? appearNear[step] : fade[step];
+      }
+      for (let i = 1; i < obj.children.length; i++) obj.children[i].visible = done;        // les fenêtres arrivent avec les murs finis
+      if (done) { u.born = 0; if (!far) farT = 0; } else fresh++;
+    };
+    streamer.forEachLoaded(look(false));
+    farStreamer.forEachLoaded(look(true));
+  }
   const water = createWater(ctx);
   water.mesh.visible = features.water;
   ctx.scene.add(water.mesh);
@@ -130,7 +184,7 @@ export function createWorld(ctx, opts = {}) {
       const look = (make, penalty) => (obj, cx, cz) => {
         const u = obj.userData, vs = u.genSet || 0, vn = u.genNat || 0;
         if (vs >= g0 && vn >= g1) return;
-        if (vs < g0 && vn >= g1 && !hasSettlement(cx, cz)) { u.genSet = g0; return; }     // aucune route ni maison ici : rien à refaire
+        if (vs < g0 && vn >= g1 && !hasSettlement(cx, cz) && !mayHaveFarm(cx, cz)) { u.genSet = g0; return; }     // aucune route ni maison ici : rien à refaire
         const d = Math.hypot((cx + 0.5) * CELL - cam.x, (cz + 0.5) * CELL - cam.z) + penalty;
         if (d < bd) { bd = d; best = { obj, cx, cz, make, far: make === farBuild }; }
       };
@@ -169,34 +223,99 @@ export function createWorld(ctx, opts = {}) {
   }
   // Le relief lointain (8×8) et le relief détaillé se recouvrent : leurs triangles à peu près à la même hauteur « tremblent » (z-fighting).
   // Sous un anneau de cellules détaillées affichées, la cellule lointaine est cachée ; sur le bord de l'anneau elle est abaissée de 1,4 m (écart max entre les deux maillages ≈ 1,2 m).
-  const nearShown = (cx, cz) => { const o = streamer.cellAt((cx + 0.5) * CELL, (cz + 0.5) * CELL); return !!(o && o.parent); };
+  const nearCell = (cx, cz) => { const o = streamer.cellAt((cx + 0.5) * CELL, (cz + 0.5) * CELL); return o && o.parent ? o : null; };
+  const nearDone = (cx, cz) => { const o = nearCell(cx, cz); return !!(o && o.userData.shown && !o.userData.born); };   // là ET entièrement apparue
   function farFix(obj, cx, cz) {
-    const own = nearShown(cx, cz);
-    let all = own;
-    for (let a = -1; a <= 1 && all; a++) for (let b = -1; b <= 1; b++) if (!nearShown(cx + a, cz + b)) { all = false; break; }
+    const own = !!nearCell(cx, cz), done = own && nearDone(cx, cz);
+    let all = done;
+    for (let a = -1; a <= 1 && all; a++) for (let b = -1; b <= 1; b++) if (!nearDone(cx + a, cz + b)) { all = false; break; }
     obj.visible = !all;
     obj.position.y = own ? -1.4 : 0;
     const geo = obj.children[0] && obj.children[0].geometry;
-    if (geo && geo.userData.ground) geo.setDrawRange(0, own ? geo.userData.ground : geo.attributes.position.count);    // pas d'arbres lointains sous ceux de près
+    if (geo && geo.userData.ground) geo.setDrawRange(0, geo.userData.count = done ? geo.userData.ground : geo.attributes.position.count);    // pas d'arbres lointains sous ceux de près
   }
   let farT = 0;
-  // Au-delà de `lodDist` mètres (du bord de la cellule), les arbres sont dessinés en version simplifiée ; marge de 12 m contre le clignotement.
-  function treeDistance(camPos) {
-    const lodDist = Math.max(80, Math.min(160, vdist() * 0.22));        // bas 80 m, moyen 110 m, haut 160 m
+  const DETAIL_MAX = 40000;
+  let lodNow;                                                             // distance courante : glisse vers la cible (pas de saut en tournant)
+  // Au-delà de `lodDist` mètres (du bord du quart de cellule, 64 m), les arbres sont dessinés en version simplifiée ; marge de 12 m contre le clignotement.
+  function treeDistance(camPos, forward) {
+    const half = CELL / 2, far0 = Math.max(80, Math.min(160, vdist() * 0.22));          // bas 80 m, moyen 110 m, haut 160 m
+    // forêt dense : la distance se resserre pour ne pas dépasser un budget d'arbres détaillés DEVANT la caméra (40 000 triangles en moyen)
+    const trees = [], budget = DETAIL_MAX * (far0 / 110) ** 2, fl = Math.hypot(forward.x, forward.z) || 1;
     streamer.forEachLoaded((obj) => {
-      const mesh = obj.children[0], geo = mesh && mesh.geometry, lod = geo && geo.userData.lod;
-      if (!lod) return;
-      const dx = Math.max(obj.position.x - camPos.x, 0, camPos.x - obj.position.x - CELL), dz = Math.max(obj.position.z - camPos.z, 0, camPos.z - obj.position.z - CELL);
-      const d = Math.hypot(dx, dz), far = geo.userData.far ? d > lodDist - 12 : d > lodDist;
-      if (far === !!geo.userData.far) return;
-      geo.userData.far = far;
-      geo.setDrawRange(far ? lod.detail : 0, far ? lod.base + lod.far : lod.detail + lod.base);
+      const lod = obj.children[0] && obj.children[0].geometry && obj.children[0].geometry.userData.lod;
+      if (lod) for (let q = 0; q < 4; q++) {
+        const x = obj.position.x + (q === 1 || q === 2 ? half : 0), z = obj.position.z + (q > 1 ? half : 0);
+        const d = Math.hypot(Math.max(x - camPos.x, 0, camPos.x - x - half), Math.max(z - camPos.z, 0, camPos.z - z - half));
+        const ax = x + half / 2 - camPos.x, az = z + half / 2 - camPos.z;
+        const ahead = d < 8 || (ax * forward.x + az * forward.z) / fl > 0.2 * Math.hypot(ax, az);       // cône d'environ 78° de part et d'autre
+        if (d <= far0 && ahead && lod.detail[q]) trees.push([d, lod.detail[q] / 3]);
+      }
+    });
+    let goal = far0, sum = 0;
+    for (const [d, n] of trees.sort((a, b) => a[0] - b[0])) if ((sum += n) > budget) { goal = Math.max(far0 * 0.65, d - 0.5); break; }
+    const lodDist = lodNow = lodNow === undefined ? goal : lodNow + Math.max(-2, Math.min(2, goal - lodNow));
+    streamer.forEachLoaded((obj) => {
+      const mesh = obj.children[0], geo = mesh && mesh.geometry;
+      if (!geo || !geo.userData.lod) return;
+      const was = geo.userData.far;
+      let far = 0;
+      for (let q = 0; q < 4; q++) {
+        const x = obj.position.x + (q === 1 || q === 2 ? half : 0), z = obj.position.z + (q > 1 ? half : 0);
+        const d = Math.hypot(Math.max(x - camPos.x, 0, camPos.x - x - half), Math.max(z - camPos.z, 0, camPos.z - z - half));
+        if (d > (was >> q & 1 ? lodDist - 12 : lodDist)) far |= 1 << q;
+      }
+      if (was !== undefined && far !== was) {                          // changement : fondu (pas pour une cellule qui vient d'arriver)
+        const since = geo.userData.since || (geo.userData.since = [0, 0, 0, 0]), now = performance.now();
+        for (let q = 0; q < 4; q++) if ((far ^ was) >> q & 1) since[q] = now;
+      }
+      geo.userData.far = far;                                          // appliqué juste avant le rendu (ci-dessous)
     });
   }
+  // Arbres des quarts hors champ : pas dessinés (aucun effet à l'image). Fait juste avant chaque rendu, avec SA caméra (rétroviseur compris).
+  const frustum = new THREE.Frustum(), viewM = new THREE.Matrix4(), box = new THREE.Box3(), steps = [0, 0, 0, 0];
+  const before = ctx.scene.onBeforeRender, MIRROR_TREES = 100;
+  ctx.scene.onBeforeRender = function (renderer, scene, camera, target) {
+    before.call(this, renderer, scene, camera, target);
+    frustum.setFromProjectionMatrix(viewM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const now = performance.now(), mirror = camera.userData.mirror;
+    // reflet dans l'eau (image minuscule et ondulée) : au loin, le relief seul ; les arbres n'y sont que près de la caméra
+    farStreamer.forEachLoaded((obj) => {
+      const geo = obj.children[0] && obj.children[0].geometry;
+      if (geo && geo.userData.ground) geo.drawRange.count = mirror ? geo.userData.ground : geo.userData.count || geo.attributes.position.count;
+    });
+    streamer.forEachLoaded((obj) => {
+      const mesh = obj.children[0], geo = mesh && mesh.geometry;
+      if (!geo || !geo.userData.lod) return;
+      let seen = 0, seenBase = 0;
+      for (let q = 0; q < 4; q++) {
+        if (frustum.intersectsBox(box.copy(geo.userData.boxes[q]).translate(obj.position))) seen |= 1 << q;
+        if (frustum.intersectsBox(box.copy(geo.userData.baseBoxes[q]).translate(obj.position))) seenBase |= 1 << q;
+      }
+      if (mirror) for (let q = 0; q < 4; q++) {
+        const x = obj.position.x + (q === 1 || q === 2 ? CELL / 2 : 0), z = obj.position.z + (q > 1 ? CELL / 2 : 0), p = camera.position;
+        if (Math.hypot(Math.max(x - p.x, 0, p.x - x - CELL / 2), Math.max(z - p.z, 0, p.z - z - CELL / 2)) > MIRROR_TREES) seen &= ~(1 << q);
+      }
+      const far = mirror ? 15 : geo.userData.far | 0;                                          // reflet : arbres simplifiés
+      const since = !mirror && geo.userData.since;
+      let fading = 0;
+      if (since) for (let q = 0; q < 4; q++) {
+        const step = since[q] ? Math.floor((now - since[q]) / FADE_MS) + 1 : 0;
+        if (step > FADE_STEPS) since[q] = 0;
+        steps[q] = step > FADE_STEPS ? 0 : step;
+        fading += steps[q] << (3 * q);
+      }
+      const key = far + seen * 16 + fading * 256 + seenBase * 1048576;
+      if (key !== geo.userData.drawn) { lodGroups(geo, far, seen, fading ? steps : null, seenBase); geo.userData.drawn = key; }
+    });
+  };
   let surf = null, wetK = 1;
   const crops = createCrops(ctx, { models, material: world, heightAt: (x, z) => api.terrainAt(x, z) });
   const roadworks = createRoadworks(ctx, { models, material: world, heightAt: (x, z) => api.terrainAt(x, z) });
   const cityLights = createCityLights(ctx, { material: world });
+  const villageLife = createVillageLife(ctx, { models, material: world, cells: life, heightAt: (x, z) => api.terrainAt(x, z) });
+  const landmarkLife = features.landmarks ? createLandmarkLife(ctx, { material: world, night: () => night.value, range: () => farR() + 60 }) : null;   // ailes, feux, phare
+  const seasideLife = features.seaside ? createSeasideLife(ctx, { material: world, range: () => farR() + 60 }) : null;          // bateaux qui tanguent
   const guardrails = createGuardrails(ctx, { material: world, heightAt: (x, z) => api.terrainAt(x, z) });
   const api = {
     quality, config: { seed: opts.seed || 0, quality, features, profile },
@@ -244,7 +363,7 @@ export function createWorld(ctx, opts = {}) {
     /** Le monde tel que le voient les véhicules (createVehicle) : { groundAt, blocked, surface }. solid:false = pas de collisions (trafic). */
     vehicleWorld: (o) => createVehicleWorld(api, o),
     /** Sol mouillé (0..1, donné par le ciel : sky.weather.wetness) : assombrit la terre, les routes et le lointain. */
-    setWetness(w) { const k = 1 - 0.32 * Math.max(0, Math.min(1, w)); if (Math.abs(k - wetK) > 0.004) { wetK = k; world.color.setScalar(k); farMat.color.setScalar(k); } },
+    setWetness(w) { const k = 1 - 0.32 * Math.max(0, Math.min(1, w)); if (Math.abs(k - wetK) > 0.004) { wetK = k; for (const m of fade) m.color.setScalar(k); for (const m of farFade) m.color.setScalar(k); } },
     /** Matière du sol en (x, z) : 'road' | 'water' | 'snow' | 'sand' | 'grass' (les routes et les villes donnent 'road'). */
     surface: (x, z) => (surf || (surf = createVehicleWorld(api, { solid: false }))).surface(x, z),
     /** 0.25..1 : moins d'objets dans les NOUVELLES cellules si le jeu rame (jamais moins de qualité). */
@@ -287,16 +406,21 @@ export function createWorld(ctx, opts = {}) {
       const aheadPos = { x: camPos.x + forward.x / fl * sh, z: camPos.z + forward.z / fl * sh };       // centre de chargement décalé devant
       streamer.update(aheadPos, forward);
       if (gen.set || gen.nat) restream(camPos);
-      treeDistance(camPos);
-      if ((farT -= dt) <= 0) { farT = 0.35; farStreamer.forEachLoaded((obj, cx, cz) => farFix(obj, cx, cz)); }
+      treeDistance(camPos, forward);
       farStreamer.update(aheadPos, forward);
+      appear(performance.now(), lastCam.n > 0);                     // instantané au départ et après une téléportation
+      if ((farT -= dt) <= 0) { farT = 0.35; farStreamer.forEachLoaded((obj, cx, cz) => farFix(obj, cx, cz)); }
       water.update(camPos, time);
-      crops.update(dt, camPos);
+      crops.update(dt, camPos, forward);
       roadworks.update(dt, camPos);
       guardrails.update(dt, camPos);
+      villageLife.update(dt, camPos);
+      if (landmarkLife) landmarkLife.update(dt, camPos);
+      if (seasideLife) seasideLife.update(dt, camPos);
       cityLights.update(dt, camPos);
       const k = 1 - daylight;                                       // fenêtres : sombres le jour, allumées la nuit
       windows.color.setRGB(0.22 + 0.78 * k, 0.32 + 0.68 * k, 0.5 + 0.5 * k);
+      night.value = Math.max(0, Math.min(1, k));
     },
     biomeName: (x, z) => BIOME_FR[biomeOf(x, z)] || '',
   };

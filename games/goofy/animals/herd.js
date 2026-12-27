@@ -34,3 +34,15 @@ export function chargeStep(a, dt, { pd, dx, dz, speed, reach, onFoot }, hit, rng
   if (a.t <= 0 || onFoot || pd > 45) { a.state = 'idle'; a.sp = 0; a.t = 2; a.cool = 8; }
   return a.state === 'charge';
 }
+
+/**
+ * Sommeil : la nuit (luminosité < 0,3), trois bêtes sur quatre se couchent. Elles se réveillent si la voiture roule à moins de 22 m,
+ * si quelqu'un passe à moins de 6 m, ou au jour ; réveillées, elles restent debout 25 s. Renvoie true si la bête dort.
+ */
+export function sleepStep(a, dt, { daylight, pd, speed }, rng = Math.random) {
+  if (a.sleeper === undefined) a.sleeper = rng() < 0.75;
+  a.awake = Math.max(0, (a.awake || 0) - dt);
+  const danger = (speed > 4 && pd < 22) || pd < 6;
+  if (danger) a.awake = 25;
+  return !!a.sleeper && daylight < 0.3 && !a.awake && !danger && a.state !== 'flee' && a.state !== 'charge';
+}

@@ -6,6 +6,7 @@ import { mulberry32, clamp, B_PLAINS } from '../relief.js';
 import { nearestRoad } from '../roads.js';
 import { box, lin } from '../builder.js';
 import { lightPoles } from '../city-lights.js';
+import { openSpace } from './open-space.js';
 
 const G = (c) => [Math.pow(c[0], 2.2), Math.pow(c[1], 2.2), Math.pow(c[2], 2.2)];      // couleurs de Goofy (sans gamma) → linéaire
 const WALL = [[0.8, 0.76, 0.7], [0.66, 0.7, 0.76], [0.74, 0.52, 0.44], [0.6, 0.64, 0.62], [0.86, 0.84, 0.76], [0.55, 0.58, 0.66]].map(G);
@@ -44,7 +45,7 @@ export function goofyCity(env, s) {
   // 2) îlots
   const doLamp = (u, v) => {
     const wx = s.x + u, wz = s.z + v;
-    if (!inC(wx, wz)) return;
+    if (!inC(wx, wz) || nearestRoad(wx, wz).d < 7) return;                  // pas de poteau au milieu d'une grande route qui serpente
     const [lx, lz] = L(wx, wz);
     box(b, lx, y + 0.2, lz, 0.2, 6, 0.2, POLE);
     box(b, lx, y + 6.2, lz, 1, 0.25, 0.4, G([1, 0.85, 0.5]));
@@ -65,17 +66,17 @@ export function goofyCity(env, s) {
   };
   const lot = (cu, cv, cf, sv) => {
     const wx = s.x + cu, wz = s.z + cv, rr = rng(), col = WALL[rng() * 6 | 0], tw0 = rng(), tw1 = rng(), tw2 = rng(), tw3 = rng(), ac = rng(), neon = NEON[rng() * 4 | 0], gl = GLASS[rng() * 3 | 0];
-    if (nearestRoad(wx, wz).d < 32 || nearestRoad(wx + 14, wz + 14).d < 18 || nearestRoad(wx - 14, wz - 14).d < 18) return;          // une grande route passe ici : on laisse la place vide
-    if (!inC(wx, wz)) return;
+    if (nearestRoad(wx, wz).d < 32 || nearestRoad(wx + 14, wz + 14).d < 18 || nearestRoad(wx - 14, wz - 14).d < 18) return false;    // une grande route passe ici : pas d'immeuble (voir open-space.js)
+    if (!inC(wx, wz)) return true;
     const [lx, lz] = L(wx, wz);
     if (rr < 0.1) {                                                            // parc
-      if (far) return;
+      if (far) return true;
       flat(wx, wz, 28, 28, 0.28, GRASS);
       for (let i = 0; i < 6; i++) {
         const tx = wx + (tw0 + i * 0.37 % 1 - 0.5) * 24, tz = wz + (((tw1 * (i + 3)) % 1) - 0.5) * 24, sc = 0.8 + ((tw2 * (i + 1)) % 1) * 0.6;
         if (env.G && env.G.oak) { env.b.add(env.G.oak, tx - x0, y + 0.24, tz - z0, i * 1.7, sc, sc, [0.9 + (i % 3) * 0.1, 1, 0.9]); env.circles.push(tx, tz, 0.55 * sc + 0.1, y + 0.24 + 9 * sc); }
       }
-      return;
+      return true;
     }
     let top;
     if (cf > 0.3 && rr < 0.22 + cf * 0.5) {                                    // tour : socle, fût vitré, couronne, antenne
@@ -106,17 +107,30 @@ export function goofyCity(env, s) {
       top = y + H;
     }
     for (let i = 0; i < 2 && !far; i++) box(b, lx + (tw1 * (i + 1) % 1 - 0.5) * 12, top, lz + (tw2 * (i + 2) % 1 - 0.5) * 12, 2.4, 1.4, 2.4, [0.2, 0.21, 0.22]);   // climatiseurs
+    return true;
   };
+  const open = far ? null : openSpace(env, s);
   for (const side of [-1, 1]) for (let n = 0; n < 4; n++) for (let r = -4; r <= 4; r++) {
     const bu = side * (60 + 80 * n), bv = 80 * r, cf = 1 - clamp(Math.hypot(bu * 0.8, bv) / 420, 0, 1);
     const bx = s.x + bu, bz = s.z + bv;
     const lamps = []; for (const sU of [-1, 1]) for (const sV of [-1, 1]) lamps.push([bu + sU * 31, bv + sV * 20]);
     // les nombres aléatoires sont toujours tirés dans le même ordre, même quand l'îlot n'est pas dans cette cellule : la ville est la même partout
+    const slab = nearestRoad(bx, bz).d > 40;
     if (!far && near(bx, bz, 50)) {
-      if (nearestRoad(bx, bz).d > 40) flat(bx, bz, 64, 64, 0.24, SIDE);
+      if (slab) flat(bx, bz, 64, 64, 0.24, SIDE);
       for (const [u, v] of lamps) doLamp(u, v);
     }
-    for (const lu of [-15, 15]) for (const lv of [-15, 15]) lot(bu + lu, bv + lv, cf, lv < 0 ? -1 : 1);
+    const built = [], empty = [];
+    for (const lu of [-15, 15]) for (const lv of [-15, 15]) (lot(bu + lu, bv + lv, cf, lv < 0 ? -1 : 1) ? built : empty).push([bx + lu, bz + lv]);
+    if (!far && near(bx, bz, 50)) {                                              // rien ne reste nu : lots sans immeuble et îlots coupés par une grande route
+      if (!slab) open.region(bx - 32, bz - 32, bx + 32, bz + 32, built);
+      else for (const [ex, ez] of empty) open.slot(ex, ez, 24, 24, 0.14);
+    }
+  }
+  if (!far) {
+    for (let r = -4; r <= 4; r++) if (near(s.x, s.z + 80 * r, 70)) open.region(s.x - 28, s.z + 80 * r - 32, s.x + 28, s.z + 80 * r + 32, []);
+    open.connectors(VS);
+    open.verges(US, VS);
   }
   env.excl.push(s.x, s.z, CITY_HU + 10);
 }

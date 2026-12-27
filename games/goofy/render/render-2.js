@@ -1,7 +1,7 @@
 // Groupe de modules (tree-lod.js) : moins de requêtes au chargement. Voir AGENT.md.
-import { GS } from '../engine/shared.js';
 import { CH, GEO, clamp } from '../world/world-1.js';
 import { chunks } from '../world/world-2.js';
+import { initBatches } from './batch.js';
 
 // ======== render/tree-lod.js ========
 const BROWN = [0.3, 0.2, 0.12], LEAF = [0.14, 0.4, 0.18], LEAF2 = [0.22, 0.5, 0.2];
@@ -23,8 +23,8 @@ function build(parts, H) {
   geo.computeVertexNormals();
   return geo;
 }
-const trunk = (r0, r1, h, c) => ({ geo: new THREE.CylinderGeometry(r0, r1, h, 5), m: TR(0, h / 2, 0), c });
-const cone = (r, h, y, c) => ({ geo: new THREE.ConeGeometry(r, h, 6), m: TR(0, y, 0), c });
+const trunk = (r0, r1, h, c) => ({ geo: new THREE.CylinderGeometry(r0, r1, h, 3, 1, true), m: TR(0, h / 2, 0), c });
+const cone = (r, h, y, c) => ({ geo: new THREE.ConeGeometry(r, h, 5, 1, true), m: TR(0, y, 0), c });
 const blob = (r, y, c, sy) => ({ geo: new THREE.IcosahedronGeometry(r, 0), m: SC(0, y, 0, 1, sy, 1), c });
 const FAR = {
   pine: build([trunk(0.35, 0.42, 3, BROWN), cone(3.0, 5.6, 4.4, LEAF), cone(1.9, 5.0, 7.4, LEAF)], 10.3),
@@ -34,25 +34,11 @@ const FAR = {
   jungle: build([trunk(0.6, 0.85, 11, BROWN), blob(5.2, 11.6, [0.1, 0.45, 0.12], 0.6)], 14),
   acacia: build([trunk(0.3, 0.4, 5.5, BROWN), blob(4.2, 5.9, [0.42, 0.5, 0.18], 0.3)], 7),
   willow: build([trunk(0.4, 0.65, 4.2, [0.28, 0.2, 0.14]), blob(4, 5.4, [0.2, 0.36, 0.15], 0.6)], 8),
+  palm: build([trunk(0.22, 0.36, 8.2, BROWN), blob(3.8, 8.4, [0.2, 0.46, 0.16], 0.3)], 9),
+  cactus: build([trunk(0.45, 0.5, 4.3, [0.2, 0.5, 0.25])], 4.7),
 };
 FAR.bush = FAR.oak;                                       // les buissons réutilisent le chêne
 
-let acc = 0;
-export function updateTreeLod(dt) {
-  acc += dt; if (acc < 0.3) return; acc = 0;
-  const pcx = Math.floor(GS.P.x / CH), pcz = Math.floor(GS.P.z / CH);
-  for (const c of chunks.values()) {
-    const dd = Math.max(Math.abs(c.cx - pcx), Math.abs(c.cz - pcz));
-    for (const o of c.group.children) {
-      const k = o.userData && o.userData.kind, f = k && FAR[k];
-      if (!f) continue;
-      const g = dd >= 2 ? f : GEO[k];
-      if (g && o.geometry !== g) o.geometry = g;
-      // lot perf (agent 9) : au-delà des chunks voisins on ne dessine qu'une part des arbres (l'ordre des instances est aléatoire)
-      if (o.isInstancedMesh) {
-        const full = o.userData.fullCount === undefined ? (o.userData.fullCount = o.count) : o.userData.fullCount;
-        o.count = Math.ceil(full * (k === 'bush' ? (dd >= 2 ? 0.4 : dd === 1 ? 0.7 : 1) : (dd >= 4 ? 0.35 : dd === 3 ? 0.5 : dd === 2 ? 0.75 : 1)));
-      }
-    }
-  }
-}
+// le choix proche / lointain et l'éclaircissage se font dans batch.js ; boot.js appelle encore updateTreeLod
+initBatches({ chunks, GEO, FAR, CH });
+export function updateTreeLod() {}

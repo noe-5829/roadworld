@@ -10,26 +10,29 @@
   if (!('serviceWorker' in navigator) || (location.protocol !== 'https:' && !(location.hostname === 'localhost' && /[?&]sw\b/.test(location.search)))) {
     btn.hidden = true; if (zipBtn) zipBtn.hidden = true; return;
   }
-  var mine = null, latest = null, working = false;
+  var mine = null, latest = null, partial = null, working = false;
+  var mo = function (n) { return Math.round(n / 1e6); };
   function show() {
     if (working) return;
-    if (mine && (!latest || latest === mine)) label('Prêt hors connexion', 'Copié dans ce navigateur', 'Tout le jeu est sur cet appareil.');
+    if (partial) label('Reprendre la copie', mo(partial.bytes) + ' Mo sur ' + mo(partial.total) + ' déjà là', 'La copie reprend où elle s’était arrêtée.');
+    else if (mine && (!latest || latest === mine)) label('Prêt hors connexion', 'Copié dans ce navigateur', 'Tout le jeu est sur cet appareil.');
     else if (mine) label('Mettre à jour le jeu', 'Une nouvelle version existe', 'Recopie le jeu dans ce navigateur.');
     else label('Jouer hors connexion', 'Copié dans ce navigateur', 'Copie tout le jeu dans ce navigateur (environ 55 Mo).');
   }
   function send(msg) { navigator.serviceWorker.ready.then(function (r) { (r.active || navigator.serviceWorker.controller).postMessage(msg); }); }
   navigator.serviceWorker.addEventListener('message', function (e) {
     var d = e.data || {};
-    if (d.type === 'status') { mine = d.mine; latest = d.latest; show(); }
-    if (d.type === 'progress') { working = true; if (cancelBtn) cancelBtn.hidden = false; label('Copie ' + Math.round(d.done / d.total * 100) + ' %', 'Laisse la page ouverte'); }
+    if (d.type === 'status') { mine = d.mine; latest = d.latest; partial = d.partial; show(); }
+    if (d.type === 'progress') { working = true; if (cancelBtn) cancelBtn.hidden = false; label(d.totalBytes ? 'Copie ' + mo(Math.min(d.bytes, d.totalBytes)) + ' / ' + mo(d.totalBytes) + ' Mo' : 'Copie ' + Math.round(d.done / d.total * 100) + ' %', 'Laisse la page ouverte'); }
     if (d.type === 'cancelled') { working = false; if (cancelBtn) cancelBtn.hidden = true; send({ type: 'status' }); }
-    if (d.type === 'ready') { working = false; if (cancelBtn) cancelBtn.hidden = true; mine = d.version; latest = d.version; show(); }
-    if (d.type === 'error') { working = false; if (cancelBtn) cancelBtn.hidden = true; label('Échec : réessayer', 'La copie s’est arrêtée', d.message); }
+    if (d.type === 'ready') { working = false; if (cancelBtn) cancelBtn.hidden = true; mine = d.version; latest = d.version; partial = null; show(); }
+    if (d.type === 'error') { working = false; if (cancelBtn) cancelBtn.hidden = true; if (d.code === 'quota') label('Plus assez de place', 'Libère de la place, puis clique', d.message);
+      else label('Reprendre la copie', 'La copie s’est arrêtée', d.message); }
   });
   btn.addEventListener('click', function () {
     if (working) return;
     if (mine && (!latest || latest === mine)) return;
-    working = true; if (cancelBtn) cancelBtn.hidden = false; label('Copie 0 %', 'Laisse la page ouverte');
+    working = true; if (cancelBtn) cancelBtn.hidden = false; label('Préparation…', 'Laisse la page ouverte');
     send({ type: 'download' });
   });
 

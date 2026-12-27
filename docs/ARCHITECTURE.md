@@ -1,58 +1,55 @@
-# Architecture
+# Architecture et travail à plusieurs
 
 ## Arborescence
 ```
-roadworld/
-├─ index.html                 Menu principal à la racine (fabriqué par chef/build_root.py à partir de menu/)
-├─ sw.js  offline.js  precache.json  manifest.webmanifest      jouer hors connexion (chef)
-├─ AGENTS.md  CLAUDE.md  OWNERS.md  README.md  LICENSE (MIT)  .nojekyll  .gitignore
-├─ LANCER.command  lancer.bat  tools/          serveur local et vérifications (mission 1)
-├─ chef/                      outils du chef : fabrication de la racine, fusion des livraisons, conversion OBJ→GLB
-├─ docs/                      documentation · requests/ · deliveries/ · ASSETS/ (bibliothèque d'idées) · reference/ (ignoré par git, jamais publié)
-├─ vendor/three/              three.min.js (r128, global THREE) + GLTFLoader.js
-├─ assets/                    models/{vehicles,vehicles-quaternius,roads,buildings,nature} · models/galerie.html · fonts · ui · audio (vide) · licenses/
-├─ common/
-│  ├─ core/        mission 1   boucle, entrées, sauvegarde, réglages, chargeur, performances
-│  ├─ ui/          mission 2   jetons, composants, HUD, pause, réglages, chargement, garage
-│  ├─ sky/         mission 3   ciel, soleil, nuages, jour/nuit, météo
-│  ├─ render/      mission 3   chargement par zones, visibilité, pools, préchauffage
-│  ├─ world/       mission 5   monde commun Libre/Goofy : relief, eau, routes, villages, végétation, collisions, chargement par morceaux
-│  ├─ vehicles/    mission 4   voitures, physique, dégâts
-│  ├─ people/      mission 4   personnages
-│  ├─ fx/          mission 4   particules : flammes, explosions, débris
-│  ├─ creatures/   mission 11   animaux, monstres et araignée géante par biome (modèles en code, `demo/` non précachée)
-│  └─ stunts/      mission 12   cascades : sauts, tricks, argent (branchées dans Libre ; Goofy et Arcade à venir ; `CONTRACT.md` § 10 quinquies)
-├─ menu/                      mission 2   source du menu, icône
-├─ games/
-│  ├─ _template/              jeu d'exemple (copie-le)
-│  └─ libre/  goofy/  arcade/ missions 5, 6, 7
-├─ legacy/                    v17 « Route Infinie » (figée)
+index.html                 menu à la racine (fabriqué par chef/build_root.py à partir de menu/)
+sw.js offline.js precache.json manifest.webmanifest      hors connexion (chef)
+common/
+  core/       boucle, entrées, sauvegarde, réglages, chargeur, performances
+  ui/         jetons, HUD, pause, réglages, chargement, garage, boutique, étoiles
+  sky/        ciel, soleil, jour/nuit, météo, phares, lampadaires
+  render/     chargement par zones, visibilité, instanciation, LOD
+  world/      monde partagé (utilisé par Libre ; Chaos Road l'adoptera plus tard)
+  vehicles/ people/ fx/    voitures et dégâts, personnages, particules
+  creatures/  animaux et monstres par biome
+  stunts/     sauts, figures, argent des cascades
+games/        _template/ (à copier) · libre/ · goofy/ (« Chaos Road ») · arcade/
+menu/         source du menu et icône
+assets/       bibliotheque/ · models/ · textures/ · fonts/ · ui/ · audio/ (vide) · licenses/
+assets-a-trier/   packs reçus, pas encore rangés
+admin/        page d'administration de Noé (chef)
+chef/ tools/  outils de fabrication et de vérification
+portable/     version sans serveur (fabriquée par chef/build_portable.mjs)
+vendor/three/ Three.js r128 + GLTFLoader
+docs/         références · NOE/ (mots de Noé) · CONSIGNES/ (listes des agents) · requests/
 ```
 
-## Décisions techniques (prises par le chef — pas de débat sans demande)
-- **Site statique, aucune étape de fabrication pour jouer.** GitHub Pages sert les fichiers tels quels. Seule la racine (`index.html`, `precache.json`) est régénérée avant un push par `python3 chef/build_root.py`.
-- **Hors connexion** : un jeu ne charge que des fichiers du dépôt (aucun CDN). `sw.js` copie la liste de `precache.json` : tout fichier nécessaire à un jeu doit y figurer.
-- **Aucun son** pour l'instant, dans aucun jeu.
-- **Triche seulement dans Goofy.**
-- **Modules ES** (`<script type="module">`). Un serveur local est donc nécessaire sur le disque (`tools/serve.py`).
-- **Three.js r128**, chargé en global (`window.THREE`) depuis `vendor/three/three.min.js`. Mise à jour = décision du chef + mission 1.
-- **JavaScript sans TypeScript**, types en JSDoc (`@typedef`) dans les `index.js`.
-- **Un jeu = une page.** `games/<id>/index.html` appelle `boot()`. Retour au menu = `ctx.quitToMenu()` (vers `../../index.html`). Les **réglages** (`roadworld.settings.v1`) sont communs, chaque jeu a **une** sauvegarde (`roadworld.<id>`, plus sa copie `.bak`).
-- **Imports** : un autre dossier uniquement par son `index.js`. Les dossiers de jeux ne sont importés par personne.
-- **Unités** : mètres, secondes, radians. Y vers le haut. Une voiture avance vers **−Z** (yaw 0). Repère main droite.
-- **Grands mondes** : origine flottante `ctx.origin` (recentrage tous les 1000 m, événement `world:rebase`). *Pas encore appliquée par `common/world/` ni par Arcade (REVUE C12, C13).*
-- **Monde commun** (décision de Noé, 5-6 décembre) : Libre et Goofy partagent la carte, donc `common/world/` (API : `CONTRACT.md` §10 ter) ; chacun garde sa progression et **sa** sauvegarde. Arcade a son propre monde (`games/arcade/world/`). Qualités du monde : `max | standard | light`.
-- **Chargement** : 10 s au plus avant de jouer ; on voit loin sans tout charger (par morceaux, derrière l'écran de chargement).
-- **Rendu** : un seul `WebGLRenderer`, créé par le noyau ; pas de `requestAnimationFrame` dans un jeu.
-- **Couleurs** : sortie sRGB (fixée par le noyau). Toute couleur hexadécimale voulue à l'écran passe par `color(hex)` (aussi `ctx.color`). Textures de couleur en sRGB, textures de données `data:true`. Aucun tone mapping par défaut ; Libre et Goofy peuvent en choisir un dans `init`.
-
-Les écarts constatés entre le code et ces règles sont listés dans `docs/REVUE.md`.
-
-## Transition depuis la v17 (terminée)
-La racine est le menu Road World. La v17 est conservée dans `legacy/route-infinie-v17.html` (le menu n'y renvoie plus : Goofy la remplace).
+## Décisions techniques (prises par le chef : pas de débat sans demande)
+- **Site statique, aucune compilation pour jouer.** GitHub Pages sert les fichiers tels quels. Avant un push, `python3 chef/build_root.py` régénère `index.html` et `precache.json`.
+- **Hors connexion** : un jeu ne charge que des fichiers du dépôt (aucun CDN) et tout fichier nécessaire figure dans `precache.json`.
+- **Aucun son**, dans aucun jeu. **Triche seulement dans Chaos Road.**
+- **Modules ES**, JavaScript avec types JSDoc. En local, il faut un serveur : `python3 tools/serve.py`.
+- **Three.js r128** en global (`window.THREE`). Une mise à jour est une décision du chef.
+- **Un jeu = une page** qui appelle `boot()`. Réglages communs (`roadworld.settings.v1`), une sauvegarde par jeu (`roadworld.<id>` et sa copie `.bak`).
+- **Imports** : un autre dossier uniquement par son `index.js`. Personne n'importe un dossier de jeu.
+- **Unités** : mètres, secondes, radians. Y vers le haut, avant = −Z, repère main droite.
+- **Monde** : Libre et Chaos Road partagent la carte (`common/world/`), pas la progression. Arcade a son propre monde (`games/arcade/world/`).
+- **Chargement** : 10 s au plus avant de jouer.
+- **Rendu** : le renderer est créé par le noyau ; pas de `requestAnimationFrame` dans un jeu.
+- **Couleurs** : sortie sRGB ; toute couleur hexadécimale voulue à l'écran passe par `color(hex)` (ou `ctx.color`). Textures de couleur en sRGB, textures de données en `data:true`.
 
 ## Cycle de vie d'une page de jeu
-`index.html` → CSS (`common/ui/base.css`), `three.min.js`, puis `boot(() => import('./game.js'))` → le noyau crée renderer, scène, caméra et services (`ctx`) → écran de chargement → `game.register(ctx)` → `game.assets` → `game.init(ctx)` → `game.start()` → boucle : `update(1/60)` à pas fixe (0 à 5 fois par image), `render(alpha)`, rendu.
+`index.html` (CSS `common/ui/base.css`, `three.min.js`) → `boot(() => import('./game.js'))` → le noyau crée renderer, scène, caméra et `ctx` → écran de chargement → `register` → `assets` → `init` → `start` → boucle : `update(1/60)` à pas fixe, `render(alpha)`.
 
-## Dossier de jeu type (`games/<id>/`)
-`index.html` (copie du modèle) · `game.js` (`defineGame`) · `AGENT.md` · un sous-dossier par système · `manifest.js` (ressources, vide s'il n'y en a pas). Goofy, porté de la v17, garde un ordre de chargement et un état partagé qui lui sont propres (`games/goofy/AGENT.md`).
+Dossier de jeu type : `index.html`, `game.js`, `AGENT.md`, `manifest.js`, un sous-dossier par système. Chaos Road, porté de l'ancien jeu, garde son propre ordre de chargement (`games/goofy/AGENT.md`).
+
+## Travailler à plusieurs
+- Un dossier, un propriétaire (`OWNERS.md`). Besoin ailleurs : une demande dans `docs/requests/`.
+- On code contre `CONTRACT.md`, pas contre le code interne des autres.
+- La liste de tâches de chaque agent est `docs/CONSIGNES/agent-N.md`. Le chef fusionne.
+- **Terminé** = page chargée sans erreur dans la console, vraies captures, rien modifié hors de son dossier, ressources inscrites dans `assets/licenses/SOURCES-ET-LICENCES.md`, `AGENT.md` à jour. Livraison : voir `CONSIGNES/LIRE-EN-PREMIER.md`.
+- **Amis avec leur propre IA** : une branche `agent/<mission>-<sujet>`, un seul dossier propriétaire par *pull request* vers `main`, message de commit `<dossier> : ce qui change`.
+
+## Écarts connus entre ces règles et le code (vérifiés le 23 déc.)
+- Origine flottante (`ctx.origin`) : aucun jeu ne l'applique ; `common/world` et Arcade travaillent en coordonnées absolues.
+- Le garage d'Arcade crée un second `WebGLRenderer` (`games/arcade/garage/stage.js`).

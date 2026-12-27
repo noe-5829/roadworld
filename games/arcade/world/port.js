@@ -16,8 +16,8 @@ export function buildPort(G) {
     vb.box(mx - 6, 5, mz, 8, 3, 0.2, 0xe26858);
     for (const a of [-1, 1]) for (const b of [-1, 1]) G.solid(mx + 12 + a * 5, mz + 12 + b * 6, 1.2, 1.2, 22, 0xf08a2b, { free: true });
     vb.box(mx + 12, 22, mz + 12, 14, 1.6, 2.4, 0xf08a2b); vb.box(mx + 12, 22, mz + 12 + 14, 2, 1.2, 28, 0xfad24c);
-  } else {                                                                    // quai dégagé avec rampes
-    G.ramp(mx, mz, 1, 8, 12, 2.4); G.ramp(mx - 14, mz + 10, 3, 8, 12, 2.4);
+  } else {                                                                    // quai dégagé
+     
     for (let i = 0; i < 6; i++) G.prop('barrel', G.range(ix0 + 3, ix1 - 3), G.range(iz0 + 3, iz1 - 3));
   }
   G.scatter('crate', 3, 2); G.scatter('cone', 3, 2); G.scatter('lamp', 3, 3);

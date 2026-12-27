@@ -16,48 +16,48 @@
 
   // common/ui/dom.js
   function h(tag, props, ...kids) {
-    const el = document.createElement(tag);
+    const el2 = document.createElement(tag);
     if (props) {
       for (const [k, v] of Object.entries(props)) {
         if (v == null || v === false) continue;
-        if (k === "class") el.className = v;
-        else if (k === "text") el.textContent = v;
-        else if (k === "html") el.innerHTML = v;
-        else if (k === "on") for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+        if (k === "class") el2.className = v;
+        else if (k === "text") el2.textContent = v;
+        else if (k === "html") el2.innerHTML = v;
+        else if (k === "on") for (const [ev, fn] of Object.entries(v)) el2.addEventListener(ev, fn);
         else if (k === "style") {
           for (const [n, val] of Object.entries(v)) {
-            if (n.startsWith("--")) el.style.setProperty(n, val);
-            else el.style[n] = val;
+            if (n.startsWith("--")) el2.style.setProperty(n, val);
+            else el2.style[n] = val;
           }
-        } else if (k === "data") Object.assign(el.dataset, v);
-        else if (k === "attrs") for (const [a, val] of Object.entries(v)) el.setAttribute(a, val);
-        else el[k] = v;
+        } else if (k === "data") Object.assign(el2.dataset, v);
+        else if (k === "attrs") for (const [a, val] of Object.entries(v)) el2.setAttribute(a, val);
+        else el2[k] = v;
       }
     }
-    append(el, kids);
-    return el;
+    append(el2, kids);
+    return el2;
   }
-  function append(el, kids) {
+  function append(el2, kids) {
     for (const k of kids.flat(3)) {
       if (k == null || k === false) continue;
-      el.appendChild(typeof k === "object" ? k : document.createTextNode(String(k)));
+      el2.appendChild(typeof k === "object" ? k : document.createTextNode(String(k)));
     }
-    return el;
+    return el2;
   }
-  function clear(el) {
-    while (el.firstChild) el.removeChild(el.firstChild);
-    return el;
+  function clear(el2) {
+    while (el2.firstChild) el2.removeChild(el2.firstChild);
+    return el2;
   }
-  function setText(el, text) {
+  function setText(el2, text) {
     const t = String(text);
-    if (el.textContent !== t) el.textContent = t;
+    if (el2.textContent !== t) el2.textContent = t;
   }
-  function setVar(el, name, value) {
+  function setVar(el2, name, value) {
     const v = String(value);
-    if (el.style.getPropertyValue(name) !== v) el.style.setProperty(name, v);
+    if (el2.style.getPropertyValue(name) !== v) el2.style.setProperty(name, v);
   }
-  function setClass(el, cls, on) {
-    if (el.classList.contains(cls) !== !!on) el.classList.toggle(cls, !!on);
+  function setClass(el2, cls, on) {
+    if (el2.classList.contains(cls) !== !!on) el2.classList.toggle(cls, !!on);
   }
   function root() {
     let r = document.getElementById("rw-ui");
@@ -175,21 +175,21 @@
   }
   function createStars(o = {}) {
     const max = Math.max(1, Math.min(6, Math.round(Number(o.max) || 5)));
-    const el = document.createElement("span");
-    el.className = "rw-stars";
-    el.setAttribute("aria-label", "Niveau de recherche");
+    const el2 = document.createElement("span");
+    el2.className = "rw-stars";
+    el2.setAttribute("aria-label", "Niveau de recherche");
     const list = Array.from({ length: max }, makeStar);
-    list.forEach((s) => el.appendChild(s));
+    list.forEach((s) => el2.appendChild(s));
     const api = {
-      el,
+      el: el2,
       max,
       /** level : étoiles acquises (0 à max) ; searching : la police cherche (clignotement). */
       set(level, searching = false) {
         const n = Math.max(0, Math.min(max, Math.round(Number(level) || 0)));
         list.forEach((s, i) => s.classList.toggle("is-on", i < n));
-        el.classList.toggle("is-off", n === 0);
-        el.classList.toggle("is-searching", !!searching && n > 0);
-        el.setAttribute("aria-label", "Niveau de recherche : " + n + " sur " + max);
+        el2.classList.toggle("is-off", n === 0);
+        el2.classList.toggle("is-searching", !!searching && n > 0);
+        el2.setAttribute("aria-label", "Niveau de recherche : " + n + " sur " + max);
       }
     };
     api.set(o.level || 0, o.searching);
@@ -205,23 +205,23 @@
 
   // common/ui/money.js
   function createOdometer(suffix = "") {
-    const el = h("span", { class: "rw-od rw-num", attrs: { "aria-live": "off" } });
+    const el2 = h("span", { class: "rw-od rw-num", attrs: { "aria-live": "off" } });
     let cols = [], current = null, label = null;
     const strip = "0\n1\n2\n3\n4\n5\n6\n7\n8\n9";
     function build(digits) {
-      el.textContent = "";
+      el2.textContent = "";
       cols = [];
       for (let i = 0; i < digits.length; i++) {
         const i1 = h("i", { text: strip });
         const col = h("span", { class: "rw-od-d" }, i1);
         col.style.setProperty("--k", String(digits.length - 1 - i));
         cols.push(col);
-        el.appendChild(col);
+        el2.appendChild(col);
       }
-      if (suffix) el.appendChild(h("small", { text: suffix }));
+      if (suffix) el2.appendChild(h("small", { text: suffix }));
     }
     return {
-      el,
+      el: el2,
       /** Affiche la valeur (entier ≥ 0). `instant` : sans défilement. */
       set(v, instant) {
         v = Math.max(0, Math.floor(Number(v) || 0));
@@ -231,8 +231,8 @@
         current = v;
         if (s.length !== prev) {
           build(s);
-          if (instant !== false) el.classList.add("is-instant");
-        } else if (instant) el.classList.add("is-instant");
+          if (instant !== false) el2.classList.add("is-instant");
+        } else if (instant) el2.classList.add("is-instant");
         for (let i = 0; i < cols.length; i++) {
           const d = s[i];
           if (cols[i].dataset.d !== d) {
@@ -240,8 +240,8 @@
             cols[i].style.setProperty("--d", d);
           }
         }
-        el.setAttribute("aria-label", s);
-        if (el.classList.contains("is-instant")) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("is-instant")));
+        el2.setAttribute("aria-label", s);
+        if (el2.classList.contains("is-instant")) requestAnimationFrame(() => requestAnimationFrame(() => el2.classList.remove("is-instant")));
       },
       get value() {
         return current;
@@ -265,10 +265,10 @@
     let active = 0;
     const reduced = () => !!(ctx.settings && ctx.settings.get && ctx.settings.get("reducedMotion"));
     function cashTarget() {
-      const el = document.querySelector("[data-hud-cash]");
-      if (el) {
-        const r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2, el };
+      const el2 = document.querySelector("[data-hud-cash]");
+      if (el2) {
+        const r = el2.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, el: el2 };
       }
       return { x: innerWidth / 2, y: innerHeight * 0.06, el: null };
     }
@@ -328,6 +328,16 @@
   });
 
   // common/ui/hud.js
+  function parseKeys(text) {
+    let rest = String(text), title = "";
+    const m = /^([^:·]{2,20}) : (.+)$/.exec(rest);
+    if (m) {
+      title = m[1];
+      rest = m[2];
+    }
+    const keys = rest.split(" \xB7 ").map((part) => KEY.exec(part));
+    return keys.length >= 3 && keys.every(Boolean) ? { title, keys: keys.map((k) => [k[1], k[2]]) } : null;
+  }
   function same(a, b) {
     if (a === b) return true;
     if (!a || !b || typeof a !== "object" || typeof b !== "object" || a.nodeType || b.nodeType) return false;
@@ -337,7 +347,7 @@
     return true;
   }
   function createHud(ctx) {
-    let el = null, layout = null, refs = {}, mini = null, minimapTimer = 0;
+    let el2 = null, layout = null, refs = {}, mini = null, minimapTimer = 0;
     const values = {};
     const handlers = { action: null };
     const starApi = /* @__PURE__ */ new WeakMap();
@@ -376,25 +386,25 @@
     const mkDock = (health, speed, ammo, nitro) => h("div", { class: "h-dock" }, health, h("div", { class: "h-mid" }, speed, ammo), nitro);
     const BUILD = {
       arcade() {
-        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint();
-        Object.assign(refs, { score, map, slots, lamps, timer, action: act, health, speed, ammo, nitro, hint });
+        const score = mkScore(), cash = mkCash(), map = mkMap(), slots = mkSlots(), lamps = mkLamps(6), timer2 = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint();
+        Object.assign(refs, { score, map, slots, lamps, timer: timer2, action: act, health, speed, ammo, nitro, hint });
         return [
           h("div", { class: "a-tl" }, map, h("div", { class: "h-info" }, score, cash), slots),
           h("div", { class: "a-tc" }, lamps),
-          h("div", { class: "a-tr" }, timer),
+          h("div", { class: "a-tr" }, timer2),
           h("div", { class: "a-br" }, act),
           mkDock(health, speed, ammo, nitro),
           hint
         ];
       },
       libre() {
-        const cash = mkCash(), map = mkMap(), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), nitro = mkNitro(), hint = mkHint(), slots = mkSlots();
-        Object.assign(refs, { map, timer, action: act, health, speed, nitro, hint, slots, lamps: mkLamps() });
+        const cash = mkCash(), map = mkMap(), timer2 = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), nitro = mkNitro(), hint = mkHint(), slots = mkSlots();
+        Object.assign(refs, { map, timer: timer2, action: act, health, speed, nitro, hint, slots, lamps: mkLamps() });
         act.classList.add("rw-btn--small");
-        return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer), mkDock(health, speed, null, nitro), h("div", { class: "l-br" }, act), hint];
+        return [h("div", { class: "l-tl" }, map), h("div", { class: "l-tr" }, cash, timer2), mkDock(health, speed, null, nitro), h("div", { class: "l-br" }, act), hint];
       },
       goofy() {
-        const cash = mkCash(), score = mkScore(), lamps = mkLamps(5), timer = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
+        const cash = mkCash(), score = mkScore(), lamps = mkLamps(5), timer2 = mkTimer(), act = mkAction(), health = mkHealth(), speed = mkSpeed(), ammo = mkAmmo(), nitro = mkNitro(), hint = mkHint(), map = mkMap(), slots = mkSlots();
         const sign = h("div", { class: "g-sign rw-pixel-text" }, h("span", { text: "Plaines" }), h("span", { text: "Conduite" }));
         const cnt = (cls, ic) => {
           const v = h("b", { class: "rw-num", text: "0" });
@@ -402,23 +412,23 @@
         };
         const an = cnt("an", "heart"), ca = cnt("ca", "car"), pe = cnt("pe", "jump"), po = cnt("po", "siren");
         const help = h("ul", { class: "g-help" });
-        const panel = h("aside", { class: "g-panel", attrs: { "aria-label": "Aide" } }, sign, h("div", { class: "g-counters" }, an.el, ca.el, pe.el, po.el), help, h("div", { class: "g-foot" }, "Touche ", h("kbd", { text: "H" }), " : masquer ce panneau"));
-        Object.assign(refs, { panel, sign, counters: { animals: an.v, cars: ca.v, people: pe.v, police: po.v }, help, score, lamps, timer, action: act, health, speed, ammo, nitro, hint, map, slots });
+        const panel2 = h("aside", { class: "g-panel", attrs: { "aria-label": "Aide" } }, sign, h("div", { class: "g-counters" }, an.el, ca.el, pe.el, po.el), help, h("div", { class: "g-foot" }, "Touche ", h("kbd", { text: "H" }), " : masquer ce panneau"));
+        Object.assign(refs, { panel: panel2, sign, counters: { animals: an.v, cars: ca.v, people: pe.v, police: po.v }, help, score, lamps, timer: timer2, action: act, health, speed, ammo, nitro, hint, map, slots });
         score.hidden = true;
         return [
-          panel,
+          panel2,
           h("div", { class: "g-tc" }, lamps),
-          h("div", { class: "g-top" }, cash, timer),
+          h("div", { class: "g-top" }, cash, timer2),
           mkDock(health, speed, ammo, nitro),
           h("div", { class: "g-br" }, act),
           hint
         ];
       },
       minimal() {
-        const cash = mkCash(), speed = mkSpeed(), hint = mkHint(), timer = mkTimer(), act = mkAction();
-        Object.assign(refs, { speed, hint, timer, action: act, lamps: mkLamps(), slots: mkSlots(), health: mkHealth() });
+        const cash = mkCash(), speed = mkSpeed(), hint = mkHint(), timer2 = mkTimer(), act = mkAction();
+        Object.assign(refs, { speed, hint, timer: timer2, action: act, lamps: mkLamps(), slots: mkSlots(), health: mkHealth() });
         act.classList.add("rw-btn--small");
-        return [h("div", { class: "m-tr" }, cash, timer), h("div", { class: "m-br" }, speed, act), hint];
+        return [h("div", { class: "m-tr" }, cash, timer2), h("div", { class: "m-br" }, speed, act), hint];
       }
     };
     const APPLY = {
@@ -479,7 +489,17 @@
         const e = refs.hint;
         if (!e) return;
         e.hidden = !v;
-        if (v) setText(e, v);
+        if (!v || e._raw === v) return;
+        e._raw = v;
+        const p = parseKeys(v);
+        e.classList.toggle("is-keys", !!p);
+        if (!p) {
+          e.textContent = v;
+          return;
+        }
+        e.textContent = "";
+        if (p.title) e.append(h("b", { class: "h-key-title", text: p.title }));
+        for (const [k, label] of p.keys) e.append(h("span", { class: "h-key" }, h("kbd", { text: k }), h("span", { text: label })));
       },
       slots(list) {
         const box = refs.slots;
@@ -568,8 +588,8 @@
         layout = BUILD[layoutId] ? layoutId : "minimal";
         ensureTheme(ctx, LAYOUT_THEME[layout]);
         refs = {};
-        el = h("div", { class: "rw-hud hud--" + layout }, BUILD[layout]());
-        root().appendChild(el);
+        el2 = h("div", { class: "rw-hud hud--" + layout }, BUILD[layout]());
+        root().appendChild(el2);
         addEventListener("keydown", onKey);
         applyAll();
       },
@@ -577,7 +597,7 @@
       set(key2, value) {
         if (key2 in values && same(values[key2], value)) return;
         values[key2] = value;
-        if (el && APPLY[key2]) APPLY[key2](value);
+        if (el2 && APPLY[key2]) APPLY[key2](value);
       },
       unmount() {
         if (minimapTimer) {
@@ -585,18 +605,18 @@
           minimapTimer = 0;
         }
         removeEventListener("keydown", onKey);
-        if (el) el.remove();
-        el = null;
+        if (el2) el2.remove();
+        el2 = null;
         refs = {};
         layout = null;
       },
       /** Mode photo : masque tout le HUD (true/false, sans argument = bascule). */
       photo(on) {
-        if (el) setClass(el, "is-photo", on == null ? !el.classList.contains("is-photo") : on);
+        if (el2) setClass(el2, "is-photo", on == null ? !el2.classList.contains("is-photo") : on);
       },
       /** Panneau d'aide de Goofy (true/false, sans argument = bascule). */
       panel(on) {
-        if (el) setClass(el, "is-panel-off", on == null ? !el.classList.contains("is-panel-off") : !on);
+        if (el2) setClass(el2, "is-panel-off", on == null ? !el2.classList.contains("is-panel-off") : !on);
       },
       get layout() {
         return layout;
@@ -604,13 +624,14 @@
     };
     return api;
   }
-  var LAYOUT_THEME, clamp;
+  var KEY, LAYOUT_THEME, clamp;
   var init_hud = __esm({
     "common/ui/hud.js"() {
       init_dom();
       init_icons();
       init_stars();
       init_money();
+      KEY = /^((?:Échap|Espace|Maj|Tab|Entrée|ZQSD|[A-Z0-9])(?:\/(?:Maj|[A-Z0-9]))*) (.+)$/;
       LAYOUT_THEME = { arcade: "arcade", libre: "libre", goofy: "goofy" };
       clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     }
@@ -718,8 +739,8 @@
   });
 
   // common/ui/settings.js
-  function applyMotion(settings) {
-    document.documentElement.classList.toggle("rw-reduced", !!(settings && settings.get && settings.get("reducedMotion")));
+  function applyMotion(settings2) {
+    document.documentElement.classList.toggle("rw-reduced", !!(settings2 && settings2.get && settings2.get("reducedMotion")));
   }
   function segment(options, current, onPick) {
     const wrap = h("div", { class: "rw-tabs", attrs: { role: "group" } });
@@ -958,9 +979,9 @@
     return h("div", { class: "rw-stats" }, mk("engine", stats.engine), mk("shield", stats.armor), mk("heart", stats.health));
   }
   function createCard() {
-    let el = null, cols = [], opts = null, index = 0, onKey = null;
+    let el2 = null, cols = [], opts = null, index = 0, onKey = null;
     function build() {
-      clear(el);
+      clear(el2);
       cols = [];
       opts.items.forEach((it, i) => {
         const r = RARITY[rarityKey(it.rarity)];
@@ -975,13 +996,17 @@
           statBars(it.stats)
         );
         cols.push(col);
-        el.appendChild(col);
+        el2.appendChild(col);
       });
+      if (opts.onBack) el2.appendChild(h("button", { class: "rw-btn rw-btn--small rw-fiches-back", attrs: { type: "button" }, text: "Retour", on: { click: () => opts.onBack() } }));
       select(index, false);
     }
     function select(i, fire) {
       index = Math.max(0, Math.min(cols.length - 1, i));
       cols.forEach((c, k) => c.classList.toggle("is-selected", k === index));
+      const cv = opts.items[index] && opts.items[index].canvas;
+      if (cv && cols[index]) cols[index].querySelector(".rw-fiche-stage").appendChild(cv);
+      if (cols[index]) cols[index].scrollIntoView({ block: "nearest", inline: "nearest" });
       if (fire && opts.onSelect) opts.onSelect(opts.items[index], index);
     }
     return {
@@ -996,14 +1021,23 @@
           o.items = sortByRarity(o.items);
           index = Math.max(0, o.items.indexOf(cur));
         }
-        el = h("div", { class: "rw-screen rw-fiches", attrs: { role: "listbox" } });
-        root().appendChild(el);
+        el2 = h("div", { class: "rw-screen rw-fiches", attrs: { role: "listbox" } });
+        el2.addEventListener("wheel", (e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            e.currentTarget.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+        root().appendChild(el2);
         build();
         onKey = (e) => {
           if (e.key === "ArrowRight" || e.key === "d") select(index + 1, true);
           else if (e.key === "ArrowLeft" || e.key === "q") select(index - 1, true);
-          else if (e.key === "Enter") opts.onSelect && opts.onSelect(opts.items[index], index);
-          else if (e.key === "Escape" && opts.onBack) opts.onBack();
+          else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("rw-fiches-back")) return;
+          else if (e.key === "Enter") {
+            e.preventDefault();
+            opts.onSelect && opts.onSelect(opts.items[index], index);
+          } else if (e.key === "Escape" && opts.onBack) opts.onBack();
           else return;
           e.stopPropagation();
         };
@@ -1020,8 +1054,8 @@
       close() {
         if (onKey) removeEventListener("keydown", onKey, true);
         onKey = null;
-        if (el) el.remove();
-        el = null;
+        if (el2) el2.remove();
+        el2 = null;
       }
     };
   }
@@ -1052,14 +1086,75 @@
     }
   });
 
-  // common/ui/garage-shop.js
-  function totals(vehicle, equipment) {
+  // common/ui/vehicle-sheet.js
+  function totals(vehicle, equipment, stats = VEHICLE_STATS, scale = 1) {
     const t = {};
-    for (const [k] of STATS) t[k] = vehicle && vehicle.stats && vehicle.stats[k] || 0;
-    for (const e of equipment || []) if (e.equipped) for (const [k] of STATS) t[k] += e.effect && e.effect[k] || 0;
-    for (const [k] of STATS) t[k] = clamp2(t[k]);
+    for (const [k] of stats) t[k] = (vehicle && vehicle.stats && vehicle.stats[k] || 0) * scale;
+    for (const e of equipment || []) if (e.equipped) for (const [k] of stats) t[k] += e.effect && e.effect[k] || 0;
+    for (const [k] of stats) t[k] = Math.max(0, Math.min(100, Math.round(t[k])));
     return t;
   }
+  function compareBars(before, after, stats = VEHICLE_STATS) {
+    return stats.map(([k, label]) => {
+      const b = before[k], a = after[k], lo = Math.min(a, b), d = Math.abs(a - b);
+      return h(
+        "div",
+        { class: "rw-gs-stat" },
+        h("span", { class: "rw-gs-label", text: label }),
+        h("div", { class: "rw-gs-bar" }, h("i", { class: "f", style: { width: lo + "%" } }), d ? h("i", { class: "d " + (a > b ? "up" : "down"), style: { left: lo + "%", width: d + "%" } }) : null),
+        h("span", { class: "rw-gs-num" + (a > b ? " is-up" : a < b ? " is-down" : ""), text: a === b ? String(b) : b + " \u2192 " + a })
+      );
+    });
+  }
+  function vehicleSheetNodes(o) {
+    const v = o.vehicle, c = o.current || v, list = o.stats || VEHICLE_STATS;
+    const tot = (x) => totals(x, o.equipment, list, o.scale || 1);
+    const mine = v.id === c.id, max = !!v.maxLevel && (v.level || 1) >= v.maxLevel;
+    const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
+    const next = mine && !max && v.statsNext ? tot({ ...v, stats: v.statsNext }) : null;
+    const missing = (price) => o.cash >= price ? "" : "Il te manque " + formatCash(price - o.cash);
+    let act = null, why = "";
+    if (!v.owned) {
+      why = v.locked ? (v.note || "Verrouill\xE9e") + " requis" : missing(v.price);
+      if (o.onBuy) act = ["Acheter " + formatCash(v.price), !why, o.onBuy];
+    } else if (!mine) {
+      if (o.onSelect) act = ["Choisir", true, o.onSelect];
+    } else if (max) {
+      why = "Niveau maximum";
+    } else if (o.onUpgrade && v.upgradePrice != null) {
+      why = missing(v.upgradePrice);
+      act = ["Am\xE9liorer " + formatCash(v.upgradePrice), !why, o.onUpgrade];
+    }
+    return [
+      v.canvas ? h("div", { class: "rw-vs-art" }, v.canvas) : null,
+      h("h3", { class: "rw-section rw-gc-title", text: v.name }),
+      h(
+        "div",
+        { class: "rw-gc-meta", style: rar ? { "--rar": rar.color } : {} },
+        rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null,
+        v.maxLevel ? h(
+          "span",
+          { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + (v.level || 1) + " sur " + v.maxLevel } },
+          Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < (v.level || 1) ? "on" : "" }))
+        ) : null
+      ),
+      act ? h("button", { class: "rw-btn rw-btn--small rw-gc-act" + (act[1] ? "" : " rw-btn--secondary"), attrs: { type: "button", ...act[1] ? {} : { disabled: "" } }, text: act[0], on: { click: () => act[1] && act[2](v) } }) : null,
+      why ? h("p", { class: "rw-gc-why", text: why }) : null,
+      h("p", { class: "rw-gc-cap", text: mine ? next ? "Au niveau suivant" : "Ta voiture" : "Compar\xE9e \xE0 ta voiture" }),
+      ...compareBars(tot(mine ? v : c), next || tot(v), list)
+    ].filter(Boolean);
+  }
+  var VEHICLE_STATS, formatCash;
+  var init_vehicle_sheet = __esm({
+    "common/ui/vehicle-sheet.js"() {
+      init_dom();
+      init_card();
+      VEHICLE_STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
+      formatCash = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+    }
+  });
+
+  // common/ui/garage-shop.js
   function buildGarageShopNode(g, articles) {
     let tab = g.vehicles && g.vehicles.length ? "vehicules" : g.equipment && g.equipment.length ? "equipements" : "articles";
     let preview = null;
@@ -1067,7 +1162,7 @@
     const cashEl = h("p", { class: "rw-shop-cash" });
     const tabBar = h("nav", { class: "rw-gs-tabs", attrs: { role: "tablist" } });
     const list = h("div", { class: "rw-gs-list" });
-    const panel = h("div", { class: "rw-gs-stats" });
+    const panel2 = h("div", { class: "rw-gs-stats" });
     const cur = () => (g.vehicles || []).find((v) => v.id === g.vehicleId) || (g.vehicles || [])[0] || null;
     const equipOf = () => g.equipment || [];
     const apply = (ok, local) => {
@@ -1078,7 +1173,7 @@
       } else if (ok) local();
       render();
       if (tab === "vehicules") {
-        const f = panel.querySelector(".rw-gc-act:not([disabled])") || list.querySelector(".rw-gc.is-seen");
+        const f = panel2.querySelector(".rw-gc-act:not([disabled])") || list.querySelector(".rw-gc.is-seen");
         if (f) f.focus({ preventScroll: true });
       }
     };
@@ -1096,34 +1191,21 @@
       btn.addEventListener("blur", off);
       return btn;
     };
-    const button = (label, can, onClick, after) => hover(h("button", {
+    const button2 = (label, can, onClick, after) => hover(h("button", {
       class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
       attrs: { type: "button", ...can ? {} : { disabled: "" } },
       text: label,
       on: { click: () => can && onClick() }
     }), after);
-    function bars(before, after) {
-      return STATS.map(([k, label]) => {
-        const b = before[k], a = after[k], lo = Math.min(a, b), d = Math.abs(a - b);
-        return h(
-          "div",
-          { class: "rw-gs-stat" },
-          h("span", { class: "rw-gs-label", text: label }),
-          h("div", { class: "rw-gs-bar" }, h("i", { class: "f", style: { width: lo + "%" } }), d ? h("i", { class: "d " + (a > b ? "up" : "down"), style: { left: lo + "%", width: d + "%" } }) : null),
-          h("span", { class: "rw-gs-num" + (a > b ? " is-up" : a < b ? " is-down" : ""), text: a === b ? String(b) : b + " \u2192 " + a })
-        );
-      });
-    }
     function renderStats() {
       if (tab === "vehicules") return renderDetail();
-      clear(panel);
+      clear(panel2);
       const v = cur();
       const before = totals(v, equipOf());
-      panel.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }), ...bars(before, preview || before));
+      panel2.append(h("h3", { class: "rw-section", text: v ? v.name + (v.maxLevel ? " \xB7 niveau " + (v.level || 1) + "/" + v.maxLevel : "") : "Aucun v\xE9hicule" }), ...compareBars(before, preview || before));
     }
     const selected = () => (g.vehicles || []).find((v) => v.id === sel) || cur();
     const rarOf = (v) => v.rarity ? RARITY[rarityKey(v.rarity)] : null;
-    const maxed = (v) => !!v.maxLevel && (v.level || 1) >= v.maxLevel;
     const stateOf = (v) => v.id === g.vehicleId ? "Choisie" : v.owned ? "\xC0 toi" : v.locked ? v.note || "Verrouill\xE9e" : fmt(v.price);
     const look = (v) => {
       sel = v.id;
@@ -1143,7 +1225,7 @@
             on: { focus: () => look(v), click: (e) => {
               look(v);
               if (e.detail === 0) {
-                const a = panel.querySelector(".rw-gc-act:not([disabled])");
+                const a = panel2.querySelector(".rw-gc-act:not([disabled])");
                 if (a) a.focus({ preventScroll: true });
               }
             } }
@@ -1154,53 +1236,31 @@
       }
     }
     function renderDetail() {
-      clear(panel);
+      clear(panel2);
       const v = selected(), c = cur();
       if (!v) {
-        panel.append(h("h3", { class: "rw-section", text: "Aucun v\xE9hicule" }));
+        panel2.append(h("h3", { class: "rw-section", text: "Aucun v\xE9hicule" }));
         return;
       }
-      const eq = equipOf(), mine = v.id === g.vehicleId, rar = rarOf(v);
-      const next = mine && !maxed(v) && v.statsNext ? totals({ ...v, stats: v.statsNext }, eq) : null;
-      let act = null, why = "";
-      const buy = (price) => g.cash >= price ? "" : "Il te manque " + fmt(price - g.cash);
-      if (!v.owned) {
-        why = v.locked ? (v.note || "Verrouill\xE9e") + " requis" : buy(v.price);
-        act = ["Acheter " + fmt(v.price), !why, () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
+      panel2.append(...vehicleSheetNodes({
+        // même fiche que dans les autres jeux (vehicle-sheet.js)
+        vehicle: v,
+        current: c,
+        cash: g.cash,
+        equipment: equipOf(),
+        onBuy: () => apply(g.onBuyVehicle && g.onBuyVehicle(v), () => {
           v.owned = true;
           g.cash -= v.price;
-        })];
-      } else if (!mine) {
-        act = ["Choisir", true, () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
+        }),
+        onSelect: () => apply(g.onSelectVehicle && g.onSelectVehicle(v), () => {
           g.vehicleId = v.id;
-        })];
-      } else if (maxed(v)) {
-        why = "Niveau maximum";
-      } else {
-        why = buy(v.upgradePrice);
-        act = ["Am\xE9liorer " + fmt(v.upgradePrice), !why, () => apply(g.onUpgrade && g.onUpgrade(v), () => {
+        }),
+        onUpgrade: () => apply(g.onUpgrade && g.onUpgrade(v), () => {
           v.level = (v.level || 1) + 1;
           if (v.statsNext) v.stats = v.statsNext;
           g.cash -= v.upgradePrice;
-        })];
-      }
-      panel.append(...[
-        h("h3", { class: "rw-section rw-gc-title", text: v.name }),
-        h(
-          "div",
-          { class: "rw-gc-meta", style: rar ? { "--rar": rar.color } : {} },
-          rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null,
-          v.maxLevel ? h(
-            "span",
-            { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + (v.level || 1) + " sur " + v.maxLevel } },
-            Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < (v.level || 1) ? "on" : "" }))
-          ) : null
-        ),
-        act ? h("button", { class: "rw-btn rw-btn--small rw-gc-act" + (act[1] ? "" : " rw-btn--secondary"), attrs: { type: "button", ...act[1] ? {} : { disabled: "" } }, text: act[0], on: { click: () => act[1] && act[2]() } }) : null,
-        why ? h("p", { class: "rw-gc-why", text: why }) : null,
-        h("p", { class: "rw-gc-cap", text: mine ? next ? "Au niveau suivant" : "Ta voiture" : "Compar\xE9e \xE0 ta voiture" }),
-        ...bars(mine ? totals(v, eq) : totals(c, eq), mine ? next || totals(v, eq) : totals(v, eq))
-      ].filter(Boolean));
+        })
+      }));
     }
     function equipmentRows() {
       const v = cur();
@@ -1208,14 +1268,14 @@
         const eff = STATS.filter(([k]) => e.effect && e.effect[k]).map(([k, l]) => (e.effect[k] > 0 ? "+" : "") + e.effect[k] + " " + l).join(" \xB7 ");
         const toggled = (on) => totals(v, equipOf().map((x) => x.id === e.id ? { ...x, equipped: on } : x));
         let act;
-        if (!e.owned) act = button("Acheter " + fmt(e.price), g.cash >= e.price, () => apply(g.onBuyEquip && g.onBuyEquip(e), () => {
+        if (!e.owned) act = button2("Acheter " + fmt(e.price), g.cash >= e.price, () => apply(g.onBuyEquip && g.onBuyEquip(e), () => {
           e.owned = true;
           g.cash -= e.price;
         }), () => toggled(true));
-        else if (!e.equipped) act = button("\xC9quiper", true, () => apply(g.onEquip && g.onEquip(e, true), () => {
+        else if (!e.equipped) act = button2("\xC9quiper", true, () => apply(g.onEquip && g.onEquip(e, true), () => {
           e.equipped = true;
         }), () => toggled(true));
-        else act = button("Retirer", true, () => apply(g.onEquip && g.onEquip(e, false), () => {
+        else act = button2("Retirer", true, () => apply(g.onEquip && g.onEquip(e, false), () => {
           e.equipped = false;
         }), () => toggled(false));
         list.append(h(
@@ -1247,7 +1307,7 @@
       else if (tab === "equipements") equipmentRows();
       else if (articles) list.append(articles);
       renderStats();
-      panel.hidden = tab === "articles";
+      panel2.hidden = tab === "articles";
       list.scrollTop = keep;
     }
     list.addEventListener("keydown", (e) => {
@@ -1266,17 +1326,17 @@
       const t = list.querySelector(".rw-gc.is-current");
       if (t) list.scrollTop = Math.max(0, t.offsetTop - (list.clientHeight - t.offsetHeight) / 2);
     });
-    return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list, panel));
+    return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list, panel2));
   }
-  var STATS, fmt, clamp2;
+  var STATS, fmt;
   var init_garage_shop = __esm({
     "common/ui/garage-shop.js"() {
       init_dom();
       init_icons();
       init_card();
-      STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
-      fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
-      clamp2 = (n) => Math.max(0, Math.min(100, Math.round(n)));
+      init_vehicle_sheet();
+      STATS = VEHICLE_STATS;
+      fmt = formatCash;
     }
   });
 
@@ -1362,7 +1422,7 @@
     )));
   }
   function createPause(ctx, overlays) {
-    let el = null, card = null, tabBar = null, body = null, title = null, quit = null, current = "reprendre";
+    let el2 = null, card = null, tabBar = null, body = null, title = null, quit = null, current = "reprendre";
     function setTab(id) {
       current = id;
       for (const b of tabBar.children) {
@@ -1420,27 +1480,27 @@
         body,
         quit
       );
-      el = h("div", { class: "rw-screen rw-dim" }, card);
+      el2 = h("div", { class: "rw-screen rw-dim" }, card);
       arrowNav(card);
-      root().appendChild(el);
+      root().appendChild(el2);
     }
     return {
       open() {
         ensureTheme(ctx);
-        if (!el) build();
-        el.hidden = false;
+        if (!el2) build();
+        el2.hidden = false;
         tabBar.hidden = false;
         title.textContent = "Pause";
         quit.hidden = false;
         setTab(null);
       },
       close() {
-        if (el) el.hidden = true;
+        if (el2) el2.hidden = true;
       },
       /** Ouvre les réglages seuls (hors pause) : utilisé par le menu principal. */
       openSettings(onClose) {
-        if (!el) build();
-        el.hidden = false;
+        if (!el2) build();
+        el2.hidden = false;
         card.classList.add("rw-panel-wide");
         tabBar.hidden = true;
         title.textContent = "R\xE9glages";
@@ -1448,7 +1508,7 @@
         clear(body);
         body.append(buildSettings(ctx, () => {
           if (onClose) {
-            el.hidden = true;
+            el2.hidden = true;
             onClose();
           } else this.open();
         }, () => {
@@ -1480,7 +1540,7 @@
 
   // common/ui/garage.js
   function createGarage() {
-    let el = null, opts = null, index = 0, items = [], onKey = null, onWheel = null;
+    let el2 = null, opts = null, index = 0, items = [], onKey = null, onWheel = null;
     const R = {};
     function thumb(it) {
       const t = it.thumb;
@@ -1503,7 +1563,7 @@
       const it = items[index];
       if (!it) return;
       const r = it.rarity && RARITY[rarityKey(it.rarity)] || RARITY.epic;
-      el.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
+      el2.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
       setText(R.name, it.name);
       setText(R.rar, r.label);
       R.stats.replaceWith(R.stats = statBars(it.stats));
@@ -1580,7 +1640,7 @@
         const play = h("button", { class: "rw-btn rw-btn--gray g-play", attrs: { type: "button", "aria-label": "Jouer" }, html: icon("play"), on: { click: () => opts.onPlay && opts.onPlay(items[index]) } });
         const back = h("button", { class: "rw-btn rw-btn--gray g-back", attrs: { type: "button", "aria-label": "Retour" }, html: icon("back"), on: { click: () => opts.onBack && opts.onBack() } });
         const stage = h("div", { class: "g-stage" }, o.stage || null);
-        el = h(
+        el2 = h(
           "div",
           { class: "rw-screen rw-garage" + (o.stage ? " has-stage" : "") },
           h("div", { class: "g-head" }, R.name, R.rar, R.stats),
@@ -1597,7 +1657,7 @@
           play,
           back
         );
-        root().appendChild(el);
+        root().appendChild(el2);
         buildItems();
         refresh();
         opts.onSelect && opts.onSelect(items[index], index);
@@ -1621,13 +1681,13 @@
           wheelLock = t;
           select(index + (e.deltaY > 0 ? 1 : -1));
         };
-        el.addEventListener("wheel", onWheel, { passive: true });
+        el2.addEventListener("wheel", onWheel, { passive: true });
         return this;
       },
       select,
       /** Remplace la liste (après un achat, par exemple), en gardant l'élu. */
       update(newItems, extra) {
-        if (!el) return;
+        if (!el2) return;
         items = opts.sortByRarity || extra && extra.sortByRarity ? sortByRarity(newItems) : newItems;
         if (extra) Object.assign(opts, extra);
         index = Math.max(0, Math.min(items.length - 1, index));
@@ -1637,8 +1697,8 @@
       close() {
         if (onKey) removeEventListener("keydown", onKey, true);
         onKey = null;
-        if (el) el.remove();
-        el = null;
+        if (el2) el2.remove();
+        el2 = null;
       },
       get current() {
         return items[index];
@@ -1860,6 +1920,7 @@
       init_title();
       init_shop();
       init_stars();
+      init_vehicle_sheet();
       init_padnav();
       init_padnav();
     }
@@ -1932,7 +1993,7 @@
     const status = { recovered: false, newerThanGame: false, error: "", bytes: 0 };
     let data = {};
     let fileV = 1;
-    let dirty = false, timer = 0;
+    let dirty = false, timer2 = 0;
     const fail = (msg) => {
       status.error = msg;
       if (opts.onError) opts.onError(msg);
@@ -1991,8 +2052,8 @@
       }
       if (any) {
         dirty = true;
-        timer = setTimeout(() => {
-          timer = 0;
+        timer2 = setTimeout(() => {
+          timer2 = 0;
           if (dirty) flush();
           markLegacy(ls);
         }, 0);
@@ -2031,8 +2092,8 @@
     };
     const touch = () => {
       dirty = true;
-      if (!timer) timer = setTimeout(() => {
-        timer = 0;
+      if (!timer2) timer2 = setTimeout(() => {
+        timer2 = 0;
         if (dirty) flush();
       }, 2e3);
     };
@@ -2091,8 +2152,8 @@
       clear() {
         data = {};
         dirty = false;
-        clearTimeout(timer);
-        timer = 0;
+        clearTimeout(timer2);
+        timer2 = 0;
         const l = store();
         try {
           if (l) {
@@ -2157,27 +2218,27 @@
   function createSettings(events) {
     let s = clone(DEFAULTS);
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(KEY2);
       if (raw) {
         const j = JSON.parse(raw);
         if (j && typeof j === "object") for (const k of Object.keys(j)) s[k] = sanitize(k, j[k]);
       }
     } catch (e) {
     }
-    let timer = 0;
+    let timer2 = 0;
     const persist = () => {
-      timer = 0;
+      timer2 = 0;
       try {
-        localStorage.setItem(KEY, JSON.stringify(s));
+        localStorage.setItem(KEY2, JSON.stringify(s));
       } catch (e) {
       }
     };
     const later = () => {
-      if (!timer) timer = setTimeout(persist, 300);
+      if (!timer2) timer2 = setTimeout(persist, 300);
     };
     const flushNow = () => {
-      if (timer) {
-        clearTimeout(timer);
+      if (timer2) {
+        clearTimeout(timer2);
         persist();
       }
     };
@@ -2203,17 +2264,17 @@
       defaults: () => clone(DEFAULTS),
       /** Écrit tout de suite (avant de quitter vers le menu par exemple). */
       flush() {
-        if (timer) {
-          clearTimeout(timer);
+        if (timer2) {
+          clearTimeout(timer2);
         }
         persist();
       }
     };
   }
-  var KEY, QUALITIES, FPS_CAPS, systemReducedMotion, DEFAULTS, clone;
+  var KEY2, QUALITIES, FPS_CAPS, systemReducedMotion, DEFAULTS, clone;
   var init_settings2 = __esm({
     "common/core/settings.js"() {
-      KEY = "roadworld.settings.v1";
+      KEY2 = "roadworld.settings.v1";
       QUALITIES = ["auto", "low", "medium", "high"];
       FPS_CAPS = [0, 30, 60];
       systemReducedMotion = () => {
@@ -2403,8 +2464,8 @@
       actionLabel: (action) => ACTION_LABELS[action] || action,
       // --- Souris ---
       /** Verrouille le pointeur (caméra à la souris). À appeler depuis un clic ou une touche du joueur. */
-      lockPointer(el) {
-        const t = el || opts.lockElement || document.body;
+      lockPointer(el2) {
+        const t = el2 || opts.lockElement || document.body;
         try {
           const p = t.requestPointerLock && t.requestPointerLock();
           if (p && p.catch) p.catch(() => {
@@ -2848,13 +2909,13 @@
   });
 
   // common/core/perf.js
-  function createPerf(renderer, settings, events, opts = {}) {
+  function createPerf(renderer, settings2, events, opts = {}) {
     const forced = ORDER.includes(opts.forceQuality) ? opts.forceQuality : null;
     const startTier = ORDER.includes(opts.startTier) ? opts.startTier : "medium";
-    let setting = settings.get("quality");
+    let setting = settings2.get("quality");
     let auto = !forced && setting === "auto";
     let quality = forced || (auto ? startTier : ORDER.includes(setting) ? setting : startTier);
-    let scale = Math.min(1, Math.max(MIN_SCALE, settings.get("resolutionScale") || 1));
+    let scale = Math.min(1, Math.max(MIN_SCALE, settings2.get("resolutionScale") || 1));
     let ceiling = 1;
     let ema = 16.7, slow = 0, fast = 0, sinceRise = 99999, skip = 2, targetMs = 1e3 / 60;
     let ownChange = false;
@@ -2900,7 +2961,7 @@
         if (!ORDER.includes(q) && q !== "auto") return;
         ownChange = true;
         try {
-          settings.set("quality", q);
+          settings2.set("quality", q);
         } finally {
           ownChange = false;
         }
@@ -3009,7 +3070,7 @@
         ceiling = Math.max(ceiling, scale);
         apply();
       } else if (key2 === "*") {
-        setting = settings.get("quality");
+        setting = settings2.get("quality");
         if (!forced && setting !== (auto ? "auto" : quality)) applyQuality(setting);
       }
     });
@@ -3374,21 +3435,21 @@
     return d;
   }
   function createStatusStrip() {
-    let el = null;
+    let el2 = null;
     const root2 = document.documentElement.style;
     return {
       show(text) {
-        if (!el) {
-          el = document.createElement("div");
-          el.style.cssText = "position:fixed;top:0;left:0;right:0;padding:8px 12px;background:" + YELLOW + ";color:" + INK + ";font:700 14px system-ui,sans-serif;text-align:center;z-index:98";
-          document.body.appendChild(el);
+        if (!el2) {
+          el2 = document.createElement("div");
+          el2.style.cssText = "position:fixed;top:0;left:0;right:0;padding:8px 12px;background:" + YELLOW + ";color:" + INK + ";font:700 14px system-ui,sans-serif;text-align:center;z-index:98";
+          document.body.appendChild(el2);
         }
-        el.textContent = text;
-        el.style.display = "block";
-        root2.setProperty("--rw-strip-h", el.offsetHeight + "px");
+        el2.textContent = text;
+        el2.style.display = "block";
+        root2.setProperty("--rw-strip-h", el2.offsetHeight + "px");
       },
       hide() {
-        if (el) el.style.display = "none";
+        if (el2) el2.style.display = "none";
         root2.setProperty("--rw-strip-h", "0px");
       }
     };
@@ -3420,14 +3481,14 @@
     return bytes / 1048576;
   }
   function createOverlay(ctx, { force = false, debug = false } = {}) {
-    let el = null, last = "", nextText = 0, nextMem = 0, mem = 0;
+    let el2 = null, last = "", nextText = 0, nextMem = 0, mem = 0;
     const visible2 = () => force || !!ctx.settings.get("showFps");
     function ensure() {
-      if (el) return el;
-      el = document.createElement("pre");
-      el.style.cssText = "position:fixed;top:calc(6px + var(--rw-strip-h, 0px));left:6px;margin:0;padding:6px 8px;background:" + INK + ";color:" + PAPER + ";font:12px/1.35 monospace;z-index:97;pointer-events:none;white-space:pre";
-      document.body.appendChild(el);
-      return el;
+      if (el2) return el2;
+      el2 = document.createElement("pre");
+      el2.style.cssText = "position:fixed;top:calc(6px + var(--rw-strip-h, 0px));left:6px;margin:0;padding:6px 8px;background:" + INK + ";color:" + PAPER + ";font:12px/1.35 monospace;z-index:97;pointer-events:none;white-space:pre";
+      document.body.appendChild(el2);
+      return el2;
     }
     addEventListener("keydown", (e) => {
       if (e.key !== "F3") return;
@@ -3438,7 +3499,7 @@
       /** Appelé par le noyau à chaque image rendue. */
       update(now) {
         if (!visible2()) {
-          if (el && el.style.display !== "none") el.style.display = "none";
+          if (el2 && el2.style.display !== "none") el2.style.display = "none";
           return;
         }
         if (now < nextText) return;
@@ -3504,9 +3565,9 @@
     }
     const container = document.getElementById("app") || document.body;
     const events = createEventBus();
-    const settings = createSettings(events);
+    const settings2 = createSettings(events);
     const gpu = detectGpu();
-    const saved = settings.get("quality");
+    const saved = settings2.get("quality");
     const wantedQuality = forceQuality || (TIERS2.includes(saved) ? saved : gpu.tier);
     const canvas = document.createElement("canvas");
     canvas.id = "game";
@@ -3536,9 +3597,9 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setSize(innerWidth, innerHeight, false);
-    const perf = createPerf(renderer, settings, events, { forceQuality, startTier: gpu.tier });
+    const perf = createPerf(renderer, settings2, events, { forceQuality, startTier: gpu.tier });
     let loader = null;
-    const audio = createAudio(settings, events, { getBuffer: (id) => loader && loader.get(id) });
+    const audio = createAudio(settings2, events, { getBuffer: (id) => loader && loader.get(id) });
     const origin = createOrigin(events);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 2e3);
@@ -3552,13 +3613,13 @@
       onRebind(action, keys) {
         const id = ctx.game ? ctx.game.id : opts.gameId;
         if (!id) return;
-        const all = { ...settings.get("keybinds") };
+        const all = { ...settings2.get("keybinds") };
         const mine = { ...all[id] || {} };
         if (keys) mine[action] = keys;
         else delete mine[action];
         if (Object.keys(mine).length) all[id] = mine;
         else delete all[id];
-        settings.set("keybinds", all);
+        settings2.set("keybinds", all);
       },
       onPointerLock(locked) {
         if (!locked && started && !ctx.paused && !debug) ctx.pause();
@@ -3574,7 +3635,7 @@
       canvas,
       container,
       events,
-      settings,
+      settings: settings2,
       perf,
       input,
       loader,
@@ -3619,7 +3680,7 @@
       quitToMenu() {
         events.emit("game:quit");
         if (ctx.save) ctx.save.flush();
-        settings.flush();
+        settings2.flush();
         location.href = opts.menuUrl || "../../index.html";
       }
     };
@@ -3642,7 +3703,7 @@
       else resize();
     });
     const refreshCap = () => {
-      const c = settings.get("fpsCap");
+      const c = settings2.get("fpsCap");
       perf.setTargetMs(c > 0 ? 1e3 / c : 1e3 / 60);
       if (loop) loop.resetTiming();
     };
@@ -3682,7 +3743,7 @@
       ctx.game = game;
       ctx.save = createSave(game.id || opts.gameId || "game", game.saveSchema || 1, game.saveMigrations || {}, { onError: (m) => ctx.log("sauvegarde :", m), legacy: game.legacySave });
       input.bind({ pause: ["Escape", "p"], ...game.bindings || {} });
-      const mine = (settings.get("keybinds") || {})[game.id];
+      const mine = (settings2.get("keybinds") || {})[game.id];
       if (mine) {
         for (const [a, k] of Object.entries(mine)) if (a in input.bindings() && Array.isArray(k)) input.rebind(a, k, true);
       }
@@ -3771,6 +3832,321 @@
 
   // menu/menu.js
   init_ui();
+
+  // menu/transition.js
+  var panel = null;
+  var timer = 0;
+  function hideLeaving() {
+    clearTimeout(timer);
+    if (panel) {
+      panel.remove();
+      panel = null;
+    }
+  }
+  function showLeaving(tile) {
+    hideLeaving();
+    panel = document.createElement("div");
+    panel.className = "m-leave";
+    panel.setAttribute("role", "status");
+    panel.style.setProperty("--tile", getComputedStyle(tile).getPropertyValue("--tile"));
+    const name = document.createElement("p"), sub = document.createElement("p");
+    name.className = "m-leave-name";
+    name.textContent = tile.querySelector(".m-name").textContent;
+    sub.className = "m-leave-sub";
+    sub.textContent = "Chargement\u2026";
+    panel.append(name, sub);
+    document.body.appendChild(panel);
+    timer = setTimeout(hideLeaving, 2e4);
+  }
+  function watchLeaving(tiles2) {
+    for (const tile of tiles2) {
+      tile.querySelector("a.rw-btn").addEventListener("click", (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        showLeaving(tile);
+      });
+    }
+    addEventListener("pageshow", (e) => {
+      if (e.persisted) hideLeaving();
+    });
+    addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideLeaving();
+    });
+  }
+
+  // menu/nav.js
+  var KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right" };
+  var DIGIT = /^(?:Digit|Numpad)([1-3])$/;
+  var OVER = "#rw-ui > .rw-screen:not([hidden]), .m-leave, dialog[open]";
+  var FIRST_DELAY2 = 380;
+  var REPEAT2 = 130;
+  function createNav({ links: links2, actions }) {
+    const root2 = document.documentElement;
+    const covered = () => !!document.querySelector(OVER);
+    const usable = (e) => !e.hidden && !e.disabled && e.getClientRects().length > 0;
+    const centre = (e) => {
+      const r = e.getBoundingClientRect();
+      return r.left + r.width / 2;
+    };
+    let lastGame = links2[0];
+    const useKeys = () => root2.classList.add("m-keys");
+    addEventListener("pointermove", () => root2.classList.remove("m-keys"), { passive: true });
+    function go(el2) {
+      useKeys();
+      el2.focus();
+      if (links2.includes(el2)) lastGame = el2;
+    }
+    function move(dir) {
+      const cur = document.activeElement, top = actions.filter(usable);
+      const inTop = top.includes(cur), row2 = inTop ? top : links2, i = row2.indexOf(cur);
+      if (dir === "left" || dir === "right") {
+        const step = dir === "right" ? 1 : -1;
+        go(i < 0 ? row2[step > 0 ? 0 : row2.length - 1] : row2[(i + step + row2.length) % row2.length]);
+        return true;
+      }
+      if (i < 0) {
+        go(lastGame);
+        return true;
+      }
+      if (dir === "up" && !inTop && top.length) {
+        go(top.reduce((a, b) => Math.abs(centre(b) - centre(cur)) < Math.abs(centre(a) - centre(cur)) ? b : a));
+        return true;
+      }
+      if (dir === "down" && inTop) {
+        go(lastGame);
+        return true;
+      }
+      return false;
+    }
+    function closePanel() {
+      const back = document.querySelector("#rw-ui > .rw-screen:not([hidden]) .rw-settings .rw-foot button");
+      if (back && !document.querySelector(".rw-modal")) back.click();
+    }
+    addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "Escape") {
+        closePanel();
+        return;
+      }
+      if (e.key === "Tab") {
+        useKeys();
+        return;
+      }
+      if (covered()) return;
+      const digit = DIGIT.exec(e.code);
+      if (digit) {
+        if (e.repeat) return;
+        const a = links2[Number(digit[1]) - 1];
+        go(a);
+        a.click();
+        return;
+      }
+      const dir = KEYS[e.code];
+      if (dir && move(dir)) e.preventDefault();
+    });
+    const next = { up: 0, down: 0, left: 0, right: 0, a: 0 };
+    let raf = 0;
+    const readPad = () => [...navigator.getGamepads ? navigator.getGamepads() : []].find((p) => p && p.connected) || null;
+    function tick(now) {
+      const pad = readPad();
+      if (!pad) {
+        raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+      const b = (n) => !!(pad.buttons[n] && pad.buttons[n].pressed), x = pad.axes[0] || 0, y = pad.axes[1] || 0;
+      const down = { up: b(12) || y < -0.6, down: b(13) || y > 0.6, left: b(14) || x < -0.6, right: b(15) || x > 0.6, a: b(0) };
+      const blocked = covered();
+      for (const k in next) {
+        if (!down[k]) {
+          next[k] = 0;
+          continue;
+        }
+        if (blocked) {
+          next[k] = Infinity;
+          continue;
+        }
+        if (now < next[k]) continue;
+        next[k] = k === "a" ? Infinity : now + (next[k] ? REPEAT2 : FIRST_DELAY2);
+        if (k !== "a") {
+          move(k);
+          continue;
+        }
+        const cur = document.activeElement;
+        if (links2.includes(cur) || actions.includes(cur)) {
+          useKeys();
+          cur.click();
+        } else go(lastGame);
+      }
+    }
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    addEventListener("gamepadconnected", start);
+    if (readPad()) start();
+  }
+
+  // menu/credits.js
+  init_ui();
+
+  // menu/credits-data.js
+  var CREDITS = [
+    {
+      "title": "Mod\xE8les 3D",
+      "lines": [
+        {
+          "author": "Quaternius",
+          "licence": "CC0 1.0",
+          "items": [
+            "Realistic Car Pack",
+            "Ultimate Nature Pack",
+            "Simple Nature Pack",
+            "Textured Stylized Trees",
+            "Farm Buildings",
+            "Medieval Village Pack",
+            "Train Pack",
+            "Ultimate Animated Animals",
+            "Farm Animals",
+            "Dinosaur Animated Pack",
+            "Public Transport Pack"
+          ]
+        },
+        {
+          "author": "Kenney",
+          "licence": "CC0 1.0",
+          "items": [
+            "Car Kit 3.1",
+            "City Kit (Roads) 2.2",
+            "City Kit (Suburban) 2.0",
+            "Nature Kit"
+          ]
+        },
+        {
+          "author": "Zsky",
+          "licence": "licence \xE0 confirmer",
+          "items": [
+            "Fusil d\u2019assaut"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Polices",
+      "lines": [
+        {
+          "author": "The Silkscreen Project Authors",
+          "licence": "SIL OFL 1.1",
+          "items": [
+            "Silkscreen Regular"
+          ]
+        },
+        {
+          "author": "The Pixelify Sans Project Authors",
+          "licence": "SIL OFL 1.1",
+          "items": [
+            "Pixelify Sans Medium"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Code",
+      "lines": [
+        {
+          "author": "mrdoob et contributeurs",
+          "licence": "MIT",
+          "items": [
+            "Three.js r128",
+            "GLTFLoader"
+          ]
+        },
+        {
+          "author": "Arseny Kapoulkine",
+          "licence": "MIT",
+          "items": [
+            "meshoptimizer"
+          ]
+        }
+      ]
+    }
+  ];
+  var LICENCES_MIT = [{ "name": "Three.js", "text": 'The MIT License\n\nCopyright \xA9 2010-2021 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.' }, { "name": "meshoptimizer", "text": 'MIT License\n\nCopyright (c) 2016-2026 Arseny Kapoulkine\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.' }];
+
+  // menu/credits.js
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    node.append(...kids.flat());
+    return node;
+  }
+  var button = (cls, onClick, ...kids) => {
+    const b = el("button", { class: cls, type: "button" }, ...kids);
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  function showCredits(onBack) {
+    const card = document.querySelector("#rw-ui .rw-pause"), body = card && card.querySelector(".m-pause-body");
+    if (!body) return;
+    const section = (title, ...kids) => el("section", { class: "m-credit" }, el("h2", { class: "rw-section" }, title), ...kids);
+    const sections = CREDITS.map((s) => section(s.title, s.lines.map((l) => el("p", null, el("b", null, l.author), " \xB7 " + l.licence + " : " + l.items.join(", ")))));
+    sections.push(section("Dessins", el("p", null, "Logo, ic\xF4ne, vignettes, pictogrammes et d\xE9cor de l\u2019accueil : faits pour Road World.")));
+    const full = el("pre", { class: "m-licence", tabindex: "0" }, LICENCES_MIT.map((l) => l.name + "\n\n" + l.text).join("\n\n\u2014\u2014\u2014\n\n"));
+    full.hidden = true;
+    const list = el("div", { class: "m-credits" }, sections, full);
+    const toggle2 = button("rw-btn rw-btn--secondary rw-btn--small", () => {
+      full.hidden = !full.hidden;
+      toggle2.setAttribute("aria-expanded", String(!full.hidden));
+      if (!full.hidden) full.scrollIntoView({ block: "nearest" });
+    }, "Licence MIT");
+    toggle2.setAttribute("aria-expanded", "false");
+    const back = button("rw-btn rw-btn--secondary", onBack);
+    back.innerHTML = icon("back");
+    back.append("Retour");
+    card.querySelector(".rw-title").textContent = "Cr\xE9dits";
+    body.replaceChildren(el("div", { class: "rw-settings", style: "display:contents" }, list, el("div", { class: "rw-foot" }, back, toggle2)));
+    back.focus();
+  }
+
+  // menu/reglages.js
+  var ready = null;
+  function memoryStore() {
+    const s = { quality: "auto", resolutionScale: 1, showFps: false, reducedMotion: false };
+    return { get: (k) => s[k], set(k, v) {
+      s[k] = v;
+    }, all: () => s, reset() {
+    } };
+  }
+  function applyMotion2(settings2) {
+    document.documentElement.classList.toggle("rw-reduced", !!settings2.get("reducedMotion"));
+  }
+  function loadSettings() {
+    if (!ready) ready = (async () => {
+      let make = memoryStore;
+      try {
+        const core = await Promise.resolve().then(() => (init_core(), core_exports));
+        if (core.createSettings && core.createEventBus) make = () => core.createSettings(core.createEventBus());
+      } catch (e) {
+      }
+      let store2 = make();
+      const settings2 = {
+        get: (k) => store2.get(k),
+        set: (k, v) => store2.set(k, v),
+        all: () => store2.all(),
+        reset: () => store2.reset(),
+        defaults: () => store2.defaults ? store2.defaults() : {},
+        flush: () => store2.flush && store2.flush()
+      };
+      addEventListener("pageshow", (e) => {
+        if (e.persisted) {
+          store2 = make();
+          applyMotion2(settings2);
+        }
+      });
+      return settings2;
+    })();
+    return ready;
+  }
+
+  // menu/menu.js
   var tiles = [...document.querySelectorAll(".m-tile")];
   var links = tiles.map((t) => t.querySelector("a.rw-btn"));
   if (location.protocol.startsWith("http")) {
@@ -3784,14 +4160,25 @@
     }).catch(() => {
     });
   }
+  watchLeaving(tiles);
   for (const t of tiles) {
+    const a = t.querySelector("a.rw-btn"), outside = (e) => !e.target.closest("a, button");
+    const newTab = () => window.open(a.href, "_blank", "noopener");
     t.addEventListener("click", (e) => {
-      if (e.target.closest("a, button")) return;
-      const a = t.querySelector("a.rw-btn");
-      if (a) a.click();
+      if (!outside(e)) return;
+      if (e.ctrlKey || e.metaKey || e.shiftKey) newTab();
+      else a.click();
+    });
+    t.addEventListener("mousedown", (e) => {
+      if (e.button === 1 && outside(e)) e.preventDefault();
+    });
+    t.addEventListener("auxclick", (e) => {
+      if (e.button === 1 && outside(e)) newTab();
     });
   }
   var MAX_TILT = 4;
+  var MAX_SHIFT_X = 8;
+  var MAX_SHIFT_Y = 5;
   for (const t of tiles) {
     t.addEventListener("pointermove", (e) => {
       if (e.pointerType === "touch") return;
@@ -3799,48 +4186,43 @@
       t.classList.add("is-tilting");
       t.style.setProperty("--ry", (x * 2 * MAX_TILT).toFixed(2) + "deg");
       t.style.setProperty("--rx", (-y * 2 * MAX_TILT).toFixed(2) + "deg");
+      t.style.setProperty("--ix", (x * 2 * MAX_SHIFT_X).toFixed(1) + "px");
+      t.style.setProperty("--iy", (y * 2 * MAX_SHIFT_Y).toFixed(1) + "px");
     });
     t.addEventListener("pointerleave", () => {
       t.classList.remove("is-tilting");
-      t.style.setProperty("--rx", "0deg");
-      t.style.setProperty("--ry", "0deg");
+      for (const [k, v] of [["--rx", "0deg"], ["--ry", "0deg"], ["--ix", "0px"], ["--iy", "0px"]]) t.style.setProperty(k, v);
     });
   }
   var ui = null;
+  var settings = null;
+  loadSettings().then((s) => applyMotion2(s));
   async function openSettings() {
-    if (!ui) {
-      let settings = null;
-      try {
-        const core = await Promise.resolve().then(() => (init_core(), core_exports));
-        if (core.createSettings && core.createEventBus) settings = core.createSettings(core.createEventBus());
-      } catch (e) {
-      }
-      if (!settings) {
-        const s = { quality: "auto", resolutionScale: 1, showFps: false, reducedMotion: false };
-        settings = { get: (k) => s[k], set(k, v) {
-          s[k] = v;
-        }, all: () => s, reset() {
-        } };
-      }
-      ui = createUI({ settings, paused: false, resume() {
-      }, quitToMenu() {
-      } });
-    }
-    ui.settings.open(() => ui.pause.close());
+    settings = await loadSettings();
+    if (!ui) ui = createUI({ settings, paused: false, resume() {
+    }, quitToMenu() {
+    } });
+    showSettings();
   }
-  document.getElementById("open-settings").addEventListener("click", openSettings);
-  addEventListener("keydown", (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector(".rw-screen:not([hidden])")) return;
-    const i = links.indexOf(document.activeElement);
-    if (e.key >= "1" && e.key <= "3") {
-      links[Number(e.key) - 1].focus();
-      links[Number(e.key) - 1].click();
-    } else if (e.key === "ArrowRight" || e.key === "d") {
-      links[(i + 1) % links.length].focus();
-      e.preventDefault();
-    } else if (e.key === "ArrowLeft" || e.key === "q") {
-      links[(i <= 0 ? links.length : i) - 1].focus();
-      e.preventDefault();
-    }
-  });
+  function showSettings() {
+    ui.settings.open(() => {
+      ui.pause.close();
+      applyMotion2(settings);
+      openBtn.focus();
+    });
+    const foot = document.querySelector("#rw-ui .rw-settings .rw-foot");
+    if (!foot) return;
+    const credits = document.createElement("button");
+    credits.type = "button";
+    credits.className = "rw-btn rw-btn--secondary rw-btn--small m-credits-btn";
+    credits.textContent = "Cr\xE9dits";
+    credits.addEventListener("click", () => showCredits(() => {
+      showSettings();
+      document.querySelector(".m-credits-btn").focus();
+    }));
+    foot.insertBefore(credits, foot.children[1] || null);
+  }
+  var openBtn = document.getElementById("open-settings");
+  openBtn.addEventListener("click", openSettings);
+  createNav({ links, actions: ["offline-btn", "zip-btn", "cancel-btn", "open-settings"].map((id) => document.getElementById(id)) });
 })();

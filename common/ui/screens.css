@@ -175,3 +175,60 @@ body:has(.rw-screen.rw-dim:not([hidden])) .rw-toasts { top: auto; bottom: calc(v
   .rw-cols .rw-row:has(> .rw-tabs) { flex-direction: column; align-items: stretch; gap: calc(var(--u) * .5); }   /* libellé au-dessus, boutons sur une ligne */
   .rw-cols .rw-row > .rw-tabs { justify-content: flex-start; }
 }
+
+/* ================= agent 10 : un seul gabarit pour les menus de jeu (pause, boutique, commandes, réglages, triches) ================= */
+.rw-pause:has(.m-pause-body:not(:empty)), .rw-modal:has(.rw-gs), .rw-modal:has(.rw-shop-wrap) { width: min(calc(var(--u) * 58), 94vw); height: min(calc(var(--u) * 56), 90vh); max-height: 90vh; }
+.rw-pause:has(.m-pause-body:not(:empty)) { justify-content: center; }
+.rw-pause:has(.m-pause-body) > * { flex-shrink: 0; }
+/* la zone du milieu prend la place restante, entre deux traits : la dernière ligne est coupée net */
+.rw-pause > .m-pause-body { flex: 1 1 0; min-height: 0; max-height: none; border-block: var(--rw-outline) solid var(--rw-ink); padding-block: calc(var(--u) * .8); }
+.rw-pause > .m-pause-body:empty { display: none; }
+.m-pause-body > * { flex-shrink: 0; }
+.m-pause-body > .rw-settings > .rw-scroll, .m-pause-body > .rw-controls > .rw-scroll { flex: 1 1 0; }
+/* mêmes boutons en pied de menu */
+.rw-pause .rw-foot .rw-btn { min-height: max(44px, calc(var(--u) * 3.6)); font-size: calc(var(--u) * 1.5); padding: 0 calc(var(--u) * 1.6); }
+/* réglages : sauvegarde dans une colonne à droite, visible sans défiler */
+.m-pause-body .rw-cols { grid-template-columns: minmax(0, 1fr) auto; }
+.m-pause-body .rw-cols > .rw-col:last-child .rw-tabs { flex-direction: column; align-items: stretch; }
+/* barre de défilement toujours dessinée quand le contenu dépasse */
+.m-pause-body, .m-pause-body .rw-scroll, .rw-modal:has(.rw-gs), .rw-modal:has(.rw-shop-wrap) { scrollbar-width: auto; scrollbar-color: auto; padding-right: calc(var(--u) * .8); }
+:is(.m-pause-body, .rw-scroll, .rw-modal)::-webkit-scrollbar { width: calc(var(--u) * 1.2); }
+:is(.m-pause-body, .rw-scroll, .rw-modal)::-webkit-scrollbar-track { background: var(--rw-ink); }
+:is(.m-pause-body, .rw-scroll, .rw-modal)::-webkit-scrollbar-thumb { background: var(--rw-accent); border: 2px solid var(--rw-ink); }
+@supports not selector(::-webkit-scrollbar) { .m-pause-body, .m-pause-body .rw-scroll, .rw-modal { scrollbar-color: var(--rw-accent) var(--rw-ink); } }
+/* onglet choisi : le même dans la boutique que dans la pause et les triches */
+.rw-gs-tabs .rw-btn.is-current { --b: var(--rw-ink); --b-deep: var(--rw-ink); --b-ink: var(--rw-accent); box-shadow: var(--rw-shadow); }
+/* un menu à la fois : rien ne dépasse derrière les triches, et l'astuce du HUD se tait pendant un menu */
+body:has(#cheats:not([hidden])) #rw-ui > :is(.rw-screen:not(#cheats), .rw-toasts) { visibility: hidden; }
+body:has(#rw-ui > .rw-screen.rw-dim:not([hidden])) .h-hint { visibility: hidden; }
+/* jamais de défilement horizontal ; boutique et réglages tiennent dans le gabarit */
+.m-pause-body, .m-pause-body .rw-scroll { overflow-x: hidden; }
+.m-pause-body .rw-gs-row .rw-btn { padding: 0 calc(var(--u) * .9); font-size: calc(var(--u) * 1.3); }
+.m-pause-body .rw-settings .rw-row > span:first-child { flex-basis: 24%; }
+.m-pause-body .rw-cols > .rw-col:last-child .rw-btn { padding: 0 calc(var(--u) * 1); }
+.m-pause-body .rw-cols { column-gap: calc(var(--u) * 1.4); }
+.m-pause-body .rw-settings .rw-row { gap: calc(var(--u) * .8); padding-left: calc(var(--u) * 1); padding-right: calc(var(--u) * .8); }
+.m-pause-body .rw-settings .rw-tabs { gap: calc(var(--u) * .4); }
+.m-pause-body .rw-settings .rw-row .rw-tab { padding: 0 calc(var(--u) * .5); }
+/* menu ouvert : les messages vont sur le côté, à gauche du cadre, sans couvrir de bouton */
+body:has(#rw-ui > .rw-screen.rw-dim:not([hidden])) .rw-toasts { left: calc(var(--u) * 1); transform: none; top: auto; bottom: calc(var(--u) * 1); max-width: calc((100vw - var(--u) * 58) / 2 - var(--u) * 2); }
+/* dans la pause, les onglets sont déjà là : pas de « Retour » en plus */
+.rw-pause:has(.m-pause-tabs:not([hidden])) .rw-settings .rw-foot .rw-btn:not(.rw-btn--danger) { display: none; }
+/* boutique dans le gabarit : une seule zone qui défile (la liste), la fiche reste en place */
+.m-pause-body > .rw-gs { flex: 1 1 0; min-height: 0; }
+.m-pause-body > .rw-gs > .rw-gs-head { flex: none; }
+.m-pause-body > .rw-gs > .rw-gs-body { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.m-pause-body .rw-gs-body > .rw-gs-list { max-height: none; min-height: 0; overflow-y: auto; }
+.m-pause-body .rw-gs-body > .rw-gs-stats { min-height: 0; overflow-y: auto; align-self: start; max-height: 100%; }
+.m-pause-body .rw-gs-stats > * { flex-shrink: 0; }
+.m-pause-body .rw-gs-list > * { flex-shrink: 0; }
+.m-pause-body :is(.rw-gs-list, .rw-gs-stats) { overflow-x: hidden; scrollbar-width: auto; scrollbar-color: auto; }
+.m-pause-body :is(.rw-gs-list, .rw-gs-stats)::-webkit-scrollbar { width: calc(var(--u) * 1.2); }
+.m-pause-body :is(.rw-gs-list, .rw-gs-stats)::-webkit-scrollbar-track { background: var(--rw-ink); }
+.m-pause-body :is(.rw-gs-list, .rw-gs-stats)::-webkit-scrollbar-thumb { background: var(--rw-accent); border: 2px solid var(--rw-ink); }
+/* onglet Articles : toute la largeur, et l'argent n'est écrit qu'une fois (en haut) */
+.m-pause-body .rw-gs-body > .rw-gs-list:has(.rw-shop-wrap) { grid-column: 1 / -1; }
+.m-pause-body .rw-gs-body > .rw-gs-list:has(.rw-shop-wrap) ~ .rw-gs-stats { display: none; }
+.m-pause-body .rw-gs .rw-shop-wrap > .rw-shop-cash { display: none; }
+.m-pause-body .rw-gs .rw-shop, .m-pause-body .rw-gs .rw-shop-wrap { overflow: visible; max-height: none; flex-shrink: 0; }
+.m-pause-body .rw-gs-list.is-grid { scrollbar-width: auto; scrollbar-color: auto; }

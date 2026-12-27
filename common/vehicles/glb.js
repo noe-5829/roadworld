@@ -15,8 +15,23 @@ export const GLB_ENTRIES = {
   sport: { src: 'vehicles-quaternius/SportsCar', pack: 'quaternius' }, coupe: { src: 'vehicles-quaternius/SportsCar2', pack: 'quaternius' },
   suv: { src: 'vehicles-quaternius/SUV', pack: 'quaternius' }, taxi: { src: 'vehicles-quaternius/Taxi', pack: 'quaternius', repaint: false },
   police_patrol: { src: 'vehicles-quaternius/Cop', pack: 'quaternius', repaint: false },
+  // Public Transport Pack (Quaternius, CC0). yaw : amène l'avant sur −Z ; size : échelle [largeur, hauteur, longueur] (hauteur = longueur : roues rondes) ;
+  // tire : matériau des roues ; paint : seul matériau repeint.
+  bus: { src: 'transports/Bus', pack: 'transports', yaw: -Math.PI / 2, size: [1.45, 1.8, 1.8], tire: /^material$/i, paint: /^top$/i, glassOut: 0.07 },
+  // car scolaire : variante du bus (vehicle.js), livrée jaune fixe
+  bus_scolaire: { src: 'transports/SchoolBus', pack: 'transports', yaw: -Math.PI / 2, size: [1.36, 1.45, 1.45], tire: /^wheel$/i, repaint: false, glassOut: 0.07 },
+  ambulance: { src: 'transports/Ambulance', pack: 'transports', yaw: Math.PI, size: [0.78, 0.85, 0.85], tire: /^material$/i, repaint: false },
 };
-const SCALE = { kenney: 1.5, quaternius: 1.05 };
+// Un modèle « transports » est tourné, mis à l'échelle et recentré dans un groupe à part (la scène chargée n'est pas modifiée).
+function normalized(THREE, scene, entry) {
+  const turned = new THREE.Group(), sized = new THREE.Group(), root = new THREE.Group();
+  turned.add(scene.clone(true)); turned.rotation.y = entry.yaw; sized.add(turned); sized.scale.set(...entry.size); root.add(sized);
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3());
+  sized.position.set(-c.x, -box.min.y, -c.z);
+  return root;
+}
+const SCALE = { kenney: 1.5, quaternius: 1.05, transports: 1 };
 
 const bakedStore = new WeakMap(), registered = new WeakSet();
 const mapOf = (store, THREE) => { let m = store.get(THREE); if (!m) store.set(THREE, (m = new Map())); return m; };
@@ -48,7 +63,8 @@ function paletteOf(tex) {
 // ---------- cuisson d'une scène glTF ----------
 /** @returns {{parts, wheels, dims, interior, lamps, anchors, glassHex, paintable, triangles}} dans le repère du jeu (avant = −Z, mètres) */
 export function bakeScene(THREE, scene, entry) {
-  const quat = entry.pack === 'quaternius', s = entry.scale || SCALE[quat ? 'quaternius' : 'kenney'], repaint = entry.repaint !== false;
+  const lib = entry.pack === 'transports', quat = lib || entry.pack === 'quaternius', s = entry.scale || SCALE[entry.pack], repaint = entry.repaint !== false;
+  if (lib) scene = normalized(THREE, scene, entry);
   scene.updateMatrixWorld(true);
   const tris = [], wheelMeshes = [], v3 = new THREE.Vector3(), nm = new THREE.Matrix3(), tcol = new THREE.Color();
   scene.traverse((o) => {
@@ -90,7 +106,7 @@ export function bakeScene(THREE, scene, entry) {
   if (quat) {
     const key = (x, y, z) => Math.round(x * 200) + ',' + Math.round(y * 200) + ',' + Math.round(z * 200), parent = new Map();
     const find = (a) => { let r = a; while (parent.get(r) !== r) r = parent.get(r); while (parent.get(a) !== r) { const n = parent.get(a); parent.set(a, r); a = n; } return r; };
-    const blk = []; T.forEach((t, i) => { if (/^black$/i.test(t.mat)) blk.push(i); });
+    const blk = [], tire = entry.tire || /^black$/i; T.forEach((t, i) => { if (tire.test(t.mat)) blk.push(i); });
     for (const i of blk) for (let k = 0; k < 9; k += 3) { const kk = key(T[i].P[k], T[i].P[k + 1], T[i].P[k + 2]); if (!parent.has(kk)) parent.set(kk, kk); }
     for (const i of blk) { const t = T[i], k0 = key(t.P[0], t.P[1], t.P[2]); for (const k of [3, 6]) { const a = find(k0), b = find(key(t.P[k], t.P[k + 1], t.P[k + 2])); if (a !== b) parent.set(b, a); } }
     const comps = new Map(); for (const i of blk) { const r = find(key(T[i].P[0], T[i].P[1], T[i].P[2])); let c = comps.get(r); if (!c) comps.set(r, (c = { ids: [], mn: [9, 9, 9], mx: [-9, -9, -9] })); c.ids.push(i); for (let k = 0; k < 9; k += 3) for (let a = 0; a < 3; a++) { c.mn[a] = Math.min(c.mn[a], T[i].P[k + a]); c.mx[a] = Math.max(c.mx[a], T[i].P[k + a]); } }
@@ -99,7 +115,7 @@ export function bakeScene(THREE, scene, entry) {
       const drop = new Set(), zc = wh.reduce((a, c) => a + (c.mx[2] + c.mn[2]) / 2, 0) / 4;
       for (const c of wh) {
         const cx = (c.mx[0] + c.mn[0]) / 2, cy = (c.mx[1] + c.mn[1]) / 2, cz = (c.mx[2] + c.mn[2]) / 2, ids = [...c.ids];
-        T.forEach((t, i) => { if (/^grey$/i.test(t.mat)) { const m = cen(t); if (m[0] > c.mn[0] - 0.05 && m[0] < c.mx[0] + 0.05 && m[1] > c.mn[1] - 0.02 && m[1] < c.mx[1] + 0.02 && m[2] > c.mn[2] - 0.02 && m[2] < c.mx[2] + 0.02) ids.push(i); } });
+        T.forEach((t, i) => { if (!lib && /^grey$/i.test(t.mat)) { const m = cen(t); if (m[0] > c.mn[0] - 0.05 && m[0] < c.mx[0] + 0.05 && m[1] > c.mn[1] - 0.02 && m[1] < c.mx[1] + 0.02 && m[2] > c.mn[2] - 0.02 && m[2] < c.mx[2] + 0.02) ids.push(i); } });
         const g = new Map();
         for (const i of ids) { drop.add(i); const t = T[i], P = [], N = t.N; for (let k = 0; k < 9; k += 3) P.push(t.P[k] - cx, t.P[k + 1] - cy, t.P[k + 2] - cz); let e = g.get(t.hex); if (!e) g.set(t.hex, (e = { pos: [], nor: [] })); e.pos.push(...P); e.nor.push(...N); }
         quatWheels.push({ x: cx, y: cy, z: cz, front: cz < zc, r: (c.mx[1] - c.mn[1]) / 2, parts: [...g.entries()].map(([hex, e]) => ({ pos: Float32Array.from(e.pos), nor: Float32Array.from(e.nor), hex, tag: '', layer: 'fixed' })) });
@@ -130,6 +146,16 @@ export function bakeScene(THREE, scene, entry) {
         T.forEach((t, i) => { const c = hsl(t.hex); if (cls[i] === 'fixed' && c.s > 0.3 && c.l > 0.25 && c.l < 0.92 && hueDist(c.h, paintHue) <= 24) cls[i] = 'paint'; });
       }
     }
+  } else if (lib) {
+    T.forEach((t, i) => {
+      const m = t.mat.toLowerCase(), c = cen(t), rear = c[2] > (bb.zmin + bb.zmax) / 2;
+      if (rear && c[1] > 0.93 * H && /^(red|windows)$/.test(m)) cls[i] = m === 'red' ? 'siren_a' : 'siren_b';     // gyrophares arrière de l'ambulance
+      else if (/window/.test(m)) cls[i] = 'glass';
+      else if (/^lights$/.test(m)) cls[i] = rear ? 'tail' : 'head';
+      else if (repaint && entry.paint && entry.paint.test(t.mat)) cls[i] = 'paint';
+    });
+    // La conversion OBJ → .glb a découpé la tôle par-dessus les vitres latérales du bus (en retrait de 6 cm) : on les ressort devant.
+    if (entry.glassOut) T.forEach((t, i) => { const c = cen(t); if (cls[i] === 'glass' && Math.abs(t.N[0]) > 0.7) for (let k = 0; k < 9; k += 3) t.P[k] += Math.sign(c[0]) * entry.glassOut; });
   } else {
     T.forEach((t, i) => {
       const m = t.mat.toLowerCase(), c = cen(t);
@@ -212,7 +238,7 @@ export function bakeScene(THREE, scene, entry) {
   const midZ = hasGlass ? (gz0 + gz1) / 2 : (bb.zmin + bb.zmax) / 2, beltY = hasGlass ? gy0 : 0.5 * H;
   const anchors = { hood: [0, hoodY + 0.05, hoodZ], door_l: [-bb.x, beltY - 0.15 * s, midZ], door_r: [bb.x, beltY - 0.15 * s, midZ], bumper_f: [0, 0.25 * H, bb.zmin], bumper_r: [0, 0.25 * H, bb.zmax], mirror_l: [-bb.x, beltY + 0.1 * s, hasGlass ? gz0 + 0.2 * s : midZ], mirror_r: [bb.x, beltY + 0.1 * s, hasGlass ? gz0 + 0.2 * s : midZ] };
   const glassHex = glassIdx.length ? T[glassIdx[0]].hex : 0x0f1b28;
-  return { id: entry.id, parts, wheels, dims, interior, lamps: { lx: rv.lx, ly: rv.ly, hz: bb.zmin - 0.02, tz: bb.zmax + 0.02 }, anchors, hoodAnchor: anchors.hood, hoodExtent: [Math.max(0.6, 0.55 * bb.x * 2), Math.max(0.6, hasGlass ? gz0 - bb.zmin - 0.3 : 0.25 * L)], glassHex, paintable: parts.some((p) => p.layer === 'paint'), scale: s };
+  return { id: entry.id, lineFixed: lib, parts, wheels, dims, interior, lamps: { lx: rv.lx, ly: rv.ly, hz: bb.zmin - 0.02, tz: bb.zmax + 0.02 }, anchors, hoodAnchor: anchors.hood, hoodExtent: [Math.max(0.6, 0.55 * bb.x * 2), Math.max(0.6, hasGlass ? gz0 - bb.zmin - 0.3 : 0.25 * L)], glassHex, paintable: parts.some((p) => p.layer === 'paint'), scale: s };
 }
 
 // ---------- gabarit ----------
@@ -221,7 +247,7 @@ export function glbTemplateFor(THREE, id, spec, detailLen, budget) {
   const b = mapOf(bakedStore, THREE).get(id); if (!b) return null;
   const parts = b.parts.map((p) => ({ ...p }));
   if (!parts.some((p) => p.layer === 'paint')) parts.push({ pos: new Float32Array(9), nor: Float32Array.from([0, 1, 0, 0, 1, 0, 0, 1, 0]), hex: 0xffffff, tag: '', layer: 'paint' });   // livrée fixe : couche de peinture vide mais valide
-  const layers = refineAssemble(THREE, parts, detailLen, budget, false);
+  const layers = refineAssemble(THREE, parts, detailLen * (b.lineFixed ? 2.2 : 1), budget, false);   // bus, ambulance : mailles plus grosses, ils ne servent qu'au trafic
   const wheelGeos = b.wheels.map((w) => {
     const a = assemble(w.parts, THREE), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(a.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(a.col, 3));
@@ -229,10 +255,32 @@ export function glbTemplateFor(THREE, id, spec, detailLen, budget) {
   });
   const d = b.dims, ip = { ...b.interior };
   return {
-    spec: { ...spec, w: d.width, wheelR: b.wheels.length ? b.wheels[0].r : spec.wheelR }, style: 'lowpoly', layers, glb: true, source: 'glb', paintable: b.paintable, glassHex: b.glassHex, anchors: b.anchors, scale: b.scale,
+    spec: { ...spec, w: d.width, wheelR: b.wheels.length ? b.wheels[0].r : spec.wheelR }, style: 'lowpoly', layers, glb: true, source: 'glb', lineFixed: b.lineFixed, paintable: b.paintable, glassHex: b.glassHex, anchors: b.anchors, scale: b.scale,
     wheels: b.wheels.map((w) => [w.x, w.z, w.front, w.r]), wheelY: b.wheels.map((w) => w.y), wheelGeos, rearMarks: b.wheels.length ? [] : [[-d.track, d.zBack - 0.5 * d.wheelBase * 0.3], [d.track, d.zBack - 0.5 * d.wheelBase * 0.3]],
     dims: { ...d }, interior: ip, lamps: b.lamps, hoodExtent: b.hoodExtent, hoodAnchor: b.hoodAnchor,
     triangles: Object.values(layers).reduce((a, l) => a + l.count / 3, 0),
+  };
+}
+
+// ---------- version figée ----------
+/**
+ * Forme d'origine d'un modèle .glb, sans découpage ni dégâts, pour un trafic qui gère lui-même ses véhicules.
+ * null tant que le .glb n'est pas chargé (le chargement est alors demandé). hex : couleur de la partie repeinte.
+ * → { body, lamp (BufferGeometry à couleurs de sommets), wheels: [{ geo, x, y, z, r }], length }. Géométries à mettre en cache par (id, hex).
+ */
+export function staticVehicle(ctx, id, hex = 0xcccccc) {
+  const THREE = ctx.THREE, b = mapOf(bakedStore, THREE).get(id);
+  if (!b) { requestGlb(ctx, id); return null; }
+  const make = (parts) => {
+    const a = assemble(parts, THREE), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(a.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(a.col, 3));
+    g.computeBoundingSphere(); g.userData.glass = a.regions.get('glass') || []; return g;
+  };
+  return {
+    body: make(b.parts.filter((p) => p.layer !== 'lamp').map((p) => (p.layer === 'paint' ? { ...p, hex } : p))),
+    lamp: make(b.parts.filter((p) => p.layer === 'lamp')),
+    wheels: b.wheels.map((w) => ({ geo: make(w.parts), x: w.x, y: w.y, z: w.z, r: w.r })),
+    length: b.dims.length,
   };
 }
 

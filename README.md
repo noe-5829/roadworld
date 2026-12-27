@@ -1,26 +1,19 @@
 # Road World
 
-Jeux de conduite 3D jouables dans le navigateur (PC), open source et gratuits. Trois jeux, un menu :
+Trois jeux de conduite 3D dans le navigateur d'un ordinateur, gratuits et open source.
 
-- **Libre** : monde ouvert réaliste et beau, sans police.
-- **Chaos Road** (dossier `games/goofy`, ancien nom Goofy) : la « Route Infinie » : on peut faire n'importe quoi.
-- **Arcade** : poursuites, missions, véhicules à débloquer, dans l'esprit des jeux d'arcade de destruction.
+**Jouer : https://noe-5829.github.io/roadworld/**
 
-**Jouer en ligne : https://noe-5829.github.io/roadworld/**
+| Libre | Chaos Road | Arcade |
+|---|---|---|
+| ![Libre : une voiture dans la campagne](docs/captures/libre.jpg) | ![Chaos Road : une voiture dans la neige](docs/captures/chaos-road.jpg) | ![Arcade : une ville en blocs vue de dessus](docs/captures/arcade.jpg) |
+| Se balader, sauter, découvrir. Sans police. | Faire n'importe quoi : boss, explosions, police, canon. | Poursuites, missions, véhicules à débloquer. |
 
-## Jouer en local
-Pour jouer sans serveur ni internet : télécharge le zip depuis le menu, dézippe, double-clique sur `index.html` (le dossier `portable/` est fabriqué par `node chef/build_portable.mjs`, après `python3 chef/build_root.py`). Pour développer : `python3 tools/serve.py`.
+## Sans connexion
+Le menu propose « Télécharger pour jouer hors connexion », ou un zip à dézipper puis ouvrir par `index.html`.
 
-## Hors connexion
-Sur la version en ligne, le bouton « Télécharger pour jouer hors connexion » du menu copie tout le jeu sur l'appareil.
-
-## Suivre le projet
-`docs/STATUS.md` (où on en est, ce qui reste à faire), `docs/NOE/QUESTIONS.md` (questions pour Noé), `docs/BACKLOG.md` (toutes les demandes), `docs/IDEES-AMIS.md`.
-
-## Contribuer (humains et IA)
-Lis `AGENTS.md`, `OWNERS.md` et `docs/COLLAB.md`. Un dossier = un propriétaire ; on se parle par le contrat (`docs/CONTRACT.md`).
+## Développer
+`python3 tools/serve.py`, puis http://localhost:8000/. Avant de contribuer, lire `AGENTS.md` et `docs/ARCHITECTURE.md`. Mise en ligne : `docs/MISE-EN-LIGNE.md`.
 
 ## Licence
-Le code est sous licence MIT. Les ressources ont chacune leur licence : voir `assets/licenses/SOURCES-ET-LICENCES.md`.
-
-Jouer en ligne : voir `docs/MISE-EN-LIGNE.md` (activer GitHub Pages en 5 clics).
+Code sous licence MIT. Ressources : voir `assets/licenses/SOURCES-ET-LICENCES.md`.

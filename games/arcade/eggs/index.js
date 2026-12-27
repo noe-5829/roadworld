@@ -1,5 +1,6 @@
 // Easter eggs : cubes dorés cachés dans 24 structures du monde + 14 exploits. Tout est enregistré dans la sauvegarde.
 import { PLACES, EVENTS, EGG_TOTAL, spotFor } from './defs.js';
+import { createSmash } from './smash.js';
 import { biomeOf, CELL } from '../world/layout.js';
 
 export function createEggs(S) {
@@ -26,6 +27,7 @@ export function createEggs(S) {
   }
   const E = {
     total: EGG_TOTAL, grant,
+    markers: () => markers,                                   // cubes dorés actuellement dans le monde (repères et carte)
     eggAt: (cx, cz) => { const d = spots.get(cx * 100003 + cz); return d && !found(d.id) ? d : (d ? { ...d, build: d.build, found: true } : null); },
     onCell(cx, cz, cell) {
       if (!cell.eggSpot || found(cell.eggSpot.def.id)) return;
@@ -35,6 +37,7 @@ export function createEggs(S) {
     },
     onCellFree(cx, cz, cell) { for (let i = markers.length - 1; i >= 0; i--) if (markers[i].cell === cell) { S.scene.remove(markers[i].m); markers.splice(i, 1); } },
     update(dt, t) {
+      smash.update(dt);
       const e = S.player.vehicle || S.player.person;
       for (let i = markers.length - 1; i >= 0; i--) {
         const k = markers[i]; k.t += dt;
@@ -64,9 +67,11 @@ export function createEggs(S) {
       if (run.time - st.lastDestroy >= 150) grant('pacifiste');
       if (run.biomes.size >= 6) grant('monde');
     },
-    reset() { Object.assign(st, { rev: 0, idle: 0, spin: 0, lastDestroy: 0, fast: 0, walk: 0, roof: 0, pumps: [], boostFull: false }); },
+    reset() { smash.clear(); Object.assign(st, { rev: 0, idle: 0, spin: 0, lastDestroy: 0, fast: 0, walk: 0, roof: 0, pumps: [], boostFull: false }); },
     view() { return [...PLACES.map((d) => ({ id: d.id, name: d.name, found: found(d.id), hint: 'Une cachette quelque part dans le monde…' })), ...EVENTS.map((d) => ({ id: d.id, name: d.name, found: found(d.id), hint: d.hint }))]; },
   };
+  const smash = createSmash(S, grant);
+  E.smash = smash;
   S.events.on('arcade:drift', (e) => { if (e.dist >= 200) grant('drift200'); });
   S.events.on('arcade:jump', (e) => { if (e.dist >= 60) grant('saut60'); if (e.onRoof && ++st.roof >= 3) grant('trio'); });
   S.events.on('arcade:chain', (e) => { if (e.count >= 5) grant('carambolage'); });

@@ -1,6 +1,8 @@
 // Défi « Cible » : un véhicule rouge marqué file à toute allure sur les routes ; il faut le détruire avant la fin du chrono.
 import { createVehicle, removeVehicle } from '../cars/vehicle.js';
 
+import { belowHud } from '../screens/hudzone.js';
+
 export function createTarget(S) {
   const THREE = S.ctx.THREE, v3 = new THREE.Vector3(), mat = new THREE.MeshBasicMaterial({ color: 0xf08a2b, transparent: true, opacity: 0.55, depthWrite: false });
   let st = null, label = null, mesh = null;
@@ -41,7 +43,7 @@ export function createTarget(S) {
       S.camera.updateMatrixWorld(); v3.set(st.v.x, 3, st.v.z).project(S.camera);
       if (!label) { label = document.createElement('div'); label.className = 'ar-beacon-label'; label.style.background = '#c9651a'; document.getElementById('rw-ui').append(label); }
       const W = window.innerWidth, H = window.innerHeight, behind = v3.z > 1; let sx = (v3.x * 0.5 + 0.5) * W, sy = (-v3.y * 0.5 + 0.5) * H;
-      sx = Math.max(110, Math.min(W - 230, behind ? W - sx : sx)); sy = Math.max(130, Math.min(H - 130, sy));
+      sx = Math.max(110, Math.min(W - 230, behind ? W - sx : sx)); sy = belowHud(sx, Math.max(130, Math.min(H - 130, sy)), 100, 14);
       label.style.left = sx + 'px'; label.style.top = sy + 'px'; label.textContent = 'CIBLE ' + Math.round(dist) + ' m';
     },
     clear() { if (st && st.v && !st.v.dead) { st.v.keep = false; } end(false, null); },

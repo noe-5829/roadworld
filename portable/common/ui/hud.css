@@ -122,3 +122,17 @@
 .rw-hud .h-hint { bottom: calc(var(--u) * 7); max-width: min(calc(var(--u) * 90), calc(100vw - var(--u) * 4)); }
 /* étoile vide : fond sombre pour rester lisible sur un ciel clair ou des nuages (agent 6) */
 .rw-stars .rw-star:not(.is-on) polygon { fill: rgba(18, 18, 14, .5); }
+/* cases d'inventaire : sans cela le support de l'icône n'a pas de hauteur et l'icône est invisible (agent 6) */
+.h-slot > span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+/* rangée basse : chaque élément garde sa colonne, le compteur reste au centre même si Vie ou Nitro sont masqués (agent 6) */
+.h-dock > .h-health { grid-column: 1; } .h-dock > .h-mid { grid-column: 2; grid-row: 1; } .h-dock > .g-bar { grid-column: 3; grid-row: 1; }
+.h-dock > .h-health { grid-row: 1; }
+/* même taille de compteur dans les trois jeux */
+.hud--libre .h-speed { font-size: calc(var(--u) * 3); }
+/* à pied : un jeu qui masque le compteur (speed = null) masque aussi la nitro, inutile sans voiture (agent 6) */
+.h-dock:has(> .h-mid > .h-speed[hidden], > .h-speed[hidden]) > .g-bar { visibility: hidden; }
+/* aide à plusieurs touches : pastilles « touche + action » au lieu d'une longue phrase (agent 6) */
+.rw-hud .h-hint.is-keys { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--u) * .5) calc(var(--u) * 1); width: max-content; max-width: min(calc(var(--u) * 80), calc(100vw - var(--u) * 4)); padding: calc(var(--u) * .5) calc(var(--u) * .9); font-size: calc(var(--u) * .95); background: rgba(18, 18, 14, .72); }
+.h-key { display: inline-flex; align-items: center; gap: calc(var(--u) * .45); white-space: nowrap; }
+.h-key kbd { font: inherit; padding: .2em .45em .25em; background: var(--rw-paper); color: var(--rw-ink); }
+.h-key-title { font-weight: 400; color: var(--rw-accent); }

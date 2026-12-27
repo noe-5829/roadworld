@@ -87,7 +87,7 @@ Jeu de destruction et de poursuites, vue isométrique, police à 6 niveaux, insp
 
 ## Mission d'origine — ARCADE (inspiré à l'extrême de Smashy Road: Wanted 2)
 
-**Tu es l'agent 7 sur 7.** Tu possèdes : `games/arcade/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/DESIGN.md` (**ta bible : à appliquer « noir sur blanc »**), `docs/BACKLOG.md` (section Arcade), `docs/CONTRACT.md`, `docs/PERFORMANCE.md`, `docs/reference/smashy/` (captures : étude seulement).
+**Tu es l'agent 7 sur 7.** Tu possèdes : `games/arcade/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/DESIGN.md` (**ta bible : à appliquer « noir sur blanc »**), `docs/NOE/DEMANDES-A-FAIRE.md` (section Arcade), `docs/CONTRACT.md`, `docs/PERFORMANCE.md`, `docs/reference/smashy/` (captures : étude seulement).
 
 ## But
 Un jeu d'arcade de destruction et de poursuites, **dans l'esprit de *Smashy Road: Wanted 2*** : Noé y a joué cinq ans et veut s'en inspirer **le plus possible** pour la **direction artistique, les menus, les polices, le HUD et surtout le gameplay**. **Reprends les idées, jamais les fichiers** : pas de ressources, de noms, de logo, de véhicules ou de personnages du jeu de référence (tout est **original**). Un monde libre où l'on fait ce qu'on veut : la police ne poursuit **que si l'on fait trop de dégâts** (Noé : « pas vraiment l'optique d'échapper à la police »).

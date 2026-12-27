@@ -6,6 +6,7 @@
 // `parts` (objet + géométrie partagée) pour dessiner des centaines d'instances en quelques appels de rendu.
 import { bakeParts, mergeBaked, TAU } from './geo.js';
 import { makeFlex, applyFlex, strikePose } from './flex.js';
+import { woundLevel, makeHpBar } from './wounds.js';
 import { buildZones } from './combat.js';
 import { createGlbCreature, staticDef } from './glb.js';
 import { batchRigidMeshes } from '../render/index.js';     // pièces rigides → un SkinnedMesh (agent 9) : 1 appel de rendu par créature au lieu de 5 à 12
@@ -138,21 +139,35 @@ export function createCreature(a, b, c) {
   }
 
   // modèles sans squelette ni pattes découpées (dinosaures) : géométrie propre à la créature, déformée (queue, morsure) quand on la voit de près
-  let flexMesh = null, flexData = null, strikeT = -1, strikeW = 0.6, flexed = false;
+  let flexMesh = null, flexData = null, strikeT = -1, strikeW = 0.6, viewDist = 0, flexTick = 0;
   const canFlex = !noMesh && meta.glbStatic && !limbs.length;
   function flexStep(dt, sp, moving) {
     if (strikeT >= 0) strikeT += dt;
     let pose = strikeT >= 0 ? strikePose(strikeT, strikeW) : null; if (strikeT >= 0 && !pose) strikeT = -1;
+    // budget : de près à chaque image ; au-delà de 30 m une image sur deux ; au-delà de 60 m la pose reste figée (sauf pendant une attaque)
+    if (!pose && flexMesh && (viewDist > 60 || (viewDist > 30 && (flexTick++ & 1)))) return;
     if (!flexMesh) {
       const src = meshes.find((m) => m.geometry === baked.body); if (!src) return;
       if (!baked.flex) baked.flex = makeFlex(baked.body.attributes.position.array);
       flexData = baked.flex; src.geometry = baked.body.clone(); src.geometry.userData = {}; flexMesh = src;
     }
     const tailYaw = (moving ? Math.sin(cycle - 0.9) * 0.16 : 0) + Math.sin(t * 1.3 + seed) * 0.09;
-    const head = pose ? pose.pitch : Math.sin(t * 0.8 + seed) * 0.04, reach = pose ? pose.reach * flexData.headLen * 0.12 : 0;
+    const head = pose ? pose.pitch : Math.sin(t * 0.8 + seed) * 0.04 - woundLevel(C.hp, C.maxHp) * 0.16, reach = pose ? pose.reach * flexData.headLen * 0.12 : 0;
     const g2 = flexMesh.geometry, P2 = g2.attributes.position, N2 = g2.attributes.normal;
     applyFlex(flexData, baked.body.attributes.position.array, baked.body.attributes.normal.array, P2.array, N2.array, head, reach, tailYaw);
-    P2.needsUpdate = true; N2.needsUpdate = true; flexed = true;
+    P2.needsUpdate = true; N2.needsUpdate = true;
+  }
+
+  // blessures visibles (monstres) : boiterie à partir de 50 % de vie, barre de vie au-dessus des gros dès le premier coup
+  let hpBar = null, hpShown = -1;
+  function woundStep(sp, moving) {
+    const w = woundLevel(C.hp, C.maxHp);
+    const k = moving ? Math.max(0, Math.sin(cycle)) : 0;                         // un pas sur deux s'affaisse : la boiterie (posée sur `model`, réécrite à chaque image)
+    model.rotation.z = w * (moving ? k * 0.13 : 0.03); model.position.y = -w * k * C.info.length * 0.018;
+    if ((meta.kind !== 'monster' && meta.kind !== 'spider') || Math.max(C.info.length, C.info.height) < 3) return;              // « gros » : long OU haut
+    const r = C.dead ? 0 : C.hp / C.maxHp;
+    if (r > 0 && r < 0.999 && !hpBar) { hpBar = makeHpBar(THREE, Math.min(6, Math.max(2, Math.max(C.info.length, C.info.height) * 0.35))); hpBar.group.position.y = Math.max(C.info.height * 1.15 + 0.4, C.info.height + 2.6); group.add(hpBar.group); }   // au-dessus des étiquettes de nom des jeux (hauteur + 1,2)
+    if (hpBar) { hpBar.group.visible = r > 0 && r < 0.999; if (hpBar.group.visible && r !== hpShown) { hpShown = r; hpBar.set(r); } }
   }
 
   const C = {
@@ -204,7 +219,7 @@ export function createCreature(a, b, c) {
     },
     /** Choisit le niveau selon la distance (m) : complet sous `near`, fusionné jusqu'à `far`, masqué au-delà ; une morte reste complète. */
     detailByDistance(d, near, far) {
-      const Lm = def.length * scale, n = near === undefined ? Math.max(70, Lm * 6) : near, f = far === undefined ? Math.max(260, Lm * 22) : far;   // un grand dinosaure garde son détail plus loin
+      viewDist = d; const Lm = def.length * scale, n = near === undefined ? Math.max(70, Lm * 6) : near, f = far === undefined ? Math.max(260, Lm * 22) : far;   // un grand dinosaure garde son détail plus loin
       C.setDetail(C.dead ? 0 : d < (C.detail === 0 ? n * 1.12 : n) ? 0 : d < f ? 1 : -1);
     },
     /** Morsure / coup de tête (modèles sans squelette) : la tête s'arme pendant `windup` secondes puis frappe. Sans effet sur les autres créatures. */
@@ -227,6 +242,7 @@ export function createCreature(a, b, c) {
       const wk = isQuad && k === 'trot' ? 1 - clamp((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;   // 1 = allure de pas
       const e = Math.min(1, dt * 6); bk += (C.bank - bk) * e; pt += (C.pitch - pt) * e;
       if (canFlex) flexStep(dt, sp, moving);
+      woundStep(sp, moving);
       if (flying) fl += dt * g.flap * (1 - 0.8 * C.glide);
       if (swimming) sw += dt * (2.2 + sp * 2.6);
 
@@ -302,7 +318,7 @@ export function createCreature(a, b, c) {
         if (tGone) tail.scale.set(0, 0, 0);
       }
     },
-    dispose() { if (flexMesh) { flexMesh.geometry.dispose(); flexMesh = null; } if (batch) batch.dispose(); if (group.parent) group.parent.remove(group); },
+    dispose() { if (hpBar) { hpBar.dispose(); group.remove(hpBar.group); hpBar = null; } if (flexMesh) { flexMesh.geometry.dispose(); flexMesh = null; } if (batch) batch.dispose(); if (group.parent) group.parent.remove(group); },
   };
   if (head) detachables.push({ name: 'head', obj: head, geo: baked.head, gone: false });
   if (tail) detachables.push({ name: 'tail', obj: tail, geo: baked.tail, gone: false });

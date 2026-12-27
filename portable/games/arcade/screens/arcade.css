@@ -3,8 +3,8 @@
 .ar-title .rw-title-menu { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * .7); width: min(86vw, calc(var(--u) * 46)); }
 .ar-title .rw-title-menu > :first-child, .ar-title .rw-title-menu > :last-child { grid-column: 1 / -1; }
 .ar-title .rw-btn { padding-block: calc(var(--u) * .7); }
-.ar-title canvas.ar-cars { width: min(80vw, calc(var(--u) * 52)); height: auto; aspect-ratio: 3.2 / 1; image-rendering: auto; margin-bottom: calc(var(--u) * .4); }
-@media (max-height: 800px) { .ar-title canvas.ar-cars { display: none; } }
+.ar-title canvas.ar-cars { width: min(80vw, calc(var(--u) * 52)); height: auto; aspect-ratio: 8 / 1; flex: none; image-rendering: auto; margin-bottom: calc(var(--u) * .4); }
+@media (max-height: 700px) { .ar-title canvas.ar-cars { display: none; } }
 @media (max-height: 560px) { .ar-title .rw-title-tag { display: none; } .ar-title .rw-btn { padding-block: calc(var(--u) * .35); } .ar-title .rw-title-menu { gap: calc(var(--u) * .45); } }
 .ar-board { display: flex; flex-direction: column; gap: calc(var(--u) * .8); max-height: 60vh; overflow-y: auto; overflow-x: hidden; width: min(62vw, calc(var(--u) * 48)); min-width: 0; box-sizing: border-box; padding-right: calc(var(--u) * .4); }
 .ar-mission { box-sizing: border-box; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * .3) calc(var(--u) * 1); background: var(--rw-night); border: calc(var(--u) * .3) solid var(--rw-ink); padding: calc(var(--u) * .8) calc(var(--u) * 1); color: var(--rw-paper); font-family: var(--rw-font-text); font-size: calc(var(--u) * 1.5); }
@@ -13,7 +13,7 @@
 .ar-mission.is-done { background: #2d5a3a; }
 .ar-mission .rw-num { font-size: calc(var(--u) * 1.5); }
 .ar-note { font-family: var(--rw-font-text); font-size: calc(var(--u) * 1.3); color: var(--rw-paper); opacity: .85; }
-.ar-beacon-label { position: fixed; z-index: 15; pointer-events: none; font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 1.4); color: var(--rw-paper); background: var(--rw-ink); padding: calc(var(--u) * .2) calc(var(--u) * .6); transform: translate(-50%, -50%); }
+.ar-beacon-label { position: fixed; z-index: 15; pointer-events: none; font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 1.4); color: var(--rw-paper); background: var(--rw-ink); padding: calc(var(--u) * .2) calc(var(--u) * .6); transform: translate(-50%, -50%); white-space: nowrap; }
 
 /* garage : argent, vignettes cadrées */
 .ar-cash { position: fixed; bottom: calc(var(--u) * 2.2); left: 38%; transform: translateX(-50%); z-index: 400; font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 2.4); color: var(--rw-money); background: var(--rw-night); border: calc(var(--u) * .3) solid var(--rw-ink); padding: calc(var(--u) * .5) calc(var(--u) * 1.4); box-shadow: calc(var(--u) * .4) calc(var(--u) * .4) 0 var(--rw-ink); }
@@ -27,3 +27,83 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
 .ar-slotcap { position: fixed; z-index: 12; left: calc(var(--u) * 1.4); top: calc(var(--u) * 19.2); font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 1.05); color: var(--rw-paper); background: rgba(23, 29, 38, .8); padding: calc(var(--u) * .25) calc(var(--u) * .6); border: calc(var(--u) * .15) solid var(--rw-ink); pointer-events: none; white-space: nowrap; }
 .ar-slotcap b { color: var(--rw-yellow); }
 .ar-boost { position: fixed; z-index: 12; left: calc(var(--u) * 1.4); top: calc(var(--u) * 21.8); font-family: var(--rw-font-pixel); font-size: calc(var(--u) * 1.15); color: var(--rw-ink); background: var(--rw-yellow); padding: calc(var(--u) * .3) calc(var(--u) * .7); border: calc(var(--u) * .2) solid var(--rw-ink); pointer-events: none; white-space: nowrap; }
+
+/* Cases Nitro / Kit : sans hauteur sur le <span>, l'icône mesurait 0 × 0 (cases vides). Correctif local, voir docs/requests/12-6-icones-cases-hud.md. */
+.hud--arcade .h-slot > span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.hud--arcade .h-slot:first-child > span { color: #5fd8ff; }
+.hud--arcade .h-slot:nth-child(2) > span { color: #ff6b5e; }
+
+/* Flèche de l'étiquette quand la caisse est hors champ (tournée en JS vers la caisse). */
+.ar-arrow { display: inline-block; width: 0; height: 0; margin-right: 10px; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; vertical-align: -1px; }
+
+/* Repères à l'écran (sous le HUD et les menus). */
+.ar-markers { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; image-rendering: pixelated; }
+
+/* Grande carte : image + boutons de zoom à droite, légende, ligne d'état. */
+.rw-modal:has(.ar-map) { width: min(820px, 94vw); }
+.ar-map { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ar-map-row { display: flex; gap: 8px; align-items: flex-start; }
+.ar-map-row > canvas { cursor: crosshair; image-rendering: pixelated; border: 3px solid #23242a; background: #222; touch-action: none; }
+.ar-map-bar { display: flex; flex-direction: column; gap: 6px; }
+.ar-map-btn { min-width: 46px; height: 40px; font: 16px var(--rw-font-pixel); color: var(--rw-ink); background: var(--rw-paper); border: 3px solid var(--rw-ink); cursor: pointer; }
+.ar-map-btn:hover, .ar-map-btn:focus-visible { background: #fad24c; }
+.ar-map-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font: 12px var(--rw-font-pixel); color: var(--rw-paper); }
+.ar-map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.ar-map-legend canvas { width: 20px; height: 20px; }
+
+/* Listes Missions / Secrets : la barre de défilement doit se VOIR (Chrome, Safari ; Firefox / Zen via scrollbar-color). */
+.ar-board::-webkit-scrollbar, .ar-chars-grid::-webkit-scrollbar { width: 14px; }
+.ar-board::-webkit-scrollbar-track, .ar-chars-grid::-webkit-scrollbar-track { background: var(--rw-ink); }
+.ar-board::-webkit-scrollbar-thumb, .ar-chars-grid::-webkit-scrollbar-thumb { background: #fad24c; border: 3px solid var(--rw-ink); }
+@supports not selector(::-webkit-scrollbar) { .ar-board, .ar-chars-grid { scrollbar-color: #fad24c var(--rw-ink); } }
+.ar-section { margin: 0; font: calc(var(--u) * 1.8) var(--rw-font-pixel); font-weight: normal; color: #fad24c; }
+.ar-eggs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; flex: none; }
+.ar-egg { min-height: 46px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 3px; background: var(--rw-night); border: 3px solid var(--rw-ink); font: calc(var(--u) * 1.2) var(--rw-font-pixel); overflow-wrap: anywhere; }
+.ar-egg.is-done { background: #2d5a3a; }
+.ar-board > * { flex: none; }
+
+/* Choix du personnage */
+.ar-chars { z-index: 55; display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 2); background: #2b2545; color: var(--rw-paper); box-sizing: border-box; }
+.ar-chars-main { display: flex; flex-direction: column; min-height: 0; width: min(58vw, 760px); }
+.ar-chars-head { display: flex; justify-content: space-between; align-items: center; }
+.ar-chars-cash { font: calc(var(--u) * 2) var(--rw-font-pixel); color: #65d69a; background: var(--rw-ink); padding: 6px 12px; }
+.ar-chars-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); grid-auto-rows: max-content; gap: 10px; padding: 6px; }
+.ar-char { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; background: #494266; color: var(--rw-paper); border: 3px solid var(--rar); cursor: pointer; font: calc(var(--u) * 1.15) var(--rw-font-pixel); }
+.ar-char canvas { width: 82px; height: 82px; }
+.ar-char.is-locked canvas { filter: brightness(.75) saturate(.55); }
+.ar-char b { font-weight: normal; text-align: center; min-height: 2.4em; }
+.ar-char span { color: #fad24c; }
+.ar-char.is-used span { color: #65d69a; }
+.ar-char.is-selected { background: #6a5aa0; outline: 4px solid var(--rw-paper); outline-offset: 1px; }
+.ar-chars-side { width: min(34vw, 420px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1); min-height: 0; }
+.ar-chars-view { width: 100%; flex: 0 1 auto; min-height: 0; display: flex; justify-content: center; }
+.ar-chars-view canvas { width: 100%; max-height: 42vh; object-fit: contain; }
+.ar-chars-name { font: calc(var(--u) * 2.6) var(--rw-font-pixel); text-align: center; }
+.ar-chars-rar { font: calc(var(--u) * 1.3) var(--rw-font-pixel); color: #17131f; padding: 2px 10px; }
+.ar-chars-perk { font: calc(var(--u) * 1.4) var(--rw-font-pixel); text-align: center; min-height: 2.6em; }
+.ar-chars-side .rw-btn { width: 100%; }
+.ar-chars-side .rw-btn:disabled { opacity: .55; cursor: default; }
+@media (max-height: 560px) { .ar-title .rw-title-logo { font-size: calc(var(--u) * 6); } .ar-title .rw-title-foot { margin: 0; } .ar-char canvas { width: 58px; height: 58px; } .ar-chars-view canvas { max-height: 30vh; } }
+
+/* Fenêtres à liste : pas de barre horizontale parasite. */
+.rw-modal:has(.ar-board) { width: min(calc(var(--u) * 56), 94vw); overflow-x: hidden; }
+.rw-modal:has(.ar-board) .ar-board { width: 100%; }
+@media (max-height: 560px) { .rw-screen.ar-title { padding-block: 4px; gap: calc(var(--u) * .5); } .ar-title .rw-title-box { gap: calc(var(--u) * .5); } }
+
+/* Jauge d'arrestation (police/arrest.js). */
+.ar-arrest { position: fixed; z-index: 16; left: 50%; bottom: 17%; transform: translateX(-50%); width: min(320px, 46vw); padding: 6px 8px 8px; background: var(--rw-ink); pointer-events: none; text-align: center; }
+.ar-arrest b { display: block; font: calc(var(--u) * 1.6) var(--rw-font-pixel); font-weight: normal; color: var(--rw-paper); margin-bottom: 4px; }
+.ar-arrest i { display: block; height: 10px; background: linear-gradient(#e24b4b, #e24b4b) 0 / calc(var(--v, 0) * 100%) 100% no-repeat #44332f; animation: ar-arrest 0.5s steps(2) infinite; }
+@keyframes ar-arrest { 50% { filter: brightness(1.6); } }
+
+/* Fin de partie : lignes serrées pour tenir sans ascenseur en 720p, résumé sur deux colonnes sur écran bas. */
+.rw-over .rw-over-rows { gap: 4px; }
+.rw-over .rw-over-rows .rw-row { padding-block: calc(var(--u) * .45); white-space: nowrap; }
+@media (max-height: 560px) { .rw-over { width: min(calc(var(--u) * 66), 94vw); overflow-x: hidden; } .rw-over .rw-over-rows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rw-over .rw-over-rows .rw-row { min-width: 0; font-size: calc(var(--u) * 1.4); gap: 6px; } .rw-over .rw-title { margin-block: 0; } }
+
+/* Écran de fin et titre : ni jauge d'arrestation ni repères (leurs boucles ne tournent plus, ils resteraient figés). */
+#rw-ui:has(.rw-over) .ar-arrest, #rw-ui:has(.rw-over) .ar-markers, #rw-ui:has(.ar-title) .ar-markers { display: none; }
+
+/* Grand écran : avec la rangée de voitures le titre fait ≈ 64 u de haut, on borne donc u par la HAUTEUR aussi (docs/requests/t-7-arcade-hub-grand-ecran). */
+@media (min-height: 801px) { #rw-ui > .rw-title-screen.ar-title { --u: clamp(9px, min(1vw, 1.4vh), 30px); } }
+@media (min-height: 701px) and (max-height: 800px) { .ar-title .rw-title-box { gap: calc(var(--u) * 1.2); } .rw-screen.ar-title, .ar-title { padding-block: 8px; } }

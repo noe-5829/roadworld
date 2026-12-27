@@ -17,7 +17,7 @@ export default defineGame({
     handbrake: [' '], nitro: ['Tab', 'Shift'], cruise: ['a'], fly: ['e'], turbo: ['r'], normal: ['x'],
     dismount: ['f'], recall: ['c'], view: ['v'], garage: ['k'], upgrade: ['u'], confirm: ['Enter'],
     shop1: ['1'], shop2: ['2'], shop3: ['3'], shop4: ['4'], shop5: ['5'], shop6: ['6'], shop7: ['7'], shop8: ['8'], shop9: ['9'], shop0: ['0'],
-    fire: ['g'], weapon: ['t'],                                                       // armes manuelles (player/weapons.js)
+    fire: ['g'], weapon: ['t'], stats: ['j'], mission: ['n'], bilan: ['b'],                                                       // armes manuelles (player/weapons.js)
     pause: ['Escape', 'p'],
   },         // les touches de conduite sont lues au clavier brut (player/30-state.js) : dette, voir AGENT.md
   async init(ctx) {

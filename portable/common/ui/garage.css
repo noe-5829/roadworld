@@ -96,3 +96,11 @@
 .rw-panel-wide .rw-gs-list:not(.is-grid) .rw-gs-name small { font: 400 calc(var(--u) * 1) / 1.3 var(--rw-font-pixel); }
 .rw-panel-wide .rw-gs-list:not(.is-grid) .rw-gs-actions .rw-btn { min-height: 0; padding: calc(var(--u) * .7) calc(var(--u) * .7); font-size: calc(var(--u) * 1); white-space: nowrap; }
 .rw-panel-wide .rw-gs-list:not(.is-grid) .rw-ico-lg svg { height: calc(var(--u) * 1.8); }
+/* fiches : largeur minimale par fiche et défilement horizontal (13 personnages dans Arcade), nom ajusté à la colonne (agent 6) */
+.rw-screen.rw-fiches { justify-content: flex-start; align-items: stretch; overflow-x: auto; overflow-y: hidden; scrollbar-color: var(--rw-white) var(--rw-ink); }   /* centré, le début de la liste serait hors champ */
+.rw-fiche { flex: 1 0 calc(var(--u) * 16); container-type: inline-size; padding-inline: calc(var(--u) * 1); padding-bottom: calc(var(--u) * 7); }
+.rw-fiche-name { font-size: min(calc(var(--u) * 3.4), 11.5cqi); overflow-wrap: break-word; }
+.rw-fiche-rar { font-size: min(calc(var(--u) * 1.8), 9cqi); }
+.rw-fiches-back { position: fixed; left: calc(var(--u) * 1.2); bottom: calc(var(--u) * 1.2); z-index: 1; }
+.rw-vs-art { display: flex; justify-content: center; } .rw-vs-art > * { max-width: 100%; max-height: calc(var(--u) * 9); object-fit: contain; }
+.rw-vsheet .rw-gs-num { font-family: var(--rw-font-pixel); white-space: nowrap; }   /* la petite police confond 5 et 8 */

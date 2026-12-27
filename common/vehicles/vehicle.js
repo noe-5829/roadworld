@@ -38,8 +38,12 @@ function shadowGeometry(THREE, layers) {
 export function createVehicle(ctx, spec = {}) {
   const THREE = ctx.THREE, model = spec.model || 'sedan', tier = spec.tier | 0, rs = resolveSpec(model, tier);
   const style = spec.style || (ORIGINALS[model] ? 'voxel' : 'lowpoly');
-  if (style === 'lowpoly' && spec.source !== 'code' && GLB_ENTRIES[model] && !hasGlb(THREE, model)) requestGlb(ctx, model);   // les prochains véhicules de ce modèle auront le .glb
-  const tpl = getTemplate(THREE, model, style, spec.detail || 'normal', spec.source || 'auto', tier), mats = sharedMaterials(THREE, style), fx = spec.fx || createFx(ctx);
+  // car scolaire : variante d'apparence du bus, tirée au sort pour le trafic (detail 'low') ou demandée avec spec.variant
+  const variant = model !== 'bus' ? null : spec.variant !== undefined ? spec.variant : spec.detail === 'low' && Math.random() < 0.3 ? 'scolaire' : null;
+  if (variant) spec = { ...spec, variant };                                                                  // gardée par upgrade()
+  const glbId = variant === 'scolaire' ? 'bus_scolaire' : model;
+  if (style === 'lowpoly' && spec.source !== 'code' && GLB_ENTRIES[glbId] && !hasGlb(THREE, glbId)) requestGlb(ctx, glbId);   // les prochains véhicules de ce modèle auront le .glb
+  const tpl = getTemplate(THREE, model, style, spec.detail || 'normal', spec.source || 'auto', tier, glbId), mats = sharedMaterials(THREE, style), fx = spec.fx || createFx(ctx);
   const hex = spec.color != null ? spec.color : (rs.color ?? 0xcccccc);
   const stats = { ...(rs.stats || { engine: 3, protection: 3, life: 3 }) };
   const R = { ctx, THREE, tpl, fx, mats, style, layerNames: ['paint', 'fixed', 'lamp'], meshes: {}, wheels: [], pieces: [], pieceGeos: [], bits: [], burn: 0, burnT: 0, crashCd: 0, glassState: 'ok', lampCol: {}, lampsForced: false, flame: null, disposed: false, now: 0, turret: 0, interior: null };
@@ -55,6 +59,20 @@ export function createVehicle(ctx, spec = {}) {
     const m = new THREE.Mesh(g, name === 'paint' ? mats.paint(hex, 0) : mats[name]);
     m.castShadow = name === 'paint'; group.add(m); R.meshes[name] = m;
     for (let i = 0; i < L.pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], L.pos[i + k]); hi[k] = Math.max(hi[k], L.pos[i + k]); }
+  }
+  // carrosserie légère tant que rien n'est abîmé (spec.lite:false pour s'en passer). Géométries partagées par tous les véhicules du même gabarit.
+  if (tpl.layers.lite && spec.lite !== false) {
+    if (!tpl.liteGeos) {
+      tpl.liteGeos = {};
+      for (const n of ['paint', 'fixed']) {
+        const L = tpl.layers.lite[n], g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(L.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(L.nor, 3));
+        g.setAttribute('color', new THREE.BufferAttribute(n === 'paint' ? new Float32Array(L.count * 3).fill(1) : L.col, 3));
+        g.computeBoundingSphere(); g.userData.shared = true; tpl.liteGeos[n] = g;
+      }
+    }
+    R.lite = {};
+    for (const n of ['paint', 'fixed']) { const m = new THREE.Mesh(tpl.liteGeos[n], R.meshes[n].material); m.name = 'lite-' + n; m.raycast = () => {}; group.add(m); R.lite[n] = m; }
   }
   // voitures, camions, bus : des blocs invisibles projettent l'ombre à la place de la carrosserie (spec.shadowProxy:false pour s'en passer)
   if ((rs.kind || 'car') === 'car' && tpl.wheels.length >= 4 && spec.shadowProxy !== false) {
@@ -108,8 +126,8 @@ export function createVehicle(ctx, spec = {}) {
   const P = resolvePreset(spec.physics || 'arcade', rs.handling, stats);
   const v = {
     group, ctx, model, tier: rs.tier ?? 0, name: rs.tierName ? rs.name + ' · ' + rs.tierName : rs.name, rarity: rs.rarity || 'common', kind: rs.kind || 'car', style, spec: rs, stats, color: hex, P, dims: tpl.dims, wheelsInfo: R.wheels,
-    state: initState({}), world: spec.world || null, maxHp: spec.hp ?? Math.round((20 + 40 * stats.life) * (P.hpMul || 1) * (spec.durability ?? 1)), hp: 0, destroyed: false, invulnerable: false, damageScale: 1,
-    _sx: 1e9, _sz: 1e9, _sn: 99, headlights: false, siren: false, wheelsLost: 0, pull: 0, perfK: 1, dent: 0, gx: 0, gz: 0, view: 'exterior', parts: { hood: true, door_l: true, door_r: true, bumper_f: true, bumper_r: true, mirror_l: true, mirror_r: true },
+    state: initState({}), world: spec.world || null, maxHp: spec.hp ?? Math.round((20 + 40 * stats.life) * (P.hpMul || 1) * (spec.durability ?? 1)), hp: 0, destroyed: false, broken: false, options: { breakdown: !!spec.breakdown }, invulnerable: false, damageScale: 1,
+    _sx: 1e9, _sz: 1e9, _sn: 99, headlights: false, siren: false, wheelsLost: 0, wheelsFlat: 0, pull: 0, perfK: 1, dent: 0, gx: 0, gz: 0, view: 'exterior', parts: { hood: true, door_l: true, door_r: true, bumper_f: true, bumper_r: true, mirror_l: true, mirror_r: true },
     triangles: tpl.triangles, mass: P.mass, contactDamage: 1, source: tpl.glb ? 'glb' : 'code', paintable: tpl.glb ? tpl.paintable : true,
   };
   v.hp = v.maxHp;
@@ -140,7 +158,18 @@ export function createVehicle(ctx, spec = {}) {
   v.upgradeWeapon = (type) => (v.weapons[type] ? v.weapons[type].upgrade() : 0);
   v.fire = (type) => (v.weapons[type] ? v.weapons[type].fire() : false);
   v.rearm = () => { for (const w of Object.values(v.weapons)) { w.ammo = w.mag; w.reloading = 0; w.salvo = 0; } };
-  v.setColor = (h) => { v.color = h; R.meshes.paint.material = mats.paint(h, R.burn); };
+  // bascule entre la carrosserie légère (intacte) et la fine (dès le premier choc, vitre fêlée, pièce arrachée ou brûlure)
+  function syncLite() {
+    if (!R.lite) return;
+    let intact = !v.destroyed && !v.broken && R.burn === 0 && R.glassState === 'ok' && v.dent === 0 && R.deformer.total === 0;
+    for (const tag in v.parts) if (v.parts[tag] === false) intact = false;
+    for (const n of ['paint', 'fixed']) {
+      const fine = R.meshes[n], light = R.lite[n];
+      fine.visible = !intact; light.visible = intact;
+      light.material = fine.material; light.castShadow = fine.castShadow; light.receiveShadow = fine.receiveShadow;
+    }
+  }
+  v.setColor = (h) => { v.color = h; R.meshes.paint.material = mats.paint(h, R.burn); syncLite(); };
   v.setHeadlights = (on) => { v.headlights = !!on; };
   v.place = (x, z, yaw = 0, y) => { const s = v.state; s.x = x; s.z = z; s.yaw = yaw; if (y !== undefined) s.y = y; group.position.set(s.x, s.y, s.z); group.rotation.set(0, s.yaw, 0); };
   /** Origine flottante : à appeler quand le jeu décale le monde (ctx.events 'world:rebase'). */
@@ -198,7 +227,9 @@ export function createVehicle(ctx, spec = {}) {
   /** Un pas de simulation. controls : { throttle −1..1 (S = recule), steer −1..1 (+ = droite), brake 0..1, handbrake, nitro, jump, fly, dash, lift, aim }. */
   v.step = function step(dt, controls) {
     if (R.disposed) return v.state;
-    const c = controls || {}, s = v.state; R.now += dt;
+    let c = controls || {}; const s = v.state; R.now += dt;
+    // en panne : plus de moteur ni de nitro, la voiture freine seule jusqu'à l'arrêt ; la direction répond encore
+    if (v.broken) c = { ...c, nitro: false, dash: false, jump: false, fly: false, throttle: s.speed > 1.5 ? (c.throttle < 0 ? c.throttle : -0.35) : 0 };
     pvx = s.vx; pvz = s.vz;
     const hit = v.kind === 'heli' ? stepHeli(v, dt, c) : stepGround(v, dt, c);
     const hitCopy = hit ? { ...hit } : null;
@@ -228,6 +259,8 @@ export function createVehicle(ctx, spec = {}) {
       R.shadow.castShadow = near && v.view !== 'interior';                      // en vue intérieure, pas d'ombre sur l'habitacle
       for (const n of R.layerNames) R.meshes[n].castShadow = false;             // même si le jeu l'a activée en parcourant le groupe
     } else R.meshes.paint.castShadow = near;
+    syncLite();
+    R.swingDoors(dt);
     for (const p of R.pieces) {
       if (p.disc) p.disc.visible = s.rotorSpeed > 16;                                    // disque flou quand le rotor tourne vite
       if (p.spin === 'y') p.pivot.rotation.y = s.rotor; else if (p.spin === 'x') p.pivot.rotation.x = s.rotor * 1.2;
@@ -251,7 +284,7 @@ export function createVehicle(ctx, spec = {}) {
     R.updateDamage(dt);
     if (R.interior && R.interior.group.visible) {
       const axw = (s.vx - pvx) / dt, azw = (s.vz - pvz) / dt, fx_ = -Math.sin(s.yaw), fz_ = -Math.cos(s.yaw);
-      R.interior.update(dt, axw * Math.cos(s.yaw) + azw * -Math.sin(s.yaw), axw * fx_ + azw * fz_, s.steer);
+      R.interior.update(dt, axw * Math.cos(s.yaw) + azw * -Math.sin(s.yaw), axw * fx_ + azw * fz_, s.steer, Math.abs(s.speed) / v.P.maxRoad, v.invulnerable ? null : v.hp / v.maxHp);
     }
     fx.autoUpdate(dt);
     return s;
@@ -278,5 +311,6 @@ export function createVehicle(ctx, spec = {}) {
   if (spec.parent !== false && ctx.scene) ctx.scene.add(group);
   if (spec.parent !== false && spec.collide !== false) vehicleCollisions(ctx).add(v);          // registre des collisions : voir collisions.js
   v._R = R;
+  syncLite();
   return v;
 }

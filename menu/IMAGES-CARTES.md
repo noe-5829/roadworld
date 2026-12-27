@@ -4,7 +4,7 @@ Donne tout le bloc « Style » au générateur, puis un bloc « Carte » à la f
 
 ## Style (à coller devant chaque carte)
 
-Illustration en voxels (petits cubes), vue isométrique en plongée, couleurs franches et unies, contours nets, lumière de jour simple. Format paysage 16:9, 1920×1080. Un seul sujet bien centré, avec de la marge autour, lisible en très petit (360 pixels de large). Aucun texte, aucune lettre, aucun logo, aucune interface de jeu. Pas de flou, pas de néon, pas de photo, pas de rendu brillant.
+Illustration en voxels (petits cubes), vue isométrique en plongée, couleurs franches et unies, contours nets, lumière de jour simple. Format paysage 16:9, 1920×1080. Un seul sujet bien centré, avec au moins 8 % de marge sur chaque bord (les bords sont un peu rognés à l’écran), lisible en très petit (360 pixels de large). Aucun texte, aucune lettre, aucun logo, aucune interface de jeu. Pas de flou, pas de néon, pas de photo, pas de rendu brillant.
 
 ## Carte 1 : Libre
 

@@ -144,6 +144,7 @@ export function planSpawn(biome, context) {
         const at = place(tr[0], tr[1], 1.4); if (!at) break;
         const type = kind === 'monster' ? (c.dinos && B.dino ? B.dino : B.monster) : 'spider';   // dinos:true : le monstre du biome est un dinosaure de la bibliothèque (le jeu doit avoir fait loadLibrary(THREE, [type]) avant de construire)
         const t = { role: kind, type, variant: Math.floor(rng() * META[type].variants), x: at.x, y: ground(at.x, at.z), z: at.z, yaw: faceYaw(ax - at.x, az - at.z), anim: 'walk', chance: kind === 'monster' ? m.chance : s.chance, roll, reason: c.force ? 'forcé' : c.decided ? 'tracker' : 'tirage', rule: explainChance(id, c) };
+        if (kind === 'monster') t.rare = c.rare === true || (c.rare !== false && rng() < TUNING.rareChance);   // alpha (c.rare force ou interdit)
         plan.threats.push(t); if (!plan.threat) plan.threat = t;
       }
     }

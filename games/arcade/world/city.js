@@ -1,4 +1,4 @@
-// Quartiers de ville : immeubles empilés, parc, station-service, rangées de commerces avec rampe vers les toits.
+// Quartiers de ville : immeubles empilés, parc, station-service, rangées de commerces.
 const SHOP = [0xe26858, 0xfad24c, 0x57b8f5, 0x65d69a, 0xf08a2b];
 
 export function buildCity(G) {
@@ -41,14 +41,14 @@ export function buildCity(G) {
     G.solid(mx, iz0 + 5, 18, 7, 3.6, 0xf4f2e9); vb.box(mx, 3.6, iz0 + 5, 19, 0.4, 8, 0xe26858);
     vb.box(mx, 1.4, iz0 + 8.6, 12, 1.2, 0.1, 0x9be8ff);
     G.prop('barrel', ix1 - 3, iz1 - 3); G.prop('barrel', ix1 - 4.2, iz1 - 3.2); G.scatter('cone', 4, 2); G.prop('sign', ix0 + 2, iz1 - 2);
-  } else {                                                                   // commerces bas + rampe vers le toit
+  } else {                                                                   // rangées de commerces bas
     const h = 3.0;
     for (const s of [-1, 1]) {
       let x = ix0 + 3;
       while (x < ix1 - 7) { const w = Math.min(G.range(6, 10), ix1 - x - 0.5), col = G.pick(SHOP); G.solid(x + w / 2, mz + s * 15.5, w - 0.3, 9, h, col); vb.box(x + w / 2, 2.1, mz + s * (15.5 - 4.55 * 1), w - 0.2, 0.28, 0.5, 0xffffff); vb.box(x + w / 2, h, mz + s * 15.5, w - 0.3 + 0.4, 0.3, 9.4, 0xf4f2e9); x += w; }
     }
-    G.ramp(mx - 12, mz - 4, 0, 7, 10, 3.1);                                // vers le nord, vers les toits
-    G.ramp(mx + 12, mz + 4, 2, 7, 10, 3.1);
+                                    // vers le nord, vers les toits
+    
     G.scatter('cone', 5, 2); G.scatter('lamp', 2, 3);
   }
   // mobilier urbain sur les trottoirs (lampadaires, bornes)

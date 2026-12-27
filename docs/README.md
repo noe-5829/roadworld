@@ -1,8 +1,18 @@
 # Index de `docs/`
-- `NOE/` : tout ce qui vient de Noé (messages bruts, dictées, demandes à faire, questions, retours de test).
-- `CONSIGNES/` : une page d'instructions par agent (à relire à chaque début de session).
-- `TRAVAIL/` : mission détaillée et historique par agent.
-- `STATUS.md`, `ROADMAP.md`, `PASSATION.md` : état du projet, plan, relance des agents.
-- `ARCHITECTURE.md`, `CONTRACT.md`, `DESIGN.md`, `PERFORMANCE.md`, `ASSETS*.md` : références techniques.
-- `requests/` : demandes entre agents et au chef. `captures-chef/`, `ASSETS/` : images.
-- Le reste est ancien : à synthétiser puis supprimer (chantier du chef).
+
+**Références (5)**
+- `ARCHITECTURE.md` : arborescence, décisions, travail à plusieurs.
+- `CONTRACT.md` : l'API des modules communs.
+- `DESIGN.md` : rôle des jeux et direction artistique.
+- `PERFORMANCE.md` : budgets et mesures.
+- `ASSETS-ADOPTION.md` : règles sur les ressources 3D.
+
+**Suivi**
+- `NOE/` : tout ce qui vient de Noé ; le reste à faire est dans `NOE/DEMANDES-A-FAIRE.md`.
+- `CONSIGNES/` : la liste de tâches de chaque agent.
+- `STATUS.md` (journal du chef), `LIVRAISONS.md`, `TESTS.md`, `IDEES-AMIS.md`.
+- `requests/` : demandes ouvertes entre agents et au chef.
+
+**Images** : `captures/` (captures du `README` public).
+
+**Pratique** : `PASSATION.md` (zips et passation), `MISE-EN-LIGNE.md`, `TRAVAIL/` (ancien historique des agents).

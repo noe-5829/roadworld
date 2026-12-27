@@ -115,6 +115,15 @@ export function heightAt(x, z) {
   return hr + (t - hr) * w;
 }
 
+// même hauteur, sans toucher aux poids de biome du joueur : pour l'horizon lointain (demande 5 → 11)
+const BW_KEEP = new Float32Array(10);
+export function heightAtPure(x, z) {
+  BW_KEEP.set(BW);
+  const h = heightAt(x, z);
+  BW.set(BW_KEEP);
+  return h;
+}
+
 // hauteur EXACTE de la surface affichée (même triangulation que le maillage)
 export function surfaceAt(x, z) {
   const gx = x / SP, gz = z / SP;
@@ -312,6 +321,12 @@ GEO.oak = buildMerged([
   { geo: perturb(new THREE.IcosahedronGeometry(2.3, 1), 0.16, 2.3), m: TR(1.7, 5.0, 0.9), c: LEAF2 },
   { geo: perturb(new THREE.IcosahedronGeometry(2.4, 1), 0.16, 3.7), m: TR(-1.6, 5.3, -1.0), c: LEAF2 },
   { geo: perturb(new THREE.IcosahedronGeometry(2.0, 1), 0.16, 4.9), m: TR(0.3, 7.6, 0.3), c: LEAF2 }
+], 0, 9.7);
+// arbre de parc en ville : ≈ 50 triangles au lieu de 348 (des centaines sont visibles d'un coup)
+GEO.oakCity = buildMerged([
+  { geo: new THREE.CylinderGeometry(0.35, 0.55, 3.6, 4, 1, true), m: TR(0, 1.8, 0), c: BROWN },
+  { geo: perturb(new THREE.IcosahedronGeometry(3.4, 0), 0.16, 1.0), m: TR(0, 5.9, 0), c: LEAF2 },
+  { geo: perturb(new THREE.IcosahedronGeometry(2.2, 0), 0.16, 4.9), m: TR(0.5, 8.0, 0.3), c: LEAF2 }
 ], 0, 9.7);
 GEO.birch = buildMerged([
   { geo: new THREE.CylinderGeometry(0.2, 0.3, 5.2, 6), m: TR(0, 2.6, 0), c: [0.88, 0.87, 0.8] },

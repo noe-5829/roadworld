@@ -93,7 +93,8 @@ export function movePed(S, p, dx, dz, k, dt, keepYaw) {
       if (dd < p.r) { p.x += ex / dd * (p.r - dd); p.z += ez / dd * (p.r - dd); }
     } else { const ex = p.x - ref.x, ez = p.z - ref.z, dd = Math.hypot(ex, ez) || 0.01, rr = p.r + ref.r; if (dd < rr) { p.x += ex / dd * (rr - dd); p.z += ez / dd * (rr - dd); } }
   });
-  if (!p.air) p.y = S.world.groundAt(p.x, p.z, p.y);
+  const tr = S.ramps && S.ramps.blockedAt(p.x, p.z, p.r, p.y); if (tr) { p.x += tr.nx * 0.2; p.z += tr.nz * 0.2; }   // on ne traverse pas un camion-rampe
+  if (!p.air) p.y = Math.max(S.world.groundAt(p.x, p.z, p.y), S.ramps ? S.ramps.groundAt(p.x, p.z, p.y) : 0);
   S.pgrid.update(p, p.x, p.z);
   const spd = Math.hypot(p.vx, p.vz);
   p.walkT += spd * dt * 3.2;

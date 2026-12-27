@@ -59,6 +59,9 @@ export const EVENTS = [
   { id: 'max', name: 'Public numéro un', hint: 'Atteins 6 étoiles.', reward: 2500 },
   { id: 'nitro20', name: 'Bouffée d’air', hint: 'Vide toute ta jauge de nitro d\'un seul coup.', reward: 800 },
   { id: 'sansfrein', name: 'Sans freins', hint: 'Roule à plus de 100 km/h pendant 60 s.', reward: 1000 },
+  { id: 'strike', name: 'Strike !', hint: 'Renverse les 10 quilles géantes d\'un seul passage.', reward: 900 },
+  { id: 'cartons', name: 'Carton plein', hint: 'Fais s\'écrouler 8 piles dans la même partie.', reward: 800 },
+  { id: 'tirelire', name: 'Cochon doré', hint: 'Casse la tirelire géante. Elle est rare.', reward: 1500 },
 ];
 export const EGG_TOTAL = PLACES.length + EVENTS.length;
 

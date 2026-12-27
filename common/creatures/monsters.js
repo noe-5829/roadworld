@@ -67,6 +67,7 @@ export function rockTroll() {
   [[-0.3, 0.95, 0.3], [0.25, 1.05, 0.25], [0, 0.7, 0.45]].forEach((p, i) => body.push(B(0.5, 0.22, 0.42, stone, p[0], p[1], p[2], 0.3, 0.2 * (i - 1), 0.1 * (i - 1)), S(0.4, 0.14, 0.38, moss, p[0], p[1] + 0.14, p[2])));
   const head = [B(0.5, 0.1, 0.2, 0x5a6652, 0, 0.14, -0.15), S(0.12, 0.14, 0.12, 0x6d7868, 0, -0.02, -0.28), S(0.06, 0.05, 0.04, 0xff3a3a, -0.1, 0.07, -0.24), S(0.06, 0.05, 0.04, 0xff3a3a, 0.1, 0.07, -0.24)];
   for (const sx of [-1, 1]) head.push(C(0.08, 0.24, 0.08, 0xe8dcc0, sx * 0.14, -0.1, -0.22));
+  head.push(B(0.34, 0.34, 0.6, 0x7d8a78, 0, -0.16, 0.42));              // cou : la tête ne flotte plus devant le torse voûté
   return biped({ legL: 0.9, legW: 0.28, hipW: 0.35, torso: [1.3, 1.2, 0.9], armL: 1.9, armW: 0.24, hand: 0.55, head: [0.6, 0.52, 0.56], neck: 0.08, stoop: 0.4, col: 0x7d8a78, legCol: 0x6d7868, armCol: 0x7d8a78, headCol: 0x8a9684, foot: 0x4d554a,
     bodyExtra: body, headExtra: head, height: 3.2, walk: 1.2, run: 4, bob: 0.05, headFwd: 0.25,
     armExtra: (sx, L) => [B(0.4, 0.35, 0.4, stone, 0, -L - 0.12, -L * 0.03)] });

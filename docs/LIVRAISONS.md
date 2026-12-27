@@ -11,3 +11,7 @@ Format du zip : `agent-N_(description)_date_heure.zip`. Les 4 dernières par age
 | 8 | livraison-08d4-vehicules | 87 | fusionnée (contient 08d2 et 08d3) |
 | 9 | agent-9_(allegement-libre-meshopt)_2026-12-21_12h01 | 81 | fusionnée |
 | 3, 4, 10 à 15 | — | — | rien reçu |
+
+## Lot 97 (27 déc.)
+Fusionnés : « tout le travail » des agents 1, 2, 5 à 15, et les deux zips de l'agent 3 (25 et 26 déc.). Seul l'agent 4 n'a rien livré.
+Repris par le chef : `games/goofy/traffic/traffic.js` (niveaux de détail des agents 8 et 14 réunis), armes dans Libre, correctif Échap de la triche, hors-connexion de l'agent 11, suppressions de l'agent 15.

@@ -4,13 +4,13 @@ export function createProjectiles(S) {
   const wrapHit = (x, y, z, r) => { for (const v of S.vehicles) if (!v.destroyed && !v.fly && Math.hypot(v.x - x, v.z - z) < v.r + r + v.m.l * 0.3 && y < v.y + v.m.h + 0.5) return v; return null; };
   return {
     list,
-    fire(o) { list.push({ x: o.x, y: o.y, z: o.z, vx: o.vx, vy: o.vy || 0, vz: o.vz, life: o.life || 1.6, dmg: o.dmg, kind: o.kind || 'bullet', owner: o.owner, team: o.team, r: o.kind === 'shell' ? 0.5 : 0.2 }); },
+    fire(o) { list.push({ x: o.x, y: o.y, z: o.z, vx: o.vx, vy: o.vy || 0, vz: o.vz, life: o.life || 1.6, dmg: o.dmg, kind: o.kind || 'bullet', color: o.color, owner: o.owner, team: o.team, r: o.kind === 'shell' ? 0.5 : 0.2 }); },
     update(dt) {
       for (let i = list.length - 1; i >= 0; i--) {
         const p = list[i]; p.life -= dt;
         if (p.kind === 'shell') p.vy -= 16 * dt;
         p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-        if (p.kind === 'bullet') S.fx.bullet(p.x, p.y, p.z, p.vx * 0.02, p.vz * 0.02, p.team === 'law' ? 0xfad24c : 0xf4f2e9); else S.fx.sparks(p.x, p.y, p.z, 1);
+        if (p.kind === 'bullet') S.fx.bullet(p.x, p.y, p.z, p.vx * 0.02, p.vz * 0.02, p.color || (p.team === 'law' ? 0xfad24c : 0xf4f2e9)); else S.fx.sparks(p.x, p.y, p.z, 1);
         let hit = false, blocked = false;
         S.world.queryStatic(p.x, p.z, 0.1, p.y - 0.5, (k) => { if (k === 'box') blocked = true; });
         if (p.team === 'law') {

@@ -7,7 +7,7 @@ Noé : « il faut un maximum d'optimisation qui ne se voit pas au gameplay, qui 
 - Batterie raisonnable : rendu **suspendu** quand l'onglet est caché, résolution adaptative, pas de travail inutile.
 - Budget par image (palier `high`) : **≤ 350 appels de rendu**, **≤ 1,2 M de triangles visibles**, **≤ 3 ms** de travaux planifiés, **0 allocation** dans les boucles chaudes (pas de `new Vector3()` par image).
 - Mémoire : textures ≤ 1024² (sauf ciel), un véhicule ≤ 20 000 triangles, ≤ 2 matériaux.
-- Chargement : écran de chargement avec progression ; tout ce qui sera vu est **préparé avant** (pas de bégaiement au premier affichage). **Budget : 10 s au plus avant de pouvoir jouer** (décision de Noé du 6 décembre, `DIRECTION.md`) : on voit loin sans tout charger, le reste arrive par morceaux en jouant (`world.prebuild` s'arrête à 8 s). Mesures du testeur du 6 décembre : tous les jeux prêts en moins de 4 s en rendu logiciel (`tools/results/notes.md`).
+- Chargement : écran de chargement avec progression ; tout ce qui sera vu est **préparé avant** (pas de bégaiement au premier affichage). **Budget : 10 s au plus avant de pouvoir jouer** (décision de Noé du 6 décembre, `DESIGN.md`) : on voit loin sans tout charger, le reste arrive par morceaux en jouant (`world.prebuild` s'arrête à 8 s). Mesures du testeur du 6 décembre : tous les jeux prêts en moins de 4 s en rendu logiciel (`tools/results/notes.md`).
 
 ## Techniques obligatoires
 1. **Visibilité par direction de caméra** (mission 3) : on ne construit/montre que ce qui est devant (avec une marge latérale et un petit rayon derrière). Les zones derrière la caméra sont en « veille » (retirées de la scène), pas détruites. Changement de caméra (vue arrière/avant) : **aucune pause** — voir préchauffage.
@@ -117,9 +117,17 @@ Ce que je regarde dans le résultat : `fpsMoyen` (visé 60), `msImage.p95` (vis�
 
 
 ## Compression des .glb (agent 9, 21 déc.)
-Outil : `chef/compress_glb.mjs` (meshopt + quantification). Mesure sur 40 modèles de `assets/bibliotheque` : **25,3 Mo → 12,0 Mo (48 %)** ; les 40 fichiers se relisent avec le décodeur. Les 682 `.glb` du dépôt pèsent 69,6 Mo : gain attendu ≈ 35 Mo de téléchargement.
-**Pas activé, volontairement.** Le `GLTFLoader` de `vendor/three/` sait lire `EXT_meshopt_compression` mais le **décodeur n'est pas dans le dépôt** : il faut ajouter `meshopt_decoder.module.js` (MIT, fourni avec three.js, avec sa ligne dans les licences), appeler `loader.setMeshoptDecoder(MeshoptDecoder)` dans chaque endroit qui crée un `GLTFLoader` (`common/render/` et les jeux), l'ajouter au précache de `sw.js` et au portable, puis seulement lancer l'outil avec `--apply`. Sans cela les modèles ne s'afficheraient plus. Quantification : positions en entiers 16 bits, à contrôler à l'œil sur les grands véhicules. Reste à vérifier sur GitHub Pages : si les `.glb` sont déjà servis en gzip (alors le gain réel du meshopt est plus faible que 48 %).
+**La version du 21 déc. était fausse** (positions et UV quantifiées, textures externes intégrées : le sol de Libre disparaissait, voir la note du chef ci-dessous). Ses chiffres (25,3 → 12,0 Mo, 28,2 Mo) ne sont pas à retenir.
 
 ### Compression des .glb : état au 22 déc. (chef, lot 77)
 - Le décodeur est branché : `vendor/meshopt/meshopt_decoder.js` (MIT), chargé par `common/core/loader.js` et `common/creatures/glb.js`, sans effet sur les modèles non compressés.
 - **Compression NON activée** : l'essai sur les 682 modèles donne 69,6 Mo → 28,2 Mo, mais `meshopt()` quantifie aussi les coordonnées de texture avec `KHR_texture_transform`, que le `GLTFLoader` r128 ne gère pas (« Custom UV sets… not yet supported », 40 avertissements) ; dans Libre le sol et la route ont disparu à l'écran. À faire (agent 9) : soit passer à un `GLTFLoader` récent, soit compresser sans quantifier les UV (`quantizeTexcoord` désactivé dans le dernier maillon), puis revérifier Libre et les véhicules avec captures avant `--apply`.
+
+### Compression sans perte (agent 9, après le 22 déc.)
+`node chef/compress_glb.mjs assets` (dépendance hors dépôt : `npm i meshoptimizer`) n'encode que les octets de géométrie et d'animation (meshopt sans filtre) ; chaque bloc est redécodé et comparé octet par octet ; UV, textures, matériaux et nœuds ne changent pas. Sans `--apply`, rien n'est modifié dans `assets/`.
+Mesure : 665 fichiers compressés, 17 gardés tels quels, **69,6 → 42,7 Mo**. Chargement complet, mesuré sur un `main` plus ancien (e11afe0) : Libre 19,7 → 11,6 Mo, Chaos Road 8,2 → 6,0 Mo.
+Avant `--apply` : appliquer `common/render/PATCH-smoke-meshopt.patch`, sinon `smoke.py models` annonce des centaines de modèles en défaut (sa page de test n'a pas le décodeur). Non vérifié : version portable, gzip de GitHub Pages, M1.
+
+## Profil automatique des trois jeux (agent 9)
+`python3 common/render/profil-auto.py` (ou `python3 tools/smoke.py profil` après `common/render/PATCH-smoke-profil.patch`) : triangles (passe principale, passe d'ombre) au point de départ de Libre, Chaos Road et Arcade, comparés à `common/render/profil-reference.json`. Code 1 si une erreur JavaScript, ou une hausse de plus de 12 % et de plus de 8 000 triangles. Après un changement voulu : `--ref`. Limites : un point de vue par jeu, géométrie seulement (pas la fluidité).
+Démarrage à 5 Mbit/s simulés : scène prête en 4,6 à 6,1 s (mesure sur e11afe0). Préchargement supplémentaire essayé : aucun gain, non retenu.

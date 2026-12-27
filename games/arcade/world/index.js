@@ -76,7 +76,7 @@ export function createWorld(ctx, opts = {}) {
       return h;
     },
     /** Un tremplin à moins de 7 m (x, z) ? (pour récompenser les sauts) */
-    nearRamp(x, z) { for (let i = Math.floor((x - 7) / CELL); i <= Math.floor((x + 7) / CELL); i++) for (let j = Math.floor((z - 7) / CELL); j <= Math.floor((z + 7) / CELL); j++) { const c = cells.get(key(i, j)); if (c) for (const r of c.ramps) if (Math.abs(x - r.x) < Math.abs(r.dx) * r.len / 2 + Math.abs(r.dz) * r.w / 2 + 7 && Math.abs(z - r.z) < Math.abs(r.dz) * r.len / 2 + Math.abs(r.dx) * r.w / 2 + 7) return true; } return false; },
+    nearRamp(x, z) { if (opts.ramps && opts.ramps(x, z)) return true; for (let i = Math.floor((x - 7) / CELL); i <= Math.floor((x + 7) / CELL); i++) for (let j = Math.floor((z - 7) / CELL); j <= Math.floor((z + 7) / CELL); j++) { const c = cells.get(key(i, j)); if (c) for (const r of c.ramps) if (Math.abs(x - r.x) < Math.abs(r.dx) * r.len / 2 + Math.abs(r.dz) * r.w / 2 + 7 && Math.abs(z - r.z) < Math.abs(r.dz) * r.len / 2 + Math.abs(r.dx) * r.w / 2 + 7) return true; } return false; },
     smash(p) { if (p.dead) return; p.dead = true; pool.remove(p.key, p.slot); },
     /** Position et cap sur une route, dans l'anneau [minR, maxR] autour de (x, z) ; null si rien de chargé. */
     roadSpawn(x, z, minR, maxR, rnd = Math.random) {

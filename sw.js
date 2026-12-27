@@ -23,35 +23,60 @@ async function broadcast(msg) {
   for (const c of await self.clients.matchAll()) c.postMessage(msg);
 }
 
+/* copie commencée : ce qui est déjà là (fichier → octets) pour la version en cours, afin de reprendre après une coupure */
+const MARK = '__copie';
+async function readMark(cache, version) {
+  const r = await cache.match(url(MARK));
+  const m = r ? await r.json() : null;
+  return m && m.version === version ? m : null;
+}
+const writeMark = (cache, m) => cache.put(url(MARK), new Response(JSON.stringify(m)));
+const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+
 let busy = false, cancelled = false;
 async function download() {
   if (busy) return;
   busy = true;
+  let cache = null, mark = null;
   try {
     cancelled = false;
     const list = await listing(true);
-    const cache = await caches.open(CACHE);
-    const files = list.files;
-    let done = 0;
-    const queue = files.slice();
+    cache = await caches.open(CACHE);
+    const files = list.files, total = list.octets || 0;
+    mark = (await readMark(cache, list.version)) || { version: list.version, total, done: {} };
+    const queue = [];
+    for (const f of files) if (!(f in mark.done && await cache.match(url(f)))) { delete mark.done[f]; queue.push(f); }
+    let done = files.length - queue.length, bytes = sum(mark.done);
+    if (total && self.navigator.storage && self.navigator.storage.estimate) {
+      const { quota, usage } = await self.navigator.storage.estimate();
+      if (quota - usage < total - bytes) throw new DOMException('place insuffisante', 'QuotaExceededError');
+    }
+    let failed = null;
     const worker = async () => {
-      while (queue.length) {
-        if (cancelled) throw new Error('annulé');
-        const f = queue.shift();
-        const r = await fetch(url(f), { cache: 'reload' });
-        if (!r.ok) throw new Error(f + ' : ' + r.status);
-        await cache.put(url(f), r);
-        done++;
-        if (done % 3 === 0 || done === files.length) broadcast({ type: 'progress', done, total: files.length });
+      while (queue.length && !failed) {
+        try {
+          if (cancelled) throw new Error('annulé');
+          const f = queue.shift();
+          const r = await fetch(url(f), { cache: 'reload' });
+          if (!r.ok) throw new Error(f + ' : ' + r.status);
+          await cache.put(url(f), r.clone());
+          const size = (await r.blob()).size;
+          mark.done[f] = size; bytes += size; done++;
+          if (done % 10 === 0) await writeMark(cache, mark);
+          if (done % 3 === 0 || done === files.length) broadcast({ type: 'progress', done, total: files.length, bytes, totalBytes: total });
+        } catch (e) { failed = failed || e; }
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
+    if (failed) throw failed;
     const keep = new Set(files.map(url).concat(url('__version')));
     for (const req of await cache.keys()) if (!keep.has(req.url) && !isRuntime(req.url)) await cache.delete(req);
     await cache.put(url('__version'), new Response(list.version));
     broadcast({ type: 'ready', version: list.version, total: files.length });
   } catch (e) {
-    if (cancelled) broadcast({ type: 'cancelled' }); else broadcast({ type: 'error', message: String(e && e.message || e) });
+    try { if (cache && mark) await writeMark(cache, mark); } catch (full) { /* plus de place même pour le repère */ }
+    if (cancelled) broadcast({ type: 'cancelled' });
+    else broadcast({ type: 'error', code: e && e.name === 'QuotaExceededError' ? 'quota' : 'reseau', message: String(e && e.message || e) });
   } finally { busy = false; }
 }
 const isRuntime = () => false;
@@ -65,7 +90,9 @@ self.addEventListener('message', async (e) => {
       const mine = await savedVersion();
       let latest = null;
       try { latest = (await listing(true)).version; } catch (err) { /* hors connexion */ }
-      broadcast({ type: 'status', mine, latest, online: latest !== null });
+      const m = latest && await readMark(await caches.open(CACHE), latest);
+      const partial = m && mine !== latest ? { bytes: sum(m.done), total: m.total } : null;
+      broadcast({ type: 'status', mine, latest, partial, online: latest !== null });
     })());
   }
 });

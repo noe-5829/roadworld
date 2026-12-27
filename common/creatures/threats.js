@@ -10,7 +10,9 @@
 // des rats zigzague, l'araignée saute sur la voiture. Entre eux ils se contournent (flanquement, séparation, vitesses et tailles
 // légèrement différentes) : plus de monstres confondus. Les attaques sont précédées d'un préavis lisible (alerte, regard) : esquivable.
 import { createCreature } from './creature.js';
+import { TUNING } from './biomes.js';
 import { findPath, lineClear } from './path.js';
+import { woundSpeed } from './wounds.js';
 import { resolveType } from './registry.js';
 
 const TAU = Math.PI * 2, PI = Math.PI, G = 14;
@@ -65,13 +67,15 @@ export function createThreats(opts) {
     if (!id || !AI[id]) return null;
     const why = op.reason;
     if (!(REASONS[why] || (why === 'forcé' && o.allowForced)) || alive.length >= maxActive) return null;   // règle : pas de monstre sans raison claire
-    const cr = createCreature(id, { THREE, style: o.style, variant: op.variant || 0, scale: (op.scaleMul || 1) * (0.94 + rng() * 0.14), shadows: o.shadows !== false, lod: true });
-    if (op.hpMul) { cr.hp *= op.hpMul; cr.maxHp *= op.hpMul; }                       // difficulté, boss : plus de points de vie
+    const cr = createCreature(id, { THREE, style: o.style, variant: op.variant || 0, scale: (op.scaleMul || 1) * (op.rare ? TUNING.rareScale : 1) * (0.94 + rng() * 0.14), shadows: o.shadows !== false, lod: true });
+    const hpMul = (op.hpMul || 1) * (op.rare ? TUNING.rareHp : 1);
+    if (hpMul !== 1) { cr.hp *= hpMul; cr.maxHp *= hpMul; }                       // difficulté, boss : plus de points de vie
     if (o.parent) o.parent.add(cr.group);
     const ai = AI[id], x = op.x || 0, z = op.z || 0, h = op.yaw !== undefined ? op.yaw : rng() * TAU;
     const m = { id: ++uid, type: id, cr, ai, reason: why, x, z, h, sp: 0, turn: 0, st: ai.style === 'ambush' ? 'dormant' : 'idle', t: 0, cd: 1 + rng(), flank: (list.length * 2.39996) % TAU + rng() * 0.4, speedMul: 0.9 + rng() * 0.22,
       rad: cr.info.radius * 0.55, wk: cr.info.walkSpeed, run: cr.info.runSpeed, lock: 0, did: false, rt: 0, ramCd: 0, kx: 0, kz: 0, airY: 0, leap: null, sign: rng() < 0.5 ? 1 : -1, wob: rng() * 10, dead: false, removed: false, boss: !!op.boss, provoked: false, fled: false, shot: false };
     cr.group.position.set(x, ground(x, z), z); cr.group.rotation.y = h; cr.play('idle');
+    m.rare = !!op.rare;
     cr.onDamage = () => { m.provoked = true; };
     cr.onDeath = () => { m.dead = true; kills++; if (o.onKill) o.onKill(m); };
     list.push(m); alive.push(m); byReason[why]++;
@@ -81,7 +85,7 @@ export function createThreats(opts) {
   /** Chemin normal : le plan de planSpawn / du tracker (plan.threats). Chaque menace porte `reason` ('tirage' | 'tracker'). */
   function addFromPlan(plan, extra) {
     const out = [];
-    for (const e of (plan.threats && plan.threats.length ? plan.threats : plan.threat ? [plan.threat] : [])) { const m = add(e.type, Object.assign({ x: e.x, z: e.z, yaw: e.yaw, variant: e.variant, reason: e.reason }, extra)); if (m) out.push(m); }
+    for (const e of (plan.threats && plan.threats.length ? plan.threats : plan.threat ? [plan.threat] : [])) { const m = add(e.type, Object.assign({ x: e.x, z: e.z, yaw: e.yaw, variant: e.variant, reason: e.reason, rare: e.rare }, extra)); if (m) out.push(m); }
     return out;
   }
 
@@ -122,13 +126,15 @@ export function createThreats(opts) {
 
   // Grand détour : si la ligne droite vers la cible est coupée (lac, baie), on suit un chemin calculé sur une grille, refait au plus toutes les 2 s.
   // Ne s'applique que lorsque la bête cherche vraiment à rejoindre la cible (direction voulue à moins de 100° d'elle) : flancs et reculs gardent leur cap.
+  let pathBudget = 1, night = 0;                          // night : 0 (jour) … 1 (nuit), donné par le jeu dans ctx
   function route(m, tg, want, dt) {
     m.rt = (m.rt || 0) - dt;
     const toT = Math.atan2(-(tg.x - m.x), -(tg.z - m.z));
     if (Math.abs(Math.atan2(Math.sin(want - toT), Math.cos(want - toT))) > 1.75) return want;
     if (m.rt <= 0) {
-      m.rt = 1.6 + rng() * 0.8;
-      m.path = lineClear(accept, m.x, m.z, tg.x, tg.z, m.rad) ? null : findPath(accept, m.x, m.z, tg.x, tg.z, m.rad);
+      if (lineClear(accept, m.x, m.z, tg.x, tg.z, m.rad)) { m.path = null; m.rt = 1.6 + rng() * 0.8; }
+      else if (pathBudget > 0) { pathBudget--; m.path = findPath(accept, m.x, m.z, tg.x, tg.z, m.rad); m.rt = 1.6 + rng() * 0.8; }   // un seul grand calcul par image, les autres au tour suivant
+      else m.rt = 0;
     }
     const P = m.path; if (!P || !P.length) return want;
     while (P.length > 1 && (Math.hypot(P[0][0] - m.x, P[0][1] - m.z) < 7 || lineClear(accept, m.x, m.z, P[1][0], P[1][1], m.rad, 3, 60))) P.shift();
@@ -141,8 +147,9 @@ export function createThreats(opts) {
     const lowHp = cr.hp < cr.maxHp * 0.25 && style !== 'slam' && style !== 'ambush';
     CM.mode = 'seek'; CM.sp = 0; CM.look = true; CM.alert = 0;
     if (lowHp && !m.fled) { m.fled = true; m.st = 'retreat'; m.t = 3.5; }      // blessé : recule un moment (les malins), puis revient
+    if (cr.hp < cr.maxHp * 0.12 && !m.panic && style !== 'ambush') { m.panic = true; m.st = 'retreat'; m.t = 8; }      // presque mort : s'enfuit pour de bon (8 s), on peut le rattraper
     if (m.st === 'retreat') { CM.mode = 'away'; CM.sp = run; CM.look = false; if (m.t <= 0) m.st = 'approach'; return; }
-    if (m.st === 'idle' && dist < ai.sense) { m.st = 'approach'; }
+    if (m.st === 'idle' && dist < ai.sense * (1 + 0.35 * night)) { m.st = 'approach'; }
     if (m.st === 'idle') { CM.mode = 'hold'; CM.look = false; return; }
     const st = m.st;
     switch (style) {
@@ -154,7 +161,7 @@ export function createThreats(opts) {
         else if (st === 'recover') { CM.mode = 'away'; CM.sp = wk * 1.2; if (m.t <= 0) { m.st = 'stalk'; m.t = 2 + rng() * 2; } }
         break;
       case 'ambush':                                                          // immobile comme un arbre, bondit quand la voiture passe
-        if (st === 'dormant') { CM.mode = 'hold'; CM.look = false; if (dist < ai.sense || m.provoked) { m.st = 'lunge'; m.t = 1.6; } }
+        if (st === 'dormant') { CM.mode = 'hold'; CM.look = false; if (dist < ai.sense * (1 + 0.35 * night) || m.provoked) { m.st = 'lunge'; m.t = 1.6; } }
         else if (st === 'lunge') { CM.sp = run * 1.3; if (dist < reach + 0.6) { m.st = 'attack'; m.t = ai.windup; m.did = false; } else if (m.t <= 0) { m.st = 'approach'; } }
         else if (st === 'attack') { CM.mode = 'hold'; CM.alert = 1; if (m.t <= 0 && !m.did) { m.did = true; if (dist < reach + 1) hurtPlayer(m, ai.dmg, ai.kind, tg, m.x, m.z, 4); m.st = 'recover'; m.t = 2; } }
         else if (st === 'recover') { CM.mode = 'hold'; if (m.t <= 0) m.st = 'approach'; }
@@ -228,6 +235,7 @@ export function createThreats(opts) {
     const tr = clamp(wrap(want - m.h) * 4, -maxTurn, maxTurn); m.turn += (tr - m.turn) * Math.min(1, dt * 8); m.h += m.turn * dt;
     if ((m.st === 'attack' || m.st === 'telegraph') && m.pst !== m.st && m.cr && m.cr.strike) m.cr.strike((AI[m.type] || {}).windup);   // les dinosaures arment la tête puis mordent
     m.pst = m.st;
+    CM.sp *= woundSpeed(m.cr.hp, m.cr.maxHp) * (1 + 0.12 * night);                                                // blessé : ralentit
     m.sp += clamp((m.blocked ? Math.min(CM.sp, 1.2) : CM.sp) - m.sp, -8 * dt, 5 * dt);
     const ox = m.x, oz = m.z, okBefore = !accept || accept(ox, oz, m.rad);
     m.x += -Math.sin(m.h) * m.sp * dt + m.kx * dt; m.z += -Math.cos(m.h) * m.sp * dt + m.kz * dt;
@@ -239,6 +247,8 @@ export function createThreats(opts) {
   }
 
   function update(dt, tg, ctx) {
+    pathBudget = 1;                                                        // un seul grand calcul de chemin par image
+    night = Math.max(0, Math.min(1, (ctx && ctx.night) || 0));       // la nuit : repèrent de 35 % plus loin, 12 % plus rapides
     lastDiff = ctx && ctx.difficulty !== undefined ? ctx.difficulty : 0;
     for (let i = list.length - 1; i >= 0; i--) {
       const m = list[i], cr = m.cr, dist = Math.hypot(tg.x - m.x, tg.z - m.z);

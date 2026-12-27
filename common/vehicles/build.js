@@ -30,12 +30,12 @@ const cache = new WeakMap();
 /** Gabarit (partagé, jamais modifié) d'un modèle : les véhicules en copient les tableaux. */
 export { DETAIL };
 /** source : 'auto' (modèle Kenney/Quaternius s'il est chargé et que le style est lowpoly, sinon modèle en code), 'code' (toujours le modèle en code), 'glb'. */
-export function getTemplate(THREE, id, style, detail = 'normal', source = 'auto', tier = 0) {
+export function getTemplate(THREE, id, style, detail = 'normal', source = 'auto', tier = 0, glbId = id) {
   let m = cache.get(THREE); if (!m) cache.set(THREE, (m = new Map()));
   const spec = resolveSpec(id, tier), dl = DETAIL[detail] || DETAIL.normal;
   if (source !== 'code' && style === 'lowpoly') {
-    const key = id + '|glb|' + detail; let t = m.get(key);
-    if (!t) { t = glbTemplateFor(THREE, id, spec, dl, BUDGET[dl] || 9500); if (t) m.set(key, t); }
+    const key = glbId + '|glb|' + detail; let t = m.get(key);
+    if (!t) { t = glbTemplateFor(THREE, glbId, spec, dl, BUDGET[dl] || 9500); if (t) m.set(key, t); }
     if (t) return t;
   }
   const key = id + '|' + style + '|' + detail + '|' + (spec.tier ?? 0); let t = m.get(key);

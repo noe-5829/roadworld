@@ -15,6 +15,21 @@
 <link rel="stylesheet" href="menu/menu.css">
 </head>
 <body>
+<!-- Décor à plat derrière le menu : images fabriquées par icon/make_decor.py, sans effet sur la souris ni sur le clavier. -->
+<div class="m-decor" aria-hidden="true">
+  <div class="m-road"></div>
+  <img class="m-d-a" src="menu/icon/decor/arbre-1.png" alt="">
+  <img class="m-d-b" src="menu/icon/decor/arbre-2.png" alt="">
+  <img class="m-d-c" src="menu/icon/decor/buisson.png" alt="">
+  <img class="m-d-d" src="menu/icon/decor/rocher.png" alt="">
+  <img class="m-d-e" src="menu/icon/decor/grange.png" alt="">
+  <img class="m-d-f" src="menu/icon/decor/silo.png" alt="">
+  <img class="m-d-g" src="menu/icon/decor/arbre-1.png" alt="">
+  <img class="m-d-h" src="menu/icon/decor/arbre-2.png" alt="">
+  <img class="m-d-i" src="menu/icon/decor/buisson.png" alt="">
+  <img class="m-d-v1" src="menu/icon/decor/voiture-1.png" alt="">
+  <img class="m-d-v2" src="menu/icon/decor/voiture-2.png" alt="">
+</div>
 <main class="m-root">
   <header class="m-head">
     <img class="m-logo" src="menu/icon/logo.svg" alt="Road World" width="640" height="300">
@@ -30,17 +45,17 @@
     <article class="m-tile" data-game="libre" data-theme="libre" style="--tile:var(--rw-tile-libre)">
       <div class="m-art"><img src="menu/icon/tile-libre.svg" alt="" width="640" height="420"></div>
       <h2 class="m-name">Libre</h2>
-      <a class="rw-btn rw-btn--block" href="./games/libre/" data-key="1">Jouer</a>
+      <a class="rw-btn rw-btn--block" href="./games/libre/" aria-label="Jouer à Libre" data-key="1">Jouer</a>
     </article>
     <article class="m-tile" data-game="goofy" data-theme="goofy" style="--tile:var(--rw-tile-goofy)">
       <div class="m-art"><img src="menu/icon/tile-goofy.svg" alt="" width="640" height="420"></div>
       <h2 class="m-name">Chaos Road</h2>
-      <a class="rw-btn rw-btn--block" href="./games/goofy/" data-key="2">Jouer</a>
+      <a class="rw-btn rw-btn--block" href="./games/goofy/" aria-label="Jouer à Chaos Road" data-key="2">Jouer</a>
     </article>
     <article class="m-tile" data-game="arcade" data-theme="arcade" style="--tile:var(--rw-tile-arcade)">
       <div class="m-art"><img src="menu/icon/tile-arcade.svg" alt="" width="640" height="420"></div>
       <h2 class="m-name">Arcade</h2>
-      <a class="rw-btn rw-btn--block" href="./games/arcade/" data-key="3">Jouer</a>
+      <a class="rw-btn rw-btn--block" href="./games/arcade/" aria-label="Jouer à Arcade" data-key="3">Jouer</a>
     </article>
   </nav>
 </main>

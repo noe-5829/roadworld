@@ -1,5 +1,5 @@
 // Vitrine : montre chaque brique de l'interface avec un faux contexte (aucun jeu, aucune 3D). Sert de banc d'essai visuel.
-import { createUI, PALETTE, createStars } from '../common/ui/index.js';
+import { createUI, PALETTE, createStars, buildVehicleSheet } from '../common/ui/index.js';
 
 const store = { quality: 'auto', resolutionScale: 1, showFps: false, reducedMotion: false, keybinds: {}, fpsCap: 60 };
 const bindings = { accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'], nitro: [' '], interact: ['f'], camera: ['c'], pause: ['Escape', 'p'] };
@@ -47,6 +47,19 @@ function fiches() {
   ], sortByRarity: true, onSelect: (it) => ui.toast(it.name), onBack: () => ui.card.close() });
 }
 // Démo de la boutique « garage » : véhicules, améliorations, équipements ; au survol, les valeurs montrent « avant → après ».
+// la fiche commune avec des données « façon Arcade » : 3 statistiques de 0 à 1 et une image
+function vehicleSheet() {
+  const art = document.createElement('canvas'); art.width = 160; art.height = 80;
+  const c = art.getContext('2d'); c.fillStyle = '#d6537a'; c.fillRect(20, 30, 120, 30); c.fillRect(45, 12, 60, 20); c.fillStyle = '#12120e'; c.fillRect(35, 55, 25, 20); c.fillRect(100, 55, 25, 20);
+  const body = buildVehicleSheet({
+    vehicle: { id: 'bolide', name: 'Bolide', rarity: 'mythic', level: 1, maxLevel: 5, price: 2000, owned: false, stats: { engine: .9, armor: .4, health: .4 }, canvas: art },
+    current: { id: 'citadine', name: 'Citadine', stats: { engine: .5, armor: .5, health: .5 } },
+    cash: 2500, stats: [['engine', 'Moteur'], ['armor', 'Blindage'], ['health', 'Vie']], scale: 100,
+    onBuy: (v) => ui.toast(v.name + ' acheté'),
+  });
+  ui.modal({ title: 'Fiche voiture', body, actions: [{ label: 'Fermer', kind: 'secondary' }] });
+}
+
 function garageShop() {
   const g = {
     cash: 1500, vehicleId: 'citadine',
@@ -89,7 +102,7 @@ const ACTIONS = [
   ['Toast', () => { ui.toast('Mission terminée', { kind: 'good' }); ui.toast('Voiture endommagée', { kind: 'bad' }); }],
   ['Modale', () => ui.modal({ title: 'Acheter ?', body: 'Moteur renforcé pour 25 000 $.', actions: [{ label: 'Non', kind: 'secondary' }, { label: 'Acheter', kind: 'good' }] })],
   ['Fin de partie', () => ui.gameOver({ title: 'Voiture détruite', rows: [{ label: 'Score', value: 3969 }, { label: 'Argent gagné', value: '1 240 $' }], actions: [{ label: 'Rejouer' }, { label: 'Menu', kind: 'secondary' }] })],
-  ['Garage', garage], ['Fiches', fiches], ['Étoiles', stars], ['Boutique garage', garageShop],
+  ['Garage', garage], ['Fiches', fiches], ['Étoiles', stars], ['Boutique garage', garageShop], ['Fiche voiture', vehicleSheet],
 ];
 const bench = document.getElementById('bench');
 for (const [label, fn] of ACTIONS) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; bench.appendChild(b); }

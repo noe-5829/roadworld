@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coût du ciel · mesure</title>
+<style>
+  body{font:16px/1.45 system-ui,sans-serif;margin:0;padding:18px;background:#f3f5f9;color:#1b2333}
+  @media (prefers-color-scheme:dark){body{background:#141824;color:#e8ecf5}textarea,table{background:#1d2333;color:#e8ecf5}}
+  button{font:inherit;font-weight:700;padding:10px 20px;border-radius:8px;border:0;background:#2f6fe0;color:#fff;cursor:pointer} button[disabled]{opacity:.5}
+  table{border-collapse:collapse;margin:14px 0;background:#fff;width:100%;max-width:760px} td,th{border:1px solid #9aa4b8;padding:6px 10px;text-align:left}
+  iframe{width:100%;max-width:1280px;aspect-ratio:16/9;border:2px solid #9aa4b8;display:block;margin-top:12px} textarea{width:100%;max-width:760px;height:110px}
+</style>
+</head>
+<body>
+<h1>Combien coûte chaque effet du ciel ?</h1>
+<p>Clique sur <b>Mesurer</b> et ne touche à rien pendant environ une minute. À 60 images par seconde, une image dispose de 16,7 ms.</p>
+<button id="go" type="button">Mesurer</button> <span id="etat" aria-live="polite"></span>
+<div id="res"></div>
+<iframe id="scene" title="scène de mesure"></iframe>
+<script type="module" src="./mesure.js"></script>
+</body>
+</html>

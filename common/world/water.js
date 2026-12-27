@@ -30,7 +30,7 @@ export function createWater(ctx) {
         vec3 wr = inverseTransformDirection(reflect(-vd, normal), viewMatrix);
         vec2 suv = vec2(atan(wr.z, wr.x) * 0.15915 + 0.5, asin(clamp(wr.y, -1.0, 1.0)) * 0.31831 + 0.5);
         vec3 sky = pow(texture2D(uSky, suv).rgb, vec3(2.2));
-        if (uReflOn > 0.5) { vec4 ruv = vRefl; ruv.xy += normal.xy * 0.05 * ruv.w; sky = texture2DProj(uRefl, ruv).rgb; }
+        if (uReflOn > 0.0) { vec4 ruv = vRefl; ruv.xy += normal.xy * 0.05 * ruv.w; sky = mix(sky, texture2DProj(uRefl, ruv).rgb, uReflOn); }
         float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(vd, normal), 0.0, 1.0), 4.0);
         outgoingLight = mix(outgoingLight, sky, clamp(fres * 1.1, 0.0, 0.85) * uAmount);
       }`);
@@ -62,17 +62,45 @@ export function createWater(ctx) {
   mesh.frustumCulled = false;
   // vrai miroir (arbres, montagnes, ciel) : la scène est redessinée une fois, vue d'en dessous, dans une petite image (moitié de la vitesse d'image, et seulement quand de l'eau est à l'écran)
   const mir = { on: false, size: 384, rt: null, cam: new THREE.PerspectiveCamera(), frame: 0, busy: false, tm: new THREE.Matrix4() };
+  mir.cam.userData.mirror = true;                  // le monde y dessine ses arbres simplifiés (index.js) : image minuscule et ondulée
   const mp = new THREE.Plane(), mq = new THREE.Vector3(), mv = new THREE.Vector4(), mq4 = new THREE.Vector4();
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), nrm = new THREE.Vector3(0, 1, 0), rot = new THREE.Matrix4();
+  // De l'eau PROCHE est-elle vraiment visible ? Un disque invisible de 250 m (plus large quand on vole), au ras de l'eau : la carte graphique compte si au moins un de ses points
+  // passe devant le décor (« requête d'occultation », réponse 1 à 3 images plus tard). Caché HIDDEN fois de suite : plus de miroir. Une flaque
+  // aperçue à l'horizon, dans la brume, ne coûte donc plus un second rendu : le ciel peint lui suffit.
+  const HIDDEN = 8, NEAR = 250;
+  let query = null, pending = false, measuring = false, hidden = 0;
+  function probe(gl) {
+    if (!gl.createQuery) return;                                                                 // WebGL 1 : miroir toujours calculé
+    if (pending) {
+      if (!gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) return;
+      hidden = gl.getQueryParameter(query, gl.QUERY_RESULT) ? 0 : Math.min(hidden + 1, HIDDEN);
+      pending = false;
+    }
+    query = query || gl.createQuery();
+    gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE, query); measuring = true;
+  }
+  const nearWater = new THREE.Mesh(new THREE.CircleGeometry(NEAR, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  nearWater.renderOrder = 1; nearWater.frustumCulled = false; mesh.add(nearWater);           // après le décor opaque, avant l'eau (transparente)
+  nearWater.onBeforeRender = (renderer, scene, camera) => { if (mir.on && !mir.busy && camera !== mir.cam) probe(renderer.getContext()); };
+  nearWater.onAfterRender = (renderer) => {
+    if (!measuring) return;
+    const gl = renderer.getContext(); gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE); measuring = false; pending = true;
+  };
   mesh.onBeforeRender = (renderer, scene, camera) => {
     if (!mir.on || mir.busy || camera === mir.cam) return;
+    mirror(renderer, scene, camera);
+  };
+  function mirror(renderer, scene, camera) {
+    const gone = hidden >= HIDDEN;                                                          // plus d'eau proche : le reflet s'efface en 10 images, puis plus rien
+    if (gone && U.uReflOn.value <= 0) { mir.have = false; return; }
     if (!mir.rt || mir.rt.width !== mir.size) {
       if (mir.rt) mir.rt.dispose();
       mir.rt = new THREE.WebGLRenderTarget(mir.size, Math.round(mir.size / 2), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
       U.uRefl.value = mir.rt.texture;
     }
     const c = mir.cam, wp = v1.setFromMatrixPosition(mesh.matrixWorld), cp = v2.setFromMatrixPosition(camera.matrixWorld);
-    U.uReflOn.value = 1;
+    U.uReflOn.value = gone ? Math.max(0, U.uReflOn.value - 0.1) : 1;
     if (cp.y < SEA + 0.1) { U.uReflOn.value = 0; return; }                                    // caméra sous l'eau
     mir.frame++;
     if (mir.frame % 2 === 0 && mir.have) { return; }                                              // une image sur deux : on garde le miroir précédent
@@ -90,10 +118,13 @@ export function createWater(ctx) {
     U.uTexMat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse).multiply(mesh.matrixWorld);
     // rendu du miroir : sans l'eau, sans ombres recalculées, en ne gardant que ce qui est au-dessus de l'eau
     const prevRT = renderer.getRenderTarget(), shAuto = renderer.shadowMap.autoUpdate, xr = renderer.xr.enabled;
+    const skipped = scene.children.filter((o) => o.userData.noMirror && o.visible);          // détails au ras du sol : invisibles dans un reflet
+    for (const o of skipped) o.visible = false;
     mir.busy = true; mesh.visible = false; renderer.shadowMap.autoUpdate = false; renderer.xr.enabled = false;
     renderer.setRenderTarget(mir.rt); renderer.clear(); renderer.render(scene, c);
     renderer.setRenderTarget(prevRT); renderer.shadowMap.autoUpdate = shAuto; renderer.xr.enabled = xr; mesh.visible = true; mir.busy = false; mir.have = true;
-  };
+    for (const o of skipped) o.visible = true;
+  }
   const base = new THREE.Color(0x2f86b4).convertSRGBToLinear(), alt = new THREE.Color(0x3a97bd).convertSRGBToLinear();
   return {
     mesh, setSky,
@@ -102,6 +133,7 @@ export function createWater(ctx) {
     update(cam, t) {
       mesh.position.x = Math.round(cam.x / 64) * 64; mesh.position.z = Math.round(cam.z / 64) * 64;
       mesh.position.y = SEA - 0.05 + Math.sin(t * 0.8) * 0.04;
+      nearWater.scale.setScalar(1 + Math.max(0, cam.y - SEA - 10) / 60);                    // de haut, on voit l'eau de plus loin
       nm.offset.set((t * 0.004) % 1, (t * 0.0027) % 1);
       mat.color.copy(base).lerp(alt, 0.5 + 0.5 * Math.sin(t * 0.5));
     },

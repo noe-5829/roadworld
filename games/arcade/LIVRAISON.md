@@ -1,3 +1,19 @@
+# Livraison agent 3 (Arcade) — police (tâche 2)
+
+## MESSAGE POUR LE CHEF
+**Fait** : escalade petite patrouille blanche et bleue → SWAT (3 étoiles) → BRI (intercepteurs + blindés, 4) → armée (5-6) → **extraterrestres** (soucoupes en blocs après une minute à 6 étoiles ; les explosions les abattent). Plus facile à semer : seules 2-3 voitures foncent, les autres suivent à distance ; personne n'écrase le joueur coincé contre un mur ; loin de la police (> 60 m) la recherche retombe vite ; seuils plus hauts, plancher d'office 1 étoile à 60 s et 2 à 200 s au maximum. Fichiers : `police/index.js`, `police/aliens.js` (nouveau), `police/proj.js`, `wanted/index.js`, `hub.js`, `index.html`. Zip cumulatif avec la tâche 1.
+**Vérifié** en jeu : effectifs à 1, 3, 4, 6 étoiles ; recherche 60 → 0 loin de la police ; 2 soucoupes, abattues après 3 explosions ; 0 erreur.
+**À savoir** : `police/arrest.js` (agent 12) non touché ; à l'arrêt et encerclé, on est toujours arrêté. Pas de capture regardée (outil d'images en panne). Question ouverte pour Noé : « camion haut qui n'explose pas » (tâche 3) — je traite le camion-citerne.
+
+---
+# Livraison agent 3 (Arcade) — camions-rampes (tâche 1)
+
+## MESSAGE POUR LE CHEF
+**Fait** : des camions-bennes en blocs roulent sur les routes, benne relevée vers l'avant : on monte par l'arrière et on saute par-dessus la cabine (saut compté et payé par `common/stunts`). Ils remplacent les tremplins fixes des routes et des blocs (les rampes des cachettes d'easter eggs restent, sinon les cubes dorés sont inaccessibles). Anti-traversée : flancs et cabine pleins pour les véhicules et les personnages à pied, et le camion repousse ce qu'il percute. Fichiers : `traffic/ramp-trucks.js` (nouveau), `world/iface.js`, `world/index.js`, `world/gen.js`, `world/city.js`, `world/rural.js`, `world/port.js`, `people/ped.js`, `game.js`, `index.html` (préchargement).
+**Vérifié** en jeu (Chromium logiciel) : montée par l'arrière (hauteur 2,5 m, 1 saut), choc de côté et de face sans traversée, 0 erreur ; `check-imports` et `smoke pages --only arcade` OK.
+**Pas fait / à savoir** : capture d'écran non regardée (l'outil d'images ne répondait plus) — à contrôler à l'œil. Tâches suivantes : police, camion-citerne, biomes / roues, option de tri par rareté.
+
+---
 # Livraison — Agent 3 (Arcade + police de Goofy), v7 — 11 déc.
 
 ## MESSAGE POUR LE CHEF

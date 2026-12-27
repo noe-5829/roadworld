@@ -8,6 +8,7 @@ import { createClock } from './plan.js';
 import { createPalette, isSrgbOut } from './palette.js';
 import { createDome } from './dome.js';
 import { createHorizon } from './horizon.js';
+import { createSurface } from './surface.js';
 import { createStars } from './stars.js';
 import { createFlatClouds } from './flatclouds.js';
 import { createShadowRig } from './shadows.js';
@@ -34,7 +35,7 @@ const FALLBACK_TIER = { shadowMapSize: 1024, shadowDistance: 80, viewDistance: 5
  * @param {{style?:'realistic'|'flat', dayLengthSec?:number, startHour?:number, plan?:Array<{hour:number,at?:number,sec?:number}>,
  *   weather?:string, weatherAuto?:boolean|object, weatherSeed?:number, precipitation?:boolean,
  *   stars?:boolean, clouds?:boolean, cloudCover?:number, shadows?:boolean, shadowsHalfRate?:boolean, fog?:boolean, fogRange?:boolean,
- *   sunAzimuth?:number, moonPhase?:number, sunIntensity?:number, hemiIntensity?:number, nightLevel?:number, moonLight?:number, moonHeight?:number, horizon?:{heightAt:(x:number,z:number)=>number, sea?:number}, autoFollow?:boolean, toneMapped?:boolean}} opts
+ *   sunAzimuth?:number, moonPhase?:number, sunIntensity?:number, hemiIntensity?:number, nightLevel?:number, moonLight?:number, moonHeight?:number, surface?:boolean, horizon?:{heightAt:(x:number,z:number)=>number, sea?:number, biomeAt?:Function, roads?:{S:number,roadX:Function,roadZ:Function,halfWidth?:Function}}, autoFollow?:boolean, toneMapped?:boolean}} opts
  */
 export { createHeadlightBeams } from './beams.js';
 export { BIOME_CLIMATES } from './biomes.js';
@@ -64,8 +65,10 @@ export function createSky(ctx, opts = {}) {
   const dome = createDome(ctx, { flat, cloudQuality: flat || !cloudsOn ? 0 : (opts.cloudQuality ?? CLOUDQ[quality()] ?? 2), srgbOut: pal.srgb });
   if (opts.toneMapped === false) dome.mesh.material.toneMapped = false;   // couleurs du ciel exactes même si le rendu a un tone mapping (léger raccord avec le brouillard)
   group.add(dome.mesh);
+  let rainMem = 0, bowForced = null;                                      // arc-en-ciel : souvenir de la pluie récente
   const horizon = opts.horizon && typeof opts.horizon.heightAt === 'function' ? createHorizon(ctx, { ...opts.horizon, srgb: pal.srgb }) : null;   // relief lointain (voir horizon.js)
   if (horizon) ctx.scene.add(horizon.mesh);
+  const surface = opts.surface ? createSurface(ctx) : null;                // sol mouillé, flaques, neige au sol (voir surface.js)
   const stars = opts.stars === false ? null : createStars(ctx, { count: 1400 });
   if (stars) { group.add(stars.points); stars.uniforms.uSharp.value = flat ? 1 : 0; stars.setCount(STARS[quality()] || 1000); if (!flat && cloudsOn) stars.link(dome.uniforms); }   // étoiles cachées par les nuages et la lueur de la lune
   const flatClouds = flat && cloudsOn ? createFlatClouds(ctx) : null;
@@ -100,6 +103,8 @@ export function createSky(ctx, opts = {}) {
   const tmp = new THREE.Vector3(), tmpB = new THREE.Vector3(), moonRight = new THREE.Vector3(), moonUp = new THREE.Vector3();
   const groundDay = new THREE.Color(0x8c7f5e), groundNight = new THREE.Color(0x161a24), white = new THREE.Color(1, 1, 1);   // en espace d'affichage
   const tmpCol = new THREE.Color(), fogCol = new THREE.Color(), hazeCol = new THREE.Color();
+  // éclair : couleurs de référence (hors flash) et couleurs éclairées, pour tout remettre à l'identique après
+  const hemiSky = new THREE.Color(), hemiGnd = new THREE.Color(), flashFog = new THREE.Color(), flashLit = new THREE.Color(); let lastFlash = 0;
   const climate = createBiomeClimate(THREE);
   const look = { color: new THREE.Color(), light: 1, white };                      // aspect de la pluie/neige (espace de travail)
   const azimuth = opts.sunAzimuth || 0, cosAz = Math.cos(azimuth), sinAz = Math.sin(azimuth);
@@ -227,6 +232,7 @@ export function createSky(ctx, opts = {}) {
     floorCol(tmpCol, 0.20, 0.22, 0.29, 1);                          // de nuit, la pluie reste visible (faible lueur)
     pal.work(tmpCol, look.color); look.light = amb;
     hemi.intensity = hemiBase;
+    hemiSky.copy(hemi.color); hemiGnd.copy(hemi.groundColor);
     dirty = false;
   }
   refresh();
@@ -252,6 +258,13 @@ export function createSky(ctx, opts = {}) {
     get brightness() { return brightness; },
     /** Anneau de relief lointain (ou null) : `horizon.reset()` après une téléportation, `horizon.setVisible(false)` pour le couper. */
     horizon,
+    /** Sol mouillé / enneigé (ou null) : `surface.wet`, `surface.snow`, `surface.set(mouillé, neige)` pour forcer. */
+    surface,
+    /** Force l'arc-en-ciel (0..1) ; null rend la main à la météo (essais). */
+    setRainbow(v) { bowForced = v; },
+    get rainbow() { return U.uRainbow.value; },
+    /** Déclenche un éclair maintenant (essais, triches). Distance en mètres et force 0..1 facultatives. */
+    strike(dist, intensity) { if (precip) precip.strike(dist, intensity); },
     get hour() { return clock.hour; },
     get phase() { return phase; },
     get dayLengthSec() { return clock.dayLengthSec; },
@@ -286,7 +299,7 @@ export function createSky(ctx, opts = {}) {
       U.uWind.value.set(0.004 + 0.012 * weather.wind, 0.0015 + 0.004 * weather.wind);   // les nuages vont plus vite quand il y a du vent
       if (dirty || (++count % 3) === 0) {                       // l'état change lentement : 20 mises à jour/s suffisent
         refresh();
-        if (horizon) { const ce = ctx.camera.matrixWorld.elements; const Wp = weather.params; horizon.update({ x: ce[12], y: ce[13], z: ce[14] }, fogCol, daylight * (1 - 0.6 * Wp.overcast), clamp(Wp.fog * (1 - 0.7 * Wp.overcast), 0, 1)); }   // temps bouché : montagnes plus sombres et noyées
+        if (horizon) { const ce = ctx.camera.matrixWorld.elements; const Wp = weather.params; horizon.update({ x: ce[12], y: ce[13], z: ce[14] }, fogCol, daylight * (1 - 0.6 * Wp.overcast), clamp(Wp.fog * (1 - 0.7 * Wp.overcast), 0, 1), surface ? surface.snow : 0); }   // temps bouché : montagnes plus sombres et noyées
         if (stars) stars.uniforms.uRot.value.makeRotationAxis(starAxis, clock.u * Math.PI * 2);
       }
       if (stars) stars.uniforms.uTime.value = elapsed % 1000;
@@ -299,7 +312,22 @@ export function createSky(ctx, opts = {}) {
       camDist += (Math.hypot(e[12] - fp.x, e[13] - fp.y, e[14] - fp.z) - camDist) * Math.min(1, dt * 3);   // lissé : le brouillard ne saute pas
       let flash = 0;
       if (precip) { precip.update(dt, weather.params, fp, ctx.camera, look); flash = precip.flash; }
+      // arc-en-ciel : après la pluie (souvenir ≈ 60 s), quand elle cesse et que le ciel se dégage, de jour ; la géométrie le limite au soleil bas
+      const Wb = weather.params;
+      rainMem = weather.rain > 0.15 ? Math.min(1, rainMem + dt / 5) : Math.max(0, rainMem - dt / 60);
+      const bow = bowForced ?? rainMem * clamp(1 - (weather.rain - 0.05) / 0.3, 0, 1) * clamp((0.75 - Wb.overcast) / 0.5, 0, 1) * daylight * (1 - weather.snow);
+      U.uRainbow.value = bow;
+      if (surface) surface.update(dt, weather.rain, weather.snow, fogCol, ctx.perf.tier.viewDistance > 300 ? 0.44 * daylight * clamp(1 - Wb.overcast * 1.25, 0, 1) * clamp((Wb.cover - 0.22) / 0.2, 0, 1) : 0, Wb.cover, Wb.wind);   // sous 0,22 de couverture (grand soleil) : pas d'ombre, donc shader d'origine
       U.uFlash.value = flash; hemi.intensity = hemiBase + flash * 1.4;     // éclair : le ciel et le décor s'éclairent un instant
+      if (flash > 0 || lastFlash > 0) {                                    // et aussi la brume, la couleur ambiante (la nuit elle est trop sombre pour que l'intensité suffise) et les montagnes
+        lastFlash = flash;
+        pal.work(flashLit.setRGB(0.75, 0.82, 1.0), flashLit);
+        const fk = flash * (1 - 0.7 * daylight);                          // de jour, l'intensité suffit (sinon tout est délavé)
+        hemi.color.copy(hemiSky).lerp(flashLit, 0.6 * fk); hemi.groundColor.copy(hemiGnd).lerp(flashLit, 0.3 * fk);
+        flashFog.setRGB(Math.min(1, fogCol.r + 0.225 * flash), Math.min(1, fogCol.g + 0.246 * flash), Math.min(1, fogCol.b + 0.3 * flash));   // même ajout que le dôme (0,3 × couleur d'éclair)
+        if (ctx.scene.fog) ctx.scene.fog.color.copy(flashFog);
+        if (horizon) { const ce = ctx.camera.matrixWorld.elements, Wp = weather.params; horizon.update({ x: ce[12], y: ce[13], z: ce[14] }, flashFog, daylight * (1 - 0.6 * Wp.overcast), clamp(Wp.fog * (1 - 0.7 * Wp.overcast) + 0.5 * flash, 0, 1)); }
+      }
       rig.set(fp.x, fp.y, fp.z, lightDir);
       rig.apply();
       if (flatClouds) { flatClouds.follow(fp.x, fp.z); flatClouds.update(dt, 2 + 6 * weather.wind); }
@@ -312,6 +340,7 @@ export function createSky(ctx, opts = {}) {
       ctx.scene.remove(group);
       rig.dispose(); dome.dispose();
       if (horizon) { ctx.scene.remove(horizon.mesh); horizon.dispose(); }
+      if (surface) surface.dispose();
       if (stars) stars.dispose();
       if (flatClouds) flatClouds.dispose();
       if (precip) precip.dispose();

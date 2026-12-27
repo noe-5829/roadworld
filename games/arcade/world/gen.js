@@ -105,15 +105,6 @@ export function genCell(cx, cz, opts = {}) {
 }
 
 
-/** Tremplin posé SUR la route (accessible) : au milieu d'un tronçon, dans l'axe de la route. */
-const RAMP_P = { city: 0.1, suburb: 0.12, country: 0.22, desert: 0.3, snow: 0.2, port: 0.12 };
-function roadRamp(G, vertical, hwy) {
-  if (hwy || !G.chance(RAMP_P[G.biome.id] || 0)) return;
-  const up = G.chance(0.5);
-  if (vertical) G.ramp(G.x0, G.z0 + CELL / 2, up ? 0 : 2, 6, 9, 3.4);
-  else G.ramp(G.x0 + CELL / 2, G.z0, up ? 1 : 3, 6, 9, 3.4);
-}
-
 function drawRoads(G, sea) {
   const { cx, cz, x0, z0, x1, z1, vb, data } = G, y = 0.05;
   const segV = hasV(cx, cz), segH = hasH(cx, cz);
@@ -126,7 +117,6 @@ function drawRoads(G, sea) {
     const hwy = isHw(cx), w = hwy ? HW_W : ROAD_W, X = x0;
     road(X, (z0 + z1) / 2, w, CELL, hwy);
     data.roads.push({ axis: 'v', line: cx, z0, z1 });
-    if (!sea) roadRamp(G, true, hwy);
     markV(G, X, z0, z1, hwy, y, hasH(cx - 1, cz) || hasH(cx, cz), hasH(cx - 1, cz + 1) || hasH(cx, cz + 1), city);
     if (sea) { rails(X - w / 2 + 0.15, (z0 + z1) / 2, 0.3, CELL); rails(X + w / 2 - 0.15, (z0 + z1) / 2, 0.3, CELL); }
   }
@@ -134,7 +124,6 @@ function drawRoads(G, sea) {
     const hwy = isHw(cz), d = hwy ? HW_W : ROAD_W, Z = z0;
     road((x0 + x1) / 2, Z, CELL, d, hwy);
     data.roads.push({ axis: 'h', line: cz, x0, x1 });
-    if (!sea) roadRamp(G, false, hwy);
     markH(G, Z, x0, x1, hwy, y, hasV(cx, cz - 1) || hasV(cx, cz), hasV(cx + 1, cz - 1) || hasV(cx + 1, cz), city);
     if (sea) { rails((x0 + x1) / 2, Z - d / 2 + 0.15, CELL, 0.3); rails((x0 + x1) / 2, Z + d / 2 - 0.15, CELL, 0.3); }
   }

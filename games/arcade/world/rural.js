@@ -40,13 +40,13 @@ export function buildRural(G, id) {
     }
     G.scatter('tree', 9, 2); G.scatter('bush', 4, 2); G.scatter('rock', 2, 2);
     if (G.chance(0.4)) for (let i = 0; i < 3; i++) G.data.animals.push({ x: G.range(ix0, ix1), z: G.range(iz0, iz1), kind: 'sheep' });
-    if (G.chance(0.45)) G.ramp(G.range(ix0 + 8, ix1 - 8), G.range(iz0 + 8, iz1 - 8), (G.rnd() * 4) | 0, 6, 9, 2.0);
+    
     return;
   }
   if (id === 'desert') {
     const r = G.rnd();
-    if (r < 0.28) {                                                                          // dunes-tremplins en enfilade
-      for (let i = 0; i < 3; i++) G.ramp(ix0 + 8 + i * 15, mz + (i - 1) * 6, 1, 8, 12, 2.6, 0xd4a96a);
+    if (r < 0.28) {                                                                          // enfilade de gros rochers
+      for (let i = 0; i < 3; i++) G.prop('boulder', ix0 + 8 + i * 15, mz + (i - 1) * 6);
     } else if (r < 0.42) {                                                                   // piste d'atterrissage
       vb.top(mx, mz, S, 12, 0.07, 0x4a4f55);
       for (let x = ix0 + 2; x < ix1 - 4; x += 6) vb.top(x + 1.5, mz, 3, 0.4, 0.11, 0xf4f2e9);
@@ -73,5 +73,5 @@ export function buildRural(G, id) {
   }
   if (G.chance(0.18)) { vb.top(mx + 6, mz + 8, 22, 14, 0.09, 0xcfe9f4); G.use(mx + 6, mz + 8, 22, 14); }
   G.scatter('pine', 14, 2); G.scatter('rock', 3, 2); G.scatter('snowman', 1, 3);
-  if (G.chance(0.4)) G.ramp(G.range(ix0 + 8, ix1 - 8), G.range(iz0 + 8, iz1 - 8), (G.rnd() * 4) | 0, 7, 10, 2.4, 0xcfe9f4);
+  
 }

@@ -9,5 +9,8 @@ export const manifest = {
   'vehicles-quaternius/SUV': { type: 'gltf', url: '../../assets/models/vehicles-quaternius/SUV.glb' },
   'vehicles-quaternius/Taxi': { type: 'gltf', url: '../../assets/models/vehicles-quaternius/Taxi.glb' },
   'vehicles-quaternius/Cop': { type: 'gltf', url: '../../assets/models/vehicles-quaternius/Cop.glb' },
+  'transports/Bus': { type: 'gltf', url: '../../assets/bibliotheque/transports/Bus.glb' },
+  'transports/SchoolBus': { type: 'gltf', url: '../../assets/bibliotheque/transports/SchoolBus.glb' },
+  'transports/Ambulance': { type: 'gltf', url: '../../assets/bibliotheque/transports/Ambulance.glb' },
 };
 export default manifest;

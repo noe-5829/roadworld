@@ -1,4 +1,5 @@
 // Construction d'une cellule du monde (128 m) : relief, routes, tremplins, villes, monuments, végétation → UNE géométrie.
+import { FADE_STEPS } from './lod-fade.js';
 import { heightAt, groundColor } from './terrain.js';
 import { biomeAt, SEA } from './shape.js';
 import { MeshBuilder, wedge, lin, shade } from './builder.js';
@@ -9,6 +10,10 @@ import { makeSites } from './sites.js';
 import { roadsideSigns } from './signs.js';
 import { roadsideHouses } from './houses.js';
 import { scatterGoofy } from './vegetation/goofy.js';
+import { farModels, quarterOf } from './models/tree-lod.js';
+import { makeFields, makeFarm } from './fields.js';
+import { makeLandmarks } from './landmarks.js';
+import { makeSeaside } from './seaside.js';
 
 export const CELL = 128;
 const ASPHALT = lin(0x3c3f44), DIRT = lin(0xa58f68), WHITE = lin(0xeeeeea), YEL = lin(0xe9c445), RAMPY = lin(0xe9b52e), RAMPD = lin(0x2a2a2c), RAMPS = lin(0x77777a), PADO = lin(0xe3811c), PADL = lin(0xffd45e);
@@ -23,7 +28,7 @@ export function createCellBuilder(ctx, deps) {
   return function* build(cx, cz) {
     const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;     // version des modèles au DÉBUT de la construction
     const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], wedges: [], T, excl: [], G: deps.gtemplates, M: deps.models, far: !!deps.far, N, STEP };
+    const env = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], chimneys: [], pens: [], wedges: [], T, excl: [], G: deps.gtemplates, M: deps.models, far: !!deps.far, N, STEP };
     // 1) hauteurs (grille avec marge, pour des normales sans couture entre cellules)
     const H = new Float32Array(M * M);
     for (let j = 0; j < M; j++) {
@@ -31,6 +36,7 @@ export function createCellBuilder(ctx, deps) {
       if ((j & 3) === 3) yield;
     }
     const h = (i, j) => H[(j + 1) * M + (i + 1)];
+    const floor = env.floor = (lx, lz) => meshAt(H, M, STEP, lx, lz);   // hauteur du sol dessiné
     // 2) relief lisse, coloré : normale et couleur calculées UNE fois par sommet (25 × 25), puis partagées par les triangles
     const V = N + 1, VN = new Float32Array(V * V * 3), VC = new Array(V * V), cc = [0, 0, 0];
     for (let j = 0; j < V; j++) {
@@ -59,6 +65,9 @@ export function createCellBuilder(ctx, deps) {
         }
       }
     }
+    // repères (moulins, phares, clochers…) : posés d'abord, leur emprise écarte ensuite arbres, fermes et bottes
+    if (F.landmarks !== false && !deps.far) makeLandmarks(env);
+    if (F.seaside !== false && !deps.far) makeSeaside(env);                      // ports et plages
     yield;
     // 3) routes
     roads(b, x0, z0, (lx, lz) => meshAt(H, M, STEP, lx, lz));
@@ -66,18 +75,25 @@ export function createCellBuilder(ctx, deps) {
     // 4) tremplins et plaques de vitesse
     if (F.ramps || F.pads) features(env, cx, cz, F);
     if (F.signs !== false && !deps.far) roadsideSigns(env);
+    if (deps.far) env.deco = new MeshBuilder(256);                   // arbres, maisons et lieux lointains : cachés dès que la cellule détaillée est là
+    if (!deps.far) { env.vf = [0, 1, 2, 3].map(() => new MeshBuilder(2048)); env.vl = [0, 1, 2, 3].map(() => new MeshBuilder(256)); }   // par quarts : arbres et bâtiments
+    if (F.landmarks !== false && deps.far && F.silhouettes) makeLandmarks({ ...env, b: env.deco, boxes: null });
+    if (F.seaside !== false && deps.far && F.silhouettes) makeSeaside({ ...env, b: env.deco, boxes: null, circles: null });
     if (F.houses !== false && !deps.far && F.villages) roadsideHouses(env);
+    if (F.houses !== false && deps.far && F.silhouettes) roadsideHouses({ ...env, b: env.deco, M: farModels(env.M) });
     // 5) villes, villages, sites, décor du jeu (hooks.decorate)
-    if (deps.far) env.deco = new MeshBuilder(256);                   // arbres et villages lointains : cachés dès que la cellule détaillée est là
     if (F.villages || (deps.far && F.silhouettes)) buildSettlements(env);
     yield;
     if (F.sites) makeSites(env, h);
+    else if (deps.far && F.silhouettes) makeSites({ ...env, b: env.deco }, h);       // ruines, cabanes, tours : déjà peu de triangles
+    if (F.fields !== false && !deps.far) { makeFarm(env, floor); makeFields(env, floor); }
+    else if (F.fields !== false && F.silhouettes) makeFarm({ ...env, b: env.deco, M: farModels(env.M) }, floor);     // les fermes se voient de loin
     if (deps.decorate) deps.decorate(env, h);
     yield;
     // 6) végétation
     env.far = !!deps.far;
     const np = deps.nearProfile || prof, density = (ctx.perf && ctx.perf.tier ? ctx.perf.tier.density : 1) * np.vegetation * (deps.thin ? deps.thin() : 1);
-    if (F.vegetation && !deps.far) { env.vf = new MeshBuilder(8192); env.vl = new MeshBuilder(1024); scatterGoofy(env, h, density, deps.gtemplates); }
+    if (F.vegetation && !deps.far) scatterGoofy(env, h, density, deps.gtemplates);
     if (F.vegetation && deps.far) {                                  // mêmes hauteurs que la cellule détaillée (grille fine, calculée à la demande)
       const res = np.res, step = CELL / res, memo = new Map();
       const hn = (i, j) => { const k = j * 1000 + i; let v = memo.get(k); if (v === undefined) memo.set(k, v = heightAt(x0 + i * step, z0 + j * step)); return v; };
@@ -86,26 +102,71 @@ export function createCellBuilder(ctx, deps) {
     }
     // 7) objets Three
     const group = new THREE.Group();
-    // géométrie : [végétation détaillée | tout le reste | végétation simplifiée] ; de près on dessine les deux premiers blocs, de loin les deux derniers
+    // géométrie : [végétation détaillée, 4 quarts | tout le reste | végétation simplifiée, 4 quarts] ; chaque quart est dessiné détaillé ou
+    // simplifié selon sa distance (index.js, treeDistance), par groupes de la géométrie
     let all = b, lod = null, ground = 0;
     if (env.deco && env.deco.n) { ground = b.n; b.append(env.deco); }      // vue lointaine : [terrain | arbres et villages]
-    if (env.vf && env.vf.n) {
-      lod = { detail: env.vf.n, base: b.n, far: env.vl.n };
-      all = env.vf; all.append(b); all.append(env.vl);
+    let boxes = null, baseBoxes = null;
+    if (env.vf) {                                                        // cellule proche : tout est rangé par quarts, avec leur boîte, pour ne pas dessiner ce qui est hors champ
+      const boxOf = (list) => { const box = new THREE.Box3(), p = new THREE.Vector3(); for (const v of list) for (let i = 0; i < v.n * 3; i += 3) box.expandByPoint(p.set(v.pos[i], v.pos[i + 1], v.pos[i + 2])); return box; };
+      const rest = byQuarter(b, CELL);                                   // le reste (sol, routes, rochers, bâtiments en code)
+      boxes = [0, 1, 2, 3].map((q) => boxOf([env.vf[q], env.vl[q]]));
+      baseBoxes = rest.map((v) => boxOf([v]));
+      lod = { detail: env.vf.map((v) => v.n), base: rest.map((v) => v.n), far: env.vl.map((v) => v.n) };
+      all = env.vf[0];
+      for (const v of [env.vf[1], env.vf[2], env.vf[3], ...rest, ...env.vl]) all.append(v);
     }
     const geo = all.build(THREE);
-    if (lod) { geo.userData.lod = lod; geo.setDrawRange(0, lod.detail + lod.base); }
+    if (lod) { geo.userData.lod = lod; geo.userData.boxes = boxes; geo.userData.baseBoxes = baseBoxes; lodGroups(geo, 0); }
     if (ground) geo.userData.ground = ground;
-    const mesh = new THREE.Mesh(geo, mat.world);
+    const mesh = new THREE.Mesh(geo, lod ? mat.fade || [mat.world] : mat.world);
     mesh.castShadow = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
     group.add(mesh);
     if (win.n) { const w = new THREE.Mesh(win.build(THREE), mat.windows); w.matrixAutoUpdate = false; group.add(w); }
-    group.userData.tris = (lod ? lod.detail + lod.base : b.n) / 3 + win.n / 3; if (gv) { group.userData.genSet = gv.set; group.userData.genNat = gv.nat; }
+    group.userData.tris = (lod ? geo.groups.reduce((a, g) => a + g.count, 0) : all.n) / 3 + win.n / 3; if (gv) { group.userData.genSet = gv.set; group.userData.genNat = gv.nat; }
     group.userData.colliders = { circles: env.circles, boxes: env.boxes, wedges: env.wedges };
     deps.colliders.set(cx, cz, group.userData.colliders);
     if (deps.lamps && env.lamps.length) deps.lamps.set(cx + ',' + cz, env.lamps);
+    if (deps.life && !deps.far) { if (env.chimneys.length || env.pens.length) deps.life.set(cx + ',' + cz, { chimneys: env.chimneys, pens: env.pens }); else deps.life.delete(cx + ',' + cz); }
     return group;
   };
+}
+
+/** Les triangles de `b` répartis en 4 constructeurs selon le quart de cellule où tombe leur centre (ordre de quarterOf). */
+function byQuarter(b, cell) {
+  const out = [0, 1, 2, 3].map(() => new MeshBuilder(1024));
+  for (let i = 0; i < b.n * 3; i += 9) {
+    const o = out[quarterOf((b.pos[i] + b.pos[i + 3] + b.pos[i + 6]) / 3, (b.pos[i + 2] + b.pos[i + 5] + b.pos[i + 8]) / 3, cell)];
+    o.grow(3);
+    const at = o.n * 3;
+    for (let k = 0; k < 9; k++) { o.pos[at + k] = b.pos[i + k]; o.nor[at + k] = b.nor[i + k]; o.col[at + k] = b.col[i + k]; }
+    o.n += 3;
+  }
+  return out;
+}
+
+/** Plages à dessiner d'une cellule à quarts : `far` = masque des quarts simplifiés, `seen` = masque des quarts d'arbres dans le champ, `steps` =
+ *  palier de fondu de chaque quart (0 = aucun), `seenBase` = masque des quarts du reste dans le champ. Les plages de même matériau qui se suivent
+ *  sont réunies (moins d'appels). */
+export function lodGroups(geo, far, seen = 15, steps = null, seenBase = 15) {
+  const { detail, base, far: low } = geo.userData.lod;
+  geo.clearGroups();
+  let at = 0, start = 0, count = 0, mat = 0;
+  const flush = () => { if (count) geo.addGroup(start, count, mat); count = 0; };
+  const part = (n, m) => {                                                   // m = indice de matériau, ou -1 : pas dessiné
+    if (m >= 0 && n) { if (count && m === mat && start + count === at) count += n; else { flush(); start = at; count = n; mat = m; } }
+    at += n;
+  };
+  const pick = (q, simple) => {                                              // version détaillée (simple = 0) ou simplifiée (1) du quart q
+    if (!(seen >> q & 1)) return -1;
+    const wanted = (far >> q & 1) === simple, step = steps ? steps[q] : 0;
+    if (!step) return wanted ? 0 : -1;
+    return wanted ? step : FADE_STEPS + step;                                // celle qui arrive apparaît, l'autre s'efface
+  };
+  detail.forEach((n, q) => part(n, pick(q, 0)));
+  base.forEach((n, q) => part(n, seenBase >> q & 1 ? 0 : -1));
+  low.forEach((n, q) => part(n, pick(q, 1)));
+  flush();
 }
 
 // ----- routes -------------------------------------------------------------------------------------------------------
@@ -117,6 +178,7 @@ function meshAt(H, M, STEP, lx, lz) {
   if (((i + j) & 1) === 0) return fx >= fz ? A + (B - A) * fx + (C - B) * fz : A + (D - A) * fz + (C - D) * fx;
   return fx + fz <= 1 ? A + (B - A) * fx + (D - A) * fz : C + (D - C) * (1 - fx) + (B - C) * (1 - fz);
 }
+const CORNER = 9;                                             // rayon de l'arrondi d'un carrefour entre deux autoroutes (m)
 function roads(b, x0, z0, mh) {
   const Q = [0, 0, 0], tt = { x: 0, z: 0 };
   const run = (vertical, idx) => {
@@ -142,13 +204,14 @@ function roads(b, x0, z0, mh) {
       let y0 = ROAD_Y, y1 = ROAD_Y;                                                  // hauteur AU-DESSUS du relief dessiné (la route le suit : jamais enterrée)
       const junc = Math.min(cross(t0), cross(t1), cross((t0 + t1) / 2)) < 1.4;      // segment dans un carrefour ou touchant son bord
       if (junc && !hwy) { y0 -= 0.06; y1 -= 0.06; }                                  // un chemin qui rejoint une route passe dessous : pas de scintillement
-      const strip = (k0, k1, ya, yb, c) => {
-        const a = pt(t0, k0), d = pt(t0, k1), e = pt(t1, k1), f = pt(t1, k0);
+      const strip = (k0, k1, ya, yb, c, ta = t0, tb = t1) => {
+        const a = pt(ta, k0), d = pt(ta, k1), e = pt(tb, k1), f = pt(tb, k0);
         a[1] = mh(a[0], a[2]) + ya; d[1] = mh(d[0], d[2]) + ya; e[1] = mh(e[0], e[2]) + yb; f[1] = mh(f[0], f[2]) + yb;
         const under = [a[0], a[1] - 5, a[2]];                          // le dessus regarde à l'opposé d'un point situé sous la route
         b.triOut(a, d, e, c, under); b.triOut(a, e, f, c, under);
       };
-      strip(-hw, hw, y0, y1, road);
+      const lanes = hwy ? 4 : 2;                                   // chaussée découpée en largeur : elle suit le relief, qui ne la perce plus
+      for (let q = 0; q < lanes; q++) strip(-hw + (2 * hw * q) / lanes, -hw + (2 * hw * (q + 1)) / lanes, y0, y1, road);
       if (hwy && isHwy(Math.round((t0 + t1) / 2 / S)) && !junc) {                 // ligne d'arrêt (2 × 0,5 m) à 12 m d'un carrefour entre deux autoroutes, de chaque côté
         const c0 = cross(t0) - 12, c1 = cross(t1) - 12;
         if (c0 * c1 <= 0 && c0 !== c1) {
@@ -157,7 +220,7 @@ function roads(b, x0, z0, mh) {
             for (const q of [a, d, e, f]) q[1] = mh(q[0], q[2]) + y0 + 0.03;
             const under = [a[0], a[1] - 5, a[2]]; b.triOut(a, d, e, WHITE, under); b.triOut(a, e, f, WHITE, under);
           };
-          bar(-hw + 0.7, -0.25); bar(0.25, hw - 0.7);
+          if (c1 < c0) bar(-hw + 0.7, -0.14); else bar(0.14, hw - 0.7);   // seulement la voie qui arrive (on roule à droite)
         }
         const z0c = cross(t0) - 8, z1c = cross(t1) - 8;                    // passage piéton à 8 m du carrefour, seulement dans une agglomération
         if (z0c * z1c <= 0 && z0c !== z1c) {
@@ -169,21 +232,40 @@ function roads(b, x0, z0, mh) {
           }
         }
       }
-      if (hwy && !junc) {                                         // ni bordures ni lignes en travers d'un carrefour
-        // vrai relief : bordures de 8 cm (face intérieure, dessus clair, talus extérieur) de chaque côté de la chaussée
-        const at = (k, h, y) => { const p = pt(y === 0 ? t0 : t1, k); p[1] = mh(p[0], p[2]) + (y === 0 ? y0 : y1) + h; return p; };
-        const wall = (k, h0, h1, kIn, col) => { const A = at(k, h0, 0), B = at(k, h0, 1), C = at(k, h1, 1), D = at(k, h1, 0), I = pt(t0, kIn); I[1] = mh(I[0], I[2]) + y0 + (h0 + h1) / 2; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
-        const slab = (k0, k1, h0, h1, col) => { const A = at(k0, h0, 0), B = at(k1, h1, 0), C = at(k1, h1, 1), D = at(k0, h0, 1), I = pt(t0, (k0 + k1) / 2); I[1] = mh(I[0], I[2]) + y0 - 5; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
-        for (const sg of [-1, 1]) {
-          const e = sg * hw, o = sg * (hw + 0.4), q = sg * (hw + 0.7);
-          wall(e, 0, 0.1, sg * (hw + 1), KERB_SIDE);
-          slab(e, o, 0.1, 0.1, KERB_TOP);
-          slab(o, q, 0.1, -0.1, KERB_SIDE);
-        }
-        strip(-hw + 0.35, -hw + 0.6, y0 + 0.03, y1 + 0.03, WHITE); strip(hw - 0.6, hw - 0.35, y0 + 0.03, y1 + 0.03, WHITE);
-        const m = ((t0 % S) + S) % S;
-        if (n % 4 < 2 && m > 20 && m < S - 20) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL);
+      if (!hwy) continue;
+      const major = isHwy(Math.round((t0 + t1) / 2 / S));           // la route croisée est-elle aussi une autoroute ?
+      const c0 = cross(t0), c1 = cross(t1);
+      const clip = (lim) => {                                       // partie du tronçon à plus de `lim` m du bord de la route croisée : [ta, tb] ou null
+        if (c0 >= lim && c1 >= lim) return [t0, t1];
+        if (c0 < lim && c1 < lim) return null;
+        const t = t0 + seg * (lim - c0) / (c1 - c0);
+        return c0 < lim ? [t, t1] : [t0, t];
+      };
+      // ligne centrale : continue à l'approche d'un grand carrefour, puis en pointillés ; face à un chemin, elle passe sans s'interrompre
+      const dash = n % 4 < 2, solid = major ? clip(12.25) : null, far = major ? clip(30) : null;
+      if (!major) { if (dash) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL); }
+      else if (solid) {
+        if (Math.max(c0, c1) <= 30) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL, solid[0], solid[1]);
+        else if (Math.min(c0, c1) < 30) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL);
+        else if (far && dash) strip(-0.14, 0.14, y0 + 0.03, y1 + 0.03, YEL);
       }
+      // face à un chemin : la ligne de rive devient un pointillé devant son débouché
+      if (!major && junc) { for (const [k0, k1] of [[-hw + 0.35, -hw + 0.6], [hw - 0.6, hw - 0.35]]) strip(k0, k1, y0 + 0.03, y1 + 0.03, WHITE, t0, t0 + seg / 2); continue; }
+      // bordures et lignes de rive : jusqu'au début de l'arrondi (grand carrefour, dessiné par fillets), jusqu'au carrefour sinon
+      const side = major ? clip(CORNER) : junc ? null : [t0, t1];
+      if (!side) continue;
+      const [ta, tb] = side;
+      // vrai relief : bordures de 8 cm (face intérieure, dessus clair, talus extérieur) de chaque côté de la chaussée
+      const at = (k, h, y) => { const p = pt(y === 0 ? ta : tb, k); p[1] = mh(p[0], p[2]) + (y === 0 ? y0 : y1) + h; return p; };
+      const wall = (k, h0, h1, kIn, col) => { const A = at(k, h0, 0), B = at(k, h0, 1), C = at(k, h1, 1), D = at(k, h1, 0), I = pt(ta, kIn); I[1] = mh(I[0], I[2]) + y0 + (h0 + h1) / 2; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
+      const slab = (k0, k1, h0, h1, col) => { const A = at(k0, h0, 0), B = at(k1, h1, 0), C = at(k1, h1, 1), D = at(k0, h0, 1), I = pt(ta, (k0 + k1) / 2); I[1] = mh(I[0], I[2]) + y0 - 5; b.triOut(A, B, C, col, I); b.triOut(A, C, D, col, I); };
+      for (const sg of [-1, 1]) {
+        const e = sg * hw, o = sg * (hw + 0.4), q = sg * (hw + 0.7);
+        wall(e, 0, 0.1, sg * (hw + 1), KERB_SIDE);
+        slab(e, o, 0.1, 0.1, KERB_TOP);
+        slab(o, q, 0.1, -0.1, KERB_SIDE);
+      }
+      strip(-hw + 0.35, -hw + 0.6, y0 + 0.03, y1 + 0.03, WHITE, ta, tb); strip(hw - 0.6, hw - 0.35, y0 + 0.03, y1 + 0.03, WHITE, ta, tb);
     }
   };
   for (let i = Math.floor((x0 - 60) / S); i <= Math.ceil((x0 + CELL + 60) / S); i++) run(true, i);
@@ -196,12 +278,11 @@ function fillets(b, x0, z0, mh) {
   for (let i = Math.floor((x0 - 80) / S); i <= Math.ceil((x0 + CELL + 80) / S); i++) {
     for (let j = Math.floor((z0 - 80) / S); j <= Math.ceil((z0 + CELL + 80) / S); j++) {
       const hV = isHwy(i), hH = isHwy(j);
-      if (!hV && !hH) continue;                                   // deux chemins de terre : on laisse les angles
       let px = roadX(i, j * S), pz = roadZ(j, px);
       px = roadX(i, pz); pz = roadZ(j, px);
       if (px < x0 || px >= x0 + CELL || pz < z0 || pz >= z0 + CELL) continue;
       roadTangent(true, i, pz, t1); roadTangent(false, j, px, t2);
-      const wV = halfWidth(i), wH = halfWidth(j), R = hV && hH ? 9 : 5.5, road = hV && hH ? ASPHALT : DIRT, dy = hV && hH ? 0 : -0.06;
+      const wV = halfWidth(i), wH = halfWidth(j), R = hV && hH ? CORNER : hV || hH ? 5.5 : 4, road = hV && hH ? ASPHALT : DIRT, dy = hV && hH ? 0 : -0.06;
       const lx = -t1.z, lz = t1.x, mx = -t2.z, mz = t2.x;           // axes latéraux de chaque route
       for (const su of [-1, 1]) for (const sv of [-1, 1]) {
         const Kx = px + lx * su * wV + mx * sv * wH, Kz = pz + lz * su * wV + mz * sv * wH;
@@ -218,6 +299,17 @@ function fillets(b, x0, z0, mh) {
           const ang = a0 + d * (q / N), cur = P(Ox + Math.cos(ang) * R, Oz + Math.sin(ang) * R);
           b.triOut(K, prev, cur, road, under);
           prev = cur;
+          if (hV && hH) {                                           // bordure et ligne de rive qui suivent l'arrondi
+            const A = a0 + d * ((q - 1) / N), at = (r, a, h) => P(Ox + Math.cos(a) * r, Oz + Math.sin(a) * r, h);
+            const band = (r0, h0, r1, h1, col) => {                 // entre les rayons r0 et r1 autour de O
+              const p = at(r0, A, h0), v = at(r1, A, h1), w = at(r1, ang, h1), u = at(r0, ang, h0), below = [p[0], p[1] - 5, p[2]];
+              b.triOut(p, v, w, col, below); b.triOut(p, w, u, col, below);
+            };
+            const low = at(R, A, 0), high = at(R, A, 0.1), next = at(R, ang, 0), nextHigh = at(R, ang, 0.1), behind = at(R - 1, (A + ang) / 2, 0.05);
+            b.triOut(low, next, nextHigh, KERB_SIDE, behind); b.triOut(low, nextHigh, high, KERB_SIDE, behind);
+            band(R, 0.1, R - 0.4, 0.1, KERB_TOP); band(R - 0.4, 0.1, R - 0.7, -0.1, KERB_SIDE);
+            band(R + 0.35, 0.03, R + 0.6, 0.03, WHITE);
+          }
         }
       }
     }

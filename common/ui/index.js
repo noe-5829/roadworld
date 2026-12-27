@@ -21,6 +21,7 @@ export { createTitleScreen } from './title.js';
 export { createShop } from './shop.js';
 // Étoiles de police (vraies étoiles, Goofy 0–5, Arcade 0–6) : voir stars.js.
 export { createStars } from './stars.js';
+export { buildVehicleSheet, vehicleSheetNodes, VEHICLE_STATS } from './vehicle-sheet.js';
 import { createPadNav } from './padnav.js';
 export { topScope } from './padnav.js';
 

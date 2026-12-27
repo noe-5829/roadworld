@@ -6,14 +6,25 @@
 // `tick` suit aussi le biome du joueur (`GS.curBiome`) et le rayon de chunks (`GS.R` × `CH`) : voir `common/sky/biomes.js`.
 // Vérifications à la main : ?hour=22 · ?weather=rain|snow|fog|storm|clear|partly|cloudy|overcast (comme Libre).
 import { createSky, SESSION_PLAN, SESSION_CYCLE } from '../../../common/sky/index.js';
-import { CH } from '../world/world-1.js';
+import { CH, heightAt, biomeAt, BW, WATER, ROAD_SP, wig, uOrigin } from '../world/world-1.js';
 
 // Biomes de Chaos Road (indices `B_*` de world-1.js) → identifiants du climat de `common/sky/biomes.js`.
 const CLIMATE_OF = ['tundra', 'taiga', 'plains', 'forest', 'jungle', 'savanna', 'desert', 'badlands', 'swamp', 'birch'];
 
+// Horizon lointain : `heightAt` / `biomeAt` du monde écrivent les poids de biome `BW` (lus ensuite par le jeu) : on les rend tels qu'on les a trouvés.
+const keptBW = new Float32Array(10);
+const heightKept = (x, z) => { keptBW.set(BW); const h = heightAt(x, z); BW.set(keptBW); return h; };
+const biomeKept = (x, z) => {
+  keptBW.set(BW); biomeAt(x, z);
+  let b = 0; for (let i = 1; i < BW.length; i++) if (BW[i] > BW[b]) b = i;
+  BW.set(keptBW); return b === 0 ? 'snow' : CLIMATE_OF[b];                       // la toundra est enneigée
+};
+
 export function createGoofySky(ctx, GS) {
   const qs = new URLSearchParams(location.search);
   const sky = createSky(ctx, {
+    horizon: { heightAt: heightKept, sea: WATER, biomeAt: biomeKept, origin: () => uOrigin.value,   // montagnes, biomes et autoroutes au loin
+      roads: { S: ROAD_SP, roadX: (k, z) => k * ROAD_SP + wig(z, k) } },
     style: 'realistic', dayLengthSec: SESSION_CYCLE, plan: SESSION_PLAN,
     startHour: qs.has('hour') ? +qs.get('hour') : 9,
     weather: qs.get('weather') || 'partly', weatherAuto: qs.get('weather') ? false : { minSec: 100, maxSec: 280 },

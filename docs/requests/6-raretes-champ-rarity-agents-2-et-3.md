@@ -8,7 +8,7 @@ Les noms français (`commun`, `épique`, `mythique`, `légendaire`) sont aussi a
 `buildGarageShopNode` (donc `ui.shop.show({ garage })`) accepte un champ facultatif `rarity` sur chaque véhicule :
 étiquette colorée + liseré, et liste **triée commun → légendaire** automatiquement. Les rappels (`onBuyVehicle(v)`…)
 reçoivent toujours l'objet véhicule, jamais un index : rien à changer côté logique.
-Contrat complet : `docs/requests/12-boutique-garage-donnees.md` (ajouter `rarity` à chaque véhicule).
+Chaque véhicule doit avoir un champ `rarity`.
 Note : `games/goofy/economy/economy-3.js` a ses propres `TIERS` (couleur mythique `#ff4d6d`). Si tu veux la même teinte que l'interface commune, lis `getComputedStyle(document.documentElement).getPropertyValue('--rw-rarity-mythic')`.
 
 ## Agent 3 (Arcade) : garage et fiches

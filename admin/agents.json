@@ -1,26 +1,26 @@
 {
- "maj": "2026-12-23",
+ "maj": "2026-12-27",
  "agents": [
   {
    "n": 1,
    "role": "Monde commun",
-   "livraison": "agent-1_(taches-1-a-5)_2026-12-23_09h41",
+   "livraison": "tout le travail (lot 97)",
    "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 87)."
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 2,
    "role": "Cœur de Chaos Road",
-   "livraison": "agent-2_(herbivores-raretes-commandes-prix-armes)_2026-12-23_14h00",
+   "livraison": "tout le travail (lot 97)",
    "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 87)."
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 3,
    "role": "Arcade",
-   "livraison": "",
-   "etat": "rien reçu",
-   "note": "L'agent 12 prend une partie d'Arcade (eggs, garage, onfoot, screens, arrest.js). Découpe les grosses tâches et livre chaque étape."
+   "livraison": "tout le travail (lot 97)",
+   "etat": "fusionnée",
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 4,
@@ -32,79 +32,79 @@
   {
    "n": 5,
    "role": "Ciel, météo, lumière",
-   "livraison": "agent-5_(ciel-nuit-montagnes)_2026-12-23_08h46",
+   "livraison": "tout le travail (lot 97)",
    "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 87)."
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 6,
    "role": "Garage, HUD, manette",
-   "livraison": "agent-6_(garage-clair-etoiles)_2026-12-23_08h42",
+   "livraison": "tout le travail (lot 97)",
    "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 87)."
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 7,
    "role": "Créatures",
-   "livraison": "agent-7_(reactions-troupeaux-et-precedents)_2026-12-23_08h28",
+   "livraison": "tout le travail (lot 97)",
    "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 87)."
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 8,
    "role": "Véhicules et physique",
-   "livraison": "livraison-08d4-vehicules",
+   "livraison": "tout le travail (lot 97)",
    "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 87)."
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 9,
    "role": "Rendu et performance",
-   "livraison": "agent-9_(allegement-libre-meshopt)_2026-12-21_12h01",
+   "livraison": "tout le travail (lot 97)",
    "etat": "fusionnée",
-   "note": "La compression des .glb faisait disparaître le sol de Libre. Commence par le profil automatique."
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 10,
    "role": "Menus et triches",
-   "livraison": "",
-   "etat": "rien reçu",
-   "note": ""
+   "livraison": "tout le travail (lot 97)",
+   "etat": "fusionnée",
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 11,
    "role": "Page d'accueil",
-   "livraison": "",
-   "etat": "rien reçu",
-   "note": "L'accueil est en partie fait par le chef : relis ta consigne avant de commencer."
+   "livraison": "tout le travail (lot 97)",
+   "etat": "fusionnée",
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 12,
    "role": "Renfort Arcade",
-   "livraison": "",
-   "etat": "rien reçu",
-   "note": ""
+   "livraison": "tout le travail (lot 97)",
+   "etat": "fusionnée",
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 13,
    "role": "Libre",
-   "livraison": "",
-   "etat": "rien reçu",
-   "note": ""
+   "livraison": "tout le travail (lot 97)",
+   "etat": "fusionnée",
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 14,
    "role": "Police et allègement de Chaos Road",
-   "livraison": "",
-   "etat": "rien reçu",
-   "note": ""
+   "livraison": "tout le travail (lot 97)",
+   "etat": "fusionnée",
+   "note": "Ton zip est fusionné (lot 97)."
   },
   {
    "n": 15,
    "role": "Rangement docs et assets",
-   "livraison": "",
-   "etat": "rien reçu",
-   "note": ""
+   "livraison": "tout le travail (lot 97)",
+   "etat": "fusionnée",
+   "note": "Ton zip est fusionné (lot 97)."
   }
  ]
 }

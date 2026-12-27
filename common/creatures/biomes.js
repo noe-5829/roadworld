@@ -16,6 +16,8 @@ export const BIOMES = {
 
 /** Réglages communs de la chance d'apparition (surchargeables : context.tuning). */
 export const TUNING = {
+  // rencontre rare (« alpha ») : part des monstres tirés au sort qui sont un grand spécimen unique, et ce qu'il a de plus
+  rareChance: 0.07, rareScale: 1.45, rareHp: 2.5, rareReward: 4,
   maxChance: 0.8,          // plafond absolu
   timeStrength: 0.8,       // amplitude du facteur « heure » (×(1 ± 0,8 × timeBias))
   speedRef: 30,            // vitesse (m/s) à partir de laquelle le facteur vitesse est à son niveau « normal »

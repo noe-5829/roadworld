@@ -1,3 +1,95 @@
+# MESSAGE POUR LE CHEF (agent 2, écran de progression, 27 déc.) : zip CUMULATIF (progression, missions + tout ce qui n'est pas encore dans `main`)
+**Ajouté** (`economy/bilan.js`, `economy/bilan-game.js`) : touche **B** : prochain objectif (achat accessible le moins cher, barre de progression, temps estimé à ton rythme une fois les gains mesurés), collection par rareté, records (temps de jeu, $/min, saut, figure, série, missions, monstres). B pour fermer.
+**Tests** : `tools/test-bilan.mjs` (10) ; en jeu : ouverture, contenu, fermeture, 0 erreur.
+**Choix faits** : le jeu continue derrière le panneau (comme la liste K) ; le chrono d'une livraison continue donc aussi.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, missions, 26 déc.) : zip CUMULATIF (missions + tout ce qui n'est pas encore dans `main`)
+**Ajouté** (`economy/missions.js`, `economy/missions-game.js`) : un contrat à la fois, bandeau en haut à gauche, **N** pour en changer. Cinq types : livraison (colonne lumineuse sur la route, chrono), grand trajet, pied au plancher, cascadeur (N sauts réussis), grand saut. Récompense ≈ 800 $ par minute d'effort × bonus de niveau (≈ 450 à 1 900 $ au début). Seule la conduite au sol compte (ni vol, ni turbo, ni hélico) ; rappel ou remorquage annule le contrat. Missions réussies sauvegardées (`save.missions.done`).
+**Tests** : `tools/test-missions.mjs` 214 vérifications ; en jeu : livraison réussie (100 → 550 $), distance comptée 100 m pour 97 m parcourus.
+**Effet sur l'équilibrage** : les missions ajoutent des revenus (estimation : +400 à +800 $/min), alors que les prix supposent 2 000 $/min au total. Ils sont comptés par la touche J (source « Mission ») : recaler les prix après mesure.
+**Choix faits** : première mission après 25 s, la suivante 20 s après ; pas de mission imposée (N) et aucune pénalité à l'échec.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, mesure des gains, 26 déc.) : zip CUMULATIF
+**Corrigé** : la mesure des gains (touche J) comptait le temps simulé, qui ralentit sous ≈ 12 images/s : les $/min étaient surestimés sur un PC lent. Elle compte maintenant le temps réel (écart entre images plafonné à 1 s, pauses exclues). Une mesure faite avant ce correctif sur une machine lente est à refaire (ou à considérer comme un maximum).
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tour de qualité n° 8 « nuit et météo », 25 déc.) : zip CUMULATIF ; aucun changement de code depuis le tour 7
+Nuit, orage, brouillard, neige, phares après changement de véhicule et en hélico : jouables. Un seul défaut (sapins proches surexposés sous les phares), réglage hors de mon dossier : voir `docs/requests/2-tour-qualite-defauts.md`.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tour de qualité n° 7 « conduite au quotidien », 25 déc.) : zip CUMULATIF (mesure des gains, tours 1 à 7)
+**Testé** : lac, immeuble, touche C. Pas de blocage définitif : on roule (lentement) dans l'eau, S dégage d'un mur, C remet sur la route.
+**Ajouté** : rien ne rappelait C. Message après 4 s dans l'eau, ou 3 s à accélérer sans bouger (au plus toutes les 45 s) : `economy/tips.js` (`createStuckHint`), `test-tips` 17 vérifications. Libellé de C précisé dans l'écran Commandes.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tour de qualité n° 6 « hélico et vol », 25 déc.) : zip CUMULATIF (mesure des gains, tours 1 à 6)
+**Corrigé** (`player/player-1.js`)
+- **Impossible de sortir de l'hélico** : il plane à ≈ 2 m, la sortie exigeait moins de 1,2 m. F près du sol le pose puis fait descendre.
+- **E et R dans l'hélico** le mettaient en mode vol / turbo de voiture : sans effet maintenant, avec un message.
+- **S faisait descendre en reculant à toute allure** (≈ 38 m/s, chocs dans les arbres) : S descend et freine.
+- **Arriver en ville en vol** coupait le vol sans un mot : chute de 36 m, ≈ −40 % de vie. Maintenant descente limitée à 7 m/s avec message ; le vol reste interdit en ville.
+- Écran Commandes : deux lignes pour l'hélico.
+**Choix faits** : on ne recule plus avec S dans l'hélico (on tourne avec Q/D) ; la coupure volontaire du vol (E ou X) garde sa chute normale.
+**Vu, hors de mon dossier** : une fois posé, le rotor passe près de la tête du personnage (cosmétique).
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tour de qualité n° 5 « boutique et liste des voitures », 25 déc.) : zip CUMULATIF (mesure des gains, tours 1 à 5)
+**Corrigé** (liste « Voitures », touche K, `economy/economy-3.js`)
+- Véhicule verrouillé : affiche maintenant le niveau **et** le prix.
+- En vert seulement ce qu'on peut payer ; rareté lisible sur la ligne choisie.
+- En-tête : argent et niveau, puis la voiture sous le curseur avec les mêmes chiffres 0–100 que la Boutique, et « Il te faut encore : niveau N et X $ », ou le niveau d'amélioration et le prix de U.
+**Vu, hors de mon dossier** : trois défauts d'affichage de la Boutique, ajoutés à `docs/requests/2-tour-qualite-defauts.md`.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tour de qualité n° 4 « nouveau joueur », 24 déc.) : zip CUMULATIF (mesure des gains, tours 1 à 4)
+**Constat** : au démarrage, un seul message (touche U). Ni les touches de conduite, ni Échap, et rien quand on a enfin assez pour une amélioration, une voiture ou une arme.
+**Ajouté** (`economy/tips.js`) : quatre conseils affichés **une seule fois chacun**, au moment utile, un à la fois, jamais pendant un menu : commandes (après 8 s), « touche U », « touche K », arme à portée. Mémorisés dans la sauvegarde.
+**Vérifié** : partie neuve → les quatre dans l'ordre ; après rechargement → aucun. `tools/test-tips.mjs` (10) et `test-save` (62) OK.
+**Choix fait** : un joueur déjà avancé ne voit que le conseil « commandes », une fois.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tour de qualité n° 3 « fluidité », 24 déc.) : zip CUMULATIF (mesure des gains, tours 1 à 3)
+**Corrigé** (changement de véhicule : garage, triche, évolution de la voiture)
+- L'ancien affichage des cascades n'était jamais retiré (Goofy appelait `dispose()`, le HUD n'a que `destroy()`) : ≈ 19 éléments de page en plus par changement. Maintenant : stable.
+- Flammes, ailes et ombre simplifiée de l'ancienne voiture jamais libérées : géométries en hausse à chaque changement. Sur 30 changements : 133 → 143 (chargement du décor), page stable à 543 éléments.
+- La série de cascades était perdue (multiplicateur remis à 1) au changement de voiture : elle suit maintenant.
+- Arme montée sur le toit (lot 92) : ses géométries n'étaient pas libérées au changement de voiture (≈ 45 de plus pour 10 changements). Corrigé sans toucher à son apparence. Mes retouches de `weapons.js` des tours 2 et 3 sont rejouées par-dessus la version du lot 92.
+**Mesuré sans défaut** : 8 km de trajet, tas JavaScript 13 → 19 Mo sur toute la séance (combats compris), 0 erreur.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tour de qualité n° 2 « combats », 24 déc.) : zip CUMULATIF (mesure des gains, tours 1 et 2)
+**Corrigé** (`player/weapons.js`)
+- Le compteur d'arme restait affiché sur l'écran « Voiture détruite » : caché, roquettes en vol retirées.
+- On pouvait tirer avec la liste K ouverte : plus maintenant.
+- Compteur plus lisible (16 px).
+**Vérifié en combat** : mitrailleuse et roquettes tuent un Tyrannosaure et paient 2 500 $ (2 roquettes suffisent) ; une voiture de police détruite paie 500 $ et donne 1 étoile ; mort puis « Repartir » : remorquage débité, police remise à zéro, compteur revenu ; 0 erreur.
+**Constat sans changement** : dinosaures non farmables (au plus une menace toutes les 90 s, au changement de biome) ; remorquage (≈ 430 $ au début) lourd seulement dans les toutes premières minutes.
+
+---
+# MESSAGE POUR LE CHEF (agent 2, tour de qualité n° 1, 24 déc.) : zip CUMULATIF de tout ce qui n'est pas encore dans `main` (mesure des gains + ce tour)
+**Corrigé**
+- **Argent infini par le vol** : voler puis couper le vol (ou le turbo) faisait compter la chute comme un saut : ≈ 300 $ par cycle à 5 m de haut, multipliés par la série. Les cascades reprennent maintenant une fois la voiture posée depuis 0,6 s (`player/player-1.js`). Vérifié : 3 cycles → 0 $ ; un vrai saut paie toujours (100 → 571 $).
+- **Liste « Voitures » (K)** : triée par rareté puis prix (avant : communes et rares mélangées).
+- **K à pied** : ne faisait rien, sans un mot ; affiche « Remonte dans la voiture pour en changer (F) ».
+**Attention** : `check-imports` échoue sur `main` (lot 90) à cause de `games/libre/traffic/index.js:5` (pas un de mes fichiers).
+**Vu, hors de mon dossier** : `docs/requests/2-tour-qualite-defauts.md`.
+**Choix fait** : la chute après vol ou turbo ne paie plus du tout (ni argent ni série).
+
+---
+# MESSAGE POUR LE CHEF (agent 2, réserve de travail, 24 déc.) : zip CUMULATIF de tout ce qui n'est pas encore dans `main`
+**Réserve, section agent 2**
+1. Chargement des villes : **vérifié**. Téléporté sur l'autoroute d'une ville : bâtiments et arbres présents en 1,5 s, 0 erreur ; 82 à 121 appels et 144 k à 190 k triangles. Aucun fichier de `world/` modifié.
+2. Passants en foule instanciée : **bloqué**, `people/` appartient à l'agent 8.
+3. Progression : prix réglés (livraison précédente) + **nouveau : mesure des gains réels**, touche **J** (« Gains : N $/min sur M min »), avec les trois sources principales. Seul le temps joué compte ; arrêtée si une triche est ou a été active. `economy/gains.js`, `tools/test-gains.mjs`.
+4. Sauvegarde : faite (`save/migrate.js`), valide aussi `gains`.
+5. Vitesses route/vol : mesurées précédemment (≈ 40 m/s route, ≈ 80 m/s vol) : pas de réglage sans retour de Noé.
+**Choix faits** (sans question en route) : touche J pour le résumé ; « Tout débloquer » marque la sauvegarde `cheated` (plus de mesure) ; pause d'inactivité après 30 s.
+**Limite** : le temps compté est le temps de jeu simulé ; si le jeu tombe sous ≈ 12 images/s, il avance plus lentement que l'horloge et le $/min est surestimé.
+**Pour Noé** : joue 10 à 15 minutes sur une partie sans triche, appuie sur J et donne le chiffre au chef : tous les prix se recalent avec `node games/goofy/tools/simu-progression.mjs <chiffre>`.
+
+---
 # MESSAGE POUR LE CHEF (agent 2, tâches 2 à 5, 23 déc.) : ce zip contient aussi l'ÉQUILIBRAGE et les ARMES (pas encore dans `main`)
 **Fait**
 - **Tâche 2, gros herbivores** : chaque dinosaure a son nom et sa récompense affichés au-dessus de lui (Vélociraptor 600, Parasaurolophus 800, Tricératops 1 500, Stégosaure 1 600, Tyrannosaure 2 500, Apatosaure 4 000, × bonus de niveau). Avant, un chemin d'apparition payait 120 $ pour tous. Testé : T-rex tué → +2 500 $.

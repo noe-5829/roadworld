@@ -120,3 +120,101 @@ Constaté en lisant (non testé) : `vehicle-world.js` relève le sol selon les t
 ## 23 déc. : tâche 5, feux tricolores : faite (visuel et collision)
 - `city-lights.js` : croisement central + les deux rues à ±40 m sur l'avenue, cycle 24 s, 7 appels de rendu près d'une ville seulement.
 - Le trafic ne s'arrête pas encore au rouge : demande dans `docs/requests/5-8-feux-tricolores.md`.
+
+## 23 déc. après-midi : tâche 2, fin (maisons isolées et lieux)
+- Les maisons de bord de route (silhouettes de 14 triangles) et les lieux (ruines, cabanes, campements, tours) sont aussi dans les cellules lointaines, aux mêmes places (vérifié : 186 maisons sur 186, 6 400 cellules).
+- Réserve point 6 (train de Libre) : non pris, il est dans les consignes de l'agent 13.
+
+## 24 déc. matin : réserve 7, Libre ≤ 150 000 triangles (qualité moyenne)
+- Arbres : détaillés ou simplifiés par quart de cellule (64 m), même distance qu'avant ; quarts hors champ non dessinés (24 angles identiques au pixel près) ; arbres simplifiés dans le reflet de l'eau.
+- Total renderer (reflet compris), moyenne : 218→156 k, 292→209 k, 312→148 k. Basse : 90 à 121 k.
+- Reste au-dessus : reflet de l'eau et villages (traités ci-dessous).
+
+## 24 déc. midi : villages plus légers
+- `placeModel` / `midLod` : au loin, les petites pièces des maisons (pierres, poignées) ne gardent que leur face visible ; les bâtiments suivent le découpage par quarts (hors champ non dessinés).
+- Moyenne, reflet compris : 151→126 k, 207→150 k, 154→143 k, 213→198 k. 24 angles identiques au pixel près avec et sans le tri hors champ.
+- `check-imports` échoue sur main (`games/libre/traffic`) : `redAhead` exporté par `index.js`, demande `docs/requests/1-13-import-feux.md`.
+
+## 24 déc. après-midi : reflet de l'eau
+- `water.js` : le miroir n'est plus redessiné quand aucun point de l'eau n'est visible (requête d'occultation WebGL 2) ; il revient à la 3e image.
+- Moyenne, moyenne par image : 152→122 k, 200→163 k, 131→121 k ; eau visible : inchangé. La demande 1→13 sur le reflet n'a plus lieu d'être.
+
+## 24 déc. soir : champs visibles de loin
+- `terrain.js` : les champs (blé doré, maïs vert sombre) sont peints sur le sol, près et loin, sans triangle en plus ; `crops.js` utilise le même `isField`.
+
+## 25 déc. nuit : arbres sans saut
+- `lod-fade.js` : fondu de ~0,5 s en 4 paliers entre arbres détaillés et simplifiés (les deux dessinés le temps du fondu) ; pas dans le reflet.
+- Nouveau fichier : `precache.json` à régénérer par le chef.
+
+## 25 déc. : nuit au loin
+- Villes : au-delà de 150 à 280 m, les bandes allumées deviennent des fenêtres séparées, plus chaudes, certaines éteintes, moins mangées par le brouillard (`index.js`, matériau `windows`).
+- Villages : les vitres (747474) des maisons de la bibliothèque s'allument ; `house3` et `house4`, sans vitre, reçoivent jusqu'à 2 petites fenêtres (`panes`, `models/tree-lod.js`). Visibles la nuit seulement (bleu < 0,25).
+- Nuit, qualité moyenne, triangles par image (avant → après, trafic compris) : (-1400,120) 194 732 → 199 592 ; (1400,-1350) 159 166 → 156 487 ; ville (4200,-6380) 115 542 → 119 629. Les deux villages étaient déjà au-dessus de 150 000.
+
+## 25 déc. après-midi : villages plus légers
+- `cell.js` : le sol, les routes, les rochers et les bâtiments en code sont aussi rangés par quarts et non dessinés hors champ (24 angles, 0 pixel différent).
+- `models/hidden.js` : triangles jamais visibles (dans le feuillage, dans les murs) retirés au chargement, 33 modèles. 120 points de vue par modèle : au pire 0,013 % de pixels différents (sapin enneigé 1).
+- `water.js` : le miroir n'est calculé que si de l'eau à moins de 250 m est visible (plus loin en volant) ; il s'efface en 10 images, revient en 2 ou 3.
+- Qualité moyenne, midi, triangles par image (avant → après, trafic compris) : (-1400,120) 194 000 → 132 000 ; (1400,-1350) 158 000 → 151 000 ; (-1400,0 cap 1.57) 163 000 → 142 000. Nuit : 200 000 → 134 000 ; 156 000 → 150 000.
+- En tournant sur 12 directions : au-dessus de 150 000 dans 3 cas sur 36 (max 203 000 : village et eau proche à la fois).
+
+## 25 déc. soir : arrivée du décor en fondu
+- Une cellule qui arrive (proche ou lointaine) se dessine par une trame de plus en plus pleine, 4 paliers de 150 ms (`index.js`, `appear` ; `lod-fade.js`). La vue lointaine garde ses silhouettes tant que la cellule proche n'est pas entière. Instantané au départ et après une téléportation. Fenêtres affichées à la fin du fondu.
+- Glissières, cônes, cultures : ils grandissent au bord de leur rayon au lieu de surgir (`guardrails.js`, `roadworks.js`, `crops.js`).
+- Testé en roulant : après le fondu, matériaux et vue lointaine reviennent à l'état normal, 0 erreur.
+- Vu en passant : les touffes de blé (modèle agrandi 3×) sont énormes et pâles, à refaire.
+
+## 26 déc. : vie dans les champs
+- `fields.js` (nouveau) : blé et maïs en code (`crops.js` ; `lib_crop_wheat` et `lib_crop_corn` retirés du catalogue), bottes sur les champs moissonnés (`isHarvested`, `terrain.js`), clôtures sur une partie des bords de champs, fermes isolées (grange, silo, bottes : 17 sur 1600 cellules), visibles aussi au loin.
+- Clôtures, bottes et fermes sont solides.
+- Qualité moyenne, midi, triangles par image : (640,400) 103 500 → 102 200 ; (-992,1095) 88 100 → 90 200.
+- Nouveau fichier : `precache.json` à régénérer par le chef.
+
+## 26 déc. : villages plus vivants (réserve 5)
+- `village-life.js` (nouveau) : fumée animée sur les vraies cheminées (`House_1`, `House_2`, forge), enclos (`ferme-batiments/Fence`) à la sortie des villages (30 sur 37) et près des fermes, avec moutons, cochons, vaches ou chevaux (`animaux-ferme-statiques`) qui se promènent. Un appel de rendu par espèce et un pour la fumée, seulement à moins de 130 à 160 m.
+- Deux bancs près du puits. Enclos et bancs sont solides.
+- Panneaux d'entrée et passants : déjà là (`signs.js`, `games/libre/villagers.js`), rien ajouté.
+- Qualité moyenne, midi, triangles par image (avant → après) : (-1400,120) 133 800 → 141 300 ; (1400,-1350) 140 200 → 142 400 ; (-1400,0 cap 1.57) 150 600 → 150 400 ; près d'une ferme 92 800 → 105 500.
+
+## 26 déc. : marquages et carrefours (réserve 1)
+- `cell.js` : carrefour de deux autoroutes : bordure et ligne de rive suivent l'arrondi (rayon 9 m) ; ligne d'arrêt sur la seule voie qui arrive ; ligne centrale continue de 12 à 30 m puis en pointillés.
+- Autoroute face à un chemin : ligne centrale sans interruption, ligne de rive en pointillés devant le débouché.
+- Carrefour de deux chemins : angles arrondis (4 m).
+- Vérifié vu de haut (village, autoroute/chemin, chemins, ville), en conduite et en courbe.
+
+## 26 déc. : tour de qualité
+- `cell.js` : chaussée découpée en 4 bandes en largeur (autoroute, 2 pour les chemins). Avant, 114 segments sur 21 000 étaient percés par le terrain (au pire 35 cm), maintenant 1 (2 cm).
+- `guardrails.js` : glissières inclinées selon la pente.
+- `models/index.js` : teintes des rochers relevées à la préparation du modèle.
+- `index.js` : fenêtres éteintes des villes (`WIN_DARK` de `cities/goofy.js`) assombries la nuit.
+- `vegetation/goofy.js` : désert 0,025 → 0,09, badlands 0,008 → 0,03.
+- Pas à moi : sol délavé et traînées bleues en vol haut → `docs/requests/1-5-horizon-vu-d-en-haut.md`.
+- Reste possible : grandes dalles grises vides en ville (`cities/goofy.js`).
+
+## 26 déc. : villes moins vides
+- `cities/open-space.js` (nouveau) : sol pavé découpé au bord des grandes routes, raccord des rues est-ouest à l'avenue, emplacements tirés selon leur position (parking 42 %, jardin 32 %, placette 14 %, kiosque 12 %), rognés pour rester à 12,5 m de l'axe ; arbres et lampadaires tous les 12 m.
+- `cities/goofy.js` : lots sans immeuble et îlots sans dalle remplis ; lampadaires d'îlot retirés quand une grande route passe dessus (13 sur la chaussée avant).
+- Détails (lignes, bordures, bancs, tables) dessinés de près seulement ; voitures et arbres simplifiés au loin.
+- Pas à moi : voitures garées des villageois hors route → `docs/requests/1-chef-voitures-garees-ville.md`.
+
+## 27 déc. : repères au loin
+- `landmarks.js` (nouveau) : un repère au plus par carré de 576 m (phare sur côte basse, sinon moulin ou trois éoliennes sur le point le plus haut et plat) ; église (80 % des villages) et château d'eau (60 %) en diagonale à 80-106 m du centre.
+- `cell.js`, `index.js` : pose avant les routes (l'emprise écarte arbres, fermes, bottes), animation après la vie des villages ; `village-life.js` (enclos) et `sites.js` évitent les repères.
+- À voir : sous le brouillard « moyen », ils disparaissent vers 480 m.
+
+## 27 déc. : bord de mer
+- `seaside.js` (nouveau) : au plus un port ou une plage par carré de 320 m (72 % des carrés côtiers), loin des routes, villages et repères ; ponton praticable (boîtes de collision dont le dessus porte la voiture) ; bateaux instanciés (tangage, roulis).
+- `water.js` : les objets `userData.noMirror` (cultures proches) ne sont plus redessinés dans le reflet.
+- Fait ensuite : côte sous 150 000 (section suivante).
+
+## 27 déc. : côte allégée
+- Reflet (`index.js`) : arbres seulement à moins de 100 m ; vue lointaine sans arbres (`drawRange` rétabli au rendu principal).
+- Arbres détaillés : budget de 40 000 triangles devant la caméra en moyen (`DETAIL_MAX`), sinon la distance se resserre (110 m → 72 m au plus, par pas de 2 m).
+- `crops.js` : rien derrière la caméra (au-delà de 107°).
+- Mesuré (moyen, midi) : 201,200 ~170 000 → 140 000 (131 à 159 000 selon le trafic) ; cinq autres points de côte entre 79 000 et 108 000.
+- Corrigé : les bateaux partageaient le matériau du monde avec des couleurs d'instance ; three r128 plantait alors sur les autres InstancedMesh (bannière d'erreur, voiture invisible vers 599,-59). Matériau à part dans `seaside.js`.
+- Piège de test : le jeu attrape les erreurs de rendu, `pageerror` ne les voit pas ; écouter aussi `console` (type `error`).
+
+## 27 déc. : zip de tout le travail non fusionné
+- Base `d581af5` (lot 96), inchangée sur GitHub. Zip cumulatif, détail dans son `LIVRAISON.md`.
+- Choix : scripts d'essai et demande périmée rangés dans `inacheve/` (ne pas fusionner) ; `precache.json` non touché.
