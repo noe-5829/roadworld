@@ -3,7 +3,7 @@
 import { mulberry32, gh2, roulette, biomeWeights, clamp, B_TUNDRA, B_TAIGA, B_PLAINS, B_FOREST, B_JUNGLE, B_SAVANNA, B_DESERT, B_BADLANDS, B_SWAMP, B_BIRCH, LIFT } from '../relief.js';
 import { nearestRoad, roadAllowed, settlementNear, settlementWeight } from '../roads.js';
 import { SEA } from '../shape.js';
-import { treeLod, LOD_KINDS } from '../models/tree-lod.js';
+import { treeLod, LOD_KINDS, quarterOf } from '../models/tree-lod.js';
 
 const G = 2.2, lg = (v) => Math.pow(v, G);
 
@@ -72,7 +72,7 @@ export function makeGoofyTemplates(THREE) {
 }
 
 // ----- règles de placement de Goofy -----
-const DENS = [0.07, 0.55, 0.11, 0.75, 0.88, 0.13, 0.025, 0.008, 0.62, 0.85];
+const DENS = [0.07, 0.55, 0.11, 0.75, 0.88, 0.13, 0.09, 0.03, 0.62, 0.85];          // désert et badlands : des cactus visibles (avant : environ un par cellule)
 const GRASSD = [0.05, 0.2, 0.85, 0.55, 0.7, 0.7, 0.02, 0.04, 0.7, 0.85];
 const BUSHD = [0.02, 0.25, 0.1, 0.35, 0.5, 0.1, 0.04, 0.02, 0.35, 0.3];
 const FLOWD = [0.05, 0, 0.95, 0.3, 0.15, 0.1, 0, 0, 0.05, 0.6];
@@ -157,8 +157,9 @@ export function scatterGoofy(env, h, density, G_T) {
     // env.vf / env.vl : végétation détaillée / simplifiée, dessinées l'une ou l'autre selon la distance (voir cell.js)
     const small = kind === 'grass' || kind === 'flower';
     if (!env.vf || !(small || LOD_KINDS.has(kind))) { b.add(m, lx, y + dy, lz, yaw, sx, sy, c, sz); return; }
-    env.vf.add(m, lx, y + dy, lz, yaw, sx, sy, c, sz);
-    if (!small) env.vl.add(treeLod(m, kind), lx, y + dy, lz, yaw, sx, sy, c, sz);       // herbes et fleurs : invisibles de loin, pas de version lointaine
+    const q = quarterOf(lx, lz, CELL);
+    env.vf[q].add(m, lx, y + dy, lz, yaw, sx, sy, c, sz);
+    if (!small) env.vl[q].add(treeLod(m, kind), lx, y + dy, lz, yaw, sx, sy, c, sz);       // herbes et fleurs : invisibles de loin, pas de version lointaine
   };
   // tirages propres à chaque arbre : un arbre écarté (route, maison) ne décale pas les suivants, la vue lointaine retrouve donc les mêmes arbres
   const own = (x, z) => mulberry32((gh2(Math.floor(x * 10), Math.floor(z * 10)) * 4294967296) | 0);

@@ -23,6 +23,7 @@ import { createPickups } from './eggs/pickups.js';
 import { createRescue } from './eggs/rescue.js';
 import { createTarget } from './eggs/target.js';
 import { createAirdrop } from './eggs/airdrop.js';
+import { createRampTrucks } from './traffic/ramp-trucks.js';
 import { createArrest } from './police/arrest.js';
 import { PERF } from './onfoot/player.js';
 import { createEconomy, DEFAULT_SAVE } from './economy/index.js';
@@ -61,10 +62,11 @@ export default defineGame({
     S.missions = createMissions(S);
     S.eggs = createEggs(S);
     S.rescue = createRescue(S); S.target = createTarget(S);
+    S.ramps = createRampTrucks(S);
     S.airdrop = createAirdrop(S); S.arrest = createArrest(S);
     S.pick = createPickups(S);
     S.world = world = createWorld(ctx, {
-      eggAt: (cx, cz) => S.eggs.eggAt(cx, cz),
+      eggAt: (cx, cz) => S.eggs.eggAt(cx, cz), ramps: (x, z) => S.ramps.near(x, z),
       onCell: (cx, cz, d) => { S.eggs.onCell(cx, cz, d); S.traffic.onCell(cx, cz, d); },
       onCellFree: (cx, cz, d) => S.eggs.onCellFree(cx, cz, d),
       loadRadius: 118,
@@ -107,7 +109,7 @@ export default defineGame({
       S.player.update(dt);
     }
     // ---- IA ----
-    if (playing) { S.traffic.update(dt); S.police.update(dt, T); S.wanted.update(dt); S.arrest.update(dt); }
+    if (playing) { S.ramps.update(dt); S.traffic.update(dt); S.police.update(dt, T); S.wanted.update(dt); S.arrest.update(dt); }
     else S.police.proj.update(dt);
     // ---- physique (module common/vehicles : conduite, dégâts, flammes) ----
     const list = S.vehicles.slice();
@@ -183,7 +185,7 @@ function clearAll() {
 }
 
 function startRun() {
-  clearAll(); S.destMark.clear(); S.rescue.clear(); S.target.clear(); S.airdrop.clear(); S.arrest.clear(); S.protect = true; S.policeSeen = false; S.kills = []; S.mode = 'loading'; S.run = S.newRun(); S.items.repair = Math.max(1, Math.min(3, S.save.repairKits || 1));
+  clearAll(); S.destMark.clear(); S.rescue.clear(); S.target.clear(); S.airdrop.clear(); S.ramps.clear(); S.arrest.clear(); S.protect = true; S.policeSeen = false; S.kills = []; S.mode = 'loading'; S.run = S.newRun(); S.items.repair = Math.max(1, Math.min(3, S.save.repairKits || 1));
   S.camFocus.x = START.x; S.camFocus.z = START.z; S.missions.resetRun(); secT = 0; lastAct = lastSlots = '';
   ctx.ui.loading.show('Chargement du monde…');
 }
@@ -195,7 +197,7 @@ function beginPlay() {
   S.mode = 'play'; S.save.stats.runs++;
   ctx.ui.hud.mount('arcade'); ctx.ui.hud.set('cash', S.save.cash); ctx.ui.hud.set('score', 0); ctx.ui.hud.set('wanted', 0);
   ctx.ui.hud.set('minimap', minimap);
-  ctx.ui.hud.set('hint', 'Voiture protégée jusqu\'à l\'arrivée de la police : fonce !');
+  ctx.ui.hud.set('hint', 'Fonce ! Et monte sur un camion-benne par l\'arrière pour sauter.');
   setTimeout(() => ctx.ui.hud.set('hint', ''), 9000);
   if (!document.querySelector('.ar-slotcap')) { const c = document.createElement('div'); c.className = 'ar-slotcap'; c.innerHTML = '<b>1</b> NITRO (Tab ou Maj) &nbsp; <b>A</b> AUTO &nbsp; <b>2</b> KIT DE SOIN (R)'; document.getElementById('rw-ui').append(c); }
 }
@@ -245,6 +247,7 @@ function minimap(g, w, h) {
   for (const v of S.vehicles) if (v.team === 'law' && !v.destroyed) dot(v.x, v.z, ((T * 4) | 0) % 2 ? '#e24b4b' : '#4a6cf0', 4);
   const b = S.pick.beacon(); if (b) dot(b.x, b.z, '#fad24c', 6);
   const tg = S.target.target(); if (tg) dot(tg.x, tg.z, '#f08a2b', 6);
+  for (const t of S.ramps.list) dot(t.x, t.z, '#f08a2b', 4);
   const ad = S.airdrop.target(); if (ad) dot(ad.x, ad.z, '#fad24c', 6);
   const rs = S.rescue.target(); if (rs) dot(rs.x, rs.z, rs.kind === 'fetch' ? '#65d69a' : '#e24b4b', 6);
   if (S.dest) { const dx = S.dest.x - p.x, dz = S.dest.z - p.z, mx = (c * dx - sn * dz) / s, my = (sn * dx + c * dz) / s, m = Math.max(Math.abs(mx), Math.abs(my), 1), k = Math.min(1, (w / 2 - 6) / m); g.fillStyle = '#e24b4b'; g.fillRect(w / 2 + mx * k - 4, h / 2 + my * k - 4, 8, 8); }

@@ -1,8 +1,13 @@
 // Groupe de modules (progress.js) : moins de requêtes au chargement. Voir AGENT.md.
+import { WATER, surfaceAt } from '../world/world-1.js';
 import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { PRESETS, listVehicles, vehicleInfo } from '../../../common/vehicles/index.js';
 import { SHOP } from './economy-2.js';
+import { addTime, createPlayClock, emptyGains, summary } from './gains.js';
+import { createStuckHint, nextTip } from './tips.js';
+import { missionLand, updateMissions } from './missions-game.js';
+import { updateBilan } from './bilan-game.js';
 import { WEAPONS, buyWeapon, giveWeapon, ownsWeapon, toggleWeapon, updateWeapons } from '../player/weapons.js';
 import { $, OWN, refreshOwn, save, showHint, swapModel, paintCar, stunt } from '../player/player-1.js';
 
@@ -55,6 +60,8 @@ export const TIERS = [
 ].map(T => ({ ...T, base: TIER_PRICE[T.id], lvl: TIER_LEVEL[T.id] }));
 export const tierOf = f => TIERS.find(T => T.id === tierIdOf(f));
 const cars = [{ id: 'evo', name: 'Ma voiture', rarity: 'common', stats: { engine: 2, protection: 2, life: 3 } }].concat(listVehicles());
+// liste triée comme on progresse : ma voiture d'abord, puis par rareté et par prix
+cars.sort((a, b) => (b.id === 'evo') - (a.id === 'evo') || TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || vehiclePrice(a) - vehiclePrice(b));
 export const priceOf = vehiclePrice;
 export const levelNeeded = f => tierOf(f).lvl;
 if (!Array.isArray(save.cars)) save.cars = [];                       // « ma voiture » (evo) est toujours à toi ; les autres s'achètent
@@ -67,13 +74,25 @@ function rows() {
     const owned = f.id === 'evo' || save.cars.includes(f.id), here = save.car === f.id, locked = GS.level < levelNeeded(f);
     const li = document.createElement('li'); li.className = 'rw-row' + (i === cur ? ' cur' : '') + (locked && !owned ? ' lock' : '');
     const n = document.createElement('span'); n.textContent = f.id === 'evo' ? 'Ma voiture · ' + OWN[GS.evo].nom : f.name;
-    const r = document.createElement('i'); r.textContent = tierOf(f).nom; r.style.color = tierOf(f).color;
+    const r = document.createElement('i'); r.textContent = tierOf(f).nom; r.style.opacity = '1'; if (i !== cur) r.style.color = tierOf(f).color;      // ligne choisie : couleur du texte de la ligne, sinon illisible
     const p = document.createElement('b'); p.className = 'rw-val';
-    p.textContent = here ? 'Choisie' : owned ? 'À toi' : locked ? 'Niveau ' + levelNeeded(f) : fmt(priceOf(f)) + ' $';
+    p.textContent = here ? 'Choisie' : owned ? 'À toi' : (locked ? 'Niv. ' + levelNeeded(f) + ' · ' : '') + fmt(priceOf(f)) + ' $';
+    p.style.whiteSpace = 'nowrap'; if (!owned && !locked && GS.money < priceOf(f) && i !== cur) p.style.color = 'var(--rw-paper, #f4f2e9)';      // en vert seulement ce qu'on peut payer
     li.append(n, r, p); li.onclick = () => { cur = i; act(); }; list.appendChild(li);
   });
   const sel = list.children[cur]; if (sel) sel.scrollIntoView({ block: 'nearest' });
-  $('gar-lead').textContent = cars[cur].name + ' · moteur ' + cars[cur].stats.engine + ' · blindage ' + cars[cur].stats.protection + ' · vie ' + cars[cur].stats.life + '   —   Argent : ' + fmt(GS.money) + ' $ · Niveau ' + GS.level;
+  $('gar-lead').textContent = garLead(cars[cur]);
+  $('gar-lead').style.whiteSpace = 'pre-line';
+}
+// en-tête : argent et niveau, puis la voiture sous le curseur avec les mêmes chiffres (0–100) que la Boutique, et ce qu'il manque pour l'avoir
+function garLead(f) {
+  const owned = f.id === 'evo' || save.cars.includes(f.id), lv = lvOf(f.id), s = norm(raw(f, lv, curEq()));
+  const manque = [];
+  if (!owned && GS.level < levelNeeded(f)) manque.push('niveau ' + levelNeeded(f));
+  if (!owned && GS.money < priceOf(f)) manque.push(fmt(priceOf(f) - GS.money) + ' $');
+  const etat = !owned ? (manque.length ? 'Il te faut encore : ' + manque.join(' et ') : 'Entrée pour acheter')
+    : 'Amélioration ' + lv + ' / ' + STEP_MAX + (lv < STEP_MAX && save.car === f.id ? ' · U : ' + fmt(stepCost(lv)) + ' $' : '');
+  return 'Argent : ' + fmt(GS.money) + ' $ · Niveau ' + GS.level + '\n' + (f.id === 'evo' ? OWN[GS.evo].nom : f.name) + ' : vitesse ' + s.speed + ' · puissance ' + s.power + ' · vie ' + s.life + ' · nitro ' + s.nitro + '\n' + etat;
 }
 function act() {
   const f = cars[cur], owned = f.id === 'evo' || save.cars.includes(f.id);
@@ -86,7 +105,7 @@ function act() {
   }
   save.car = f.id; swapModel(f.id); GS.carStep = lvOf(f.id); GS.carHp = Math.min(GS.carHp, GS.maxCarHp()); GS.saveSoon(); rows(); paintProgress();
 }
-function openGarage() { if (!GS.started || GS.gameOver || GS.onFoot || GS.modalOpen) return; gar.hidden = false; GS.modalOpen = true; rows(); }
+function openGarage() { if (GS.started && !GS.gameOver && GS.onFoot) { showHint('Remonte dans la voiture pour en changer (F)', 2200); return; } if (!GS.started || GS.gameOver || GS.modalOpen) return; gar.hidden = false; GS.modalOpen = true; rows(); }
 function closeGarage() { gar.hidden = true; GS.modalOpen = false; }
 GS.toggleGarage = () => (gar.hidden ? openGarage() : closeGarage());
 $('gar-close').onclick = closeGarage;
@@ -122,10 +141,12 @@ let streak = 0, streakIdle = 0;
 const streakMult = () => 1 + STREAK_STEP * Math.min(streak, STREAK_MAX);
 const applyStreak = () => { if (stunt.tracker) stunt.tracker.setMultiplier(streakMult()); };
 GS.streak = () => streak;
+GS.applyStreak = applyStreak;                                 // rappelé quand on change de voiture (nouveau tracker)
 GS.stuntLand = e => {
   const len = Math.round(e.distance || 0), st = save.stunts = save.stunts || { jumps: 0, bails: 0, bestTrick: 0, bestAir: 0, bestHeight: 0, bestStreak: 0 };
   if (e.counted && len > (save.bestJump || 0)) { save.bestJump = len; host.ctx.ui.toast('Record de saut : ' + len + ' m', { kind: 'good', duration: 2000 }); GS.saveSoon(); }
   if (!e.counted) return;
+  missionLand(e);
   st.jumps++; streakIdle = 0;
   if (e.bail) {
     st.bails++; if (streak >= 2) showHint('RATÉ · série perdue', 1600);
@@ -141,6 +162,46 @@ GS.stuntLand = e => {
   if (e.height > st.bestHeight) st.bestHeight = Math.round(e.height);
   applyStreak(); GS.saveSoon();
 };
+// ---------- mesure des gains réels : seul le temps vraiment joué compte (on a bougé ou touché une commande depuis moins de 30 s), sans triche ----------
+GS.cheating = () => { const c = GS.cheat; return !!(save.cheated || c.god || c.vmax || c.nitro || c.nopolice || c.fly); };
+let idleT = 0, lastX = 0, lastZ = 0;
+const playClock = createPlayClock();
+function tickGains(dt) {
+  const ia = host.ctx.input, P = GS.P, real = playClock(performance.now() / 1000, dt);      // secondes à la montre
+  const acting = Math.hypot(P.x - lastX, P.z - lastZ) > 2 * dt || ['accelerate', 'brake', 'left', 'right', 'fire'].some(a => ia.down(a));
+  lastX = P.x; lastZ = P.z; idleT = acting ? 0 : idleT + real;
+  if (ia.pressed('stats')) host.ctx.ui.toast(GS.cheating() ? 'Mesure des gains arrêtée : une triche est ou a été active.' : summary(save.gains || emptyGains()), { kind: 'good', duration: 6000 });
+  if (GS.started && !GS.gameOver && idleT < 30 && !GS.cheating()) addTime(save.gains || (save.gains = emptyGains()), real, GS.level);
+}
+
+// ---------- conseils au nouveau joueur (economy/tips.js) : un à la fois, au moins 12 s entre deux, jamais pendant un menu ----------
+let tipT = 0, tipWait = 0;
+function tickTips(dt) {
+  if (!GS.started || GS.gameOver || GS.modalOpen) return;
+  tipT += dt; if ((tipWait -= dt) > 0) return;
+  tipWait = 1;
+  const seen = save.tips || (save.tips = {}), buyable = cars.filter(f => f.id !== 'evo'), mg = WEAPONS[0];
+  const tip = nextTip({ t: tipT, money: GS.money, level: GS.level, step: GS.carStep || 0, upgradeCost: stepCost(GS.carStep || 0),
+    owned: save.cars.length, carPrice: Math.min(...buyable.map(priceOf)), weapons: ((save.weapons || {}).owned || []).length, weaponPrice: mg.price, weaponLevel: mg.level }, seen);
+  if (!tip) return;
+  seen[tip.id] = true; tipWait = 12; GS.saveSoon();
+  host.ctx.ui.toast(tip.text({ upgradeCost: stepCost(GS.carStep || 0) }), { kind: 'good', duration: 5000 });
+}
+
+// état lu par l'écran « Progression » (B) : les mêmes voitures et prix que la liste K
+const bilanState = () => ({ money: GS.money, level: GS.level, step: lvOf(save.car), stepCost: stepCost(lvOf(save.car)), stepMax: STEP_MAX, tiers: TIERS,
+  cars: cars.filter(f => f.id !== 'evo').map(f => ({ name: f.name, tier: tierOf(f).id, price: priceOf(f), level: levelNeeded(f), owned: save.cars.includes(f.id) })),
+  weapons: WEAPONS.map(w => ({ name: w.name, price: w.price, level: w.level, owned: ownsWeapon(w.id) })) });
+// rappel de la touche C quand on est dans l'eau ou coincé contre quelque chose
+const stuckHint = createStuckHint();
+let sx = 0, sz = 0;
+function tickStuck(dt) {
+  if (!GS.started || GS.gameOver || GS.modalOpen || !(dt > 0)) return;
+  const P = GS.P, speed = Math.hypot(P.x - sx, P.z - sz) / dt; sx = P.x; sz = P.z;
+  const msg = stuckHint({ free: !GS.onFoot && !GS.flying && !GS.dashing && (P.alt || 0) < 1.5, water: surfaceAt(P.x, P.z) < WATER - 0.5, pushing: GS.isFwd(), speed }, dt);
+  if (msg) showHint(msg, 3500);
+}
+
 // Ma voiture évolue : verte moche → rouge (3 améliorations) → jaune (8 améliorations ET 5 heures de jeu)
 function checkEvolution() {
   const want = lvOf('evo') >= STEP_MAX && (save.playT || 0) >= EVO_HOURS * 3600 ? 2 : lvOf('evo') >= 3 ? 1 : 0;
@@ -156,6 +217,11 @@ GS.tickProgress = dt => {
   saveT += dt; if (saveT > 30) { saveT = 0; GS.saveSoon(); }
   checkEvolution();
   updateWeapons(dt);
+  tickGains(dt);
+  tickTips(dt);
+  tickStuck(dt);
+  updateMissions(dt);
+  updateBilan(bilanState);
   if (streak > 0 && (streakIdle += dt) > STREAK_IDLE) { streak = 0; streakIdle = 0; applyStreak(); }       // plus de saut depuis un moment : la série retombe
   const b = GS.curBiome;
   if (b >= 0 && b < 10) { save.biomes = save.biomes || []; if (!save.biomes.includes(b)) { save.biomes.push(b); GS.saveSoon(); } }
@@ -231,6 +297,7 @@ function garageEffect(e) {                                       // effet en poi
 
 // ---------- triche « tout débloquer » (panneau de triche) : voitures, niveaux, équipements, Bolide X, voiture jaune ----------
 GS.cheatUnlockAll = () => {
+  save.cheated = true;                                          // la mesure des gains ne veut plus rien dire sur cette sauvegarde
   for (const f of cars) if (f.id !== 'evo' && !save.cars.includes(f.id)) save.cars.push(f.id);
   for (const f of cars) save.carLv[f.id] = STEP_MAX;
   GS.carStep = lvOf(save.car);

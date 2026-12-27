@@ -48,9 +48,10 @@ export function createRoadworks(ctx, { models, material, heightAt }) {
     for (let j = Math.floor((cz - R - 60) / S); j <= Math.ceil((cz + R + 60) / S); j++) if (isHwy(j)) along(false, j);
     list.sort((a, b) => a[0] - b[0]);
     const a = list.slice(0, CAP);
+    const lim = list.length > CAP ? a[CAP - 1][0] : R;
     for (let i = 0; i < a.length; i++) {
-      const [, x, y, z, yaw] = a[i];
-      tmpQ.setFromAxisAngle(UP, yaw); tmpP.set(x, y - 0.02, z); tmpS.set(SCALE, SCALE, SCALE);
+      const [d, x, y, z, yaw] = a[i], k = SCALE * Math.max(0.02, Math.min(1, (lim - d) / 25));      // au bord du rayon, le cône grandit au lieu de surgir
+      tmpQ.setFromAxisAngle(UP, yaw); tmpP.set(x, y - 0.02, z); tmpS.set(k, k, k);
       tmpM.compose(tmpP, tmpQ, tmpS); mesh.setMatrixAt(i, tmpM);
     }
     mesh.count = a.length; mesh.instanceMatrix.needsUpdate = true; mesh.visible = a.length > 0;
@@ -59,7 +60,7 @@ export function createRoadworks(ctx, { models, material, heightAt }) {
     update(dt, cam) {
       timer -= dt;
       if (!mesh) { if (timer > 0) return; timer = 1; if (!init()) return; }
-      if (timer > 0 && Math.hypot(cam.x - lastX, cam.z - lastZ) < 6) return;
+      if (timer > 0 && Math.hypot(cam.x - lastX, cam.z - lastZ) < 3) return;
       timer = 0.5; lastX = cam.x; lastZ = cam.z; rebuild(cam.x, cam.z);
     },
     dispose() { ctx.scene.remove(group); if (mesh) mesh.geometry.dispose(); },

@@ -36,11 +36,15 @@ export function createCard() {
         h('div', { class: 'rw-fiche-name rw-num', text: it.name }), h('div', { class: 'rw-fiche-rar', text: r.label }), stage, statBars(it.stats));
       cols.push(col); el.appendChild(col);
     });
+    if (opts.onBack) el.appendChild(h('button', { class: 'rw-btn rw-btn--small rw-fiches-back', attrs: { type: 'button' }, text: 'Retour', on: { click: () => opts.onBack() } }));   // sortie à la souris
     select(index, false);
   }
   function select(i, fire) {
     index = Math.max(0, Math.min(cols.length - 1, i));
     cols.forEach((c, k) => c.classList.toggle('is-selected', k === index));
+    const cv = opts.items[index] && opts.items[index].canvas;                    // aperçu partagé entre les fiches (Arcade) : il suit la fiche choisie
+    if (cv && cols[index]) cols[index].querySelector('.rw-fiche-stage').appendChild(cv);
+    if (cols[index]) cols[index].scrollIntoView({ block: 'nearest', inline: 'nearest' });   // la fiche choisie reste à l'écran
     if (fire && opts.onSelect) opts.onSelect(opts.items[index], index);
   }
   return {
@@ -50,11 +54,13 @@ export function createCard() {
       this.close(); opts = o; index = o.index || 0;
       if (o.sortByRarity) { const cur = o.items[index]; o.items = sortByRarity(o.items); index = Math.max(0, o.items.indexOf(cur)); }
       el = h('div', { class: 'rw-screen rw-fiches', attrs: { role: 'listbox' } });
+      el.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); e.currentTarget.scrollLeft += e.deltaY; } }, { passive: false });   // molette = défiler
       root().appendChild(el); build();
       onKey = (e) => {
         if (e.key === 'ArrowRight' || e.key === 'd') select(index + 1, true);
         else if (e.key === 'ArrowLeft' || e.key === 'q') select(index - 1, true);
-        else if (e.key === 'Enter') opts.onSelect && opts.onSelect(opts.items[index], index);
+        else if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('rw-fiches-back')) return;   // le bouton Retour se valide lui-même
+        else if (e.key === 'Enter') { e.preventDefault(); opts.onSelect && opts.onSelect(opts.items[index], index); }   // sans cela, le bouton focalisé validait une 2e fois
         else if (e.key === 'Escape' && opts.onBack) opts.onBack();
         else return;
         e.stopPropagation();

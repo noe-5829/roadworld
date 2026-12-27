@@ -6,7 +6,7 @@
 // Pour les captures : globalThis.__lab = { sky, ctx, THREE } ; globalThis.__ready passe à true quand la scène est prête.
 import { defineGame } from '../../core/index.js';
 import { createSky, SESSION_PLAN, SESSION_CYCLE, createHeadlightBeams, createStreetLights, createCarLights } from '../index.js';
-import { createWorld, heightAt } from '../../world/index.js';
+import { createWorld, heightAt, biomeAt, S, roadX, roadZ, halfWidth } from '../../world/index.js';
 
 const Q = new URLSearchParams(location.search);
 let ctx, sky, THREE, car, world, beams, lamps, carLights;
@@ -41,7 +41,8 @@ export default defineGame({
     ctx = c; THREE = ctx.THREE;
     if (Q.get('quality')) ctx.perf.setQuality(Q.get('quality'));
     sky = createSky(ctx, {
-      ...(Q.get('horizon') === '1' ? { horizon: { heightAt, sea: 0 } } : {}),   // ?horizon=1 : relief lointain (montagnes à 3–10 km)
+      ...(Q.get('horizon') === '1' ? { horizon: { heightAt, sea: 0, biomeAt, roads: { S, roadX, roadZ, halfWidth } } } : {}),   // ?horizon=1 : relief lointain (montagnes à 3–10 km)
+      ...(Q.get('surface') === '1' ? { surface: true } : {}),                // ?surface=1&wet=1&snowg=0 : sol mouillé / enneigé
       ...(Q.get('plan') === 'session' ? { plan: SESSION_PLAN, dayLengthSec: SESSION_CYCLE } : {}),   // ?plan=session : le jour court de Chaos Road et de Libre
       ...(Q.get('night') != null ? { nightLevel: +Q.get('night') } : {}), ...(Q.get('moonlight') != null ? { moonLight: +Q.get('moonlight') } : {}), ...(Q.get('moonh') != null ? { moonHeight: +Q.get('moonh') } : {}),
       style: Q.get('style') === 'flat' ? 'flat' : 'realistic', startHour: +(Q.get('hour') || 12), weather: Q.get('weather') || 'partly',
@@ -91,6 +92,8 @@ export default defineGame({
     }
     if (Q.get('biome')) sky.setBiome(Q.get('biome'));
     if (Q.get('draw')) sky.setDrawDistance(+Q.get('draw'));
+    if (Q.get('bow') != null) sky.setRainbow(+Q.get('bow'));
+    if (sky.surface && (Q.get('wet') != null || Q.get('snowg') != null)) sky.surface.set(+(Q.get('wet') || 0), +(Q.get('snowg') || 0));
     ctx.camera.fov = +(Q.get('fov') || 62); ctx.camera.updateProjectionMatrix();
     globalThis.__ready = false;
   },
@@ -99,7 +102,9 @@ export default defineGame({
     const cam = ctx.camera, look = Q.get('look');
     const ox = target.x, oz = target.z, oy = (world ? target.y : 0) + (+Q.get('h') || 1.7);
     cam.position.set(ox, oy, oz);
-    if (look === 'sun' || look === 'moon') {
+    if (look === 'anti') {                                                    // dos au soleil : pour voir l'arc-en-ciel (42° autour de ce point)
+      const v = sky.sunDir; cam.lookAt(cam.position.x - v.x * 100, cam.position.y + (+(Q.get('pitch') ?? 18)) * 1.7, cam.position.z - v.z * 100);
+    } else if (look === 'sun' || look === 'moon') {
       const v = look === 'sun' ? sky.sunDir : sky.moonDir;                       // direction (unitaire) VERS l'astre
       const dy = +(Q.get('dy') || 0);                                            // décalage en hauteur (degrés) : garder l'astre dans le tiers haut de l'image
       const el = Math.asin(Math.max(-1, Math.min(1, v.y))) + dy * Math.PI / 180, hz = Math.hypot(v.x, v.z) || 1;

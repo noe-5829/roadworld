@@ -72,6 +72,27 @@ La coque d'un `.glb` n'a qu'une face. `interior.js` ajoute une doublure (mêmes 
 ## Ombre
 Voitures, camions et bus : deux blocs invisibles (`shadow-proxy`, un maillage, 24 triangles) projettent l'ombre, et `paint`, `fixed`, `lamp` n'en projettent plus. Coupée à plus de 125 m et en vue intérieure. `spec.shadowProxy: false` rend l'ancienne ombre. Motos, chars, hélicos : inchangés.
 
+## Panne (`spec.breakdown: true`)
+À 0 PV la voiture n'explose pas : `v.broken = true`, moteur, nitro, saut et vol coupés, freinage jusqu'à l'arrêt, capot arraché, vitres fêlées, petit feu. Événement `vehicle:broken` `{vehicle}`. `v.repair()` la remet en route ; `v.condition().broken` donne l'état. Les tôles marquent dès un choc de 2,8 (4,5 sans l'option), creux ×1,5. `v.explode()` appelé directement explose toujours.
+
+## Armes clés en main (`arsenal.js`)
+`createArsenal(ctx, { targets: () => [véhicules], level })` puis `arsenal.update(dt, véhicule, { enabled, fire, next })` à chaque image : cycle rien → mitrailleuse → roquettes → canon, affichage des munitions, `dispose()`. Branchement dans Libre : `docs/requests/8-13-armes-libre.patch`.
+
+## Bus et ambulance (`assets/bibliotheque/transports/`)
+Entrées `transports` de `GLB_ENTRIES` (`yaw`, `size`, `tire`, `paint`, `glassOut`), mailles 2,2 fois plus grosses. Bus 7,4 × 2,5 × 3 m, repeint ; ambulance 4,9 × 2,2 × 2,5 m, livrée fixe. Le taxi de la bibliothèque n'est pas utilisé (tout jaune, sièges compris). Car scolaire (`SchoolBus`) : variante d'apparence du bus (`spec.variant: 'scolaire'`), tirée au sort pour 30 % des bus créés en `detail: 'low'` (trafic) ; absente du catalogue et des garages.
+
+## Carrosserie légère
+Tant qu'un véhicule est intact, `lite-paint` / `lite-fixed` (forme d'origine, non découpée, géométrie partagée par gabarit) remplacent les maillages fins ; bascule au premier choc, vitre fêlée, pièce arrachée ou brûlure, retour après réparation complète. `spec.lite: false` pour s'en passer. Tout code qui modifie directement `paint`/`fixed` d'un véhicule intact doit passer par ces mêmes états.
+
+## Compteurs et sièges (`interior.js`)
+Vitesse (|vitesse| / `maxRoad`) et état (PV / PV max, témoin vert, orange, rouge). Si `v.invulnerable` (le jeu compte les PV lui-même), le cadran d'état est masqué. `interior.update(…, speed01, state01)` est appelé par `v.update` : rien à faire côté jeu.
+
+## Pneus crevés et portières accrochées
+Choc de 10 à 22 près d'une roue : parfois un pneu crevé (`v.wheelsFlat`, roue écrasée, traction `v.pull` du même côté, `perfK` × 0,95). Choc de 8 à 18 près d'une portière : elle peut rester accrochée et battre ; le choc suivant l'arrache. `v.condition().wheelsFlat` ; `v.fix('wheels')`, `v.fix('parts')` et `v.repair()` réparent. Une roue perdue fait maintenant vraiment tirer la voiture (la ligne était commentée par erreur).
+
+## Version figée pour un trafic maison
+`staticVehicle(ctx, id, hex)` (`glb.js`) : forme d'origine d'un `.glb` (carrosserie, feux, roues), ou `null` tant qu'il charge. Utilisée par `games/goofy/traffic/` pour les citadines, sportives, taxis, bus, cars scolaires et ambulances, avec retour aux boîtes au-delà de 60 m (`THREE.LOD`). La police, les pick-up, camionnettes et camions gardent les boîtes. Petits chocs dans Chaos Road (`traffic.js`, `BUMP_MAX = 12` m/s d'écart) : en dessous, la voiture est repoussée, cabossée, vitres d'une teinte fêlée, et s'arrête 1,8 s ; au-dessus, elle explose comme avant. Le joueur ne subit rien.
+
 ## Loi de vol
 Décollage et adhérence : loi unique de `common/stunts/AGENT.md` (débattement `travel`, 0,12 m par défaut). Gravité : `realistic` et `explore` 14, `arcade` 30, `goofy` 32. Dégâts d'atterrissage à partir de 10 m/s d'arrivée relative au sol (`impulse = 2 + (landed − 10) × 0,7`).
 `explore` : conduite vive en monde ouvert (68 m/s sur route, sans nitro, `dmgMul` 0,5, PV ×2).

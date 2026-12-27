@@ -15,6 +15,7 @@ Prérequis : pip install playwright && playwright install chromium.
 Les fps mesurés ici sont ceux d'un rendu LOGICIEL : ils ne disent rien de la vitesse d'un MacBook M1.
 Les appels de rendu et les triangles (renderer.info), eux, ne dépendent pas du GPU : c'est la mesure fiable.
 """
+import subprocess
 import argparse, functools, json, os, platform, struct, sys, threading, time, datetime
 from http.server import ThreadingHTTPServer
 
@@ -141,7 +142,7 @@ INSTRUMENT = r"""
 """
 
 HARNESS = """<!doctype html><meta charset="utf-8"><title>harness modèles</title>
-<script src="/vendor/three/three.min.js"></script><script src="/vendor/three/GLTFLoader.js"></script>
+<script src="/vendor/three/three.min.js"></script><script src="/vendor/three/GLTFLoader.js"></script><script src="/vendor/meshopt/meshopt_decoder.js"></script>
 <script>
 const TEXKEYS = ['map','normalMap','emissiveMap','roughnessMap','metalnessMap','aoMap','alphaMap','bumpMap'];
 let R = null, SC = null, CAM = null;
@@ -151,7 +152,7 @@ function setup() {
 }
 window.loadModels = async (urls) => {
   if (!R) setup();
-  const L = new THREE.GLTFLoader(), out = [];
+  const L = new THREE.GLTFLoader(), out = []; L.setMeshoptDecoder(MeshoptDecoder);
   for (const u of urls) {
     const r = { url: u, ok: false };
     try {
@@ -1482,7 +1483,7 @@ def run_report(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('mode', choices=['pages', 'offline', 'models', 'report', 'soak', 'orphans', 'network', 'hitches', 'ground', 'all'])
+    ap.add_argument('mode', choices=['pages', 'offline', 'models', 'report', 'soak', 'orphans', 'network', 'hitches', 'ground', 'profil', 'all'])
     ap.add_argument('--game', help='soak/orphans : libre, goofy ou arcade ; hitches : liste séparée par des virgules')
     ap.add_argument('--phase', type=int, default=75, help='hitches : secondes par vitesse (défaut 75)')
     ap.add_argument('--minutes', type=float, default=30, help='soak : durée de la séance (défaut 30)')
@@ -1493,6 +1494,8 @@ def main():
     ap.add_argument('--keys', type=float, default=30, help='secondes de touches simulées (défaut 30)')
     a = ap.parse_args(); os.makedirs(RES, exist_ok=True)
     if a.mode in ('soak', 'orphans') and not a.game: ap.error('%s demande --game libre|goofy|arcade' % a.mode)
+    profil = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'common', 'render', 'profil-auto.py')]   # agent 9 : régressions de triangles
+    if a.mode == 'profil': sys.exit(subprocess.call(profil))
     for m in (['pages', 'offline', 'models', 'report'] if a.mode == 'all' else [a.mode]):
         {'pages': run_pages, 'offline': run_offline, 'models': run_models, 'report': run_report, 'soak': run_soak, 'orphans': run_orphans, 'network': run_network, 'hitches': run_hitches, 'ground': run_ground}[m](a)
 

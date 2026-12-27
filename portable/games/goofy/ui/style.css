@@ -68,22 +68,6 @@ body { font-family: var(--rw-font-text); }
 .hud--goofy .g-top .h-cash { font-size: calc(var(--u) * 2.4); }
 
 
-/* page de triche : un panneau par-dessus le jeu (ouvert par cheats.html ou par l'entrée « Triche » des réglages) */
-#cheats { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; background: rgba(13, 15, 14, .82); overflow: auto; padding: calc(var(--u) * 2); }
-#cheats[hidden] { display: none; }
-#cheats main { width: min(calc(var(--u) * 58), 100%); display: grid; gap: calc(var(--u) * 1.2); }
-#cheats h1 { margin: 0; font: 400 calc(var(--u) * 3.4)/1 var(--rw-font-pixel); text-transform: uppercase; color: var(--rw-accent); text-shadow: var(--rw-text-outline); }
-#cheats .lead { margin: 0; font: 400 calc(var(--u) * 1.15)/1.3 var(--rw-font-text); color: var(--rw-paper); }
-#cheats .card { background: var(--rw-surface); border: var(--rw-outline) solid var(--rw-ink); box-shadow: var(--rw-shadow); padding: calc(var(--u) * 1.2); display: grid; gap: calc(var(--u) * .8); color: var(--rw-paper); }
-#cheats .card h2 { margin: 0; font: 400 calc(var(--u) * 1.4)/1 var(--rw-font-pixel); text-transform: uppercase; color: var(--rw-accent); }
-#cheats .row { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .6); align-items: center; }
-#cheats .val { font: 400 calc(var(--u) * 2.2)/1 var(--rw-font-pixel); color: var(--rw-money); text-shadow: var(--rw-text-outline); min-width: calc(var(--u) * 14); }
-#cheats input[type=range] { width: 100%; accent-color: var(--rw-accent); height: calc(var(--u) * 2); }
-#cheats label.chk { display: flex; gap: calc(var(--u) * .8); align-items: center; font: 400 calc(var(--u) * 1.15)/1.2 var(--rw-font-text); cursor: pointer; }
-#cheats label.chk input { width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); accent-color: var(--rw-accent); }
-#cheats .stuff { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 15), 1fr)); gap: calc(var(--u) * .5); }
-#cheats .msg { font: 400 calc(var(--u) * 1)/1.3 var(--rw-font-text); color: var(--rw-paper); min-height: 1.3em; }
-
 /* progression sous la boutique, concession de voitures, étoiles de police discrètes */
 #pgr { margin-top: calc(var(--u) * .7); padding-top: calc(var(--u) * .6); border-top: 2px solid var(--rw-ink); display: grid; gap: calc(var(--u) * .35); font: 400 calc(var(--u) * .85)/1.2 var(--rw-font-text); font-variant-ligatures: none; color: var(--rw-paper); }
 #pgr kbd { min-width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); font-size: calc(var(--u) * .75); margin-right: calc(var(--u) * .3); }
@@ -103,16 +87,22 @@ body { font-family: var(--rw-font-text); }
 /* le panneau « Boutique » de l'écran de jeu est remplacé par l'onglet Boutique du menu Échap (shop/shop.js) */
 #gshop { display: none !important; }
 
-/* page de triche : défile depuis le haut (au lieu de couper le haut quand le contenu est trop grand) ; cases à cocher dans le style du jeu */
-#cheats { place-items: start center; }
-#cheats main { margin-block: auto; }
-#cheats .chk { display: flex; align-items: center; gap: calc(var(--u) * .9); cursor: pointer; font: 400 calc(var(--u) * 1.5)/1.2 var(--rw-font-text); color: var(--rw-paper); }
-#cheats .chk input[type=checkbox] { appearance: none; -webkit-appearance: none; margin: 0; flex: 0 0 auto; width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); background: var(--rw-night); border: var(--rw-outline) solid var(--rw-ink); box-shadow: inset 2px 2px 0 rgba(255,255,255,.18); cursor: pointer; display: grid; place-items: center; }
-#cheats .chk input[type=checkbox]:checked { background: var(--rw-accent); box-shadow: inset 2px 2px 0 rgba(255,255,255,.4); }
-#cheats .chk input[type=checkbox]:checked::after { content: ''; width: 55%; height: 30%; border-left: calc(var(--u) * .5) solid var(--rw-ink); border-bottom: calc(var(--u) * .5) solid var(--rw-ink); transform: translateY(-15%) rotate(-45deg); }
-#cheats .chk input[type=checkbox]:focus-visible { outline: 3px dashed var(--rw-paper); outline-offset: 2px; }
-
 /* Accueil sans panneaux (demande de Noé, 13 déc.) : le titre, Jouer, Réglages. Les commandes et la boutique sont dans le menu Échap, la progression aussi. */
 #start { grid-template-columns: minmax(0, 1fr); }
 #cmds, #pgcard { display: none; }
 #side { position: fixed; right: calc(var(--u) * 2); bottom: calc(var(--u) * 2); padding: 0; }
+
+/* la phrase sous le titre est retirée (Noé : « inutile que ce soit marqué ») */
+#mid .tag { display: none; }
+
+/* triches : le cadre, les onglets et le défilement viennent de common/ui/screens.css ; ici seulement le contenu */
+#cheats { z-index: 55; }
+#cheats .m-pane { display: flex; flex-direction: column; gap: calc(var(--u) * 2); }
+#cheats .m-val { font: 400 calc(var(--u) * 2) / 1 var(--rw-font-pixel); color: var(--rw-money); text-shadow: var(--rw-text-outline); min-width: calc(var(--u) * 14); }
+#cheats .rw-tabs { align-items: center; }
+#cheats .rw-range { flex: 0 0 auto; width: 100%; }
+#cheats .m-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 15), 1fr)); gap: calc(var(--u) * .6); }
+#cheats .rw-foot { justify-content: flex-start; align-items: center; }
+#cheats .m-msg { margin: 0; font: 400 calc(var(--u) * 1.3) / 1.3 var(--rw-font-text); }
+/* sur l'accueil, « Touches » ouvrait la Pause : la liste des commandes reste dans le menu Échap */
+body:has(#start:not([hidden]):not(.gone)) .rw-settings .rw-tabs--gap { display: none; }

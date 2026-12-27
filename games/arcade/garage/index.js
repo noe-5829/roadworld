@@ -1,6 +1,6 @@
-// Garage (véhicules : acheter, peindre, améliorer) et choix du personnage (fiches). Utilise ui.garage et ui.card.
+// Garage (véhicules : acheter, peindre, améliorer) avec ui.garage ; choix du personnage dans characters.js.
 import { VEHICLES, VEHICLE_BY_ID, statsOf, UPGRADE_MAX, upgradePrice, RARITY_NAME } from '../data/vehicles.js';
-import { CHARACTERS } from '../data/characters.js';
+import { showCharacters } from './characters.js';
 
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 export function createGarage(S, stage) {
@@ -52,22 +52,8 @@ export function createGarage(S, stage) {
       });
     },
     openCharacters({ onBack }) {
-      begin();
-      const mk = () => CHARACTERS.map((c) => { const own = !!S.save.chars[c.id]; return { id: c.id, name: own ? c.name : (c.price == null ? c.name + ' (secret)' : `${c.name} · ${c.price} $`), rarity: c.rarity, stats: c.stats, canvas: stage.canvas, _c: c }; });
-      let list = mk(); const idx = Math.max(0, CHARACTERS.findIndex((c) => c.id === S.save.selChar));
-      const sh = (c) => stage.showPerson(c.look);
-      sh(CHARACTERS[idx]);
-      const card = ui.card.show({
-        items: list, index: idx,
-        onSelect: (it, i) => {
-          const c = CHARACTERS[i]; sh(c);
-          if (S.save.chars[c.id]) { S.save.selChar = c.id; S.ctx.save.set('p', S.save); S.applyPerk(); ui.toast(`${c.name} choisi`, { kind: 'good' }); return; }
-          if (c.price == null) { ui.toast('Ce personnage secret se débloque avec un easter egg.', { kind: 'info', duration: 3000 }); return; }
-          if (!S.econ.spend(c.price)) { ui.toast('Pas assez d\'argent.', { kind: 'bad' }); return; }
-          S.save.chars[c.id] = 1; S.save.selChar = c.id; S.ctx.save.set('p', S.save); S.applyPerk(); ui.toast(`${c.name} débloqué !`, { kind: 'good' }); card.update(mk()); showCash();
-        },
-        onBack: () => { stop(); card.close && card.close(); onBack && onBack(); },
-      });
+      open = true; stage.ensure();
+      showCharacters(S, stage, () => { stop(); onBack && onBack(); });
     },
     tick(dt) { if (open) stage.render(dt); },
     stop, rarityName: RARITY_NAME,

@@ -4,6 +4,16 @@ import { icon } from './icons.js';
 import { createStars } from './stars.js';
 import { createOdometer } from './money.js';
 
+// Aide « touches » : « Z/S avancer · Espace frein · … » (3 au moins) devient des pastilles touche + action. Tout autre texte reste tel quel.
+const KEY = /^((?:Échap|Espace|Maj|Tab|Entrée|ZQSD|[A-Z0-9])(?:\/(?:Maj|[A-Z0-9]))*) (.+)$/;
+function parseKeys(text) {
+  let rest = String(text), title = '';
+  const m = /^([^:·]{2,20}) : (.+)$/.exec(rest);
+  if (m) { title = m[1]; rest = m[2]; }
+  const keys = rest.split(' · ').map((part) => KEY.exec(part));
+  return keys.length >= 3 && keys.every(Boolean) ? { title, keys: keys.map((k) => [k[1], k[2]]) } : null;
+}
+
 const LAYOUT_THEME = { arcade: 'arcade', libre: 'libre', goofy: 'goofy' };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** Égalité structurelle : objets et tableaux champ par champ ; nœuds DOM et fonctions par identité. */
@@ -127,7 +137,17 @@ export function createHud(ctx) {
     },
     ammo(v) { const a = refs.ammo; if (!a) return; a.hidden = v == null; if (v != null) setText(a, typeof v === 'object' ? `${v.mag} / ${v.total}` : v); },
     nitro(v) { const n = refs.nitro; if (!n) return; n.hidden = v == null; if (v != null) setVar(n.lastChild.firstChild, '--v', clamp(Number(v), 0, 1).toFixed(3)); },
-    hint(v) { const e = refs.hint; if (!e) return; e.hidden = !v; if (v) setText(e, v); },
+    hint(v) {
+      const e = refs.hint; if (!e) return; e.hidden = !v;
+      if (!v || e._raw === v) return;
+      e._raw = v;
+      const p = parseKeys(v);
+      e.classList.toggle('is-keys', !!p);
+      if (!p) { e.textContent = v; return; }
+      e.textContent = '';
+      if (p.title) e.append(h('b', { class: 'h-key-title', text: p.title }));
+      for (const [k, label] of p.keys) e.append(h('span', { class: 'h-key' }, h('kbd', { text: k }), h('span', { text: label })));
+    },
     slots(list) {
       const box = refs.slots; if (!box) return;
       list = Array.isArray(list) ? list : [];

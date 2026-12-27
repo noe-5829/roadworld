@@ -32,11 +32,7 @@ export function installDamage(R) {
     const L = tpl.layers.fixed, it = R.deformer.items[1], c = new THREE.Color().set(state === 'ok' && tpl.glassHex !== undefined ? tpl.glassHex : GLASS_COL[state]).convertSRGBToLinear();
     for (const r of L.regions.get('glass') || []) {
       const col = R.meshes.fixed.geometry.attributes.color;
-      for (let i = r.start; i < r.start + r.count; i++) {
-        // fêlé : mosaïque de facettes claires et sombres (visible de loin), pas une teinte uniforme
-        const t = (i / 3) | 0, h = Math.sin(t * 12.9898 + 4.1414) * 43758.5453, f = state === 'cracked' ? 0.55 + 0.9 * (h - Math.floor(h)) : 1;
-        col.setXYZ(i, Math.min(1, c.r * f), Math.min(1, c.g * f), Math.min(1, c.b * f));
-      }
+      for (let i = r.start; i < r.start + r.count; i++) col.setXYZ(i, c.r, c.g, c.b);   // une seule teinte, fêlées comprises (demande de Noé)
       col.needsUpdate = true;
     }
   }
@@ -50,13 +46,14 @@ export function installDamage(R) {
     if (tag.startsWith('bumper')) return [B([0, 0, 0], [W2 * 0.8, 0.2, 0.18], 0x15171a), B([0, 0.02, 0.05], [W2 * 0.7, 0.08, 0.1], 0x8d9499)];
     return [B([0, 0, 0], [0.16, 0.12, 0.08], 0x15171a)];                                   // rétroviseur
   }
-  function detachGlb(tag, push, power) {
+  function detachGlb(tag, push, power, hanging) {
     if (v.parts[tag] === false || !tpl.anchors[tag]) return false;
     const a2 = assemble(debrisParts(tag), THREE), geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(a2.pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(a2.nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(a2.col, 3));
     geo.computeBoundingSphere();
     const g = new THREE.Group(), m = new THREE.Mesh(geo, R.mats.fixed); m.castShadow = true; g.add(m);
     const a = tpl.anchors[tag]; v.group.updateMatrixWorld(true);
+    if (hanging) { g.position.set(a[0], a[1], a[2]); hang(tag, g, [geo]); v.parts[tag] = false; return true; }
     g.position.copy(v.group.localToWorld(tmpC.set(a[0], a[1], a[2]))); g.quaternion.copy(v.group.getWorldQuaternion(tmpQ)); if (tag.endsWith('_l')) g.rotateY(Math.PI);
     ctx.scene.add(g);
     tmpB.set(a[0], a[1], a[2]).sub(center).normalize().applyQuaternion(v.group.getWorldQuaternion(tmpQ));
@@ -64,8 +61,8 @@ export function installDamage(R) {
     R.bits.push({ obj: g, geos: [geo], vel: new THREE.Vector3(s.vx * 0.8 + tmpB.x * k, 3 + Math.random() * 5 * (power || 1), s.vz * 0.8 + tmpB.z * k), spin: new THREE.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9), age: 0, still: false });
     trimBits(); v.parts[tag] = false; return true;
   }
-  function detach(tag, push, power) {
-    if (tpl.glb) return detachGlb(tag, push, power);
+  function detach(tag, push, power, hanging) {
+    if (tpl.glb) return detachGlb(tag, push, power, hanging);
     const parts = [];
     for (const [li, name] of R.layerNames.entries()) {
       const meshes = R.meshes[name], it = R.deformer.items[li];
@@ -89,6 +86,7 @@ export function installDamage(R) {
       const m = new THREE.Mesh(geo, R.meshes[name].material); m.castShadow = name === 'paint'; g.add(m);
     }
     for (const { li, r } of parts) R.deformer.kill(li, r.start, r.count, cx, cy, cz);
+    if (hanging) { g.position.set(cx, cy, cz); hang(tag, g, geos); v.parts[tag] = false; return true; }
     v.group.updateMatrixWorld(true);
     g.position.copy(v.group.localToWorld(tmpC.set(cx, cy, cz))); g.quaternion.copy(v.group.getWorldQuaternion(tmpQ));
     ctx.scene.add(g);
@@ -105,7 +103,9 @@ export function installDamage(R) {
   function loseWheel(i, push) {
     const w = R.wheels[i]; if (!w || w.lost) return false;
     w.lost = true; w.pivot.visible = false; v.wheelsLost++;
-    { const sg = R.sag; sg.tr += (w.x < 0 ? 1 : -1) * 0.06; sg.tp += (w.front ? -0.045 : 0.035); sg.ty -= 0.07; }                // la caisse s'affaisse v.pull = (v.pull || 0) + (w.x < 0 ? 0.28 : -0.28) * (w.front ? 1 : 0.5);
+    if (w.flat) setFlat(w, false);
+    { const sg = R.sag; sg.tr += (w.x < 0 ? 1 : -1) * 0.06; sg.tp += (w.front ? -0.045 : 0.035); sg.ty -= 0.07; }                // la caisse s'affaisse
+    v.pull = (v.pull || 0) + (w.x < 0 ? 0.28 : -0.28) * (w.front ? 1 : 0.5);                                                     // et la voiture tire de ce côté
     const g = new THREE.Group(), m = new THREE.Mesh(w.mesh.geometry, w.mesh.material); g.add(m);
     v.group.updateMatrixWorld(true);
     g.position.copy(v.group.localToWorld(tmpC.set(w.x, w.r, w.z))); g.quaternion.copy(v.group.getWorldQuaternion(tmpQ)); ctx.scene.add(g);
@@ -113,6 +113,47 @@ export function installDamage(R) {
     R.bits.push({ obj: g, geos: null, vel: new THREE.Vector3(s.vx * 0.9 + tmpB.x * (push || 3), 4 + Math.random() * 4, s.vz * 0.9 + tmpB.z * (push || 3)), spin: new THREE.Vector3(side * 14, (Math.random() - 0.5) * 4, 0), age: 0, still: false });
     trimBits(); return true;
   }
+
+  // pneu crevé : roue écrasée, posée au sol, la voiture tire de ce côté. `on:false` répare.
+  function setFlat(w, on) {
+    if (!!w.flat === on || (on && w.lost)) return false;
+    w.flat = on; const k = on ? 1 : -1, side = w.x < 0 ? 1 : -1;
+    w.pivot.scale.y = on ? 0.72 : 1; w.pivot.position.y -= k * w.r * 0.28;
+    v.wheelsFlat += k; v.pull = (v.pull || 0) + k * side * 0.06 * (w.front ? 1 : 0.5);
+    R.sag.tr += k * side * 0.022; R.sag.tp += k * (w.front ? -0.016 : 0.012);
+    if (v.wheelsFlat <= 0 && !v.wheelsLost) v.pull = 0;
+    return true;
+  }
+  // portière qui pend : la pièce reste accrochée par sa charnière avant au lieu de s'envoler ; elle tombe au choc suivant.
+  function hang(tag, obj, geos) {
+    const box = new THREE.Box3();
+    for (const g of geos) { g.computeBoundingBox(); box.union(g.boundingBox); }
+    const pivot = new THREE.Group(), side = obj.position.x < 0 ? -1 : 1;
+    pivot.position.set(obj.position.x + side * 0.04, obj.position.y - 0.05, obj.position.z + box.min.z);
+    obj.position.set(0, 0, -box.min.z); pivot.add(obj); v.group.add(pivot);
+    R.hang[tag] = { pivot, obj, geos, side, a: 0.35, va: 2.5 };
+  }
+  function dropHanging(tag, push, keep) {
+    const h = R.hang[tag]; if (!h) return false;
+    delete R.hang[tag]; v.group.remove(h.pivot);
+    if (!keep) { for (const g of h.geos) g.dispose(); return true; }
+    v.group.updateMatrixWorld(true);
+    const g = h.obj; g.position.copy(v.group.localToWorld(tmpC.copy(h.pivot.position))); g.quaternion.copy(v.group.getWorldQuaternion(tmpQ)); ctx.scene.add(g);
+    tmpB.set(h.side, 0, 0).applyQuaternion(g.quaternion);
+    const s = v.state, k = push || 4;
+    R.bits.push({ obj: g, geos: h.geos, vel: new THREE.Vector3(s.vx * 0.8 + tmpB.x * k, 2 + Math.random() * 3, s.vz * 0.8 + tmpB.z * k), spin: new THREE.Vector3((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8), age: 0, still: false });
+    trimBits(); return true;
+  }
+  R.hang = {};
+  R.swingDoors = function swingDoors(dt) {
+    for (const tag in R.hang) {
+      const h = R.hang[tag], open = 0.3 + Math.min(0.55, Math.abs(v.state.speed) / 45);        // le vent l'ouvre davantage
+      h.va += ((open - h.a) * 30 - h.va * 3 + v.state.steer * h.side * Math.abs(v.state.speed) * 0.25) * dt;
+      h.a += h.va * dt;
+      if (h.a < 0.06) { h.a = 0.06; h.va = Math.abs(h.va) * 0.5; } else if (h.a > 1.15) { h.a = 1.15; h.va = -Math.abs(h.va) * 0.5; }
+      h.pivot.rotation.y = h.side * h.a;
+    }
+  };
 
   function startFire(base) {
     const size = base * clamp(tpl.dims.height / 1.2, 1, 1.35);     // véhicules hauts : sinon le toit cache les flammes
@@ -131,6 +172,18 @@ export function installDamage(R) {
   }
   function lampsOff() { R.lampsForced = true; }
 
+  // Panne (spec.breakdown:true) : à 0 PV la voiture ne saute pas, elle reste là, moteur coupé, jusqu'à v.repair() (remorquage à la charge du jeu).
+  const breakable = !!(v.options && v.options.breakdown);
+  function breakDown() {
+    if (v.broken || v.destroyed) return;
+    v.broken = true; v.hp = 0;
+    detach('hood', 4); setGlass('cracked');
+    R.deformer.push(0, tpl.dims.height * 0.6, tpl.dims.zFront + 0.5, 0, -0.3, 1, 1.0, R.maxDepth * 0.8); v.dent = R.deformer.total;
+    refreshHealth();
+    ctx.events.emit('vehicle:broken', { vehicle: v });
+  }
+  function die(power) { if (breakable) breakDown(); else v.explode(power); }
+
   v.damage = function damage(info) {
     if (!info) return;
     const impulse = info.impulse || 0;
@@ -144,8 +197,8 @@ export function installDamage(R) {
     if (tmpN.lengthSq() < 1e-6) tmpN.copy(center).sub(tmpP);
     tmpN.y *= 0.5; tmpN.normalize();
     if (tmpN.dot(tmpC.copy(center).sub(tmpP)) < 0) tmpN.negate();            // toujours vers l'intérieur : jamais de bosse qui sort
-    const depth = clamp((0.03 + impulse * 0.007) * sizeK, 0.04, R.maxDepth), radius = clamp((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
-    if (impulse < 4.5 && !info.force) { /* petit choc : étincelles seulement, jamais de creux timide */ } else
+    const depth = clamp((0.03 + impulse * 0.007) * sizeK * (breakable ? 1.5 : 1), 0.04, R.maxDepth), radius = clamp((0.42 + impulse * 0.016) * sizeK, 0.45, 1.1);
+    if (impulse < (breakable ? 2.8 : 4.5) && !info.force) { /* petit choc : étincelles seulement, jamais de creux timide */ } else
     if (!v.destroyed || info.force) R.deformer.push(tmpP.x, tmpP.y, tmpP.z, tmpN.x, tmpN.y, tmpN.z, radius, depth);
     v.dent = R.deformer.total;
     const wp = v.group.localToWorld(tmpC.copy(tmpP));
@@ -158,24 +211,28 @@ export function installDamage(R) {
     }
     // éléments qui se détachent : proches du choc et choc violent
     if (impulse > 8) for (const tag of DETACH) {
-      const pc = partCenters[tag]; if (!pc || v.parts[tag] === false) continue;
-      if (pc.distanceTo(tmpP) < radius * 1.5 + 0.4 && Math.random() < clamp((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15);
+      const pc = partCenters[tag]; if (!pc || (v.parts[tag] === false && !R.hang[tag])) continue;
+      if (pc.distanceTo(tmpP) >= radius * 1.5 + 0.4) continue;
+      if (R.hang[tag]) dropHanging(tag, 2 + impulse * 0.15, true);                         // déjà accrochée : ce choc l'arrache
+      else if (Math.random() < clamp((impulse - 7) * 0.05, 0, 0.7)) detach(tag, 2 + impulse * 0.15, 1, tag.startsWith('door') && impulse < 18);
     }
     if (impulse > 9 && R.glassState === 'ok' && Math.random() < 0.7) setGlass('cracked');
+    if (impulse > 10 && impulse <= 22) for (const w of R.wheels) if (!w.lost && !w.flat && Math.hypot(w.x - tmpP.x, w.z - tmpP.z) < 1.4 && Math.random() < 0.4) { if (setFlat(w, true)) refreshHealth(); break; }
     if (impulse > 22) for (let i = 0; i < R.wheels.length; i++) { const w = R.wheels[i]; if (Math.hypot(w.x - tmpP.x, w.z - tmpP.z) < 1.4 && Math.random() < 0.45) { loseWheel(i, 2 + impulse * 0.1); break; } }
     // points de vie
     if (info.hp !== false && !v.invulnerable && !v.destroyed) {
       const loss = Math.max(0, impulse - 3.5) * 1.7 * v.damageScale * (v.P.dmgMul ?? 1) * (1.3 - 0.14 * v.stats.protection);
-      if (loss > 0) { v.hp = Math.max(0, v.hp - loss); refreshHealth(); if (v.hp <= 0) v.explode(info.power); }
+      if (loss > 0) { v.hp = Math.max(0, v.hp - loss); refreshHealth(); if (v.hp <= 0) die(info.power); }
     }
   };
 
   /** Seuils de santé : flammes sur le capot, puis explosion. */
   function refreshHealth() {
     const ratio = v.hp / v.maxHp;
-    v.perfK = (ratio >= 0.35 ? 1 : 0.72 + ratio / 0.35 * 0.28) * Math.pow(0.88, v.wheelsLost);
+    v.perfK = (ratio >= 0.35 ? 1 : 0.72 + ratio / 0.35 * 0.28) * Math.pow(0.88, v.wheelsLost) * Math.pow(0.95, v.wheelsFlat);
     if (v.destroyed) return;
-    if (ratio < 0.4) startFire(1.15 + (0.4 - ratio) * 3.2);
+    if (v.broken) startFire(0.9);                                    // en panne : un petit feu sous le capot
+    else if (ratio < 0.4) startFire(1.15 + (0.4 - ratio) * 3.2);
     else if (R.flame) { R.flame.stop(); R.flame = null; }
   }
   R.refreshHealth = refreshHealth;
@@ -188,17 +245,18 @@ export function installDamage(R) {
     if (info.point) v.damage({ point: info.point, normal: info.normal, impulse: clamp(4.5 + hp * 0.12, 4.5, 14), hp: false });
     refreshHealth();
     if (ctx.events) ctx.events.emit('vehicle:hurt', { vehicle: v, amount: before - v.hp, source: info.source, weapon: info.weapon });
-    if (v.hp <= 0) v.explode();
+    if (v.hp <= 0) die();
     return before - v.hp;
   };
 
   v.explode = function explode(power = 1) {
     if (v.destroyed) return;
-    v.destroyed = true; v.hp = 0; v.perfK = 0.4;
+    v.destroyed = true; v.broken = false; v.hp = 0; v.perfK = 0.4;
     v.group.updateMatrixWorld(true);
     const wp = v.group.localToWorld(tmpC.copy(center)).clone();
     fx.explosion(wp, clamp(power * (0.8 + tpl.dims.length / 9), 0.8, 2.2), { style: v.style === 'voxel' ? 'cubes' : 'normal' });
     fx.debris(wp, [v.color, 0x15171a, 0x9aa5a0, 0xfad24c], 18, { style: v.style === 'voxel' ? 'cubes' : 'shards', speed: 9, size: 1.1 });
+    for (const tag in R.hang) dropHanging(tag, 6, true);
     for (const tag of ['hood', 'door_l', 'door_r', 'mirror_l', 'mirror_r']) if (Math.random() < 0.85) detach(tag, 6, 1.4);
     if (Math.random() < 0.6) detach('bumper_f', 5); if (Math.random() < 0.5) detach('bumper_r', 5);
     const n = 1 + (Math.random() < 0.5 ? 1 : 0); for (let k = 0; k < n; k++) loseWheel((Math.random() * R.wheels.length) | 0, 5);
@@ -213,6 +271,7 @@ export function installDamage(R) {
   v.repair = function repair(amount = v.maxHp) {
     const before = v.hp;
     v.hp = Math.min(v.maxHp, v.hp + amount);
+    if (v.hp > 0) v.broken = false;
     if (v.hp >= v.maxHp * 0.999 && (before < v.maxHp || v.dent > 0 || v.destroyed)) fullReset();
     else if (v.hp > before) { R.deformer.relax(clamp((v.hp - before) / Math.max(1, v.maxHp - before), 0, 1) * 0.9); v.dent = R.deformer.total; refreshHealth(); }
   };
@@ -220,9 +279,10 @@ export function installDamage(R) {
     for (const it of R.deformer.items) { it.dead.fill(0); }
     R.deformer.relax(1);
     for (const b of R.bits) freeBit(b); R.bits.length = 0;
-    for (const w of R.wheels) { w.lost = false; w.pivot.visible = true; }
+    for (const tag in R.hang) dropHanging(tag, 0, false);
+    for (const w of R.wheels) { setFlat(w, false); w.lost = false; w.pivot.visible = true; }
     Object.assign(R.sag, { tp: 0, tr: 0, ty: 0 });
-    v.wheelsLost = 0; v.pull = 0; v.destroyed = false; v.perfK = 1; v.dent = 0; R.lampsForced = false; R.exploded = false;
+    v.wheelsLost = 0; v.pull = 0; v.destroyed = false; v.broken = false; v.perfK = 1; v.dent = 0; R.lampsForced = false; R.exploded = false;
     for (const tag of DETACH) v.parts[tag] = true;
     setGlass('ok'); setBurn(0);
     if (R.flame) { R.flame.stop(); R.flame = null; }
@@ -233,9 +293,11 @@ export function installDamage(R) {
   v.fix = function fix(what = 'all') {
     if (what === 'all') { const c = v.condition(); v.repair(v.maxHp); return { all: true, before: c }; }
     const done = [];
-    if (what === 'wheels') { for (const w of R.wheels) if (w.lost) { w.lost = false; w.pivot.visible = true; v.wheelsLost = Math.max(0, v.wheelsLost - 1); done.push('roue'); } v.pull = 0; Object.assign(R.sag, { tp: 0, tr: 0, ty: 0 }); refreshHealth(); }
+    if (what === 'wheels') { for (const w of R.wheels) if (setFlat(w, false)) done.push('pneu');
+      for (const w of R.wheels) if (w.lost) { w.lost = false; w.pivot.visible = true; v.wheelsLost = Math.max(0, v.wheelsLost - 1); done.push('roue'); } v.pull = 0; Object.assign(R.sag, { tp: 0, tr: 0, ty: 0 }); refreshHealth(); }
     else if (what === 'parts') {
       for (const tag of DETACH) if (v.parts[tag] === false) {
+        dropHanging(tag, 0, false);
         if (!tpl.glb) for (const [li, name] of R.layerNames.entries()) for (const r of tpl.layers[name].regions.get(tag) || []) R.deformer.revive(li, r.start, r.count);
         v.parts[tag] = true; done.push(tag);
       }
@@ -248,12 +310,12 @@ export function installDamage(R) {
   };
   /** État de la voiture pour l'écran de réparation. */
   v.condition = function condition() {
-    return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R.glassState, burning: !!R.flame, burn: R.burn, destroyed: v.destroyed };
+    return { hp: v.hp, maxHp: v.maxHp, hp01: v.hp / v.maxHp, dent: v.dent, wheelsLost: v.wheelsLost, wheelsFlat: v.wheelsFlat, partsLost: DETACH.filter((t) => v.parts[t] === false), glass: R.glassState, burning: !!R.flame, burn: R.burn, destroyed: v.destroyed, broken: v.broken };
   };
   /** Prix de la remise à neuf (prix par défaut modifiables). */
   v.repairCost = function repairCost(prices) {
     const p = { hp: 2, wheel: 80, part: 40, glass: 30, dent: 60, ...(prices || {}) }, c = v.condition();
-    return Math.round((v.maxHp - v.hp) * p.hp + c.wheelsLost * p.wheel + c.partsLost.length * p.part + (c.glass !== 'ok' ? p.glass : 0) + Math.min(1, c.dent / 0.4) * p.dent);
+    return Math.round((v.maxHp - v.hp) * p.hp + c.wheelsLost * p.wheel + (c.wheelsFlat || 0) * p.wheel * 0.4 + c.partsLost.length * p.part + (c.glass !== 'ok' ? p.glass : 0) + Math.min(1, c.dent / 0.4) * p.dent);
   };
   v.reset = function reset(p) {
     fullReset();

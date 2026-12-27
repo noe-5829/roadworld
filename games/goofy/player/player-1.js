@@ -59,10 +59,12 @@ export function applyCamMode() {
 
 export const kk = {};
 export function setMode(m) { // 0 conduite, 1 vol, 2 turbo
-  if (m === 0 && GS.cheat.fly && !GS.onFoot && !GS.gameOver) m = 1;               // triche « vol permanent » : on ne repose plus jamais les roues
+  if (veh.kind === 'heli' && (m !== 0 || GS.flying || GS.dashing)) { if (m !== 0) showHint('L’hélico vole déjà : Espace monte, S descend', 1800); m = 0; if (!GS.flying && !GS.dashing) return; }
+  else if (m === 0 && veh.kind !== 'heli' && GS.cheat.fly && !GS.onFoot && !GS.gameOver) m = 1;               // triche « vol permanent » : on ne repose plus jamais les roues
   if (m !== 0 && ((GS.CITY.locksMode() && !GS.cheat.fly) || GS.onFoot || GS.gameOver)) return;     // en ville, à pied ou détruit : conduite normale uniquement
   const nf = m === 1, nd = m === 2;
   if (nf === GS.flying && nd === GS.dashing) return;
+  if (!nf && GS.flying && !GS.cheat.fly && GS.CITY.locksMode() && (veh.state.alt || 0) > 2) { softLanding = true; showHint('Vol interdit en ville : atterrissage en douceur', 2800); }      // sans ça, la voiture tombait comme une pierre
   GS.flying = nf; GS.dashing = nd; P.vy = 0;
   if (GS.flying) P.ay = surfaceAt(P.x, P.z) + P.alt + 3;
   setR(GS.viewR());                                     // même rayon en vol et en turbo : le budget de rendu (350 appels) l'impose
@@ -93,6 +95,8 @@ GS.panelMode = 0;
 
 // Commandes classiques : Z / ↑ avancer, S / ↓ reculer-freiner, Q / ← gauche, D / → droite (en voiture comme à pied).
 // Touches spéciales de Goofy : A croisière, Tab nitro, Espace drift/monter, E vol (re-appuie : retour), R turbo (re-appuie : retour), X conduite normale.
+let fromFlight = 0;                                        // > 0 : on redescend d'un vol (cascades suspendues)
+let softLanding = false;                                    // le vol vient d'être coupé par une ville : descente limitée à 7 m/s
 // Z Q S D conduisent. Les flèches font les figures en l'air ; au sol (ou à pied) elles ne servent qu'en secours, comme Z Q S D.
 const arrowsDrive = () => GS.onFoot || GS.flying || GS.dashing || !!(veh && veh.state && veh.state.onGround);
 GS.isFwd = () => host.ctx.input.down('accelerate') || (arrowsDrive() && host.ctx.input.down('trickUp'));
@@ -106,7 +110,7 @@ export function pollInput() {
   if (!GS.started) { if (inp.pressed('confirm')) $('play').click(); return; }
   if (GS.gameOver) { if (inp.pressed('confirm')) GS.respawn(); return; }       // voiture détruite : Entrée pour repartir
   for (let i = 0; i < 10; i++) if (inp.pressed('shop' + i)) { GS.buyShop((i + 9) % 10); return; }          // 1…9 puis 0 = dixième article
-  if (GS.cheat.fly && !GS.flying && !GS.onFoot) setMode(1);
+  if (GS.cheat.fly && !GS.flying && !GS.onFoot && veh.kind !== 'heli') setMode(1);
   if (inp.pressed('cruise')) GS.cruise = !GS.cruise;
   if (inp.pressed('brake') && !GS.flying && !GS.dashing) GS.cruise = false;
   if (inp.pressed('normal')) setMode(0);
@@ -115,7 +119,7 @@ export function pollInput() {
   if (inp.pressed('garage')) GS.toggleGarage();
   if (inp.pressed('upgrade')) GS.buyUpgrade();           // voiture améliorée d'une étape
   if (inp.pressed('view')) { GS.camMode = (GS.camMode + 1) % 3; applyCamMode(); }
-  if (inp.pressed('dismount')) GS.toggleCar();           // descendre de la voiture / y remonter
+  if (inp.pressed('dismount')) { if (veh.kind === 'heli' && !GS.onFoot) landHeli(); GS.toggleCar(); }           // descendre de la voiture / y remonter
   if (inp.pressed('recall')) GS.callCar();               // rappeler la voiture (ou en recevoir une neuve)
 }
 
@@ -181,7 +185,7 @@ export const modelColor = id => (id === 'evo' ? OWN[GS.evo].color : vehicleInfo(
 GS.carAttachments = [];                                  // objets accrochés à la voiture (canon, prise d'air) : f(véhicule) les repose sur le nouveau modèle
 
 function makeVehicle(id) {
-  const v = createVehicle(ctx, { model: realModel(id), style: 'lowpoly', physics: 'goofy', detail: 'high', halos: true, color: modelColor(id), world });
+  const v = createVehicle(ctx, { model: realModel(id), style: 'lowpoly', physics: 'goofy', detail: 'normal', halos: true, color: modelColor(id), world });
   v.world = world;
   v.invulnerable = true;                                 // les points de vie sont ceux du jeu (GS.carHp) ; le module ne fait que la tôle et les flammes
   v.interior.hang(makeFir(ctx));                         // sapin au rétroviseur intérieur : le module le fait pendre et balancer
@@ -239,17 +243,31 @@ function placeExtras() {
 // cascades : longueur des sauts, figures en l'air, route parcourue (module common/stunts) ; l'argent passe par GS.stuntMoney (economy/progress.js)
 export const stunt = { tracker: null, air: null, hud: null };
 function bindStunts(v) {
-  for (const k of ['hud', 'air', 'tracker']) { const o = stunt[k]; if (o && o.dispose) o.dispose(); }
+  for (const k of ['hud', 'air', 'tracker']) { const o = stunt[k], end = o && (o.dispose || o.destroy); if (end) end.call(o); }      // le HUD a destroy(), le reste dispose()
   stunt.tracker = createStuntTracker(v, { config: 'goofy', events: ctx.events });
   stunt.air = createAirControl(v, { config: 'goofy' });
   stunt.hud = createStuntHud(ctx, stunt.tracker);
   stunt.tracker.on('money', e => GS.stuntMoney && GS.stuntMoney(e.amount, e.source));
   stunt.tracker.on('land', e => GS.stuntLand && GS.stuntLand(e));
+  if (GS.applyStreak) GS.applyStreak();                    // la série de cascades suit d'une voiture à l'autre
+}
+// flammes, ailes et ombre simplifiée sont créées pour chaque voiture : on les libère avec elle (sinon elles s'accumulent à chaque changement)
+function dropExtras(old) {
+  const free = (root, mats) => root && root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (mats && o.material) o.material.dispose(); });
+  for (const f of boost) { old.group.remove(f); free(f, true); }
+  for (const w of wingsRig) { old.group.remove(w.pivot); free(w.pivot, true); }
+  free(old._shadowProxy, false);
+}
+GS.carIsHeli = () => !!veh && veh.kind === 'heli';
+// F dans l'hélico : près du sol et presque à l'arrêt, on le pose (sinon toggleCar demande de se poser, ce que l'hélico ne sait pas faire seul)
+function landHeli() {
+  const s = veh.state;
+  if ((s.alt || 0) > 4 || Math.hypot(s.vx, s.vz) > 7 || surfaceAt(s.x, s.z) < WATER + 0.6) return;
+  s.y -= s.alt || 0; s.alt = 0; s.vy = 0; s.targetAlt = 0; GS.P.alt = 0; GS.P.y = s.y; GS.P.vy = 0;
 }
 function adopt(v, id) {
   veh = v; dims = v.dims; modelId = id; P0 = { ...v.P };
   GS.veh = v; GS.car = v.group;
-  shadowProxy(v); for (const m of Object.values(v._R.meshes)) if (m && m.isMesh) m.castShadow = false;
   GS.carModel = id; GS.carLife = vehicleInfo(realModel(id)).stats.life || 3;
   placeLights(); placeExtras(); bindStunts(v);
   for (const f of GS.carAttachments) f(v);
@@ -268,10 +286,12 @@ export function swapModel(id, force) {
   nv.state.vx = s.vx; nv.state.vz = s.vz; nv.state.vy = s.vy;
   const hpRatio = clamp(GS.carHp / GS.maxCarHp(), 0, 1);
   old.group.remove(cabinLight, head, headTarget);
+  dropExtras(old);
   old.dispose();
   adopt(nv, id);
   GS.carHp = Math.max(1, hpRatio * GS.maxCarHp()); lastHp = hpRatio;
   setView(inside); paintCar();
+  if (nv.kind === 'heli') setMode(0);
 }
 
 GS.wingK = 0;
@@ -307,29 +327,9 @@ export function setView(inside) {
   cabinShadows();
 }
 // vue intérieure : la tôle ne fait plus d'ombre sur l'habitacle (sinon le plafond et le tableau de bord restent noirs)
+// l'ombre du véhicule est gérée par common/vehicles (boîte d'ombre, coupée en vue intérieure)
 function cabinShadows() {
-  cabinLight.intensity = veh.view === "interior" ? 3.2 : 0;
-  if (!veh._R) return;
-  const on = veh.view !== 'interior';
-  shadowProxy(veh);
-  for (const m of Object.values(veh._R.meshes)) if (m && m.isMesh) m.castShadow = false;   // l'ombre vient de la boîte invisible (shadowProxy)
-  if (veh._shadowProxy) for (const b of veh._shadowProxy.children) b.castShadow = on;
-}
-// lot perf (agent 9) : la carrosserie (≈ 18 k triangles) était dessinée deux fois dans la passe d'ombre ; deux boîtes invisibles la remplacent
-function shadowProxy(v) {
-  if (!v || !v._R || v._shadowProxy) return;
-  const box = new THREE.Box3();
-  for (const m of Object.values(v._R.meshes)) if (m && m.isMesh) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); }
-  if (box.isEmpty()) return;
-  const sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
-  const mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-  const part = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; return m; };
-  const g = new THREE.Group(); g.name = 'shadow-proxy';
-  g.add(part(sz.x, sz.y * 0.55, sz.z, c.x, box.min.y + sz.y * 0.275, c.z));
-  g.add(part(sz.x * 0.86, sz.y * 0.45, sz.z * 0.5, c.x, box.min.y + sz.y * 0.775, c.z - sz.z * 0.04));
-  v.group.add(g); v._shadowProxy = g;
-  // common/vehicles/vehicle.js remet `paint.castShadow` à vrai à chaque image (distance < 125 m) : on le fige à faux pour ce véhicule
-  for (const m of Object.values(v._R.meshes)) if (m && m.isMesh) Object.defineProperty(m, 'castShadow', { get: () => false, set() {}, configurable: true });
+  cabinLight.intensity = veh.view === 'interior' ? 3.2 : 0;
 }
 
 
@@ -395,6 +395,7 @@ export function driveStep(dt) {
 
   // hélicoptère : boost (Maj / Tab) = vitesse de pointe ×2,4 ; il vide la jauge de nitro (−24 /s) et elle se recharge (+14 /s) quand on lâche
   if (veh.kind === 'heli' && !dead) {
+    if (ctl.throttle < 0) { ctl.throttle = 0; const k = Math.exp(-1.6 * dt); s.vx *= k; s.vz *= k; }      // S = descendre et freiner (avant : descendre en reculant à toute allure)
     const want = !!ctl.nitro && !s.nitroLock && s.nitro > 0, inf = GS.cheat.nitro;
     s.nitroOn = want; if (want) { Pv.kSpeed *= 2.4; if (!(ctl.throttle < 0)) { s.vx -= Math.sin(s.yaw) * 30 * dt; s.vz -= Math.cos(s.yaw) * 30 * dt; } }      // + une poussée pour que le boost se sente tout de suite
     if (!inf) { s.nitro = Math.max(0, Math.min(100, s.nitro + (want ? -24 : 14) * dt)); if (s.nitro <= 0) s.nitroLock = true; else if (s.nitro > 30) s.nitroLock = false; }
@@ -406,7 +407,11 @@ export function driveStep(dt) {
 
   P.px = P.x; P.pz = P.z;
   veh.step(dt, stunt.air.filter(ctl));
-  stunt.air.update(dt, ctl); stunt.tracker.update(dt);
+  if (softLanding) { if (veh.state.onGround || GS.flying) softLanding = false; else veh.state.vy = Math.max(veh.state.vy, -7); }
+  stunt.air.update(dt, ctl);
+  // Après un vol ou un turbo, la chute n'est pas une cascade (sinon : voler, couper, encaisser, à l'infini). On reprend une fois posé depuis 0,6 s.
+  if (GS.flying || GS.dashing) fromFlight = 0.6; else if (fromFlight > 0) fromFlight = veh.state.onGround ? fromFlight - dt : 0.6;
+  if (fromFlight > 0) stunt.tracker.reset(); else stunt.tracker.update(dt);
   collisions.update(dt);                                  // chocs entre véhicules du module
   if (veh.view === 'interior') cabinShadows();
 

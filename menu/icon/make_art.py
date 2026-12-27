@@ -83,7 +83,7 @@ def person(sc, x, y, z, shirt='#fad24c', cap='#e24b4b', skin='#f2b98a'):
     sc.box(x, y, z + 3.1, 1.2, 1.1, .45, cap)                                                    # casquette
     sc.box(x + .1, y + 1.05, z + 3.1, 1.0, .65, .18, shade(cap, .85))                            # visière
 
-GLYPH = {'R': ['XXXX.', 'X...X', 'XXXX.', 'X..X.', 'X...X'], 'W': ['X...X', 'X...X', 'X.X.X', 'XX.XX', 'X...X'], 'O': ['.XXX.', 'X...X', 'X...X', 'X...X', '.XXX.'], 'A': ['.XXX.', 'X...X', 'XXXXX', 'X...X', 'X...X'], 'D': ['XXXX.', 'X...X', 'X...X', 'X...X', 'XXXX.'], 'L': ['X....', 'X....', 'X....', 'X....', 'XXXXX']}
+GLYPH = {'R': ['XXXX.', 'X..XX', 'XXXX.', 'X.XX.', 'X..XX'], 'W': ['X...X', 'X...X', 'X.X.X', 'XXXXX', 'XX.XX'], 'O': ['.XXX.', 'X...X', 'X...X', 'X...X', '.XXX.'], 'A': ['.XXX.', 'X...X', 'XXXXX', 'X...X', 'X...X'], 'D': ['XXX..', 'X.XX.', 'X..XX', 'X.XX.', 'XXX..'], 'L': ['X....', 'X....', 'X....', 'X....', 'XXXXX']}
 def pixel_text(txt, x, y, cell, fill, outline=None, gap=1):
     """Lettres pixel en rectangles (contour noir par agrandissement). Renvoie une chaîne SVG."""
     rects = []

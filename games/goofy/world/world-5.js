@@ -8,7 +8,7 @@ import { $, save, setMode, showHint } from '../player/player-1.js';
 import { carCrash } from '../player/player-2.js';
 import { crashHurt } from '../player/player-3.js';
 import { QS, scene } from '../render/render-1.js';
-import { CAR_NAME, carColor, makeTrafficCar, pickCarType, traffic, wrecks } from '../traffic/traffic.js';
+import { CAR_NAME, carColor, makeTrafficCar, pickCarType, setTrafficFar, traffic, wrecks } from '../traffic/traffic.js';
 import { B_PLAINS, CH, GEO, ROAD_SP, clamp, h2, leafTint, makeInstances, mixv, mulberry32, normAngle, roadOffset, ss, surfaceAt, terrainMat, vn, wig } from './world-1.js';
 
 // ======== world/65-city.js ========
@@ -265,7 +265,7 @@ function* cityBuildGen(c) {
   add(cityGeo(Wb, true), cityWallMat, true); yield; add(cityGeo(Rb), cityPlainMat, true); yield;
   add(cityGeo(Gb), cityGroundMat); add(cityGeo(Mb), cityMarkMat); add(cityGeo(Nb), cityGlowMat); yield;
   { const pm = new THREE.Mesh(cityGeo(Pb, true), cityPoolMat); pm.renderOrder = 3; grp.add(pm); }
-  if (tl.length) { const im = makeInstances(GEO.oak, tl); im.castShadow = true; grp.add(im); }
+  if (tl.length) { const im = makeInstances(GEO.oakCity, tl); im.castShadow = true; grp.add(im); }
   grp.rotation.y = c.a;
   c.group = grp; scene.add(grp);
 }
@@ -452,9 +452,9 @@ function carStep(o, dt, pd) {
   }
   const hf = surfaceAt(o.x - Math.sin(o.yaw) * 1.8, o.z - Math.cos(o.yaw) * 1.8), hb = surfaceAt(o.x + Math.sin(o.yaw) * 1.8, o.z + Math.cos(o.yaw) * 1.8);
   o.y = (hf + hb) / 2 + 0.08; o.pitch = Math.atan2(hf - hb, 3.6);
-  const nearC = pd < 150;
+  const nearC = pd < 90;
   if (nearC) for (const s of o.spins) s.rotation.x -= o.v * dt / 0.4;
-  if (nearC !== o.wOn) { o.wOn = nearC; for (const s of o.spins) s.visible = nearC; }
+  if (nearC !== o.wOn) { o.wOn = nearC; setTrafficFar(o, !nearC); }   // au loin : un seul maillage + les feux
   o.body.castShadow = pd < 125; o.g.visible = pd < 640;
 }
 function destroyCityCar(o, i, power, lite) {
@@ -463,6 +463,7 @@ function destroyCityCar(o, i, power, lite) {
   if (lite) scene.remove(o.g);
   else {   // comme le trafic de la route : l'épave est projetée en avant en tournoyant, puis retombe et explose une seconde fois
     const fx = -Math.sin(GS.P.yaw), fz = -Math.cos(GS.P.yaw), sp = 16 + 9 * power + Math.hypot(GS.P.vx, GS.P.vz) * 0.45;
+    if (!o.wOn) { o.wOn = true; setTrafficFar(o, false); }
     wrecks.push({ g: o.g, x: o.x, y: o.y, z: o.z, vx: fx * sp + (Math.random() - 0.5) * 6, vz: fz * sp + (Math.random() - 0.5) * 6, vy: 11 + Math.random() * 6,
       sx: (Math.random() - 0.5) * 7, sy: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 8, rx: o.pitch || 0, ry: o.yaw, rz: 0, age: 0, pf: 0 });
   }

@@ -17,7 +17,7 @@ function bird(o) {
     limbs: [], roll: 0, baseY: 0, height: L * 0.7, length: L * 1.5, radius: span * 0.5,
     gait: { kind: 'fly', stride: 1, walk: o.cruise, run: o.cruise * 1.6, bob: L * 0.05, flap } };
   for (const sx of [-1, 1]) d.limbs.push({ pivot: [sx * L * 0.18, L * 0.08, -L * 0.05], ph: 0, ax: 'z', amp: 0.85, sg: sx, role: 'wing',
-    parts: [S(span * 0.5, L * 0.07, L * 0.5, wing, sx * span * 0.25, 0, L * 0.05), S(span * 0.26, L * 0.05, L * 0.36, tip, sx * span * 0.56, 0, L * 0.12)] });
+    parts: [S(span * 0.5, L * 0.07, L * 0.5, wing, sx * span * 0.25, 0, L * 0.05), S(span * 0.34, L * 0.06, L * 0.4, tip, sx * span * 0.48, 0, L * 0.09)] });
   return d;
 }
 
@@ -91,7 +91,7 @@ export function butterfly(v) {
 export function bee() {
   const L = 0.1;
   return insect({ L, span: 0.13, col: 0x2a2a2a, headCol: 0x2a2a2a, wing: 0xe8f0f8, flap: 30, cruise: 3.5, wings: [{ w: 0.5, d: 0.9, off: -0.1 }],
-    body: [S(L * 0.34, L * 0.34, L * 0.5, 0xf5c82a, 0, 0, L * 0.3), B(L * 0.36, L * 0.36, L * 0.07, 0x2a2a2a, 0, 0, L * 0.28), B(L * 0.34, L * 0.34, L * 0.07, 0x2a2a2a, 0, 0, L * 0.45)] });
+    body: [S(L * 0.34, L * 0.34, L * 0.56, 0xf5c82a, 0, 0, L * 0.18), B(L * 0.36, L * 0.36, L * 0.07, 0x2a2a2a, 0, 0, L * 0.16), B(L * 0.3, L * 0.3, L * 0.07, 0x2a2a2a, 0, 0, L * 0.32)] });
 }
 /** Libellule (0 bleue, 1 rouge) : corps long et fin, deux paires d'ailes. */
 export function dragonfly(v) {
@@ -102,6 +102,6 @@ export function dragonfly(v) {
 /** Luciole : petit corps sombre, abdomen qui brille (aplat vert-jaune vif), clignote (voir ambient.js). */
 export function firefly() {
   const L = 0.06;
-  return insect({ L, span: 0.07, col: 0x3a2a1a, wing: 0x9a8a6a, flap: 14, cruise: 0.8, wings: [{ w: 0.5, d: 0.8, off: -0.1 }], body: [S(L * 0.4, L * 0.4, L * 0.5, 0xd8f040, 0, 0, L * 0.4)] });
+  return insect({ L, span: 0.07, col: 0x3a2a1a, wing: 0x9a8a6a, flap: 14, cruise: 0.8, wings: [{ w: 0.5, d: 0.8, off: -0.1 }], body: [S(L * 0.4, L * 0.4, L * 0.56, 0xd8f040, 0, 0, L * 0.18)] });
 }
 const L2 = (k) => 0.16 * k;

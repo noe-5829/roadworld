@@ -1,6 +1,6 @@
 // Groupe de modules (52-animals.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS } from '../engine/shared.js';
-import { alarmHerd, chargeStep } from './herd.js';
+import { alarmHerd, chargeStep, sleepStep } from './herd.js';
 import { addSplat, bleed } from '../fx/fx.js';
 import { $, save } from '../player/player-1.js';
 import { camera, renderer, scene } from '../render/render-1.js';
@@ -108,6 +108,12 @@ export function updateAnimals(dt) {
       if (GS.P.alt < 3 && pspd > 5 && Math.hypot(GS.P.px + sx * tt - a.x, GS.P.pz + sz * tt - a.z) < hitRadius(a)) {
         const dmg = crushDamage(a.glb && a.glb.id, pspd); killAnimal(a, pspd); if (dmg && GS.hurtPlayer) GS.hurtPlayer(dmg, 'monster'); continue; }
     }
+    // la nuit : couchée (corps abaissé, pattes repliées sous le sol, animation figée) jusqu'à ce qu'on la dérange
+    if (sleepStep(a, dt, { daylight: GS.daylight === undefined ? 1 : GS.daylight, pd, speed: pspd })) {
+      a.state = 'sleep'; a.sp = 0; a.y = surfaceAt(a.x, a.z) - (a.glb.info.height || 1) * 0.3; a.glb.detailByDistance(pd); if (!a.slept) { a.glb.setSpeed(0); a.glb.update(dt); a.slept = true; }
+      continue;
+    }
+    if (a.state === 'sleep') { a.state = 'idle'; a.t = 1; a.slept = false; }
     const charging = chargeStep(a, dt, { pd, dx, dz, speed: Math.hypot(GS.P.vx, GS.P.vz), reach: Math.max(hitRadius(a), a.glb ? a.glb.info.length * 0.45 : 0), onFoot: GS.onFoot }, (d) => { if (GS.hurtPlayer) GS.hurtPlayer(d, 'monster'); });
     if (charging) { /* la charge pilote le cap et la vitesse */ }
     else if (pd < 35 && pspd > 4) {

@@ -2,6 +2,7 @@
 // plaine → maisons, granges, silos, moulin ; forêt/taïga/neige/marais → maisons de village ; désert/savane/jungle/badlands → petits bâtiments de bois et de pierre.
 // Elles viennent par petits hameaux (le bruit lent le long de la route), tournées vers la route, et sont solides (colliders).
 // Sans les modèles (pas encore chargés), il n'y a pas de maison : les cellules se refont toutes seules à leur arrivée.
+import { placeModel } from './models/tree-lod.js';
 import { heightAt } from './terrain.js';
 import { SEA, biomeAt } from './shape.js';
 import { hash2 } from './noise.js';
@@ -33,12 +34,12 @@ const LIBH = {
 function libTpl(M, kind, h) {
   const list = LIBH[kind];
   if (!M || !M.ready || !list || !list.every((n) => M.has(n))) return null;
-  const t = M.get(list[Math.floor(h * list.length) % list.length]);
-  return { t, hx: t.w / 2, hz: t.d / 2, top: t.h, r: 0 };
+  const name = list[Math.floor(h * list.length) % list.length], t = M.get(name);
+  return { t, name, hx: t.w / 2, hz: t.d / 2, top: t.h, r: 0 };
 }
 
 export function roadsideHouses(env) {
-  const { b, x0, z0, cell } = env;
+  const { x0, z0, cell } = env;
   const put = (idx, k, vertical) => {
     const village = hash2(idx, Math.floor(k / 5), 801 + (vertical ? 0 : 7)) > 0.6;
     const h = hash2(idx, k, 811 + (vertical ? 0 : 3));
@@ -64,7 +65,7 @@ export function roadsideHouses(env) {
     const yaw = Math.round(Math.atan2(-qx, -qz) / (Math.PI / 2)) * (Math.PI / 2);          // 4 orientations : colliders alignés sur les axes (façade vers +z local)
     const ca = Math.round(Math.sin(yaw)), sa = Math.round(Math.cos(yaw));
     const ground = y + 0.05;
-    b.add(tpl.t, px - x0, ground, pz - z0, yaw);
+    placeModel(env, tpl.t, px - x0, ground, pz - z0, yaw, 1, null, tpl.name);
     env.excl.push(px, pz, (tpl.r || Math.max(tpl.hx, tpl.hz)) + 5);
     if (tpl.r) env.circles.push(px, pz, tpl.r, ground + tpl.top);
     else { const swap = Math.abs(ca) === 1; env.boxes.push(px, pz, swap ? tpl.hz : tpl.hx, swap ? tpl.hx : tpl.hz, ground + tpl.top); }

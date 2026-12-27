@@ -1,6 +1,6 @@
 // Voiture du joueur : tout vient de createVehicle (module 4) — physique réaliste, sauts sur les rampes, collisions avec le monde,
 // dégâts nets, feux arrière toujours allumés (plus vifs au freinage), vue intérieure avec pavillon. On ajoute seulement :
-// les plaques de vitesse, le turbo, les phares de nuit, la réparation automatique (les dégâts restent cosmétiques).
+// les plaques de vitesse, le turbo, les phares de nuit (la réparation se paie : voir game.js).
 // Aucun son dans Libre (demande de Noé).
 import { createSkids } from './skids.js';
 import { createVehicle, makeFir } from '../../../common/vehicles/index.js';
@@ -38,7 +38,7 @@ export function createCar(ctx, world, fx) {
       P.latOff = baseP.latOff * (1 + 0.35 * up.tires); P.maxOff = baseP.maxOff * (1 + 0.18 * up.tires);
       P.accel = baseP.accel * (1 + 0.12 * up.engine); P.maxRoad = baseP.maxRoad * (1 + 0.06 * up.engine);
       P.restitution = baseP.restitution * (1 - 0.2 * up.susp);
-      veh.damageScale = 0.5 / (1 + 0.5 * up.susp);
+      veh.damageScale = 1 / (1 + 0.5 * up.susp);
       real.base(P);
       if (tracker) { const L = tracker.config.landing; L.perfectImpact = 8 + 3 * up.susp; L.perfectTilt = 10 + 4 * up.susp; L.bailTilt = 80 + 3 * up.susp; }
     },
@@ -57,7 +57,7 @@ export function createCar(ctx, world, fx) {
       Object.assign(veh.P, { accel: 13, maxRoad: 38, maxOff: 30, brake: 36, steerRate: 2.0, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
       Reflect.set(globalThis, '__rw', { veh });                           // outil de test (console) : __rw.veh.P.maxRoad *= 4 ; ne sert pas au jeu
       baseP = { accel: veh.P.accel, maxRoad: veh.P.maxRoad, maxOff: veh.P.maxOff, latOff: veh.P.latOff, restitution: veh.P.restitution };
-      veh.damageScale = 0.5;                                              // dégâts visibles mais jamais fatals (réparation automatique)
+      veh.damageScale = 1;                                                // les chocs comptent : la voiture peut casser
       veh.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       beams = createHeadlightBeams(ctx, veh.group);
       veh.place(x, z, yaw, world.groundAt(x, z));
@@ -91,6 +91,8 @@ export function createCar(ctx, world, fx) {
           // turbo (Tab, Maj, ou plaque de vitesse) : vitesse maximale et poussée relevées le temps du pas, puis rendues
           const boost = (c.nitro && c.throttle > 0) || st.boost > 0, P = veh.P, v0 = P.maxRoad, o0 = P.maxOff, a0 = P.accel;
           if (boost) { const k = 1.85 + 0.12 * up.boost; P.maxRoad *= k; P.maxOff *= k; P.accel *= 3.2; }
+          // usure : sous 75 % de santé, la voiture perd progressivement de la vitesse et de la reprise
+          const wear = 0.55 + 0.45 * Math.min(1, veh.hp / veh.maxHp / 0.75); P.maxRoad *= wear; P.maxOff *= wear; P.accel *= wear;
           const d = air.filter(ctl);
           veh.step(dt, d.throttle > 0 ? { ...d, throttle: boost ? 1 : d.throttle * pedal } : d);
           P.maxRoad = v0; P.maxOff = o0; P.accel = a0;

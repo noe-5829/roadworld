@@ -1,0 +1,144 @@
+diff --git a/chef/build_root.py b/chef/build_root.py
+index 06e50bd..05e724c 100644
+--- a/chef/build_root.py
++++ b/chef/build_root.py
+@@ -59,7 +59,7 @@ for f in files:
+     q = ROOT / f
+     if q.is_file(): h.update(q.read_bytes())
+ import json
+-zip_extra = [f for f in ('lancer.bat', 'LANCER.command', 'LICENSE') if (ROOT / f).is_file()]
+-(ROOT / 'precache.json').write_text(json.dumps({'version': h.hexdigest()[:12], 'files': files, 'zipExtra': zip_extra}, indent=1), encoding='utf-8')
+ total = sum((ROOT / f).stat().st_size for f in files if (ROOT / f).is_file())
++zip_extra = [f for f in ('lancer.bat', 'LANCER.command', 'LICENSE') if (ROOT / f).is_file()]
++(ROOT / 'precache.json').write_text(json.dumps({'version': h.hexdigest()[:12], 'octets': total, 'files': files, 'zipExtra': zip_extra}, indent=1), encoding='utf-8')
+ print(f'racine prête : {len(files)} fichiers hors connexion, {total/1e6:.1f} Mo')
+diff --git a/offline.js b/offline.js
+index 88da74b..27116e8 100644
+--- a/offline.js
++++ b/offline.js
+@@ -10,26 +10,29 @@
+   if (!('serviceWorker' in navigator) || (location.protocol !== 'https:' && !(location.hostname === 'localhost' && /[?&]sw\b/.test(location.search)))) {
+     btn.hidden = true; if (zipBtn) zipBtn.hidden = true; return;
+   }
+-  var mine = null, latest = null, working = false;
++  var mine = null, latest = null, partial = null, working = false;
++  var mo = function (n) { return Math.round(n / 1e6); };
+   function show() {
+     if (working) return;
+-    if (mine && (!latest || latest === mine)) label('Prêt hors connexion', 'Copié dans ce navigateur', 'Tout le jeu est sur cet appareil.');
++    if (partial) label('Reprendre la copie', mo(partial.bytes) + ' Mo sur ' + mo(partial.total) + ' déjà là', 'La copie reprend où elle s’était arrêtée.');
++    else if (mine && (!latest || latest === mine)) label('Prêt hors connexion', 'Copié dans ce navigateur', 'Tout le jeu est sur cet appareil.');
+     else if (mine) label('Mettre à jour le jeu', 'Une nouvelle version existe', 'Recopie le jeu dans ce navigateur.');
+     else label('Jouer hors connexion', 'Copié dans ce navigateur', 'Copie tout le jeu dans ce navigateur (environ 55 Mo).');
+   }
+   function send(msg) { navigator.serviceWorker.ready.then(function (r) { (r.active || navigator.serviceWorker.controller).postMessage(msg); }); }
+   navigator.serviceWorker.addEventListener('message', function (e) {
+     var d = e.data || {};
+-    if (d.type === 'status') { mine = d.mine; latest = d.latest; show(); }
+-    if (d.type === 'progress') { working = true; if (cancelBtn) cancelBtn.hidden = false; label('Copie ' + Math.round(d.done / d.total * 100) + ' %', 'Laisse la page ouverte'); }
++    if (d.type === 'status') { mine = d.mine; latest = d.latest; partial = d.partial; show(); }
++    if (d.type === 'progress') { working = true; if (cancelBtn) cancelBtn.hidden = false; label(d.totalBytes ? 'Copie ' + mo(Math.min(d.bytes, d.totalBytes)) + ' / ' + mo(d.totalBytes) + ' Mo' : 'Copie ' + Math.round(d.done / d.total * 100) + ' %', 'Laisse la page ouverte'); }
+     if (d.type === 'cancelled') { working = false; if (cancelBtn) cancelBtn.hidden = true; send({ type: 'status' }); }
+-    if (d.type === 'ready') { working = false; if (cancelBtn) cancelBtn.hidden = true; mine = d.version; latest = d.version; show(); }
+-    if (d.type === 'error') { working = false; if (cancelBtn) cancelBtn.hidden = true; label('Échec : réessayer', 'La copie s’est arrêtée', d.message); }
++    if (d.type === 'ready') { working = false; if (cancelBtn) cancelBtn.hidden = true; mine = d.version; latest = d.version; partial = null; show(); }
++    if (d.type === 'error') { working = false; if (cancelBtn) cancelBtn.hidden = true; if (d.code === 'quota') label('Plus assez de place', 'Libère de la place, puis clique', d.message);
++      else label('Reprendre la copie', 'La copie s’est arrêtée', d.message); }
+   });
+   btn.addEventListener('click', function () {
+     if (working) return;
+     if (mine && (!latest || latest === mine)) return;
+-    working = true; if (cancelBtn) cancelBtn.hidden = false; label('Copie 0 %', 'Laisse la page ouverte');
++    working = true; if (cancelBtn) cancelBtn.hidden = false; label('Préparation…', 'Laisse la page ouverte');
+     send({ type: 'download' });
+   });
+ 
+diff --git a/sw.js b/sw.js
+index dc854dd..4d8deb5 100644
+--- a/sw.js
++++ b/sw.js
+@@ -23,35 +23,60 @@ async function broadcast(msg) {
+   for (const c of await self.clients.matchAll()) c.postMessage(msg);
+ }
+ 
++/* copie commencée : ce qui est déjà là (fichier → octets) pour la version en cours, afin de reprendre après une coupure */
++const MARK = '__copie';
++async function readMark(cache, version) {
++  const r = await cache.match(url(MARK));
++  const m = r ? await r.json() : null;
++  return m && m.version === version ? m : null;
++}
++const writeMark = (cache, m) => cache.put(url(MARK), new Response(JSON.stringify(m)));
++const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
++
+ let busy = false, cancelled = false;
+ async function download() {
+   if (busy) return;
+   busy = true;
++  let cache = null, mark = null;
+   try {
+     cancelled = false;
+     const list = await listing(true);
+-    const cache = await caches.open(CACHE);
+-    const files = list.files;
+-    let done = 0;
+-    const queue = files.slice();
++    cache = await caches.open(CACHE);
++    const files = list.files, total = list.octets || 0;
++    mark = (await readMark(cache, list.version)) || { version: list.version, total, done: {} };
++    const queue = [];
++    for (const f of files) if (!(f in mark.done && await cache.match(url(f)))) { delete mark.done[f]; queue.push(f); }
++    let done = files.length - queue.length, bytes = sum(mark.done);
++    if (total && self.navigator.storage && self.navigator.storage.estimate) {
++      const { quota, usage } = await self.navigator.storage.estimate();
++      if (quota - usage < total - bytes) throw new DOMException('place insuffisante', 'QuotaExceededError');
++    }
++    let failed = null;
+     const worker = async () => {
+-      while (queue.length) {
+-        if (cancelled) throw new Error('annulé');
+-        const f = queue.shift();
+-        const r = await fetch(url(f), { cache: 'reload' });
+-        if (!r.ok) throw new Error(f + ' : ' + r.status);
+-        await cache.put(url(f), r);
+-        done++;
+-        if (done % 3 === 0 || done === files.length) broadcast({ type: 'progress', done, total: files.length });
++      while (queue.length && !failed) {
++        try {
++          if (cancelled) throw new Error('annulé');
++          const f = queue.shift();
++          const r = await fetch(url(f), { cache: 'reload' });
++          if (!r.ok) throw new Error(f + ' : ' + r.status);
++          await cache.put(url(f), r.clone());
++          const size = (await r.blob()).size;
++          mark.done[f] = size; bytes += size; done++;
++          if (done % 10 === 0) await writeMark(cache, mark);
++          if (done % 3 === 0 || done === files.length) broadcast({ type: 'progress', done, total: files.length, bytes, totalBytes: total });
++        } catch (e) { failed = failed || e; }
+       }
+     };
+     await Promise.all([worker(), worker(), worker(), worker()]);
++    if (failed) throw failed;
+     const keep = new Set(files.map(url).concat(url('__version')));
+     for (const req of await cache.keys()) if (!keep.has(req.url) && !isRuntime(req.url)) await cache.delete(req);
+     await cache.put(url('__version'), new Response(list.version));
+     broadcast({ type: 'ready', version: list.version, total: files.length });
+   } catch (e) {
+-    if (cancelled) broadcast({ type: 'cancelled' }); else broadcast({ type: 'error', message: String(e && e.message || e) });
++    try { if (cache && mark) await writeMark(cache, mark); } catch (full) { /* plus de place même pour le repère */ }
++    if (cancelled) broadcast({ type: 'cancelled' });
++    else broadcast({ type: 'error', code: e && e.name === 'QuotaExceededError' ? 'quota' : 'reseau', message: String(e && e.message || e) });
+   } finally { busy = false; }
+ }
+ const isRuntime = () => false;
+@@ -65,7 +90,9 @@ self.addEventListener('message', async (e) => {
+       const mine = await savedVersion();
+       let latest = null;
+       try { latest = (await listing(true)).version; } catch (err) { /* hors connexion */ }
+-      broadcast({ type: 'status', mine, latest, online: latest !== null });
++      const m = latest && await readMark(await caches.open(CACHE), latest);
++      const partial = m && mine !== latest ? { bytes: sum(m.done), total: m.total } : null;
++      broadcast({ type: 'status', mine, latest, partial, online: latest !== null });
+     })());
+   }
+ });

@@ -40,6 +40,7 @@ uniform vec3 uCloudLit; uniform vec3 uCloudShade; uniform float uCover; uniform 
 uniform float uSoft; uniform float uFlat; uniform float uDark;                  // météo : bords doux, aplat, noirceur des nuages
 uniform float uFog; uniform vec3 uFogCol; uniform float uSunVis;                // météo : brouillard, soleil voilé
 uniform float uFlash; uniform vec3 uFlashCol;                                    // éclair
+uniform float uRainbow;                                                            // arc-en-ciel (0 : aucun)
 uniform vec3 uMoonDir; uniform vec3 uMoonRight; uniform vec3 uMoonUp; uniform vec3 uMoonLight; uniform float uMoonAmt; uniform vec3 uMoonCol;
 uniform float uMoonR; uniform float uPxAng;            // rayon de la lune (radians) ; taille d'un pixel (radians)
 varying vec2 vNdc;
@@ -145,6 +146,14 @@ void main() {
 
   // brouillard : tout le bas du ciel prend la couleur du brouillard (même couleur que celle du décor lointain → aucun raccord visible)
   float dense = smoothstep(0.55, 1.0, uFog);            // brouillard épais : il monte jusqu'au zénith ; léger : il reste collé à l'horizon
+  if (uRainbow > 0.001 && y > 0.0) {                                                // arc à 42° du point opposé au soleil : rouge dehors, violet dedans
+    float t = (acos(clamp(dot(d, -uSunDir), -1.0, 1.0)) - 0.699) / 0.042;
+    if (t > 0.0 && t < 1.0) {
+      vec3 bow = clamp(vec3(1.5 - abs(4.0 * t - 3.0), 1.5 - abs(4.0 * t - 2.0), 1.5 - abs(4.0 * t - 1.0)), 0.0, 1.0);
+      bow.r += 0.35 * (1.0 - smoothstep(0.0, 0.3, t));
+      c = mix(c, bow, uRainbow * 0.42 * smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.75, 1.0, t)) * smoothstep(0.0, 0.07, y));
+    }
+  }
   c = mix(c, uFogCol, uFog * mix(1.0 - smoothstep(0.0, 0.55, max(y, 0.0)), 1.0, dense * 0.85));
   c += uFlashCol * uFlash * (0.30 + 0.70 * covAll);     // éclair : le ciel s'éclaire, surtout les nuages
   c += (skyHash(gl_FragCoord.xy) - 0.5) / 255.0;          // tramage : supprime les bandes du dégradé
@@ -168,7 +177,7 @@ export function createDome(ctx, { flat = false, cloudQuality = 2, srgbOut = fals
     uCloudLit: { value: C() }, uCloudShade: { value: C() }, uCover: { value: 0.45 }, uTime: { value: 0 }, uWind: { value: new THREE.Vector2(0.006, 0.002) },
     uMoonR: { value: 0.03 }, uPxAng: { value: 0.0017 }, uMoonDir: { value: V3() }, uMoonRight: { value: V3() }, uMoonUp: { value: V3() }, uMoonLight: { value: V3() }, uMoonAmt: { value: 0 }, uMoonCol: { value: C() },
     uSoft: { value: 0.2 }, uFlat: { value: 0 }, uDark: { value: 0 }, uFog: { value: 0 }, uFogCol: { value: C() }, uSunVis: { value: 1 },
-    uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(0.75, 0.82, 1.0) },
+    uFlash: { value: 0 }, uRainbow: { value: 0 }, uFlashCol: { value: new THREE.Color(0.75, 0.82, 1.0) },
   };
   const defines = () => ({ CLOUDQ: cloudQuality | 0, ...(flat ? { FLAT: 1 } : {}), ...(srgbOut ? { SRGB_OUT: 1 } : {}) });
   const material = new THREE.ShaderMaterial({

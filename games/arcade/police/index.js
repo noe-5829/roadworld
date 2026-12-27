@@ -3,23 +3,26 @@
 import { createVehicle, removeVehicle } from '../cars/vehicle.js';
 import { createPed, removePed, movePed } from '../people/ped.js';
 import { createProjectiles } from './proj.js';
+import { createAliens } from './aliens.js';
 import { VB, materials } from '../gfx/voxel.js';
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // effectif visé par niveau : [patrol, interceptor, swat, blinde, camion armée, char, hélico]
+// escalade : petite voiture blanche et bleue → SWAT → BRI → armée → extraterrestres (police/aliens.js, très tard)
 const PLAN = [
   [0, 0, 0, 0, 0, 0, 0],
-  [4, 0, 0, 0, 0, 0, 0],
-  [4, 2, 0, 0, 0, 0, 0],
-  [3, 3, 2, 0, 0, 0, 0],
-  [2, 3, 3, 0, 0, 0, 1],
-  [2, 3, 3, 2, 0, 0, 2],
-  [0, 2, 2, 3, 2, 2, 3],
+  [2, 0, 0, 0, 0, 0, 0],        // 1 : deux petites patrouilles
+  [3, 1, 0, 0, 0, 0, 0],        // 2 : renforts
+  [2, 0, 2, 0, 0, 0, 0],        // 3 : SWAT
+  [1, 2, 1, 2, 0, 0, 1],        // 4 : BRI (intercepteurs, blindés, premier hélico)
+  [0, 1, 1, 1, 2, 1, 2],        // 5 : l'armée
+  [0, 0, 1, 1, 3, 2, 3],        // 6 : toute l'armée
 ];
 const MODELS = ['police_patrol', 'police_interceptor', 'police_swat', 'blinde', 'camion_militaire', 'char', 'heli_police'];
 
 export function createPolice(S) {
-  const proj = createProjectiles(S);
+  const proj = createProjectiles(S), aliens = createAliens(S, proj);
+  let stuckT = 0;
   let spawnT = 0, blockT = 12;
   const spikes = [];                                   // herses : bandes à pointes posées en travers de la route
   let spikeGeo = null;
@@ -107,6 +110,11 @@ export function createPolice(S) {
       return;
     }
     const dd = steerTo(v, tx, tz, dt, { nitro: a.role === 'police_interceptor' });
+    // on peut leur échapper : seules les 2 à 3 plus proches foncent dans le joueur, les autres suivent à distance ; coincé, personne ne l'écrase contre le mur
+    let closer = 0;
+    for (const o of S.vehicles) if (o !== v && o.team === 'law' && !o.destroyed && !o.fly && Math.hypot(tgt.x - o.x, tgt.z - o.z) < d) closer++;
+    if (closer >= 2 + (lv >= 5 ? 1 : 0) && dd < 17) { v.ctrl.throttle = v.speed > 5 ? -1 : 0; v.ctrl.nitro = false; a.stuck = 0; }
+    else if (stuckT > 1 && dd < 7) { v.ctrl.throttle = v.speed > 1 ? -0.6 : 0; v.ctrl.nitro = false; v.ctrl.handbrake = v.speed > 4; a.stuck = 0; }
     if ((a.role === 'police_swat' || a.role === 'camion_militaire') && !a.deployed && dd < 20 && S.peds.filter((p) => p.team === 'law').length < 8) {
       a.deployed = true; v.ctrl.throttle = 0; deploy(v, a.role === 'camion_militaire' ? 3 : 2, 'swat', a.role === 'camion_militaire' ? 'soldier' : 'swat');
     }
@@ -153,7 +161,7 @@ export function createPolice(S) {
   }
 
   return {
-    proj,
+    proj, aliens,
     nearestDist() { const p = S.player.pos(); let m = 1e9; for (const v of S.vehicles) if (v.team === 'law' && !v.destroyed) m = Math.min(m, Math.hypot(v.x - p.x, v.z - p.z)); return m; },
     update(dt, t) {
       const lv = S.wanted.level;
@@ -169,9 +177,10 @@ export function createPolice(S) {
       if (lv >= 3) { blockT -= dt; if (blockT <= 0) { blockT = 16; roadblock(); } }
       for (const v of cops().slice()) { if (v.destroyed) { v.wreckT += dt; if (v.wreckT > 25 && Math.hypot(v.x - S.player.pos().x, v.z - S.player.pos().z) > 30) removeVehicle(S, v); continue; } if (v.ai) { if (v.ai.role === 'heli_police') { updateCop(v, dt); updateHeli(v, dt, t); } else updateCop(v, dt); } }
       for (const p of S.peds.slice()) if (p.team === 'law' && p.state === 'walk') updateCopPed(p, dt);
-      proj.update(dt); updateSpikes(dt);
+      { const q = S.player.target(); stuckT = Math.hypot(q.vx, q.vz) < 2.5 ? stuckT + dt : 0; }
+      aliens.update(dt, t); proj.update(dt); updateSpikes(dt);
     },
     spawnNow: spawn,
-    clear() { for (const v of cops()) removeVehicle(S, v); for (const p of S.peds.slice()) if (p.team === 'law') removePed(S, p); proj.clear(); for (const k of spikes) S.scene.remove(k.m); spikes.length = 0; blockT = 12; spawnT = 0; },
+    clear() { for (const v of cops()) removeVehicle(S, v); for (const p of S.peds.slice()) if (p.team === 'law') removePed(S, p); proj.clear(); aliens.clear(); for (const k of spikes) S.scene.remove(k.m); spikes.length = 0; blockT = 12; spawnT = 0; },
   };
 }

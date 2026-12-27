@@ -130,3 +130,18 @@ Les modèles sans squelette **et sans pattes découpées** (dinosaures, parasaur
 
 ### Grands détours (`path.js`) et apparitions dans Goofy
 Quand la ligne droite vers la cible est coupée (`accept` refuse), `threats.js` suit un chemin A* sur une grille (≤ 56×56, refait toutes les 1,6 à 2,4 s, 2 à 5 ms) puis l'évitement local : les grandes étendues d'eau (testé jusqu'à 100 m) sont contournées. Goofy : les gros herbivores (`animals.js`, `HEAVY`) abîment la voiture quand elle les écrase ; l'araignée tirée au sort apparaît (`economy-2.js`, `spawnMonsters`) ; PV des dinosaures monstres dans `bosses.js` (`DINO_HP`).
+
+### Blessures visibles (`wounds.js`)
+Sous 50 % de vie : ralentit (jusqu'à −40 %), boite (le corps s'affaisse un pas sur deux, posé sur `model`), tête basse pour les dinosaures. Sous 12 % : s'enfuit 8 s (une fois). Barre de vie au-dessus des monstres et de l'araignée de 3 m ou plus, dès le premier coup ; couleurs corrigées pour les jeux en sortie sRGB.
+
+### Budget de performance
+Queue et morsure : déformation à chaque image sous 30 m, une image sur deux jusqu'à 60 m, figée au-delà (sauf pendant une attaque). Chemins (`path.js`) : au plus un calcul par image pour tous les monstres.
+
+### Nuit
+Monstres : `threats.update(dt, cible, { night })` (0 jour … 1 nuit) : repèrent jusqu'à 35 % plus loin, 12 % plus rapides. Goofy : `night = 1 − GS.daylight` ; trois bêtes sur quatre dorment la nuit (`herd.js`, `sleepStep`), réveillées par la voiture qui roule à moins de 22 m ou toute approche à moins de 6 m, debout 25 s.
+
+### Rencontres rares (« alpha »)
+7 % des monstres tirés au sort (`TUNING.rareChance`) : un seul, 45 % plus grand, PV × 2,5, récompense × 4, nom « … alpha ». `planSpawn` pose `threat.rare` (`rare: true/false` force ou interdit) ; `threats.add(..., { rare })` applique taille et PV ; Goofy : `bosses.js` (nom, PV, récompense), `economy-2.js` (vient seul, annonce).
+
+### Test automatique
+`node common/creatures/demo/test.mjs` (sans navigateur, vrais .glb, quelques secondes à quelques minutes) : toutes les espèces (création, blessure, mort), apparitions par biome, pattes, maillage lointain, morsure, contournement de l'eau, nuit, alphas, troupeaux. Code de sortie 1 si un contrôle échoue. À lancer après toute fusion qui touche `common/creatures/` ou `games/goofy/animals/`. Ne vérifie pas le rendu à l'écran.

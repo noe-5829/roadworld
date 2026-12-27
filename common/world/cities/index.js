@@ -1,14 +1,15 @@
 // Villes et villages construits avec les modèles GLB (routes Kenney « roads », maisons « buildings », arbres et rochers « nature »).
 // Les gabarits sont chargés une seule fois (models/) et recopiés dans la géométrie de la cellule : aucun objet Three de plus.
 // Si les modèles ne sont pas disponibles, on retombe sur la ville construite en code (cities/code.js).
+import { farModels, placeModel } from '../models/tree-lod.js';
 import { S, settlementAt } from '../roads.js';
+import { addChimney, makePen, penFits } from '../village-life.js';
 import { rng } from '../noise.js';
 import { box, lin, blob, template } from '../builder.js';
 import { hash2 } from '../noise.js';
 import { HOUSES, TILE } from '../models/catalog.js';
 import { buildCodeSettlements } from './code.js';
 import { goofyCity, picketFence } from './goofy.js';
-import { farModels } from '../models/tree-lod.js';
 
 export const P = 60;                                         // pas des rues d'une ville : 6 tuiles (rue d'une tuile + îlot de 5)
 const SLAB = lin(0xb9b7ae), LAWN = lin(0x78b052), PARK = lin(0x6aa84b), SOIL = lin(0x9b8a63);
@@ -42,7 +43,8 @@ function smoke(env, x, y, z, sc) {
 function put(env, name, x, y, z, yaw = 0, sc = 1, tint = null) {
   const t = env.M.get(name);
   if (!t || !inCell(env, x, z)) return false;
-  env.b.add(t, x - env.x0, y, z - env.z0, yaw, sc, sc, tint);
+  if (/^lib_[vf]_|^house/.test(name)) placeModel(env, t, x - env.x0, y, z - env.z0, yaw, sc, tint, name);  // bâtiments et objets : allégés au loin
+  else env.b.add(t, x - env.x0, y, z - env.z0, yaw, sc, sc, tint);
   return true;
 }
 /** Colliders d'un bâtiment (boîte alignée : yaw multiple de π/2). */
@@ -111,6 +113,16 @@ function city(env, s) {
   env.excl.push(s.x, s.z, s.r0 + 30);
 }
 
+// un enclos à bêtes à la sortie du village : même choix quelle que soit la cellule qui le construit
+function pen(env, s) {
+  for (let k = 0; k < 14; k++) {
+    const a = hash2(s.seed, k, 611) * 6.2832, rr = 74 + hash2(s.seed, k, 612) * 10, x = s.x + Math.cos(a) * rr, z = s.z + Math.sin(a) * rr;
+    if (!penFits(x, z)) continue;
+    if (inCell(env, x, z)) makePen(env, env.floor, x, z, s.seed);
+    return;
+  }
+}
+
 const MED = ['lib_v_house1', 'lib_v_house3', 'lib_v_house4', 'lib_v_house1', 'lib_v_house3', 'lib_v_house2'];     // village médiéval de la bibliothèque de Noé
 function village(env, s) {
   const med = MED.every((m) => env.M.has(m)) && env.M.has('lib_v_inn');
@@ -121,6 +133,7 @@ function village(env, s) {
     const nm = pick(r, med ? MED : HOUSES), yaw = Math.round(Math.atan2(s.x - hx, s.z - hz) / (Math.PI / 2)) * (Math.PI / 2), sc = med ? 0.9 + r() * 0.25 : 0.85 + r() * 0.3;
     if (put(env, nm, hx, y, hz, yaw, sc)) {
       solid(env, nm, hx, hz, yaw, sc, y);
+      if (!env.far) addChimney(env, nm, hx, y, hz, yaw, sc);
       if (!med && hash2(Math.round(hx), Math.round(hz), 41) < 0.6) smoke(env, hx + 1.2, y + 6.6 * sc, hz - 0.8, 0.8 * sc);   // cheminée
       if (r() < 0.7) tree(env, pick(r, med ? ['lib_oak_0', 'lib_oak_1', 'lib_oak_2', 'lib_birch_0'] : ['gardenTree', 'oak', 'tree']), hx + (r() < 0.5 ? -9 : 9), y, hz + (r() - 0.5) * 8, r, 0.9);
       if (r() < 0.55) picketFence(env, hx, hz + 8.5, y, 12, 0);                          // clôture blanche de Goofy devant la maison
@@ -132,7 +145,9 @@ function village(env, s) {
     if (put(env, 'lib_v_cart', s.x - 17, y, s.z - 17, 0.7, 1)) env.circles.push(s.x - 17, s.z - 17, 1.4, y + 2);
     for (const [dx, dz, nm] of [[19.5, 18.5, 'lib_v_barrel'], [15, 19, 'lib_v_crate'], [-19, -19, 'lib_v_hay'], [-15, -19.5, 'lib_v_barrel']]) put(env, nm, s.x + dx, y, s.z + dz, dx * 7, 1);
   } else if (put(env, 'stoneL', s.x + 17, y, s.z + 17, 0.6, 0.5)) env.circles.push(s.x + 17, s.z + 17, 1.6, y + 1.5);       // pierre du village
-  if (inCell(env, s.x - 24, s.z + 26)) { const big = med ? (s.seed % 3 === 0 ? 'lib_v_smith' : 'lib_v_inn') : 'house_u', k = med ? 1 : 1.5; put(env, big, s.x - 24, y, s.z + 26, Math.PI, k); solid(env, big, s.x - 24, s.z + 26, Math.PI, k, y); }       // la « mairie » (auberge ou forge)   // la « mairie »
+  if (inCell(env, s.x - 24, s.z + 26)) { const big = med ? (s.seed % 3 === 0 ? 'lib_v_smith' : 'lib_v_inn') : 'house_u', k = med ? 1 : 1.5; put(env, big, s.x - 24, y, s.z + 26, Math.PI, k); solid(env, big, s.x - 24, s.z + 26, Math.PI, k, y); if (!env.far) addChimney(env, big, s.x - 24, y, s.z + 26, Math.PI, k); }       // la « mairie » (auberge ou forge)   // la « mairie »
   for (const [dx, dz] of [[-12, -12], [12, 12], [-12, 12], [12, -12]]) { if (put(env, 'lamp', s.x + dx, y + Y0, s.z + dz, 0, 1)) env.lamps.push(s.x + dx, y + Y0, s.z + dz); }
+  for (const [dx, dz, yaw] of [[21, 13.5, -Math.PI / 2], [13.5, 21, Math.PI]]) if (put(env, 'lib_v_bench', s.x + dx, y, s.z + dz, yaw, 1)) env.circles.push(s.x + dx, s.z + dz, 0.8, y + 1);   // bancs près du puits
+  if (!env.far) pen(env, s);
   env.excl.push(s.x, s.z, s.r0 + 10);
 }

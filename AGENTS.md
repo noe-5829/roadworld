@@ -8,7 +8,7 @@ Dépôt : `noe-5829/roadworld` · Site : https://noe-5829.github.io/roadworld/
 | Dossier | Jeu | En une phrase |
 |---|---|---|
 | `games/libre/` | **Libre** | Monde ouvert réaliste et beau (esprit GTA / Minecraft). Pas de police, pas d'agents. On se balade, on saute, on cherche des easter eggs. |
-| `games/goofy/` | **Goofy** | La « Route Infinie » actuelle (v17, voir `docs/LEGACY-V17.md`) : n'importe quoi permis, boss, explosions, Gabriel Vatal, police rigolote, canon. Elle garde son âme. |
+| `games/goofy/` | **Goofy** | La « Route Infinie » actuelle (v17, voir `docs/DESIGN.md`) : n'importe quoi permis, boss, explosions, Gabriel Vatal, police rigolote, canon. Elle garde son âme. |
 | `games/arcade/` | **Arcade** | Inspiré à l'extrême de *Smashy Road: Wanted 2* (niveaux de recherche, missions, véhicules à débloquer, billets, easter eggs, sauts). Identité visuelle : voir `docs/DESIGN.md`. |
 
 Un menu principal (`index.html` à la racine, dossier `menu/`) permet de choisir. Chaque jeu est **une page à part** (`games/<id>/index.html`) : aucun état partagé entre jeux, rechargement propre.
@@ -17,7 +17,7 @@ Un menu principal (`index.html` à la racine, dossier `menu/`) permet de choisir
 `core` (boucle, entrées, sauvegarde, réglages, chargement, performances) · `ui` (menus, HUD, polices, couleurs) · `sky` (ciel, soleil, jour/nuit) · `render` (chargement par zones, optimisation invisible) · `world` (monde commun Libre/Goofy) · `vehicles` `people` `fx` (voitures, dégâts, personnages, effets). Ce sont les **mêmes** modules pour les trois jeux.
 
 ## Règles d'or
-1. **Tu travailles uniquement dans les dossiers qui t'appartiennent** (`OWNERS.md`). Jamais dans ceux des autres. Besoin d'une modification ailleurs → un fichier dans `docs/requests/` (voir `docs/COLLAB.md`).
+1. **Tu travailles uniquement dans les dossiers qui t'appartiennent** (`OWNERS.md`). Jamais dans ceux des autres. Besoin d'une modification ailleurs → un fichier dans `docs/requests/` (voir `docs/ARCHITECTURE.md`).
 2. **Le contrat fait loi** (`docs/CONTRACT.md`) : noms, signatures, événements. On n'importe un autre dossier que par son `index.js`. Tu veux changer le contrat → demande, ne change pas.
 3. **Ce qui se voit suit `docs/DESIGN.md`** : jetons de couleurs `common/ui/tokens.css`, polices, formes. Pas d'effet « verre dépoli », pas de dégradé néon, pas de lettres espacées en capitales.
 4. **Performance invisible** (`docs/PERFORMANCE.md`) : c'est une exigence de première classe, pas une finition.
@@ -30,7 +30,7 @@ Un menu principal (`index.html` à la racine, dossier `menu/`) permet de choisir
 Les modules JS exigent un serveur : `python3 tools/serve.py` (ou double-clic sur `LANCER.command` sur Mac, `lancer.bat` sur PC), puis http://localhost:8000/. En ligne, GitHub Pages sert directement le dépôt (aucune étape de fabrication).
 
 ## Où trouver quoi
-`docs/ARCHITECTURE.md` (arborescence et décisions) · `docs/CONTRACT.md` (API) · `docs/DESIGN.md` (direction artistique) · `docs/PERFORMANCE.md` · `docs/COLLAB.md` (travail à plusieurs) · `docs/ASSETS.md` · `docs/LEGACY-V17.md` (l'ancien jeu et ce qu'on en reprend) · `docs/BACKLOG.md` (tout ce que Noé a demandé) · `OWNERS.md` · et le fichier `AGENT.md` de **ton** dossier : c'est ta mission.
+`docs/ARCHITECTURE.md` (arborescence et décisions) · `docs/CONTRACT.md` (API) · `docs/DESIGN.md` (direction artistique) · `docs/PERFORMANCE.md` · `docs/ARCHITECTURE.md` (travail à plusieurs) · `docs/ASSETS-ADOPTION.md` · `docs/DESIGN.md` (l'ancien jeu et ce qu'on en reprend) · `docs/NOE/DEMANDES-A-FAIRE.md` (tout ce que Noé a demandé) · `OWNERS.md` · et le fichier `AGENT.md` de **ton** dossier : c'est ta mission.
 
 ## Le chef
 Le « chef de projet » (Claude, session principale) coordonne, fusionne et arbitre. Les agents exécutent leur mission, livrent leur dossier, et signalent les blocages dans `docs/requests/`.
@@ -45,7 +45,7 @@ Se déplacer et conduire avec **Z Q S D** (clavier français) **et** les flèche
 Le gestionnaire local « Noé Project Manager » supprime chaque zip reçu **72 heures après sa réception**. Un zip est donc complet et autonome (dossier entier + `LIVRAISON.md`, `## MESSAGE POUR LE CHEF` en tête) ; ce qui doit durer est dans le dépôt, jamais seulement dans un ancien zip. Reclone `main` avant chaque étape.
 
 ## Assets d'abord (décision de Noé, 9 déc.)
-Noé a téléchargé des packs de modèles 3D (Quaternius, CC0) : **ils doivent être utilisés avant que tu codes toi-même un modèle** (arbre, maison, animal, voiture, train, arme…). Avant de fabriquer quoi que ce soit : (1) ouvre `assets/bibliotheque/README.md` (packs triés de Noé) et `assets/models/README.md` + `assets/models/galerie.html` ; (2) regarde `docs/CONSIGNES-VAGUE-D.md`, section « Packs d'assets : qui les utilise » ; (3) si le modèle existe, utilise-le (chargeur commun `common/core/loader.js`) ; (4) seulement s'il n'y a vraiment rien, demande-le au chef dans `MESSAGE POUR LE CHEF` **avant** de le coder. Exception : Arcade reste en blocs voxel faits en code (décision de Noé : copie indépendante).
+Noé a téléchargé des packs de modèles 3D (Quaternius, CC0) : **ils doivent être utilisés avant que tu codes toi-même un modèle** (arbre, maison, animal, voiture, train, arme…). Avant de fabriquer quoi que ce soit : (1) ouvre `assets/bibliotheque/README.md` (packs triés de Noé) et `assets/models/README.md` + `assets/models/galerie.html` ; (2) regarde `docs/ASSETS-ADOPTION.md`, section « Packs d'assets : qui les utilise » ; (3) si le modèle existe, utilise-le (chargeur commun `common/core/loader.js`) ; (4) seulement s'il n'y a vraiment rien, demande-le au chef dans `MESSAGE POUR LE CHEF` **avant** de le coder. Exception : Arcade reste en blocs voxel faits en code (décision de Noé : copie indépendante).
 
 
 ## Adoption des assets (14 déc.)

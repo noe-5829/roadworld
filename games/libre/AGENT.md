@@ -6,7 +6,7 @@
 - **Aucun son** : Libre n'appelle jamais `ctx.audio`.
 - **Aucune triche** : pas de téléportation, pas de changement d'heure, pas de touche de debug ; les récompenses ne viennent que des easter eggs.
 - **Hors connexion** : aucun CDN ; seuls des fichiers locaux sont chargés (`assets/models/roads|buildings|nature` via `models/`). Si un GLB manque, les modèles de secours en code (`common/world/cities/code.js`, `common/world/vegetation/templates.js`) prennent le relais.
-- Pas de police, pas d'arme, pas de sang ; dégâts de voiture cosmétiques (elle se répare toute seule).
+- Pas de police, pas d'arme, pas de sang ; voiture cassée = éjection, puis dépanneuse payante (F).
 
 ## Lancer
 `python3 tools/serve.py` puis http://localhost:8000/games/libre/index.html (ou via le menu).
@@ -40,7 +40,7 @@ Utilise `createSky`, `createStreamer`, `warmCameraModes`, `createVehicle` (prese
 
 # Mission 5 — LIBRE (monde ouvert réaliste et beau)
 
-**Tu es l'agent 5 sur 7.** Tu possèdes : `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/BACKLOG.md` (section Libre), `docs/DESIGN.md` §4, `docs/CONTRACT.md`, `docs/LEGACY-V17.md`, `docs/PERFORMANCE.md`.
+**Tu es l'agent 5 sur 7.** Tu possèdes : `games/libre/`, `assets/models/{roads,buildings,nature}/`, `assets/textures/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/NOE/DEMANDES-A-FAIRE.md` (section Libre), `docs/DESIGN.md` §4, `docs/CONTRACT.md`, `docs/DESIGN.md`, `docs/PERFORMANCE.md`.
 
 ## But
 Un jeu de **liberté totale** : monde ouvert, réaliste et beau (esprit GTA / Minecraft), où l'on se balade, on profite, on saute, on cherche des **petits easter eggs**. **Aucune police, aucun agent, pas de violence.** Noé : « tu te balades et c'est beau et tu profites ». Beauté et fluidité avant tout.

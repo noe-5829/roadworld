@@ -17,10 +17,15 @@ import { createHud } from './hud/index.js';
 import { loadUpgrades, nextPrice, ORDER, UPGRADES, MAX_LEVEL } from './drive/upgrades.js';
 import { createTrains } from './trains/index.js';
 import { createCheats } from './cheats/index.js';
-import { createWorld, heightAt, biomeOf, SEA, flatLand, roadX, settlementNear } from '../../common/world/index.js';
+import { createArsenal } from '../../common/vehicles/index.js';
+import { createBalades } from './balades.js';
+import { createCarte } from './carte.js';
+import { createWorld, heightAt, biomeOf, SEA, flatLand, roadX, settlementNear, biomeAt, S, roadZ, halfWidth } from '../../common/world/index.js';
 
 const MODE_FR = { back: 'Vue arrière', interior: 'Vue intérieure', front: 'Vue avant' };
-const HELP = 'Z/S avancer, reculer · Q/D tourner · Espace frein à main · Maj turbo · E voler · C caméra · F descendre · P photo · J journal · G garage · B boutique · Échap menu';
+const HELP_CAR = 'Z/S avancer, freiner · Q/D tourner · Tab ou Maj turbo · Espace frein à main · A croisière · E voler · F descendre · C caméra · P photo · L livraison · V point de vue · M carte · J journal · G garage · B boutique · R tirer · T arme · Échap pause · H fermer';
+const HELP_FOOT = 'ZQSD marcher · Maj courir · Espace sauter · F monter ou dépanneuse · Échap pause · H fermer';
+const HELP_START = 'Échap : pause et menu · H : toutes les touches';
 // Jour et nuit de Libre (demande de Noé) : cycle de 10 min ; le jour dure moins longtemps, la tombée de la nuit est rapide (≈ 1 min),
 // la nuit noire passe vite (≈ 2 min) puis l'aube revient ; le ciel et la météo changent souvent (100 à 280 s).
 const NIGHT_CYCLE = 600;
@@ -36,7 +41,7 @@ const NIGHT_PLAN = [
 let skyT = 0, mirT = 0;
 let cheats, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL;
 let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
-let towT = 0, mode = 'car', flying = false, cruise = false, photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
+let arsenal = null, photoNet = false, carte, balades, santeSauvee = null, santeVue = 1, helpOn = false, wearStep = 0, towT = 0, mode = 'car', flying = false, cruise = false, photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
 const cur = { vehicle: 'vieille', color: 'creme' };
 const fwd = { x: 0, z: -1 };
 // argent : fourni par le module partagé common/stunts (préréglage « libre » : 1 $ tous les 30 m, sauts, tricks) ; Libre le garde et l'affiche
@@ -95,6 +100,13 @@ function shopContent() {
     },
   };
 }
+/** Remorquage payant puis réparation. Sans assez d'argent, la dépanneuse prend ce qu'il reste : jamais de blocage. */
+function callTow() {
+  const v = car.vehicle, fee = Math.min(Math.floor(money.total), repairCost(v));
+  money.total -= fee; v.repair(); v.state.speed = 0; v.state.vx = 0; v.state.vz = 0; payDone();
+  mode = 'car'; walker.show(false); rig.snap();
+  ctx.ui.toast(fee ? 'Voiture remorquée et réparée (−' + fee + ' $)' : 'Voiture remorquée et réparée', { kind: 'info', duration: 3500 });
+}
 function payDone() {
   money.shown = Math.floor(money.total); hud.cash(money.shown);
   ctx.save.set('money', money.total); ctx.save.flush && ctx.save.flush();
@@ -122,7 +134,7 @@ export default defineGame({
   bindings: {
     accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],      // Z Q S D + flèches, voiture et à pied
     handbrake: [' '], jump: [' '], nitro: ['Shift', 'Tab'], voler: ['e'], croisiere: ['a'], camera: ['c'], interact: ['f'],
-    photo: ['p'], journal: ['j'], garage: ['g'], shop: ['b'], up: ['e'], down: ['x'], pause: ['Escape'],
+    photo: ['p'], journal: ['j'], garage: ['g'], shop: ['b'], up: ['e'], down: ['x'], fire: ['r'], weapon: ['t'], pause: ['Escape'], aide: ['h'], livraison: ['l'], vue: ['v'], carte: ['m'],
   },
 
   async init(c) {
@@ -132,7 +144,7 @@ export default defineGame({
     cur.vehicle = ctx.save.get('vehicle', 'vieille'); cur.color = ctx.save.get('color', 'creme');
 
     const qs = new URLSearchParams(location.search);                                                    // ?weather=rain|fog|… et ?hour=22 : départ forcé (vérifications)
-    sky = createSky(ctx, { style: 'realistic', horizon: { heightAt, sea: SEA }, moonLight: 3, moonHeight: 0.5, dayLengthSec: NIGHT_CYCLE, plan: NIGHT_PLAN, startHour: qs.has('hour') ? +qs.get('hour') : ctx.save.get('hour', 9), weather: qs.get('weather') || 'partly', weatherAuto: qs.get('weather') ? false : { minSec: 100, maxSec: 280 }, stars: true, clouds: true, shadows: true });
+    sky = createSky(ctx, { style: 'realistic', surface: true, horizon: { heightAt, sea: SEA, biomeAt, roads: { S, roadX, roadZ, halfWidth } }, moonLight: 3, moonHeight: 0.5, dayLengthSec: NIGHT_CYCLE, plan: NIGHT_PLAN, startHour: qs.has('hour') ? +qs.get('hour') : ctx.save.get('hour', 9), weather: qs.get('weather') || 'partly', weatherAuto: qs.get('weather') ? false : { minSec: 100, maxSec: 280 }, stars: true, clouds: true, shadows: true });
     eggs = createEggs(ctx);
     // le monde est commun à Libre et Goofy (common/world) : qualité maximale ici ; les easter eggs sont dessinés par notre crochet decorate
     const qp = new URLSearchParams(location.search).get('q'), tn = ctx.perf.tier.viewDistance;           // niveau de détail : choisi selon la machine (?q=max|standard|light pour forcer)
@@ -151,7 +163,8 @@ export default defineGame({
     walker = createWalker(ctx, world);
     rig = createCameraRig(ctx, world);
     traffic = createTraffic(ctx, world);
-    trains = createTrains(ctx, world);
+    arsenal = createArsenal(ctx, { targets: () => traffic.cars.map((c) => c.v) });
+    trains = createTrains(ctx, world); balades = createBalades(ctx, world); carte = createCarte(balades);
     wild = createWildlife(ctx);
     villagers = createVillagers(ctx);
     const un = eggs.unlocked();
@@ -163,6 +176,7 @@ export default defineGame({
     ctx.scene.add(lamp, lamp.target);
 
     money.total = ctx.save.get('money', 0);
+    santeSauvee = ctx.save.get('sante', 1);
     Object.assign(car.upgrades, loadUpgrades(ctx.save)); car.applyUpgrades();
     car.onMoney(onMoney);
     ctx.getShop = shopContent;                                     // onglet « Boutique » du menu Échap
@@ -237,10 +251,17 @@ export default defineGame({
 
     // ----- commandes de jeu -----
     if (!dead && i.pressed('photo')) {
-      photoOn = !photoOn; hud.photo(photoOn); car.setStuntsVisible(!photoOn);
+      photoOn = !photoOn; photoNet = false; carte.fermer(); hud.photo(photoOn);
+      const prime = photoOn && mode === 'car' ? balades.photo(vs) : 0;
+      if (prime) { money.total += prime; payDone(); ctx.ui.toast('Belle photo (+' + prime + ' $)', { kind: 'info', duration: 3000 }); } car.setStuntsVisible(!photoOn);
       if (photoOn) rig.startPhoto(); else rig.endPhoto();
     }
     if (!dead) {
+      if (i.pressed('livraison') && mode === 'car' && !car.vehicle.destroyed) balades.basculer(vs);
+      const gain = balades.arrivee(vs, vs.speed, mode === 'car');
+      if (gain) { money.total += gain; payDone(); ctx.ui.toast('Colis livré (+' + gain + ' $)', { kind: 'info', duration: 3000 }); }
+      if (i.pressed('vue') && mode === 'car' && !car.vehicle.destroyed) balades.pointDeVue(vs);
+      if (i.pressed('carte')) carte.basculer(vs);
       if (i.pressed('journal')) hud.openJournal();
       if (i.pressed('garage')) hud.openGarage(cur);
       if (i.pressed('shop')) hud.openShop(shop);
@@ -250,7 +271,8 @@ export default defineGame({
       if (i.pressed('croisiere') && mode !== 'car') cruise = !cruise;
       else if (i.pressed('croisiere')) { cruise = !cruise && !flying; ctx.ui.toast(cruise ? 'Avance sans arrêt (S ou Espace pour couper)' : 'Avance sans arrêt : coupé', { kind: 'info', duration: 1400 }); }
       if (i.pressed('camera') && mode === 'car') ctx.ui.toast(MODE_FR[rig.next()], { kind: 'info', duration: 1400 });
-      if (i.pressed('interact')) {
+      if (i.pressed('interact') && car.vehicle.destroyed) { if (mode === 'foot') callTow(); }
+      else if (i.pressed('interact')) {
         if (mode === 'car' && (flying || !vs.onGround || Math.abs(vs.speed) > 1.5)) ctx.ui.toast(flying ? 'Atterris d\'abord (E)' : 'Arrête la voiture pour descendre', { kind: 'info', duration: 1400 });
         else if (mode === 'car') {                      // descendre, à gauche de la voiture
           const lx = -Math.cos(vs.yaw), lz = Math.sin(vs.yaw);
@@ -302,13 +324,17 @@ export default defineGame({
     }
     car.night = 1 - sky.daylight; car.wet = sky.weather.wetness; car.haze = Math.max(sky.weather.rain, sky.weather.snow, 1 - Math.min(1, sky.weather.fog)); world.setWetness(car.wet);
     traffic.update(dt, car.vehicle, car.night);
+    { const i2 = ctx.input; arsenal.update(dt, car.vehicle, { enabled: mode === 'car' && !car.vehicle.destroyed && !photoOn, fire: i2.down('fire'), next: i2.pressed('weapon') }); }
     carL.update(1 - sky.daylight, traffic.cars.map((o) => ({ x: o.v.state.x, y: world.groundAt(o.v.state.x, o.v.state.z), z: o.v.state.z, yaw: o.v.state.yaw })));
-    if (car.vehicle.destroyed) {                                    // voiture détruite : après 4 s la dépanneuse la remet en état (remorquage payant, au plus 150 $)
+    { const r = car.vehicle.hp / car.vehicle.maxHp, step = r < 0.4 ? 2 : r < 0.75 ? 1 : 0;   // préviens quand l'état empire
+      if (step > wearStep && !car.vehicle.destroyed) ctx.ui.toast(step === 2 ? 'Voiture très abîmée : répare-la (Échap, Boutique)' : 'Voiture abîmée : elle roule moins vite', { kind: 'info', duration: 3000 });
+      wearStep = step; }
+    if (car.vehicle.destroyed && mode === 'car' && !photoOn) {      // voiture détruite : au bout de 1,5 s on est éjecté, à pied
       towT += dt;
-      if (towT > 4) {
-        towT = 0; const fee = Math.min(Math.floor(money.total), 150), v = car.vehicle;
-        money.total -= fee; v.repair(); v.state.speed = 0; v.state.vx = 0; v.state.vz = 0; payDone();
-        ctx.ui.toast(fee ? 'Voiture détruite : remorquée et réparée (−' + fee + ' $)' : 'Voiture détruite : remorquée et réparée', { kind: 'info', duration: 3500 });
+      if (towT > 1.5) {
+        towT = 0; flying = false; cruise = false;
+        walker.place(vs.x - Math.cos(vs.yaw) * 3.0, vs.z + Math.sin(vs.yaw) * 3.0, vs.yaw); walker.show(true); mode = 'foot'; rig.s.footYaw = vs.yaw; rig.snap();
+        ctx.ui.toast('Voiture cassée. F : appeler la dépanneuse (' + repairCost(car.vehicle) + ' $)', { kind: 'info', duration: 5000 });
       }
     } else towT = 0;
     { const wp = mode === 'foot' ? walker.s : vs; trains.update(dt, wp.x, wp.z, ctx.time.now); }
@@ -347,9 +373,16 @@ export default defineGame({
 
     // ----- interface et sauvegarde -----
     helpT -= dt;
+    if (ctx.input.pressed('aide')) { if (photoOn) photoNet = !photoNet; else { helpOn = !helpOn; helpT = 0; } }
     const near = mode === 'foot' && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < 5;
-    hud.update(dt, { x: px, z: pz, yaw: mode === 'car' ? vs.yaw : rig.s.footYaw, speedKmh: mode === 'car' ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? 'Photo : ZQSD bouger, E/X monter/descendre, Maj vite, P quitter' : flying ? 'En vol : X descendre · Espace monter · E atterrir' : helpT > 0 ? HELP : near ? 'F : monter dans la voiture' : '' });
+    hud.update(dt, { x: px, z: pz, yaw: mode === 'car' ? vs.yaw : rig.s.footYaw, speedKmh: mode === 'car' ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? (photoNet ? '' : 'Photo : ZQSD bouger, E/X monter/descendre, Maj vite, H masquer le texte, P quitter') : flying ? 'En vol : X descendre · Espace monter · E atterrir' : helpOn ? (mode === 'foot' ? HELP_FOOT : HELP_CAR) : mode === 'foot' && car.vehicle.destroyed ? 'F : appeler la dépanneuse · H : aide' : helpT > 0 ? HELP_START : near ? 'F : monter dans la voiture' : balades.texte(vs) });
     saveT += dt;
+    if (santeSauvee !== null && car.vehicle) {                      // l'état de la voiture survit au rechargement
+      const v = car.vehicle; if (santeSauvee <= 0) v.explode(); else if (santeSauvee < 1) v.hp = v.maxHp * santeSauvee;
+      santeSauvee = null;
+    }
+    const sante = car.vehicle.destroyed ? 0 : car.vehicle.hp / car.vehicle.maxHp;
+    if (sante !== santeVue) { santeVue = sante; ctx.save.set('sante', sante); ctx.save.flush && ctx.save.flush(); }
     if (saveT > 4) { saveT = 0; ctx.save.set('pos', { x: vs.x, z: vs.z, yaw: vs.yaw }); ctx.save.set('hour', sky.hour); }
   },
 });

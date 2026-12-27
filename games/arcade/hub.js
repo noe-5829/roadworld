@@ -70,6 +70,7 @@ export function createHub(ctx) {
   };
 
   S.blast = (x, z, r, src, cid, dmg, withVeh) => {
+    if (S.police && S.police.aliens && !(src && src.team === 'law')) S.police.aliens.hit(x, z, r);
     if (S.depth > 24) return; S.depth++;
     S.world.queryStatic(x, z, r, 0, (k, ref) => { if (k === 'prop' && ref.def.explosive && !ref.dead) S.smashProp(ref, src, 20); });
     S.pgrid.forEachInRadius(x, z, r + 1, (p) => { if (p.state === 'walk') S.killPed(p, { x, z, vx: 0, vz: 0, isPlayer: src && src.isPlayer, team: src && src.team }, 14); });

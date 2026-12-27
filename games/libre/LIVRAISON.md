@@ -16,3 +16,38 @@
 - POV (vue intérieure) à la bonne taille : non vérifié. Écran d'accueil et pause « Quitter » : non retouchés. PNJ communs, largeur et marquages (suite), bloc D (hors code commun déjà partagé).
 - Aucune mesure sur vrai M1 (rendu logiciel). Le test automatique attendait l'heure à l'écran : retirée, le script de capture local a été adapté.
 **Bloquant** : rien.
+
+
+---
+
+# LIVRAISON agent 13 (Libre)
+
+## MESSAGE POUR LE CHEF
+Base : `main` d581af5. Tout est dans games/libre/, rien à supprimer. Aucune de mes modifications n'est déjà sur `main` (sauf la vitesse, déjà intégrée au lot 85).
+check-imports échoue déjà sur `main` seule : `games/libre/traffic/index.js:5` importe `common/world/city-lights.js`. Il faut exporter `redAhead` depuis `common/world/index.js` (hors de mon périmètre).
+Aucun essai au volant par un joueur, ni sur une vraie machine.
+
+## Fichiers
+- games/libre/game.js (modifié) : voiture cassée, dépanneuse, état sauvegardé, alertes d'usure, aide H, touches L, V, M, mode photo.
+- games/libre/drive/car.js (modifié) : dégâts doublés, vitesse réduite sous 75 % de santé.
+- games/libre/balades.js (nouveau) : livraisons, points de vue, mât vert de destination.
+- games/libre/carte.js (nouveau) : carte des grandes routes, destination au clic.
+- games/libre/AGENT.md (modifié) : règle de la voiture cassée.
+- games/libre/LIVRAISON.md (modifié) : ces notes ajoutées après les anciennes.
+
+## Comment le voir en jeu
+- Casser la voiture (chocs répétés) : on sort à pied, F appelle la dépanneuse.
+- H : liste des touches. L : livraison, s'arrêter au mât vert. V : point de vue, puis P sur place.
+- M : carte, clic pour une destination. En mode photo, H masque le texte.
+
+## Vérifié (clone neuf + mes fichiers, rendu logiciel)
+- check-licenses OK ; smoke libre : 0 erreur ; check-imports : seule l'erreur déjà présente sur `main`.
+- Livraison et point de vue payés (voiture téléportée) ; casse, éjection, dépanneuse ; pause avec la carte ouverte.
+- Vérifié pendant le développement : clic sur la carte, photo sans texte, voiture cassée conservée au rechargement.
+
+## Limites et choix
+- Trajet complet au volant non réussi par le pilote de test : à essayer.
+- La dépanneuse vient de partout ; sans assez d'argent, elle prend le reste.
+- Carte sans routes secondaires ni villes ; une destination de la carte disparaît sans message à l'arrivée.
+- L'écran « Commandes » du menu pause n'a pas été vérifié pour les nouvelles touches.
+- Pas commencé : stations-service, bosses plus visibles (agent 8).

@@ -1,0 +1,17 @@
+{
+ "libre": {
+  "principale": 105261,
+  "ombre": 8620,
+  "objets": 41
+ },
+ "goofy": {
+  "principale": 226709,
+  "ombre": 35608,
+  "objets": 168
+ },
+ "arcade": {
+  "principale": 29653,
+  "ombre": 18156,
+  "objets": 54
+ }
+}

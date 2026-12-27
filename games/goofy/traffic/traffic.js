@@ -1,5 +1,6 @@
 // Groupe de modules (50-traffic.js) : moins de requêtes au chargement. Voir AGENT.md.
-import { GS } from '../engine/shared.js';
+import { GS, host } from '../engine/shared.js';
+import { staticVehicle } from '../../../common/vehicles/index.js';
 import { $, save } from '../player/player-1.js';
 import { scene, useEnv } from '../render/render-1.js';
 import { paint, profileGeo, xform } from '../tools/tools.js';
@@ -117,25 +118,71 @@ function wheelGeo(rad) {
   for (let i = 0; i < 3; i++) parts.push(xform(paint(GS.plain(new THREE.BoxGeometry(0.36, rad * 1.3, 0.07)), 0xc4c9cf), 0, 0, 0, i * Math.PI / 3));
   g = GS.mergeGeos(parts); wheelCache.set(k, g); return g;
 }
+// Modèles de la bibliothèque dès qu'ils sont chargés (sinon les boîtes ci-dessus). La police pose sa propre carrosserie sur une
+// citadine : ses teintes ne sont pas dans les palettes civiles, elle garde donc les boîtes. Pick-up, camionnette, camion : pas de modèle.
+const LIB = { hatch: ['sedan', 'sedan', 'berline_b', 'berline_b', 'suv'], sport: ['sport', 'coupe'], taxi: ['taxi'], ambulance: ['ambulance'], bus: ['bus', 'bus', 'bus_scolaire'] };
+const libCache = new Map();
+const LOD_FAR = 60;
+function libTraffic(type, hex) {
+  const civil = type === 'hatch' || type === 'sport' ? TRAFFIC_COLORS.includes(hex) : true;
+  if (!LIB[type] || !civil) return null;
+  const id = LIB[type][Math.random() * LIB[type].length | 0], key = id + '|' + (id === 'taxi' || id === 'ambulance' || id === 'bus_scolaire' ? 0 : hex);
+  let e = libCache.get(key); if (e) return e;
+  const m = staticVehicle(host.ctx, id, hex); if (!m) return null;
+  const box = buildTraffic(type, hex);
+  box.body.computeBoundingBox();
+  const k = m.length / (box.body.boundingBox.max.z - box.body.boundingBox.min.z);     // cercles de collision à la longueur du modèle
+  e = { body: m.body, lamp: m.lamp, wheels: m.wheels, circles: box.circles.map((c) => ({ z: c.z * k, r: c.r })) };
+  libCache.set(key, e);
+  return e;
+}
 export function makeTrafficCar(type, hex) {
-  const e = buildTraffic(type, hex);
+  const lib = libTraffic(type, hex), e = lib || buildTraffic(type, hex);
   const g = new THREE.Group();
   g.rotation.order = 'YXZ';
-  const bm = new THREE.Mesh(e.body, trafficMat); bm.castShadow = true; g.add(bm);
-  g.add(new THREE.Mesh(e.lamp, lightsMat));
+  const bm = new THREE.Mesh(e.body, trafficMat); bm.castShadow = true;
+  const lm = new THREE.Mesh(e.lamp, lightsMat);
+  if (!lib) g.add(bm, lm);
+  else {                                                   // le modèle détaillé coûte 4 fois plus : au-delà de 60 m, les boîtes suffisent
+    const box = buildTraffic(type, hex), lod = new THREE.LOD(), near = new THREE.Group(), far = new THREE.Group();
+    const fb = new THREE.Mesh(box.body, trafficMat); fb.castShadow = true;
+    near.add(bm, lm); far.add(fb, new THREE.Mesh(box.lamp, lightsMat));
+    lod.addLevel(near, 0); lod.addLevel(far, LOD_FAR); g.add(lod);
+  }
   const spins = [], wheels = [];
   const rad = { hatch: 0.34, taxi: 0.34, sport: 0.33, pickup: 0.4, van: 0.38, ambulance: 0.38, bus: 0.5, truck: 0.5 }[type];
   const zs = { hatch: [-1.2, 1.2], taxi: [-1.2, 1.2], sport: [-1.25, 1.25], pickup: [-1.5, 1.5], van: [-1.5, 1.5], ambulance: [-1.5, 1.5], bus: [-2.9, 2.5], truck: [-3.6, 0.8, 2.6] }[type];
   const track = type === 'hatch' || type === 'taxi' ? 0.9 : type === 'sport' ? 0.93 : type === 'truck' ? 1.0 : type === 'bus' ? 1.12 : 0.95;
-  const wg = wheelGeo(rad);
-  for (const z of zs) for (const sx of [-1, 1]) {
+  const wg = lib ? null : wheelGeo(rad);
+  const places = lib ? lib.wheels : zs.flatMap((z) => [-1, 1].map((sx) => ({ geo: wg, x: sx * track, y: rad, z })));
+  for (const w of places) {
     const sp = new THREE.Group();
-    sp.position.set(sx * track, rad, z);
-    sp.add(new THREE.Mesh(wg, trafficMat));
+    sp.position.set(w.x, w.y, w.z);
+    sp.add(new THREE.Mesh(w.geo, trafficMat));
     g.add(sp); spins.push(sp);
   }
+  g.userData.lib = !!lib;
   scene.add(g);
   return { g, spins, circles: e.circles, body: bm };
+}
+
+// niveau de détail (agent 14, tâche 4) : au-delà de LOD_FAR, carrosserie et roues fondues en un maillage (feux à part)
+const MERGE_FAR = 90, farCache = new Map();
+export function setTrafficFar(T, far) {
+  const g = T.g;
+  if (g.userData.lib) { for (const s of T.spins) s.visible = !far; return; }   // modèle détaillé : la carrosserie change déjà seule (THREE.LOD)
+  if (far && !T.farMesh) {
+    let geo = farCache.get(T.body.geometry);
+    if (!geo) {
+      const parts = [T.body.geometry.clone()];
+      for (const s of T.spins) { const w = s.children[0].geometry.clone(); w.translate(s.position.x, s.position.y, s.position.z); parts.push(w); }
+      geo = GS.mergeGeos(parts); farCache.set(T.body.geometry, geo);
+    }
+    T.farMesh = new THREE.Mesh(geo, trafficMat); g.add(T.farMesh);
+  }
+  if (T.farMesh) T.farMesh.visible = far;
+  T.body.visible = !far;
+  for (const s of T.spins) s.visible = !far;
 }
 
 export function laneX(k, z, zdir) { return k * ROAD_SP + wig(z, k) + 3.3 * (zdir < 0 ? 1 : -1); }
@@ -166,21 +213,23 @@ export function updateTraffic(dt) {
       if (gap > 0 && gap < 40) vt = Math.min(vt, o.v, Math.max(0, gap * 1.2));
     }
     const gp = (GS.P.z - T.z) * T.zdir - 6;
-    if (gp > 0 && gp < 40 && Math.abs(GS.P.x - T.x) < 2.8) vt = Math.min(vt, Math.max(0, gp * 1.2));
+    if (gp > 0 && gp < 40 && Math.abs(GS.P.x - laneX(T.k, GS.P.z, T.zdir)) < 2.8) vt = Math.min(vt, Math.max(0, gp * 1.2));   // le joueur est-il dans sa file ? (la route est souvent en biais)
+    if (T.stun > 0) { T.stun -= dt; vt = 0; }                    // bousculée : elle s'arrête un instant
     T.v += clamp(vt - T.v, -25 * dt, 6 * dt);
 
     const dxdz = (wig(T.z + 1, T.k) - wig(T.z - 1, T.k)) / 2;
     T.z += T.zdir * T.v * dt / Math.sqrt(1 + dxdz * dxdz);
-    T.x = laneX(T.k, T.z, T.zdir);
+    if (T.off) T.off *= Math.exp(-dt * 0.25);                    // après une bousculade, elle revient doucement dans sa file
+    T.x = laneX(T.k, T.z, T.zdir) + (T.off || 0);
     const dxv = dxdz * T.zdir, dzv = T.zdir, l = Math.hypot(dxv, dzv);
     T.fx = dxv / l; T.fz = dzv / l;
     T.yaw = Math.atan2(-T.fx, -T.fz);
     const hf = surfaceAt(T.x + T.fx * 1.8, T.z + T.fz * 1.8), hb = surfaceAt(T.x - T.fx * 1.8, T.z - T.fz * 1.8);
     T.y = (hf + hb) / 2;
     T.pitch = Math.atan2(hf - hb, 3.6);
-    const dd = Math.hypot(T.x - GS.P.x, T.z - GS.P.z), nearC = dd < 150;
+    const dd = Math.hypot(T.x - GS.P.x, T.z - GS.P.z), nearC = dd < MERGE_FAR;
     if (nearC) for (const s of T.spins) s.rotation.x -= T.v * dt / 0.4;
-    if (nearC !== T.wOn) { T.wOn = nearC; for (const s of T.spins) s.visible = nearC; }
+    if (nearC !== T.wOn) { T.wOn = nearC; setTrafficFar(T, !nearC); }
     T.body.castShadow = dd < 125;
     T.g.visible = dd < 640;
   }
@@ -191,6 +240,7 @@ export function updateTraffic(dt) {
 GS.carsDestroyed = save.c | 0;
 export const wrecks = [];
 export function destroyTraffic(T, i, power, lite) {
+  if (!T.wOn) { T.wOn = true; setTrafficFar(T, false); }   // l'épave repart du modèle complet
   GS.createExplosion(T.x, T.y, T.z, power, lite);
   traffic.splice(i, 1);
   if (lite) scene.remove(T.g);
@@ -203,11 +253,69 @@ export function destroyTraffic(T, i, power, lite) {
   GS.addMoney(GS.CAR_REW[T.type] || 30, CAR_NAME[T.type] || 'Voiture');
   GS.heatAdd(9, 'voiture');
 }
+// ---- petits chocs : bosses et vitres fêlées ----
+const BUMP_MAX = 12;                 // m/s d'écart : au-delà, la voiture explose comme avant
+const CRACKED = 0xa9b8c4;
+// découpe les grandes faces pour que la tôle puisse se plier (critère par arête : les voisines coupent au même endroit, sans trou)
+function subdivide(geo, max) {
+  const names = Object.keys(geo.attributes), src = names.map((n) => geo.attributes[n]), out = names.map(() => []), isGlass = [];
+  const colors = geo.attributes.color, glass = geo.userData.glass, ref = new THREE.Color(GLASS), refL = ref.clone().convertSRGBToLinear();
+  const near = (i, c) => Math.abs(colors.getX(i) - c.r) + Math.abs(colors.getY(i) - c.g) + Math.abs(colors.getZ(i) - c.b) < 0.004;
+  const vert = (i) => src.map((a) => Array.from(a.array.slice(i * a.itemSize, (i + 1) * a.itemSize)));
+  const d2 = (a, b) => (a[0][0] - b[0][0]) ** 2 + (a[0][1] - b[0][1]) ** 2 + (a[0][2] - b[0][2]) ** 2;
+  const emit = (a, b, c, gl) => {
+    const e = [d2(a, b), d2(b, c), d2(c, a)], k = e.indexOf(Math.max(...e));
+    if (e[k] <= max * max) { for (const v of [a, b, c]) v.forEach((x, n) => out[n].push(...x)); isGlass.push(gl); return; }
+    const [p, q, r] = k === 0 ? [a, b, c] : k === 1 ? [b, c, a] : [c, a, b], m = p.map((x, n) => x.map((y, j) => (y + q[n][j]) / 2));
+    emit(p, m, r, gl); emit(m, q, r, gl);
+  };
+  const pos = names.indexOf('position'); if (pos > 0) { [names[0], names[pos]] = [names[pos], names[0]]; [src[0], src[pos]] = [src[pos], src[0]]; }
+  for (let i = 0; i < geo.attributes.position.count; i += 3) {
+    let gl = null;                                                              // vitre ? marquée (.glb) ou à la teinte des boîtes
+    if (glass) { if (glass.some((g) => i >= g.start && i < g.start + g.count)) gl = 'lin'; }
+    else if (colors && near(i, ref)) gl = 'raw'; else if (colors && near(i, refL)) gl = 'lin';
+    emit(vert(i), vert(i + 1), vert(i + 2), gl);
+  }
+  const g = new THREE.BufferGeometry();
+  names.forEach((n, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(out[k]), src[k].itemSize)));
+  const col = g.attributes.color;
+  if (col) isGlass.forEach((gl, t) => {
+    if (!gl) return;
+    const c = new THREE.Color(CRACKED); if (gl === 'lin') c.convertSRGBToLinear();           // une seule teinte, comme sur ta voiture
+    for (let j = 0; j < 3; j++) col.setXYZ(t * 3 + j, c.r, c.g, c.b);
+  });
+  g.userData.glass = null; g.userData.dented = true;
+  return g;
+}
+// enfonce la tôle autour de (lx, lz) vers (dx, dz), en repère voiture
+function dentMesh(T, mesh, lx, lz, dx, dz, depth) {
+  if (!mesh.geometry.userData.dented) {                                          // première bosse : une copie rien qu'à elle
+    const src = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+    const own = subdivide(src, 0.45); mesh.geometry = own; T.g.addEventListener('removed', () => own.dispose());
+  }
+  const p = mesh.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 1 - Math.hypot(x - lx, (y - 0.8) * 0.8, z - lz) / 1.4;
+    if (f <= 0) continue;
+    const crumple = 0.75 + 0.5 * Math.abs(Math.sin(x * 17.3 + y * 29.1 + z * 11.7)), k = depth * f * crumple;   // ne dépend que du point : pas de déchirure
+    p.setXYZ(i, x + dx * k, y - k * 0.25, z + dz * k);
+  }
+  p.needsUpdate = true; mesh.geometry.computeVertexNormals(); mesh.geometry.computeBoundingSphere();
+}
+function bumpTraffic(T, c, nx, nz, impact) {
+  const cs = Math.cos(T.yaw), sn = Math.sin(T.yaw);
+  const px = sn * c.z + nx * c.r, pz = cs * c.z + nz * c.r;                       // point touché, relatif à la voiture
+  const box = T.body.geometry.boundingBox || (T.body.geometry.computeBoundingBox(), T.body.geometry.boundingBox);
+  const lx = clamp(px * cs - pz * sn, box.min.x, box.max.x), lz = clamp(px * sn + pz * cs, box.min.z, box.max.z);
+  const dx = -(nx * cs - nz * sn), dz = -(nx * sn + nz * cs);
+  const depth = Math.min(0.4, 0.1 + impact * 0.025);
+  T.g.traverse((o) => { if (o.isMesh && (o.material === trafficMat || o.material === lightsMat) && !T.spins.includes(o.parent)) dentMesh(T, o, lx, lz, dx, dz, depth); });
+}
 export function collideTraffic() {
   for (let i = traffic.length - 1; i >= 0; i--) {
     const T = traffic[i];
     const tbx = Math.sin(T.yaw), tbz = Math.cos(T.yaw);
-    let hit = false, impact = 0, hnx = 0, hnz = 0;
+    let hit = false, impact = 0, hnx = 0, hnz = 0, overlap = 0, hc = null;
     for (const c of T.circles) {
       const cx = T.x + tbx * c.z, cz = T.z + tbz * c.z;
       const ex = GS.P.x - cx, ez = GS.P.z - cz, rr = c.r + 1.7;
@@ -217,13 +325,23 @@ export function collideTraffic() {
         const rel = (GS.P.vx - T.fx * T.v) * nx + (GS.P.vz - T.fz * T.v) * nz;
         impact = Math.max(impact, Math.abs(rel));
         // Le joueur conserve l'avantage : la voiture percutée est éjectée et détruite.
-        GS.P.x += nx * (rr - d) * 0.45; GS.P.z += nz * (rr - d) * 0.45;
-        hit = true; hnx = nx; hnz = nz;
+        hit = true; hnx = nx; hnz = nz; overlap = rr - d; hc = c;
         break;
       }
     }
-    if (hit) {
+    if (hit && impact < BUMP_MAX) {
+      // petit choc : on écarte les deux voitures, la sienne se cabosse ; la tienne n'a rien
+      const rel = (GS.P.vx - T.fx * T.v) * hnx + (GS.P.vz - T.fz * T.v) * hnz;          // < 0 : elles se rapprochent
+      GS.P.x += hnx * overlap * 0.6; GS.P.z += hnz * overlap * 0.6;
+      T.off = clamp((T.off || 0) - hnx * overlap * 0.6, -3, 3); T.z -= hnz * overlap * 0.6;
+      if (rel < 0) { GS.P.vx -= hnx * rel * 0.9; GS.P.vz -= hnz * rel * 0.9; }
+      if (rel < -2.5 && !(T.stun > 1.2)) {                                              // un simple frottement ne marque pas
+        T.stun = 1.8; T.v = Math.max(0, -(hnx * T.fx + hnz * T.fz) * -rel);              // percutée par l'arrière : elle part en avant
+        bumpTraffic(T, hc, hnx, hnz, -rel);
+      }
+    } else if (hit) {
       const pw = clamp(impact / 22, 0.8, 1.8);
+      GS.P.x += hnx * overlap * 0.45; GS.P.z += hnz * overlap * 0.45;
       destroyTraffic(T, i, pw, false);
       // casser des voitures n'abîme pas la tienne : ni bosse, ni point de vie perdu
       // le souffle de l'explosion propulse la voiture vers l'avant

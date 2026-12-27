@@ -102,3 +102,5 @@ kbd.is-listening { background: var(--rw-yellow); animation: rw-blink .6s steps(1
 /* ---------- apparition par paliers (écrans, cartes) ---------- */
 .rw-pop { animation: rw-pop .28s steps(4) both; }
 @keyframes rw-pop { from { transform: translateY(calc(var(--u) * 2)) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+/* dans une fenêtre, un bouton court (prix) ne passe pas à la ligne : « 150 $ » reste entier (agent 6) */
+.rw-modal .rw-btn--small { white-space: nowrap; flex-shrink: 0; }

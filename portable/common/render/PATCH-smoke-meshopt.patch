@@ -1,0 +1,22 @@
+diff --git a/tools/smoke.py b/tools/smoke.py
+index c91b241..cf03bf2 100644
+--- a/tools/smoke.py
++++ b/tools/smoke.py
+@@ -141,7 +141,7 @@ INSTRUMENT = r"""
+ """
+ 
+ HARNESS = """<!doctype html><meta charset="utf-8"><title>harness modèles</title>
+-<script src="/vendor/three/three.min.js"></script><script src="/vendor/three/GLTFLoader.js"></script>
++<script src="/vendor/three/three.min.js"></script><script src="/vendor/three/GLTFLoader.js"></script><script src="/vendor/meshopt/meshopt_decoder.js"></script>
+ <script>
+ const TEXKEYS = ['map','normalMap','emissiveMap','roughnessMap','metalnessMap','aoMap','alphaMap','bumpMap'];
+ let R = null, SC = null, CAM = null;
+@@ -151,7 +151,7 @@ function setup() {
+ }
+ window.loadModels = async (urls) => {
+   if (!R) setup();
+-  const L = new THREE.GLTFLoader(), out = [];
++  const L = new THREE.GLTFLoader(), out = []; L.setMeshoptDecoder(MeshoptDecoder);
+   for (const u of urls) {
+     const r = { url: u, ok: false };
+     try {

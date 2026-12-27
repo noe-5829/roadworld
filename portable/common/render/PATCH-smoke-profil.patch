@@ -1,0 +1,30 @@
+diff --git a/tools/smoke.py b/tools/smoke.py
+index c91b241..c11ebb6 100644
+--- a/tools/smoke.py
++++ b/tools/smoke.py
+@@ -15,6 +15,7 @@ Prérequis : pip install playwright && playwright install chromium.
+ Les fps mesurés ici sont ceux d'un rendu LOGICIEL : ils ne disent rien de la vitesse d'un MacBook M1.
+ Les appels de rendu et les triangles (renderer.info), eux, ne dépendent pas du GPU : c'est la mesure fiable.
+ """
++import subprocess
+ import argparse, functools, json, os, platform, struct, sys, threading, time, datetime
+ from http.server import ThreadingHTTPServer
+ 
+@@ -1482,7 +1483,7 @@ def run_report(args):
+ 
+ def main():
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    ap.add_argument('mode', choices=['pages', 'offline', 'models', 'report', 'soak', 'orphans', 'network', 'hitches', 'ground', 'all'])
++    ap.add_argument('mode', choices=['pages', 'offline', 'models', 'report', 'soak', 'orphans', 'network', 'hitches', 'ground', 'profil', 'all'])
+     ap.add_argument('--game', help='soak/orphans : libre, goofy ou arcade ; hitches : liste séparée par des virgules')
+     ap.add_argument('--phase', type=int, default=75, help='hitches : secondes par vitesse (défaut 75)')
+     ap.add_argument('--minutes', type=float, default=30, help='soak : durée de la séance (défaut 30)')
+@@ -1493,6 +1494,8 @@ def main():
+     ap.add_argument('--keys', type=float, default=30, help='secondes de touches simulées (défaut 30)')
+     a = ap.parse_args(); os.makedirs(RES, exist_ok=True)
+     if a.mode in ('soak', 'orphans') and not a.game: ap.error('%s demande --game libre|goofy|arcade' % a.mode)
++    profil = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'common', 'render', 'profil-auto.py')]   # agent 9 : régressions de triangles
++    if a.mode == 'profil': sys.exit(subprocess.call(profil))
+     for m in (['pages', 'offline', 'models', 'report'] if a.mode == 'all' else [a.mode]):
+         {'pages': run_pages, 'offline': run_offline, 'models': run_models, 'report': run_report, 'soak': run_soak, 'orphans': run_orphans, 'network': run_network, 'hitches': run_hitches, 'ground': run_ground}[m](a)
+ 

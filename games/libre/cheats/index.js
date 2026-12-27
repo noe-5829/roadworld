@@ -8,7 +8,7 @@ const HOURS = [[6, 'Aube'], [9, 'Matin'], [12, 'Midi'], [15, 'Après-midi'], [18
 const PLACES = [['Départ', null], ['Désert', [-93, 3199]], ['Jungle', [1600, 0]], ['Neige', [2800, 0]], ['Forêt de taïga', [-12, 400]], ['Marais', [3624, 9320]], ['Terres rouges', [-7174, -3540]]];
 
 export function createCheats(ctx, api) {
-  let root = null, msg = null, slider = null, label = null, god = false;
+  let root = null, msg = null, slider = null, label = null, god = false, back = null;
   const fmtH = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return String(hh).padStart(2, '0') + ' h ' + String(mm === 60 ? 0 : mm).padStart(2, '0'); };
   const say = (t) => { if (msg) msg.textContent = t; };
   function btn(text, onClick) {
@@ -21,7 +21,7 @@ export function createCheats(ctx, api) {
     const h = document.createElement('div'); h.textContent = title; h.style.cssText = 'color:var(--rw-yellow);font-size:calc(var(--u) * 1.8);margin-bottom:8px'; g.append(h, ...buttons); return g;
   }
   function build() {
-    root = document.createElement('div'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Menu triche');
+    root = document.createElement('div'); root.className = 'rw-screen'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Menu triche');
     root.style.cssText = 'position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(18,18,14,.7);font-family:var(--rw-font-text)';
     const card = document.createElement('div');
     card.style.cssText = 'background:var(--rw-night);color:var(--rw-paper);border:4px solid var(--rw-ink);box-shadow:8px 8px 0 var(--rw-ink);padding:calc(var(--u) * 2) calc(var(--u) * 2.4);width:min(calc(var(--u) * 86), 94vw);max-height:94vh;overflow:auto';
@@ -42,15 +42,25 @@ export function createCheats(ctx, api) {
     const closeB = btn('Fermer', () => close()); closeB.classList.remove('rw-btn--dark'); closeB.style.margin = '0';
     const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:16px'; head.append(title, closeB);
     card.append(head, weather, hour, places, msg); root.append(card);
-    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
     root.addEventListener('click', (e) => { if (e.target === root) close(); });
-    document.body.append(root);
+    (document.getElementById('rw-ui') || document.body).append(root);   // couche des menus : la manette le voit
+  }
+  // Échap ferme la triche et revient à la pause, sans reprendre la partie (même quand le focus est resté hors de la boîte).
+  function onKey(e) {
+    if (e.key !== 'Escape' && e.key !== 'p') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.key === 'Escape') close();
   }
   function open() {
     if (!root) build();
     const h = api.sky().hour % 24; slider.value = h; label.textContent = fmtH(h); say('');
-    root.style.display = 'flex'; ctx.input && ctx.input.unlockPointer && ctx.input.unlockPointer();
+    back = document.activeElement; addEventListener('keydown', onKey, true);
+    root.style.display = 'flex'; root.querySelector('button').focus({ preventScroll: true }); ctx.input && ctx.input.unlockPointer && ctx.input.unlockPointer();
   }
-  function close() { if (root) root.style.display = 'none'; }
+  function close() {
+    if (!root || root.style.display === 'none') return;
+    root.style.display = 'none'; removeEventListener('keydown', onKey, true);
+    if (back && back.isConnected) back.focus({ preventScroll: true });
+  }
   return { open, close, get god() { return god; } };
 }

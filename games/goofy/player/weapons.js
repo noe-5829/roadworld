@@ -102,6 +102,7 @@ function paintMount(w) {
   const g = GS.veh && GS.veh.group, id = w ? w.id : '', car = save.car;
   if (!g || (id === mountId && car === mountCar && (!mount || mount.parent === g))) return;
   if (mount && mount.parent) mount.parent.remove(mount);
+  if (mount) mount.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });     // sinon chaque changement de voiture en laisse une en mémoire
   mount = null; mountId = id; mountCar = car;
   if (!w) return;
   // hauteur du toit : rayon tiré d'en haut (la boîte englobante compte aussi des éléments cachés, l'arme flottait)
@@ -135,9 +136,12 @@ function paintHud(w) {
   el.textContent = txt; el.style.display = txt ? 'block' : 'none';
 }
 
+// Voiture détruite : le jeu n'appelle plus updateWeapons, donc on cache le compteur (et on retire les roquettes en vol) d'ici.
+setInterval(() => { if (GS.gameOver && (shown || rockets.length)) { rockets.length = 0; paintHud(null); } }, 200);
+
 export function updateWeapons(dt) {
   if (rockets.length) stepRockets(dt);
-  const active = GS.started && !GS.gameOver && !GS.onFoot, I = inv(), ia = host.ctx.input;
+  const active = GS.started && !GS.gameOver && !GS.onFoot && !GS.modalOpen, I = inv(), ia = host.ctx.input;
   if (active && ia.pressed('weapon') && I.owned.length) selectWeapon(I.owned[(I.owned.indexOf(I.cur) + 1) % I.owned.length]);
   const w = active && ownsWeapon(I.cur) ? byId(I.cur) : null;
   for (const W of WEAPONS) if (ammo[W.id] === undefined) ammo[W.id] = W.max;

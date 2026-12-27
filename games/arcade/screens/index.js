@@ -1,10 +1,13 @@
 // Écrans d'Arcade : titre (jaune, logo, véhicules en blocs), tableau des missions, livre des easter eggs, fin de partie.
 import { VEHICLES } from '../data/vehicles.js';
-import { EGG_TOTAL } from '../eggs/defs.js';
+import { EGG_TOTAL, PLACES } from '../eggs/defs.js';
 import { createTitleScreen } from '../../../common/ui/index.js';
+import { openModal } from './modal.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+const PLACE_IDS = new Set(PLACES.map((d) => d.id));
 
 export function createScreens(S, stage) {
   const ui = S.ctx.ui;
@@ -25,7 +28,7 @@ export function createScreens(S, stage) {
       title.el.classList.add('ar-title');
       const sp = title.buttons[7];
       sp.addEventListener('click', () => { S.save.spectator = !S.save.spectator; S.ctx.save.set('p', S.save); sp.textContent = S.save.spectator ? 'Spectateur : oui' : 'Spectateur : non'; sp.classList.toggle('rw-btn--good', S.save.spectator); sp.classList.toggle('rw-btn--secondary', !S.save.spectator); ctx_toast(S.save.spectator ? 'Mode spectateur : ta voiture ne prend aucun dégât (pour tester).' : 'Mode spectateur désactivé.'); });
-      const cars = el('canvas', 'ar-cars'); cars.width = 640; cars.height = 200;
+      const cars = el('canvas', 'ar-cars'); cars.width = 640; cars.height = 80;
       title.el.querySelector('.rw-title-box').insertBefore(cars, title.el.querySelector('.rw-title-menu'));
       const pick = ['compact', 'taxi', 'buggy', 'suv', 'sport', 'bus', 'bolide'].map((id) => VEHICLES.find((v) => v.id === id));
       setTimeout(() => { if (stage.ensure()) { stage.row(cars, pick); } stage.release(); }, 30);
@@ -40,13 +43,17 @@ export function createScreens(S, stage) {
         const bar = el('div', 'rw-bar'); bar.style.setProperty('--v', m.done ? 1 : Math.min(1, m.prog / m.goal)); row.append(pc, bar);
         body.append(row);
       }
-      return ui.modal({ title: `Missions ${S.missions.completed()}/${S.missions.total}`, body, actions: [{ label: 'Fermer', kind: 'primary', onPress: () => onClose && onClose() }], dismissable: true });
+      return openModal(ui, { title: `Missions ${S.missions.completed()}/${S.missions.total}`, body, actions: [{ label: 'Fermer', kind: 'primary', onPress: () => onClose && onClose() }] }, onClose);
     },
     showEggs(onClose) {
-      const body = el('div', 'ar-board');
-      body.append(el('div', 'ar-note', `${Object.keys(S.save.eggs).length} / ${EGG_TOTAL} trouvés. Les cachettes sont dans le monde — cherche des cubes dorés ; les exploits se réalisent en jouant.`));
-      for (const e of S.eggs.view()) { const row = el('div', 'ar-mission' + (e.found ? ' is-done' : '')); row.append(el('b', '', e.found ? e.name : '? ? ?'), el('span', 'rw-num', e.found ? '✔' : ''), el('span', '', e.found ? 'Trouvé !' : e.hint)); body.append(row); }
-      return ui.modal({ title: 'Easter eggs', body, actions: [{ label: 'Fermer', kind: 'primary', onPress: () => onClose && onClose() }], dismissable: true });
+      const body = el('div', 'ar-board'), all = S.eggs.view(), places = all.filter((e) => PLACE_IDS.has(e.id)), feats = all.filter((e) => !PLACE_IDS.has(e.id));
+      const count = (l) => `${l.filter((e) => e.found).length} / ${l.length}`;
+      body.append(el('h3', 'ar-section', `Cachettes  ${count(places)}`), el('div', 'ar-note', 'Des cubes dorés cachés dans le monde. Les « ? » sont sur la carte.'));
+      const grid = el('div', 'ar-eggs');
+      for (const e of places) grid.append(el('div', 'ar-egg' + (e.found ? ' is-done' : ''), e.found ? e.name : '?'));
+      body.append(grid, el('h3', 'ar-section', `Exploits  ${count(feats)}`));
+      for (const e of feats) { const row = el('div', 'ar-mission' + (e.found ? ' is-done' : '')); row.append(el('b', '', e.found ? e.name : e.hint), el('span', 'rw-num', e.found ? '✔' : '')); body.append(row); }
+      return openModal(ui, { title: `Secrets ${Object.keys(S.save.eggs).length}/${EGG_TOTAL}`, body, actions: [{ label: 'Fermer', kind: 'primary', onPress: () => onClose && onClose() }] }, onClose);
     },
     gameOver(info, h) {
       ui.gameOver({

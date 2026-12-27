@@ -60,6 +60,18 @@ import { snowLine } from './shape.js';
 
 const P = { concrete: lin(0x8d9094), verge: lin(0x6f6a4d) };
 
+// ----- champs (blé, maïs) : grandes taches de prairie, loin des routes et des villages --------------------------------
+// Le sol est peint (visible de loin, aucun triangle en plus) ; les touffes, près du joueur, sont posées par crops.js aux mêmes endroits.
+export const FIELD = 0.6;
+const P_WHEAT = [0.74, 0.62, 0.25].map((c) => Math.pow(c, 2.2)), P_CORN = [0.36, 0.45, 0.13].map((c) => Math.pow(c, 2.2)), P_STUBBLE = [0.77, 0.69, 0.44].map((c) => Math.pow(c, 2.2));
+export const fieldNoise = (x, z) => noise2(x / 70, z / 70, 11);
+export const fieldKind = (x, z) => (noise2(x / 260 + 9, z / 260, 12) > 0.5 ? 'corn' : 'wheat');
+export const fieldGround = (x, z, h) => h >= SEA + 3 && h <= 60 && biomeAt(x, z, h) === 'plains' && !settlementNear(x, z);
+/** Champ de blé moissonné : chaume pâle et bottes de foin (fields.js), pas de blé debout. */
+export const isHarvested = (x, z) => fieldKind(x, z) === 'wheat' && noise2(x / 230, z / 230 + 17, 13) > 0.55;
+/** Vrai s'il pousse des cultures en (x, z), h = hauteur du sol. */
+export const isField = (x, z, h) => fieldNoise(x, z) > FIELD && nearestRoad(x, z).d >= 16 && fieldGround(x, z, h);
+
 /** Couleur du sol : celle de Goofy (mélange continu des biomes, plages, roche, neige). ny = composante verticale de la normale. Valeurs brutes de Goofy. */
 export function groundColor(x, z, h, ny, out) {
   biomeWeights(x, z);
@@ -90,8 +102,14 @@ export function groundColor(x, z, h, ny, out) {
   const ss0 = snowLine() - LIFT, snow = gss(ss0, ss0 + 14, hg) * (1 - gss(0.8, 1.8, slope) * 0.6);   // neige : plus basse dans les biomes froids
   r = mixv(r, 0.93, snow); g = mixv(g, 0.95, snow); b = mixv(b, 0.98, snow);
   out[0] = Math.pow(r, 2.2); out[1] = Math.pow(g, 2.2); out[2] = Math.pow(b, 2.2);   // les couleurs de Goofy étaient écrites pour un rendu sans gamma : en sRGB il faut les passer en linéaire
-  // abords de route : herbe usée ; villes : sol bétonné
   const rr = nearestRoad(x, z);
+  // champs : bords fondus, sillons de teinte légère (nuances du sol gardées)
+  const f = gss(FIELD - 0.03, FIELD + 0.03, fieldNoise(x, z)) * gss(14, 20, rr.d);
+  if (f > 0 && fieldGround(x, z, h)) {
+    const corn = fieldKind(x, z) === 'corn', c = corn ? P_CORN : isHarvested(x, z) ? P_STUBBLE : P_WHEAT, k = f * (corn ? 0.6 : 0.7), tone = 0.85 + dn * 0.3;
+    out[0] += (c[0] * tone - out[0]) * k; out[1] += (c[1] * tone - out[1]) * k; out[2] += (c[2] * tone - out[2]) * k;
+  }
+  // abords de route : herbe usée ; villes : sol bétonné
   if (rr.d < rr.half + 3.5) { const k = 1 - ss(rr.half, rr.half + 3.5, rr.d); const a = mix(out, P.verge, k * 0.8 * roadAllowed(x, z)); out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; }
   const s = settlementNear(x, z);
   if (s) { const w2 = s.kind === 'city' ? 1 - ss(0, 30, Math.max(Math.abs(x - s.x) - 345, Math.abs(z - s.z) - 357)) : ss(s.r0, s.r0 - 30, Math.hypot(x - s.x, z - s.z)) * 0.5; const a = mix(out, P.concrete, w2); out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; }

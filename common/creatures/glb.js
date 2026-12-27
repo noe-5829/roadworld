@@ -133,7 +133,7 @@ function prepareStatic(THREE, id, gltf) {                           // fond tous
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(K), 3));
   const height = size.y * s;
-  const lodGeo = decimateGeo(THREE, [geo], height, 0.3);                                                     // maillage lointain (pose de repos) ; pour un modèle à pattes, on part de l'ensemble avant découpe
+  const lodGeo = decimateGeo(THREE, [geo], height, 0.55);                                                     // maillage lointain (pose de repos) ; pour un modèle à pattes, on part de l'ensemble avant découpe
   const legs = spec.legs ? splitLegs(THREE, P, N, K, height * spec.legs, height, spec.legAmp || 0.55) : null;
   if (legs) { legs.body.computeBoundingSphere(); legs.body.computeBoundingBox(); legs.body.userData.shared = true; legs.geos.forEach((g) => { g.computeBoundingSphere(); g.userData.shared = true; }); return { static: true, lodGeo, geo: legs.body, limbGeos: legs.geos, limbDefs: legs.defs, length: spec.len, height, width: size.x * s, tris: (P.length / 9) | 0, meshes: 1 + legs.geos.length }; }
   geo.computeBoundingSphere(); geo.computeBoundingBox(); geo.userData.shared = true;
@@ -198,7 +198,7 @@ export function decimateGeo(THREE, geos, H, ratio) {
     return { V, tri };
   };
   let best = null;
-  for (const f of [28, 22, 18, 15, 12, 10, 8]) { const r = tryCell(H / f); if (r.tri.length <= total * ratio) { best = r; break; } if (f === 8) best = r; }
+  for (const f of [60, 46, 36, 28, 22, 18, 15, 12, 10, 8]) { const r = tryCell(H / f); if (r.tri.length <= total * ratio) { best = r; break; } if (f === 8) best = r; }
   if (!best || best.tri.length > total * 0.8 || best.tri.length < 12) return null;
   const n = best.tri.length * 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
   best.tri.forEach((ids, k) => ids.forEach((q, v) => {

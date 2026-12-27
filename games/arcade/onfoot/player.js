@@ -2,12 +2,14 @@
 import { createVehicle, removeVehicle } from '../cars/vehicle.js';
 import { createPed, removePed, movePed } from '../people/ped.js';
 import { createStuntTracker, createAirControl, createStuntHud } from '../../../common/stunts/index.js';
+import { createKitFx } from './kitfx.js';
 
 export const DURABILITY = 2.4;       // une voiture est plus solide que les PV bruts du module : ×2,4 pour le joueur
 export const PERF = 0.55;            // le module arcade est très rapide pour une vue du dessus : ≈ 110-120 km/h au plus pour une citadine
 
 export function createPlayer(S) {
   let warnT = -99, flameT = 0, stunt = null;
+  const kit = createKitFx(S);
   // Cascades (common/stunts, préréglage « arcade ») : argent des sauts de tremplin, tricks, aide en l'air — un tracker par véhicule piloté
   const unbind = () => { if (!stunt) return; stunt.off(); stunt.hud.destroy(); stunt.tracker.dispose(); stunt = S.stunt = null; };
   const bindStunts = (v) => {
@@ -33,7 +35,7 @@ export function createPlayer(S) {
       v.state.vx = -Math.sin(yaw) * 6; v.state.vz = -Math.cos(yaw) * 6;
       return v;
     },
-    cleanup() { unbind(); if (P.vehicle) removeVehicle(S, P.vehicle); if (P.person) removePed(S, P.person); P.vehicle = P.person = null; },
+    cleanup() { unbind(); kit.clear(); if (P.vehicle) removeVehicle(S, P.vehicle); if (P.person) removePed(S, P.person); P.vehicle = P.person = null; },
     nearestEnterable(x, z, r) { let best = null, bd = r; for (const v of S.vehicles) { if (v.fly || v.destroyed) continue; const d = Math.hypot(v.x - x, v.z - z) - v.m.w * 0.5; if (d < bd) { bd = d; best = v; } } return best; },
     exit() {
       const v = P.vehicle; if (!v || Math.abs(v.speed) > 14 || v.air) return false;
@@ -82,12 +84,16 @@ export function createPlayer(S) {
       return false;
     },
     useRepair() {
-      const v = P.vehicle; if (!v || v.destroyed || S.items.repair <= 0 || v.hp >= v.maxHp - 0.5) return false;
-      S.items.repair--; v.repair(v.maxHp * 0.5 * (S.perk.repairMul || 1)); S.fx.debris(v.x, v.y + 1, v.z, [0x65d69a, 0xf4f2e9], 8, 0.4); S.events.emit('arcade:repair', {}); return true;
+      const v = P.vehicle, no = (msg) => { S.ctx.ui.toast(msg, { kind: 'info', duration: 2200 }); return false; };   // R ne reste jamais sans réponse
+      if (!v || v.destroyed) return no('Kit de soin : monte dans une voiture.');
+      if (S.items.repair <= 0) return no('Aucun kit de soin en réserve.');
+      if (v.hp >= v.maxHp - 0.5) return no('Voiture intacte : kit gardé.');
+      S.items.repair--; v.repair(v.maxHp * 0.5 * (S.perk.repairMul || 1)); kit.drop(v); S.events.emit('arcade:repair', {});
+      S.ctx.ui.toast(`Kit de soin utilisé (reste ${S.items.repair})`, { kind: 'good', duration: 2200 }); return true;
     },
     update(dt) {
       const i = S.ctx.input;
-      P.fireCd -= dt;
+      P.fireCd -= dt; kit.update(dt);
       const v = P.vehicle, p = P.person;
       if (v && !v.destroyed) {
         const c = v.ctrl;

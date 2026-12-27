@@ -3,7 +3,7 @@ import { DINO_REWARD, EQUIP_PRICE } from './prices.js';
 import { GS, host } from '../engine/shared.js';
 import { adoptPlan, ents, pushCreature, spawnBoss, spawnChaos, spawnGabriel, spawnMeteors } from '../bosses/bosses.js';
 import { $ } from '../player/player-1.js';
-import { BIOMES, createBiomeTracker, createCreature, isLoaded, loadLibrary, planSpawn, setBiomeAlias } from '../../../common/creatures/index.js';
+import { TUNING, BIOMES, createBiomeTracker, createCreature, isLoaded, loadLibrary, planSpawn, setBiomeAlias } from '../../../common/creatures/index.js';
 import { ROAD_HALF, WATER, roadOffset, surfaceAt } from '../world/world-1.js';
 
 // ======== economy/62-shop.js ========
@@ -112,15 +112,15 @@ function spawnMonsters(plan) {
     return;
   }
   if (th.type.indexOf('lib_') === 0 && !isLoaded(THREE, th.type)) { loadLibrary(THREE, [th.type]).then(() => spawnMonsters(plan)).catch(() => {}); return; }   // modèle chargé à la demande (jamais tout au démarrage)         // jamais l'araignée géante : pas de boss tout seul
-  const extra = Math.min(3, Math.floor((GS.level - 1) / 2));                  // la difficulté monte : plus de monstres
+  const extra = th.rare ? 0 : Math.min(3, Math.floor((GS.level - 1) / 2));     // la difficulté monte : plus de monstres ; un alpha vient seul
   let first = null;
   for (let k = 0; k <= extra; k++) {
     const x = th.x + (Math.random() - 0.5) * 14 * (k ? 1 : 0), z = th.z + (Math.random() - 0.5) * 14 * (k ? 1 : 0);
     const cr = createCreature(th.type, { style: 'lowpoly', variant: th.variant }); cr.play('walk');
-    const E = pushCreature('wildmon', cr, x, z, th.yaw, { hp: (DINO_STATS[th.type] || { hp: 3 }).hp, maxhp: (DINO_STATS[th.type] || { hp: 3 }).hp, r: Math.max(2, cr.info.radius * 1.1), spd: (DINO_STATS[th.type] || { spd: 11 }).spd, reward: DINO_STATS[th.type] ? 120 + 30 * DINO_STATS[th.type].hp : 120, name: cr.name });
+    const E = pushCreature('wildmon', cr, x, z, th.yaw, { hp: (DINO_STATS[th.type] || { hp: 3 }).hp, maxhp: (DINO_STATS[th.type] || { hp: 3 }).hp, r: Math.max(2, cr.info.radius * 1.1), spd: (DINO_STATS[th.type] || { spd: 11 }).spd, reward: DINO_STATS[th.type] ? 120 + 30 * DINO_STATS[th.type].hp : 120, name: cr.name, rare: th.rare });
     if (!first) first = E;
   }
-  host.ctx.ui.toast((first ? first.name : 'Un monstre') + (extra ? ' et ' + extra + ' de ses amis' : '') + ' arrive !', { kind: 'bad', duration: 2600 });
+  host.ctx.ui.toast((th.rare ? 'Rencontre rare : ' : '') + (first ? first.name : 'Un monstre') + (extra ? ' et ' + extra + ' de ses amis' : '') + ' arrive !', { kind: 'bad', duration: 2600 });
 }
 // déclencheur du joueur : le monstre du biome tout de suite (triche, boutique plus tard)
 GS.spawnBiomeMonster = () => {
@@ -133,6 +133,7 @@ function dinoTag(text) {
   if (!dinoTags[text]) {
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 80;
     const c = cv.getContext('2d'); c.font = 'bold 38px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const tw = c.measureText(text).width; if (tw > 470) c.font = 'bold ' + Math.floor(38 * 470 / tw) + 'px system-ui, sans-serif';   // nom long (alpha) : police réduite pour tenir
     c.fillStyle = 'rgba(20,16,30,.85)'; const w = Math.min(508, c.measureText(text).width + 36); c.fillRect(256 - w / 2, 10, w, 60); c.fillStyle = '#ffd166'; c.fillText(text, 256, 42);
     dinoTags[text] = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false });
   }
@@ -141,7 +142,8 @@ function dinoTag(text) {
 function tagDinos() {
   for (const E of ents) {
     if (E.dinoTag !== undefined || !E.cr || !DINO_REWARD[E.cr.id]) continue;
-    E.reward = Math.round(DINO_REWARD[E.cr.id] * (GS.rewardK || 1)); E.name = E.cr.name;
+    const alpha = !!(E.th && E.th.rare);                                     // rencontre rare : garde son nom et sa récompense multipliée
+    E.reward = Math.round(DINO_REWARD[E.cr.id] * (GS.rewardK || 1) * (alpha ? TUNING.rareReward : 1)); E.name = E.cr.name + (alpha ? ' alpha' : '');
     E.dinoTag = dinoTag(E.name + ' · ' + E.reward.toLocaleString('fr-FR') + ' $');
     E.dinoTag.position.set(0, E.cr.info.height + 1.2, 0); E.cr.group.add(E.dinoTag);
   }

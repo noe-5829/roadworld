@@ -1,7 +1,7 @@
 // Groupe de modules (22-chunks.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS } from '../engine/shared.js';
 import { camera, scene } from '../render/render-1.js';
-import { BW, B_BADLANDS, B_BIRCH, B_DESERT, B_FOREST, B_JUNGLE, B_PLAINS, B_SAVANNA, B_SWAMP, B_TAIGA, B_TUNDRA, CH, FLOWER_COLORS, GEO, SEG, SP, biomeAt, clamp, dominantBiome, h2, heightAt, leafTint, makeInstances, mixv, mulberry32, roadOffset, ss, terrainMat, vn } from './world-1.js';
+import { BW, B_BADLANDS, B_BIRCH, B_DESERT, B_FOREST, B_JUNGLE, B_PLAINS, B_SAVANNA, B_SWAMP, B_TAIGA, B_TUNDRA, CH, FLOWER_COLORS, GEO, SEG, SP, biomeAt, clamp, dominantBiome, h2, heightAt, leafTint, makeInstances, mixv, mulberry32, roadOffset, ss, terrainMat, vn, surfaceAt } from './world-1.js';
 
 // ======== world/22-chunks.js ========
 // ================= chunks =================
@@ -94,6 +94,33 @@ function vegKind(b, r) {
   }
 }
 
+// rien ne flotte (agent 14) : sur une pente, on descend l'objet jusqu'à ce que tout son pied touche le sol
+const FEET = new Map();
+function feetOf(g) {
+  let feet = FEET.get(g);
+  if (!feet) {
+    if (!g.boundingBox) g.computeBoundingBox();
+    const P = g.attributes.position, low = g.boundingBox.min.y + 0.25, seen = new Set(); feet = [];
+    for (let i = 0; i < P.count; i++) {
+      const key = P.getX(i).toFixed(2) + ',' + P.getZ(i).toFixed(2);
+      if (P.getY(i) < low && !seen.has(key)) { seen.add(key); feet.push([P.getX(i), P.getY(i), P.getZ(i)]); }
+    }
+    FEET.set(g, feet);
+  }
+  return feet;
+}
+function settle(im, cx, cz) {
+  const feet = feetOf(im.geometry), a = im.instanceMatrix.array;
+  for (let i = 0; i < im.count; i++) {
+    const o = i * 16; let gap = 0;
+    for (const [x, y, z] of feet) {
+      const wx = cx * CH + a[o] * x + a[o + 4] * y + a[o + 8] * z + a[o + 12], wz = cz * CH + a[o + 2] * x + a[o + 6] * y + a[o + 10] * z + a[o + 14];
+      gap = Math.max(gap, a[o + 1] * x + a[o + 5] * y + a[o + 9] * z + a[o + 13] - surfaceAt(wx, wz));
+    }
+    if (gap > 0.2) a[o + 13] -= gap - 0.05;
+  }
+}
+
 export function buildChunk(cx, cz) {
   const x0 = cx * CH, z0 = cz * CH;
   const M = SEG + 3;
@@ -134,16 +161,18 @@ export function buildChunk(cx, cz) {
   geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   // niveaux de détail du terrain : maillage complet près du joueur, un point sur deux au loin (4× moins de triangles ; mêmes sommets, donc pas de coupure de couleur)
-  const H = SEG / 2, idx2 = new Uint16Array(H * H * 6);
-  p = 0;
+  const H = SEG / 2, idx2 = [];
   for (let j = 0; j < H; j++) {
     for (let i = 0; i < H; i++) {
       const a = 2 * j * W1 + 2 * i, b = a + 2, c = a + 2 * W1, d = c + 2;
-      idx2[p++] = a; idx2[p++] = c; idx2[p++] = b;
-      idx2[p++] = b; idx2[p++] = c; idx2[p++] = d;
+      if (i > 0 && i < H - 1 && j > 0 && j < H - 1) { idx2.push(a, c, b, b, c, d); continue; }
+      // case du bord : éventail qui reprend les sommets intermédiaires du pourtour
+      const ring = [a]; if (i === 0) ring.push(a + W1); ring.push(c); if (j === H - 1) ring.push(c + 1); ring.push(d);
+      if (i === H - 1) ring.push(b + W1); ring.push(b); if (j === 0) ring.push(a + 1);
+      for (let k = 0; k < ring.length; k++) idx2.push(a + W1 + 1, ring[k], ring[(k + 1) % ring.length]);
     }
   }
-  geo.userData.lodIdx = [new THREE.BufferAttribute(idx, 1), new THREE.BufferAttribute(idx2, 1)];
+  geo.userData.lodIdx = [new THREE.BufferAttribute(idx, 1), new THREE.BufferAttribute(new Uint16Array(idx2), 1)];
   geo.userData.lod = 0;
   geo.setIndex(geo.userData.lodIdx[0]);
   const group = new THREE.Group();
@@ -261,6 +290,7 @@ export function buildChunk(cx, cz) {
   for (const t of SS.solids) solids.push(t);
 
   scene.add(group);
+  for (const m of meshes) if (m.isInstancedMesh && m.userData.kind && m.userData.kind !== 'grass') settle(m, cx, cz);
   const ch = { cx, cz, group, geo, solids, meshes, cy: (ymin + ymax) / 2, rad: Math.hypot(CH * 0.7072 + SS.ext, (ymax - ymin) / 2 + 18 + (SS.meshes.length ? 14 : 0)), svc: SS.svc, pk: SS.pk, anims: SS.anims };
   return ch;
 }
@@ -299,6 +329,7 @@ const _fr = new THREE.Frustum();
 const _pm = new THREE.Matrix4();
 const _sph = new THREE.Sphere();
 const SHADOW_R = 112;
+const LOD_DIST = 60;
 export function cullChunks(ox, oz) {
   camera.updateMatrixWorld(true);
   camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
@@ -308,7 +339,9 @@ export function cullChunks(ox, oz) {
     const dx = Math.abs(c.cx - lastCx), dz = Math.abs(c.cz - lastCz), dd = Math.max(dx, dz);
     const gx = c.cx * CH - ox, gz = c.cz * CH - oz;
     _sph.center.set(gx + CH / 2, c.cy, gz + CH / 2); _sph.radius = c.rad;
-    const lod = dd <= 1 ? 0 : 1, gu = c.geo.userData;
+    // maillage complet seulement à moins de LOD_DIST du joueur (les deux niveaux partagent leurs bords : pas de fente)
+    const rx = Math.max(c.cx * CH - GS.P.x, 0, GS.P.x - (c.cx + 1) * CH), rz = Math.max(c.cz * CH - GS.P.z, 0, GS.P.z - (c.cz + 1) * CH);
+    const lod = rx * rx + rz * rz < LOD_DIST * LOD_DIST ? 0 : 1, gu = c.geo.userData;
     if (gu.lod !== lod && gu.lodIdx) { c.geo.setIndex(gu.lodIdx[lod]); gu.lod = lod; }
     const vis = GS.worldOn && (dd <= 1 || _fr.intersectsSphere(_sph));
     c.group.visible = vis;
@@ -321,6 +354,7 @@ export function cullChunks(ox, oz) {
       m.visible = (k === 'grass' || k === 'flower') ? dd <= 1 : ((k === 'bush' || k === 'rock') ? dd <= 2 : true);
     }
   }
+  if (GS.syncBatches) GS.syncBatches(ox, oz, lastCx, lastCz);   // végétation regroupée (render/batch.js)
 }
 
 // eau

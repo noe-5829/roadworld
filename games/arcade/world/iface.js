@@ -5,7 +5,7 @@ import { roadAt, isWater, biomeOf, CELL } from './layout.js';
 export function createWorldIface(S) {
   const W = {
     cur: null,
-    groundAt(x, z) { return S.world.groundAt(x, z, W.cur ? W.cur.state.y : 0); },
+    groundAt(x, z) { const y = W.cur ? W.cur.state.y : 0, h = S.world.groundAt(x, z, y); return S.ramps ? Math.max(h, S.ramps.groundAt(x, z, y)) : h; },
     surface(x, z) {
       if (isWater(x, z)) return 'water';
       if (roadAt(x, z)) return 'road';
@@ -40,6 +40,8 @@ export function createWorldIface(S) {
         const px = x - rp.x, pz = z - rp.z, u = px * rp.dx + pz * rp.dz, vv = px * rp.dz - pz * rp.dx;
         if (Math.abs(vv) < rp.w / 2 + 0.6 && u > rp.len / 2 - 0.3 && u < rp.len / 2 + 0.9 + r && y < rp.h - 0.4) { nx += rp.dx; nz += rp.dz; hit = true; }
       }
+      const tr = S.ramps && S.ramps.blockedAt(x, z, r, y);                     // camions-rampes : flancs et cabine
+      if (tr) { nx += tr.nx; nz += tr.nz; hit = true; }
       if (!hit) return false;
       const l = Math.hypot(nx, nz) || 1; return { nx: nx / l, nz: nz / l };
     },

@@ -131,7 +131,7 @@ Manette et tactile (le bouton d'action accepte déjà le toucher) · son des bou
 
 ## Mission d'origine (texte inchangé)
 
-**Tu es l'agent 2 sur 7.** Tu possèdes : `common/ui/`, `menu/` (dont `menu/icon/`), `assets/fonts/`, `assets/ui/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/DESIGN.md` (**ta bible**), `docs/CONTRACT.md` §5, `docs/COLLAB.md`.
+**Tu es l'agent 2 sur 7.** Tu possèdes : `common/ui/`, `menu/` (dont `menu/icon/`), `assets/fonts/`, `assets/ui/`. Lis d'abord `AGENTS.md`, `OWNERS.md`, `docs/DESIGN.md` (**ta bible**), `docs/CONTRACT.md` §5, `docs/ARCHITECTURE.md`.
 
 ## But
 Donner à Road World une identité visuelle forte, **au plus près de la direction artistique de la référence** (captures dans `docs/reference/smashy/`) : polices pixel, aplats saturés, gros boutons à contour noir, HUD, fiches de garage, billets animés. Noé : « je veux extrêmement copier le style le plus possible dans la limite de la légalité ». **Copie la DA, jamais les fichiers.** Pas de verre dépoli, pas de dégradé néon, pas de lettres espacées en capitales.

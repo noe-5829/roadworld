@@ -120,6 +120,11 @@ export function refineAssemble(THREE, parts, maxLen0, budget, fixedLen) {
   }
   const layers = {};
   for (const name of ['paint', 'fixed', 'lamp']) layers[name] = assemble(parts.filter((p) => p.layer === name), THREE);
+  // forme d'origine, non découpée : même silhouette, bien moins de triangles. Affichée tant que le véhicule est intact (vehicle.js).
+  const plain = (name) => assemble(parts.filter((p) => p.layer === name).map((p) => ({ ...p, pos: p.raw[0], nor: p.raw[1] })), THREE);
+  const lite = { paint: plain('paint'), fixed: plain('fixed') };
+  const saved = layers.paint.count + layers.fixed.count - lite.paint.count - lite.fixed.count;
+  if (saved > 1500) Object.defineProperty(layers, 'lite', { value: lite });      // non énumérable : les parcours de couches l'ignorent
   return layers;
 }
 

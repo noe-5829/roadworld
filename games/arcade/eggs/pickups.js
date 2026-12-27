@@ -1,4 +1,5 @@
 // Objets ramassables flottants (kit de réparation, liasse, bonbonne de nitro) et défis à balise (rejoindre / livrer à temps).
+import { belowHud } from '../screens/hudzone.js';
 import { CELL } from '../world/layout.js';
 
 export function createPickups(S) {
@@ -7,7 +8,7 @@ export function createPickups(S) {
   const M = { repair: new THREE.MeshBasicMaterial({ color: 0x57b8f5 }), cash: new THREE.MeshBasicMaterial({ color: 0x65d69a }), nitro: new THREE.MeshBasicMaterial({ color: 0xfad24c }), white: new THREE.MeshBasicMaterial({ color: 0xffffff }) };
   const beaconMat = new THREE.MeshBasicMaterial({ color: 0xfad24c, transparent: true, opacity: 0.55, depthWrite: false });
   let spawnT = 3, beacon = null, challengeT = 20, label = null;
-  const P = { beacon: () => beacon };
+  const P = { beacon: () => beacon, items: () => list };
 
   function add(kind, x, z) {
     const m = new THREE.Mesh(geo, M[kind]); m.scale.set(1.1, 1.1, 1.1); const c = new THREE.Mesh(geo, M.white); c.scale.set(0.5, 1.15, 0.2); m.add(c); const c2 = c.clone(); c2.scale.set(1.15, 0.5, 0.2); if (kind === 'repair') m.add(c2);
@@ -67,7 +68,7 @@ export function createPickups(S) {
         else if (beacon) {
           S.camera.updateMatrixWorld(); v3.set(tgtX, 2, tgtZ).project(S.camera);
           const W = window.innerWidth, H = window.innerHeight; let sx = (v3.x * 0.5 + 0.5) * W, sy = (-v3.y * 0.5 + 0.5) * H;
-          const behind = v3.z > 1, m = 110; sx = Math.max(m, Math.min(W - m, behind ? W - sx : sx)); sy = Math.max(m + 40, Math.min(H - m, sy));
+          const behind = v3.z > 1, m = 110; sx = Math.max(m, Math.min(W - m, behind ? W - sx : sx)); sy = belowHud(sx, Math.max(m + 40, Math.min(H - m, sy)), 90, 14);
           label.style.display = 'block'; label.style.left = sx + 'px'; label.style.top = sy + 'px'; label.textContent = (beacon.kind === 'delivery' && !beacon.picked ? 'VOITURE ' : 'BALISE ') + Math.round(Math.hypot(tgtX - pp.x, tgtZ - pp.z)) + ' m';
         }
       }

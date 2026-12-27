@@ -25,7 +25,7 @@ export function deer(v) {
 export function wolf(v) {
   const col = pick([0x777b80, 0x34383d, 0xdcdcd8], v), len = 1.3, by = 0.6 + 0.25;
   return quadruped({ len, wid: 0.42, hgt: 0.5, legH: 0.6, neck: 0.12, nw: 0.26, hw: 0.24, hh: 0.26, hl: 0.5, lw: 0.085, col, dark: tint(col, 0.5), belly: tint(col, 1.3), snout: 'pointy', snoutCol: tint(col, 1.15), ears: 'pointed', earCol: tint(col, 0.6), eye: 0xe6c24a, reach: 0.12,
-    bodyExtra: [S(0.4, 0.34, 0.4, tint(col, 1.12), 0, by + 0.1, -len * 0.28)], tailParts: [S(0.16, 0.16, 0.5, col, 0, -0.14, 0.24), S(0.13, 0.13, 0.2, tint(col, 0.5), 0, -0.2, 0.5)], walk: 1.7, run: 7.5, stride: 1.9 });
+    bodyExtra: [S(0.4, 0.34, 0.4, tint(col, 1.12), 0, by + 0.1, -len * 0.28)], tailParts: [S(0.18, 0.18, 0.62, col, 0, -0.11, 0.15), S(0.13, 0.13, 0.22, tint(col, 0.5), 0, -0.17, 0.45)], walk: 1.7, run: 7.5, stride: 1.9 });
 }
 
 // ---------------- forêt de bouleaux ----------------
@@ -39,7 +39,7 @@ export function hare(v) {
 export function fox(v) {
   const col = (v | 0) % 2 === 0 ? 0xd2692a : 0x7b808a, white = 0xf6f1e6;
   return quadruped({ len: 0.95, wid: 0.34, hgt: 0.4, legH: 0.4, neck: 0.1, nw: 0.22, hw: 0.22, hh: 0.22, hl: 0.42, lw: 0.07, col, dark: 0x2b1d15, belly: white, legCol: 0x2b1d15, hoof: 0x1a120d, snout: 'pointy', snoutCol: white, ears: 'pointed', earCol: 0x2b1d15, reach: 0.1,
-    headExtra: [S(0.26, 0.12, 0.2, white, 0, -0.08, -0.12)], tailParts: [S(0.2, 0.2, 0.5, col, 0, -0.04, 0.27), S(0.2, 0.2, 0.18, white, 0, -0.04, 0.58)], walk: 1.5, run: 8, stride: 1.6 });
+    headExtra: [S(0.26, 0.12, 0.2, white, 0, -0.08, -0.12)], tailParts: [S(0.2, 0.2, 0.62, col, 0, -0.04, 0.17), S(0.19, 0.19, 0.2, white, 0, -0.04, 0.48)], walk: 1.5, run: 8, stride: 1.6 });
 }
 
 // ---------------- désert ----------------
@@ -68,7 +68,7 @@ export function scorpion(v) {
   for (let i = 0; i < 3; i++) body.push(B(0.3 - i * 0.03, 0.07, 0.1, dark, 0, 0.35 - i * 0.015, 0.1 + i * 0.1));
   const d = crawler({ body, head: null, tail: { pivot: [0, 0.26, 0.3], parts: [
     T([[0, 0, 0], [0, 0.1, 0.18], [0, 0.32, 0.3], [0, 0.55, 0.28], [0, 0.7, 0.12], [0, 0.72, -0.05]], 0.07, 0.035, col),
-    C(0.07, 0.18, 0.07, 0x3a2020, 0, 0.78, -0.13, -2.09, 0, 0)] }, height: 0.95, length: 1.1, radius: 0.45, stride: 0.3, walk: 0.6, run: 2.6 });
+    C(0.08, 0.2, 0.08, 0x3a2020, 0, 0.735, -0.075, -2.09, 0, 0)] }, height: 0.95, length: 1.1, radius: 0.45, stride: 0.3, walk: 0.6, run: 2.6 });
   const dz = [-1, -0.35, 0.35, 1];
   for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) {
     d.limbs.push({ pivot: [sx * 0.17, 0.22, [-0.14, -0.02, 0.1, 0.22][i]], ph: ((i % 2 === 0) === (sx > 0)) ? 0 : PI, ax: 'y', amp: 0.4, lift: 0.35, liftAx: 'z', sg: sx, role: 'leg',
@@ -107,7 +107,7 @@ export function ibex(v) {
     head.push(T([[sx * 0.07, 0.1, 0.05], [sx * 0.1, 0.1 + 0.2 * k, 0.1], [sx * 0.12, 0.1 + 0.38 * k, 0.1 + 0.18 * k], [sx * 0.1, 0.1 + 0.45 * k, 0.1 + 0.42 * k]], 0.05, 0.016, horn));
     if (male) for (let i = 1; i < 4; i++) head.push(B(0.12, 0.025, 0.04, 0x8f8467, sx * 0.1, 0.1 + i * 0.1, 0.07 + i * 0.07 * i * 0.5));
   }
-  head.push(C(0.07, 0.16, 0.07, 0x4a3626, 0, -0.2, -0.28, PI, 0, 0));             // barbiche
+  head.push(C(0.07, 0.16, 0.07, 0x4a3626, 0, -0.14, -0.17, PI, 0, 0));             // barbiche
   return quadruped({ len: 1.3, wid: 0.45, hgt: 0.55, legH: 0.65, neck: 0.3, nw: 0.26, hw: 0.22, hh: 0.24, hl: 0.38, lw: 0.1, col, dark: 0x4a3626, belly: 0xd8c7a4, legCol: 0x6d553b, snout: 'short', snoutCol: 0xb89a74, ears: 'round', earCol: 0x6d553b, reach: 0.06,
     headExtra: head, bodyExtra: [S(0.2, 0.12, 0.8, 0x4a3626, 0, 0.65 + 0.55 + 0.02, 0)], tailParts: [S(0.1, 0.14, 0.1, 0x4a3626, 0, -0.05, 0.05)], walk: 1.4, run: 7, stride: 1.7, height: 1.45 });
 }

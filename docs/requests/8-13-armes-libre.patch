@@ -1,0 +1,45 @@
+diff --git a/games/libre/game.js b/games/libre/game.js
+index 7e41768..e8783e9 100644
+--- a/games/libre/game.js
++++ b/games/libre/game.js
+@@ -8,6 +8,7 @@ import { createFx } from '../../common/fx/index.js';
+ import { createTitleScreen } from '../../common/ui/index.js';
+ import { createEggs, COLORS, VEHICLES } from './eggs/index.js';
+ import { createCar } from './drive/car.js';
++import { createArsenal } from '../../common/vehicles/index.js';
+ import { createWalker } from './drive/walk.js';
+ import { createCameraRig } from './camera/rig.js';
+ import { createTraffic } from './traffic/index.js';
+@@ -35,6 +36,7 @@ const NIGHT_PLAN = [
+ ];
+ let skyT = 0, mirT = 0;
+ let cheats, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL;
++let arsenal = null;
+ let thin = 1, thinT = 3;                                  // allègement automatique : moins d'objets (jamais moins de qualité) si le jeu rame
+ let towT = 0, mode = 'car', flying = false, cruise = false, photoOn = false, saveT = 0, helpT = 14, modalOpen = false, modalT = 0, atTitle = false, title = null;
+ const cur = { vehicle: 'vieille', color: 'creme' };
+@@ -122,7 +124,7 @@ export default defineGame({
+   bindings: {
+     accelerate: ['z', 'ArrowUp'], brake: ['s', 'ArrowDown'], left: ['q', 'ArrowLeft'], right: ['d', 'ArrowRight'],      // Z Q S D + flèches, voiture et à pied
+     handbrake: [' '], jump: [' '], nitro: ['Shift', 'Tab'], voler: ['e'], croisiere: ['a'], camera: ['c'], interact: ['f'],
+-    photo: ['p'], journal: ['j'], garage: ['g'], shop: ['b'], up: ['e'], down: ['x'], pause: ['Escape'],
++    fire: ['r'], weapon: ['t'], photo: ['p'], journal: ['j'], garage: ['g'], shop: ['b'], up: ['e'], down: ['x'], pause: ['Escape'],
+   },
+ 
+   async init(c) {
+@@ -151,6 +153,7 @@ export default defineGame({
+     walker = createWalker(ctx, world);
+     rig = createCameraRig(ctx, world);
+     traffic = createTraffic(ctx, world);
++    arsenal = createArsenal(ctx, { targets: () => traffic.cars.map((c) => c.v) });
+     trains = createTrains(ctx, world);
+     wild = createWildlife(ctx);
+     villagers = createVillagers(ctx);
+@@ -302,6 +305,7 @@ export default defineGame({
+     }
+     car.night = 1 - sky.daylight; car.wet = sky.weather.wetness; car.haze = Math.max(sky.weather.rain, sky.weather.snow, 1 - Math.min(1, sky.weather.fog)); world.setWetness(car.wet);
+     traffic.update(dt, car.vehicle, car.night);
++    arsenal.update(dt, car.vehicle, { enabled: mode === 'car' && !dead && !photoOn, fire: i.down('fire'), next: i.pressed('weapon') });
+     carL.update(1 - sky.daylight, traffic.cars.map((o) => ({ x: o.v.state.x, y: world.groundAt(o.v.state.x, o.v.state.z), z: o.v.state.z, yaw: o.v.state.yaw })));
+     if (car.vehicle.destroyed) {                                    // voiture détruite : après 4 s la dépanneuse la remet en état (remorquage payant, au plus 150 $)
+       towT += dt;

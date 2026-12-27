@@ -1,5 +1,5 @@
 // Niveau de recherche (6 étoiles) : la « chaleur » monte avec les dégâts causés, retombe quand on se fait oublier.
-export const LEVELS = [0, 14, 40, 80, 135, 210, 310];       // seuils de chaleur
+export const LEVELS = [0, 16, 55, 110, 190, 300, 450];       // seuils de chaleur
 export function createWanted(S) {
   const w = {
     heat: 0, level: 0, max: 0, sinceCrime: 99, seen: false,
@@ -20,13 +20,14 @@ export function createWanted(S) {
     update(dt) {
       w.sinceCrime += dt;
       // Plancher : après quelques secondes de partie la police est déjà sur toi, et la pression monte avec le temps (1 → 3 étoiles minimum)
-      const floorLv = S.run.time > 50 ? Math.min(3, 1 + Math.floor((S.run.time - 50) / 80)) : 0;
+      const floorLv = S.run.time > 200 ? 2 : S.run.time > 60 ? 1 : 0;
       if (floorLv && w.heat < LEVELS[floorLv] + 1) { w.heat = LEVELS[floorLv] + 1; w.refresh(); }
       if (w.heat <= 0) return;
       const perk = S.perk.heatDecay || 1;
-      if (w.sinceCrime > 6) {
-        const near = S.police.nearestDist() < 38;
-        w.heat = Math.max(floorLv ? LEVELS[floorLv] + 1 : 0, w.heat - dt * (near ? 1.2 : 5 + w.level * 1.2) * perk);
+      const dist = S.police.nearestDist(), far = dist > 60;                 // semer la police : loin d'elle, la recherche retombe vite
+      if (w.sinceCrime > (far ? 3 : 6)) {
+        const near = dist < 34;
+        w.heat = Math.max(floorLv ? LEVELS[floorLv] + 1 : 0, w.heat - dt * (near ? 1.5 : far ? 16 + w.level * 2.5 : 6 + w.level * 1.5) * perk);
         w.refresh();
       }
     },

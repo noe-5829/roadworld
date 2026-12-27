@@ -52,7 +52,7 @@ function spawn(keepPos) {
   const old = v, st = old && keepPos ? { x: old.state.x, z: old.state.z, yaw: old.state.yaw } : { x: 0, z: 0, yaw: 0 };
   if (old) { old.setView('exterior'); old.dispose(); }
   const c = CARS[idx];
-  v = createVehicle(ctx, { model: c.id, style: style || undefined, physics: phys, source: srcMode, detail: 'high', halos: true, world });
+  v = createVehicle(ctx, { model: c.id, style: style || undefined, physics: phys, source: srcMode, detail: 'high', halos: true, world, variant: Q.get('variant') || undefined, breakdown: Q.get('breakdown') === '1' });
   v.place(st.x, st.z, st.yaw); v.setHeadlights(sky.phase !== 'day' && sky.phase !== 'noon');
   if (firOn) { fir = makeFir(ctx); v.interior.hang(fir); }
   view = 0;

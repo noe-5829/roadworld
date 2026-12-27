@@ -50,7 +50,7 @@ ctx.events.on('world:rebase', (p) => {
 const pw = ctx.origin.toWorld(sceneX, sceneZ);          // → {x,z} absolus (sauvegarde, carte, génération du terrain)
 const ps = ctx.origin.toScene(worldX, worldZ);          // → {x,z} pour placer un objet
 ```
-Les deux fonctions acceptent un 3ᵉ argument `out` (aucune allocation dans une boucle chaude). Génère toujours le terrain/la ville avec des coordonnées **monde** et place avec `toScene`. `ctx.origin.reset()` au début d'une partie. (Le code v17 de `ox/oz` n'était pas dans `inputs/` : la sémantique vient du contrat et de `LEGACY-V17.md`.)
+Les deux fonctions acceptent un 3ᵉ argument `out` (aucune allocation dans une boucle chaude). Génère toujours le terrain/la ville avec des coordonnées **monde** et place avec `toScene`. `ctx.origin.reset()` au début d'une partie. (Le code v17 de `ox/oz` n'était pas dans `inputs/` : la sémantique vient du contrat et de `docs/DESIGN.md`.)
 
 ## Entrées
 ```js

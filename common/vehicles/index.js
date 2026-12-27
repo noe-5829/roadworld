@@ -24,3 +24,5 @@ export function vehicleInfo(id, tier = 0) {
   return { id, name: s.name, rarity: s.rarity || 'common', kind: s.kind || 'car', glb: !!GLB_ENTRIES[id], defaultStyle: ORIGINAL_IDS.includes(id) ? 'voxel' : 'lowpoly', color: s.color, stats: { ...(s.stats || {}) }, police: !!s.police, siren: !!s.siren, original: ORIGINAL_IDS.includes(id), tier: s.tier ?? 0, tiers: EVOLUTION[id] ? EVOLUTION[id].tiers.map((t, i) => ({ tier: i, name: t.tierName, color: t.color ?? ALL[t.base]?.color, stats: t.stats })) : undefined };
 }
 export function listVehicles() { return MODEL_IDS.map(vehicleInfo); }
+export { createArsenal } from './arsenal.js';
+export { staticVehicle } from './glb.js';

@@ -45,6 +45,16 @@ export function migrateProgress(raw, defaults = {}) {
   s.stunts = { jumps: int(st.jumps, 0, 0, 1e9), bails: int(st.bails, 0, 0, 1e9), bestTrick: int(st.bestTrick, 0, 0, 1e9), bestAir: num(st.bestAir, 0, 0, 1e4), bestHeight: int(st.bestHeight, 0, 0, 1e5), bestStreak: int(st.bestStreak, 0, 0, 1000) };
   const wp = s.weapons && typeof s.weapons === 'object' && !Array.isArray(s.weapons) ? s.weapons : {}, owned = strs(wp.owned);
   s.weapons = { owned, cur: owned.includes(wp.cur) ? wp.cur : (wp.cur === '' ? '' : owned[0] || '') };     // '' = arme rangée
+  // mesure des gains (economy/gains.js) : nombres positifs seulement
+  const gn = s.gains && typeof s.gains === 'object' ? s.gains : {}, pos = x => num(x, 0, 0, MAX_MONEY);
+  s.gains = { sec: pos(gn.sec), total: pos(gn.total), lv: {}, src: {} };
+  if (gn.lv && typeof gn.lv === 'object') for (const k of Object.keys(gn.lv).slice(0, 20)) if (Array.isArray(gn.lv[k])) s.gains.lv[k] = [pos(gn.lv[k][0]), pos(gn.lv[k][1])];
+  if (gn.src && typeof gn.src === 'object') for (const k of Object.keys(gn.src).slice(0, 31)) s.gains.src[k] = pos(gn.src[k]);
+  s.cheated = bool(s.cheated, false);
+  // conseils déjà vus (economy/tips.js)
+  const seen = {}; if (s.tips && typeof s.tips === 'object') for (const k of Object.keys(s.tips).slice(0, 40)) if (s.tips[k] === true) seen[k] = true;
+  s.tips = seen;
+  s.missions = { done: int(s.missions && s.missions.done, 0, 0, 1e9) };      // missions réussies
   s.v = SAVE_VERSION;
   return s;
 }
