@@ -130,3 +130,10 @@ html, body { height: auto; min-height: 100%; }
 
 /* contraste élevé (Windows) : les icônes écrites en couleur « encre » disparaissaient sur fond noir */
 @media (forced-colors: active) { .m-settings .m-cube, .m-ico { color: ButtonText; } }
+
+/* boutons d'en-tête : une seule ligne, même pendant une copie (« Réglages » réduit à son icône) */
+.m-actions .m-cancel { font-size: calc(var(--u) * 1.35); }
+@media (min-width: 961px) {
+  .m-actions:has(.m-cancel:not([hidden])) .m-settings span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .m-actions:has(.m-cancel:not([hidden])) .m-settings { justify-content: center; }
+}

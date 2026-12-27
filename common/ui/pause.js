@@ -78,6 +78,7 @@ export function createPause(ctx, overlays) {
       el.hidden = false;
       tabBar.hidden = false;                 // openSettings() la masque : on la rend toujours à la pause
       title.textContent = 'Pause'; quit.hidden = false;
+      for (const b of tabBar.children) if (b.dataset.tab === 'boutique') b.hidden = !ctx.getShop;   // pas de boutique dans ce jeu : pas d'onglet vide
       setTab(null);
     },
     close() { if (el) el.hidden = true; },

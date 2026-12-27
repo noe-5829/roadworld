@@ -52,7 +52,15 @@ export function createHud(ctx, eggs, hooks) {
     photo(on) { photoOn = on; hud.photo(on); },
     get photoOn() { return photoOn; },
 
-    openJournal() { return ctx.ui.modal({ title: 'Journal des découvertes', body: eggs.journal(), actions: [{ label: 'Fermer', kind: 'secondary' }] }); },
+    openJournal() {
+      const d = ctx.ui.modal({ title: 'Journal des découvertes', body: eggs.journal(), actions: [{ label: 'Fermer', kind: 'secondary' }] });
+      const surJ = (e) => {                                 // J referme aussi le journal (le jeu n'écoute pas ses touches pendant qu'il est ouvert)
+        if (!d.el.isConnected) { removeEventListener('keydown', surJ, true); return; }
+        if (e.key.toLowerCase() === 'j' && !e.repeat) { e.stopImmediatePropagation(); removeEventListener('keydown', surJ, true); d.close(); }
+      };
+      addEventListener('keydown', surJ, true);
+      return d;
+    },
 
     /** Boutique : shop = { money(): $ possédés, levels: { clé: niveau }, buy(clé) → vrai si acheté }. */
     openShop(shop) {

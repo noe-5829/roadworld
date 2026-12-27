@@ -1,42 +1,89 @@
 // Carte plein écran de Libre : M ouvre ou ferme, un clic pose la destination sur la grande route la plus proche.
-import { roadX, isHwy } from '../../common/world/index.js';
+// Fond : relief et climats du monde ; par-dessus : routes, villes, villages, destination et position (flèche).
+import { roadX, roadZ, isHwy, S, heightAt, biomeAt, settlementAt, SEA, BIOME_FR } from '../../common/world/index.js';
 
-const RAYON = 2500;   // mètres affichés du centre au bord
+const RAYON = 2500;          // mètres affichés du centre au bord
+const T = 800, MI = T / 2;   // taille du dessin en pixels
+const PAS = 8;               // côté d'une case de relief (pixels)
+const SOL = { ocean: '#5aaede', beach: '#e9d9a0', plains: '#8cc265', forest: '#4f9350', birch: '#84b060', taiga: '#5d8c74', desert: '#e3c577', savanna: '#c2b45c', jungle: '#2f8448', snow: '#eef2f5', badlands: '#c07a52', swamp: '#6f8a62' };
 
 export function createCarte(balades) {
+  const boite = document.createElement('div');
+  boite.style.cssText = 'position:fixed;inset:0;margin:auto;width:min(86vh,90vw);height:max-content;z-index:30;display:none;background:var(--rw-paper);color:var(--rw-ink);border:var(--rw-outline) solid var(--rw-ink);box-shadow:var(--rw-shadow);padding:10px;font:400 15px/1.3 var(--rw-font-text)';
   const c = document.createElement('canvas');
-  c.style.cssText = 'position:fixed;inset:0;margin:auto;width:min(90vw,90vh);height:min(90vw,90vh);background:#14140f;border:3px solid #6fe08a;z-index:30;display:none;cursor:crosshair';
-  c.width = c.height = 800; document.body.appendChild(c);
+  c.width = c.height = T;
+  c.style.cssText = 'display:block;width:100%;aspect-ratio:1;border:2px solid var(--rw-ink);box-sizing:border-box;cursor:crosshair';
+  const pied = document.createElement('div');
+  pied.style.cssText = 'display:flex;justify-content:space-between;gap:16px;padding-top:8px';
+  const lieu = document.createElement('span'), aide = document.createElement('span');
+  aide.textContent = 'Clique pour choisir une destination · M ferme';
+  pied.append(lieu, aide); boite.append(c, pied); document.body.appendChild(boite);
   const g = c.getContext('2d');
-  let pos = null;
-  const routes = () => { const r = [], i0 = Math.floor(pos.x / 700); for (let i = i0 - 6; i <= i0 + 6; i++) if (isHwy(i)) r.push(i); return r; };
-  // Avant de la voiture vers le haut de la carte = -z (cap nul).
-  const px = (x) => 400 + (x - pos.x) * 400 / RAYON, py = (z) => 400 + (z - pos.z) * 400 / RAYON;
+  const fond = document.createElement('canvas'); fond.width = fond.height = T;
+  let pos = null, cible = null, minuterie = 0;
+
+  const px = (x) => MI + (x - pos.x) * MI / RAYON, py = (z) => MI + (z - pos.z) * MI / RAYON;   // nord (-z) en haut
+  const monde = (u, centre) => centre + (u - MI) * RAYON / MI;
+  const autour = (centre) => { const r = [], i0 = Math.round(centre / S), n = Math.ceil(RAYON / S) + 1; for (let i = i0 - n; i <= i0 + n; i++) r.push(i); return r; };
+
+  function route(f, idx, vertical) {
+    f.beginPath();
+    const a = vertical ? pos.z : pos.x;
+    for (let t = a - RAYON; t <= a + RAYON; t += 40) f.lineTo(px(vertical ? roadX(idx, t) : t), py(vertical ? t : roadZ(idx, t)));
+    f.lineWidth = isHwy(idx) ? 7 : 3; f.strokeStyle = '#12120e'; f.stroke();
+    f.lineWidth = isHwy(idx) ? 3 : 1; f.strokeStyle = '#f4f1e8'; f.stroke();
+  }
+
+  // Le fond ne change pas tant que la carte reste ouverte : dessiné une seule fois à l'ouverture.
+  function peindreFond() {
+    const f = fond.getContext('2d');
+    for (let v = 0; v < T; v += PAS) for (let u = 0; u < T; u += PAS) {
+      const x = monde(u + PAS / 2, pos.x), z = monde(v + PAS / 2, pos.z), h = heightAt(x, z);
+      f.fillStyle = h < SEA - 0.2 ? SOL.ocean : SOL[biomeAt(x, z, h)] || SOL.plains;
+      f.fillRect(u, v, PAS, PAS);
+    }
+    for (const i of autour(pos.x)) route(f, i, true);
+    for (const j of autour(pos.z)) route(f, j, false);
+    for (const i of autour(pos.x)) for (const j of autour(pos.z)) {
+      const s = settlementAt(i, j);
+      if (!s) continue;
+      const d = s.kind === 'city' ? 30 : 12;
+      f.fillStyle = s.kind === 'city' ? '#f4f1e8' : '#ffd84d'; f.strokeStyle = '#12120e'; f.lineWidth = 3;
+      f.fillRect(px(s.x) - d / 2, py(s.z) - d / 2, d, d); f.strokeRect(px(s.x) - d / 2, py(s.z) - d / 2, d, d);
+    }
+  }
 
   function dessiner() {
-    g.clearRect(0, 0, 800, 800); g.strokeStyle = '#d8d2bc'; g.lineWidth = 4;
-    for (const i of routes()) {
-      g.beginPath();
-      for (let z = pos.z - RAYON; z <= pos.z + RAYON; z += 50) g.lineTo(px(roadX(i, z)), py(z));
-      g.stroke();
-    }
+    g.drawImage(fond, 0, 0);
     const b = balades.but;
-    if (b) { g.fillStyle = '#2fe060'; g.beginPath(); g.arc(px(b.x), py(b.z), 10, 0, 7); g.fill(); }
-    g.fillStyle = '#ff5040'; g.beginPath(); g.arc(400, 400, 9, 0, 7); g.fill();
-    g.fillStyle = '#fff'; g.font = '20px sans-serif'; g.fillText('Clic : destination · M : fermer', 16, 30);
+    if (b) {
+      const u = Math.max(14, Math.min(T - 14, px(b.x))), v = Math.max(14, Math.min(T - 14, py(b.z)));   // hors carte : collée au bord
+      g.lineWidth = 4; g.strokeStyle = '#12120e'; g.fillStyle = '#2fe060';
+      g.beginPath(); g.arc(u, v, 11, 0, 7); g.fill(); g.stroke();
+    }
+    g.save(); g.translate(px(cible.x), py(cible.z)); g.rotate(-(cible.yaw || 0));
+    g.beginPath(); g.moveTo(0, -18); g.lineTo(12, 13); g.lineTo(0, 6); g.lineTo(-12, 13); g.closePath();
+    g.lineWidth = 6; g.strokeStyle = '#12120e'; g.stroke(); g.fillStyle = '#ff5040'; g.fill(); g.restore();
+    const h = heightAt(cible.x, cible.z);
+    lieu.textContent = (BIOME_FR[biomeAt(cible.x, cible.z, h)] || '') + (b ? ' · destination à ' + Math.round(Math.hypot(cible.x - b.x, cible.z - b.z)) + ' m' : '');
   }
-  const fermer = () => { c.style.display = 'none'; };
+
+  const fermer = () => { boite.style.display = 'none'; clearInterval(minuterie); };
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermer(); });   // ne pas couvrir le menu pause
   c.addEventListener('click', (e) => {
     const r = c.getBoundingClientRect();
-    const x = pos.x + ((e.clientX - r.left) / r.width - 0.5) * 2 * RAYON, z = pos.z + ((e.clientY - r.top) / r.height - 0.5) * 2 * RAYON;
+    const x = monde((e.clientX - r.left) / r.width * T, pos.x), z = monde((e.clientY - r.top) / r.height * T, pos.z);
     let best = null;
-    for (const i of routes()) if (best === null || Math.abs(roadX(i, z) - x) < Math.abs(roadX(best, z) - x)) best = i;
+    for (const i of autour(x)) if (isHwy(i) && (best === null || Math.abs(roadX(i, z) - x) < Math.abs(roadX(best, z) - x))) best = i;
     if (best !== null) { balades.aller(roadX(best, z), z); fermer(); }
   });
   return {
-    basculer(p) { if (c.style.display === 'none') { pos = { x: p.x, z: p.z }; dessiner(); c.style.display = 'block'; } else fermer(); },
+    basculer(p) {
+      if (boite.style.display !== 'none') { fermer(); return; }
+      cible = p; pos = { x: p.x, z: p.z }; peindreFond(); dessiner(); boite.style.display = 'block';
+      minuterie = setInterval(dessiner, 250);
+    },
     fermer,
-    get ouverte() { return c.style.display !== 'none'; },
+    get ouverte() { return boite.style.display !== 'none'; },
   };
 }
