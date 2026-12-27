@@ -6,11 +6,10 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVA
 
 Fusionné : sauvegarde versionnée, série de cascades, flèches = figures, boost d'hélico. Réponses de Noé : série ×3 parfaite ; export/import de sauvegarde oui (l'interface est à l'agent 10) ; hélico inchangé.
 
-## Tes tâches, dans l'ordre (la première non faite)
-1. **Équilibrage des prix** (décision du chef, pour qu'on n'ait pas envie de tricher) : première amélioration après 3 à 5 min de jeu, un nouveau véhicule toutes les 10 à 15 min, le plus cher après 3 à 4 h. Vérifie avec `tools/simu-progression.mjs` et écris le tableau.
-2. **Gros herbivores** : nom affiché et récompense pour chaque dinosaure (avec l'agent 7).
-3. **Raretés** : chaque véhicule a son `rarity`, les cinq niveaux sont utilisés (commun, rare, épique, mythique, légendaire).
-4. **Libellés français** des flèches dans l'écran Commandes.
-5. **Police 5 étoiles** : fournis à l'agent 14 ce qu'il demande côté cœur.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
+1. **Panneau Progression (B) et bandeau de mission** : texte trop petit et style différent des autres menus. Même gabarit que la pause, lisible en 1210×756.
+2. **Compteur à pied** : applique `docs/requests/6-hud-a-pied-agent-2.md`.
+3. **Écran Commandes** : ajoute « Entrée : repartir » et vérifie que chaque touche du jeu y figure, sans doublon.
+4. **Équilibrage** : joue 15 minutes, note les gains par minute (touche J), ajuste les prix pour viser une première amélioration en 3 à 5 minutes.
 
-Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-2_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-2_(description)_AAAA-MM-JJ_HHhMM.zip`.

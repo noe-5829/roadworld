@@ -6,11 +6,10 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVA
 
 Fusionné : largeur réglable (`?routeW=`), passages piétons, cônes, glissières. Décisions : on garde 5,2 m de demi-largeur ; pas de ponts ni de viaducs pour l'instant.
 
-## Tes tâches, dans l'ordre (la première non faite)
-1. **Forêts plus légères** : arbres lointains décimés (Noé : oui). Mesure avant/après.
-2. **Apparition du monde** : les villes et les tronçons chargent mal ou surgissent. Noé y tient beaucoup, surtout en roulant et en volant vite.
-3. **Cailloux et souches qui flottent** : les poser au sol.
-4. **Terrain aberrant près des villages** : une route au bord d'un trou donne une falaise énorme avec des arbres bizarres. Lisser.
-5. **Feux tricolores** au carrefour central des villes.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
+1. **Libre ≤ 150 000 triangles** avec les champs, villages et monuments : mesure (`common/render/profil-auto.py`), puis allège ce qui coûte le plus sans changer l'aspect.
+2. **Apparition du monde** : en roulant puis en volant vite au-dessus des villes, note chaque surgissement (captures) et corrige les plus visibles.
+3. **Terrain près des villages** : plus aucune falaise ni trou au bord d'une route. Écris un contrôle sans navigateur qui parcourt les routes et signale les pentes aberrantes.
+4. **Carte de Libre** : fournis une fonction rapide « couleur du sol en (x, z) » à l'agent 13 si `biomeAt` + `heightAt` sont trop lents au premier affichage.
 
-Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-1_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-1_(description)_AAAA-MM-JJ_HHhMM.zip`.
