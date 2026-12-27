@@ -1,6 +1,6 @@
 {
  "titre": "Questions du chef à Noé",
- "maj": "2026-12-23",
+ "maj": "2026-12-27",
  "note": "Aucune donnée personnelle dans ce fichier.",
  "questions": [
   {
@@ -47,6 +47,61 @@
    "choix": [
     "Je garde",
     "Je reviens en arrière"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q22",
+   "groupe": "Chaos Road",
+   "titre": "Police à 1 ou 2 étoiles",
+   "detail": "Voiture arrêtée : ils tirent de loin.",
+   "choix": [
+    "Garder",
+    "Arrêter sans tirer"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q23",
+   "groupe": "Chaos Road",
+   "titre": "Petits chocs",
+   "detail": "Ils ne font plus exploser la voiture.",
+   "choix": [
+    "Garder",
+    "Comme avant"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q24",
+   "groupe": "Apparence",
+   "titre": "Lettres écartées",
+   "detail": "Elles viennent de la police pixel.",
+   "choix": [
+    "Garder",
+    "Essayer plus serré"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q25",
+   "groupe": "Organisation",
+   "titre": "Fusil des assets",
+   "detail": "Licence à confirmer : d’où vient-il ?",
+   "choix": [
+    "Je sais (je l’écris)",
+    "Remplace-le"
+   ],
+   "etat": "open"
+  },
+  {
+   "id": "q26",
+   "groupe": "Organisation",
+   "titre": "Agent 4",
+   "detail": "Jamais rien livré.",
+   "choix": [
+    "Je le relance",
+    "On l’abandonne"
    ],
    "etat": "open"
   }

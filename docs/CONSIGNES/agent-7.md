@@ -6,10 +6,9 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVA
 
 Fusionné (lot 81) : ta consolidation (pattes alternées, niveaux de détail, contournement, troupeaux). Libre : les animaux ne se tuent pas, Noé aime ça, n'y touche pas.
 
-## Tes tâches, dans l'ordre (la première non faite)
-1. **Gros herbivores** : la voiture les tue **et** prend des dégâts (décision de Noé).
-2. **Démo des créatures** : elle plante sur `lib_trex` ; dans `buildGallery`, filtre les monstres `.glb` (`.filter((c) => !c.glb)`).
-3. **Araignée géante et un monstre par biome** : vérifie qu'ils apparaissent vraiment et qu'on peut les tuer.
-4. Contournement des grandes étendues d'eau (plus de 50 m).
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
+1. **Alphas et blessures** : montre par des captures qu'un alpha apparaît, se distingue et paie plus ; qu'une bête blessée boite.
+2. **Tirs** : chaque créature peut être touchée et tuée avec l'arme du toit et le canon.
+3. **Animaux dans le décor** : plus aucun animal à travers un arbre, une maison ou l'eau.
 
-Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-7_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-7_(description)_AAAA-MM-JJ_HHhMM.zip`.

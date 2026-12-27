@@ -5,12 +5,9 @@
 
 Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`.
 
-## Tes tâches, dans l'ordre (la première non faite)
-Fait par le chef le 23 décembre (ne le refais pas) : boutons en haut, réglages plus petit, fond clair, plus de zoom au survol, textes inutiles retirés, `menu/IMAGES-CARTES.md`.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
+1. **Images des cartes** : quand Noé les envoie, cadre-les et vérifie les trois.
+2. **Écran de chargement** des trois jeux : une image du jeu, une barre lisible, rien d'autre.
+3. Vérifie l'accueil de 1024×640 à 1920×1080, y compris pendant la copie hors connexion.
 
-1. **Cartes** : l'image suit un peu la souris, à l'intérieur du cadre (léger décalage, en plus de l'inclinaison de la carte).
-2. **Accueil à l'écran** : le décor de fond (ciel et sol) peut porter une route et quelques éléments tirés de la bibliothèque, à plat, sans gêner la lecture.
-3. **Images des cartes** : quand le chef ajoute celles de Noé, cadre-les (`object-fit: cover`) et vérifie les trois.
-4. Captures en 1440×900 et 1280×720. Pas de style « IA » (verre dépoli, néon, étiquettes en majuscules espacées). Ordinateur uniquement.
-
-Zip : `agent-11_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-11_(description)_AAAA-MM-JJ_HHhMM.zip`.

@@ -6,11 +6,9 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVA
 
 Fusionné (lot 81) : préréglage `explore`, `crest` retiré, dégâts d'atterrissage adoucis. Libre ne bascule pas sur `explore` sans l'agent 13.
 
-## Tes tâches, dans l'ordre (la première non faite)
-1. **Vue intérieure des modèles `.glb`** : on voit la route à travers le capot.
-2. **Vitres cassées** : des éclats d'une seule teinte (aujourd'hui des triangles de couleurs différentes).
-3. **Ombre des voitures de trafic** plus légère (`docs/requests/9-8-ombre-voitures.md`).
-4. **Libre, voiture cassée** : dégâts visibles et un état « cassée » que l'agent 13 utilise pour le remorquage.
-5. Armes dans Libre puis Chaos Road.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
+1. **Armes dans Chaos Road** : lames/pointes et canon amélioré (prix et niveau à donner à l'agent 2).
+2. **Collisions voiture contre voiture dans Libre** (`vehicleCollisions` n'est pas branché) : prépare le branchement pour l'agent 13.
+3. **Poids des véhicules** : la citadine fait environ 18 000 triangles ; vise moins de 6 000 à l'identique de loin.
 
-Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-8_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-8_(description)_AAAA-MM-JJ_HHhMM.zip`.

@@ -6,10 +6,9 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVA
 
 Tu es bien l'agent 4. Peu de tests suffisent : des séances courtes (4 min), pas de séances de 30 minutes.
 
-## Tes tâches, dans l'ordre (la première non faite)
-1. **Livre ton zip maintenant** (`docs/TESTS.md` et la demande à l'agent 7), avant tout nouveau test.
-2. Après `git pull` (lot 81), vérifie avec captures : ombres de Libre, nuit avec la lune, lointain plus pâle, boutique et raretés, flèches, boost d'hélico, vieille sauvegarde, pause.
-3. **Orientation** des animaux de ferme et des dinosaures (`common/creatures/demo/`) : l'agent 7 n'a pas de navigateur.
-4. Triangles par jeu à chaque lot : signale toute hausse de plus de 10 % (lot 81 : Libre ≈ 125 à 130 k, Chaos Road ≈ 270 à 280 k).
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
+1. Livre un premier zip, même court.
+2. **Vérifie les lots 97 à 99** : 10 minutes par jeu avec captures en 1210×756 et 1920×1000 ; liste chaque défaut avec la façon de le reproduire.
+3. Sessions longues (4 minutes en boucle) et mémoire : repère les fuites.
 
-Liste finie : écris-le dans ton message et propose trois grosses tâches. Zip : `agent-4_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-4_(description)_AAAA-MM-JJ_HHhMM.zip`.

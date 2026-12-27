@@ -5,106 +5,106 @@
    "n": 1,
    "role": "Monde commun",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Libre ≤ 150 000 triangles avec les champs, villages et monuments (nouvelle liste dans le dépôt)."
   },
   {
    "n": 2,
    "role": "Cœur de Chaos Road",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Panneau Progression (B) et bandeau de mission (nouvelle liste dans le dépôt)."
   },
   {
    "n": 3,
    "role": "Arcade",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Garage (nouvelle liste dans le dépôt)."
   },
   {
    "n": 4,
    "role": "Testeur",
    "livraison": "",
-   "etat": "rien reçu",
-   "note": "Livre d'abord ton zip. Des séances courtes suffisent."
+   "etat": "à relancer",
+   "note": "Vérifie les lots 97 à 99 (nouvelle liste dans le dépôt)."
   },
   {
    "n": 5,
    "role": "Ciel, météo, lumière",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Sol vu de très haut délavé (nouvelle liste dans le dépôt)."
   },
   {
    "n": 6,
    "role": "Garage, HUD, manette",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Réglages de la pause (nouvelle liste dans le dépôt)."
   },
   {
    "n": 7,
    "role": "Créatures",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Alphas et blessures (nouvelle liste dans le dépôt)."
   },
   {
    "n": 8,
    "role": "Véhicules et physique",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Armes dans Chaos Road (nouvelle liste dans le dépôt)."
   },
   {
    "n": 9,
    "role": "Rendu et performance",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Chargement ≤ 10 s (nouvelle liste dans le dépôt)."
   },
   {
    "n": 10,
    "role": "Menus et triches",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Écrans-titres des trois jeux au même gabarit (mêmes boutons, même ordre (nouvelle liste dans le dépôt)."
   },
   {
    "n": 11,
    "role": "Page d'accueil",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Images des cartes (nouvelle liste dans le dépôt)."
   },
   {
    "n": 12,
    "role": "Renfort Arcade",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Garage d'Arcade (nouvelle liste dans le dépôt)."
   },
   {
    "n": 13,
    "role": "Libre",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Carte (refaite par le chef, carte.js) (nouvelle liste dans le dépôt)."
   },
   {
    "n": 14,
    "role": "Police et allègement de Chaos Road",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "Attroupement de police (nouvelle liste dans le dépôt)."
   },
   {
    "n": 15,
    "role": "Rangement docs et assets",
    "livraison": "tout le travail (lot 97)",
-   "etat": "fusionnée",
-   "note": "Ton zip est fusionné (lot 97)."
+   "etat": "à relancer",
+   "note": "docs/requests/OUVERTES.md (nouvelle liste dans le dépôt)."
   }
  ]
 }

@@ -4,12 +4,10 @@
 
 Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md` et `games/libre/AGENT.md`. Noé aime les graphismes de Libre : ne les abîme pas.
 
-## Tes tâches, dans l'ordre (la première non faite)
-1. **Vitesse** : faite par le chef le 23 décembre (`drive/car.js` : 38 m/s sur route, accélérateur progressif en 2,5 s, Tab ×1,85 en pointe et ×3,2 en poussée). Ne la change pas sans retour de Noé ; commence à la tâche 2.
-2. **Voiture cassée** : on est éjecté, à pied ; **remorquage payant** puis réparation. La réparation n'est plus automatique ni gratuite.
-3. **Dégâts visibles et utiles** : aujourd'hui se cogner « ne fait rien » (avec l'agent 8).
-4. **Pause et touches compréhensibles** : Noé ne sait pas comment mettre pause ni quelles touches utiliser. Une aide claire et courte.
-5. **Menu triche de Libre** : une première version existe (`cheats/`, faite par l'agent 5, désormais à toi) ; finis-la, style à voir avec l'agent 10.
-6. **Train** : navette automatique sans conducteur, sur rail de ville ou en boucle, avec le joli train actuel ; on ne monte pas dedans. Vérifie avec l'agent 1.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
+1. **Carte** (refaite par le chef, `carte.js`) : destination possible sur toutes les routes, message à l'arrivée, guidage visible sur la carte.
+2. **Boutique et garage de Libre** : mêmes composants et même style que les autres menus.
+3. **Stations-service** : réparer et faire le plein au bord des grandes routes, avec les modèles de la bibliothèque.
+4. **Voitures garées** : `docs/requests/1-chef-voitures-garees-ville.md` (`villagers.js`).
 
-Cailloux et souches qui flottent : c'est à l'agent 1. Clic droit caméra : abandonné. Ordinateur uniquement. Zip : `agent-13_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-13_(description)_AAAA-MM-JJ_HHhMM.zip`.
