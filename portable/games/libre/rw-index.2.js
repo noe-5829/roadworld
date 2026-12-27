@@ -2885,11 +2885,11 @@
       clear(cashEl);
       cashEl.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt(g.cash) }));
       clear(tabBar);
-      const T5 = [];
-      if (g.vehicles && g.vehicles.length) T5.push(["vehicules", "V\xE9hicules"]);
-      if (g.equipment && g.equipment.length) T5.push(["equipements", "\xC9quipements"]);
-      if (articles) T5.push(["articles", "Articles"]);
-      for (const [id, label] of T5) tabBar.append(h("button", { class: "rw-btn rw-btn--small" + (id === tab ? " is-current" : " rw-btn--secondary"), attrs: { type: "button", role: "tab" }, text: label, on: { click: () => {
+      const T6 = [];
+      if (g.vehicles && g.vehicles.length) T6.push(["vehicules", "V\xE9hicules"]);
+      if (g.equipment && g.equipment.length) T6.push(["equipements", "\xC9quipements"]);
+      if (articles) T6.push(["articles", "Articles"]);
+      for (const [id, label] of T6) tabBar.append(h("button", { class: "rw-btn rw-btn--small" + (id === tab ? " is-current" : " rw-btn--secondary"), attrs: { type: "button", role: "tab" }, text: label, on: { click: () => {
         tab = id;
         preview = null;
         render();
@@ -3086,6 +3086,7 @@
         tabBar.hidden = false;
         title2.textContent = "Pause";
         quit.hidden = false;
+        for (const b of tabBar.children) if (b.dataset.tab === "boutique") b.hidden = !ctx2.getShop;
         setTab(null);
       },
       close() {
@@ -7625,9 +7626,9 @@ void main() {
     };
   }
   function biomeWeights(x, z) {
-    const T5 = 0.65 * vn(x * 6e-4 + 300, z * 6e-4 + 120) + 0.35 * vn(x * 13e-4 + 50, z * 13e-4 + 70);
+    const T6 = 0.65 * vn(x * 6e-4 + 300, z * 6e-4 + 120) + 0.35 * vn(x * 13e-4 + 50, z * 13e-4 + 70);
     const M = 0.65 * vn(x * 6e-4 + 900, z * 6e-4 + 40) + 0.35 * vn(x * 13e-4 + 400, z * 13e-4 + 20);
-    const cold = 1 - ss5(0.29, 0.45, T5), hot = ss5(0.55, 0.71, T5), tmp = 1 - cold - hot;
+    const cold = 1 - ss5(0.29, 0.45, T6), hot = ss5(0.55, 0.71, T6), tmp = 1 - cold - hot;
     const dry = 1 - ss5(0.33, 0.49, M), wet = ss5(0.51, 0.67, M), mid = 1 - dry - wet;
     BW[B_TUNDRA] = cold * dry;
     BW[B_TAIGA] = cold * (1 - dry);
@@ -9364,7 +9365,7 @@ void main() {
     }
   }
   function village2(env2, s) {
-    const { b, win, boxes, circles, T: T5 } = env2;
+    const { b, win, boxes, circles, T: T6 } = env2;
     const r = rng(s.seed * 7 + 5), y = s.h;
     const n = 6 + Math.floor(r() * 4);
     for (let k = 0; k < n; k++) {
@@ -10428,14 +10429,14 @@ void main() {
     }
     const BROWN = [0.3, 0.2, 0.12], LEAF2 = [0.14, 0.4, 0.18], LEAF22 = [0.22, 0.5, 0.2];
     const Cyl = (a, b, h2, s) => new THREE2.CylinderGeometry(a, b, h2, s), Cone = (r, h2, s) => new THREE2.ConeGeometry(r, h2, s), Ico = (r, d) => new THREE2.IcosahedronGeometry(r, d);
-    const T5 = {};
-    T5.pine = merged([{ geo: Cyl(0.28, 0.42, 3, 6), m: TR(0, 1.5, 0), c: BROWN }, { geo: Cone(3, 4.2, 8), m: TR(0, 3.5, 0), c: LEAF2 }, { geo: Cone(2.3, 3.8, 8), m: TR(0, 5.5, 0), c: LEAF2 }, { geo: Cone(1.6, 3.4, 8), m: TR(0, 7.4, 0), c: LEAF2 }, { geo: Cone(0.85, 2.6, 8), m: TR(0, 9, 0), c: LEAF2 }], 0, 10.3, 0.5);
-    T5.snowpine = merged([{ geo: Cyl(0.28, 0.42, 3, 6), m: TR(0, 1.5, 0), c: BROWN }, { geo: Cone(3, 4.2, 8), m: TR(0, 3.5, 0), c: [0.5, 0.66, 0.58] }, { geo: Cone(2.3, 3.8, 8), m: TR(0, 5.5, 0), c: [0.78, 0.86, 0.84] }, { geo: Cone(1.6, 3.4, 8), m: TR(0, 7.4, 0), c: [0.86, 0.92, 0.92] }, { geo: Cone(0.85, 2.6, 8), m: TR(0, 9, 0), c: [0.95, 0.98, 1] }], 0, 10.3, 0.5);
-    T5.oak = merged([{ geo: Cyl(0.35, 0.55, 3.6, 7), m: TR(0, 1.8, 0), c: BROWN }, { geo: perturb(Ico(2.9, 1), 0.16, 1), m: TR(0, 5.9, 0), c: LEAF22 }, { geo: perturb(Ico(2.3, 1), 0.16, 2.3), m: TR(1.7, 5, 0.9), c: LEAF22 }, { geo: perturb(Ico(2.4, 1), 0.16, 3.7), m: TR(-1.6, 5.3, -1), c: LEAF22 }, { geo: perturb(Ico(2, 1), 0.16, 4.9), m: TR(0.3, 7.6, 0.3), c: LEAF22 }], 0, 9.7, 0.6);
+    const T6 = {};
+    T6.pine = merged([{ geo: Cyl(0.28, 0.42, 3, 6), m: TR(0, 1.5, 0), c: BROWN }, { geo: Cone(3, 4.2, 8), m: TR(0, 3.5, 0), c: LEAF2 }, { geo: Cone(2.3, 3.8, 8), m: TR(0, 5.5, 0), c: LEAF2 }, { geo: Cone(1.6, 3.4, 8), m: TR(0, 7.4, 0), c: LEAF2 }, { geo: Cone(0.85, 2.6, 8), m: TR(0, 9, 0), c: LEAF2 }], 0, 10.3, 0.5);
+    T6.snowpine = merged([{ geo: Cyl(0.28, 0.42, 3, 6), m: TR(0, 1.5, 0), c: BROWN }, { geo: Cone(3, 4.2, 8), m: TR(0, 3.5, 0), c: [0.5, 0.66, 0.58] }, { geo: Cone(2.3, 3.8, 8), m: TR(0, 5.5, 0), c: [0.78, 0.86, 0.84] }, { geo: Cone(1.6, 3.4, 8), m: TR(0, 7.4, 0), c: [0.86, 0.92, 0.92] }, { geo: Cone(0.85, 2.6, 8), m: TR(0, 9, 0), c: [0.95, 0.98, 1] }], 0, 10.3, 0.5);
+    T6.oak = merged([{ geo: Cyl(0.35, 0.55, 3.6, 7), m: TR(0, 1.8, 0), c: BROWN }, { geo: perturb(Ico(2.9, 1), 0.16, 1), m: TR(0, 5.9, 0), c: LEAF22 }, { geo: perturb(Ico(2.3, 1), 0.16, 2.3), m: TR(1.7, 5, 0.9), c: LEAF22 }, { geo: perturb(Ico(2.4, 1), 0.16, 3.7), m: TR(-1.6, 5.3, -1), c: LEAF22 }, { geo: perturb(Ico(2, 1), 0.16, 4.9), m: TR(0.3, 7.6, 0.3), c: LEAF22 }], 0, 9.7, 0.6);
     const BL = [0.3, 0.46, 0.14];
-    T5.birch = merged([{ geo: Cyl(0.2, 0.3, 5.2, 6), m: TR(0, 2.6, 0), c: [0.88, 0.87, 0.8] }, { geo: perturb(Ico(2.1, 1), 0.14, 6.1), m: TR(0, 6.2, 0), c: BL }, { geo: perturb(Ico(1.7, 1), 0.14, 7.2), m: TR(1.2, 5.4, 0.6), c: BL }, { geo: perturb(Ico(1.7, 1), 0.14, 8.3), m: TR(-1.1, 5.6, -0.7), c: BL }, { geo: perturb(Ico(1.5, 1), 0.14, 9.4), m: TR(0.1, 7.5, 0.1), c: BL }], 0, 8.6, 0.4);
+    T6.birch = merged([{ geo: Cyl(0.2, 0.3, 5.2, 6), m: TR(0, 2.6, 0), c: [0.88, 0.87, 0.8] }, { geo: perturb(Ico(2.1, 1), 0.14, 6.1), m: TR(0, 6.2, 0), c: BL }, { geo: perturb(Ico(1.7, 1), 0.14, 7.2), m: TR(1.2, 5.4, 0.6), c: BL }, { geo: perturb(Ico(1.7, 1), 0.14, 8.3), m: TR(-1.1, 5.6, -0.7), c: BL }, { geo: perturb(Ico(1.5, 1), 0.14, 9.4), m: TR(0.1, 7.5, 0.1), c: BL }], 0, 8.6, 0.4);
     const CA = [0.2, 0.5, 0.25];
-    T5.cactus = merged([{ geo: Cyl(0.45, 0.5, 4.2, 8), m: TR(0, 2.1, 0), c: CA }, { geo: Ico(0.46, 1), m: TR(0, 4.2, 0), c: CA }, { geo: Cyl(0.28, 0.3, 1.3, 7), m: M4(0.85, 2.4, 0, 0, 0, Math.PI / 2), c: CA }, { geo: Cyl(0.26, 0.28, 1.4, 7), m: TR(1.5, 3.1, 0), c: CA }, { geo: Ico(0.27, 1), m: TR(1.5, 3.8, 0), c: CA }, { geo: Cyl(0.26, 0.28, 1.2, 7), m: M4(-0.75, 1.7, 0, 0, 0, Math.PI / 2), c: CA }, { geo: Cyl(0.24, 0.26, 1.2, 7), m: TR(-1.35, 2.3, 0), c: CA }, { geo: Ico(0.25, 1), m: TR(-1.35, 2.9, 0), c: CA }], 0, 4.7, 0.65);
+    T6.cactus = merged([{ geo: Cyl(0.45, 0.5, 4.2, 8), m: TR(0, 2.1, 0), c: CA }, { geo: Ico(0.46, 1), m: TR(0, 4.2, 0), c: CA }, { geo: Cyl(0.28, 0.3, 1.3, 7), m: M4(0.85, 2.4, 0, 0, 0, Math.PI / 2), c: CA }, { geo: Cyl(0.26, 0.28, 1.4, 7), m: TR(1.5, 3.1, 0), c: CA }, { geo: Ico(0.27, 1), m: TR(1.5, 3.8, 0), c: CA }, { geo: Cyl(0.26, 0.28, 1.2, 7), m: M4(-0.75, 1.7, 0, 0, 0, Math.PI / 2), c: CA }, { geo: Cyl(0.24, 0.26, 1.2, 7), m: TR(-1.35, 2.3, 0), c: CA }, { geo: Ico(0.25, 1), m: TR(-1.35, 2.9, 0), c: CA }], 0, 4.7, 0.65);
     {
       const parts = [{ geo: Cyl(0.28, 0.34, 2.9, 6), m: M4(0, 1.4, 0, 0, 0, 0.05), c: BROWN }, { geo: Cyl(0.24, 0.28, 2.7, 6), m: M4(0.25, 4.1, 0, 0, 0, 0.1), c: BROWN }, { geo: Cyl(0.2, 0.24, 2.4, 6), m: M4(0.7, 6.6, 0, 0, 0, 0.18), c: BROWN }];
       for (let i = 0; i < 7; i++) {
@@ -10443,26 +10444,26 @@ void main() {
         g.translate(0, 2.2, 0);
         parts.push({ geo: g, m: M4(1.1, 7.9, 0, 0, i / 7 * Math.PI * 2, -(Math.PI / 2 + 0.45), 1, 1, 0.3), c: [0.2, 0.55, 0.18] });
       }
-      T5.palm = merged(parts, 0, 9, 0.4);
+      T6.palm = merged(parts, 0, 9, 0.4);
     }
-    T5.jungle = merged([{ geo: Cyl(0.5, 0.85, 11, 7), m: TR(0, 5.5, 0), c: BROWN }, { geo: perturb(Ico(4.4, 1), 0.12, 2), m: M4(0, 11.6, 0, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }, { geo: perturb(Ico(3.4, 1), 0.12, 3), m: M4(3.4, 10.2, 1.4, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }, { geo: perturb(Ico(3.2, 1), 0.12, 4), m: M4(-3.1, 10.6, -1.4, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }], 0, 14, 0.8);
-    T5.acacia = merged([{ geo: Cyl(0.25, 0.4, 5.5, 6), m: M4(0, 2.7, 0, 0, 0, 0.1), c: BROWN }, { geo: perturb(Ico(3.8, 1), 0.12, 5), m: M4(0.5, 5.9, 0, 0, 0, 0, 1.4, 0.28, 1.4), c: [0.42, 0.5, 0.18] }, { geo: perturb(Ico(2.4, 1), 0.12, 6), m: M4(-1.5, 5.3, 0.8, 0, 0, 0, 1, 0.3, 1), c: [0.42, 0.5, 0.18] }], 0, 7, 0.5);
-    T5.rock = merged([{ geo: perturb(Ico(1, 0), 0.35, 5.5), m: TR(0, 0.4, 0), c: [0.48, 0.47, 0.46] }], -0.6, 2, 0);
-    T5.dead = T5.cactus;
-    T5.stump = T5.rock;
-    T5.log = T5.rock;
-    T5.snowstump = T5.rock;
-    T5.bushS = T5.oak;
-    T5.rockS = T5.rock;
-    T5.rockM = T5.rock;
-    T5.flower = merged([{ geo: Cyl(0.03, 0.04, 0.5, 4), m: TR(0, 0.25, 0), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.2, 0), m: TR(0, 0.55, 0), c: [1, 1, 1] }, { geo: Cyl(0.03, 0.04, 0.4, 4), m: TR(0.3, 0.2, 0.15), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.17, 0), m: TR(0.3, 0.45, 0.15), c: [1, 1, 1] }, { geo: Cyl(0.03, 0.04, 0.35, 4), m: TR(-0.25, 0.17, -0.2), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.16, 0), m: TR(-0.25, 0.4, -0.2), c: [1, 1, 1] }], 0, 0.8, 0);
+    T6.jungle = merged([{ geo: Cyl(0.5, 0.85, 11, 7), m: TR(0, 5.5, 0), c: BROWN }, { geo: perturb(Ico(4.4, 1), 0.12, 2), m: M4(0, 11.6, 0, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }, { geo: perturb(Ico(3.4, 1), 0.12, 3), m: M4(3.4, 10.2, 1.4, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }, { geo: perturb(Ico(3.2, 1), 0.12, 4), m: M4(-3.1, 10.6, -1.4, 0, 0, 0, 1, 0.55, 1), c: [0.1, 0.45, 0.12] }], 0, 14, 0.8);
+    T6.acacia = merged([{ geo: Cyl(0.25, 0.4, 5.5, 6), m: M4(0, 2.7, 0, 0, 0, 0.1), c: BROWN }, { geo: perturb(Ico(3.8, 1), 0.12, 5), m: M4(0.5, 5.9, 0, 0, 0, 0, 1.4, 0.28, 1.4), c: [0.42, 0.5, 0.18] }, { geo: perturb(Ico(2.4, 1), 0.12, 6), m: M4(-1.5, 5.3, 0.8, 0, 0, 0, 1, 0.3, 1), c: [0.42, 0.5, 0.18] }], 0, 7, 0.5);
+    T6.rock = merged([{ geo: perturb(Ico(1, 0), 0.35, 5.5), m: TR(0, 0.4, 0), c: [0.48, 0.47, 0.46] }], -0.6, 2, 0);
+    T6.dead = T6.cactus;
+    T6.stump = T6.rock;
+    T6.log = T6.rock;
+    T6.snowstump = T6.rock;
+    T6.bushS = T6.oak;
+    T6.rockS = T6.rock;
+    T6.rockM = T6.rock;
+    T6.flower = merged([{ geo: Cyl(0.03, 0.04, 0.5, 4), m: TR(0, 0.25, 0), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.2, 0), m: TR(0, 0.55, 0), c: [1, 1, 1] }, { geo: Cyl(0.03, 0.04, 0.4, 4), m: TR(0.3, 0.2, 0.15), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.17, 0), m: TR(0.3, 0.45, 0.15), c: [1, 1, 1] }, { geo: Cyl(0.03, 0.04, 0.35, 4), m: TR(-0.25, 0.17, -0.2), c: [0.25, 0.6, 0.25] }, { geo: Ico(0.16, 0), m: TR(-0.25, 0.4, -0.2), c: [1, 1, 1] }], 0, 0.8, 0);
     {
       const parts = [{ geo: Cyl(0.4, 0.65, 4.2, 7), m: M4(0, 2.1, 0, 0, 0, 0.06), c: [0.28, 0.2, 0.14] }, { geo: perturb(Ico(3.7, 1), 0.12, 5), m: M4(0.2, 5.4, 0, 0, 0, 0, 1.2, 0.55, 1.2), c: [0.2, 0.36, 0.15] }];
       for (let i = 0; i < 9; i++) {
         const a = i / 9 * Math.PI * 2;
         parts.push({ geo: Cyl(0.05, 0.08, 3, 4), m: TR(Math.cos(a) * 3.3, 3.5, Math.sin(a) * 3.3), c: [0.22, 0.4, 0.16] });
       }
-      T5.willow = merged(parts, 0, 8, 0.6);
+      T6.willow = merged(parts, 0, 8, 0.6);
     }
     {
       const parts = [];
@@ -10471,10 +10472,10 @@ void main() {
         g.translate(0, 0.37, 0);
         parts.push({ geo: g, m: M4(Math.cos(i * 1.05) * 0.1, 0, Math.sin(i * 1.05) * 0.1, Math.sin(i * 2.3) * 0.35, i, Math.cos(i * 1.7) * 0.35), c: [0.32, 0.62, 0.2] });
       }
-      T5.grass = merged(parts, 0, 0.8, 0);
+      T6.grass = merged(parts, 0, 0.8, 0);
     }
-    T5.bush = T5.oak;
-    return T5;
+    T6.bush = T6.oak;
+    return T6;
   }
   function vegKind(b, r) {
     switch (b) {
@@ -11204,13 +11205,13 @@ void main() {
   // common/world/cell.js
   function createCellBuilder(ctx2, deps) {
     const THREE2 = ctx2.THREE;
-    const T5 = deps.templates;
+    const T6 = deps.templates;
     const mat = deps.materials, prof = deps.profile, F = deps.features;
     const N2 = prof.res, STEP6 = CELL / N2, M = N2 + 3;
     return function* build(cx, cz) {
       const x0 = cx * CELL, z0 = cz * CELL, gv = deps.gen ? { ...deps.gen() } : null;
       const b = new MeshBuilder(8192), win = new MeshBuilder(256);
-      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], chimneys: [], pens: [], wedges: [], T: T5, excl: [], G: deps.gtemplates, M: deps.models, far: !!deps.far, N: N2, STEP: STEP6 };
+      const env2 = { b, win, x0, z0, cell: CELL, boxes: [], circles: [], lamps: [], chimneys: [], pens: [], wedges: [], T: T6, excl: [], G: deps.gtemplates, M: deps.models, far: !!deps.far, N: N2, STEP: STEP6 };
       const H = new Float32Array(M * M);
       for (let j = 0; j < M; j++) {
         for (let i = 0; i < M; i++) H[j * M + i] = heightAt(x0 + (i - 1) * STEP6, z0 + (j - 1) * STEP6);
@@ -11612,14 +11613,14 @@ void main() {
 
   // common/world/vegetation/templates.js
   function makeTemplates() {
-    const T5 = {};
+    const T6 = {};
     const make2 = (name, r, h2, fn) => {
-      T5[name] = [];
+      T6[name] = [];
       for (let i = 0; i < V; i++) {
         const t = template((b) => fn(b, i));
         t.r = r;
         t.h = h2;
-        T5[name].push(t);
+        T6[name].push(t);
       }
     };
     make2("oak", 0.55, 7, (b, i) => {
@@ -11688,10 +11689,10 @@ void main() {
       blob(b, 0, 0.5 * s, 0, 1.6 * s, 1 * s, 1.3 * s, g, i + 40, 0.3);
       if (i !== 0) blob(b, 1.3 * s, 0.3 * s, 0.5, 0.9 * s, 0.6 * s, 0.8 * s, shade(g, 1.08), i + 50, 0.3);
     });
-    T5.rock.forEach((t, i) => {
+    T6.rock.forEach((t, i) => {
       t.r = 1.4 + i * 0.4;
     });
-    return T5;
+    return T6;
   }
   var V, rnd, pick2, BARK, OAK, BIRCH_BARK, BIRCH, PINE, SNOWCAP, ACACIA, JUNGLE, FROND, CACTUS, ROCK, BUSH, DRY;
   var init_templates = __esm({
@@ -12410,11 +12411,11 @@ void main() {
   });
 
   // common/world/models/nature.js
-  function applyNature(T5, models) {
+  function applyNature(T6, models) {
     for (const [sp, names] of Object.entries(MAP)) {
       const list = names.map((n) => models.get(n));
       if (list.some((t) => !t)) continue;
-      T5[sp] = list.map((t) => ({ ...t, r: sp === "rock" ? Math.min(t.w, t.d) * 0.35 : TRUNK[sp], h: t.h }));
+      T6[sp] = list.map((t) => ({ ...t, r: sp === "rock" ? Math.min(t.w, t.d) * 0.35 : TRUNK[sp], h: t.h }));
     }
   }
   function grade(t) {
@@ -13783,21 +13784,21 @@ void main() {
 
   // games/libre/drive/skids.js
   function createSkids(ctx2, groundAt, roadAt) {
-    const T5 = ctx2.THREE;
+    const T6 = ctx2.THREE;
     const pos = new Float32Array(MAX * 6 * 3), col = new Float32Array(MAX * 6 * 4), base = new Float32Array(MAX * 6), idx = new Uint32Array(MAX * 12);
     const birth = new Float32Array(MAX).fill(-1e9), life = new Float32Array(MAX).fill(1);
     for (let i = 0; i < MAX; i++) {
       const v = i * 6, k = i * 12;
       idx.set([v, v + 3, v + 1, v + 1, v + 3, v + 4, v + 1, v + 4, v + 2, v + 2, v + 4, v + 5], k);
     }
-    const g = new T5.BufferGeometry();
-    const aPos = new T5.BufferAttribute(pos, 3).setUsage(T5.DynamicDrawUsage), aCol = new T5.BufferAttribute(col, 4).setUsage(T5.DynamicDrawUsage);
+    const g = new T6.BufferGeometry();
+    const aPos = new T6.BufferAttribute(pos, 3).setUsage(T6.DynamicDrawUsage), aCol = new T6.BufferAttribute(col, 4).setUsage(T6.DynamicDrawUsage);
     g.setAttribute("position", aPos);
     g.setAttribute("color", aCol);
-    g.setIndex(new T5.BufferAttribute(idx, 1));
-    const mat = new T5.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T5.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    g.setIndex(new T6.BufferAttribute(idx, 1));
+    const mat = new T6.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T6.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     g.setDrawRange(0, 0);
-    const mesh = new T5.Mesh(g, mat);
+    const mesh = new T6.Mesh(g, mat);
     mesh.frustumCulled = false;
     mesh.renderOrder = 2;
     mesh.name = "skids";
@@ -15189,11 +15190,11 @@ void main() {
       return { P: P3, N: N2, hex: t.hex, mat: t.mat };
     };
     const cen = (t) => [(t.P[0] + t.P[3] + t.P[6]) / 3, (t.P[1] + t.P[4] + t.P[7]) / 3, (t.P[2] + t.P[5] + t.P[8]) / 3];
-    let T5 = tris.map((t) => conv(t));
+    let T6 = tris.map((t) => conv(t));
     let minY = 9;
-    for (const t of T5) for (let i = 1; i < 9; i += 3) minY = Math.min(minY, t.P[i]);
+    for (const t of T6) for (let i = 1; i < 9; i += 3) minY = Math.min(minY, t.P[i]);
     const lift = quat && minY < 0 ? -minY : 0;
-    if (lift) for (const t of T5) for (let i = 1; i < 9; i += 3) t.P[i] += lift;
+    if (lift) for (const t of T6) for (let i = 1; i < 9; i += 3) t.P[i] += lift;
     const quatWheels = [];
     if (quat) {
       const key3 = (x, y, z) => Math.round(x * 200) + "," + Math.round(y * 200) + "," + Math.round(z * 200), parent = /* @__PURE__ */ new Map();
@@ -15208,15 +15209,15 @@ void main() {
         return r;
       };
       const blk = [], tire = entry.tire || /^black$/i;
-      T5.forEach((t, i) => {
+      T6.forEach((t, i) => {
         if (tire.test(t.mat)) blk.push(i);
       });
       for (const i of blk) for (let k = 0; k < 9; k += 3) {
-        const kk = key3(T5[i].P[k], T5[i].P[k + 1], T5[i].P[k + 2]);
+        const kk = key3(T6[i].P[k], T6[i].P[k + 1], T6[i].P[k + 2]);
         if (!parent.has(kk)) parent.set(kk, kk);
       }
       for (const i of blk) {
-        const t = T5[i], k0 = key3(t.P[0], t.P[1], t.P[2]);
+        const t = T6[i], k0 = key3(t.P[0], t.P[1], t.P[2]);
         for (const k of [3, 6]) {
           const a = find(k0), b = find(key3(t.P[k], t.P[k + 1], t.P[k + 2]));
           if (a !== b) parent.set(b, a);
@@ -15224,13 +15225,13 @@ void main() {
       }
       const comps = /* @__PURE__ */ new Map();
       for (const i of blk) {
-        const r = find(key3(T5[i].P[0], T5[i].P[1], T5[i].P[2]));
+        const r = find(key3(T6[i].P[0], T6[i].P[1], T6[i].P[2]));
         let c = comps.get(r);
         if (!c) comps.set(r, c = { ids: [], mn: [9, 9, 9], mx: [-9, -9, -9] });
         c.ids.push(i);
         for (let k = 0; k < 9; k += 3) for (let a = 0; a < 3; a++) {
-          c.mn[a] = Math.min(c.mn[a], T5[i].P[k + a]);
-          c.mx[a] = Math.max(c.mx[a], T5[i].P[k + a]);
+          c.mn[a] = Math.min(c.mn[a], T6[i].P[k + a]);
+          c.mx[a] = Math.max(c.mx[a], T6[i].P[k + a]);
         }
       }
       const wh = [...comps.values()].filter((c) => {
@@ -15241,7 +15242,7 @@ void main() {
         const drop = /* @__PURE__ */ new Set(), zc = wh.reduce((a, c) => a + (c.mx[2] + c.mn[2]) / 2, 0) / 4;
         for (const c of wh) {
           const cx = (c.mx[0] + c.mn[0]) / 2, cy = (c.mx[1] + c.mn[1]) / 2, cz = (c.mx[2] + c.mn[2]) / 2, ids = [...c.ids];
-          T5.forEach((t, i) => {
+          T6.forEach((t, i) => {
             if (!lib && /^grey$/i.test(t.mat)) {
               const m = cen(t);
               if (m[0] > c.mn[0] - 0.05 && m[0] < c.mx[0] + 0.05 && m[1] > c.mn[1] - 0.02 && m[1] < c.mx[1] + 0.02 && m[2] > c.mn[2] - 0.02 && m[2] < c.mx[2] + 0.02) ids.push(i);
@@ -15250,7 +15251,7 @@ void main() {
           const g = /* @__PURE__ */ new Map();
           for (const i of ids) {
             drop.add(i);
-            const t = T5[i], P3 = [], N2 = t.N;
+            const t = T6[i], P3 = [], N2 = t.N;
             for (let k = 0; k < 9; k += 3) P3.push(t.P[k] - cx, t.P[k + 1] - cy, t.P[k + 2] - cz);
             let e = g.get(t.hex);
             if (!e) g.set(t.hex, e = { pos: [], nor: [] });
@@ -15259,11 +15260,11 @@ void main() {
           }
           quatWheels.push({ x: cx, y: cy, z: cz, front: cz < zc, r: (c.mx[1] - c.mn[1]) / 2, parts: [...g.entries()].map(([hex3, e]) => ({ pos: Float32Array.from(e.pos), nor: Float32Array.from(e.nor), hex: hex3, tag: "", layer: "fixed" })) });
         }
-        T5 = T5.filter((_, i) => !drop.has(i));
+        T6 = T6.filter((_, i) => !drop.has(i));
       }
     }
     const bb = { x: 0, y: 0, zmin: 9, zmax: -9 };
-    for (const t of T5) for (let i = 0; i < 9; i += 3) {
+    for (const t of T6) for (let i = 0; i < 9; i += 3) {
       bb.x = Math.max(bb.x, Math.abs(t.P[i]));
       bb.y = Math.max(bb.y, t.P[i + 1]);
       bb.zmin = Math.min(bb.zmin, t.P[i + 2]);
@@ -15274,11 +15275,11 @@ void main() {
       const a = t.P, ux = a[3] - a[0], uy = a[4] - a[1], uz = a[5] - a[2], vx = a[6] - a[0], vy = a[7] - a[1], vz = a[8] - a[2];
       return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
     };
-    const cls = new Array(T5.length).fill("fixed");
+    const cls = new Array(T6.length).fill("fixed");
     let paintHue = null;
     if (!quat) {
-      const bins = new Array(12).fill(0), total = T5.reduce((a, t) => a + area(t), 0), hs = [];
-      T5.forEach((t, i) => {
+      const bins = new Array(12).fill(0), total = T6.reduce((a, t) => a + area(t), 0), hs = [];
+      T6.forEach((t, i) => {
         const c = hsl(t.hex);
         if (c.h >= 185 && c.h <= 232 && c.l > 0.8) {
           cls[i] = "glass";
@@ -15306,26 +15307,26 @@ void main() {
             sy += Math.sin(h2 * Math.PI / 180) * a;
           }
           paintHue = (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360;
-          T5.forEach((t, i) => {
+          T6.forEach((t, i) => {
             const c = hsl(t.hex);
             if (cls[i] === "fixed" && c.s > 0.3 && c.l > 0.25 && c.l < 0.92 && hueDist(c.h, paintHue) <= 24) cls[i] = "paint";
           });
         }
       }
     } else if (lib) {
-      T5.forEach((t, i) => {
+      T6.forEach((t, i) => {
         const m = t.mat.toLowerCase(), c = cen(t), rear = c[2] > (bb.zmin + bb.zmax) / 2;
         if (rear && c[1] > 0.93 * H && /^(red|windows)$/.test(m)) cls[i] = m === "red" ? "siren_a" : "siren_b";
         else if (/window/.test(m)) cls[i] = "glass";
         else if (/^lights$/.test(m)) cls[i] = rear ? "tail" : "head";
         else if (repaint && entry.paint && entry.paint.test(t.mat)) cls[i] = "paint";
       });
-      if (entry.glassOut) T5.forEach((t, i) => {
+      if (entry.glassOut) T6.forEach((t, i) => {
         const c = cen(t);
         if (cls[i] === "glass" && Math.abs(t.N[0]) > 0.7) for (let k = 0; k < 9; k += 3) t.P[k] += Math.sign(c[0]) * entry.glassOut;
       });
     } else {
-      T5.forEach((t, i) => {
+      T6.forEach((t, i) => {
         const m = t.mat.toLowerCase(), c = cen(t);
         if (/window/.test(m)) cls[i] = "glass";
         else if (/headlight|whitelight/.test(m)) cls[i] = c[2] < (bb.zmin + bb.zmax) / 2 ? "head" : "rev";
@@ -15335,7 +15336,7 @@ void main() {
         else cls[i] = repaint ? "paint" : "fixed";
       });
     }
-    if (!quat) T5.forEach((t, i) => {
+    if (!quat) T6.forEach((t, i) => {
       if (cls[i] !== "fixed") return;
       const c = hsl(t.hex), z = cen(t)[2], y = cen(t)[1];
       if (y > 0.8 * H) return;
@@ -15343,7 +15344,7 @@ void main() {
       else if (z > bb.zmax - 0.3 * s && (c.h <= 8 || c.h >= 350) && c.s > 0.5 && c.l > 0.35 && c.l < 0.68 && (paintHue === null || hueDist(paintHue, 0) > 16)) cls[i] = "tail";
     });
     const parts = [], groups = /* @__PURE__ */ new Map();
-    T5.forEach((t, i) => {
+    T6.forEach((t, i) => {
       const c = cls[i], lamp2 = c === "head" || c === "tail" || c === "rev" || c === "siren_a" || c === "siren_b";
       if (lamp2) return;
       const layer = c === "paint" ? "paint" : "fixed", tag = c === "glass" ? "glass" : "", hex3 = c === "paint" ? 16777215 : t.hex, key3 = layer + "|" + tag + "|" + hex3;
@@ -15353,13 +15354,13 @@ void main() {
       g.nor.push(...t.N);
     });
     for (const g of groups.values()) parts.push({ pos: Float32Array.from(g.pos), nor: Float32Array.from(g.nor), hex: g.hex, tag: g.tag, layer: g.layer });
-    const idxOf = (c) => T5.map((_, i) => i).filter((i) => cls[i] === c);
+    const idxOf = (c) => T6.map((_, i) => i).filter((i) => cls[i] === c);
     const W2 = bb.x, lw = 0.3 * s, lh = 0.1 * s;
     const lampGeom = (tag) => {
       const ids = idxOf(tag), pos = [], nor = [], sides = { l: false, r: false };
       let sx = 0, sy = 0, n = 0;
       for (const i of ids) {
-        const t = T5[i], c = cen(t);
+        const t = T6[i], c = cen(t);
         pos.push(...t.P);
         nor.push(...t.N);
         sides[c[0] < 0 ? "l" : "r"] = true;
@@ -15367,7 +15368,7 @@ void main() {
         sy += c[1];
         n++;
       }
-      if (n) parts.push({ pos: Float32Array.from(pos), nor: Float32Array.from(nor), hex: tag === "tail" ? 12852252 : tag === "head" ? 16773577 : T5[ids[0]].hex, tag, layer: "lamp" });
+      if (n) parts.push({ pos: Float32Array.from(pos), nor: Float32Array.from(nor), hex: tag === "tail" ? 12852252 : tag === "head" ? 16773577 : T6[ids[0]].hex, tag, layer: "lamp" });
       return { sides, x: n ? sx / n : 0.3 * W2, y: n ? sy / n : 0.5 * H, n };
     };
     const hd = lampGeom("head"), tl = lampGeom("tail");
@@ -15406,7 +15407,7 @@ void main() {
     const glassIdx = idxOf("glass");
     let gy0 = 9, gy1 = -9, gz0 = 9, gz1 = -9, gx = 0;
     for (const i of glassIdx) for (let k = 0; k < 9; k += 3) {
-      const P3 = T5[i].P;
+      const P3 = T6[i].P;
       gy0 = Math.min(gy0, P3[k + 1]);
       gy1 = Math.max(gy1, P3[k + 1]);
       gz0 = Math.min(gz0, P3[k + 2]);
@@ -15416,7 +15417,7 @@ void main() {
     const hasGlass = glassIdx.length > 0;
     let rz0 = 9, rz1 = -9;
     if (hasGlass) for (const i of glassIdx) for (let k = 0; k < 9; k += 3) {
-      const P3 = T5[i].P;
+      const P3 = T6[i].P;
       if (P3[k + 1] > gy1 - 0.06 * s) {
         rz0 = Math.min(rz0, P3[k + 2]);
         rz1 = Math.max(rz1, P3[k + 2]);
@@ -15425,7 +15426,7 @@ void main() {
     const interior = hasGlass ? { hasCabin: true, cabW: gx * 2, zmin: gz0, zmax: gz1, top: gy1, belt: gy0, roofZ0: rz0, roofZ1: rz1, eye: null } : { hasCabin: false, cabW: bb.x * 1.6, eye: [-bb.x * 0.2, H * 0.7, bb.zmin + L3 * 0.3] };
     if (hasGlass) interior.eye = [-gx * 0.4, gy0 + 0.5 * (gy1 - gy0), Math.min(rz0 + 0.3 * s, gz1 - 0.45 * s)];
     let hy = 0, hz = 0, hn = 0;
-    for (const t of T5) {
+    for (const t of T6) {
       const c = cen(t);
       if (c[2] < bb.zmin + 0.38 * L3 && c[2] < (hasGlass ? gz0 : bb.zmin + 0.3 * L3) && Math.abs(c[0]) < 0.4 * bb.x && t.N[1] > 0.5) {
         hy = Math.max(hy, c[1]);
@@ -15436,7 +15437,7 @@ void main() {
     const hoodZ = hn ? hz / hn : bb.zmin + 0.25 * L3, hoodY = hn ? hy : 0.6 * H;
     const midZ = hasGlass ? (gz0 + gz1) / 2 : (bb.zmin + bb.zmax) / 2, beltY = hasGlass ? gy0 : 0.5 * H;
     const anchors = { hood: [0, hoodY + 0.05, hoodZ], door_l: [-bb.x, beltY - 0.15 * s, midZ], door_r: [bb.x, beltY - 0.15 * s, midZ], bumper_f: [0, 0.25 * H, bb.zmin], bumper_r: [0, 0.25 * H, bb.zmax], mirror_l: [-bb.x, beltY + 0.1 * s, hasGlass ? gz0 + 0.2 * s : midZ], mirror_r: [bb.x, beltY + 0.1 * s, hasGlass ? gz0 + 0.2 * s : midZ] };
-    const glassHex = glassIdx.length ? T5[glassIdx[0]].hex : 989992;
+    const glassHex = glassIdx.length ? T6[glassIdx[0]].hex : 989992;
     return { id: entry.id, lineFixed: lib, parts, wheels, dims, interior, lamps: { lx: rv.lx, ly: rv.ly, hz: bb.zmin - 0.02, tz: bb.zmax + 0.02 }, anchors, hoodAnchor: anchors.hood, hoodExtent: [Math.max(0.6, 0.55 * bb.x * 2), Math.max(0.6, hasGlass ? gz0 - bb.zmin - 0.3 : 0.25 * L3)], glassHex, paintable: parts.some((p) => p.layer === "paint"), scale: s };
   }
   function glbTemplateFor(THREE2, id, spec, detailLen, budget) {
@@ -19185,11 +19186,11 @@ void main() {
           w.x = w.y = w.z = 0;
         }
         let pitch, roll, yaw;
-        const T5 = controls.trick;
-        if (T5) {
-          pitch = clamp12(T5.pitch || 0, -1, 1);
-          roll = clamp12(T5.roll || 0, -1, 1);
-          yaw = clamp12(T5.yaw || 0, -1, 1);
+        const T6 = controls.trick;
+        if (T6) {
+          pitch = clamp12(T6.pitch || 0, -1, 1);
+          roll = clamp12(T6.roll || 0, -1, 1);
+          yaw = clamp12(T6.yaw || 0, -1, 1);
         } else {
           const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A.steerDeadzone ? 0 : clamp12(controls.steer, -1, 1);
           pitch = thr < -0.5 || (controls.brake || 0) > 0.5 ? 1 : spin && thr > 0.5 ? -1 : 0;
@@ -23371,7 +23372,20 @@ ${K.spin} vrille`);
         return photoOn2;
       },
       openJournal() {
-        return ctx2.ui.modal({ title: "Journal des d\xE9couvertes", body: eggs2.journal(), actions: [{ label: "Fermer", kind: "secondary" }] });
+        const d = ctx2.ui.modal({ title: "Journal des d\xE9couvertes", body: eggs2.journal(), actions: [{ label: "Fermer", kind: "secondary" }] });
+        const surJ = (e) => {
+          if (!d.el.isConnected) {
+            removeEventListener("keydown", surJ, true);
+            return;
+          }
+          if (e.key.toLowerCase() === "j" && !e.repeat) {
+            e.stopImmediatePropagation();
+            removeEventListener("keydown", surJ, true);
+            d.close();
+          }
+        };
+        addEventListener("keydown", surJ, true);
+        return d;
       },
       /** Boutique : shop = { money(): $ possédés, levels: { clé: niveau }, buy(clé) → vrai si acheté }. */
       openShop(shop2) {
@@ -23944,53 +23958,103 @@ ${K.spin} vrille`);
 
   // games/libre/carte.js
   function createCarte(balades2) {
+    const boite = document.createElement("div");
+    boite.style.cssText = "position:fixed;inset:0;margin:auto;width:min(86vh,90vw);height:max-content;z-index:30;display:none;background:var(--rw-paper);color:var(--rw-ink);border:var(--rw-outline) solid var(--rw-ink);box-shadow:var(--rw-shadow);padding:10px;font:400 15px/1.3 var(--rw-font-text)";
     const c = document.createElement("canvas");
-    c.style.cssText = "position:fixed;inset:0;margin:auto;width:min(90vw,90vh);height:min(90vw,90vh);background:#14140f;border:3px solid #6fe08a;z-index:30;display:none;cursor:crosshair";
-    c.width = c.height = 800;
-    document.body.appendChild(c);
+    c.width = c.height = T5;
+    c.style.cssText = "display:block;width:100%;aspect-ratio:1;border:2px solid var(--rw-ink);box-sizing:border-box;cursor:crosshair";
+    const pied = document.createElement("div");
+    pied.style.cssText = "display:flex;justify-content:space-between;gap:16px;padding-top:8px";
+    const lieu = document.createElement("span"), aide = document.createElement("span");
+    aide.textContent = "Clique pour choisir une destination \xB7 M ferme";
+    pied.append(lieu, aide);
+    boite.append(c, pied);
+    document.body.appendChild(boite);
     const g = c.getContext("2d");
-    let pos = null;
-    const routes = () => {
-      const r = [], i0 = Math.floor(pos.x / 700);
-      for (let i = i0 - 6; i <= i0 + 6; i++) if (isHwy(i)) r.push(i);
+    const fond = document.createElement("canvas");
+    fond.width = fond.height = T5;
+    let pos = null, cible = null, minuterie = 0;
+    const px = (x) => MI + (x - pos.x) * MI / RAYON, py = (z) => MI + (z - pos.z) * MI / RAYON;
+    const monde = (u, centre) => centre + (u - MI) * RAYON / MI;
+    const autour = (centre) => {
+      const r = [], i0 = Math.round(centre / S), n = Math.ceil(RAYON / S) + 1;
+      for (let i = i0 - n; i <= i0 + n; i++) r.push(i);
       return r;
     };
-    const px = (x) => 400 + (x - pos.x) * 400 / RAYON, py = (z) => 400 + (z - pos.z) * 400 / RAYON;
-    function dessiner() {
-      g.clearRect(0, 0, 800, 800);
-      g.strokeStyle = "#d8d2bc";
-      g.lineWidth = 4;
-      for (const i of routes()) {
-        g.beginPath();
-        for (let z = pos.z - RAYON; z <= pos.z + RAYON; z += 50) g.lineTo(px(roadX(i, z)), py(z));
-        g.stroke();
+    function route(f, idx, vertical2) {
+      f.beginPath();
+      const a = vertical2 ? pos.z : pos.x;
+      for (let t = a - RAYON; t <= a + RAYON; t += 40) f.lineTo(px(vertical2 ? roadX(idx, t) : t), py(vertical2 ? t : roadZ(idx, t)));
+      f.lineWidth = isHwy(idx) ? 7 : 3;
+      f.strokeStyle = "#12120e";
+      f.stroke();
+      f.lineWidth = isHwy(idx) ? 3 : 1;
+      f.strokeStyle = "#f4f1e8";
+      f.stroke();
+    }
+    function peindreFond() {
+      const f = fond.getContext("2d");
+      for (let v = 0; v < T5; v += PAS) for (let u = 0; u < T5; u += PAS) {
+        const x = monde(u + PAS / 2, pos.x), z = monde(v + PAS / 2, pos.z), h2 = heightAt(x, z);
+        f.fillStyle = h2 < SEA - 0.2 ? SOL.ocean : SOL[biomeAt(x, z, h2)] || SOL.plains;
+        f.fillRect(u, v, PAS, PAS);
       }
+      for (const i of autour(pos.x)) route(f, i, true);
+      for (const j of autour(pos.z)) route(f, j, false);
+      for (const i of autour(pos.x)) for (const j of autour(pos.z)) {
+        const s = settlementAt(i, j);
+        if (!s) continue;
+        const d = s.kind === "city" ? 30 : 12;
+        f.fillStyle = s.kind === "city" ? "#f4f1e8" : "#ffd84d";
+        f.strokeStyle = "#12120e";
+        f.lineWidth = 3;
+        f.fillRect(px(s.x) - d / 2, py(s.z) - d / 2, d, d);
+        f.strokeRect(px(s.x) - d / 2, py(s.z) - d / 2, d, d);
+      }
+    }
+    function dessiner() {
+      g.drawImage(fond, 0, 0);
       const b = balades2.but;
       if (b) {
+        const u = Math.max(14, Math.min(T5 - 14, px(b.x))), v = Math.max(14, Math.min(T5 - 14, py(b.z)));
+        g.lineWidth = 4;
+        g.strokeStyle = "#12120e";
         g.fillStyle = "#2fe060";
         g.beginPath();
-        g.arc(px(b.x), py(b.z), 10, 0, 7);
+        g.arc(u, v, 11, 0, 7);
         g.fill();
+        g.stroke();
       }
-      g.fillStyle = "#ff5040";
+      g.save();
+      g.translate(px(cible.x), py(cible.z));
+      g.rotate(-(cible.yaw || 0));
       g.beginPath();
-      g.arc(400, 400, 9, 0, 7);
+      g.moveTo(0, -18);
+      g.lineTo(12, 13);
+      g.lineTo(0, 6);
+      g.lineTo(-12, 13);
+      g.closePath();
+      g.lineWidth = 6;
+      g.strokeStyle = "#12120e";
+      g.stroke();
+      g.fillStyle = "#ff5040";
       g.fill();
-      g.fillStyle = "#fff";
-      g.font = "20px sans-serif";
-      g.fillText("Clic : destination \xB7 M : fermer", 16, 30);
+      g.restore();
+      const h2 = heightAt(cible.x, cible.z);
+      lieu.textContent = (BIOME_FR[biomeAt(cible.x, cible.z, h2)] || "") + (b ? " \xB7 destination \xE0 " + Math.round(Math.hypot(cible.x - b.x, cible.z - b.z)) + " m" : "");
     }
     const fermer = () => {
-      c.style.display = "none";
+      boite.style.display = "none";
+      clearInterval(minuterie);
     };
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") fermer();
     });
     c.addEventListener("click", (e) => {
       const r = c.getBoundingClientRect();
-      const x = pos.x + ((e.clientX - r.left) / r.width - 0.5) * 2 * RAYON, z = pos.z + ((e.clientY - r.top) / r.height - 0.5) * 2 * RAYON;
+      const x = monde((e.clientX - r.left) / r.width * T5, pos.x), z = monde((e.clientY - r.top) / r.height * T5, pos.z);
       let best = null;
-      for (const i of routes()) if (best === null || Math.abs(roadX(i, z) - x) < Math.abs(roadX(best, z) - x)) best = i;
+      for (const i of autour(x)) if (isHwy(i) && (best === null || Math.abs(roadX(i, z) - x) < Math.abs(roadX(best, z) - x))) best = i;
       if (best !== null) {
         balades2.aller(roadX(best, z), z);
         fermer();
@@ -23998,23 +24062,32 @@ ${K.spin} vrille`);
     });
     return {
       basculer(p) {
-        if (c.style.display === "none") {
-          pos = { x: p.x, z: p.z };
-          dessiner();
-          c.style.display = "block";
-        } else fermer();
+        if (boite.style.display !== "none") {
+          fermer();
+          return;
+        }
+        cible = p;
+        pos = { x: p.x, z: p.z };
+        peindreFond();
+        dessiner();
+        boite.style.display = "block";
+        minuterie = setInterval(dessiner, 250);
       },
       fermer,
       get ouverte() {
-        return c.style.display !== "none";
+        return boite.style.display !== "none";
       }
     };
   }
-  var RAYON;
+  var RAYON, T5, MI, PAS, SOL;
   var init_carte = __esm({
     "games/libre/carte.js"() {
       init_world();
       RAYON = 2500;
+      T5 = 800;
+      MI = T5 / 2;
+      PAS = 8;
+      SOL = { ocean: "#5aaede", beach: "#e9d9a0", plains: "#8cc265", forest: "#4f9350", birch: "#84b060", taiga: "#5d8c74", desert: "#e3c577", savanna: "#c2b45c", jungle: "#2f8448", snow: "#eef2f5", badlands: "#c07a52", swamp: "#6f8a62" };
     }
   });
 

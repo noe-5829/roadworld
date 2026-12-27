@@ -3086,6 +3086,7 @@
         tabBar.hidden = false;
         title.textContent = "Pause";
         quit.hidden = false;
+        for (const b of tabBar.children) if (b.dataset.tab === "boutique") b.hidden = !ctx2.getShop;
         setTab(null);
       },
       close() {
@@ -14324,7 +14325,7 @@ void main() {
       const v = createVehicle2(S2, { kind: "cop", team: "law", model, siren: true, hpMul: 1.7, x: sp.x, z: sp.z, yaw: sp.yaw || 0 });
       v.perfK = model === "police_interceptor" ? 0.6 : model === "heli_police" ? 1 : 0.52;
       v.siren = true;
-      v.ai = { type: "cop", role: model, t: 0, stuck: 0, rev: 0, deployed: false, fire: 1 + Math.random() * 2, leave: false };
+      v.ai = { type: "cop", role: model, t: 0, stuck: 0, rev: 0, deployed: false, fire: 1 + Math.random() * 2, leave: false, phase: Math.random() * 6.28 };
       if (v.fly) {
         v.place(sp.x, sp.z, sp.yaw || 0, 10);
         v.state.targetAlt = 10;
@@ -14450,7 +14451,7 @@ void main() {
       const he = wrap2(Math.atan2(-dx, -dz) - s.yaw);
       c.steer = Math.max(-1, Math.min(1, -he * 1.6));
       c.throttle = a.leave ? 1 : d > 22 ? 1 : d < 10 ? -0.6 : 0;
-      c.lift = a.leave ? 1 : Math.max(-1, Math.min(1, (10 + Math.sin(t * 1.3 + v.phase) * 1.5 - s.alt) * 0.5));
+      c.lift = a.leave ? 1 : Math.max(-1, Math.min(1, (10 + Math.sin(t * 1.3 + a.phase) * 1.5 - s.alt) * 0.5));
       a.fire -= dt;
       if (!a.leave && d < 30 && a.fire <= 0) {
         a.fire = 0.14;
