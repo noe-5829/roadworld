@@ -1492,6 +1492,7 @@
         tabBar.hidden = false;
         title.textContent = "Pause";
         quit.hidden = false;
+        for (const b of tabBar.children) if (b.dataset.tab === "boutique") b.hidden = !ctx.getShop;
         setTab(null);
       },
       close() {

@@ -47,3 +47,6 @@
 .rw-stunt__hint { font-size: calc(var(--u) * 1.05); line-height: 1.25; color: var(--rw-paper); opacity: .9; text-align: right; white-space: pre-line; background: var(--rw-ink); padding: .3em .6em; border: calc(var(--rw-outline) * .6) solid var(--rw-ink); }
 .rw-stunt__hint[hidden] { display: none; }
 .rw-stunt[data-pos="corner"] .rw-stunt__hint { font-size: calc(var(--u) * .8); }
+
+/* le grand compteur de saut est au centre en haut : les messages passent en bas tant qu'il est affiché */
+body:has(.rw-stunt[data-pos="top"]:not([hidden])) .rw-toasts { top: auto; bottom: calc(var(--u) * 14); }

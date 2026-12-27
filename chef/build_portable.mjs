@@ -69,7 +69,7 @@ for (const page of pages) {
   if (needsPack) withPack++;
   // adresses : dossiers → index.html (file:// ne le fait pas seul), pas de service worker / manifeste / offline
   html = html.replace(/href="((?:\.\.?\/)*(?:menu|games\/[a-z_]+)?\/?)"/g, (m, h) => /^(\.\.?\/|games\/|menu\/)/.test(h) || h === '' ? `href="${h}${h.endsWith('/') || h === '' ? 'index.html' : ''}"` : m);
-  html = html.replace(/<link rel="(?:manifest|preload)"[^>]*>\s*/g, '');
+  html = html.replace(/<link rel="(?:manifest|preload|modulepreload)"[^>]*>\s*/g, '');
   html = html.replace(/<script[^>]*offline\.js[^>]*><\/script>\s*/g, '');
   html = html.replace(/<button[^>]*id="(?:offline|zip|cancel)-btn"[\s\S]*?<\/button>\s*/g, '');   // boutons de téléchargement : sans objet dans la copie locale
   const head = `<script>window.__RW_BASE=new URL(${JSON.stringify(up || './')},location.href).href;</script>\n<script src="${up}rw-shim.js"></script>\n` + (needsPack ? `<script src="${up}rw-pack.js"></script>\n` : '');
