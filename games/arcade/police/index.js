@@ -55,7 +55,7 @@ export function createPolice(S) {
     }
     for (const o of S.vehicles) if (!o.fly && Math.abs(o.x - sp.x) < 7 && Math.abs(o.z - sp.z) < 7) return null;
     const v = createVehicle(S, { kind: 'cop', team: 'law', model, siren: true, hpMul: 1.7, x: sp.x, z: sp.z, yaw: sp.yaw || 0 });
-    v.perfK = model === 'police_interceptor' ? 0.6 : model === 'heli_police' ? 1 : 0.52; v.siren = true; v.ai = { type: 'cop', role: model, t: 0, stuck: 0, rev: 0, deployed: false, fire: 1 + Math.random() * 2, leave: false };
+    v.perfK = model === 'police_interceptor' ? 0.6 : model === 'heli_police' ? 1 : 0.52; v.siren = true; v.ai = { type: 'cop', role: model, t: 0, stuck: 0, rev: 0, deployed: false, fire: 1 + Math.random() * 2, leave: false, phase: Math.random() * 6.28 };
     if (v.fly) { v.place(sp.x, sp.z, sp.yaw || 0, 10); v.state.targetAlt = 10; }
     else { v.state.vx = -Math.sin(v.yaw) * 12; v.state.vz = -Math.cos(v.yaw) * 12; }
     return v;
@@ -126,7 +126,7 @@ export function createPolice(S) {
     const he = wrap(Math.atan2(-dx, -dz) - s.yaw);
     c.steer = Math.max(-1, Math.min(1, -he * 1.6));
     c.throttle = a.leave ? 1 : d > 22 ? 1 : d < 10 ? -0.6 : 0;
-    c.lift = a.leave ? 1 : Math.max(-1, Math.min(1, (10 + Math.sin(t * 1.3 + v.phase) * 1.5 - s.alt) * 0.5));
+    c.lift = a.leave ? 1 : Math.max(-1, Math.min(1, (10 + Math.sin(t * 1.3 + a.phase) * 1.5 - s.alt) * 0.5));
     a.fire -= dt;
     if (!a.leave && d < 30 && a.fire <= 0) {                               // rafale de 4 balles
       a.fire = 0.14; a.burst = (a.burst || 0) + 1; if (a.burst >= 4) { a.burst = 0; a.fire = 2.2; }
