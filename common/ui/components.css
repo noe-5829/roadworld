@@ -104,3 +104,12 @@ kbd.is-listening { background: var(--rw-yellow); animation: rw-blink .6s steps(1
 @keyframes rw-pop { from { transform: translateY(calc(var(--u) * 2)) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
 /* dans une fenêtre, un bouton court (prix) ne passe pas à la ligne : « 150 $ » reste entier (agent 6) */
 .rw-modal .rw-btn--small { white-space: nowrap; flex-shrink: 0; }
+
+/* contraste élevé de Windows : on voit le choix actif et l'état des interrupteurs (correctif de l'agent 11, demande t-11) */
+@media (forced-colors: active) {
+  .rw-tab[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; text-shadow: none; }
+  .rw-switch { forced-color-adjust: none; background: ButtonFace; border-color: ButtonText; box-shadow: none; }
+  .rw-switch::after { forced-color-adjust: none; background: ButtonText; border-color: ButtonFace; }
+  .rw-switch:checked { background: Highlight; border-color: Highlight; }
+  .rw-switch:focus-visible { outline-color: Highlight; }
+}

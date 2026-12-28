@@ -1,46 +1,7 @@
 {
- "date": "2026-12-13T03:56:32",
- "phase_s": 60,
+ "date": "2026-12-21T16:02:23",
+ "phase_s": 35,
  "games": {
-  "libre": {
-   "init": {
-    "h": "heightAt",
-    "o": false,
-    "origin_fn": false,
-    "sea": 0
-   },
-   "echantillons": {},
-   "evenements": {},
-   "captures": [],
-   "capture_fin": "tools/results/ground/libre-fin.jpg",
-   "total": {
-    "0": 1608
-   },
-   "anormaux": {},
-   "en_ville": {
-    "points": {},
-    "anormaux": {}
-   },
-   "parcours": {
-    "0": {
-     "distance_m": 1540,
-     "zones_20m": 79,
-     "etendue_x_m": 397,
-     "etendue_z_m": 1460
-    }
-   },
-   "ecarts": {
-    "0": {
-     "n": 1608,
-     "mediane": 0.06,
-     "p95": 0.22,
-     "max": 0.47
-    }
-   },
-   "signe_retenu": "0",
-   "erreurs": 0,
-   "plantage": false
-  },
   "goofy": {
    "init": {
     "h": "surfaceAt",
@@ -53,7 +14,7 @@
    "captures": [],
    "capture_fin": "tools/results/ground/goofy-fin.jpg",
    "total": {
-    "1": 1518
+    "1": 880
    },
    "anormaux": {},
    "en_ville": {
@@ -62,17 +23,17 @@
    },
    "parcours": {
     "1": {
-     "distance_m": 1077,
-     "zones_20m": 54,
-     "etendue_x_m": 57,
-     "etendue_z_m": 1062
+     "distance_m": 574,
+     "zones_20m": 29,
+     "etendue_x_m": 72,
+     "etendue_z_m": 565
     }
    },
    "ecarts": {
     "1": {
-     "n": 1518,
-     "mediane": 0.0,
-     "p95": 0.0,
+     "n": 880,
+     "mediane": 0,
+     "p95": 0,
      "max": 0
     }
    },
@@ -80,25 +41,19 @@
    "erreurs": 3,
    "plantage": false
   },
-  "goofy-ville": {
+  "libre": {
    "init": {
-    "h": "surfaceAt",
+    "h": "heightAt",
     "o": false,
-    "origin_fn": true,
-    "sea": null
+    "origin_fn": false,
+    "sea": 0
    },
    "echantillons": {},
    "evenements": {},
    "captures": [],
-   "teleport": {
-    "ok": true,
-    "mode": "v17 (+650 m)",
-    "x": -242,
-    "z": -2052
-   },
-   "capture_fin": "tools/results/ground/goofy-ville-fin.jpg",
+   "capture_fin": "tools/results/ground/libre-fin.jpg",
    "total": {
-    "1": 1111
+    "0": 1039
    },
    "anormaux": {},
    "en_ville": {
@@ -106,23 +61,23 @@
     "anormaux": {}
    },
    "parcours": {
-    "1": {
-     "distance_m": 20,
-     "zones_20m": 2,
-     "etendue_x_m": 1,
-     "etendue_z_m": 12
+    "0": {
+     "distance_m": 3223,
+     "zones_20m": 84,
+     "etendue_x_m": 1198,
+     "etendue_z_m": 2966
     }
    },
    "ecarts": {
-    "1": {
-     "n": 1111,
-     "mediane": 0,
-     "p95": 0,
-     "max": 0.0
+    "0": {
+     "n": 1039,
+     "mediane": 0.06,
+     "p95": 0.23,
+     "max": 0.66
     }
    },
-   "signe_retenu": "1",
-   "erreurs": 3,
+   "signe_retenu": "0",
+   "erreurs": 0,
    "plantage": false
   }
  }

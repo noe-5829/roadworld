@@ -7,7 +7,8 @@
 //
 //   const h = createHorizon(ctx, { heightAt, sea: 0 });   h.update(camPos, fogDisplayColor, daylight);   h.mesh.visible = true/false;
 const AZ = 160;                                                         // secteurs autour de la caméra
-const ROWS = [300, 360, 430, 510, 600, 710, 840, 1000, 1200, 1450, 1800, 2400, 3200, 4300, 5800, 7800, 10500];   // serrées près de la voiture (visibles en vol)
+const ROWS = [300, 330, 363, 399, 439, 483, 531, 585, 643, 707, 778, 856, 942, 1036, 1139, 1253, 1379, 1517, 1668, 1835, 2019, 2221, 2443, 2687, 2956, 3700, 4600, 5800, 7300, 9000, 10500];   // +10 % jusqu'à 3 km : facettes peu étirées vues d'en haut
+const STEP = 0.0027;                                                    // écart de coquille entre deux rangées (la plus proche : 1 − 30 × STEP ≈ 0,92)
 const NR = ROWS.length, NT = (AZ + 1) * NR;                            // sommets du terrain
 const RN = 7, RS = 81, RSTEP = 70;                                      // routes : 7 par sens autour de la caméra, 81 points tous les 70 m (± 2,8 km)
 const NV = NT + 2 * RN * RS * 2;                                        // terrain + routes : un seul maillage (< 65 536)
@@ -42,13 +43,13 @@ export function createHorizon(ctx, opts = {}) {
   const anchor = ROWS.map(() => ({ x: 1e9, y: 0, z: 1e9 }));            // où chaque rangée a été calculée
   const cosA = new Float32Array(AZ + 1), sinA = new Float32Array(AZ + 1);
   for (let i = 0; i <= AZ; i++) { const t = (i % AZ) * Math.PI * 2 / AZ; cosA[i] = Math.cos(t); sinA[i] = Math.sin(t); }
-  let started = false, dirty = true, sig = '', lite = false;
+  let started = false, dirty = true, sig = '', lite = false, altitude = 0;
 
   const tmp = [0, 0, 0];
   /** Couleur d'affichage du sol (avant brume) : biome (ou vert), puis roche et neige selon la hauteur, cimes mouchetées en forêt. */
   function land(x, z, h, out, id) {
     const t = clamp((h - sea) / 240, 0, 1), rock = ss(0.10, 0.45, t), snow = ss(0.58, 0.80, t);
-    if (h < sea + 0.5) { out[0] = 0.20; out[1] = 0.38; out[2] = 0.50; return out; }
+    if (h < sea - 0.2) { out[0] = 0.30; out[1] = 0.45; out[2] = 0.47; return out; }
     const c = (id && BIOME_COL[id]) || [0.30, 0.46, 0.26];
     const w = WOODS[id] || 0, n = w ? (Math.abs(Math.sin(Math.floor(x / 45) * 12.9898 + Math.floor(z / 45) * 78.233) * 43758.5453) % 1 - 0.5) * 2 * w : 0;
     out[0] = c[0] + n; out[1] = c[1] + n * 1.4; out[2] = c[2] + n;
@@ -60,9 +61,9 @@ export function createHorizon(ctx, opts = {}) {
   function shellAt(D) {
     let r = 0; while (r < NR - 2 && D > ROWS[r + 1]) r++;
     const rf = r + clamp((D - ROWS[r]) / (ROWS[r + 1] - ROWS[r]), -1, 1);
-    return 1 - (NR - 1 - rf) * 0.005;
+    return 1 - (NR - 1 - rf) * STEP;
   }
-  function put(v, vx, vy, vz, shell) { const s = shell / (Math.hypot(vx, vy, vz) || 1), o = v * 3; pos[o] = vx * s; pos[o + 1] = vy * s; pos[o + 2] = vz * s; }
+  function put(v, vx, vy, vz, shell) { const s = shell / (Math.hypot(vx, vz) || 1), o = v * 3; pos[o] = vx * s; pos[o + 1] = vy * s; pos[o + 2] = vz * s; }
 
   function row(r, cx, cy, cz) {
     const D = ROWS[r], first = r * (AZ + 1), shell = shellAt(D);
@@ -107,43 +108,53 @@ export function createHorizon(ctx, opts = {}) {
 
   return {
     mesh,
+    /** Hauteur de la caméra au-dessus du sol (m), mise à jour par `update` : le ciel éloigne la brume avec elle. */
+    get altitude() { return altitude; },
     /** À appeler ~20 fois par seconde. cam : position de la caméra ; fog : couleur de brume en espace d'AFFICHAGE ({r,g,b} 0..1) ; daylight : 0 nuit … 1 jour ; visibility : 1 temps clair … 0 bouché (les montagnes disparaissent dans la brume). */
     update(cam, fog, daylight, visibility = 1, snowCover = 0) {
       if (!want) return;
       // coquille juste au-delà de la fin de la brume : ce qui est plus loin est déjà couleur de brume, l'anneau peut donc passer devant le grand plan d'eau
       // (sinon celui-ci montrait une fausse mer à la place de la terre) ; le terrain chargé, plus proche, reste devant.
       const far = ctx.camera.far || 1500, fg = ctx.scene.fog;
-      mesh.scale.setScalar(clamp((fg ? fg.far : far) * 1.12, 300, far * 0.92));
       mesh.position.set(cam.x, cam.y, cam.z);
       if (origin) { const o = origin(); cam = { x: cam.x + o.x, y: cam.y, z: cam.z + o.y }; }   // à partir d'ici : coordonnées du MONDE (le relief et les routes y sont définis)
+      // hauteur au-dessus du sol : en volant, la coquille vient juste derrière le terrain chargé ; au sol, juste derrière la brume (comme avant).
+      // C'est un CYLINDRE (rayon horizontal) : sur une sphère, le grand plan d'eau passerait devant et ferait une couronne de fausse mer autour du terrain.
+      altitude = Math.max(0, cam.y - Math.max(sea, heightAt(cam.x, cam.z)));
+      const loaded = ((ctx.perf && ctx.perf.tier && ctx.perf.tier.viewDistance) || 500) * 0.95, up = ss(60, 200, altitude);
+      mesh.scale.setScalar(clamp((fg ? fg.far : far) * 1.12 * (1 - up) + (loaded * 1.03 / 0.92) * up, 250, far * 0.92));
+      // part de brume du vrai terrain à son bord : l'anneau la reprend là, pour que le raccord ne se voie pas
+      const edge = fg ? clamp((Math.hypot(altitude, loaded) - fg.near) / Math.max(1, fg.far - fg.near), 0, 1) : 1;
       // réglage graphique bas (petit PC) : pas de routes au loin, relief recalculé deux fois moins souvent, biomes plus grossiers
       const low = !!(ctx.perf && ctx.perf.tier && ctx.perf.tier.viewDistance <= 300);
       if (low !== lite) { lite = low; if (lite) { pos.fill(0, NT * 3); for (const a of slots) a.i = null; geo.attributes.position.needsUpdate = true; dirty = true; } }
-      // relief : au plus 1 rangée recalculée par appel (4 au démarrage ; ≈ 1,7 ms, à 20 appels par seconde : suffisant même à 60 m/s), celles dont la caméra s'est trop éloignée (5 % de leur distance)
-      let todo = started ? 1 : 4;
+      // relief : au plus 1 rangée recalculée par appel (3 tant que l'anneau n'est pas complet), celles dont la caméra s'est trop éloignée (5 % de leur distance)
+      let todo = built < NR ? 3 : 1;
       for (let r = 0; r < NR && todo > 0; r++) {
         const a = anchor[r], moved = Math.hypot(cam.x - a.x, cam.y - a.y, cam.z - a.z);
-        if (moved > Math.max(30, ROWS[r] * (lite ? 0.1 : 0.05))) { row(r, cam.x, cam.y, cam.z); todo--; }
+        if (moved > Math.max(lite ? 90 : 30, ROWS[r] * (lite ? 0.2 : 0.05))) { row(r, cam.x, cam.y, cam.z); todo--; }
       }
       if (roads && !lite) roadStep(cam);
       started = true; mesh.visible = built >= NR;
       const lk = 0.28 + 0.72 * clamp(daylight, 0, 1), alt = ss(90, 420, cam.y);
+      const haze = (D) => {                                              // part de brume à la distance D
+        const low = Math.max(0, 0.36 - 0.35 * Math.exp(-(D - 420) / 1900)), high = 0.82 - 0.4 * (D / ROWS[NR - 1]);
+        const ground = 1 - (low + (high - low) * alt), air = edge + ((1 - high) - edge) * ss(loaded, loaded * 4, D);   // en vol : du bord du terrain (comme lui) vers le lointain
+        return 1 - (1 - (ground + (air - ground) * up)) * visibility;
+      };
       // rien n'a bougé ni changé de lumière : on ne recolore pas et on ne renvoie rien à la carte graphique
-      const now = `${fog.r * 255 | 0},${fog.g * 255 | 0},${fog.b * 255 | 0},${lk * 100 | 0},${alt * 50 | 0},${visibility * 50 | 0},${snowCover * 40 | 0}`;
+      const now = `${fog.r * 255 | 0},${fog.g * 255 | 0},${fog.b * 255 | 0},${lk * 100 | 0},${alt * 50 | 0},${visibility * 50 | 0},${snowCover * 40 | 0},${up * 40 | 0},${edge * 40 | 0}`;
       if (!dirty && now === sig) return;
       if (dirty) geo.attributes.position.needsUpdate = true;
       dirty = false; sig = now;
       for (let r = 0; r < NR; r++) {
-        const D = ROWS[r], low = 0.36 - 0.35 * Math.exp(-(D - 420) / 1900);
-        // vu d'en haut, le terrain chargé est loin : plus besoin de s'y raccorder, le relief garde ses couleurs
-        const high = 0.82 - 0.4 * (D / ROWS[NR - 1]), f = 1 - (low + (high - low) * alt) * visibility;   // part de brume : 0,99 au bord du terrain chargé (raccord invisible) → 0,64 très loin (silhouettes douces)
+        const f = haze(ROWS[r]);
         for (let i = 0; i <= AZ; i++) tint((r * (AZ + 1) + i) * 3, f);
       }
-      if (roads) for (let v = NT; v < NV; v++) {                          // routes : même fondu, selon leur distance (longueur du vecteur avant mise à l'échelle)
-        const o = v * 3, s = Math.hypot(pos[o], pos[o + 1], pos[o + 2]); if (!s) continue;
-        const rf = NR - 1 - (1 - s - 0.0015) / 0.005, k = clamp(Math.floor(rf), 0, NR - 2), D = ROWS[k] + (ROWS[k + 1] - ROWS[k]) * clamp(rf - k, -1, 1);
-        const low = Math.max(0, 0.36 - 0.35 * Math.exp(-(D - 420) / 1900)), high = 0.82 - 0.4 * (D / ROWS[NR - 1]);
-        tint(o, 1 - (low + (high - low) * alt) * visibility);
+      if (roads) for (let v = NT; v < NV; v++) {                          // routes : même fondu, selon leur distance (rayon horizontal avant mise à l'échelle)
+        const o = v * 3, s = Math.hypot(pos[o], pos[o + 2]); if (!s) continue;
+        const rf = NR - 1 - (1 - s - 0.0015) / STEP, k = clamp(Math.floor(rf), 0, NR - 2), D = ROWS[k] + (ROWS[k + 1] - ROWS[k]) * clamp(rf - k, -1, 1);
+        tint(o, haze(D));
       }
       function tint(o, f) {
         let r = base[o], g = base[o + 1], b = base[o + 2];

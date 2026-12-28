@@ -148,33 +148,54 @@ function prepareStatic(THREE, id, gltf) {                           // fond tous
  * @returns {{ body, geos: BufferGeometry[], defs: object[] } | null}
  */
 export function splitLegs(THREE, P, N, K, legY, H, amp) {
-  const nT = (P.length / 9) | 0, vid = new Map(), id = new Int32Array(nT * 3);
-  for (let i = 0; i < nT * 3; i++) { const k = Math.round(P[i * 3] * 400) + ',' + Math.round(P[i * 3 + 1] * 400) + ',' + Math.round(P[i * 3 + 2] * 400); let q = vid.get(k); if (q === undefined) { q = vid.size; vid.set(k, q); } id[i] = q; }
+  // 1. chaque triangle à cheval sur la hauteur de coupe est tranché net : plus de « dents » qui restent accrochées au corps quand la patte bouge
+  const cut = sliceAt(P, N, K, legY), nT = cut.tris.length, vid = new Map(), id = new Int32Array(nT * 3);
+  cut.tris.forEach((tr, t) => tr.v.forEach((q, v) => { const k = Math.round(q[0] * 400) + ',' + Math.round(q[1] * 400) + ',' + Math.round(q[2] * 400); let n = vid.get(k); if (n === undefined) { n = vid.size; vid.set(k, n); } id[t * 3 + v] = n; }));
   const par = new Int32Array(vid.size).map((_, i) => i), find = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
   const low = [];
-  for (let t = 0; t < nT; t++) if ((P[t * 9 + 1] + P[t * 9 + 4] + P[t * 9 + 7]) / 3 < legY) { low.push(t); par[find(id[t * 3])] = find(id[t * 3 + 1]); par[find(id[t * 3 + 1])] = find(id[t * 3 + 2]); }
+  cut.tris.forEach((tr, t) => { if (tr.low) { low.push(t); par[find(id[t * 3])] = find(id[t * 3 + 1]); par[find(id[t * 3 + 1])] = find(id[t * 3 + 2]); } });
   const comp = new Map();
-  for (const t of low) { const r = find(id[t * 3]); let c = comp.get(r); if (!c) comp.set(r, c = { tris: [], minY: 1e9, maxY: -1e9, sx: 0, sz: 0, n: 0 }); c.tris.push(t); for (let v = 0; v < 3; v++) { const y = P[t * 9 + v * 3 + 1]; c.minY = Math.min(c.minY, y); c.maxY = Math.max(c.maxY, y); c.sx += P[t * 9 + v * 3]; c.sz += P[t * 9 + v * 3 + 2]; c.n++; } }
+  for (const t of low) { const r = find(id[t * 3]); let c = comp.get(r); if (!c) comp.set(r, c = { tris: [], minY: 1e9, sx: 0, sz: 0, n: 0 }); c.tris.push(t); for (const q of cut.tris[t].v) { c.minY = Math.min(c.minY, q[1]); c.sx += q[0]; c.sz += q[2]; c.n++; } }
   const ground = [...comp.values()].filter((c) => c.minY < H * 0.05).sort((a, b) => b.tris.length - a.tris.length);
   if (ground.length < 4) return null;
-  const four = ground.slice(0, 4); if (four[3].tris.length < four[0].tris.length * 0.4) return null;         // quatre pattes comparables
-  four.forEach((c) => { c.x = c.sx / c.n; c.z = c.sz / c.n; });
-  four.sort((a, b) => a.z - b.z);                                                                            // −Z = avant
-  const legs = [four[0], four[1], four[2], four[3]].map((c, i) => Object.assign(c, { front: i < 2 }));
+  const legs = ground.slice(0, 4); if (legs[3].tris.length < legs[0].tris.length * 0.4) return null;         // quatre pattes comparables
+  legs.forEach((c) => { c.x = c.sx / c.n; c.z = c.sz / c.n; });
+  legs.sort((a, b) => a.z - b.z);                                                                            // −Z = avant
+  legs.forEach((c, i) => { c.front = i < 2; });
   for (const f of [true, false]) { const pair = legs.filter((c) => c.front === f); if (Math.abs(pair[0].x - pair[1].x) < H * 0.04) return null; pair.sort((a, b) => a.x - b.x); pair[0].sg = -1; pair[1].sg = 1; }
-  const take = new Set(), mkGeo = (tris, ox, oy, oz) => {
+  const mkGeo = (tris, ox, oy, oz) => {
     const n = tris.length * 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
-    tris.forEach((t, k) => { for (let v = 0; v < 3; v++) { const a = t * 9 + v * 3, b = (k * 3 + v) * 3; pos[b] = P[a] - ox; pos[b + 1] = P[a + 1] - oy; pos[b + 2] = P[a + 2] - oz; nor[b] = N[a]; nor[b + 1] = N[a + 1]; nor[b + 2] = N[a + 2]; col[b] = K[a]; col[b + 1] = K[a + 1]; col[b + 2] = K[a + 2]; } });
+    tris.forEach((tr, k) => tr.v.forEach((q, v) => { const b = (k * 3 + v) * 3; pos[b] = q[0] - ox; pos[b + 1] = q[1] - oy; pos[b + 2] = q[2] - oz; for (let e = 0; e < 3; e++) { nor[b + e] = q[3 + e]; col[b + e] = q[6 + e]; } }));
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
   };
-  const geos = [], defs = [];
+  const take = new Set(), geos = [], defs = [];
   for (const c of legs) {
-    c.tris.forEach((t) => take.add(t));
-    geos.push(mkGeo(c.tris, c.x, c.maxY, c.z));
-    defs.push({ pivot: [c.x, c.maxY, c.z], ph: ((c.front) === (c.sg > 0)) ? 0 : Math.PI, ax: 'x', amp, role: 'leg', front: c.front, sg: c.sg });     // diagonales : avant gauche avec arrière droite
+    const own = c.tris.map((t) => cut.tris[t]); c.tris.forEach((t) => take.add(t));
+    // axe de la patte : milieu de sa section au niveau de la coupe
+    let ax = 0, az = 0, na = 0;
+    for (const tr of own) for (const q of tr.v) if (q[1] > legY - 1e-4) { ax += q[0]; az += q[2]; na++; }
+    ax = na ? ax / na : c.x; az = na ? az / na : c.z;
+    // 2. manchon : le haut des triangles tranchés, limité en hauteur et resserré vers l'axe, reste avec la patte ; caché dans le corps au repos, il bouche la fente quand elle tourne
+    const parents = new Set(own.map((tr) => tr.parent)), collar = [];
+    for (const tr of cut.tris) if (!tr.low && tr.sliced && parents.has(tr.parent)) collar.push({ v: tr.v.map((q) => { const y = Math.min(q[1], legY + H * 0.09), r = q.slice(), k = q[1] > legY + 1e-4 ? 0.82 : 1; r[0] = ax + (q[0] - ax) * k; r[1] = y; r[2] = az + (q[2] - az) * k; return r; }) });   // base au ras de la patte, seul le haut est resserré
+    geos.push(mkGeo(own.concat(collar), ax, legY, az));
+    defs.push({ pivot: [ax, legY, az], ph: ((c.front) === (c.sg > 0)) ? 0 : Math.PI, ax: 'x', amp, role: 'leg', front: c.front, sg: c.sg });     // diagonales : avant gauche avec arrière droite
   }
-  const rest = []; for (let t = 0; t < nT; t++) if (!take.has(t)) rest.push(t);
-  return { body: mkGeo(rest, 0, 0, 0), geos, defs };
+  return { body: mkGeo(cut.tris.filter((_, t) => !take.has(t)), 0, 0, 0), geos, defs };
+}
+
+/** Tranche les triangles non indexés P/N/K au plan y = h. Sommets : [x,y,z, nx,ny,nz, r,g,b] ; `low` sous le plan, `parent` = triangle d'origine. */
+function sliceAt(P, N, K, h) {
+  const tris = [], vert = (i) => [P[i], P[i + 1], P[i + 2], N[i], N[i + 1], N[i + 2], K[i], K[i + 1], K[i + 2]];
+  const mix = (a, b) => { const [lo, hi] = a[1] < b[1] ? [a, b] : [b, a], t = (h - lo[1]) / (hi[1] - lo[1]), r = lo.map((v, k) => v + (hi[k] - v) * t); r[1] = h; return r; };   // toujours du bas vers le haut : mêmes points pour les deux triangles d'une arête
+  for (let t = 0; t * 9 < P.length; t++) {
+    const v = [vert(t * 9), vert(t * 9 + 3), vert(t * 9 + 6)], under = v.map((q) => q[1] < h), count = under.filter(Boolean).length;
+    if (count === 3 || count === 0) { tris.push({ v, low: count === 3, parent: t, sliced: false }); continue; }
+    const lo = [], hi = [];
+    for (let k = 0; k < 3; k++) { const a = v[k], b = v[(k + 1) % 3]; (a[1] < h ? lo : hi).push(a); if ((a[1] < h) !== (b[1] < h)) { const m = mix(a, b); lo.push(m); hi.push(m); } }
+    for (const [poly, low] of [[lo, true], [hi, false]]) for (let k = 1; k + 1 < poly.length; k++) tris.push({ v: [poly[0], poly[k], poly[k + 1]], low, parent: t, sliced: true });
+  }
+  return { tris };
 }
 
 /**
@@ -337,7 +358,7 @@ export function createGlbCreature(THREE, id, opts) {
       }
       mixer.update(dt);
     },
-    dispose() { mixer.stopAllAction(); if (group.parent) group.parent.remove(group); },
+    dispose() { mixer.stopAllAction(); group.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); if (group.parent) group.parent.remove(group); },
   };
   fade('idle'); mixer.update(Math.random() * 3);                    // phases différentes : pas de troupeau synchronisé
   return C;

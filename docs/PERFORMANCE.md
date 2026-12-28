@@ -131,3 +131,18 @@ Avant `--apply` : appliquer `common/render/PATCH-smoke-meshopt.patch`, sinon `sm
 ## Profil automatique des trois jeux (agent 9)
 `python3 common/render/profil-auto.py` (ou `python3 tools/smoke.py profil` après `common/render/PATCH-smoke-profil.patch`) : triangles (passe principale, passe d'ombre) au point de départ de Libre, Chaos Road et Arcade, comparés à `common/render/profil-reference.json`. Code 1 si une erreur JavaScript, ou une hausse de plus de 12 % et de plus de 8 000 triangles. Après un changement voulu : `--ref`. Limites : un point de vue par jeu, géométrie seulement (pas la fluidité).
 Démarrage à 5 Mbit/s simulés : scène prête en 4,6 à 6,1 s (mesure sur e11afe0). Préchargement supplémentaire essayé : aucun gain, non retenu.
+
+## Liste du 27 déc. (agent 9) : chargement, portable et hors ligne, fuites
+**Chargement, cache vide** (gzip, mesuré jusqu'à la voiture en scène, sans vrai GPU) : à 4 Mbit/s et 100 ms, Libre 6,3 s, Chaos Road 5,7 s, Arcade 5,1 s. Objectif ≤ 10 s tenu, rien à réduire pour l'instant.
+**Modèles compressés (déjà dans `main`)** : la version `portable/` ouverte en `file://` lance les trois jeux sans erreur, modèles affichés. Hors connexion (`smoke.py offline`) : Libre, Chaos Road, Arcade sans erreur ; les pages de démo échouent (comme avant la compression).
+**Fuites mémoire** (`smoke.py orphans --game goofy --minutes 3`) : textures orphelines **48 → 3**, géométries 78 → 62. Causes : squelettes des modèles animés jamais libérés, étiquettes et géométries des boss. Correctifs : `common/render/dispose.js` et `common/render/PATCH-fuites.patch`. Le reste des géométries vient des réserves volontaires du trafic (`traffic.js`, `staticVehicle`), une par type et couleur. Une seule mesure de 3 minutes de chaque côté : à confirmer sur une longue session.
+
+## Paliers de qualité et PC de bureautique (agent 9, 28 déc.)
+Trois paliers existent (`common/core/perf.js`), choisis d'après la carte graphique : Intel UHD et rendu logiciel = `low`, inconnu ou Iris Xe = `medium`, M1 = `high`.
+**Les mesures de triangles faites jusqu'ici sans carte graphique (dont mes « 97 à 110 k » pour Libre et la référence du profil) sont celles du palier `low` seulement.**
+| Point de départ, passe principale | low | medium | high |
+|---|---|---|---|
+| Libre | ≈ 105 k | ≈ 490 k | 0,65 à 1,23 M (selon le monde et le chargement) |
+| Chaos Road | ≈ 113 k | ≈ 140 k | ≈ 153 k |
+| Arcade | ≈ 10 k | ≈ 11 k | ≈ 11 k |
+La végétation fait l'essentiel de l'écart dans Libre (voir `docs/requests/9-1-arbres-lointains-libre.md`). La fluidité réelle sur un PC de bureautique n'est **pas** mesurée : il faut la machine. `profil-auto.py --palier medium|high` surveille maintenant les autres paliers.

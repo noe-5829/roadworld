@@ -21,6 +21,7 @@ const ACTION_LABELS = {
   accelerate: 'Accélérer', brake: 'Freiner / reculer', left: 'Tourner à gauche', right: 'Tourner à droite',
   handbrake: 'Frein à main', nitro: 'Turbo', camera: 'Changer de caméra', interact: 'Interagir', pause: 'Pause',
   fire: 'Tirer', jump: 'Sauter', up: 'Monter', down: 'Descendre', map: 'Carte',
+  voler: 'Voler / atterrir', croisiere: 'Avance sans arrêt',
 };
 const KEY_LABELS = { ' ': 'Espace', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Escape: 'Échap', Enter: 'Entrée', Shift: 'Maj', Control: 'Ctrl', Tab: 'Tab', Backspace: 'Retour' };
 const PAD_LABELS = {

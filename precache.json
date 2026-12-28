@@ -1,6 +1,6 @@
 {
- "version": "d62618d38ce9",
- "octets": 29891315,
+ "version": "e62499d0e028",
+ "octets": 29924421,
  "files": [
   "./",
   "LICENSE",
@@ -372,6 +372,7 @@
   "common/world/cities/index.js",
   "common/world/cities/open-space.js",
   "common/world/city-lights.js",
+  "common/world/cliffs.js",
   "common/world/colliders.js",
   "common/world/crops.js",
   "common/world/fields.js",
@@ -398,6 +399,7 @@
   "common/world/vegetation/goofy.js",
   "common/world/vegetation/templates.js",
   "common/world/vehicle-world.js",
+  "common/world/viewpoints.js",
   "common/world/village-life.js",
   "common/world/water.js",
   "games/arcade/",
@@ -494,6 +496,7 @@
   "games/goofy/player/vehicle.js",
   "games/goofy/player/weapons.js",
   "games/goofy/police/arrest.js",
+  "games/goofy/police/crowd.js",
   "games/goofy/police/heavy.js",
   "games/goofy/police/models.js",
   "games/goofy/police/police.js",

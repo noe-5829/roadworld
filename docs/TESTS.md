@@ -1,6 +1,6 @@
 # Résultats des tests automatiques (mission 8, testeur)
 
-Généré par `python3 tools/smoke.py report` le 2026-12-14. Navigateur : 158.0.8127.88 sur Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39, rendu **logiciel** (SwiftShader), fenêtre 800x450.
+Généré par `python3 tools/smoke.py report` le 2026-12-28. Navigateur : 159.0.8154.107 sur Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39, rendu **logiciel** (SwiftShader), fenêtre 800x450.
 
 > **Lire les fps avec prudence** : SwiftShader dessine avec le processeur, pas avec un GPU. Les « images/s » ci-dessous servent à comparer les jeux entre eux et à repérer les blocages, pas à prédire le MacBook M1. Les **appels de rendu** et les **triangles** (`renderer.info`) ne dépendent pas du GPU : c'est la mesure fiable. Budgets de `docs/PERFORMANCE.md` (palier high) : ≤ 350 appels, ≤ 1 200 000 triangles par image.
 
@@ -9,13 +9,13 @@ Généré par `python3 tools/smoke.py report` le 2026-12-14. Navigateur : 158.0.
 | Page | Erreurs (titre / en jeu) | Images/s (titre / en jeu) | Appels p95 (max) | Triangles p95 (max) | Poids pour un M1 | Notes |
 |---|---|---|---|---|---|---|
 | menu (`index.html`) | 0 / 0 | 0 / 0 | 0 (0) | 0 (0) | — | — |
-| libre (`games/libre/`) | 0 / 0 | 5.6 / 3.5 | 59 (73) | 113 433 (145 852) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
-| goofy (`games/goofy/`) | 0 / 0 | 0.2 / 1.6 | 217 (217) | 340 498 (340 498) | limite | rechargement après partie : ok; partie lancée par « Jouer » |
-| arcade (`games/arcade/`) | 0 / 0 | 14.2 / 6.7 | 74 (76) | 50 539 (53 763) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
-| demo (`common/vehicles/demo/`) | 0 / 0 | 6.9 / 7.8 | 109 (113) | 71 649 (71 661) | ok | rechargement après partie : ok; pas d'écran-titre |
-| creatures (`common/creatures/demo/`) | 0 / 0 | 9.3 / 6.9 | 45 (45) | 50 424 (50 424) | ok | pas d'écran-titre |
-| ciel (`common/sky/demo/`) | 0 / 0 | 9.8 / 10.9 | 94 (97) | 4 639 (4 959) | ok | pas d'écran-titre |
-| cascades (`common/stunts/demo/`) | 0 / 0 | 8 / 9.2 | 28 (28) | 19 825 (19 825) | ok | pas d'écran-titre |
+| libre (`games/libre/`) | 0 / 0 | 4.8 / 2.9 | 66 (102) | 47 646 (63 529) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
+| goofy (`games/goofy/`) | 0 / 0 | 0.2 / 2.2 | 84 (88) | 138 101 (138 101) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
+| arcade (`games/arcade/`) | 0 / 0 | 12.8 / 6.2 | 76 (78) | 44 043 (44 123) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
+| demo (`common/vehicles/demo/`) | 0 / 0 | 7 / 5.3 | 119 (119) | 45 457 (45 457) | ok | rechargement après partie : ok; pas d'écran-titre |
+| creatures (`common/creatures/demo/`) | 0 / 0 | 8.3 / 7.3 | 45 (45) | 50 424 (50 424) | ok | pas d'écran-titre |
+| ciel (`common/sky/demo/`) | 0 / 0 | 10.4 / 7.6 | 85 (86) | 4 125 (4 209) | ok | pas d'écran-titre |
+| cascades (`common/stunts/demo/`) | 0 / 0 | 7.7 / 5.9 | 26 (26) | 12 975 (12 975) | ok | pas d'écran-titre |
 | vitrine (`menu/vitrine.html`) | 0 / 0 | 0 / 0 | 0 (0) | 0 (0) | — | — |
 | galerie (`assets/models/galerie.html`) | 0 / 0 | 0 / 0 | 0 (0) | 0 (0) | — | — |
 | cheats (`games/goofy/cheats.html`) | 0 / 0 | 0.2 / 0 | 0 (0) | 0 (0) | ok | — |
@@ -26,17 +26,17 @@ Mesuré depuis le début de la navigation, serveur local (réseau négligeable).
 
 | Page | Page chargée (s) | Premier rendu 3D (s) | Bouton « Jouer » actif (s) | **Prêt à jouer (s)** | Blocage max au lancement de la partie (s) | ≤ 10 s |
 |---|---|---|---|---|---|---|
-| menu | 0.3 | — | 0.1 | **0.3** | — | oui |
-| libre | 0.8 | 2.3 | 3.2 | **3.2** | 10.3 | oui |
-| goofy | 0.7 | 2.4 | 2.8 | **2.8** | 1.8 | oui |
-| arcade | 0.4 | 1.0 | 1.2 | **1.2** | 1.8 | oui |
+| menu | 0.2 | — | 0.1 | **0.2** | — | oui |
+| libre | 0.4 | 1.9 | 2.9 | **2.9** | 6.6 | oui |
+| goofy | 1.3 | 3.1 | 3.5 | **3.5** | 2.6 | oui |
+| arcade | 1.0 | 1.3 | 1.4 | **1.4** | 3.1 | oui |
 | demo | 0.3 | 1.1 | — | **1.1** | — | oui |
-| creatures | 0.6 | 0.5 | — | **0.5** | — | oui |
-| ciel | 0.4 | 0.6 | — | **0.6** | — | oui |
-| cascades | 0.3 | 0.8 | — | **0.8** | — | oui |
+| creatures | 0.8 | 0.7 | — | **0.7** | — | oui |
+| ciel | 0.3 | 0.5 | — | **0.5** | — | oui |
+| cascades | 0.3 | 0.7 | — | **0.7** | — | oui |
 | vitrine | 0.2 | — | — | **0.2** | — | oui |
 | galerie | 0.1 | — | — | **0.1** | — | oui |
-| cheats | 0.7 | 2.2 | 2.4 | **2.4** | — | oui |
+| cheats | 1.0 | 2.5 | 3.0 | **3.0** | — | oui |
 
 ### Détail des erreurs
 
@@ -46,14 +46,14 @@ Aucune erreur sur aucune page.
 
 | Page | Géométries | Textures | Programmes | Taille du canvas |
 |---|---|---|---|---|
-| libre | 77 | 9 | 21 | 480x270 |
-| goofy | 155 | 9 | 30 | 560x315 |
-| arcade | 69 | 3 | 11 | 480x270 |
-| demo | 76 | 3 | 12 | 480x270 |
+| libre | 99 | 8 | 27 | 480x270 |
+| goofy | 148 | 21 | 66 | 480x270 |
+| arcade | 68 | 3 | 12 | 480x270 |
+| demo | 81 | 3 | 13 | 640x360 |
 | creatures | 26 | 20 | 3 | 800x450 |
-| ciel | 271 | 1 | 5 | 480x270 |
-| cascades | 26 | 4 | 15 | 480x270 |
-| cheats | 155 | 4 | 28 | 800x450 |
+| ciel | 94 | 1 | 5 | 640x360 |
+| cascades | 27 | 4 | 16 | 560x315 |
+| cheats | 134 | 5 | 61 | 800x450 |
 
 ### Fichiers chargés mais absents de `precache.json`
 (les jeux resteraient incomplets hors connexion)
@@ -62,24 +62,24 @@ Aucun.
 
 ## 2. Hors connexion
 
-- `precache.json` : version `7ede046b7da0`, 695 fichiers ; **introuvables sur le serveur** : aucun
-- Bouton visible avec `?sw` : True ; avant : « Télécharger pour jouer hors connexion » ; après : « Prêt hors connexion » ; durée du téléchargement : 3.7 s
-- Service worker aux commandes après rechargement : True ; entrées en cache : 697 ; fichiers de la liste absents du cache : 0
+- `precache.json` : version `5151d1412637`, 581 fichiers ; **introuvables sur le serveur** : aucun
+- Bouton visible avec `?sw` : True ; avant : « Jouer hors connexion » ; après : « Prêt hors connexion » ; durée du téléchargement : 2.6 s
+- Service worker aux commandes après rechargement : True ; entrées en cache : 583 ; fichiers de la liste absents du cache : 0
 - Test fait avec le réseau coupé (serveur arrêté **et** Chromium en mode hors ligne).
 
 | Page | Bonne page affichée | Titre obtenu | Rendu 3D | 20 s de jeu hors ligne (appels p95, i/s) | Erreurs | Notes |
 |---|---|---|---|---|---|---|
 | menu | oui | Road World | — | — | 0 | — |
-| libre | oui | Road World · Libre | oui, 4.7 i/s | 46 appels, 1.1 i/s | 0 | — |
-| goofy | oui | Road World · Goofy | oui, 0.2 i/s | 181 appels, 0.8 i/s | 0 | — |
-| arcade | oui | Road World · Arcade | oui, 12.2 i/s | 70 appels, 6 i/s | 0 | — |
+| libre | oui | Road World · Libre | oui, 3.8 i/s | 62 appels, 1.4 i/s | 0 | — |
+| goofy | oui | Road World · Chaos Road | oui, 0.2 i/s | 72 appels, 1.5 i/s | 0 | — |
+| arcade | oui | Road World · Arcade | oui, 14.8 i/s | 81 appels, 6.9 i/s | 0 | — |
 | demo | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
 | creatures | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
 | ciel | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
 | cascades | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
 | vitrine | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
 | galerie | exclue du précache (voulu par `chef/build_root.py`) | — | — | — | — | non évaluée |
-| cheats | oui | Road World · Goofy | oui, 0.2 i/s | — | 0 | — |
+| cheats | oui | Road World · Chaos Road | oui, 0.2 i/s | — | 0 | — |
 
 Erreurs hors connexion :
 
@@ -233,26 +233,25 @@ Chaque image est enregistrée (`requestAnimationFrame`) pendant un **témoin à 
 
 ## 3d. Trous dans le sol
 
-Pendant la conduite (trois vitesses, 60 s chacune), chaque seconde on prend 11 points : devant la voiture (0, 7, 15, 30 et 60 m) et sur les bas-côtés (±8 à ±10 m), et on compare la **hauteur logique** du terrain (`heightAt` du jeu : ce que touchent les roues) au **maillage réellement présent** dans la scène (rayon vertical). **Trou** = aucun maillage sous le point ; **sol incohérent** = le maillage le plus proche est à plus de 1 m + 2 cm par mètre de la hauteur logique (la voiture s'enfoncerait ou volerait). Les points sous l'eau sont ignorés. Le test lit la scène de l'extérieur : une anomalie ici est un **indice à confirmer** sur la capture, pas une preuve.
+Pendant la conduite (trois vitesses, 35 s chacune), chaque seconde on prend 11 points : devant la voiture (0, 7, 15, 30 et 60 m) et sur les bas-côtés (±8 à ±10 m), et on compare la **hauteur logique** du terrain (`heightAt` du jeu : ce que touchent les roues) au **maillage réellement présent** dans la scène (rayon vertical). **Trou** = aucun maillage sous le point ; **sol incohérent** = le maillage le plus proche est à plus de 1 m + 2 cm par mètre de la hauteur logique (la voiture s'enfoncerait ou volerait). Les points sous l'eau sont ignorés. Le test lit la scène de l'extérieur : une anomalie ici est un **indice à confirmer** sur la capture, pas une preuve.
 
 | Jeu | Points testés (dont en ville) | Trous | Sol incohérent | Écart maillage − logique : médiane / p95 / max (m) | Parcours (distance, zones de 20 m, étendue x × z) | Calibrage | Erreurs |
 |---|---|---|---|---|---|---|---|
-| libre | 1608 (—) | 0 | 0 | 0.06 / 0.22 / 0.47 | 1540 m, 79 zones, 397 × 1460 m | init {'h': 'heightAt', 'o': False, 'origin_fn': False, 'sea': 0} | 0 |
-| goofy | 1518 (—) | 0 | 0 | 0.0 / 0.0 / 0 | 1077 m, 54 zones, 57 × 1062 m | init {'h': 'surfaceAt', 'o': False, 'origin_fn': True, 'sea': None} ; décalage d'origine de signe 1 retenu (écarts : {}) | 3 |
-| goofy-ville | 1111 (—) | 0 | 0 | 0 / 0 / 0.0 | 20 m, 2 zones, 1 × 12 m | init {'h': 'surfaceAt', 'o': False, 'origin_fn': True, 'sea': None} ; décalage d'origine de signe 1 retenu (écarts : {}) | 3 |
+| goofy | 880 (—) | 0 | 0 | 0 / 0 / 0 | 574 m, 29 zones, 72 × 565 m | init {'h': 'surfaceAt', 'o': False, 'origin_fn': True, 'sea': None} ; décalage d'origine de signe 1 retenu (écarts : {}) | 3 |
+| libre | 1039 (—) | 0 | 0 | 0.06 / 0.23 / 0.66 | 3223 m, 84 zones, 1198 × 2966 m | init {'h': 'heightAt', 'o': False, 'origin_fn': False, 'sea': 0} | 0 |
 
 
 ## 3e. Goofy : le nitro descend-il ?
 
-Profil neuf, partie lancée ; on lit la barre « NITRO » du HUD (variable CSS `--v`, de 0 à 1) pendant 3 phases de 8 s : **Z + Maj** (nitro tenu), **rien**, **Z seul**. Le déplacement de la caméra confirme que la voiture roule.
+Profil neuf, partie lancée ; on lit la barre « NITRO » du HUD (variable CSS `--v`, de 0 à 1) pendant 3 phases de 75 s : **Z + Maj** (nitro tenu), **rien**, **Z seul**. Le déplacement de la caméra confirme que la voiture roule.
 
 | Phase | Début | Fin | Min | Max | Déplacement (m) |
 |---|---|---|---|---|---|
-| nitro tenu (Z + Maj) | 0.996 | 0.887 | 0.887 | 0.996 | 6.3 |
-| rien (relâché) | 0.887 | 0.995 | 0.887 | 0.995 | 22.8 |
-| Z seul | 0.995 | 1 | 0.995 | 1 | 26.4 |
+| nitro tenu (Z + Maj) | 1 | 0.199 | 0 | 1 | 247.7 |
+| rien (relâché) | 0.211 | 1 | 0.211 | 1 | 0.2 |
+| Z seul | 1 | 1 | 1 | 1 | 0.2 |
 
-Verdict : **descend**. Départ : {'hidden': False, 'v': 1, 'x': 0, 'z': 8.196423308638293}.
+Verdict : **descend**. Départ : {'hidden': False, 'v': 1, 'x': 0, 'z': 8.19618131328229}.
 
 
 ## 3f. Sauts et vols (essais sur collines)
@@ -271,27 +270,52 @@ Pendant la conduite à fond (Z + turbo, virages alternés, 5.0 min par jeu), on 
 | 108 | (-10, -101) | 100 | 0.23 / -0.12 | **non** |
 
 
+## 3h. Z-fighting : surfaces quasi confondues
+
+Pendant la conduite (arrêt, lent, normal, turbo, 45 s chacun), on lance chaque seconde 21 rayons verticaux devant la voiture (8 à 400 m, au centre et sur les bas-côtés) et on relève les **paires de surfaces à moins de 30 cm** l'une de l'autre. Une paire est **à risque** si aucune des deux matières n'a de `polygonOffset` (ni de `renderOrder` distinct pour une matière transparente) et si l'écart est inférieur au double de la **résolution du tampon de profondeur à cette distance** (24 bits : distance² / (plan proche × 2²⁴)). Une paire ne compte que si un second rayon, décalé de quelques centimètres, la retrouve (sinon c'est une arête commune à deux triangles). C'est un risque **calculé dans la scène**, à confirmer par une capture ; il se compare d'une livraison à l'autre (« avant / après »). Commit mesuré : `a5cd410`.
+
+| Jeu | Points | Paires < 30 cm | **À risque** | Plan proche / lointain, tampon log | Avant (même mesure, aucune mesure précédente) |
+|---|---|---|---|---|---|
+| goofy | 3 339 | 603 | **11** | 0.1 / 1300, non | — |
+| libre | 3 654 | 947 | **2** | 0.4 / 1800, non | — |
+
+**goofy** : les paires à risque les plus fréquentes :
+
+| Surface A | Surface B | Occurrences (à risque) | Écart min (m) | Distance min (m) | Résolution (m) | Exemple (x, z) |
+|---|---|---|---|---|---|---|
+| Mesh #ffffff (42 sommets) | Mesh #ffffff (42 sommets) | 468 (7) | 0.0009 | 8 | 0 | (-13, -326) |
+| Mesh #ffffff vc (2401 sommets) | Mesh #2f7fae (4 sommets) | 6 (2) | 0.0336 | 13 | 0.0003 | (13, -107) |
+| Mesh #2f7fae (4 sommets) | Mesh #ffffff vc (2401 sommets) | 5 (1) | 0.0528 | 13 | 0.0003 | (14, -110) |
+| Mesh #ffffff vc (12156 sommets) | Mesh #ffffff vc (12156 sommets) | 1 (1) | 0.1574 | 401 | 0.0956 | (26, 95) |
+
+**libre** : les paires à risque les plus fréquentes :
+
+| Surface A | Surface B | Occurrences (à risque) | Écart min (m) | Distance min (m) | Résolution (m) | Exemple (x, z) |
+|---|---|---|---|---|---|---|
+| cell 0,-15 #ffffff vc (3210 sommets) | cell 0,-15 #ffffff vc (3210 sommets) | 8 (1) | 0.0024 | 36 | 0.0093 | (6, -1809) |
+| cell -1,-11 #ffffff vc (30561 sommets) | cell 0,-11 #ffffff vc (81396 sommets) | 1 (1) | 0 | 9 | 0 | (-2, -1400) |
+
+
 ## 3g. Packs d'assets : lesquels servent vraiment ?
 
 Deux sources : (1) les **références écrites dans le code** (chemin de modèle ou de dossier dans `games/<jeu>/` ou `common/`) ; (2) les fichiers `.glb` **réellement chargés** pendant mes tests de pages (36 s de jeu par page : un modèle chargé plus tard n'y figure pas). `assets/bibliotheque/utilises.txt` liste 0 chemin(s) déclaré(s).
 
 | Pack | Modèles | Références dans le code (Libre / Goofy / Arcade / socle) | Chargés pendant les tests (Libre / Goofy / Arcade / garage) | Verdict |
 |---|---|---|---|---|
-| `bibliotheque/animaux-animes` | 12 | 0 / 0 / 0 / 12 | 0 / 0 / 0 / 0 | utilisé |
-| `bibliotheque/animaux-ferme-statiques` | 7 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
-| `bibliotheque/arbres-stylises` | 45 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
-| `bibliotheque/dinosaures-statiques` | 6 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
-| `bibliotheque/ferme-batiments` | 13 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
-| `bibliotheque/nature-simple` | 13 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
-| `bibliotheque/nature-ultimate` | 150 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
+| `bibliotheque/animaux-animes` | 12 | 0 / 0 / 0 / 12 | 0 / 4 / 0 / 0 | utilisé |
+| `bibliotheque/animaux-ferme-statiques` | 7 | 0 / 0 / 0 / 5 | 4 / 0 / 0 / 0 | utilisé |
+| `bibliotheque/arbres-stylises` | 45 | 0 / 0 / 0 / 12 | 12 / 0 / 0 / 0 | utilisé |
+| `bibliotheque/dinosaures-statiques` | 6 | 0 / 0 / 0 / 1 | 0 / 1 / 0 / 0 | utilisé |
+| `bibliotheque/ferme-batiments` | 13 | 0 / 0 / 0 / 9 | 9 / 0 / 0 / 0 | utilisé |
+| `bibliotheque/nature-simple` | 13 | 0 / 0 / 0 / 6 | 6 / 0 / 0 / 0 | utilisé |
+| `bibliotheque/nature-ultimate` | 150 | 0 / 0 / 0 / 36 | 34 / 0 / 0 / 0 | utilisé |
 | `bibliotheque/train` | 14 | 13 / 0 / 0 / 0 | 12 / 0 / 0 / 0 | utilisé |
-| `bibliotheque/transports` | 12 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
-| `bibliotheque/village-medieval` | 44 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
-| `models/buildings` | 40 | 0 / 0 / 0 / 28 | 28 / 0 / 0 / 0 | utilisé |
-| `models/nature` | 173 | 0 / 0 / 0 / 40 | 40 / 0 / 0 / 0 | utilisé |
-| `models/roads` | 95 | 0 / 0 / 0 / 12 | 12 / 0 / 0 / 0 | utilisé |
-| `models/vehicles` | 50 | 0 / 0 / 0 / 1 | 0 / 0 / 0 / 0 | utilisé |
-| `models/vehicles-quaternius` | 7 | 0 / 0 / 0 / 7 | 3 / 0 / 0 / 7 | utilisé |
+| `bibliotheque/transports` | 12 | 0 / 1 / 0 / 4 | 2 / 3 / 0 / 0 | utilisé |
+| `bibliotheque/village-medieval` | 44 | 0 / 0 / 0 / 17 | 17 / 0 / 0 / 0 | utilisé |
+| `models/buildings` | 28 | 0 / 0 / 0 / 28 | 28 / 0 / 0 / 0 | utilisé |
+| `models/nature` | 40 | 0 / 0 / 0 / 40 | 40 / 0 / 0 / 0 | utilisé |
+| `models/roads` | 12 | 0 / 0 / 0 / 12 | 12 / 0 / 0 / 0 | utilisé |
+| `models/vehicles-quaternius` | 7 | 0 / 0 / 0 / 7 | 3 / 4 / 0 / 7 | utilisé |
 | `models/weapons` | 1 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
 
 
@@ -331,6 +355,210 @@ Erreurs de la console pendant le chargement : aucune
 Avertissements de GLTFLoader : `THREE.GLTFLoader: Custom UV sets in "KHR_texture_transform" extension not yet supported.` ×185
 
 ## 5. Analyse et défauts
+
+### État au lot 102 (27 déc.) : lire ceci d’abord
+Vérifié sur `main` 87a087b (lot 102) avec ce `smoke.py` : `check-imports` et `check-licenses` OK ; Libre, Chaos Road et Arcade sans erreur ; hors connexion OK.
+
+- **Réparés** : `check-imports` ; police de Chaos Road (5 étoiles sur 5).
+- **Ouverts** : envol sur les rampes de Libre (23,7 et 25,4 m à 34 km/h) ; textures d’os des animaux (d’après le code).
+- Les sections qui suivent datent de lots antérieurs, de la plus récente à la plus ancienne.
+
+### Écrans des trois jeux en 1210×756 et 1920×1000 (lots 102 et 103, 27 déc.)
+Parcourus au lot 102, défauts revérifiés au lot 103 : menu et réglages ; Libre (accueil, jeu, carte, journal, aide, garage, boutique, pause) ; Chaos Road (accueil, jeu, voitures, pause) ; Arcade (accueil, garage, personnage, missions, secrets, jeu, carte, pause).
+
+Défauts (petits) :
+- Arcade, Personnage à 1920 : « ASTRONAUTE » déborde ; « ROBOT R-8 » mal coupé (`t-12`).
+- Arcade : M ouvre la carte sans la refermer (`t-12`).
+- Libre, carte : le compteur de vitesse pointe sous le panneau (très mineur, agent 13). Au lot 102 le bandeau d’aide dépassait aussi ; plus vu au lot 103.
+
+**Sessions de 4 min (lot 102)** : Chaos Road 14,6 km, mémoire 16 → 22 Mo, textures 8 → 56 (cohérent avec la fuite `t-7`), aucune erreur ; Libre 2,8 km, mémoire 14 → 15 Mo, textures 8 → 11, aucune erreur.
+
+**Arcade** (lot 103, `soak --game arcade --minutes 4` : environ 2 min 30 sur l’accueil puis 1 min 20 en jeu) : mémoire 9,5 → 10 Mo en jeu, 5,8 Mo après avoir quitté (point de départ : 5,7), textures stables à 3, géométries 170 → 181, aucune erreur. Pas de fuite visible sur une durée aussi courte.
+
+**Pas fait** : les 10 minutes de jeu par jeu de la consigne ; missions du lot 97 et hélicoptères de police d’Arcade en situation.
+
+### Arcade : gains du robot (lot 96, 27 déc.)
+Nouveau : `python3 tools/smoke.py joueur-arcade`. Voiture de départ, parties de 200 s.
+
+| Style | $/min | dont prime unique | Véhicules détruits |
+|---|---|---|---|
+| chasseur (fonce sur le plus proche) | 435 | 1 200 $ d’un œuf | 0 |
+| promeneur | 52 | aucune | 0 |
+
+Sans l’œuf, le chasseur est à environ 75 $/min. **Ces chiffres ne mesurent pas ce que gagne un joueur** : le robot ne suit pas les missions, ne va pas chercher les bonus et vise mal. Ils ne permettent pas de juger les prix (700 à 46 000 $).
+
+Constat mesuré : à 108 km/h, un choc de la voiture de départ retire 2 à 45 points de vie à un véhicule qui en a environ 400 (9 essais). Détruire une voiture demande donc une dizaine de chocs ou bien plus. La voiture de départ n’est pas armée (seuls le char et le camion lance-flammes le sont). À confirmer : est-ce voulu ?
+
+### Chocs contre les obstacles (Libre, lot 96, 26 déc.)
+Nouveau : `python3 tools/smoke.py chocs`. 189 chocs (arbres, rochers, bâtiments ; 40, 90 et 160 km/h ; départ, ville, collines), physique avancée sans dessin.
+
+**Aucun défaut de collision confirmé** : aucune traversée d’obstacle, aucune voiture restée coincée. Deux cas suspects à 160 km/h, écartés : en ville, non reproduit (la voiture ne quitte pas vraiment le sol) ; dans les collines, l’envol vient du relief.
+
+Pour information : dans les collines, **sans obstacle**, 6 trajets sur 80 à 160 km/h montent de plus de 10 m (jusqu’à 53 m) ; aucun à 40 ou 90 km/h. Peut-être voulu (les sauts rapportent).
+
+Limites : Libre seulement, voiture de départ, ni chocs entre véhicules ni barrières de route identifiées à part.
+
+### Rampes et plaques de vitesse (Libre, lot 96, 26 déc.)
+Nouveau : `python3 tools/smoke.py rampes` (alerte et code de sortie 1 en cas d’envol à petite vitesse).
+
+**Bug sérieux : entre 24 et 52 km/h, la voiture peut s’envoler de 8 à 56 m** en heurtant la paroi de la descente. Détail et correctif vérifié : `docs/requests/t-chef-envol-sur-rampe.md`.
+
+**Correctif révisé (26 déc.)** : ne plus limiter la pente à 0,6 (trop large), mais ignorer les « pentes » de plus de 1,5, qui sont des parois. Envols ramenés à 1,2 m au plus ; pages des trois jeux et figures essayées avec, sur une copie.
+
+À vitesse normale (104 à 189 km/h), les rampes essayées se franchissent. Un joueur qui passe sur la plaque est accéléré avant la rampe ; le bug touche surtout celui qui freine après la plaque ou roule lentement. Les rampes n’existent que dans Libre.
+
+### Longues parties : mode endurance (lot 96, 26 déc.)
+Nouveau : `python3 tools/smoke.py endurance --minutes 60` (`--only goofy,libre`). Le robot suit la route, repart après une épave ; relevés de mémoire et d’objets 3D dans `tools/results/endurance-<jeu>.json`, écrits au fil de l’eau.
+
+Essais de 4 min seulement (limite de l’environnement de l’agent 4) : **trop courts pour conclure sur la mémoire**.
+
+| Jeu | Distance | Mémoire JS | Textures | Blocages / erreurs |
+|---|---|---|---|---|
+| Chaos Road | 18,2 km | 15 à 18 Mo | 9 → 64 | aucun |
+| Libre | 5,2 km | 13 à 14 Mo | 7 à 10 | aucun |
+
+**Un défaut trouvé** : les textures d’os des animaux ne sont pas libérées (`docs/requests/t-7-fuite-textures-animaux.md`), correctif vérifié. Gravité faible.
+
+### Figures et sauts (lot 96, 26 déc.)
+Nouveau : `python3 tools/smoke.py figures` (`--only goofy,libre`). Le script soulève la voiture, tient les vraies touches (ZQSD dans Chaos Road, flèches dans Libre), puis lit les annonces et l’argent versé.
+
+**Tout passe dans les deux jeux** : saut simple payé ; salto arrière, salto avant, tonneau et vrille reconnus et payés ; un salto arrêté à moitié affiche « Raté » (le saut reste payé).
+
+Limites : la voiture est soulevée par le script (26 m dans Libre, 14 m dans Chaos Road), les rampes du jeu ne sont pas essayées ; les montants dépendent de la série en cours et ne se comparent pas entre eux. Deux roues et les flèches dans Chaos Road (non reliées à la conduite, ZQSD seulement) ne sont pas essayés.
+
+**Lot 96 : ÉCHEC (2)**, les deux connus : `check-imports` (t-13) et police de Chaos Road à 4 étoiles sur 5. 11 pages sans erreur, hors connexion OK, 7 scénarios sur 8.
+
+### Une commande, un verdict (lot 95, 25 déc.)
+`python3 tools/smoke.py tout` enchaîne `lot`, `scenarios` et `offline`, puis affiche un seul **OK** ou **ÉCHEC** (code de sortie 1). `--verdict` redonne le verdict sans rien rejouer. Les résultats d’un autre commit sont refusés.
+
+**Lot 95 : ÉCHEC (2)**
+- `check-imports` : import interne dans `games/libre/traffic` (demande t-13).
+- Police de Chaos Road : 4 étoiles sur 5.
+
+Le reste passe : 11 pages sans erreur, pas de hausse de plus de 10 % face au lot 88, 7 scénarios sur 8, hors connexion. Dans l’environnement de l’agent 4 (limite de 300 s), les trois contrôles ont été lancés un par un puis réunis avec `--verdict` : l’enchaînement complet en une fois **n’a pas été exécuté**. La comparaison visuelle (`vues`) et le robot (`joueur`) n’en font pas partie.
+
+### Équilibre de Chaos Road : mesure en jeu (lot 93, 25 déc.)
+**Corrige la version précédente de cette section, qui était fausse** (environ 200 $/min sur la route).
+
+`python3 tools/smoke.py joueur` (`--only tranquille,fonceur`, `--phase` = secondes de jeu) : un robot conduit, repart après une épave et compte l’argent par source. Résultats dans `tools/results/joueur.json`.
+
+| Style | Durée de jeu | Distance | $/min bruts | $/min après remorquages | Épaves |
+|---|---|---|---|---|---|
+| tranquille | 221 s | 17.1 km | 2380 | 1652 | 5 |
+| fonceur | 220 s | 19.6 km | 2089 | 1643 | 3 |
+| tranquille | 220 s | 16.6 km | 2061 | 1473 | 4 |
+
+Répartition : police 42 %, voitures percutées 35 %, route 16 %, sauts et figures 8 %. L’hypothèse de 2 000 $/min du barème tient à peu près. Extrapolation : environ 5 min pour la première amélioration (8 000 $), 12 à 14 min pour la Citadine (20 500 $) ; aucune partie n’a duré assez pour les acheter. Limites : trois parties courtes, un robot qui n’achète rien.
+
+Contrôle du lot 93 : ÉCHEC (1), `check-imports` ; 11 pages sans erreur. Scénarios et hors connexion pas rejoués sur ce lot.
+
+### Scénarios de jeu (lot 90, 24 déc.)
+Nouveau : `python3 tools/smoke.py scenarios` (`--only` pour en choisir). Code de sortie 1 au moindre échec. Résultats dans `tools/results/scenarios.json`.
+
+| Essai | Résultat |
+|---|---|
+| Libre : vieille sauvegarde | OK |
+| Libre : achat (pneus, 120 $), puis rechargement | OK |
+| Chaos Road : vieille sauvegarde | OK |
+| Chaos Road : achat d’une Citadine (20 500 $), puis rechargement | OK |
+| Chaos Road : police au maximum | **ÉCHEC : 4 étoiles sur 5** (défaut B, agent 14) |
+| Arcade : vieille sauvegarde | OK |
+| Arcade : amélioration (400 $), puis rechargement | OK |
+| Arcade : police au maximum | OK (6 sur 6) |
+
+Ces essais posent une sauvegarde minimale et forcent le niveau de recherche par script : ils ne jouent pas une partie entière. Les figures (flèches) ne sont pas couvertes.
+
+### Lot 90 (24 déc.) : lots 89 et 90
+**Contrôle : ÉCHEC (1)** : `check-imports` (`docs/requests/t-13-trafic-import-interne.md`). Les 11 pages sont sans erreur, sans hausse de plus de 10 %. Hors connexion : menu, les trois jeux et les triches OK. La référence reste le lot 88, dernier lot sans échec.
+
+- Étoiles clignotantes (Chaos Road) : OK. Fixes juste après un crime, clignotantes après 20 s sans crime, éteintes quand la recherche finit. Arcade non essayé.
+- Feux rouges (Libre) : OK. 300 s de jeu simulées dans la ville en (4200, -7000) : 25 voitures, 9 devant un rouge, 9 arrêtées entre 1,8 et 6,5 m du feu, aucun passage au rouge détecté. Trafic avancé par le script, sans dessin ; orange et croisements non étudiés.
+- Toujours ouvert : la police de Chaos Road s’arrête à 4 étoiles sur 5 (défaut B, agent 14).
+
+### Lot 88 : contrôle et comparaison visuelle
+**Contrôle : OK** (11 pages sans erreur, pas de hausse de plus de 10 % face au lot 87). Hors connexion : menu, les trois jeux et les triches OK. La référence est maintenant le lot 88.
+
+**Nouveau : `python3 tools/smoke.py vues --contre <commit>`** prend les mêmes points de vue ici et sur l’ancien commit, puis écrit `tools/results/vues/comparaison.html` (côte à côte). `--only` pour le faire en plusieurs fois.
+
+| Vue de Libre | Écart avec le lot 80 | Bruit (deux passages du lot 88) |
+|---|---|---|
+| jour | 10,8 % des pixels | 0,1 % |
+| soir | 14,3 % | 0,4 % |
+| nuit | 34,5 % | 3,0 % |
+
+À l’image : reliefs visibles à l’horizon, arbres lointains différents, sol de nuit un peu plus clair. C’est à l’œil de dire si un changement est voulu.
+
+Arcade : 26 % d’écart entre deux passages du même lot, son chiffre n’est pas fiable (regarder les images). Chaos Road et la vue en vol fonctionnent, mais leur bruit n’a pas été mesuré.
+
+### Lot 87 : contrôle complet en une commande
+**Résultat : OK.** 11 pages rejouées sans erreur, imports et licences OK, aucune hausse de plus de 10 % face au lot 86. Hors connexion : menu, les trois jeux et les triches OK. La démo des créatures est **réparée** (défaut A clos).
+
+Utilisation, à chaque lot :
+- `python3 tools/smoke.py lot` : rejoue tout, affiche OK ou ÉCHEC (code de sortie 1).
+- `--only libre,goofy` : en plusieurs fois ; les résultats du même commit s’additionnent. `--verdict` : redonne le verdict sans rien rejouer.
+- `--update-ref` : après un lot jugé bon, il devient la référence (`tools/results/reference-lot.json`, actuellement le lot 87).
+
+Limites :
+- Triangles et appels sont mesurés à l’arrêt (dispersion observée sur un même lot : 4 % au plus).
+- Non comparées, faute d’au moins 10 images ou de rendu 3D : menu, triches, vitrine, galerie.
+- Une page absente de la référence, ou à 0, n’est pas comparée.
+- Ne couvre ni le hors connexion ni le jeu lui-même.
+- Ce passage utilisait `--keys 3` : les images/s et le rendu « touches » de la section 1 sont moins représentatifs.
+
+Remarque : la toute première image de Chaos Road compte 2,46 M de triangles et 948 appels (identique sur deux passages au lot 86). Sans doute un préchauffage, non vérifié.
+
+### Lot 86 (23 déc.) : vérifications avec captures
+- Triangles p95 : Libre 129 k (attendu 125 à 130 k), Chaos Road 262 k (attendu 270 à 280 k). Aucune hausse. Aucune erreur sur ces deux pages.
+- OK : vieille sauvegarde Libre (argent, berline, moteur niveau 1 repris, 0 erreur), boutique, garage, pause, vol en hélico avec boost (191 puis 366 au compteur), nuit (étoiles, phares), raretés dans la liste des voitures de Chaos Road.
+- Orientation : les 23 modèles de la bibliothèque (ferme, sauvages, dinosaures) regardent tous du bon côté, posture au repos dans la démo (`?biome=library`).
+- Lointain plus pâle : confirmé en comparant les lots 80 et 86 sur la même vue (relief du fond : luminosité 131 puis 155 sur 255).
+- Lune : visible avec son halo (`?hour=2.8&weather=clear&at=-2,-880,1.50`). De 19 h à minuit elle est à 49° ou plus, donc hors du cadre de conduite.
+- Ombres de Libre : pas de différence visible entre les lots 80 et 86 sur deux vues de jour ; ces vues montrent peu d'ombres d'arbres.
+- Non validé : les flèches (figures en l'air).
+- Remarque (propriétaire à désigner par le chef) : de nuit, les façades des maisons restent très claires alors que le décor est sombre. Déjà le cas au lot 80. Peut-être voulu. Vue : `?hour=23&weather=clear&at=-2,-1300,0`.
+- Remarque pour l'agent 2 : la liste des voitures de Chaos Road (touche K) n'est pas triée par rareté (un pick-up commun vient après un SUV rare). À corriger seulement si le tri est voulu là aussi.
+- La démo des créatures plante toujours à l'ouverture (défaut A).
+- Seules les pages Libre, Chaos Road et créatures ont été rejouées sur ce lot.
+
+### Dernier passage : 21 déc., lots 73 et 74
+Les sections chiffrées plus haut qui portent une date ou un commit antérieur (séances longues, nitro, chargement réseau, modèles) n'ont **pas** été rejouées à ce passage.
+
+- Lot 74 : 11 pages rejouées, hors connexion, `check-imports` et `check-licenses` OK. Une seule erreur de page : la démo des créatures (ci-dessous).
+- Hors connexion : menu, Libre, Chaos Road, Arcade, triches OK. Les démos échouent car `chef/build_root.py` les sort du précache (voulu).
+- Nitro (lot 74) : la jauge descend de 100 % à 20 % quand on le tient, remonte au relâchement, ne bouge pas avec Z seul.
+- Sol : Libre 1 039 points (lot 73), Chaos Road 880 points (lot 74), aucune anomalie.
+- Z-fighting (lot 73, risque calculé, pas confirmé à l'image) : Libre 2 paires à risque, Chaos Road 11, surtout un objet de 42 sommets à 0,9 mm d'écart (pas encore identifié) et le bord de l'eau.
+
+### Triangles (p95, une mesure par lot)
+| Jeu | Lot 72 | Lot 73 | Lot 74 |
+|---|---|---|---|
+| Libre | 245 k | 247 k | 256 k |
+| Chaos Road | 327 k | 318 k | 328 k |
+
+Aucune hausse de plus de 10 % entre les lots 72 et 74. Budget : 1,2 M.
+
+### Défauts, avec le pas à pas
+**A. Démo des créatures plantée (agent 7, lots 73 et 74).** Ouvrir `common/creatures/demo/`. Erreur : `createCreature(lib_trex) : modèle pas encore chargé`. Demande : `docs/requests/t-7-creatures-demo-lib-trex.md`.
+
+**B. Police limitée à 4 étoiles (agent 14, mesuré au lot 72).**
+1. Ouvrir Chaos Road et cliquer sur Jouer.
+2. Dans la console : `const {GS}=await import('/games/goofy/engine/shared.js'); GS.heat=1000;`
+3. Attendu : 5 étoiles. Obtenu : 4 sur 5 (`STAR_AT` n'a que 4 seuils dans `police/police.js`).
+
+**C. `wildmon` superposés (agents 1 et 9, mesuré au lot 72).**
+1. Ouvrir Chaos Road et cliquer sur Jouer, attendre 8 s.
+2. Console : `const {GS}=await import('/games/goofy/engine/shared.js'); for(let i=0;i<4;i++){GS.spawnBiomeMonster(); await new Promise(r=>setTimeout(r,300));}`
+3. Observer 90 s sans rouler : des monstres restent l'un dans l'autre (jusqu'à 54 images sur 163 en rendu logiciel, distance à 32 % de la somme des rayons), puis se séparent.
+Piste : `separateEnts` (`bosses/bosses.js`) ignore les paires qui contiennent une créature du module.
+
+**D. Poids de Libre (agents 1 et 9).** `python3 tools/smoke.py pages --only libre`. p95 : 114 k triangles et 55 appels au lot 41 ; 203 k et 54 au lot 42 ; 245 k et 90 au lot 72 ; 256 k et 83 au lot 74. Le premier saut vient du lot 42 (cause précise non isolée).
+
+### Pas encore fait
+Sauts (`flights`, deux essais coupés par la limite de 300 s : la section 3f date d’un passage antérieur) et séances sur les lots 73 et 74. Dans l'environnement de l'agent 4, une commande est coupée à 300 s : des séances de 30 minutes d'affilée n'y sont pas possibles.
+
+---
+
+### Historique : analyse présente sur `main` avant cette livraison
 
 ### Versions testées
 - **Lot 41** (`499d28d`, 14 déc.) : test de **rechargement après une partie** (Libre, Goofy, Arcade) et **hors connexion** (précache `7ede046b7da0`, 695 fichiers) ; `check-imports` et `check-licenses` (OK, 694 fichiers).

@@ -8,14 +8,17 @@ import { createMission, describe, landMission, pickType, stepMission } from './m
 const FIRST = 25, NEXT = 20, SKIP = 6;                        // secondes avant la première, la suivante, après un refus
 let cur = null, wait = FIRST, last = '', el = null, shown = null, mark = null, px = null, pz = null;
 
+// même style que les menus (carte commune, tailles liées à l'écran). Placé sur le côté gauche, sous la zone des messages du haut.
 function paint(txt) {
   if (txt === shown) return; shown = txt;
   if (!el) {
-    el = document.createElement('div'); el.id = 'mission-hud';
-    el.style.cssText = 'position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));max-width:min(360px,32vw);z-index:6;pointer-events:none;padding:8px 12px;background:var(--rw-night,#171d26);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-accent,#b794ff);font-size:14px;line-height:1.35';
-    document.body.appendChild(el);
+    el = document.createElement('div'); el.id = 'mission-hud'; el.className = 'rw-card';
+    el.style.cssText = 'position:fixed;left:calc(var(--u) * 1.2);top:30%;max-width:min(calc(var(--u) * 30),34vw);z-index:6;pointer-events:none;padding:calc(var(--u) * 1) calc(var(--u) * 1.4);font:400 calc(var(--u) * 1.7) / 1.25 var(--rw-font-text)';
+    const title = document.createElement('div'); title.className = 'rw-section'; title.textContent = 'Mission'; title.style.marginBottom = 'calc(var(--u) * .6)';
+    el.append(title, document.createElement('div'));
+    (document.getElementById('rw-ui') || document.body).appendChild(el);
   }
-  el.textContent = txt || ''; el.style.display = txt ? 'block' : 'none';
+  el.lastChild.textContent = txt || ''; el.style.display = txt ? 'block' : 'none';
 }
 function marker(m) {                                          // colonne lumineuse au point de livraison (décalée comme le reste de la scène)
   if (!m || m.type !== 'livraison') { if (mark) mark.visible = false; return; }
@@ -43,9 +46,11 @@ export function updateMissions(dt) {
     const st = save.missions || (save.missions = { done: 0 }); st.done++;
     GS.addMoney(cur.reward, 'Mission'); host.ctx.ui.toast('Mission réussie (' + st.done + ')', { kind: 'good', duration: 2600 }); drop(NEXT);
   } else if (r === 'failed') { host.ctx.ui.toast('Trop tard : mission manquée', { kind: 'bad', duration: 2600 }); drop(NEXT); }
-  else { marker(cur); paint(GS.modalOpen ? null : 'MISSION  ' + describe(cur)); }
+  else { marker(cur); paint(GS.modalOpen ? null : describe(cur)); }
 }
 function showSoon() { host.ctx.ui.toast('Mission abandonnée, une autre arrive', { kind: 'good', duration: 1800 }); }
 // voiture détruite : le jeu n'appelle plus updateMissions, on range le bandeau d'ici
 setInterval(() => { if (GS.gameOver && cur) drop(NEXT); }, 250);
+// menu pause : le jeu est figé, on masque le bandeau d'ici (sinon il reste visible derrière le menu)
+setInterval(() => { if (el) { const menu = [...document.querySelectorAll('.rw-pause')].some(m => m.getClientRects().length); el.style.visibility = menu ? 'hidden' : 'visible'; } }, 200);
 GS.mission = () => cur;

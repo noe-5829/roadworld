@@ -1,6 +1,7 @@
 // Glissières de sécurité sur les remblais hauts : là où la chaussée d'une autoroute domine de plus de 5 m le relief naturel de chaque côté
 // (le sol y est un remblais plein), on pose un rail gris des deux côtés. Visuel seulement (aucune collision), InstancedMesh, autour du joueur.
 import { naturalHeight } from './shape.js';
+import { viewpointNear } from './viewpoints.js';
 import { roadX, roadZ, roadHeight, isHwy, settlementNear, S, HWY_HALF } from './roads.js';
 
 const R = 120, CAP = 160, STEP = 4, SIDE = HWY_HALF + 1.0, FILL = 5, LEN = 4.05;
@@ -36,7 +37,7 @@ export function createGuardrails(ctx, { material, heightAt }) {
         if (Math.min(h - naturalHeight(p.x - p.tz * 22, p.z + p.tx * 22), h - naturalHeight(p.x + p.tz * 22, p.z - p.tx * 22)) < FILL) continue;
         for (const side of [1, -1]) {
           const px = p.x - p.tz * SIDE * side, pz = p.z + p.tx * SIDE * side, d = Math.hypot(px - cx, pz - cz);
-          if (d > R || settlementNear(px, pz)) continue;
+          if (d > R || settlementNear(px, pz) || viewpointNear(px, pz, 16)) continue;      // l'entrée d'un belvédère reste ouverte
           const h0 = heightAt(px - p.tx * 2, pz - p.tz * 2), h1 = heightAt(px + p.tx * 2, pz + p.tz * 2);   // le rail suit la pente
           list.push([d, px, (h0 + h1) / 2 + 0.62, pz, Math.atan2(-p.tz, p.tx), (h1 - h0) / 4]);
         }

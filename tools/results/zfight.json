@@ -1,0 +1,455 @@
+{
+ "date": "2026-12-21T12:29:46",
+ "phase_s": 45,
+ "commit": "a5cd410",
+ "games": {
+  "goofy": {
+   "points": 3339,
+   "paires": 603,
+   "a_risque": 11,
+   "groupes": [
+    {
+     "A": "Mesh #ffffff (42 sommets)",
+     "B": "Mesh #ffffff (42 sommets)",
+     "n": 468,
+     "risque": 7,
+     "gap_min": 0.0009,
+     "dist_min": 8,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      -13,
+      -326
+     ]
+    },
+    {
+     "A": "Mesh #ffffff vc (2401 sommets)",
+     "B": "Mesh #2f7fae (4 sommets)",
+     "n": 6,
+     "risque": 2,
+     "gap_min": 0.0336,
+     "dist_min": 13,
+     "res": 0.0003,
+     "protege": false,
+     "ex": [
+      13,
+      -107
+     ]
+    },
+    {
+     "A": "Mesh #2f7fae (4 sommets)",
+     "B": "Mesh #ffffff vc (2401 sommets)",
+     "n": 5,
+     "risque": 1,
+     "gap_min": 0.0528,
+     "dist_min": 13,
+     "res": 0.0003,
+     "protege": false,
+     "ex": [
+      14,
+      -110
+     ]
+    },
+    {
+     "A": "Mesh #ffffff vc (12156 sommets)",
+     "B": "Mesh #ffffff vc (12156 sommets)",
+     "n": 1,
+     "risque": 1,
+     "gap_min": 0.1574,
+     "dist_min": 401,
+     "res": 0.0956,
+     "protege": false,
+     "ex": [
+      26,
+      95
+     ]
+    },
+    {
+     "A": "vehicle:sport #c12318 vc (30354 sommets)",
+     "B": "vehicle:sport #ffffff vc (12288 sommets)",
+     "n": 48,
+     "risque": 0,
+     "gap_min": 0.0225,
+     "dist_min": 8,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      0,
+      0
+     ]
+    },
+    {
+     "A": "vehicle:sport #030202 vc (30354 sommets)",
+     "B": "vehicle:sport #ffffff vc (12288 sommets)",
+     "n": 43,
+     "risque": 0,
+     "gap_min": 0.0235,
+     "dist_min": 8,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      -14,
+      -326
+     ]
+    },
+    {
+     "A": "vehicle:sport #ffffff vc (12288 sommets)",
+     "B": "vehicle:sport #c12318 vc (30354 sommets)",
+     "n": 13,
+     "risque": 0,
+     "gap_min": 0.019,
+     "dist_min": 8,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      0,
+      -31
+     ]
+    },
+    {
+     "A": "Mesh #ffffff vc (2401 sommets)",
+     "B": "Mesh #ffffff (14 sommets)",
+     "n": 4,
+     "risque": 0,
+     "gap_min": 0.0053,
+     "dist_min": 9,
+     "res": 0,
+     "protege": true,
+     "ex": [
+      -16,
+      -325
+     ]
+    },
+    {
+     "A": "Mesh #ffffff (14 sommets)",
+     "B": "Mesh #ffffff vc (2401 sommets)",
+     "n": 4,
+     "risque": 0,
+     "gap_min": 0.0779,
+     "dist_min": 12,
+     "res": 0.0001,
+     "protege": true,
+     "ex": [
+      -21,
+      -327
+     ]
+    },
+    {
+     "A": "Mesh #ffffff vc (2401 sommets)",
+     "B": "fx #010100 (4 sommets)",
+     "n": 2,
+     "risque": 0,
+     "gap_min": 0.0098,
+     "dist_min": 9,
+     "res": 0,
+     "protege": true,
+     "ex": [
+      5,
+      -246
+     ]
+    },
+    {
+     "A": "Mesh #ffffff vc (2401 sommets)",
+     "B": "vehicle:sport #c12318 vc (30354 sommets)",
+     "n": 2,
+     "risque": 0,
+     "gap_min": 0.269,
+     "dist_min": 9,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      -9,
+      -313
+     ]
+    },
+    {
+     "A": "fx #010100 (4 sommets)",
+     "B": "Mesh #ffffff vc (2401 sommets)",
+     "n": 2,
+     "risque": 0,
+     "gap_min": 0.2325,
+     "dist_min": 8,
+     "res": 0,
+     "protege": true,
+     "ex": [
+      -9,
+      -313
+     ]
+    },
+    {
+     "A": "Mesh #ffffff vc (12336 sommets)",
+     "B": "Mesh #ffffff vc (12336 sommets)",
+     "n": 1,
+     "risque": 0,
+     "gap_min": 0.1471,
+     "dist_min": 41,
+     "res": 0.001,
+     "protege": false,
+     "ex": [
+      -8,
+      -55
+     ]
+    },
+    {
+     "A": "vehicle:sport #c12318 vc (30354 sommets)",
+     "B": "vehicle:sport #c12318 vc (30354 sommets)",
+     "n": 1,
+     "risque": 0,
+     "gap_min": 0.0345,
+     "dist_min": 8,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      -11,
+      -316
+     ]
+    },
+    {
+     "A": "vehicle:sport #c12318 vc (30354 sommets)",
+     "B": "Mesh #ffffff vc (2401 sommets)",
+     "n": 1,
+     "risque": 0,
+     "gap_min": 0.0384,
+     "dist_min": 9,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      -10,
+      -314
+     ]
+    }
+   ],
+   "profondeur": {
+    "near": 0.1,
+    "far": 1300,
+    "logd": false
+   },
+   "erreurs": 0,
+   "plantage": false
+  },
+  "libre": {
+   "points": 3654,
+   "paires": 947,
+   "a_risque": 2,
+   "groupes": [
+    {
+     "A": "cell 0,-15 #ffffff vc (3210 sommets)",
+     "B": "cell 0,-15 #ffffff vc (3210 sommets)",
+     "n": 8,
+     "risque": 1,
+     "gap_min": 0.0024,
+     "dist_min": 36,
+     "res": 0.0093,
+     "protege": false,
+     "ex": [
+      6,
+      -1809
+     ]
+    },
+    {
+     "A": "cell -1,-11 #ffffff vc (30561 sommets)",
+     "B": "cell 0,-11 #ffffff vc (81396 sommets)",
+     "n": 1,
+     "risque": 1,
+     "gap_min": 0,
+     "dist_min": 9,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      -2,
+      -1400
+     ]
+    },
+    {
+     "A": "cell -1,-7 #ffffff vc (39846 sommets)",
+     "B": "cell -1,-7 #ffffff vc (39846 sommets)",
+     "n": 124,
+     "risque": 0,
+     "gap_min": 0.1712,
+     "dist_min": 8,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      -2,
+      -880
+     ]
+    },
+    {
+     "A": "cell -1,-7 #ffffff vc (2208 sommets)",
+     "B": "cell -1,-7 #ffffff vc (2208 sommets)",
+     "n": 124,
+     "risque": 0,
+     "gap_min": 0.2251,
+     "dist_min": 9,
+     "res": 0,
+     "protege": true,
+     "ex": [
+      -2,
+      -880
+     ]
+    },
+    {
+     "A": "cell -1,-8 #ffffff vc (41820 sommets)",
+     "B": "cell -1,-8 #ffffff vc (41820 sommets)",
+     "n": 86,
+     "risque": 0,
+     "gap_min": 0.022,
+     "dist_min": 9,
+     "res": 0.0002,
+     "protege": false,
+     "ex": [
+      -2,
+      -912
+     ]
+    },
+    {
+     "A": "cell -1,-8 #ffffff vc (780 sommets)",
+     "B": "cell -1,-8 #ffffff vc (780 sommets)",
+     "n": 84,
+     "risque": 0,
+     "gap_min": 0.1546,
+     "dist_min": 10,
+     "res": 0.0002,
+     "protege": true,
+     "ex": [
+      -2,
+      -912
+     ]
+    },
+    {
+     "A": "cell 0,-8 #ffffff vc (44532 sommets)",
+     "B": "cell 0,-8 #ffffff vc (44532 sommets)",
+     "n": 53,
+     "risque": 0,
+     "gap_min": 0.0197,
+     "dist_min": 13,
+     "res": 0.001,
+     "protege": false,
+     "ex": [
+      6,
+      -952
+     ]
+    },
+    {
+     "A": "cell 0,-8 #ffffff vc (1812 sommets)",
+     "B": "cell 0,-8 #ffffff vc (1812 sommets)",
+     "n": 52,
+     "risque": 0,
+     "gap_min": 0.0053,
+     "dist_min": 13,
+     "res": 0.001,
+     "protege": true,
+     "ex": [
+      6,
+      -952
+     ]
+    },
+    {
+     "A": "vehicle:compact #c9b06b vc (17406 sommets)",
+     "B": "vehicle:compact #ffffff vc (5424 sommets)",
+     "n": 43,
+     "risque": 0,
+     "gap_min": 0.0341,
+     "dist_min": 8,
+     "res": 0,
+     "protege": false,
+     "ex": [
+      -2,
+      -880
+     ]
+    },
+    {
+     "A": "cell 0,-11 #ffffff vc (81396 sommets)",
+     "B": "cell -1,-11 #ffffff vc (30561 sommets)",
+     "n": 17,
+     "risque": 0,
+     "gap_min": 0.15,
+     "dist_min": 9,
+     "res": 0.0095,
+     "protege": false,
+     "ex": [
+      -2,
+      -1317
+     ]
+    },
+    {
+     "A": "cell -1,-15 #ffffff vc (2544 sommets)",
+     "B": "cell -1,-15 #ffffff vc (2544 sommets)",
+     "n": 16,
+     "risque": 0,
+     "gap_min": 0.0313,
+     "dist_min": 44,
+     "res": 0.0239,
+     "protege": false,
+     "ex": [
+      -1,
+      -1888
+     ]
+    },
+    {
+     "A": "cell -1,-16 #ffffff vc (2460 sommets)",
+     "B": "cell -1,-16 #ffffff vc (2460 sommets)",
+     "n": 16,
+     "risque": 0,
+     "gap_min": 0.0337,
+     "dist_min": 29,
+     "res": 0.0239,
+     "protege": false,
+     "ex": [
+      -2,
+      -2013
+     ]
+    },
+    {
+     "A": "cell 0,-11 #ffffff vc (3792 sommets)",
+     "B": "cell -1,-11 #ffffff vc (2112 sommets)",
+     "n": 14,
+     "risque": 0,
+     "gap_min": 0.15,
+     "dist_min": 10,
+     "res": 0.0095,
+     "protege": true,
+     "ex": [
+      -2,
+      -1346
+     ]
+    },
+    {
+     "A": "cell 0,-12 #ffffff vc (21912 sommets)",
+     "B": "cell -1,-12 #ffffff vc (51624 sommets)",
+     "n": 13,
+     "risque": 0,
+     "gap_min": 0.0115,
+     "dist_min": 9,
+     "res": 0.0093,
+     "protege": false,
+     "ex": [
+      -2,
+      -1446
+     ]
+    },
+    {
+     "A": "cell 0,-12 #ffffff vc (2214 sommets)",
+     "B": "cell 0,-12 #ffffff vc (2214 sommets)",
+     "n": 12,
+     "risque": 0,
+     "gap_min": 0.03,
+     "dist_min": 18,
+     "res": 0.0241,
+     "protege": true,
+     "ex": [
+      5,
+      -1530
+     ]
+    }
+   ],
+   "profondeur": {
+    "near": 0.4,
+    "far": 1800,
+    "logd": false
+   },
+   "erreurs": 0,
+   "plantage": false
+  }
+ }
+}

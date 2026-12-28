@@ -12,7 +12,8 @@ import { CH, ROAD_SP, WATER, clamp, roadOffset, surfaceAt } from '../world/world
 import { chunks } from '../world/world-2.js';
 import { updateArrest } from './arrest.js';
 import { heliStep, shellStep, syncShell, tankStep } from './heavy.js';
-import { barBlue, barRed, carLod, haloBlue, haloRed, makeCar, prepareModels } from './models.js';
+import { drawOfficers } from './crowd.js';
+import { carLod, flashBar, haloBlue, haloRed, makeCar, prepareModels } from './models.js';
 import { backingUp, steer, streetAim } from './steer.js';
 import { resetRoadblocks, syncRoadblocks, updateRoadblocks } from './roadblock.js';
 import { ESCAPE_BONUS, HEAT_MAX, MAX_CARS, MAX_OFFICERS, STAR_AT, TYPES, WANT } from './units.js';
@@ -29,6 +30,7 @@ let copTimer = 1;
 let stoppedT = 0;
 let copFlash = 0;
 let haloSize = 1;
+let lit = 0;              // halo allumé : 0 rouge, 1 bleu (l'autre n'est pas dessiné)
 let worst = 0;            // pire niveau de la poursuite en cours (prime à la fuite)
 let heliWait = 0;
 let modelsAsked = false;
@@ -307,7 +309,7 @@ function copStep(c, dt) {
   if (c.hp < c.T.hp * 0.4 && Math.random() < dt * 9) { const p = GS.pt(smoke, c.x + fx * 1.2, c.y + 1.1, c.z + fz * 1.2, 0, 2, 0, 0.5, 1.2, 0.16, 0.16, 0.17); p.gr = 2.4; p.k = 1; }
   // halos des gyrophares : visibles seulement de près (la lumière est surtout un effet de nuit)
   const hv = dist < 260 && c.state !== 'abandon';
-  for (const h of c.halo) { h.visible = hv; if (hv) h.scale.set(haloSize, haloSize, 1); }
+  c.halo.forEach((h, i) => { h.visible = hv && i === lit; if (h.visible) h.scale.set(haloSize, haloSize, 1); });
   return false;
 }
 
@@ -342,9 +344,9 @@ export function updateCops(dt) {
   const ph = Math.floor(GS.time * 7) & 1;
   if (ph !== (copFlash & 1)) {
     copFlash++;
-    barRed.color.setRGB(ph ? 1 : 0.1, ph ? 0.03 : 0.004, ph ? 0.02 : 0.004);
-    barBlue.color.setRGB(ph ? 0.01 : 0.03, ph ? 0.03 : 0.16, ph ? 0.12 : 1);
+    flashBar(ph);
   }
+  lit = ph ? 0 : 1;
   const nk = 1 - GS.daylight * 0.8;                                      // halos discrets de jour, francs de nuit
   haloSize = 1.0 + nk * 2.4;
   haloRed.opacity = ph ? 0.3 + 0.65 * nk : 0.04 * nk; haloBlue.opacity = ph ? 0.04 * nk : 0.3 + 0.65 * nk;
@@ -392,6 +394,7 @@ export function syncCops(ox, oz) {
   syncRoadblocks(ox, oz); syncShell(ox, oz);
   for (const c of cops) { c.g.position.set(c.x - ox, c.y, c.z - oz); c.g.rotation.set(c.pitch, c.yaw, 0); }
   for (const o of officers) { o.per.g.position.set(o.x - ox, o.y, o.z - oz); o.per.g.rotation.y = o.yaw; }
+  drawOfficers(officers);
   for (const q of tracers) {
     if (q.t <= 0) continue;
     const dx = q.x2 - q.x1, dy = q.y2 - q.y1, dz = q.z2 - q.z1, len = Math.hypot(dx, dy, dz) || 1;

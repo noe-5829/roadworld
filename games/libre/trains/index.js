@@ -5,6 +5,32 @@ import { roadX, isHwy, flatLand, settlementNear, lin } from '../../../common/wor
 
 const OFF = 18, SEG = 700, V = 26, MARGIN = 150, HALF_W = 1.5;
 const sideCache = new Map();
+// Poids : un train fait 40 000 à 45 000 triangles, dessinés jusqu'à 4 fois (vue, reflet, deux ombres), soit 90 000 à 120 000 à côté d'un village.
+// Trois niveaux de détail par voiture (sommets regroupés sur une grille, faits une fois par modèle), ombre portée par une simple boîte, reflet de près seulement.
+const GRIDS = [0.04, 0.12, 0.3], LOD_AT = [20, 70], MIRROR_D = 70;           // grille (m) et distances (m) à partir desquelles on passe au niveau suivant
+const lowCache = new WeakMap();
+function clustered(THREE, geo, cell) {
+  let byCell = lowCache.get(geo); if (!byCell) lowCache.set(geo, byCell = new Map());
+  if (byCell.has(cell)) return byCell.get(cell);
+  const p = geo.attributes.position, idx = geo.index, n = idx ? idx.count : p.count;
+  const ids = new Map(), of = new Int32Array(p.count), sum = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), key = Math.round(x / cell) + ',' + Math.round(y / cell) + ',' + Math.round(z / cell);
+    let k = ids.get(key); if (k === undefined) { k = sum.length; ids.set(key, k); sum.push([0, 0, 0, 0]); }
+    of[i] = k; const c = sum[k]; c[0] += x; c[1] += y; c[2] += z; c[3]++;
+  }
+  const pos = [], seen = new Set();
+  for (let t = 0; t + 2 < n; t += 3) {
+    const a = of[idx ? idx.getX(t) : t], b = of[idx ? idx.getX(t + 1) : t + 1], c = of[idx ? idx.getX(t + 2) : t + 2];
+    if (a === b || b === c || a === c) continue;                               // face écrasée
+    const key = a < b ? (a < c ? a + ',' + b + ',' + c : c + ',' + a + ',' + b) : (b < c ? b + ',' + c + ',' + a : c + ',' + a + ',' + b);   // même face, même sens : une seule fois
+    if (seen.has(key)) continue;
+    seen.add(key);
+    for (const k of [a, b, c]) { const v = sum[k]; pos.push(v[0] / v[3], v[1] / v[3], v[2] / v[3]); }
+  }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.computeVertexNormals();
+  byCell.set(cell, out); return out;
+}
 const hash = (a, b) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
 export function createTrains(ctx, world) {
@@ -67,12 +93,21 @@ export function createTrains(ctx, world) {
   ctx.loader.register(manifest, import.meta.url);
   let ready = false; setTimeout(() => ctx.loader.load(PARTS.map(n => 'train/' + n)).then(() => { ready = true; }, (e) => console.warn('[trains]', e.message || e)), 6000);   // 6 s après le départ : les 5 Mo de trains ne gênent pas le chargement
   const sizes = {};
+  const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), boxGeo = new THREE.BoxGeometry(1, 1, 1);     // porte l'ombre, ne se voit pas
   const part = (n) => {                                                          // une voiture centrée sur son milieu, tournée pour que l'avant regarde +Z
     const src = ctx.loader.get('train/' + n).scene, m = src.clone(true), box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3());
     m.position.set(-c.x, -box.min.y, -c.z);
     const w = new THREE.Group(); w.add(m); m.rotation.y = 0; const holder = new THREE.Group(); holder.add(w); w.rotation.y = FRONT_ROT;
-    m.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    sizes[n] = sizes[n] || (box.max.x - box.min.x); return { g: holder, len: sizes[n] };
+    const meshes = [], found = []; holder.updateMatrixWorld(true);
+    m.traverse(o => { if (o.isMesh) found.push(o); });
+    for (const o of found) {
+      const scale = new THREE.Vector3().setFromMatrixScale(o.matrixWorld).x || 1;
+      meshes.push({ o, lods: GRIDS.map((g) => clustered(THREE, o.geometry, g / scale)) }); o.geometry = meshes[meshes.length - 1].lods[0]; o.castShadow = false;
+    }
+    sizes[n] = sizes[n] || (box.max.x - box.min.x);
+    const size = box.getSize(new THREE.Vector3()), shade = new THREE.Mesh(boxGeo, ghost);                       // après la rotation : longueur le long de z
+    shade.name = 'train-ombre'; shade.scale.set(size.z * 0.9, size.y * 0.8, size.x * 0.96); shade.position.y = size.y * 0.45; shade.castShadow = true; holder.add(shade);
+    return { g: holder, len: sizes[n], meshes };
   };
   const FRONT_ROT = Math.PI / 2;                                                // l'avant des modèles regarde vers -X ; on le tourne vers +Z
   const composition = (idx, k) => {                                              // locomotive à vapeur, fret ou TGV : toujours le même pour un tronçon
@@ -85,20 +120,25 @@ export function createTrains(ctx, world) {
     const g = new THREE.Group(), wag = [], names = composition(idx, k), GAP2 = 0.5;
     const items = names.map(part); const total = items.reduce((a, b) => a + b.len, 0) + GAP2 * (items.length - 1);
     let off = 0;
-    items.forEach((it) => { it.g.userData = { len: it.len, off: total / 2 - off - it.len / 2 }; off += it.len + GAP2; g.add(it.g); wag.push(it.g); });    // off > 0 : devant le centre
+    items.forEach((it) => { it.g.userData = { len: it.len, off: total / 2 - off - it.len / 2, meshes: it.meshes }; off += it.len + GAP2; g.add(it.g); wag.push(it.g); });    // off > 0 : devant le centre
     g.visible = false; ctx.scene.add(g); return { g, wag, boxes: [], st: null, total };
   }
   function place(tr, idx, k, now) {
     const st = schedule(idx, k, now, tr.total); tr.st = st; tr.boxes.length = 0; tr.g.visible = st.visible;
     if (!st.visible) return;
     const zA = k * SEG + MARGIN, span = SEG - 2 * MARGIN;
+    let near = Infinity;
     for (const w of tr.wag) {
       const z = st.z + st.dir * w.userData.off, x = trackX(idx, z), z2 = z + 2 * st.dir, x2 = trackX(idx, z2);
       const dEnd = Math.min(z - zA, zA + span - z), u = Math.min(1, Math.max(0, dEnd / 30)), sink = 5 * (1 - u * u * (3 - 2 * u));     // aux deux bouts de la voie le train sort de terre (plus d'apparition en plein air)
       const y = world.terrainAt(x, z) + 0.5 - sink, y2 = world.terrainAt(x2, z2) + 0.5 - sink;     // le relief DESSINÉ (pas la formule) : ni rails flottants ni rails enterrés
       w.position.set(x, y, z); w.rotation.set(0, 0, 0); w.lookAt(x2, y2, z2); w.visible = sink < 4.9;
+      const cam = ctx.camera.position, d = Math.max(0, Math.hypot(x - cam.x, z - cam.z) - w.userData.len / 2), lv = d > LOD_AT[1] ? 2 : d > LOD_AT[0] ? 1 : 0;
+      for (const e of w.userData.meshes) e.o.geometry = e.lods[lv];
+      near = Math.min(near, d);
       if (sink < 1.5) tr.boxes.push({ x, z, hl: w.userData.len / 2, y });                   // pas de collision tant qu'il est sous terre
     }
+    tr.g.userData.noMirror = near > MIRROR_D;
   }
 
   const api = {

@@ -5,6 +5,7 @@ import { MeshBuilder, box, cyl, gable, lin, shade } from './builder.js';
 import { nearestRoad, settlementNear, roadAllowed } from './roads.js';
 import { hash2, rng } from './noise.js';
 import { landmarkAt } from './landmarks.js';
+import { viewpointNear } from './viewpoints.js';
 
 const STONE = lin(0xb4ae9f), WOOD = lin(0x8b6a45), DARK = lin(0x5b4636);
 
@@ -19,7 +20,7 @@ export function makeSites(env) {
   if (Math.abs(heightAt(px + 7, pz) - y) > 1.3 || Math.abs(heightAt(px, pz + 7) - y) > 1.3 || Math.abs(heightAt(px - 7, pz) - y) > 1.3) return;
   const r = nearestRoad(px, pz);
   if ((r.d < r.half + 14 && roadAllowed(px, pz) > 0.2) || settlementNear(px, pz) || settlementNear(px + 30, pz) || settlementNear(px - 30, pz)) return;
-  if (landmarkAt(px, pz, 12)) return;
+  if (landmarkAt(px, pz, 12) || viewpointNear(px, pz, 35)) return;
   const R = rng(cx * 7919 + cz * 104729), lx = px - x0, lz = pz - z0, y0 = y - 0.1;
   const kind = Math.floor(hash2(cx, cz, 4004) * 4);
   env.excl.push(px, pz, 14);

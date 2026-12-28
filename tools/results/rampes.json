@@ -1,0 +1,54 @@
+{
+ "commit": "d581af5",
+ "essais": [
+  {
+   "rampe": 0,
+   "montee_m": 2.6,
+   "allure": "normal",
+   "vitesse_avant_kmh": 152,
+   "plaque": true,
+   "vol_s": 1.0,
+   "hauteur_m": 3.9,
+   "passee": true,
+   "coince": false,
+   "recul_m": null,
+   "ecart_lateral_m": 8.6,
+   "roulis_fin_deg": 1,
+   "paye": 11,
+   "detruite": false
+  },
+  {
+   "rampe": 0,
+   "montee_m": 2.6,
+   "allure": "turbo",
+   "vitesse_avant_kmh": 127,
+   "plaque": false,
+   "vol_s": 0.8,
+   "hauteur_m": 0.5,
+   "passee": true,
+   "coince": false,
+   "recul_m": null,
+   "ecart_lateral_m": 39.4,
+   "roulis_fin_deg": -9,
+   "paye": 20,
+   "detruite": false
+  },
+  {
+   "rampe": 1,
+   "montee_m": 2.5,
+   "allure": "normal",
+   "vitesse_avant_kmh": 105,
+   "plaque": false,
+   "vol_s": 1.0,
+   "hauteur_m": 4.0,
+   "passee": true,
+   "coince": false,
+   "recul_m": null,
+   "ecart_lateral_m": 0.2,
+   "roulis_fin_deg": -1,
+   "paye": 23,
+   "detruite": false
+  }
+ ],
+ "erreurs": []
+}

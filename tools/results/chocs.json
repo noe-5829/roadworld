@@ -1,0 +1,3236 @@
+{
+ "départ": {
+  "obstacles": 20,
+  "essais": [
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 46,
+    "z": -999,
+    "depart": [
+     29.7,
+     -1006.8
+    ],
+    "cap": -2.05,
+    "envol": 0,
+    "roulis": 5,
+    "tangage": 11,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 46,
+    "z": -999,
+    "depart": [
+     50.6,
+     -981.2
+    ],
+    "cap": 0.27,
+    "envol": 0.1,
+    "roulis": 10,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 46,
+    "z": -999,
+    "depart": [
+     49.3,
+     -980.9
+    ],
+    "cap": 0.2,
+    "envol": 0.3,
+    "roulis": 9,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 197,
+    "z": -966,
+    "depart": [
+     212.7,
+     -974.3
+    ],
+    "cap": 2.04,
+    "envol": 0,
+    "roulis": 5,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 197,
+    "z": -966,
+    "depart": [
+     210.7,
+     -977.5
+    ],
+    "cap": 2.25,
+    "envol": 0.1,
+    "roulis": 9,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 197,
+    "z": -966,
+    "depart": [
+     213.9,
+     -971.4
+    ],
+    "cap": 1.87,
+    "envol": 1.1,
+    "roulis": 10,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": 87,
+    "z": -891,
+    "depart": [
+     80.9,
+     -874.4
+    ],
+    "cap": -0.36,
+    "envol": 0.2,
+    "roulis": 21,
+    "tangage": 13,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": 87,
+    "z": -891,
+    "depart": [
+     89.5,
+     -909.1
+    ],
+    "cap": 3.02,
+    "envol": 0.1,
+    "roulis": 21,
+    "tangage": 18,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 133,
+    "z": -900,
+    "depart": [
+     136.3,
+     -882
+    ],
+    "cap": 0.16,
+    "envol": 0.1,
+    "roulis": 13,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 133,
+    "z": -900,
+    "depart": [
+     127.2,
+     -882.9
+    ],
+    "cap": -0.35,
+    "envol": 0.2,
+    "roulis": 14,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 133,
+    "z": -900,
+    "depart": [
+     146.5,
+     -912.2
+    ],
+    "cap": 2.33,
+    "envol": 1.5,
+    "roulis": 14,
+    "tangage": 11,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": -94,
+    "z": -774,
+    "depart": [
+     -80.3,
+     -785.5
+    ],
+    "cap": 2.29,
+    "envol": 0,
+    "roulis": 5,
+    "tangage": 4,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": -94,
+    "z": -774,
+    "depart": [
+     -96.6,
+     -791.5
+    ],
+    "cap": -2.99,
+    "envol": 0.3,
+    "roulis": 6,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": -94,
+    "z": -774,
+    "depart": [
+     -91.2,
+     -791.5
+    ],
+    "cap": 2.99,
+    "envol": 0.3,
+    "roulis": 5,
+    "tangage": 4,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": -33,
+    "z": -890,
+    "depart": [
+     -16.1,
+     -884.9
+    ],
+    "cap": 1.29,
+    "envol": 0.1,
+    "roulis": 5,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": -33,
+    "z": -890,
+    "depart": [
+     -17.1,
+     -897.4
+    ],
+    "cap": 2,
+    "envol": 0,
+    "roulis": 2,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": -33,
+    "z": -890,
+    "depart": [
+     -16.5,
+     -895.9
+    ],
+    "cap": 1.91,
+    "envol": 0.5,
+    "roulis": 4,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": -162,
+    "z": -990,
+    "depart": [
+     -165.5,
+     -1007.9
+    ],
+    "cap": -2.93,
+    "envol": 0,
+    "roulis": 9,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": -162,
+    "z": -990,
+    "depart": [
+     -171.7,
+     -1005.2
+    ],
+    "cap": -2.55,
+    "envol": 0,
+    "roulis": 7,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": -162,
+    "z": -990,
+    "depart": [
+     -175,
+     -978.2
+    ],
+    "cap": -0.83,
+    "envol": 0.4,
+    "roulis": 4,
+    "tangage": 4,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -78,
+    "z": -816,
+    "depart": [
+     -83.3,
+     -832.9
+    ],
+    "cap": -2.84,
+    "envol": 0.1,
+    "roulis": 7,
+    "tangage": 10,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -78,
+    "z": -816,
+    "depart": [
+     -88.3,
+     -830.5
+    ],
+    "cap": -2.54,
+    "envol": 0.2,
+    "roulis": 10,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -78,
+    "z": -816,
+    "depart": [
+     -95.6,
+     -819.4
+    ],
+    "cap": -1.78,
+    "envol": 0.5,
+    "roulis": 10,
+    "tangage": 10,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 43,
+    "z": -872,
+    "depart": [
+     41.5,
+     -853.9
+    ],
+    "cap": -0.09,
+    "envol": 0,
+    "roulis": 2,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 43,
+    "z": -872,
+    "depart": [
+     47.6,
+     -854.4
+    ],
+    "cap": 0.26,
+    "envol": 0,
+    "roulis": 5,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 43,
+    "z": -872,
+    "depart": [
+     45.4,
+     -854
+    ],
+    "cap": 0.13,
+    "envol": 0.3,
+    "roulis": 4,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": -121,
+    "z": -985,
+    "depart": [
+     -103.1,
+     -981.6
+    ],
+    "cap": 1.35,
+    "envol": 0,
+    "roulis": 3,
+    "tangage": 4,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": -121,
+    "z": -985,
+    "depart": [
+     -122.4,
+     -967.6
+    ],
+    "cap": -0.09,
+    "envol": 0.1,
+    "roulis": 3,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": -121,
+    "z": -985,
+    "depart": [
+     -129.6,
+     -969.8
+    ],
+    "cap": -0.51,
+    "envol": 0.6,
+    "roulis": 6,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": -57,
+    "z": -986,
+    "depart": [
+     -73.3,
+     -992.7
+    ],
+    "cap": -1.94,
+    "envol": 0.1,
+    "roulis": 12,
+    "tangage": 15,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": -51,
+    "z": -922,
+    "depart": [
+     -58.9,
+     -906.4
+    ],
+    "cap": -0.46,
+    "envol": 0,
+    "roulis": 1,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": -51,
+    "z": -922,
+    "depart": [
+     -52.4,
+     -940.4
+    ],
+    "cap": -3.05,
+    "envol": 0,
+    "roulis": 4,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": -51,
+    "z": -922,
+    "depart": [
+     -65.4,
+     -933.1
+    ],
+    "cap": -2.2,
+    "envol": 0.2,
+    "roulis": 2,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": -212,
+    "z": -898,
+    "depart": [
+     -220.2,
+     -881.5
+    ],
+    "cap": -0.47,
+    "envol": 0,
+    "roulis": 16,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": -212,
+    "z": -898,
+    "depart": [
+     -194,
+     -896.5
+    ],
+    "cap": 1.51,
+    "envol": 0.1,
+    "roulis": 9,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": -212,
+    "z": -898,
+    "depart": [
+     -218.6,
+     -914.3
+    ],
+    "cap": -2.76,
+    "envol": 1,
+    "roulis": 7,
+    "tangage": 10,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": -156,
+    "z": -951,
+    "depart": [
+     -161.2,
+     -967.8
+    ],
+    "cap": -2.86,
+    "envol": 0.1,
+    "roulis": 9,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": -156,
+    "z": -951,
+    "depart": [
+     -153.7,
+     -932.7
+    ],
+    "cap": 0.14,
+    "envol": 0.7,
+    "roulis": 9,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 201,
+    "z": -926,
+    "depart": [
+     206.8,
+     -943.4
+    ],
+    "cap": 2.82,
+    "envol": 0.5,
+    "roulis": 12,
+    "tangage": 13,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 201,
+    "z": -926,
+    "depart": [
+     219,
+     -928.1
+    ],
+    "cap": 1.67,
+    "envol": 1.5,
+    "roulis": 13,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 103,
+    "z": -959,
+    "depart": [
+     106.1,
+     -941.7
+    ],
+    "cap": 0.16,
+    "envol": 0.1,
+    "roulis": 11,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 103,
+    "z": -959,
+    "depart": [
+     104.2,
+     -941.5
+    ],
+    "cap": 0.06,
+    "envol": 0.1,
+    "roulis": 11,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 103,
+    "z": -959,
+    "depart": [
+     120.9,
+     -956.5
+    ],
+    "cap": 1.41,
+    "envol": 2,
+    "roulis": 7,
+    "tangage": 11,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": -186,
+    "z": -949,
+    "depart": [
+     -203.2,
+     -945.1
+    ],
+    "cap": -1.36,
+    "envol": 0.4,
+    "roulis": 17,
+    "tangage": 14,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": -186,
+    "z": -949,
+    "depart": [
+     -168.6,
+     -954.9
+    ],
+    "cap": 1.91,
+    "envol": 0.3,
+    "roulis": 13,
+    "tangage": 11,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 114,
+    "z": -874,
+    "depart": [
+     106.6,
+     -857.9
+    ],
+    "cap": -0.41,
+    "envol": 0.1,
+    "roulis": 16,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 114,
+    "z": -874,
+    "depart": [
+     108.6,
+     -857.1
+    ],
+    "cap": -0.29,
+    "envol": 0.1,
+    "roulis": 18,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 114,
+    "z": -874,
+    "depart": [
+     112.8,
+     -892.3
+    ],
+    "cap": -3.09,
+    "envol": 0.9,
+    "roulis": 15,
+    "tangage": 14,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": -74,
+    "z": -1020,
+    "depart": [
+     -69.1,
+     -1002.1
+    ],
+    "cap": 0.26,
+    "envol": 0,
+    "roulis": 6,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": -74,
+    "z": -1020,
+    "depart": [
+     -90.1,
+     -1027
+    ],
+    "cap": -2,
+    "envol": 0.1,
+    "roulis": 3,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": -74,
+    "z": -1020,
+    "depart": [
+     -61.6,
+     -1006.3
+    ],
+    "cap": 0.74,
+    "envol": 0.5,
+    "roulis": 3,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": 39,
+    "z": -951,
+    "depart": [
+     21.2,
+     -955.9
+    ],
+    "cap": -1.83,
+    "envol": 0.1,
+    "roulis": 10,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": 39,
+    "z": -951,
+    "depart": [
+     54,
+     -941.9
+    ],
+    "cap": 1.02,
+    "envol": 0.2,
+    "roulis": 8,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": 39,
+    "z": -951,
+    "depart": [
+     36.6,
+     -933.5
+    ],
+    "cap": -0.11,
+    "envol": 0.5,
+    "roulis": 11,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   }
+  ],
+  "erreurs": [],
+  "commit": "d581af5"
+ },
+ "ville": {
+  "obstacles": 40,
+  "essais": [
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4032,
+    "z": -7058,
+    "depart": [
+     4040.1,
+     -7041.8
+    ],
+    "cap": 0.45,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4032,
+    "z": -7058,
+    "depart": [
+     4023,
+     -7073.5
+    ],
+    "cap": -2.6,
+    "envol": 2.3,
+    "roulis": 57,
+    "tangage": 51,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4032,
+    "z": -7058,
+    "depart": [
+     4023.3,
+     -7073.6
+    ],
+    "cap": -2.62,
+    "envol": 2.3,
+    "roulis": 22,
+    "tangage": 21,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 3984,
+    "z": -7078,
+    "depart": [
+     3976.9,
+     -7060.9
+    ],
+    "cap": -0.39,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 3984,
+    "z": -7078,
+    "depart": [
+     3972.5,
+     -7091.5
+    ],
+    "cap": -2.46,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4337,
+    "z": -6949,
+    "depart": [
+     4352.9,
+     -6940.2
+    ],
+    "cap": 1.08,
+    "envol": 0.4,
+    "roulis": 3,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4337,
+    "z": -6949,
+    "depart": [
+     4355,
+     -6949.8
+    ],
+    "cap": 1.63,
+    "envol": 0.9,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4337,
+    "z": -6949,
+    "depart": [
+     4340.2,
+     -6931
+    ],
+    "cap": 0.18,
+    "envol": 2,
+    "roulis": 1,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4268,
+    "z": -7150,
+    "depart": [
+     4265.5,
+     -7167.5
+    ],
+    "cap": -3.02,
+    "envol": 0.2,
+    "roulis": 4,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4268,
+    "z": -7150,
+    "depart": [
+     4251.9,
+     -7158.4
+    ],
+    "cap": -2.08,
+    "envol": 2.2,
+    "roulis": 1,
+    "tangage": 4,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4069,
+    "z": -6934,
+    "depart": [
+     4051.7,
+     -6938.3
+    ],
+    "cap": -1.79,
+    "envol": 0.1,
+    "roulis": 5,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4069,
+    "z": -6934,
+    "depart": [
+     4073.3,
+     -6951.8
+    ],
+    "cap": 2.92,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4243,
+    "z": -6933,
+    "depart": [
+     4227.5,
+     -6923.5
+    ],
+    "cap": -1.01,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4079,
+    "z": -7145,
+    "depart": [
+     4095.9,
+     -7140
+    ],
+    "cap": 1.27,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4079,
+    "z": -7145,
+    "depart": [
+     4082.3,
+     -7127.7
+    ],
+    "cap": 0.2,
+    "envol": 0.1,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4079,
+    "z": -7145,
+    "depart": [
+     4082.2,
+     -7163
+    ],
+    "cap": 2.94,
+    "envol": 0.2,
+    "roulis": 4,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4088,
+    "z": -7056,
+    "depart": [
+     4100,
+     -7068.8
+    ],
+    "cap": 2.37,
+    "envol": 0.3,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4088,
+    "z": -7056,
+    "depart": [
+     4073.2,
+     -7045
+    ],
+    "cap": -0.92,
+    "envol": 0.7,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4088,
+    "z": -7056,
+    "depart": [
+     4074.5,
+     -7043.5
+    ],
+    "cap": -0.81,
+    "envol": 2.2,
+    "roulis": 2,
+    "tangage": 4,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4256,
+    "z": -7103,
+    "depart": [
+     4251.8,
+     -7120.1
+    ],
+    "cap": -2.93,
+    "envol": 0.2,
+    "roulis": 5,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4119,
+    "z": -7052,
+    "depart": [
+     4101.3,
+     -7054.1
+    ],
+    "cap": -1.68,
+    "envol": 0,
+    "roulis": 1,
+    "tangage": 1,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4051,
+    "z": -7104,
+    "depart": [
+     4065.9,
+     -7113.3
+    ],
+    "cap": 2.13,
+    "envol": 0.2,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4051,
+    "z": -7104,
+    "depart": [
+     4064.4,
+     -7115.3
+    ],
+    "cap": 2.26,
+    "envol": 0.2,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4120,
+    "z": -6932,
+    "depart": [
+     4109.5,
+     -6917.4
+    ],
+    "cap": -0.62,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4120,
+    "z": -6932,
+    "depart": [
+     4132.2,
+     -6918.9
+    ],
+    "cap": 0.75,
+    "envol": 0.2,
+    "roulis": 1,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4284,
+    "z": -6926,
+    "depart": [
+     4281.2,
+     -6908.6
+    ],
+    "cap": -0.18,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4163,
+    "z": -7097,
+    "depart": [
+     4178.5,
+     -7106.5
+    ],
+    "cap": 2.15,
+    "envol": 0.2,
+    "roulis": 1,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4163,
+    "z": -7097,
+    "depart": [
+     4169.8,
+     -7079.7
+    ],
+    "cap": 0.36,
+    "envol": 2.4,
+    "roulis": 52,
+    "tangage": 47,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4041,
+    "z": -7135,
+    "depart": [
+     4058.9,
+     -7138.6
+    ],
+    "cap": 1.79,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4041,
+    "z": -7135,
+    "depart": [
+     4027.7,
+     -7123
+    ],
+    "cap": -0.86,
+    "envol": 0.2,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4041,
+    "z": -7135,
+    "depart": [
+     4023.4,
+     -7136.7
+    ],
+    "cap": -1.68,
+    "envol": 0.2,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 3991,
+    "z": -7011,
+    "depart": [
+     3997.8,
+     -6994.4
+    ],
+    "cap": 0.37,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 3991,
+    "z": -7011,
+    "depart": [
+     3994.9,
+     -7028.8
+    ],
+    "cap": 2.94,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4254,
+    "z": -7074,
+    "depart": [
+     4268.7,
+     -7063.7
+    ],
+    "cap": 0.96,
+    "envol": 0.3,
+    "roulis": 4,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4254,
+    "z": -7074,
+    "depart": [
+     4271.9,
+     -7074.4
+    ],
+    "cap": 1.6,
+    "envol": 2.1,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4055,
+    "z": -7157,
+    "depart": [
+     4071.4,
+     -7163.5
+    ],
+    "cap": 1.93,
+    "envol": 0.4,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4055,
+    "z": -7157,
+    "depart": [
+     4066.3,
+     -7170.8
+    ],
+    "cap": 2.44,
+    "envol": 0.2,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4006,
+    "z": -7155,
+    "depart": [
+     3998.9,
+     -7172
+    ],
+    "cap": -2.75,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4006,
+    "z": -7155,
+    "depart": [
+     4023.6,
+     -7157.8
+    ],
+    "cap": 1.7,
+    "envol": 0.2,
+    "roulis": 4,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4006,
+    "z": -7155,
+    "depart": [
+     4021.4,
+     -7164.4
+    ],
+    "cap": 2.09,
+    "envol": 0.1,
+    "roulis": 1,
+    "tangage": 1,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 40,
+    "x": 4309,
+    "z": -6940,
+    "depart": [
+     4298.5,
+     -6954.8
+    ],
+    "cap": -2.49,
+    "envol": 0.4,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 90,
+    "x": 4309,
+    "z": -6940,
+    "depart": [
+     4320.6,
+     -6954.5
+    ],
+    "cap": 2.47,
+    "envol": 0.2,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 160,
+    "x": 4309,
+    "z": -6940,
+    "depart": [
+     4324,
+     -6950.9
+    ],
+    "cap": 2.19,
+    "envol": 0.3,
+    "roulis": 4,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4319,
+    "z": -7131,
+    "depart": [
+     4308.6,
+     -7116.7
+    ],
+    "cap": -0.61,
+    "envol": 0.9,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 3991,
+    "z": -7134,
+    "depart": [
+     3978.6,
+     -7120.7
+    ],
+    "cap": -0.75,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 3991,
+    "z": -7134,
+    "depart": [
+     4008.5,
+     -7130.7
+    ],
+    "cap": 1.4,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4280,
+    "z": -7095,
+    "depart": [
+     4285.8,
+     -7112.2
+    ],
+    "cap": 2.84,
+    "envol": 0.2,
+    "roulis": 2,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4280,
+    "z": -7095,
+    "depart": [
+     4285.9,
+     -7112.1
+    ],
+    "cap": 2.84,
+    "envol": 0.2,
+    "roulis": 3,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4008,
+    "z": -7106,
+    "depart": [
+     4020,
+     -7119.8
+    ],
+    "cap": 2.42,
+    "envol": 0.1,
+    "roulis": 2,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4008,
+    "z": -7106,
+    "depart": [
+     4023.8,
+     -7115.1
+    ],
+    "cap": 2.08,
+    "envol": 0.1,
+    "roulis": 1,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4008,
+    "z": -7106,
+    "depart": [
+     4013.2,
+     -7089
+    ],
+    "cap": 0.29,
+    "envol": 9.5,
+    "roulis": 71,
+    "tangage": 62,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4145,
+    "z": -6942,
+    "depart": [
+     4148.4,
+     -6959.5
+    ],
+    "cap": 2.96,
+    "envol": 0.1,
+    "roulis": 5,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4145,
+    "z": -6942,
+    "depart": [
+     4155.6,
+     -6956.5
+    ],
+    "cap": 2.52,
+    "envol": 0.1,
+    "roulis": 2,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4333,
+    "z": -7157,
+    "depart": [
+     4350.4,
+     -7161.5
+    ],
+    "cap": 1.82,
+    "envol": 0.1,
+    "roulis": 1,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4333,
+    "z": -7157,
+    "depart": [
+     4343.5,
+     -7142.3
+    ],
+    "cap": 0.62,
+    "envol": 0.5,
+    "roulis": 4,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4005,
+    "z": -7053,
+    "depart": [
+     4022.5,
+     -7047.7
+    ],
+    "cap": 1.28,
+    "envol": 0.2,
+    "roulis": 1,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4005,
+    "z": -7053,
+    "depart": [
+     4002.3,
+     -7035.1
+    ],
+    "cap": -0.17,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4241,
+    "z": -7052,
+    "depart": [
+     4225.3,
+     -7060.5
+    ],
+    "cap": -2.05,
+    "envol": 0.1,
+    "roulis": 2,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4042,
+    "z": -6939,
+    "depart": [
+     4024,
+     -6938.5
+    ],
+    "cap": -1.54,
+    "envol": 0.1,
+    "roulis": 5,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4042,
+    "z": -6939,
+    "depart": [
+     4059.3,
+     -6933.9
+    ],
+    "cap": 1.28,
+    "envol": 0.8,
+    "roulis": 5,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4042,
+    "z": -6939,
+    "depart": [
+     4034.7,
+     -6922.6
+    ],
+    "cap": -0.42,
+    "envol": 2.1,
+    "roulis": 1,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4313,
+    "z": -7054,
+    "depart": [
+     4324.1,
+     -7040
+    ],
+    "cap": 0.65,
+    "envol": 0.2,
+    "roulis": 4,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4313,
+    "z": -7054,
+    "depart": [
+     4296.5,
+     -7061
+    ],
+    "cap": -1.95,
+    "envol": 0.1,
+    "roulis": 3,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 40,
+    "x": 4193,
+    "z": -7031,
+    "depart": [
+     4192.2,
+     -7012.7
+    ],
+    "cap": -0.04,
+    "envol": 0.4,
+    "roulis": 4,
+    "tangage": 1,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 90,
+    "x": 4193,
+    "z": -7031,
+    "depart": [
+     4186.4,
+     -7013.9
+    ],
+    "cap": -0.37,
+    "envol": 0.5,
+    "roulis": 4,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 160,
+    "x": 4193,
+    "z": -7031,
+    "depart": [
+     4195.9,
+     -7012.9
+    ],
+    "cap": 0.16,
+    "envol": 0.2,
+    "roulis": 5,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4113,
+    "z": -7078,
+    "depart": [
+     4095.5,
+     -7076.3
+    ],
+    "cap": -1.46,
+    "envol": 0.2,
+    "roulis": 0,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 160,
+    "x": 4113,
+    "z": -7078,
+    "depart": [
+     4105.2,
+     -7062.2
+    ],
+    "cap": -0.47,
+    "envol": 1,
+    "roulis": 5,
+    "tangage": 2,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 90,
+    "x": 4163,
+    "z": -6924,
+    "depart": [
+     4160.1,
+     -6906.4
+    ],
+    "cap": -0.19,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "grand",
+    "kmh": 40,
+    "x": 4232,
+    "z": -7094,
+    "depart": [
+     4217.8,
+     -7082.7
+    ],
+    "cap": -0.87,
+    "envol": 0,
+    "roulis": 0,
+    "tangage": 0,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   }
+  ],
+  "erreurs": [],
+  "commit": "d581af5"
+ },
+ "collines": {
+  "obstacles": 34,
+  "essais": [
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -2148,
+    "z": -9747,
+    "depart": [
+     -2163.9,
+     -9755.2
+    ],
+    "cap": -2.05,
+    "envol": 0,
+    "roulis": 8,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -1934,
+    "z": -10105,
+    "depart": [
+     -1918.3,
+     -10113
+    ],
+    "cap": 2.04,
+    "envol": 0.1,
+    "roulis": 4,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1934,
+    "z": -10105,
+    "depart": [
+     -1920.3,
+     -10116.2
+    ],
+    "cap": 2.25,
+    "envol": 0.1,
+    "roulis": 7,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -1934,
+    "z": -10105,
+    "depart": [
+     -1917.1,
+     -10110.1
+    ],
+    "cap": 1.87,
+    "envol": 0.3,
+    "roulis": 5,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 40,
+    "x": -1798,
+    "z": -9962,
+    "depart": [
+     -1804.8,
+     -9944.9
+    ],
+    "cap": -0.36,
+    "envol": 0.1,
+    "roulis": 5,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 90,
+    "x": -1798,
+    "z": -9962,
+    "depart": [
+     -1796.2,
+     -9979.6
+    ],
+    "cap": 3.02,
+    "envol": 0,
+    "roulis": 3,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 160,
+    "x": -1798,
+    "z": -9962,
+    "depart": [
+     -1815.9,
+     -9957.5
+    ],
+    "cap": -1.33,
+    "envol": 0,
+    "roulis": 8,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 40,
+    "x": -2122,
+    "z": -9916,
+    "depart": [
+     -2119.6,
+     -9898
+    ],
+    "cap": 0.16,
+    "envol": 0.1,
+    "roulis": 14,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 90,
+    "x": -2122,
+    "z": -9916,
+    "depart": [
+     -2128.7,
+     -9898.9
+    ],
+    "cap": -0.35,
+    "envol": 0.6,
+    "roulis": 20,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 160,
+    "x": -2122,
+    "z": -9916,
+    "depart": [
+     -2109.5,
+     -9928.2
+    ],
+    "cap": 2.33,
+    "envol": 1,
+    "roulis": 19,
+    "tangage": 10,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -1939,
+    "z": -9788,
+    "depart": [
+     -1925.5,
+     -9799.9
+    ],
+    "cap": 2.29,
+    "envol": 0.1,
+    "roulis": 27,
+    "tangage": 15,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1939,
+    "z": -9788,
+    "depart": [
+     -1941.8,
+     -9805.9
+    ],
+    "cap": -2.99,
+    "envol": 0.2,
+    "roulis": 21,
+    "tangage": 17,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -1939,
+    "z": -9788,
+    "depart": [
+     -1936.4,
+     -9805.9
+    ],
+    "cap": 2.99,
+    "envol": 0.8,
+    "roulis": 11,
+    "tangage": 10,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -2062,
+    "z": -9895,
+    "depart": [
+     -2066,
+     -9912.8
+    ],
+    "cap": -2.93,
+    "envol": 0.1,
+    "roulis": 19,
+    "tangage": 14,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -2064,
+    "z": -10030,
+    "depart": [
+     -2069.1,
+     -10047
+    ],
+    "cap": -2.84,
+    "envol": 0.2,
+    "roulis": 20,
+    "tangage": 16,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2064,
+    "z": -10030,
+    "depart": [
+     -2074.1,
+     -10044.6
+    ],
+    "cap": -2.54,
+    "envol": 0,
+    "roulis": 19,
+    "tangage": 17,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -1951,
+    "z": -9881,
+    "depart": [
+     -1952.6,
+     -9863.4
+    ],
+    "cap": -0.09,
+    "envol": 0.1,
+    "roulis": 8,
+    "tangage": 4,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1951,
+    "z": -9881,
+    "depart": [
+     -1946.5,
+     -9863.9
+    ],
+    "cap": 0.26,
+    "envol": 0.2,
+    "roulis": 8,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -1951,
+    "z": -9881,
+    "depart": [
+     -1948.7,
+     -9863.5
+    ],
+    "cap": 0.13,
+    "envol": 0.4,
+    "roulis": 10,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1819,
+    "z": -9945,
+    "depart": [
+     -1820.3,
+     -9927
+    ],
+    "cap": -0.09,
+    "envol": 0.2,
+    "roulis": 5,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -1819,
+    "z": -9945,
+    "depart": [
+     -1827.5,
+     -9929.3
+    ],
+    "cap": -0.51,
+    "envol": 0.3,
+    "roulis": 9,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 90,
+    "x": -2134,
+    "z": -9865,
+    "depart": [
+     -2149.7,
+     -9855.9
+    ],
+    "cap": -1.06,
+    "envol": 0.4,
+    "roulis": 8,
+    "tangage": 13,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -2135,
+    "z": -9954,
+    "depart": [
+     -2143.2,
+     -9938.1
+    ],
+    "cap": -0.46,
+    "envol": 0.1,
+    "roulis": 12,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2135,
+    "z": -9954,
+    "depart": [
+     -2136.8,
+     -9972.1
+    ],
+    "cap": -3.05,
+    "envol": 0.2,
+    "roulis": 17,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -1942,
+    "z": -9932,
+    "depart": [
+     -1950.2,
+     -9915.7
+    ],
+    "cap": -0.47,
+    "envol": 0,
+    "roulis": 8,
+    "tangage": 3,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1942,
+    "z": -9932,
+    "depart": [
+     -1924,
+     -9930.7
+    ],
+    "cap": 1.51,
+    "envol": 0.3,
+    "roulis": 9,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -1942,
+    "z": -9932,
+    "depart": [
+     -1948.6,
+     -9948.4
+    ],
+    "cap": -2.76,
+    "envol": 0.9,
+    "roulis": 4,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2065,
+    "z": -9865,
+    "depart": [
+     -2059,
+     -9882.3
+    ],
+    "cap": 2.82,
+    "envol": 0,
+    "roulis": 17,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -1964,
+    "z": -9944,
+    "depart": [
+     -1961.3,
+     -9925.9
+    ],
+    "cap": 0.16,
+    "envol": 0.1,
+    "roulis": 8,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1964,
+    "z": -9944,
+    "depart": [
+     -1963.2,
+     -9925.7
+    ],
+    "cap": 0.06,
+    "envol": 0.1,
+    "roulis": 11,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -1964,
+    "z": -9944,
+    "depart": [
+     -1946.5,
+     -9940.7
+    ],
+    "cap": 1.41,
+    "envol": 0.5,
+    "roulis": 8,
+    "tangage": 18,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2081,
+    "z": -9754,
+    "depart": [
+     -2098.2,
+     -9750.7
+    ],
+    "cap": -1.36,
+    "envol": 0.1,
+    "roulis": 12,
+    "tangage": 17,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -2081,
+    "z": -9754,
+    "depart": [
+     -2063.6,
+     -9760.4
+    ],
+    "cap": 1.91,
+    "envol": 2.9,
+    "roulis": 17,
+    "tangage": 12,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -1857,
+    "z": -9920,
+    "depart": [
+     -1863.8,
+     -9903.2
+    ],
+    "cap": -0.41,
+    "envol": 0.1,
+    "roulis": 26,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1857,
+    "z": -9920,
+    "depart": [
+     -1861.7,
+     -9902.4
+    ],
+    "cap": -0.29,
+    "envol": 0.3,
+    "roulis": 26,
+    "tangage": 14,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -1857,
+    "z": -9920,
+    "depart": [
+     -1857.6,
+     -9937.6
+    ],
+    "cap": -3.09,
+    "envol": 62.2,
+    "roulis": 25,
+    "tangage": 34,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -2026,
+    "z": -9814,
+    "depart": [
+     -2021.6,
+     -9796.3
+    ],
+    "cap": 0.26,
+    "envol": 0.2,
+    "roulis": 16,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -2026,
+    "z": -9814,
+    "depart": [
+     -2014.1,
+     -9800.5
+    ],
+    "cap": 0.74,
+    "envol": 0.7,
+    "roulis": 11,
+    "tangage": 15,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -2173,
+    "z": -10055,
+    "depart": [
+     -2189.5,
+     -10062.7
+    ],
+    "cap": -2.01,
+    "envol": 0,
+    "roulis": 8,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2173,
+    "z": -10055,
+    "depart": [
+     -2175.9,
+     -10072.8
+    ],
+    "cap": -3,
+    "envol": 0.2,
+    "roulis": 8,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2008,
+    "z": -9920,
+    "depart": [
+     -2005.3,
+     -9902.5
+    ],
+    "cap": 0.16,
+    "envol": 0.3,
+    "roulis": 15,
+    "tangage": 10,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -2008,
+    "z": -9920,
+    "depart": [
+     -2001.9,
+     -9937.2
+    ],
+    "cap": 2.79,
+    "envol": 0.5,
+    "roulis": 16,
+    "tangage": 11,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -1952,
+    "z": -10043,
+    "depart": [
+     -1935.5,
+     -10034.9
+    ],
+    "cap": 1.1,
+    "envol": 0.1,
+    "roulis": 4,
+    "tangage": 10,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1952,
+    "z": -10043,
+    "depart": [
+     -1963.7,
+     -10056.3
+    ],
+    "cap": -2.4,
+    "envol": 0,
+    "roulis": 8,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -1952,
+    "z": -10043,
+    "depart": [
+     -1969.5,
+     -10043.8
+    ],
+    "cap": -1.61,
+    "envol": 0.2,
+    "roulis": 8,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 40,
+    "x": -1997,
+    "z": -10101,
+    "depart": [
+     -2008.2,
+     -10086.2
+    ],
+    "cap": -0.65,
+    "envol": 0.2,
+    "roulis": 9,
+    "tangage": 11,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 160,
+    "x": -1997,
+    "z": -10101,
+    "depart": [
+     -1979.5,
+     -10097.8
+    ],
+    "cap": 1.42,
+    "envol": 0.2,
+    "roulis": 12,
+    "tangage": 13,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -2069,
+    "z": -9938,
+    "depart": [
+     -2064.6,
+     -9955.8
+    ],
+    "cap": 2.92,
+    "envol": 2.6,
+    "roulis": 19,
+    "tangage": 16,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -2119,
+    "z": -9790,
+    "depart": [
+     -2128.1,
+     -9774.2
+    ],
+    "cap": -0.51,
+    "envol": 0.2,
+    "roulis": 6,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2119,
+    "z": -9790,
+    "depart": [
+     -2101.7,
+     -9786.6
+    ],
+    "cap": 1.38,
+    "envol": 0.2,
+    "roulis": 5,
+    "tangage": 8,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -2119,
+    "z": -9790,
+    "depart": [
+     -2108.2,
+     -9804.1
+    ],
+    "cap": 2.48,
+    "envol": 0.2,
+    "roulis": 5,
+    "tangage": 10,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2025,
+    "z": -9987,
+    "depart": [
+     -2017.9,
+     -10003.5
+    ],
+    "cap": 2.72,
+    "envol": 0.2,
+    "roulis": 15,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -2025,
+    "z": -9987,
+    "depart": [
+     -2022.3,
+     -10004.8
+    ],
+    "cap": 2.98,
+    "envol": 0.5,
+    "roulis": 13,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 40,
+    "x": -1973,
+    "z": -9846,
+    "depart": [
+     -1989.6,
+     -9839.6
+    ],
+    "cap": -1.23,
+    "envol": 0.1,
+    "roulis": 5,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 90,
+    "x": -1973,
+    "z": -9846,
+    "depart": [
+     -1990.1,
+     -9849.8
+    ],
+    "cap": -1.81,
+    "envol": 0.1,
+    "roulis": 6,
+    "tangage": 4,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "moyen",
+    "kmh": 160,
+    "x": -1973,
+    "z": -9846,
+    "depart": [
+     -1954.8,
+     -9843.2
+    ],
+    "cap": 1.44,
+    "envol": 0,
+    "roulis": 6,
+    "tangage": 5,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2017,
+    "z": -10056,
+    "depart": [
+     -2023.9,
+     -10039.4
+    ],
+    "cap": -0.37,
+    "envol": 0.6,
+    "roulis": 9,
+    "tangage": 10,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -2017,
+    "z": -10056,
+    "depart": [
+     -2019.5,
+     -10074.1
+    ],
+    "cap": -3.03,
+    "envol": 0.3,
+    "roulis": 13,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -1900,
+    "z": -9906,
+    "depart": [
+     -1917.7,
+     -9906
+    ],
+    "cap": -1.56,
+    "envol": 0,
+    "roulis": 15,
+    "tangage": 24,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1900,
+    "z": -9906,
+    "depart": [
+     -1917.1,
+     -9901.8
+    ],
+    "cap": -1.32,
+    "envol": 0.5,
+    "roulis": 16,
+    "tangage": 25,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -2169,
+    "z": -10023,
+    "depart": [
+     -2177.7,
+     -10038.4
+    ],
+    "cap": -2.61,
+    "envol": 0,
+    "roulis": 12,
+    "tangage": 11,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -2169,
+    "z": -10023,
+    "depart": [
+     -2167.1,
+     -10040.9
+    ],
+    "cap": 3.06,
+    "envol": 0.4,
+    "roulis": 11,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 40,
+    "x": -1985,
+    "z": -9728,
+    "depart": [
+     -1996,
+     -9742.9
+    ],
+    "cap": -2.52,
+    "envol": 0.1,
+    "roulis": 7,
+    "tangage": 6,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 90,
+    "x": -1985,
+    "z": -9728,
+    "depart": [
+     -1999.6,
+     -9739.4
+    ],
+    "cap": -2.24,
+    "envol": 0.4,
+    "roulis": 8,
+    "tangage": 7,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   },
+   {
+    "haut": "bas",
+    "kmh": 160,
+    "x": -1985,
+    "z": -9728,
+    "depart": [
+     -1970.9,
+     -9738.9
+    ],
+    "cap": 2.2,
+    "envol": 0.7,
+    "roulis": 15,
+    "tangage": 9,
+    "dedans": 0,
+    "traverse": false,
+    "coince": false
+   }
+  ],
+  "erreurs": [],
+  "commit": "d581af5"
+ }
+}

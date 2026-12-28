@@ -643,7 +643,9 @@
         jump: "Sauter",
         up: "Monter",
         down: "Descendre",
-        map: "Carte"
+        map: "Carte",
+        voler: "Voler / atterrir",
+        croisiere: "Avance sans arr\xEAt"
       };
       KEY_LABELS = { " ": "Espace", ArrowUp: "\u2191", ArrowDown: "\u2193", ArrowLeft: "\u2190", ArrowRight: "\u2192", Escape: "\xC9chap", Enter: "Entr\xE9e", Shift: "Maj", Control: "Ctrl", Tab: "Tab", Backspace: "Retour" };
       PAD_LABELS = {
@@ -2951,7 +2953,7 @@
       clear(body);
       for (const it of items) {
         const can = !it.owned && !it.locked && cash >= (it.price || 0);
-        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt2(it.price) : "Gratuit";
+        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? it.note ? "" : "Verrouill\xE9" : it.price ? fmt2(it.price) : "Gratuit";
         const priceCls = it.owned || it.locked ? "rw-sub" : can || !it.price ? "rw-num rw-money" : "rw-num rw-bad";
         const btn = h("button", {
           class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
@@ -4383,14 +4385,14 @@ void main() {
       cosA[i] = Math.cos(t);
       sinA[i] = Math.sin(t);
     }
-    let started = false, dirty = true, sig = "", lite = false;
+    let started = false, dirty = true, sig = "", lite = false, altitude = 0;
     const tmp = [0, 0, 0];
     function land(x, z, h2, out, id) {
       const t = clamp2((h2 - sea) / 240, 0, 1), rock = ss(0.1, 0.45, t), snow = ss(0.58, 0.8, t);
-      if (h2 < sea + 0.5) {
-        out[0] = 0.2;
-        out[1] = 0.38;
-        out[2] = 0.5;
+      if (h2 < sea - 0.2) {
+        out[0] = 0.3;
+        out[1] = 0.45;
+        out[2] = 0.47;
         return out;
       }
       const c = id && BIOME_COL[id] || [0.3, 0.46, 0.26];
@@ -4410,10 +4412,10 @@ void main() {
       let r = 0;
       while (r < NR - 2 && D > ROWS[r + 1]) r++;
       const rf = r + clamp2((D - ROWS[r]) / (ROWS[r + 1] - ROWS[r]), -1, 1);
-      return 1 - (NR - 1 - rf) * 5e-3;
+      return 1 - (NR - 1 - rf) * STEP3;
     }
     function put(v, vx, vy, vz, shell) {
-      const s = shell / (Math.hypot(vx, vy, vz) || 1), o = v * 3;
+      const s = shell / (Math.hypot(vx, vz) || 1), o = v * 3;
       pos[o] = vx * s;
       pos[o + 1] = vy * s;
       pos[o + 2] = vz * s;
@@ -4476,16 +4478,23 @@ void main() {
     }
     return {
       mesh,
+      /** Hauteur de la caméra au-dessus du sol (m), mise à jour par `update` : le ciel éloigne la brume avec elle. */
+      get altitude() {
+        return altitude;
+      },
       /** À appeler ~20 fois par seconde. cam : position de la caméra ; fog : couleur de brume en espace d'AFFICHAGE ({r,g,b} 0..1) ; daylight : 0 nuit … 1 jour ; visibility : 1 temps clair … 0 bouché (les montagnes disparaissent dans la brume). */
       update(cam, fog, daylight, visibility = 1, snowCover = 0) {
         if (!want) return;
         const far = ctx2.camera.far || 1500, fg = ctx2.scene.fog;
-        mesh.scale.setScalar(clamp2((fg ? fg.far : far) * 1.12, 300, far * 0.92));
         mesh.position.set(cam.x, cam.y, cam.z);
         if (origin) {
           const o = origin();
           cam = { x: cam.x + o.x, y: cam.y, z: cam.z + o.y };
         }
+        altitude = Math.max(0, cam.y - Math.max(sea, heightAt(cam.x, cam.z)));
+        const loaded = (ctx2.perf && ctx2.perf.tier && ctx2.perf.tier.viewDistance || 500) * 0.95, up = ss(60, 200, altitude);
+        mesh.scale.setScalar(clamp2((fg ? fg.far : far) * 1.12 * (1 - up) + loaded * 1.03 / 0.92 * up, 250, far * 0.92));
+        const edge = fg ? clamp2((Math.hypot(altitude, loaded) - fg.near) / Math.max(1, fg.far - fg.near), 0, 1) : 1;
         const low = !!(ctx2.perf && ctx2.perf.tier && ctx2.perf.tier.viewDistance <= 300);
         if (low !== lite) {
           lite = low;
@@ -4496,10 +4505,10 @@ void main() {
             dirty = true;
           }
         }
-        let todo = started ? 1 : 4;
+        let todo = built < NR ? 3 : 1;
         for (let r = 0; r < NR && todo > 0; r++) {
           const a = anchor[r], moved = Math.hypot(cam.x - a.x, cam.y - a.y, cam.z - a.z);
-          if (moved > Math.max(30, ROWS[r] * (lite ? 0.1 : 0.05))) {
+          if (moved > Math.max(lite ? 90 : 30, ROWS[r] * (lite ? 0.2 : 0.05))) {
             row2(r, cam.x, cam.y, cam.z);
             todo--;
           }
@@ -4508,22 +4517,25 @@ void main() {
         started = true;
         mesh.visible = built >= NR;
         const lk = 0.28 + 0.72 * clamp2(daylight, 0, 1), alt = ss(90, 420, cam.y);
-        const now = `${fog.r * 255 | 0},${fog.g * 255 | 0},${fog.b * 255 | 0},${lk * 100 | 0},${alt * 50 | 0},${visibility * 50 | 0},${snowCover * 40 | 0}`;
+        const haze = (D) => {
+          const low2 = Math.max(0, 0.36 - 0.35 * Math.exp(-(D - 420) / 1900)), high = 0.82 - 0.4 * (D / ROWS[NR - 1]);
+          const ground = 1 - (low2 + (high - low2) * alt), air = edge + (1 - high - edge) * ss(loaded, loaded * 4, D);
+          return 1 - (1 - (ground + (air - ground) * up)) * visibility;
+        };
+        const now = `${fog.r * 255 | 0},${fog.g * 255 | 0},${fog.b * 255 | 0},${lk * 100 | 0},${alt * 50 | 0},${visibility * 50 | 0},${snowCover * 40 | 0},${up * 40 | 0},${edge * 40 | 0}`;
         if (!dirty && now === sig) return;
         if (dirty) geo.attributes.position.needsUpdate = true;
         dirty = false;
         sig = now;
         for (let r = 0; r < NR; r++) {
-          const D = ROWS[r], low2 = 0.36 - 0.35 * Math.exp(-(D - 420) / 1900);
-          const high = 0.82 - 0.4 * (D / ROWS[NR - 1]), f = 1 - (low2 + (high - low2) * alt) * visibility;
+          const f = haze(ROWS[r]);
           for (let i = 0; i <= AZ; i++) tint((r * (AZ + 1) + i) * 3, f);
         }
         if (roads) for (let v = NT; v < NV; v++) {
-          const o = v * 3, s = Math.hypot(pos[o], pos[o + 1], pos[o + 2]);
+          const o = v * 3, s = Math.hypot(pos[o], pos[o + 2]);
           if (!s) continue;
-          const rf = NR - 1 - (1 - s - 15e-4) / 5e-3, k = clamp2(Math.floor(rf), 0, NR - 2), D = ROWS[k] + (ROWS[k + 1] - ROWS[k]) * clamp2(rf - k, -1, 1);
-          const low2 = Math.max(0, 0.36 - 0.35 * Math.exp(-(D - 420) / 1900)), high = 0.82 - 0.4 * (D / ROWS[NR - 1]);
-          tint(o, 1 - (low2 + (high - low2) * alt) * visibility);
+          const rf = NR - 1 - (1 - s - 15e-4) / STEP3, k = clamp2(Math.floor(rf), 0, NR - 2), D = ROWS[k] + (ROWS[k + 1] - ROWS[k]) * clamp2(rf - k, -1, 1);
+          tint(o, haze(D));
         }
         function tint(o, f) {
           let r = base2[o], g = base2[o + 1], b = base2[o + 2];
@@ -4565,11 +4577,12 @@ void main() {
       }
     };
   }
-  var AZ, ROWS, NR, NT, RN, RS, RSTEP, NV, BIOME_COL, WOODS, clamp2, LUT, ss, toLin;
+  var AZ, ROWS, STEP3, NR, NT, RN, RS, RSTEP, NV, BIOME_COL, WOODS, clamp2, LUT, ss, toLin;
   var init_horizon = __esm({
     "common/sky/horizon.js"() {
       AZ = 160;
-      ROWS = [300, 360, 430, 510, 600, 710, 840, 1e3, 1200, 1450, 1800, 2400, 3200, 4300, 5800, 7800, 10500];
+      ROWS = [300, 330, 363, 399, 439, 483, 531, 585, 643, 707, 778, 856, 942, 1036, 1139, 1253, 1379, 1517, 1668, 1835, 2019, 2221, 2443, 2687, 2956, 3700, 4600, 5800, 7300, 9e3, 10500];
+      STEP3 = 27e-4;
       NR = ROWS.length;
       NT = (AZ + 1) * NR;
       RN = 7;
@@ -5902,7 +5915,12 @@ void main() {
             fp.z = e[14];
           }
         }
-        camDist += (Math.hypot(e[12] - fp.x, e[13] - fp.y, e[14] - fp.z) - camDist) * Math.min(1, dt * 3);
+        let reach = Math.hypot(e[12] - fp.x, e[13] - fp.y, e[14] - fp.z);
+        if (horizon && ctx2.scene.fog) {
+          const room = ctx2.camera.far * 0.95 - (ctx2.scene.fog.far - camDist);
+          reach = Math.max(reach, Math.min(Math.max(0, horizon.altitude - 60) * 1.2, Math.max(0, room)));
+        }
+        camDist += (reach - camDist) * Math.min(1, dt * 3);
         let flash = 0;
         if (precip) {
           precip.update(dt, weather.params, fp, ctx2.camera, look);
@@ -10436,7 +10454,8 @@ void main() {
     const sp = Math.hypot(s.vx, s.vz);
     if (!G4 || sp < 0.5) return 0;
     const d = 0.4 / sp;
-    return clamp4((G4(s.x + s.vx * d, s.z + s.vz * d) - G4(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
+    const k = (G4(s.x + s.vx * d, s.z + s.vz * d) - G4(s.x - s.vx * d, s.z - s.vz * d)) / 0.8;
+    return Math.abs(k) > 1.5 ? 0 : clamp4(k * sp, -40, 40);
   }
   function vertical(v, dt, c, fx, fz, rx, rz, vf) {
     const s = v.state, P2 = v.P, W3 = v.world, d = v.dims, G4 = W3 && W3.groundAt ? W3.groundAt : null;

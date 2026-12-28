@@ -106,3 +106,17 @@
 .rw-fiches-back { position: fixed; left: calc(var(--u) * 1.2); bottom: calc(var(--u) * 1.2); z-index: 1; }
 .rw-vs-art { display: flex; justify-content: center; } .rw-vs-art > * { max-width: 100%; max-height: calc(var(--u) * 9); object-fit: contain; }
 .rw-vsheet .rw-gs-num { font-family: var(--rw-font-pixel); white-space: nowrap; }   /* la petite police confond 5 et 8 */
+
+/* ---------- garage de Chaos Road (touche K) au gabarit des menus (demande 10-6, agent 6) ----------
+   La page et la logique restent à leurs propriétaires (games/goofy/) : seul l'habillage change ici. */
+body #garage main { width: min(calc(var(--u) * 58), 94vw); height: min(calc(var(--u) * 56), 90vh); max-height: 90vh; display: flex; flex-direction: column; }
+body #garage main > * { flex: none; }
+body #garage main > #gar-list { flex: 1 1 0; min-height: 0; max-height: none; align-content: start; grid-auto-rows: max-content; border-block: var(--rw-outline) solid var(--rw-ink); padding: calc(var(--u) * .8) calc(var(--u) * .8) calc(var(--u) * .8) 0; scrollbar-width: auto; scrollbar-color: auto; }
+body #garage #gar-list::-webkit-scrollbar { width: calc(var(--u) * 1.2); }
+body #garage #gar-list::-webkit-scrollbar-track { background: var(--rw-ink); }
+body #garage #gar-list::-webkit-scrollbar-thumb { background: var(--rw-accent); border: 2px solid var(--rw-ink); }
+@supports not selector(::-webkit-scrollbar) { body #garage #gar-list { scrollbar-color: var(--rw-accent) var(--rw-ink); } }
+/* choix courant : fond sombre et texte en couleur d'accent, comme les onglets */
+body #garage #gar-list .rw-row.cur, body #garage #gar-list .rw-row.cur .rw-val { background: var(--rw-ink); color: var(--rw-accent); }
+/* chiffres du haut en police pixel : la petite police de texte fait lire 5 comme 8 */
+body #garage #gar-lead { font-family: var(--rw-font-pixel); line-height: 1.6; }

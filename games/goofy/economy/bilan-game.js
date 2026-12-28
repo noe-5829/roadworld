@@ -5,27 +5,40 @@ import { collection, nextGoal, records } from './bilan.js';
 import { report } from './gains.js';
 
 let el = null, data = null;
-const h = (tag, css, text) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; };
+// même gabarit que le menu pause (common/ui) : carte, titre, sections, lignes et tailles liées à l'écran (--u)
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const row = (label, value, color) => {
+  const li = h('li', 'rw-row'), a = h('span', '', label), v = h('span', '', value);
+  a.style.cssText = 'flex:1 1 auto' + (color ? ';color:' + color : ''); v.style.cssText = 'white-space:nowrap;text-align:right';
+  li.style.cssText = 'min-height:0;padding:calc(var(--u) * .45) calc(var(--u) * 1);font-size:calc(var(--u) * 1.5)';   // plus serré que la pause : tout tient sans défiler à 1210×756
+  li.append(a, v); return li;
+};
+const list = (rows, cols = 2) => { const ul = h('ul', 'rw-cmd-list'); ul.style.cssText = 'grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:calc(var(--u) * .5)'; ul.append(...rows); return ul; };
 function render(st) {
   el.textContent = '';
-  const box = h('div', 'background:var(--rw-night,#2b1d33);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-accent,#b794ff);padding:18px 22px;width:min(620px,92vw);max-height:90vh;overflow:auto;font-size:clamp(11px,1.9vh,14px);line-height:1.4');
-  const title = t => box.appendChild(h('div', 'margin:12px 0 6px;font-size:1.28em;color:var(--rw-accent,#b794ff)', t));
-  title('Prochain objectif');
-  const g = nextGoal(st);
-  if (!g) box.appendChild(h('div', '', 'Tout est à toi. Bravo !'));
+  const card = h('div', 'rw-card rw-pause rw-panel-wide'), body = h('div', 'rw-scroll');
+  body.style.gap = 'calc(var(--u) * .8)';
+  card.style.cssText = 'display:flex;flex-direction:column;width:min(calc(var(--u) * 58),94vw);max-height:94vh;gap:calc(var(--u) * 1);padding:calc(var(--u) * 1.6) calc(var(--u) * 2)';
+  const section = t => body.appendChild(h('h2', 'rw-section', t));
+  section('Prochain objectif');
+  const g = nextGoal(st), goal = h('div');
+  goal.style.cssText = 'display:flex;flex-direction:column;gap:calc(var(--u) * .6)';
+  if (!g) goal.append(h('ul', 'rw-cmd-list'), row('Tout est à toi. Bravo !', ''));
   else {
-    box.appendChild(h('div', '', g.name + ' · ' + g.price.toLocaleString('fr-FR') + ' $' + (g.level > st.level ? ' · niveau ' + g.level : '')));
-    const bar = box.appendChild(h('div', 'height:12px;margin:6px 0;border:2px solid currentColor'));
-    bar.appendChild(h('div', 'height:100%;width:' + Math.round(100 * g.ratio) + '%;background:var(--rw-accent,#b794ff)'));
-    box.appendChild(h('div', '', g.missing ? 'Encore ' + g.missing.toLocaleString('fr-FR') + ' $' + (g.minutes ? ' · environ ' + g.minutes + ' min à ton rythme' : '') : 'Tu peux l’avoir maintenant'));
+    const bar = h('div', 'rw-bar'); bar.style.setProperty('--v', g.ratio.toFixed(3)); bar.style.setProperty('--c', 'var(--rw-accent)'); bar.appendChild(h('i'));
+    const reste = g.missing ? 'Encore ' + g.missing.toLocaleString('fr-FR') + ' $' + (g.minutes ? ' · environ ' + g.minutes + ' min à ton rythme' : '') : 'Tu peux l’avoir maintenant';
+    goal.append(row(g.name + (g.level > st.level ? ' · niveau ' + g.level : ''), g.price.toLocaleString('fr-FR') + ' $'), bar, h('div', '', reste));
+    goal.lastChild.style.fontSize = 'calc(var(--u) * 1.4)';
   }
-  title('Collection de voitures');
-  for (const t of collection(st)) { const r = box.appendChild(h('div', 'display:flex;justify-content:space-between')); r.appendChild(h('span', 'color:' + t.color, t.nom)); r.appendChild(h('span', '', t.owned + ' / ' + t.total)); }
-  title('Records');
-  const grid = box.appendChild(h('div', 'display:grid;grid-template-columns:1fr auto;column-gap:16px'));
-  for (const [k, v] of records(st)) { grid.appendChild(h('span', '', k)); grid.appendChild(h('span', 'text-align:right', v)); }
-  box.appendChild(h('div', 'margin-top:12px;opacity:.8', 'B ou Échap pour fermer'));
-  el.appendChild(box);
+  body.appendChild(goal);
+  section('Collection de voitures');
+  body.appendChild(list(collection(st).map(c => row(c.nom, c.owned + ' / ' + c.total, c.color)), 3));
+  section('Records');
+  body.appendChild(list(records(st).map(([k, v]) => row(k, v))));
+  const btn = h('button', 'rw-btn', 'Fermer (B ou Échap)'); btn.type = 'button'; btn.onclick = close;
+  const title = h('h1', 'rw-title', 'Progression'); title.style.fontSize = 'calc(var(--u) * 2.8)'; btn.style.cssText = 'min-height:0;padding:calc(var(--u) * .7)';
+  card.append(title, body, btn);
+  el.appendChild(card);
 }
 // Échap (ou P) ferme le panneau sans ouvrir le menu pause par-dessus.
 function onKey(e) { if (e.key !== 'Escape' && e.key !== 'p') return; e.preventDefault(); e.stopImmediatePropagation(); close(); }
@@ -34,7 +47,7 @@ export function updateBilan(stateOf) {                       // appelé à chaqu
   if (!host.ctx.input.pressed('bilan')) return;
   if (el && el.style.display !== 'none') { close(); return; }
   if (!GS.started || GS.gameOver || GS.modalOpen) return;
-  if (!el) { el = h('div', 'position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(10,8,16,.6)'); el.id = 'bilan'; document.body.appendChild(el); }
+  if (!el) { el = h('div', 'rw-screen rw-dim'); el.id = 'bilan'; el.style.pointerEvents = 'auto'; (document.getElementById('rw-ui') || document.body).appendChild(el); }
   const g = save.gains && report(save.gains);
   data = { ...stateOf(), save, perMin: g && g.minutes >= 5 ? g.perMin : 0 };
   render(data); el.style.display = 'flex'; GS.modalOpen = true; addEventListener('keydown', onKey, true);

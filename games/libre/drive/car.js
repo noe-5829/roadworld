@@ -52,7 +52,7 @@ export function createCar(ctx, world, fx) {
       if (veh) { ctx.scene.remove(veh.group); veh.dispose && veh.dispose(); }
       if (beams) beams.dispose();
       if (stuntHud) stuntHud.destroy(); if (tracker) tracker.dispose();
-      veh = createVehicle(ctx, { model: spec.model, style: 'lowpoly', color: spec.color, physics: 'realistic', detail: 'normal', halos: true, world: vworld });
+      veh = createVehicle(ctx, { model: spec.model, style: 'lowpoly', color: spec.color, physics: 'realistic', detail: 'normal', halos: true, world: vworld, breakdown: true });
       // Demande de Noé (21 et 22 déc.) : moins vite, facile à doser, comme dans Chaos Road (≈ 135 km/h sur route), Tab pour pousser fort.
       Object.assign(veh.P, { accel: 13, maxRoad: 38, maxOff: 30, brake: 36, steerRate: 2.0, steerFalloff: 30, latRoad: 8, latOff: 4.2 });
       Reflect.set(globalThis, '__rw', { veh });                           // outil de test (console) : __rw.veh.P.maxRoad *= 4 ; ne sert pas au jeu

@@ -218,3 +218,21 @@ Constaté en lisant (non testé) : `vehicle-world.js` relève le sol selon les t
 ## 27 déc. : zip de tout le travail non fusionné
 - Base `d581af5` (lot 96), inchangée sur GitHub. Zip cumulatif, détail dans son `LIVRAISON.md`.
 - Choix : scripts d'essai et demande périmée rangés dans `inacheve/` (ne pas fusionner) ; `precache.json` non touché.
+
+## 28 déc. : falaises et belvédères
+- `cliffs.js` (nouveau) : côte relevée de 14 m au plus sur ~16 % du rivage, dalles rocheuses en strates ; rien à moins de 18 m d'une route.
+- `viewpoints.js` (nouveau) : ~85 belvédères sur 144 carrés de 640 m, garde-corps solide.
+- Corrigé (`lod-fade.js`) : sous la pluie ou la neige, erreur de shader « vRwPos : redefinition » (les copies de fondu étaient greffées deux fois par `common/sky/surface.js`).
+- Code mort retiré (`shadeC`, `ridged`, `signTemplates`) ; demande `1-13-import-feux.md` réglée par le chef.
+- Qualité moyenne, midi, triangles par image (lot 102 → avec ce travail) : (201,200) 129 000 → 120 000 ; (599,-59) 81 000 → 117 000 ; (560,-10) 96 000 → 104 000 ; (302,-690) 95 000 → 101 000 ; (-714,-260) 97 000 → 105 000 ; (-1400,120) 123 000 → 120 000 ; (1400,-1350) 132 000 → 136 000.
+
+## 28 déc. : mission lot 99, tâche 1 (triangles)
+- 110 points (40 villages, champs, les 28 œufs de Pâques, côte, repères) × 4 directions, qualité moyenne, midi. Avant : 7 vues sur 440 au-dessus de 150 000 (max 189 000), toutes avec un train. Après : 0 (max 134 500 ; les trains passent à des heures aléatoires).
+- Trains forcés à côté de six points : 248 000 avant, 183 000 après (correctif trains de `docs/requests/1-13-trains-lourds.patch` + réglage ci-dessous).
+- `index.js`, `treeDistance` : quand le reste est déjà lourd devant (`OTHER_MAX`), le budget d'arbres détaillés baisse (au plus de moitié).
+- `check-pentes.mjs` : voir la tâche 3.
+
+## 28 déc. : tâche 3 (pentes au bord des routes)
+- `check-pentes.mjs` sur le lot 103 : marches de plusieurs mètres à certains carrefours de montagne ou de village, remblais jusqu'à 60°, chaussées penchées. Après correction : « OK » sur 3 500 m de rayon (38 500 points) ; à 7 000 m, 17 points restent sur un flanc de montagne naturel vers (-5496, 4234).
+- Causes : talus calculé sur la hauteur de route AVANT le raccord du carrefour ; talus limité à 80 m ; raccord de 31 m seulement ; aplatissement du village au milieu d'une montée.
+- `heightAt` : environ 0,9 µs de plus par appel (200 000 appels : 250 ms → 400 ms ici).

@@ -6,6 +6,12 @@
 <title>Road World · Libre</title>
 <link rel="preload" href="../../assets/fonts/Silkscreen-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../common/ui/base.css">
+<style>
+  /* Affiché dès la première image, avant les modules ; disparaît quand le noyau ajoute le canvas dans #app. */
+  body { background: var(--rw-menu-bg); }
+  #app:empty { display: flex; align-items: center; justify-content: center; }
+  #app:empty::after { content: "Chargement…"; color: var(--rw-ink); font-size: calc(var(--u) * 3); }
+</style>
 </head>
 <body data-theme="libre">
 <div id="app"></div>

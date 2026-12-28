@@ -1,6 +1,7 @@
 // Repères visibles de loin : moulins à vent, éoliennes, phares, châteaux d'eau et clochers. Positions tirées de la carte seule
 // (jamais de la cellule chargée en premier), pièces fixes cuites dans la géométrie des cellules (proches ET lointaines), ailes,
 // feux et faisceau de phare animés à part (createLandmarkLife).
+import { viewpointNear } from './viewpoints.js';
 import { template, box, cyl, gable, lin, shade } from './builder.js';
 import { heightAt } from './terrain.js';
 import { biomeAt, SEA } from './shape.js';
@@ -14,7 +15,7 @@ const GAP = 55;                                 // distance mini d'une route (le
 // ----- emplacements ------------------------------------------------------------------------------------------------
 const squares = new Map(), villages = new Map();
 const flat = (x, z, y, r, tol) => [[r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => Math.abs(heightAt(x + a, z + b) - y) <= tol);
-const clear = (x, z) => nearestRoad(x, z).d >= GAP && ![[0, 0], [70, 0], [-70, 0], [0, 70], [0, -70]].some(([a, b]) => settlementNear(x + a, z + b));
+const clear = (x, z) => nearestRoad(x, z).d >= GAP && !viewpointNear(x, z, 45) && ![[0, 0], [70, 0], [-70, 0], [0, 70], [0, -70]].some(([a, b]) => settlementNear(x + a, z + b));
 const item = (type, x, z, yaw = 0) => ({ type, x, z, y: heightAt(x, z), yaw, key: type + Math.round(x) + ',' + Math.round(z) });
 
 /** Tour à moins de 30 m de la mer, sur une côte basse. */

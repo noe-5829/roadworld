@@ -1,0 +1,163 @@
+{
+ "goofy": {
+  "commit": "d581af5",
+  "essais": [
+   {
+    "essai": "saut simple",
+    "ok": true,
+    "vol_s": 1.4,
+    "paye": 166,
+    "annonces": [
+     "Parfait",
+     "SÉRIE ×1.5",
+     "Saut · +130 $",
+     "Figure · +36 $"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "salto arrière",
+    "ok": true,
+    "vol_s": 1.4,
+    "paye": 878,
+    "annonces": [
+     "Saut en arrière+300",
+     "Saut en arrière",
+     "SÉRIE ×1.75",
+     "Saut · +473 $",
+     "Figure · +405 $"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "salto avant",
+    "ok": true,
+    "vol_s": 1.3,
+    "paye": 652,
+    "annonces": [
+     "Saut en avant+300",
+     "Saut en avant",
+     "saut $179 · tricks $473 · enchaîné ×0,8",
+     "SÉRIE ×2",
+     "Saut · +179 $",
+     "Figure · +473 $"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "tonneau",
+    "ok": true,
+    "vol_s": 1.1,
+    "paye": 1153,
+    "annonces": [
+     "Tonneau+250",
+     "Tonneau",
+     "SÉRIE ×2.25",
+     "Saut · +460 $",
+     "Figure · +450 $",
+     "Deux roues+120"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "vrille",
+    "ok": true,
+    "vol_s": 1.4,
+    "paye": 1109,
+    "annonces": [
+     "Vrille 180°+150",
+     "Vrille 180°",
+     "Vrille 360°",
+     "Parfait",
+     "SÉRIE ×2.75",
+     "Saut · +269 $"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "salto raté (à moitié)",
+    "ok": null,
+    "vol_s": 1.2,
+    "paye": 640,
+    "annonces": [
+     "Raté",
+     "Saut · +640 $"
+    ],
+    "detruite": false
+   }
+  ],
+  "erreurs": []
+ },
+ "libre": {
+  "commit": "d581af5",
+  "essais": [
+   {
+    "essai": "saut simple",
+    "ok": true,
+    "vol_s": 3.0,
+    "paye": 34,
+    "annonces": [
+     "Parfait"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "salto arrière",
+    "ok": true,
+    "vol_s": 3.2,
+    "paye": 55,
+    "annonces": [
+     "Saut en arrière+260",
+     "Saut en arrière",
+     "Parfait"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "salto avant",
+    "ok": true,
+    "vol_s": 3.2,
+    "paye": 52,
+    "annonces": [
+     "Saut en avant+260",
+     "Saut en avant"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "tonneau",
+    "ok": true,
+    "vol_s": 3.0,
+    "paye": 40,
+    "annonces": [
+     "Tonneau+200",
+     "Tonneau"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "vrille",
+    "ok": true,
+    "vol_s": 3.1,
+    "paye": 54,
+    "annonces": [
+     "Vrille 180°+120",
+     "Vrille 180°",
+     "Vrille 360°"
+    ],
+    "detruite": false
+   },
+   {
+    "essai": "salto raté (à moitié)",
+    "ok": null,
+    "vol_s": 3.1,
+    "paye": 32,
+    "annonces": [
+     "Raté"
+    ],
+    "detruite": false
+   }
+  ],
+  "erreurs": []
+ }
+}

@@ -3,6 +3,7 @@
 // Elles viennent par petits hameaux (le bruit lent le long de la route), tournées vers la route, et sont solides (colliders).
 // Sans les modèles (pas encore chargés), il n'y a pas de maison : les cellules se refont toutes seules à leur arrivée.
 import { placeModel } from './models/tree-lod.js';
+import { viewpointNear } from './viewpoints.js';
 import { heightAt } from './terrain.js';
 import { SEA, biomeAt } from './shape.js';
 import { hash2 } from './noise.js';
@@ -51,6 +52,7 @@ export function roadsideHouses(env) {
     else { z = roadZ(idx, t); x = t; const dz = roadZ(idx, t + 1) - roadZ(idx, t - 1), l = Math.hypot(2, dz); tx = 2 / l; tz = dz / l; }
     const off = (isHwy(idx) ? HWY_HALF : 3.3) + 16 + 18 * hash2(idx, k, 814), px = x + (-tz) * off * side, pz = z + tx * off * side;
     if (px < x0 + 6 || px >= x0 + cell - 6 || pz < z0 + 6 || pz >= z0 + cell - 6) return;
+    if (viewpointNear(px, pz, 30)) return;
     const y = heightAt(px, pz);
     if (y < SEA + 1.6 || flatLand(px, pz) < 0.5) return;
     const biome = biomeAt(px, pz, y), kind = kindFor(biome, hash2(idx, k, 815), village);

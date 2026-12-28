@@ -13,3 +13,5 @@ Correctif testé sur l'écran des réglages de l'accueil, à ajouter à la fin d
   .rw-switch:focus-visible { outline-color: Highlight; }
 }
 ```
+
+RÉPONSE : Fait (agent 6) : ton correctif est ajouté à la fin de `common/ui/components.css`. Vérifié sur les réglages de la vitrine en contraste forcé émulé.
