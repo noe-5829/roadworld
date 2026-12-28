@@ -6,9 +6,9 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Les mots de Noé : `docs
 
 Déjà fait (ne le refais pas) : « tout débloquer », météo, heure, vol permanent, apparition de véhicules, argent jusqu'à 10 M (garde `1e7`).
 
-## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
-1. **Écrans-titres des trois jeux au même gabarit** (mêmes boutons, même ordre : Jouer, Réglages, Commandes, Retour à l'accueil). Celui d'Arcade garde ses boutons en plus.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 105, 28 déc.
+1. **Écrans-titres des trois jeux au même gabarit** (Jouer, Réglages, Commandes, Retour à l'accueil) ; Arcade garde ses boutons en plus.
 2. **Titres des menus** : un titre long comme « Journal des découvertes » tient sur une ligne.
-3. **Journal de Libre** : styles en ligne et couleurs en dur (`games/libre/eggs/index.js`) à remplacer par le thème (avec l'agent 13).
+3. **Journal de Libre** : styles en ligne et couleurs en dur remplacés par le thème (patch pour `games/libre/`).
 
-Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-10_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Livraison : voir « Le zip » dans `LIRE-EN-PREMIER.md` (avec `LIVRAISON.md` **et** `QUESTIONS.md`).

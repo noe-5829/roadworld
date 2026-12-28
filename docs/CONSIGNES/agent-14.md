@@ -4,9 +4,9 @@
 
 Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Chaos Road reste sur son monde **v17** (`games/goofy/world/`) : ne le passe pas sur `common/world`.
 
-## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
-1. **Attroupement de police** : quand le joueur est à l'arrêt, les voitures ne doivent pas s'empiler ni attendre à 90 m sans rien faire.
-2. **1 et 2 étoiles** : arrêter sans tirer, y compris quand le joueur est arrêté dans sa voiture (si Noé dit oui, voir `docs/NOE/A-REPONDRE.md`).
-3. **Allègement** : vérifie ≤ 150 000 triangles et ≤ 100 appels en ville à 5 étoiles.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 105, 28 déc.
+1. **1 et 2 étoiles : arrêter sans tirer**, y compris quand le joueur est arrêté dans sa voiture : les agents viennent à la portière. (Choix retenu, fais-le.)
+2. **Attroupement** : les voitures de police ne s'empilent pas et n'attendent pas à 90 m.
+3. **Allègement** : ≤ 150 000 triangles (on est à 153 000) et ≤ 100 appels en ville à 5 étoiles.
 
-Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-14_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Livraison : voir « Le zip » dans `LIRE-EN-PREMIER.md` (avec `LIVRAISON.md` **et** `QUESTIONS.md`).
