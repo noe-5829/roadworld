@@ -16,7 +16,7 @@ export function createCarte(balades) {
   const pied = document.createElement('div');
   pied.style.cssText = 'display:flex;justify-content:space-between;gap:16px;padding-top:8px';
   const lieu = document.createElement('span'), aide = document.createElement('span');
-  aide.textContent = 'Clique pour choisir une destination · M ferme';
+  aide.textContent = 'Clique pour choisir une destination · M ou Échap ferme';
   pied.append(lieu, aide); boite.append(c, pied); document.body.appendChild(boite);
   const g = c.getContext('2d');
   const fond = document.createElement('canvas'); fond.width = fond.height = T;
@@ -68,8 +68,9 @@ export function createCarte(balades) {
     lieu.textContent = (BIOME_FR[biomeAt(cible.x, cible.z, h)] || '') + (b ? ' · destination à ' + Math.round(Math.hypot(cible.x - b.x, cible.z - b.z)) + ' m' : '');
   }
 
-  const fermer = () => { boite.style.display = 'none'; clearInterval(minuterie); };
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermer(); });   // ne pas couvrir le menu pause
+  // Échap ferme la carte sans ouvrir le menu pause par-dessus.
+  const touche = (e) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopImmediatePropagation(); fermer(); };
+  const fermer = () => { boite.style.display = 'none'; clearInterval(minuterie); window.removeEventListener('keydown', touche, true); };
   c.addEventListener('click', (e) => {
     const r = c.getBoundingClientRect();
     const x = monde((e.clientX - r.left) / r.width * T, pos.x), z = monde((e.clientY - r.top) / r.height * T, pos.z);
@@ -82,6 +83,7 @@ export function createCarte(balades) {
       if (boite.style.display !== 'none') { fermer(); return; }
       cible = p; pos = { x: p.x, z: p.z }; peindreFond(); dessiner(); boite.style.display = 'block';
       minuterie = setInterval(dessiner, 250);
+      window.addEventListener('keydown', touche, true);
     },
     fermer,
     get ouverte() { return boite.style.display !== 'none'; },

@@ -3674,7 +3674,7 @@
         invalidate();
       },
       pause() {
-        if (ctx2.paused || !ctx2.ui) return;
+        if (ctx2.paused || ctx2.noPause || !ctx2.ui) return;
         ctx2.paused = true;
         input.releaseAll();
         input.unlockPointer();
@@ -18759,6 +18759,7 @@ ${K.spin} vrille`);
     });
   }
   function showTitle() {
+    ctx.noPause = false;
     S.mode = "title";
     ctx.ui.hud.unmount();
     sky.setTime && 0;
@@ -18804,6 +18805,7 @@ ${K.spin} vrille`);
     S.eggs.reset();
   }
   function startRun() {
+    ctx.noPause = false;
     clearAll();
     S.destMark.clear();
     S.rescue.clear();
@@ -18846,6 +18848,7 @@ ${K.spin} vrille`);
   }
   function endRun() {
     S.mode = "over";
+    ctx.noPause = true;
     const r = S.run, record = r.score > S.save.best;
     if (record) S.save.best = r.score;
     S.save.stats.time += r.time;

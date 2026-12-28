@@ -164,6 +164,7 @@ function openMap() {
 
 // ---------------------------------------------------------------- flux
 function showTitle() {
+  ctx.noPause = false;
   S.mode = 'title'; ctx.ui.hud.unmount(); sky.setTime && 0;
   S.camFocus.x = START.x; S.camFocus.z = START.z;
   screens.showTitle({
@@ -185,6 +186,7 @@ function clearAll() {
 }
 
 function startRun() {
+  ctx.noPause = false;
   clearAll(); S.destMark.clear(); S.rescue.clear(); S.target.clear(); S.airdrop.clear(); S.ramps.clear(); S.arrest.clear(); S.protect = true; S.policeSeen = false; S.kills = []; S.mode = 'loading'; S.run = S.newRun(); S.items.repair = Math.max(1, Math.min(3, S.save.repairKits || 1));
   S.camFocus.x = START.x; S.camFocus.z = START.z; S.missions.resetRun(); secT = 0; lastAct = lastSlots = '';
   ctx.ui.loading.show('Chargement du monde…');
@@ -203,7 +205,7 @@ function beginPlay() {
 }
 
 function endRun() {
-  S.mode = 'over';
+  S.mode = 'over'; ctx.noPause = true;
   const r = S.run, record = r.score > S.save.best; if (record) S.save.best = r.score; S.save.stats.time += r.time;
   S.save.repairKits = Math.max(1, S.items.repair);
   ctx.save.set('p', S.save); ctx.save.flush && ctx.save.flush();

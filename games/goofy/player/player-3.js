@@ -59,6 +59,7 @@ const DEATH_TXT = { monster: ['Dévorée par un monstre', 'Dévoré par un monst
 export function killPlayer(kind) {
   if (GS.gameOver) return;
   GS.gameOver = true; GS.deathT = 0; deathKind = kind; GS.shopDirty = true;
+  window.dispatchEvent(new Event('goofy:mort'));       // ferme les panneaux ouverts : l'écran de fin reste seul devant
   if (GS.onFoot) {
     bleed(GS.P.x, GS.P.y + 0.9, GS.P.z, 0.45, GS.P.vx, GS.P.vz);
     GS.footFall();

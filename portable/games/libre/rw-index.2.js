@@ -3674,7 +3674,7 @@
         invalidate();
       },
       pause() {
-        if (ctx2.paused || !ctx2.ui) return;
+        if (ctx2.paused || ctx2.noPause || !ctx2.ui) return;
         ctx2.paused = true;
         input.releaseAll();
         input.unlockPointer();
@@ -23966,7 +23966,7 @@ ${K.spin} vrille`);
     const pied = document.createElement("div");
     pied.style.cssText = "display:flex;justify-content:space-between;gap:16px;padding-top:8px";
     const lieu = document.createElement("span"), aide = document.createElement("span");
-    aide.textContent = "Clique pour choisir une destination \xB7 M ferme";
+    aide.textContent = "Clique pour choisir une destination \xB7 M ou \xC9chap ferme";
     pied.append(lieu, aide);
     boite.append(c, pied);
     document.body.appendChild(boite);
@@ -24043,13 +24043,17 @@ ${K.spin} vrille`);
       const h2 = heightAt(cible.x, cible.z);
       lieu.textContent = (BIOME_FR[biomeAt(cible.x, cible.z, h2)] || "") + (b ? " \xB7 destination \xE0 " + Math.round(Math.hypot(cible.x - b.x, cible.z - b.z)) + " m" : "");
     }
+    const touche = (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      fermer();
+    };
     const fermer = () => {
       boite.style.display = "none";
       clearInterval(minuterie);
+      window.removeEventListener("keydown", touche, true);
     };
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") fermer();
-    });
     c.addEventListener("click", (e) => {
       const r = c.getBoundingClientRect();
       const x = monde((e.clientX - r.left) / r.width * T5, pos.x), z = monde((e.clientY - r.top) / r.height * T5, pos.z);
@@ -24072,6 +24076,7 @@ ${K.spin} vrille`);
         dessiner();
         boite.style.display = "block";
         minuterie = setInterval(dessiner, 250);
+        window.addEventListener("keydown", touche, true);
       },
       fermer,
       get ouverte() {

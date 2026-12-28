@@ -109,6 +109,7 @@ function openGarage() { if (GS.started && !GS.gameOver && GS.onFoot) { showHint(
 function closeGarage() { gar.hidden = true; GS.modalOpen = false; }
 GS.toggleGarage = () => (gar.hidden ? openGarage() : closeGarage());
 $('gar-close').onclick = closeGarage;
+addEventListener('goofy:mort', () => { if (!gar.hidden) closeGarage(); });
 addEventListener('keydown', e => {                      // en capture : le garage prend les touches tant qu'il est ouvert
   if (gar.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = (e.key || '').toLowerCase();

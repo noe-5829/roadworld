@@ -2172,7 +2172,7 @@
     function applyAll() {
       for (const k in values) APPLY[k] && APPLY[k](values[k]);
     }
-    const onKey2 = (e2) => {
+    const onKey3 = (e2) => {
       if ((e2.key === "h" || e2.key === "H") && layout2 === "goofy" && !/INPUT|TEXTAREA/.test(e2.target.tagName) && !e2.metaKey && !e2.ctrlKey) api.panel();
     };
     const api = {
@@ -2184,7 +2184,7 @@
         refs = {};
         el7 = h("div", { class: "rw-hud hud--" + layout2 }, BUILD[layout2]());
         root().appendChild(el7);
-        addEventListener("keydown", onKey2);
+        addEventListener("keydown", onKey3);
         applyAll();
       },
       /** Pose une valeur : score cash timer wanted health speed ammo slots minimap action (+ nitro hint biome counters help). */
@@ -2198,7 +2198,7 @@
           clearInterval(minimapTimer);
           minimapTimer = 0;
         }
-        removeEventListener("keydown", onKey2);
+        removeEventListener("keydown", onKey3);
         if (el7) el7.remove();
         el7 = null;
         refs = {};
@@ -2288,16 +2288,16 @@
       const overlay = h("div", { class: "rw-screen rw-dim" }, card);
       const close3 = () => {
         overlay.remove();
-        removeEventListener("keydown", onKey2, true);
+        removeEventListener("keydown", onKey3, true);
         prevFocus && prevFocus.focus && prevFocus.focus();
       };
-      const onKey2 = (e2) => {
+      const onKey3 = (e2) => {
         if (e2.key === "Escape" && dismissable) {
           e2.stopPropagation();
           close3();
         }
       };
-      addEventListener("keydown", onKey2, true);
+      addEventListener("keydown", onKey3, true);
       if (tone === "bad") card.classList.add("rw-modal--bad");
       if (title) card.appendChild(h("h2", { class: "rw-title" }, tone === "bad" ? h("span", { class: "rw-ico-lg", html: icon("cross") }) : null, title));
       if (bodyNode) card.appendChild(bodyNode);
@@ -2573,7 +2573,7 @@
     return h("div", { class: "rw-stats" }, mk("engine", stats.engine), mk("shield", stats.armor), mk("heart", stats.health));
   }
   function createCard() {
-    let el7 = null, cols = [], opts = null, index = 0, onKey2 = null;
+    let el7 = null, cols = [], opts = null, index = 0, onKey3 = null;
     function build3() {
       clear(el7);
       cols = [];
@@ -2624,7 +2624,7 @@
         }, { passive: false });
         root().appendChild(el7);
         build3();
-        onKey2 = (e2) => {
+        onKey3 = (e2) => {
           if (e2.key === "ArrowRight" || e2.key === "d") select(index + 1, true);
           else if (e2.key === "ArrowLeft" || e2.key === "q") select(index - 1, true);
           else if (e2.key === "Enter" && e2.target.classList && e2.target.classList.contains("rw-fiches-back")) return;
@@ -2635,7 +2635,7 @@
           else return;
           e2.stopPropagation();
         };
-        addEventListener("keydown", onKey2, true);
+        addEventListener("keydown", onKey3, true);
         return this;
       },
       select: (i) => select(i, true),
@@ -2646,8 +2646,8 @@
         }
       },
       close() {
-        if (onKey2) removeEventListener("keydown", onKey2, true);
-        onKey2 = null;
+        if (onKey3) removeEventListener("keydown", onKey3, true);
+        onKey3 = null;
         if (el7) el7.remove();
         el7 = null;
       }
@@ -3135,7 +3135,7 @@
 
   // common/ui/garage.js
   function createGarage() {
-    let el7 = null, opts = null, index = 0, items2 = [], onKey2 = null, onWheel = null;
+    let el7 = null, opts = null, index = 0, items2 = [], onKey3 = null, onWheel = null;
     const R2 = {};
     function thumb(it) {
       const t = it.thumb;
@@ -3257,7 +3257,7 @@
         refresh();
         opts.onSelect && opts.onSelect(items2[index], index);
         R2.ready = true;
-        onKey2 = (e2) => {
+        onKey3 = (e2) => {
           if (e2.target && e2.target.closest && e2.target.closest(".rw-modal")) return;
           const k = e2.key;
           if (k === "ArrowDown" || k === "s") select(index + 1);
@@ -3268,7 +3268,7 @@
           e2.preventDefault();
           e2.stopPropagation();
         };
-        addEventListener("keydown", onKey2, true);
+        addEventListener("keydown", onKey3, true);
         let wheelLock = 0;
         onWheel = (e2) => {
           const t = performance.now();
@@ -3290,8 +3290,8 @@
         refresh();
       },
       close() {
-        if (onKey2) removeEventListener("keydown", onKey2, true);
-        onKey2 = null;
+        if (onKey3) removeEventListener("keydown", onKey3, true);
+        onKey3 = null;
         if (el7) el7.remove();
         el7 = null;
       },
@@ -3640,7 +3640,7 @@
         invalidate();
       },
       pause() {
-        if (ctx3.paused || !ctx3.ui) return;
+        if (ctx3.paused || ctx3.noPause || !ctx3.ui) return;
         ctx3.paused = true;
         input.releaseAll();
         input.unlockPointer();
@@ -22242,6 +22242,7 @@ ${K2.spin} vrille`);
     GS.deathT = 0;
     deathKind = kind;
     GS.shopDirty = true;
+    window.dispatchEvent(new Event("goofy:mort"));
     if (GS.onFoot) {
       bleed(GS.P.x, GS.P.y + 0.9, GS.P.z, 0.45, GS.P.vx, GS.P.vz);
       GS.footFall();
@@ -25589,8 +25590,8 @@ ${K2.spin} vrille`);
   // games/goofy/economy/bilan-game.js
   function render(st) {
     el4.textContent = "";
-    const box3 = h3("div", "background:var(--rw-night,#2b1d33);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-accent,#b794ff);padding:18px 22px;width:min(620px,92vw);max-height:90vh;overflow:auto;font-size:14px;line-height:1.5");
-    const title = (t) => box3.appendChild(h3("div", "margin:12px 0 6px;font-size:18px;color:var(--rw-accent,#b794ff)", t));
+    const box3 = h3("div", "background:var(--rw-night,#2b1d33);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-accent,#b794ff);padding:18px 22px;width:min(620px,92vw);max-height:90vh;overflow:auto;font-size:clamp(11px,1.9vh,14px);line-height:1.4");
+    const title = (t) => box3.appendChild(h3("div", "margin:12px 0 6px;font-size:1.28em;color:var(--rw-accent,#b794ff)", t));
     title("Prochain objectif");
     const g = nextGoal(st);
     if (!g) box3.appendChild(h3("div", "", "Tout est \xE0 toi. Bravo !"));
@@ -25612,8 +25613,14 @@ ${K2.spin} vrille`);
       grid.appendChild(h3("span", "", k));
       grid.appendChild(h3("span", "text-align:right", v));
     }
-    box3.appendChild(h3("div", "margin-top:12px;opacity:.8", "Touche B pour fermer"));
+    box3.appendChild(h3("div", "margin-top:12px;opacity:.8", "B ou \xC9chap pour fermer"));
     el4.appendChild(box3);
+  }
+  function onKey(e2) {
+    if (e2.key !== "Escape" && e2.key !== "p") return;
+    e2.preventDefault();
+    e2.stopImmediatePropagation();
+    close();
   }
   function updateBilan(stateOf) {
     if (!host.ctx.input.pressed("bilan")) return;
@@ -25632,6 +25639,7 @@ ${K2.spin} vrille`);
     render(data);
     el4.style.display = "flex";
     GS.modalOpen = true;
+    addEventListener("keydown", onKey, true);
   }
   var el4, data, h3, close;
   var init_bilan_game = __esm({
@@ -25652,11 +25660,10 @@ ${K2.spin} vrille`);
         if (el4 && el4.style.display !== "none") {
           el4.style.display = "none";
           GS.modalOpen = false;
+          removeEventListener("keydown", onKey, true);
         }
       };
-      setInterval(() => {
-        if (GS.gameOver) close();
-      }, 250);
+      addEventListener("goofy:mort", close);
     }
   });
 
@@ -26161,6 +26168,9 @@ ${K2.spin} vrille`);
       list = $("gar-list");
       GS.toggleGarage = () => gar.hidden ? openGarage() : closeGarage();
       $("gar-close").onclick = closeGarage;
+      addEventListener("goofy:mort", () => {
+        if (!gar.hidden) closeGarage();
+      });
       addEventListener("keydown", (e2) => {
         if (gar.hidden || e2.metaKey || e2.ctrlKey || e2.altKey) return;
         const k = (e2.key || "").toLowerCase();
@@ -26662,7 +26672,7 @@ ${K2.spin} vrille`);
     $2("ch-close").onclick = close2;
     paint3();
   }
-  function onKey(e2) {
+  function onKey2(e2) {
     if (e2.key !== "Escape" && e2.key !== "p") return;
     e2.preventDefault();
     e2.stopImmediatePropagation();
@@ -26676,14 +26686,14 @@ ${K2.spin} vrille`);
     back = document.activeElement;
     panel.hidden = false;
     GS.modalOpen = true;
-    addEventListener("keydown", onKey, true);
+    addEventListener("keydown", onKey2, true);
     setTab("joueur");
     tabs[0].focus({ preventScroll: true });
   }
   function close2() {
     panel.hidden = true;
     GS.modalOpen = false;
-    removeEventListener("keydown", onKey, true);
+    removeEventListener("keydown", onKey2, true);
     if (back && back.isConnected) back.focus({ preventScroll: true });
   }
   var $2, fmt7, panel, built, press, TABS2, tabs, body, back;
@@ -26703,6 +26713,9 @@ ${K2.spin} vrille`);
       tabs = [];
       body = null;
       back = null;
+      addEventListener("goofy:mort", () => {
+        if (!panel.hidden) close2();
+      });
       GS.openCheats = open;
       {
         const sv = host.ctx.save, imp = sv.import.bind(sv);
