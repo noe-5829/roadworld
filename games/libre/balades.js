@@ -52,7 +52,13 @@ export function createBalades(ctx, world) {
     aller(x, z) { vue = null; but = { x, z, gain: 0 }; halo.position.set(x, 100, z); halo.visible = true; },
     /** Renvoie le gain à l'arrivée (voiture presque arrêtée dans le halo), sinon 0. */
     arrivee(p, vitesse, enVoiture) {
-      if (!but || !enVoiture || Math.abs(vitesse) > 3 || Math.hypot(p.x - but.x, p.z - but.z) > 8) return 0;
+      if (!but || !enVoiture) return 0;
+      const d = Math.hypot(p.x - but.x, p.z - but.z);
+      if (!but.gain) {                 // destination de la carte : passer à côté suffit
+        if (d < 15) { but = null; halo.visible = false; ctx.ui.toast('Tu es arrivé à destination', { kind: 'info', duration: 3000 }); }
+        return 0;
+      }
+      if (Math.abs(vitesse) > 3 || d > 8) return 0;
       const g = but.gain; but = null; halo.visible = false; return g;
     },
     texte(p) { if (vue) return 'Point de vue : ' + Math.round(Math.hypot(p.x - vue.x, p.z - vue.z)) + ' m · P photo · V annuler'; return but ? (but.gain ? 'Livraison : ' : 'Destination : ') + Math.round(Math.hypot(p.x - but.x, p.z - but.z)) + ' m · arrête-toi à l’arrivée · L annuler' : ''; },

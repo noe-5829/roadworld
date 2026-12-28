@@ -264,7 +264,7 @@ export default defineGame({
       if (i.pressed('carte')) carte.basculer(vs);
       if (i.pressed('journal')) hud.openJournal();
       if (i.pressed('garage')) hud.openGarage(cur);
-      if (i.pressed('shop')) hud.openShop(shop);
+      if (i.pressed('shop')) ctx.ui.shop.show({ ...shopContent(), refresh: shopContent });   // même boutique que le menu Échap
     }
     if (!dead && !photoOn) {
       if (i.pressed('voler') && mode === 'car') { flying = !flying; if (flying) cruise = false; ctx.ui.toast(flying ? 'Vol : Z/S vitesse, Espace monter, X descendre. E pour atterrir. (Pas d\'argent en vol.)' : 'Atterrissage', { kind: 'info', duration: 2200 }); }

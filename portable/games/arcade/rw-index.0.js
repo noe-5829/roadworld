@@ -2313,7 +2313,7 @@
       card.appendChild(bar);
       arrowNav(card);
       root().appendChild(overlay);
-      (bar.firstChild || card).focus();
+      (bar.firstChild || card).focus({ preventScroll: true });
       return { close, el: overlay };
     }
     const kindClass = (k) => k === "danger" ? "rw-btn--danger" : k === "secondary" ? "rw-btn--secondary" : k === "good" ? "rw-btn--good" : "";
