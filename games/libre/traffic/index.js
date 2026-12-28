@@ -45,7 +45,7 @@ export function createTraffic(ctx, world) {
   }
   const remove = (i) => { const c = cars[i]; ctx.scene.remove(c.v.group); c.v.dispose && c.v.dispose(); cars.splice(i, 1); };
 
-  /** pl : voiture du joueur { state, ram } ; night : 0..1. */
+  /** pl : voiture du joueur { state } ; night : 0..1. Les chocs sont gérés par vehicleCollisions (game.js). */
   api.update = (dt, pl, night) => {
     player = pl;
     const tier = ctx.perf.tier, target = Math.max(0, Math.round(Math.min(tier.maxCars || 6, 10) * thin)), ps = pl.state;
@@ -78,13 +78,6 @@ export function createTraffic(ctx, world) {
         const diff = tv - s.speed;
         c.v.step(dt, { throttle: diff > 0 ? Math.min(1, diff * 0.3) : 0, steer: Math.max(-1, Math.min(1, -err * 1.8)), brake: red < 7 && s.speed > 0.3 ? 0.7 : diff < -1.5 ? Math.min(1, -diff * 0.15) : 0, handbrake: red < 7 && Math.abs(s.speed) <= 0.3, nitro: false, jump: false });
         c.v.setHeadlights(night > 0.45);
-      }
-      // choc avec la voiture du joueur : deux disques de 1,9 m
-      const dx = ps.x - s.x, dz = ps.z - s.z, dd = Math.hypot(dx, dz);
-      if (dd < 3.8 && dd > 0.01) {
-        const nx = dx / dd, nz = dz / dd, rel = (ps.vx - s.vx) * -nx + (ps.vz - s.vz) * -nz;
-        if (rel > 1) { const pt = { x: s.x + nx * 1.9, y: s.y + 0.6, z: s.z + nz * 1.9 }; pl.ram(c.v, pt, { x: nx, y: 0, z: nz }, rel); }
-        const push = (3.8 - dd) * 0.5; ps.x += nx * push; ps.z += nz * push; s.x -= nx * push; s.z -= nz * push;
       }
     }
   };

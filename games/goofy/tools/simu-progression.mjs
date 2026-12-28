@@ -5,10 +5,12 @@ import { listVehicles } from '../../../common/vehicles/index.js';
 import { EQUIP_PRICE as E, LEVEL_AT, TIER_LEVEL, rewardK, stepCost, tierIdOf, vehiclePrice } from '../economy/prices.js';
 const levelOf = p => { let l = 1; for (let i = 1; i < LEVEL_AT.length; i++) if (p >= LEVEL_AT[i]) l = i + 1; return l; };
 const fmt = n => Math.round(n).toLocaleString('fr-FR');
+// Le bonus de niveau ne s'applique qu'aux monstres, dinosaures et missions (≈ 20 % des gains mesurés par le robot), pas à la route ni à la police.
+const K_SHARE = 0.2;
 const hm = m => m < 90 ? Math.round(m) + ' min' : Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0');
 function timeFor(cum, g) {                                   // minutes pour avoir gagné `cum` $ au total
   let t = 0, p = 0;
-  while (p < cum) { const l = levelOf(p), next = l < LEVEL_AT.length ? Math.min(cum, LEVEL_AT[l]) : cum; t += (next - p) / (g * rewardK(l)); p = next; }
+  while (p < cum) { const l = levelOf(p), next = l < LEVEL_AT.length ? Math.min(cum, LEVEL_AT[l]) : cum; t += (next - p) / (g * (1 + K_SHARE * (rewardK(l) - 1))); p = next; }
   return t;
 }
 const cars = listVehicles().filter(f => f.id !== 'evolution');
@@ -20,7 +22,7 @@ const eq = (nom, k) => ({ nom, prix: E[k] });
 const C = pick('common', 4), R = pick('rare', 4), P = pick('epic', 4), M = pick('mythic', 2), L = pick('legendary', 2);
 const PATH = [up(0), car(C[0]), eq('blindage', 'armor'), car(C[1]), up(1), car(C[2]), car(C[3]), eq('mitrailleuse', 'mg'), car(R[0]), car(R[1]), up(2), car(R[2]), car(R[3]),
   eq('moteur renforcé', 'engine'), car(P[0]), car(P[1]), car(P[2]), car(P[3]), eq('lance-roquettes', 'rocket'), car(M[0]), car(M[M.length - 1]), car(L[0]), car(L[L.length - 1]), eq('canon automatique', 'cannon'), eq('Bolide X', 'lev')];
-const gs = process.argv.slice(2).map(Number).filter(Boolean); if (!gs.length) gs.push(2000, 1000, 4000);
+const gs = process.argv.slice(2).map(Number).filter(Boolean); if (!gs.length) gs.push(1900, 1400, 2800);           // robot joueur du 28 déc. : moyenne, partie basse, partie haute
 for (const g of gs) {
   console.log('=== Gain au niveau 1 : ' + fmt(g) + ' $/min ===');
   let cum = 0, lastCar = 0; const gaps = [];

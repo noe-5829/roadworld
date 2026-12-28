@@ -32,7 +32,7 @@ export function createVillagers(ctx) {
       if (Math.abs(a) < 14 && line === 0) continue;                                    // pas au carrefour central
       const x = vertical ? s.x + line + side * (HWY_HALF - 1.1) : s.x + a, z = vertical ? s.z + a : s.z + line + side * (HWY_HALF - 1.1);
       try {
-        const pk = picker.next(), v = createVehicle(ctx, { model: pk.model, style: 'lowpoly', color: pk.color, physics: 'realistic', detail: 'low' });
+        const pk = picker.next(), v = createVehicle(ctx, { model: pk.model, style: 'lowpoly', color: pk.color, physics: 'realistic', detail: 'low', collide: false });   // garées : bloquées par blocked(), hors du registre des collisions
         v.group.position.set(x, heightAt(x, z), z); v.group.rotation.y = vertical ? (prnd() < 0.5 ? 0 : Math.PI) : (prnd() < 0.5 ? Math.PI / 2 : -Math.PI / 2);
         v.setHeadlights && v.setHeadlights(false); ctx.scene.add(v.group); parked.push({ v, x, z }); parkedCount++;
       } catch (e) { break; }

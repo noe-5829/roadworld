@@ -65,7 +65,7 @@ export async function boot(loadGame, opts = {}) {
   renderer.setSize(innerWidth, innerHeight, false);
 
   // --- Services ---
-  const perf = createPerf(renderer, settings, events, { forceQuality, startTier: gpu.tier });
+  const perf = createPerf(renderer, settings, events, { forceQuality, startTier: gpu.tier, gpuName: gpu.renderer });
   let loader = null;
   const audio = createAudio(settings, events, { getBuffer: (id) => loader && loader.get(id) });
   const origin = createOrigin(events);

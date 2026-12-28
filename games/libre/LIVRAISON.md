@@ -62,3 +62,5 @@ Vérifié en rendu logiciel : clic sur une petite route, trajet affiché, arriv�
 Limites : le trajet suit le quadrillage sans chercher le plus court ; pas de guidage à chaque carrefour dans le monde (mât et distance seulement) ; pas d'essai au volant.
 
 **Tâche 2 (boutique et garage)** : la touche B ouvre la boutique commune (celle du menu Échap) ; le garage (G) reprend ses lignes et boutons. Vérifié : ouverture des deux, un achat (5000 $ → 4880 $). Changement de véhicule et de couleur non essayé.
+
+**Tâche 3 (stations-service)** : `stations.js`, un atelier (OpenBarn) tous les 1400 m au bord des grandes routes, K répare (payant).

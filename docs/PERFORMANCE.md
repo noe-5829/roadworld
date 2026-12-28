@@ -146,3 +146,21 @@ Trois paliers existent (`common/core/perf.js`), choisis d'après la carte graphi
 | Chaos Road | ≈ 113 k | ≈ 140 k | ≈ 153 k |
 | Arcade | ≈ 10 k | ≈ 11 k | ≈ 11 k |
 La végétation fait l'essentiel de l'écart dans Libre (voir `docs/requests/9-1-arbres-lointains-libre.md`). La fluidité réelle sur un PC de bureautique n'est **pas** mesurée : il faut la machine. `profil-auto.py --palier medium|high` surveille maintenant les autres paliers.
+
+## Palier automatique sur PC faible (agent 9, 28 déc.)
+Vérifié en simulant le nom de la carte dans Libre : UHD 620 et GT 730 → `low` (≈ 120 k triangles), Apple M1 → `high` (≈ 850 k). Le jeu ne remonte jamais de palier tout seul.
+Correctif proposé (`docs/requests/9-1-palier-pc-faible.patch`, `common/core/`) : petites cartes dédiées (GT 2xx à 7xx, 210, NVS, Radeon HD/R5) → `low` ; GT 1030, MX, Quadro d'entrée et Radeon intégrés récents (680M, 780M…) → `medium` ; après 20 s, un PC encore trop lent descend de palier et le jeu s'en souvient 7 jours ; choisir de nouveau « auto » efface ce souvenir.
+Limite : dans Libre, le monde est construit avec le palier du démarrage ; une baisse en cours de partie ne l'allège qu'au lancement suivant. Seuils non essayés sur de vraies machines.
+
+## Saccades (agent 9, 28 déc.)
+Mesure : durée des images en roulant 45 s au turbo, dessin neutralisé (travail JavaScript seul), palier `high`.
+Cause principale dans Libre : la construction d'une cellule (`common/world/cell.js`) enchaîne végétation, tri par quarts et géométrie sans pause. `docs/requests/9-1-saccades-cellules.patch` ajoute 7 `yield`.
+| trois lancements | pire image | images > 100 ms | images > 50 ms |
+|---|---|---|---|
+| avant | 300 / 1566 / 383 ms | 11 / 18 / 10 | 13 / 24 / 14 |
+| avec pauses | 217 / 200 / 317 ms | 6 / 12 / 10 | 19 / 25 / 23 |
+Les longs gels sont raccourcis, pas supprimés (plus d'images moyennes, c'est le travail étalé). Restent des étapes de 40 à 105 ms d'un seul tenant et la création des voitures du trafic (`createVehicle`). Chaos Road : nettement moins touché (pire ≈ 110 ms). Non isolés : l'arrivée en ville, le changement de biome et la poursuite.
+
+## Chargement après le lot 105 (agent 9, 28 déc., mesuré sur 8c14288)
+Cache vide, gzip, jusqu'à la voiture en scène. À 4 Mbit/s et 100 ms : Libre 7,5 à 7,7 s, Chaos Road 7,2 à 7,8 s, Arcade 5,8 à 6,2 s. À 10 Mbit/s et 60 ms : 5,4 s, 4,5 s, 4,5 s. Objectif ≤ 10 s tenu. La machine de test fait varier les temps d'environ 1,5 s d'un jour à l'autre.
+Environ 1 Mo mais 160 à 196 fichiers avant de jouer : sur une connexion lente, c'est surtout le nombre d'allers-retours qui compte.

@@ -277,7 +277,7 @@ GS.garage = () => {
         stats: norm(raw(f, lv, eq)), statsNext: lv >= STEP_MAX ? undefined : norm(raw(f, lv + 1, eq)) };
     }),
     equipment: EQUIP.map(e => { const it = SHOP.find(s => s.n === e.shop), g = it && it.gate ? it.gate() : ''; return { id: e.id, name: e.shop, icon: e.icon, price: it ? (typeof it.cost === 'function' ? it.cost() : it.cost) : 0, owned: !!hasEq(e.id), equipped: !!hasEq(e.id), effect: garageEffect(e), note: !hasEq(e.id) && g ? String(g) : '' }; })
-      .concat(WEAPONS.map(w => ({ id: w.id, name: w.name, icon: w.icon, price: w.price, owned: ownsWeapon(w.id), equipped: (save.weapons || {}).cur === w.id, effect: { power: 5 * w.power }, note: !ownsWeapon(w.id) && GS.level < w.level ? 'Niveau ' + w.level : '' }))),
+      .concat(WEAPONS.map(w => ({ id: w.id, name: w.name, icon: w.icon, price: w.price, owned: ownsWeapon(w.id), equipped: w.passive ? ownsWeapon(w.id) && !((save.weapons || {}).off || []).includes(w.id) : (save.weapons || {}).cur === w.id, effect: { power: 5 * w.power }, note: !ownsWeapon(w.id) && GS.level < w.level ? 'Niveau ' + w.level : '' }))),
   });
   return {
     ...view(),

@@ -8,6 +8,15 @@ const TIERS = {
   high:   { pixelRatio: 1.5,  shadowMapSize: 2048, shadowDistance: 130, viewDistance: 800, density: 1,    particles: 1,   maxCars: 22, maxPeople: 30 },
 };
 const MIN_SCALE = 0.6;
+// Palier appris : quand le jeu a dû descendre, on s'en souvient 7 jours (même carte graphique), sinon il retombait dans le même piège à chaque lancement.
+const CLE_APPRIS = 'rw-palier-appris', DUREE_APPRIS = 7 * 864e5, DELAI_APPRENTISSAGE = 20000;   // les à-coups du chargement ne comptent pas
+function lireAppris(gpu) {
+  try { const m = JSON.parse(localStorage.getItem(CLE_APPRIS)); if (m && m.gpu === gpu && Date.now() - m.quand < DUREE_APPRIS && ORDER.includes(m.tier)) return m.tier; } catch { /* pas de stockage */ }
+  return null;
+}
+function noterAppris(gpu, tier) {
+  try { if (tier) localStorage.setItem(CLE_APPRIS, JSON.stringify({ gpu, tier, quand: Date.now() })); else localStorage.removeItem(CLE_APPRIS); } catch { /* pas de stockage */ }
+}
 
 /**
  * @param {THREE.WebGLRenderer} renderer
@@ -17,7 +26,9 @@ const MIN_SCALE = 0.6;
  */
 export function createPerf(renderer, settings, events, opts = {}) {
   const forced = ORDER.includes(opts.forceQuality) ? opts.forceQuality : null;
-  const startTier = ORDER.includes(opts.startTier) ? opts.startTier : 'medium';
+  const detected = ORDER.includes(opts.startTier) ? opts.startTier : 'medium';
+  const gpuName = opts.gpuName || '', appris = lireAppris(gpuName);
+  let startTier = appris && ORDER.indexOf(appris) < ORDER.indexOf(detected) ? appris : detected, age = 0;
   let setting = settings.get('quality');
   let auto = !forced && setting === 'auto';
   let quality = forced || (auto ? startTier : (ORDER.includes(setting) ? setting : startTier));
@@ -39,6 +50,7 @@ export function createPerf(renderer, settings, events, opts = {}) {
   /** Applique une qualité sans toucher aux réglages (appelée par setQuality et quand les réglages changent de l'extérieur). */
   function applyQuality(q) {
     auto = q === 'auto';
+    if (auto) { startTier = detected; noterAppris(gpuName, null); }   // le joueur redemande « auto » : on réessaie le palier détecté
     quality = auto ? startTier : q;
     scale = 1; ceiling = 1; slow = fast = 0;
     apply();
@@ -75,7 +87,7 @@ export function createPerf(renderer, settings, events, opts = {}) {
       if (dtMs > 100) dtMs = 100;                  // un à-coup isolé (compilation, ramasse-miettes) ne doit pas faire baisser la résolution
       ema += (dtMs - ema) * 0.05;
       stats.frameMs = ema; stats.fps = 1000 / ema;
-      sinceRise += dtMs;
+      sinceRise += dtMs; age += dtMs;
       if (!auto) return;
       if (ema > targetMs * 1.3) { slow += dtMs; fast = 0; }
       else if (ema < targetMs * 1.12) { fast += dtMs; slow = 0; }
@@ -86,8 +98,9 @@ export function createPerf(renderer, settings, events, opts = {}) {
           scale = Math.max(MIN_SCALE, scale - 0.1);
           if (sinceRise < 8000) ceiling = Math.max(MIN_SCALE, scale);      // on venait de remonter : ce niveau est le bon
           apply();
-        } else if (quality !== 'low') {                                    // déjà au minimum de résolution : on descend d'un palier
+        } else if (quality !== 'low' && age > DELAI_APPRENTISSAGE) {   // pendant le chargement, seule la résolution baisse                                    // déjà au minimum de résolution : on descend d'un palier
           quality = ORDER[ORDER.indexOf(quality) - 1]; scale = 0.85; ceiling = 1;
+          noterAppris(gpuName, quality);
           apply(); events.emit('perf:quality', { quality, tier: api.tier });
         }
       } else if (fast > 10000 && scale < ceiling - 0.001) {

@@ -1,5 +1,6 @@
 // Groupe de modules (68-cannon.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS } from '../engine/shared.js';
+import { syncExtras, tickExtras } from './extra.js';
 import { GOOFY } from '../config.js';
 import { crunch, gunshot } from '../audio/audio.js';
 import { ents, hurtEnt } from '../bosses/bosses.js';
@@ -176,6 +177,7 @@ function cnMissiles(dt) {
 
 // ---------- une image ----------
 export function updateCannon(dt) {
+  tickExtras(dt);                                          // pointes et canon lourd (cannon/extra.js)
   const has = GS.cannonOn || GS.levOn;
   turret.visible = has && !GS.carBurnt && !(GS.camMode === 0 && !GS.onFoot);
   if (!has || !GS.started) return;
@@ -207,6 +209,7 @@ export function updateCannon(dt) {
   }
 }
 export function syncCannon(ox, oz) {
+  syncExtras(ox, oz);
   for (const q of missiles) {
     q.m.visible = q.on;
     if (q.on) { q.m.position.set(q.x - ox, q.y, q.z - oz); q.m.lookAt(q.x + q.dx - ox, q.y + q.dy, q.z + q.dz - oz); }

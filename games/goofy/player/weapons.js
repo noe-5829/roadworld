@@ -5,6 +5,7 @@
 import { GS, host } from '../engine/shared.js';
 import { crunch } from '../audio/audio.js';
 import { EQUIP_PRICE } from '../economy/prices.js';
+import { EXTRA } from '../cannon/extra.js';
 import { ents, hurtEnt } from '../bosses/bosses.js';
 import { smoke } from '../fx/fx.js';
 import { cops, hurtCop, hurtOfficer, officers } from '../police/police.js';
@@ -69,6 +70,7 @@ function stepRockets(dt) {
 export const WEAPONS = [
   { id: 'mg', name: 'Mitrailleuse', icon: 'fire', price: EQUIP_PRICE.mg, level: 3, rate: 11, max: 100, regen: 18, shoot: shootMG, power: 1 },
   { id: 'rocket', name: 'Lance-roquettes', icon: 'fire', price: EQUIP_PRICE.rocket, level: 5, rate: 0.8, max: 6, regen: 0.3, shoot: shootRocket, power: 3 },
+  ...EXTRA,                                                  // pointes (toujours actives) et canon lourd : cannon/extra.js
 ];
 export const byId = id => WEAPONS.find(w => w.id === id);
 const inv = () => save.weapons || (save.weapons = { owned: [], cur: '' });
@@ -77,23 +79,24 @@ const ammo = {};                                              // réserve couran
 let cool = 0, idle = 1, el = null, shown = '';
 
 export function selectWeapon(id) {
-  if (!ownsWeapon(id)) return false;
+  if (!ownsWeapon(id) || byId(id).passive) return false;
   inv().cur = id; GS.saveSoon(); showHint(byId(id).name + ' · G pour tirer, T pour changer', 1800); return true;
 }
 export function toggleWeapon(id) {                             // bouton du garage : « Équiper » / « Retirer »
   if (!ownsWeapon(id)) return false;
+  if (byId(id).passive) { const off = inv().off || (inv().off = []), i = off.indexOf(id); if (i < 0) off.push(id); else off.splice(i, 1); GS.saveSoon(); return true; }
   if (inv().cur !== id) return selectWeapon(id);
   inv().cur = ''; GS.saveSoon(); return true;
 }
 export function giveWeapon(id) {                              // sans paiement (triche)
   if (!byId(id) || ownsWeapon(id)) return false;
-  inv().owned.push(id); inv().cur = id; GS.saveSoon(); return true;
+  inv().owned.push(id); if (!byId(id).passive) inv().cur = id; GS.saveSoon(); return true;
 }
 export function buyWeapon(id) {
   const w = byId(id); if (!w || ownsWeapon(id)) return false;
   if (GS.level < w.level) { host.ctx.ui.toast('Niveau ' + w.level + ' requis', { kind: 'bad', duration: 1400 }); return false; }
   if (GS.money < w.price) { host.ctx.ui.toast('Il faut ' + w.price.toLocaleString('fr-FR') + ' $', { kind: 'bad', duration: 1400 }); return false; }
-  GS.money -= w.price; GS.setMoney(); giveWeapon(id); host.ctx.ui.toast(w.name + ' installée · G pour tirer', { kind: 'good', duration: 2400 }); return true;
+  GS.money -= w.price; GS.setMoney(); giveWeapon(id); host.ctx.ui.toast(w.name + (w.passive ? ' installées · percute pour blesser' : ' installée · G pour tirer'), { kind: 'good', duration: 2400 }); return true;
 }
 
 // l'arme équipée est montée sur le toit (sans elle, on ne voit pas d'où partent les tirs)
@@ -117,7 +120,8 @@ function paintMount(w) {
   const part = (sx, sy, sz, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.castShadow = true; mount.add(b); };
   mount = new THREE.Group();
   part(0.5, 0.16, 0.5, 0, 0.08, 0, dark);                                   // socle
-  if (id === 'mg') { part(0.42, 0.28, 0.55, 0, 0.3, 0.05, dark); for (const x of [-0.1, 0.1]) part(0.09, 0.09, 1.0, x, 0.34, -0.65, metal); }
+  if (w.build) w.build(part, { dark, metal, red });
+  else if (id === 'mg') { part(0.42, 0.28, 0.55, 0, 0.3, 0.05, dark); for (const x of [-0.1, 0.1]) part(0.09, 0.09, 1.0, x, 0.34, -0.65, metal); }
   else for (const x of [-0.24, 0.24]) { part(0.36, 0.36, 1.25, x, 0.34, -0.1, dark); part(0.22, 0.22, 0.2, x, 0.34, -0.78, red); }
   if (car === 'moto' || car === 'kart') { mount.scale.setScalar(0.55); mount.position.set(0, car === 'moto' ? 0.75 : 0.3, -0.85); }   // pas de toit : à l'avant, pas au-dessus du pilote
   else if (car === 'heli_police') { mount.scale.setScalar(0.55); mount.position.set(0, 0.15, -1.6); }    // sous le nez, pas dans le rotor
@@ -142,9 +146,10 @@ setInterval(() => { if (GS.gameOver && (shown || rockets.length)) { rockets.leng
 export function updateWeapons(dt) {
   if (rockets.length) stepRockets(dt);
   const active = GS.started && !GS.gameOver && !GS.onFoot && !GS.modalOpen, I = inv(), ia = host.ctx.input;
-  if (active && ia.pressed('weapon') && I.owned.length) selectWeapon(I.owned[(I.owned.indexOf(I.cur) + 1) % I.owned.length]);
+  const guns = I.owned.filter((id) => byId(id) && !byId(id).passive);
+  if (active && ia.pressed('weapon') && guns.length) selectWeapon(guns[(guns.indexOf(I.cur) + 1) % guns.length]);
   const w = active && ownsWeapon(I.cur) ? byId(I.cur) : null;
-  for (const W of WEAPONS) if (ammo[W.id] === undefined) ammo[W.id] = W.max;
+  for (const W of WEAPONS) if (W.max && ammo[W.id] === undefined) ammo[W.id] = W.max;
   cool -= dt; idle += dt;
   if (w && ia.down('fire') && ammo[w.id] >= 1) {
     idle = 0;
@@ -154,7 +159,7 @@ export function updateWeapons(dt) {
       w.shoot({ x: P.x + fx * 2.2, y: (P.y || 0) + 1.9, z: P.z + fz * 2.2, fx, fz });
     }
   }
-  if (idle > 0.6) for (const W of WEAPONS) ammo[W.id] = Math.min(W.max, ammo[W.id] + W.regen * dt);
+  if (idle > 0.6) for (const W of WEAPONS) if (W.max) ammo[W.id] = Math.min(W.max, ammo[W.id] + W.regen * dt);
   paintHud(w);
   paintMount(ownsWeapon(I.cur) ? byId(I.cur) : null);                       // reste sur le toit même à pied
 }

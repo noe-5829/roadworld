@@ -8,6 +8,7 @@ export const CREDITS = [
     "licence": "CC0 1.0",
     "items": [
      "Realistic Car Pack",
+     "50 LowPoly Guns (fusil d'assaut n° 1), repris en GLB de https://github.com/Touhid-HZ/shooter-asset-library",
      "Ultimate Nature Pack",
      "Simple Nature Pack",
      "Textured Stylized Trees",
@@ -24,17 +25,9 @@ export const CREDITS = [
     "author": "Kenney",
     "licence": "CC0 1.0",
     "items": [
-     "Car Kit 3.1",
      "City Kit (Roads) 2.2",
      "City Kit (Suburban) 2.0",
      "Nature Kit"
-    ]
-   },
-   {
-    "author": "Zsky",
-    "licence": "licence à confirmer",
-    "items": [
-     "Fusil d’assaut"
     ]
    }
   ]

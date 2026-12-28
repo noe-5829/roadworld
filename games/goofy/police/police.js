@@ -15,6 +15,7 @@ import { heliStep, shellStep, syncShell, tankStep } from './heavy.js';
 import { drawOfficers } from './crowd.js';
 import { carLod, flashBar, haloBlue, haloRed, makeCar, prepareModels } from './models.js';
 import { backingUp, steer, streetAim } from './steer.js';
+import { assignSlots, separate } from './swarm.js';
 import { resetRoadblocks, syncRoadblocks, updateRoadblocks } from './roadblock.js';
 import { ESCAPE_BONUS, HEAT_MAX, MAX_CARS, MAX_OFFICERS, STAR_AT, TYPES, WANT } from './units.js';
 
@@ -166,6 +167,7 @@ function dismount(c, limit = 9) {
   let alive = 0; for (const o of officers) if (o.state !== 'dead') alive++;
   const n = Math.max(0, Math.min(c.crewAlive - c.out, limit, MAX_OFFICERS - alive));
   if (!c.block) c.state = n || c.out ? 'wait' : 'chase';
+  c.full = !n && !c.out;                         // plafond d'agents atteint : on reste en place, on réessaiera
   const rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), bx = Math.sin(c.yaw), bz = Math.cos(c.yaw), half = c.car.bake.width / 2 + 0.4;
   for (let i = 0; i < n; i++) {
     const side = i % 2 ? 1 : -1, back = i >> 1 ? 2.4 : 0.2;
@@ -189,16 +191,20 @@ function officerFire(o, dist) {
     }
   }
 }
+// portière du conducteur : à gauche de la voiture
+const driverDoor = () => ({ x: GS.P.x - Math.cos(GS.P.yaw) * 2.0, z: GS.P.z + Math.sin(GS.P.yaw) * 2.0 });
+
 function officerStep(o, dt) {
   const c = o.c;
   if (o.state === 'dead') { o.t += dt; animatePerson(o.per, dt, 0, 0, 1); return o.t > 7; }
   const dx = GS.P.x - o.x, dz = GS.P.z - o.z, dist = Math.hypot(dx, dz);
   if (dist > 900) { if (c && !c.dead) { c.out--; c.crewAlive--; } return true; }
-  // un agent heurté par la voiture du joueur n'y survit pas
-  if (!GS.onFoot && !GS.gameOver && GS.P.alt < 2.5 && dist < 2.4 && Math.hypot(GS.P.vx, GS.P.vz) > 4) { killOfficer(o, 'car'); return false; }
+  // un agent heurté par l'avant de la voiture du joueur n'y survit pas (celui qui se tient à la portière est épargné)
+  const pv = Math.hypot(GS.P.vx, GS.P.vz);
+  if (!GS.onFoot && !GS.gameOver && GS.P.alt < 2.5 && dist < 2.4 && pv > 4 && -(dx * GS.P.vx + dz * GS.P.vz) > pv * 0.7) { killOfficer(o, 'car'); return false; }
   const carOk = c && !c.dead && c.state !== 'abandon';
   const calm = GS.heat <= 0 || GS.gameOver;
-  const playerAway = dist > 90 || (!GS.onFoot && Math.hypot(GS.P.vx, GS.P.vz) > 13 && dist > 48);
+  const playerAway = dist > 45 || (!GS.onFoot && pv > 13 && dist > 28);
   if (carOk && (calm || c.leave || (playerAway && !c.block))) o.state = 'board';
   else if (o.state === 'board' && !carOk) o.state = 'run';
   let sp = 0, aim = 0, tx = GS.P.x, tz = GS.P.z;
@@ -211,9 +217,10 @@ function officerStep(o, dt) {
       return true;
     }
     sp = 7.6;
-  } else if (GS.onFoot && heatStars() <= 2) {
-    // recherche légère : on ne tire pas, on vient te menotter (arrest.js) ; ton sprint est plus rapide qu'eux
-    if (dist > 1.4) sp = 8.5;
+  } else if (heatStars() <= 2) {
+    // recherche légère : on ne tire jamais, on vient te menotter (arrest.js), à pied comme à la portière
+    if (!GS.onFoot) { const d = driverDoor(); tx = d.x; tz = d.z; }
+    if (Math.hypot(tx - o.x, tz - o.z) > (GS.onFoot ? 1.4 : 0.35)) sp = 8.5;
     aim = dist < 12 ? 1 : 0;
   } else {
     const range = o.rifle ? 34 : 24;
@@ -227,6 +234,10 @@ function officerStep(o, dt) {
   const ddx = tx - o.x, ddz = tz - o.z, dd = Math.hypot(ddx, ddz) || 1;
   if (sp > 0) { o.x += ddx / dd * sp * dt; o.z += ddz / dd * sp * dt; }
   solidPush(o, 0.5); GS.CITY.push(o, 0.5);
+  if (!GS.onFoot && heatStars() <= 2) {                  // il contourne la voiture au lieu de la traverser
+    const ex = o.x - GS.P.x, ez = o.z - GS.P.z, e = Math.hypot(ex, ez);
+    if (e < 1.9 && e > 0.01) { o.x = GS.P.x + ex / e * 1.9; o.z = GS.P.z + ez / e * 1.9; }
+  }
   if (surfaceAt(o.x, o.z) < WATER - 0.3) { o.x -= ddx / dd * sp * dt; o.z -= ddz / dd * sp * dt; sp = 0; }
   o.y = Math.max(surfaceAt(o.x, o.z), WATER);
   const want = Math.atan2(-ddx, -ddz); o.yaw += angDiff(want, o.yaw) * Math.min(1, dt * 10);
@@ -252,18 +263,23 @@ function copStep(c, dt) {
   if (c.T.gun) tankStep(c, dt, away);
   if (c.state === 'chase') {
     // elle s'arrête et ses agents descendent quand tu es à pied, ou arrêté à côté d'elle
-    if (!away && c.crewAlive > 0 && ((GS.onFoot && dist < 42) || (!GS.onFoot && stoppedT > 2.4 && dist < 30))) { c.state = 'dismount'; }
+    // joueur à pied ou arrêté : elle va à sa place autour de lui, puis ses agents descendent
+    const calm = !away && (GS.onFoot || stoppedT > 1.2), slot = calm && dist < 60 ? c.slot : null;
+    const gap = slot ? Math.hypot(slot.x - c.x, slot.z - c.z) : 1e9;
+    if (slot && gap < 4 && c.crewAlive > 0 && c.full !== true) { c.state = 'dismount'; }
+    else if (slot && gap < 4) vt = 0;
     else {
-      const tx = away ? c.x - dx : GS.P.x + GS.P.vx * 0.35, tz = away ? c.z - dz : GS.P.z + GS.P.vz * 0.35;
+      const tx = away ? c.x - dx : slot ? slot.x : GS.P.x + GS.P.vx * 0.35, tz = away ? c.z - dz : slot ? slot.z : GS.P.z + GS.P.vz * 0.35;
       const way = away ? null : streetAim(c, tx, tz, dt), ax = way ? way[0] : tx, az = way ? way[1] : tz;
-      const want = steer(c, Math.atan2(-(ax - c.x), -(az - c.z)), way ? Math.hypot(ax - c.x, az - c.z) : dist, dt), err = angDiff(want, c.yaw);
+      const want = steer(c, Math.atan2(-(ax - c.x), -(az - c.z)), way || slot ? Math.hypot(ax - c.x, az - c.z) : dist, dt), err = angDiff(want, c.yaw);
       const tr = 2.4 * clamp(1.5 - c.v / 55, 0.45, 1);
       c.yaw += clamp(err, -tr * dt, tr * dt);
       vt = (away ? T.v * 0.7 : T.v) * clamp(1.25 - Math.abs(err) / 2.0, 0.28, 1);
       if (way) vt = Math.min(vt, 24);                                                     // en ville, assez lentement pour tourner
       if (T.gun && !away && dist < 36) vt = 0;                                            // le char s'arrête à distance de tir
-      if (!away && dist < 14 && Math.abs(err) < 0.5) vt = Math.max(vt, 18);               // elle fonce pour te percuter
-      if (backingUp(c, dist, dt)) { vt = -9; c.yaw += (c.side || 1) * 1.6 * dt; }         // coincée : elle recule en braquant
+      if (slot) vt = Math.min(vt, 3 + gap * 1.3);                                         // elle freine en arrivant à sa place
+      if (!away && !calm && dist < 14 && Math.abs(err) < 0.5) vt = Math.max(vt, 18);               // elle fonce pour te percuter
+      if (!(slot && gap < 9) && backingUp(c, dist, dt)) { vt = -9; c.yaw += (c.side || 1) * 1.6 * dt; }         // coincée : elle recule en braquant
     }
   }
   if (c.state === 'dismount') { vt = 0; if (c.v < 1.2) dismount(c); }
@@ -365,7 +381,9 @@ export function updateCops(dt) {
       if (i >= 0) { want.splice(i, 1); chasing++; } else if (c.state !== 'abandon') c.leave = true;   // relève : un niveau au-dessus remplace l'ancien
     }
     if (want.length && chasing < MAX_CARS && total < MAX_CARS + 3) spawnCop(want[0]);
+    for (const c of cops) c.full = false;
   }
+  if (GS.onFoot || stoppedT > 1.2) assignSlots(cops);
   heliWait -= dt;
   if (stars >= 4 && !GS.gameOver && heliWait <= 0 && !cops.some(c => c.air && !c.leave && !c.dead)) { spawnCop('heli'); heliWait = 3; }
   updateRoadblocks(dt, ROADBLOCK_API, GS.gameOver ? 0 : stars);
@@ -376,12 +394,7 @@ export function updateCops(dt) {
     if (copStep(c, dt)) { if (!c.dead) scene.remove(c.g); cops.splice(i, 1); continue; }
     if (c.state !== 'abandon') near = Math.min(near, c.dist);
   }
-  // elles se poussent entre elles au lieu de se traverser
-  for (let i = 0; i < cops.length; i++) for (let j = i + 1; j < cops.length; j++) {
-    const a = cops[i], b = cops[j]; if (a.air || b.air) continue;
-    const ex = b.x - a.x, ez = b.z - a.z, d2 = ex * ex + ez * ez;
-    if (d2 < 12 && d2 > 1e-4) { const d = Math.sqrt(d2), k = (3.5 - d) * 0.5; a.x -= ex / d * k; a.z -= ez / d * k; b.x += ex / d * k; b.z += ez / d * k; }
-  }
+  separate(cops);                       // elles ne se traversent pas et ne s'empilent pas (swarm.js)
   for (let i = officers.length - 1; i >= 0; i--) if (officerStep(officers[i], dt)) { scene.remove(officers[i].per.g); officers.splice(i, 1); }
   for (const q of tracers) if (q.t > 0 && (q.t -= dt) <= 0) q.m.visible = false;
   sirenSet(near < 520 && !GS.gameOver ? clamp(1 - near / 520, 0, 1) : 0, GS.time);

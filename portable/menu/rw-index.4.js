@@ -2913,9 +2913,26 @@
   });
 
   // common/core/perf.js
+  function lireAppris(gpu) {
+    try {
+      const m = JSON.parse(localStorage.getItem(CLE_APPRIS));
+      if (m && m.gpu === gpu && Date.now() - m.quand < DUREE_APPRIS && ORDER.includes(m.tier)) return m.tier;
+    } catch {
+    }
+    return null;
+  }
+  function noterAppris(gpu, tier) {
+    try {
+      if (tier) localStorage.setItem(CLE_APPRIS, JSON.stringify({ gpu, tier, quand: Date.now() }));
+      else localStorage.removeItem(CLE_APPRIS);
+    } catch {
+    }
+  }
   function createPerf(renderer, settings2, events, opts = {}) {
     const forced = ORDER.includes(opts.forceQuality) ? opts.forceQuality : null;
-    const startTier = ORDER.includes(opts.startTier) ? opts.startTier : "medium";
+    const detected = ORDER.includes(opts.startTier) ? opts.startTier : "medium";
+    const gpuName = opts.gpuName || "", appris = lireAppris(gpuName);
+    let startTier = appris && ORDER.indexOf(appris) < ORDER.indexOf(detected) ? appris : detected, age = 0;
     let setting = settings2.get("quality");
     let auto = !forced && setting === "auto";
     let quality = forced || (auto ? startTier : ORDER.includes(setting) ? setting : startTier);
@@ -2934,6 +2951,10 @@
     };
     function applyQuality(q) {
       auto = q === "auto";
+      if (auto) {
+        startTier = detected;
+        noterAppris(gpuName, null);
+      }
       quality = auto ? startTier : q;
       scale = 1;
       ceiling = 1;
@@ -2990,6 +3011,7 @@
         stats.frameMs = ema;
         stats.fps = 1e3 / ema;
         sinceRise += dtMs;
+        age += dtMs;
         if (!auto) return;
         if (ema > targetMs * 1.3) {
           slow += dtMs;
@@ -3006,10 +3028,11 @@
             scale = Math.max(MIN_SCALE, scale - 0.1);
             if (sinceRise < 8e3) ceiling = Math.max(MIN_SCALE, scale);
             apply();
-          } else if (quality !== "low") {
+          } else if (quality !== "low" && age > DELAI_APPRENTISSAGE) {
             quality = ORDER[ORDER.indexOf(quality) - 1];
             scale = 0.85;
             ceiling = 1;
+            noterAppris(gpuName, quality);
             apply();
             events.emit("perf:quality", { quality, tier: api.tier });
           }
@@ -3081,7 +3104,7 @@
     apply();
     return api;
   }
-  var ORDER, TIERS, MIN_SCALE;
+  var ORDER, TIERS, MIN_SCALE, CLE_APPRIS, DUREE_APPRIS, DELAI_APPRENTISSAGE;
   var init_perf = __esm({
     "common/core/perf.js"() {
       ORDER = ["low", "medium", "high"];
@@ -3091,6 +3114,9 @@
         high: { pixelRatio: 1.5, shadowMapSize: 2048, shadowDistance: 130, viewDistance: 800, density: 1, particles: 1, maxCars: 22, maxPeople: 30 }
       };
       MIN_SCALE = 0.6;
+      CLE_APPRIS = "rw-palier-appris";
+      DUREE_APPRIS = 7 * 864e5;
+      DELAI_APPRENTISSAGE = 2e4;
     }
   });
 
@@ -3234,11 +3260,15 @@
     const intelXe = /iris.*xe|\barc\b/i.test(r);
     const radeonIntegrated = /radeon(\(tm\))?\s+graphics/i.test(r) && !/\b(rx|pro|vii|xt)\b/i.test(r);
     const weakIntegrated = /intel|uhd|hd graphics|vega|mali|adreno|powervr|videocore/i.test(r) && !intelXe;
-    const integrated = apple || intelXe || weakIntegrated || radeonIntegrated;
+    const radeonM = /radeon\s+(6[16]0|680|740|760|780|880|890)m\b/i.test(r);
+    const tinyDiscrete = /geforce\s+(gt\s?[2-7]\d{2}|210)\b|\bnvs\b|radeon\s+(hd\s?\d{4}|r5\s?\d{3})\b/i.test(r);
+    const modestDiscrete = /geforce\s+(gt\s?10[13]0|mx\s?\d{3})\b|quadro\s+(k\d{3,4}|p[46]\d{2})\b/i.test(r);
+    const integrated = apple || intelXe || weakIntegrated || radeonIntegrated || radeonM;
     let tier = "medium";
     if (software) tier = "low";
     else if (apple) tier = "high";
-    else if (intelXe || radeonIntegrated) tier = "medium";
+    else if (tinyDiscrete) tier = "low";
+    else if (intelXe || radeonIntegrated || radeonM || modestDiscrete) tier = "medium";
     else if (weakIntegrated) tier = "low";
     else if (/nvidia|geforce|rtx|gtx|radeon|amd/i.test(r)) tier = "high";
     return { software, integrated, tier };
@@ -3601,7 +3631,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setSize(innerWidth, innerHeight, false);
-    const perf = createPerf(renderer, settings2, events, { forceQuality, startTier: gpu.tier });
+    const perf = createPerf(renderer, settings2, events, { forceQuality, startTier: gpu.tier, gpuName: gpu.renderer });
     let loader = null;
     const audio = createAudio(settings2, events, { getBuffer: (id) => loader && loader.get(id) });
     const origin = createOrigin(events);
@@ -4002,6 +4032,7 @@
           "licence": "CC0 1.0",
           "items": [
             "Realistic Car Pack",
+            "50 LowPoly Guns (fusil d'assaut n\xB0 1), repris en GLB de https://github.com/Touhid-HZ/shooter-asset-library",
             "Ultimate Nature Pack",
             "Simple Nature Pack",
             "Textured Stylized Trees",
@@ -4018,17 +4049,9 @@
           "author": "Kenney",
           "licence": "CC0 1.0",
           "items": [
-            "Car Kit 3.1",
             "City Kit (Roads) 2.2",
             "City Kit (Suburban) 2.0",
             "Nature Kit"
-          ]
-        },
-        {
-          "author": "Zsky",
-          "licence": "licence \xE0 confirmer",
-          "items": [
-            "Fusil d\u2019assaut"
           ]
         }
       ]

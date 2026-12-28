@@ -4,8 +4,9 @@
 export const LEVEL_AT = [0, 400, 1200, 3000, 7000, 15000, 32000, 70000, 150000, 320000];   // points cumulés pour le niveau 1, 2, 3…
 export const rewardK = l => 1 + 0.12 * (l - 1);                                            // les récompenses montent avec le niveau
 export const STEP_MAX = 8;
-export const stepCost = n => Math.round(8000 * Math.pow(1.4, n) / 500) * 500;              // 8 000, 11 000, 15 500 … 84 500
-export const TIER_PRICE = { common: 17000, rare: 21000, epic: 26000, mythic: 31000, legendary: 35000 };   // × (0,6 + somme des fiches / 10)
+// La 1re est moins chère (robot joueur du 28 déc. : ≈ 1 400 $/min en début de partie, donc ≈ 4 min) ; les suivantes ne changent pas.
+export const stepCost = n => n === 0 ? 6000 : Math.round(8000 * Math.pow(1.4, n) / 500) * 500;   // 6 000, 11 000, 15 500 … 84 500
+export const TIER_PRICE = { common: 12500, rare: 15500, epic: 19500, mythic: 23000, legendary: 26000 };   // × (0,6 + somme des fiches / 10)
 export const TIER_LEVEL = { common: 1, rare: 3, epic: 5, mythic: 7, legendary: 9 };
 const sum = f => f.stats.engine + f.stats.protection + f.stats.life;
 // Le catalogue (common/vehicles) ne connaît que 4 raretés : ces « légendaires » sont les mythiques de Chaos Road, tant qu'il ne dit pas `mythic` lui-même.
