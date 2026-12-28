@@ -1,5 +1,5 @@
 # Réserve de travail (21 déc.)
-Règle : quand ta liste de `agent-N.md` est finie, prends ici la première tâche non faite de ta section, et note-la « faite » dans ton bloc de message. Tu ne rends jamais la main faute de travail. Chaque tâche : captures avant/après, 0 erreur, poids mesuré.
+Règle : quand ta liste de `agent-N.md` est finie, prends ici la première tâche non faite de ta section, et note-la « faite » dans `LIVRAISON.md`. Tu ne rends jamais la main faute de travail. Chaque tâche : captures avant/après, 0 erreur, poids mesuré.
 
 ## Agent 1 — monde commun
 1. Largeur des routes réaliste et marquages continus ; raccords de carrefours propres.

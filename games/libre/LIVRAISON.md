@@ -51,3 +51,14 @@ Aucun essai au volant par un joueur, ni sur une vraie machine.
 - Carte sans routes secondaires ni villes ; une destination de la carte disparaît sans message à l'arrivée.
 - L'écran « Commandes » du menu pause n'a pas été vérifié pour les nouvelles touches.
 - Pas commencé : stations-service, bosses plus visibles (agent 8).
+
+---
+
+# Agent 13 : carte (tâche 1, après le lot 104)
+
+## MESSAGE POUR LE CHEF
+Fait : destination sur toutes les routes, message à l'arrivée, trajet vert tracé sur la carte le long des routes (`carte.js`, `balades.js`).
+Vérifié en rendu logiciel : clic sur une petite route, trajet affiché, arrivée (voiture téléportée), check-imports, check-licenses, smoke libre.
+Limites : le trajet suit le quadrillage sans chercher le plus court ; pas de guidage à chaque carrefour dans le monde (mât et distance seulement) ; pas d'essai au volant.
+
+**Tâche 2 (boutique et garage)** : la touche B ouvre la boutique commune (celle du menu Échap) ; le garage (G) reprend ses lignes et boutons. Vérifié : ouverture des deux, un achat (5000 $ → 4880 $). Changement de véhicule et de couleur non essayé.

@@ -1,4 +1,4 @@
-// Carte plein écran de Libre : M ouvre ou ferme, un clic pose la destination sur la grande route la plus proche.
+// Carte plein écran de Libre : M ouvre ou ferme, un clic pose la destination sur la route la plus proche.
 // Fond : relief et climats du monde ; par-dessus : routes, villes, villages, destination et position (flèche).
 import { roadX, roadZ, isHwy, S, heightAt, biomeAt, settlementAt, SEA, BIOME_FR } from '../../common/world/index.js';
 
@@ -53,10 +53,45 @@ export function createCarte(balades) {
     }
   }
 
+  /** Route la plus proche d'un point : verticale (x = roadX) ou horizontale (z = roadZ). */
+  function plusProche(x, z) {
+    let m = null;
+    for (const vertical of [true, false]) {
+      const i0 = Math.round((vertical ? x : z) / S);
+      for (let i = i0 - 2; i <= i0 + 2; i++) {
+        const e = Math.abs(vertical ? roadX(i, z) - x : roadZ(i, x) - z);
+        if (!m || e < m.e) m = { vertical, i, e };
+      }
+    }
+    return m;
+  }
+
+  const carrefour = (i, j) => { let x = i * S, z = j * S; for (let k = 0; k < 5; k++) { x = roadX(i, z); z = roadZ(j, x); } return { x, z }; };
+
+  /** Trajet qui suit le quadrillage des routes, de la voiture à la destination. */
+  function trajet(a, b) {
+    const ra = plusProche(a.x, a.z), rb = plusProche(b.x, b.z), etapes = [{ x: a.x, z: a.z }];
+    if (ra.vertical !== rb.vertical) etapes.push({ ...carrefour(ra.vertical ? ra.i : rb.i, ra.vertical ? rb.i : ra.i), v: ra.vertical, i: ra.i });
+    else if (ra.i !== rb.i) {                // deux routes parallèles : on passe par une route transversale
+      const k = Math.round((ra.vertical ? a.z : a.x) / S);
+      const c1 = ra.vertical ? carrefour(ra.i, k) : carrefour(k, ra.i), c2 = ra.vertical ? carrefour(rb.i, k) : carrefour(k, rb.i);
+      etapes.push({ ...c1, v: ra.vertical, i: ra.i }, { ...c2, v: !ra.vertical, i: k });
+    }
+    etapes.push({ x: b.x, z: b.z, v: rb.vertical, i: rb.i });
+    const pts = [etapes[0]];
+    for (let n = 1; n < etapes.length; n++) {
+      const p = etapes[n - 1], q = etapes[n], de = q.v ? p.z : p.x, vers = q.v ? q.z : q.x, pas = Math.max(1, Math.ceil(Math.abs(vers - de) / 40));
+      for (let k = 0; k <= pas; k++) { const t = de + (vers - de) * k / pas; pts.push(q.v ? { x: roadX(q.i, t), z: t } : { x: t, z: roadZ(q.i, t) }); }
+    }
+    return pts;
+  }
+
   function dessiner() {
     g.drawImage(fond, 0, 0);
     const b = balades.but;
     if (b) {
+      g.beginPath(); for (const q of trajet(cible, b)) g.lineTo(px(q.x), py(q.z));
+      g.lineWidth = 8; g.strokeStyle = '#12120e'; g.stroke(); g.lineWidth = 4; g.strokeStyle = '#2fe060'; g.stroke();
       const u = Math.max(14, Math.min(T - 14, px(b.x))), v = Math.max(14, Math.min(T - 14, py(b.z)));   // hors carte : collée au bord
       g.lineWidth = 4; g.strokeStyle = '#12120e'; g.fillStyle = '#2fe060';
       g.beginPath(); g.arc(u, v, 11, 0, 7); g.fill(); g.stroke();
@@ -74,9 +109,8 @@ export function createCarte(balades) {
   c.addEventListener('click', (e) => {
     const r = c.getBoundingClientRect();
     const x = monde((e.clientX - r.left) / r.width * T, pos.x), z = monde((e.clientY - r.top) / r.height * T, pos.z);
-    let best = null;
-    for (const i of autour(x)) if (isHwy(i) && (best === null || Math.abs(roadX(i, z) - x) < Math.abs(roadX(best, z) - x))) best = i;
-    if (best !== null) { balades.aller(roadX(best, z), z); fermer(); }
+    const d = plusProche(x, z);            // toutes les routes, grandes et petites
+    balades.aller(d.vertical ? roadX(d.i, z) : x, d.vertical ? z : roadZ(d.i, x)); fermer();
   });
   return {
     basculer(p) {

@@ -2313,7 +2313,7 @@
       card.appendChild(bar);
       arrowNav(card);
       root().appendChild(overlay);
-      (bar.firstChild || card).focus();
+      (bar.firstChild || card).focus({ preventScroll: true });
       return { close, el: overlay };
     }
     const kindClass = (k) => k === "danger" ? "rw-btn--danger" : k === "secondary" ? "rw-btn--secondary" : k === "good" ? "rw-btn--good" : "";
@@ -23718,47 +23718,6 @@ ${K.spin} vrille`);
         addEventListener("keydown", surJ, true);
         return d;
       },
-      /** Boutique : shop = { money(): $ possédés, levels: { clé: niveau }, buy(clé) → vrai si acheté }. */
-      openShop(shop2) {
-        const body = document.createElement("div");
-        body.style.cssText = "display:flex;flex-direction:column;gap:10px;text-align:left";
-        const bal = document.createElement("div");
-        bal.style.fontWeight = "700";
-        body.append(bal);
-        const rows = ORDER2.map((k) => {
-          const row2 = document.createElement("div");
-          row2.style.cssText = "display:flex;align-items:center;gap:10px;justify-content:space-between";
-          const info = document.createElement("div"), btn = document.createElement("button");
-          btn.className = "rw-btn rw-btn--small";
-          btn.style.minWidth = "110px";
-          row2.append(info, btn);
-          body.append(row2);
-          btn.onclick = () => {
-            shop2.buy(k);
-            refresh();
-          };
-          return { k, info, btn };
-        });
-        const refresh = () => {
-          const m = Math.floor(shop2.money());
-          bal.textContent = "Argent : " + m + " $";
-          for (const r of rows) {
-            const lvl = shop2.levels[r.k], p = nextPrice(r.k, lvl), u = UPGRADES[r.k];
-            r.info.innerHTML = "";
-            const t = document.createElement("div");
-            t.style.fontWeight = "700";
-            t.textContent = u.name + "  " + "\u25CF".repeat(lvl) + "\u25CB".repeat(MAX_LEVEL - lvl);
-            const d = document.createElement("div");
-            d.style.cssText = "font-size:0.85em;opacity:0.8";
-            d.textContent = u.desc;
-            r.info.append(t, d);
-            r.btn.textContent = p === null ? "Au maximum" : p + " $";
-            r.btn.disabled = p === null || m < p;
-          }
-        };
-        refresh();
-        return ctx2.ui.modal({ title: "Boutique", body, actions: [{ label: "Fermer", kind: "primary" }] });
-      },
       /** Garage : véhicule et couleur (ce qui est débloqué par les easter eggs). */
       openGarage(cur2) {
         const un = eggs2.unlocked(), body = document.createElement("div");
@@ -23766,7 +23725,7 @@ ${K.spin} vrille`);
         const section = (title2) => {
           const t = document.createElement("div");
           t.textContent = title2;
-          t.style.fontWeight = "700";
+          t.className = "rw-sub";
           const r = document.createElement("div");
           r.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
           body.append(t, r);
@@ -23774,22 +23733,30 @@ ${K.spin} vrille`);
         };
         const vRow = section("V\xE9hicule"), cRow = section("Couleur");
         const marks = [];
-        const refresh = () => marks.forEach((m) => {
-          m.el.style.outline = m.on() ? "3px solid #fff" : "none";
-        });
+        const refresh = () => marks.forEach((m) => m.sync());
+        vRow.className = "rw-shop";
+        vRow.style.cssText = "";
         for (const [key3, v] of Object.entries(VEHICLES)) {
-          const ok = un.vehicles.includes(key3), b = document.createElement("button");
-          b.className = "rw-btn rw-btn--small";
-          b.textContent = v.name;
-          if (!ok) b.insertAdjacentHTML("afterbegin", icon("lock") + " ");
-          b.disabled = !ok;
+          const ok = un.vehicles.includes(key3), row2 = document.createElement("div"), name = document.createElement("b"), b = document.createElement("button");
+          row2.className = "rw-row rw-shop-row";
+          name.className = "rw-shop-name rw-pixel-text";
+          name.textContent = v.name;
+          const ico = document.createElement("span");
+          ico.className = "rw-ico-lg";
+          ico.innerHTML = ok ? "" : icon("lock");
+          row2.append(ico, name, document.createElement("span"), b);
+          vRow.append(row2);
           b.onclick = () => {
             cur2.vehicle = key3;
             hooks.vehicle(key3);
             refresh();
           };
-          vRow.append(b);
-          marks.push({ el: b, on: () => cur2.vehicle === key3 });
+          marks.push({ sync: () => {
+            const on = cur2.vehicle === key3;
+            b.className = "rw-btn rw-btn--small" + (ok && !on ? "" : " rw-btn--secondary");
+            b.textContent = !ok ? "Verrouill\xE9" : on ? "Choisi" : "Choisir";
+            b.disabled = !ok || on;
+          } });
         }
         for (const [key3, c] of Object.entries(COLORS)) {
           const ok = un.colors.includes(key3), b = document.createElement("button");
@@ -23802,7 +23769,10 @@ ${K.spin} vrille`);
             refresh();
           };
           cRow.append(b);
-          marks.push({ el: b, on: () => cur2.color === key3 });
+          marks.push({ sync: () => {
+            b.style.outline = cur2.color === key3 ? "3px solid var(--rw-ink)" : "none";
+            b.style.outlineOffset = "2px";
+          } });
         }
         refresh();
         return ctx2.ui.modal({ title: "Garage", body, actions: [{ label: "Fermer", kind: "primary" }] });
@@ -24323,7 +24293,17 @@ ${K.spin} vrille`);
       },
       /** Renvoie le gain à l'arrivée (voiture presque arrêtée dans le halo), sinon 0. */
       arrivee(p, vitesse, enVoiture) {
-        if (!but || !enVoiture || Math.abs(vitesse) > 3 || Math.hypot(p.x - but.x, p.z - but.z) > 8) return 0;
+        if (!but || !enVoiture) return 0;
+        const d = Math.hypot(p.x - but.x, p.z - but.z);
+        if (!but.gain) {
+          if (d < 15) {
+            but = null;
+            halo.visible = false;
+            ctx2.ui.toast("Tu es arriv\xE9 \xE0 destination", { kind: "info", duration: 3e3 });
+          }
+          return 0;
+        }
+        if (Math.abs(vitesse) > 3 || d > 8) return 0;
         const g = but.gain;
         but = null;
         halo.visible = false;
@@ -24406,10 +24386,56 @@ ${K.spin} vrille`);
         f.strokeRect(px(s.x) - d / 2, py(s.z) - d / 2, d, d);
       }
     }
+    function plusProche(x, z) {
+      let m = null;
+      for (const vertical2 of [true, false]) {
+        const i0 = Math.round((vertical2 ? x : z) / S);
+        for (let i = i0 - 2; i <= i0 + 2; i++) {
+          const e = Math.abs(vertical2 ? roadX(i, z) - x : roadZ(i, x) - z);
+          if (!m || e < m.e) m = { vertical: vertical2, i, e };
+        }
+      }
+      return m;
+    }
+    const carrefour = (i, j) => {
+      let x = i * S, z = j * S;
+      for (let k = 0; k < 5; k++) {
+        x = roadX(i, z);
+        z = roadZ(j, x);
+      }
+      return { x, z };
+    };
+    function trajet(a, b) {
+      const ra = plusProche(a.x, a.z), rb = plusProche(b.x, b.z), etapes = [{ x: a.x, z: a.z }];
+      if (ra.vertical !== rb.vertical) etapes.push({ ...carrefour(ra.vertical ? ra.i : rb.i, ra.vertical ? rb.i : ra.i), v: ra.vertical, i: ra.i });
+      else if (ra.i !== rb.i) {
+        const k = Math.round((ra.vertical ? a.z : a.x) / S);
+        const c1 = ra.vertical ? carrefour(ra.i, k) : carrefour(k, ra.i), c2 = ra.vertical ? carrefour(rb.i, k) : carrefour(k, rb.i);
+        etapes.push({ ...c1, v: ra.vertical, i: ra.i }, { ...c2, v: !ra.vertical, i: k });
+      }
+      etapes.push({ x: b.x, z: b.z, v: rb.vertical, i: rb.i });
+      const pts = [etapes[0]];
+      for (let n = 1; n < etapes.length; n++) {
+        const p = etapes[n - 1], q = etapes[n], de = q.v ? p.z : p.x, vers = q.v ? q.z : q.x, pas = Math.max(1, Math.ceil(Math.abs(vers - de) / 40));
+        for (let k = 0; k <= pas; k++) {
+          const t = de + (vers - de) * k / pas;
+          pts.push(q.v ? { x: roadX(q.i, t), z: t } : { x: t, z: roadZ(q.i, t) });
+        }
+      }
+      return pts;
+    }
     function dessiner() {
       g.drawImage(fond, 0, 0);
       const b = balades2.but;
       if (b) {
+        g.beginPath();
+        for (const q of trajet(cible, b)) g.lineTo(px(q.x), py(q.z));
+        g.lineWidth = 8;
+        g.strokeStyle = "#12120e";
+        g.stroke();
+        g.lineWidth = 4;
+        g.strokeStyle = "#2fe060";
+        g.stroke();
         const u = Math.max(14, Math.min(T5 - 14, px(b.x))), v = Math.max(14, Math.min(T5 - 14, py(b.z)));
         g.lineWidth = 4;
         g.strokeStyle = "#12120e";
@@ -24451,12 +24477,9 @@ ${K.spin} vrille`);
     c.addEventListener("click", (e) => {
       const r = c.getBoundingClientRect();
       const x = monde((e.clientX - r.left) / r.width * T5, pos.x), z = monde((e.clientY - r.top) / r.height * T5, pos.z);
-      let best2 = null;
-      for (const i of autour(x)) if (isHwy(i) && (best2 === null || Math.abs(roadX(i, z) - x) < Math.abs(roadX(best2, z) - x))) best2 = i;
-      if (best2 !== null) {
-        balades2.aller(roadX(best2, z), z);
-        fermer();
-      }
+      const d = plusProche(x, z);
+      balades2.aller(d.vertical ? roadX(d.i, z) : x, d.vertical ? z : roadZ(d.i, x));
+      fermer();
     });
     return {
       basculer(p) {
@@ -24850,7 +24873,7 @@ ${K.spin} vrille`);
             if (i.pressed("carte")) carte.basculer(vs);
             if (i.pressed("journal")) hud.openJournal();
             if (i.pressed("garage")) hud.openGarage(cur);
-            if (i.pressed("shop")) hud.openShop(shop);
+            if (i.pressed("shop")) ctx.ui.shop.show({ ...shopContent(), refresh: shopContent });
           }
           if (!dead && !photoOn) {
             if (i.pressed("voler") && mode === "car") {

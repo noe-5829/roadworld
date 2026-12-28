@@ -119,6 +119,12 @@ Un bouton : coût par image de l'horizon, des ombres de nuages, de la pluie et d
 ### Horizon au réglage graphique bas (26 déc.)
 Palier `low` (vue ≤ 300 m) : pas de routes au loin, rangées recalculées deux fois moins souvent, biome relevé un secteur sur quatre. Mesuré dans Chromium à 60 m/s : moyenne 0,86 → 0,33 ms, p95 4,4 → 2 ms ; medium inchangé. Le basculement de palier en cours de partie est géré. Une tache pâle sous la caméra, vue au banc d'essai vers 250 m en plongée, n'apparaît pas dans Libre (vols à 244 et 305 m au palier bas) : aucune correction.
 
+## Vu d'en haut (28 déc., demande `1-5-horizon-vu-d-en-haut`)
+Ces points remplacent ce qui est dit plus haut sur la coquille et les rangées.
+- L'anneau est un **cylindre** (la distance horizontale porte la position et l'ordre de masquage). Au sol : juste derrière la brume ; de 60 à 200 m de hauteur, il se rapproche jusqu'à juste derrière le terrain chargé (0,95 × distance de vue). Ainsi le plan d'eau ne fait pas de couronne de fausse mer.
+- La brume recule avec la hauteur au-dessus du sol (`horizon.altitude`) : au-delà de 60 m, +1,2 × la hauteur, sans dépasser 0,95 × `camera.far`. Au bord, l'anneau reprend la part de brume du terrain.
+- 31 rangées (+10 % jusqu'à 3 km, écart de coquille `STEP`), 7 259 sommets, toujours 1 appel de rendu. Coût à 60 m/s (Chromium sans GPU) : medium 0,87 ms (avant 0,83), bas 0,32 ms (avant 0,31).
+
 ## Banc d'essai (`demo/lab.html`)
 Outil de développement, non précaché : caméra fixe, visée du soleil ou de la lune, vrai monde commun, phares. Adresse : `?hour=21&weather=clear&look=moon&dy=-8&moon=0.8` · `?world=1&at=-4000,0&yaw=0&pitch=-10&h=2.4&lights=1&beams=1&phong=1&cyaw=90` (`phong=1` essaie le correctif d'éclairage par pixel sur le monde) · `?quality=low|medium|high` · `?style=flat`. `window.__lab` donne `{ sky, ctx, THREE, beams, car, world }` pour les captures.
 ## Comment c'est fait (pour ne pas casser)

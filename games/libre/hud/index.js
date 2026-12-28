@@ -62,53 +62,29 @@ export function createHud(ctx, eggs, hooks) {
       return d;
     },
 
-    /** Boutique : shop = { money(): $ possédés, levels: { clé: niveau }, buy(clé) → vrai si acheté }. */
-    openShop(shop) {
-      const body = document.createElement('div');
-      body.style.cssText = 'display:flex;flex-direction:column;gap:10px;text-align:left';
-      const bal = document.createElement('div'); bal.style.fontWeight = '700'; body.append(bal);
-      const rows = ORDER.map((k) => {
-        const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:space-between';
-        const info = document.createElement('div'), btn = document.createElement('button'); btn.className = 'rw-btn rw-btn--small'; btn.style.minWidth = '110px';
-        row.append(info, btn); body.append(row);
-        btn.onclick = () => { shop.buy(k); refresh(); };
-        return { k, info, btn };
-      });
-      const refresh = () => {
-        const m = Math.floor(shop.money()); bal.textContent = 'Argent : ' + m + ' $';
-        for (const r of rows) {
-          const lvl = shop.levels[r.k], p = nextPrice(r.k, lvl), u = UPGRADES[r.k];
-          r.info.innerHTML = '';
-          const t = document.createElement('div'); t.style.fontWeight = '700'; t.textContent = u.name + '  ' + '●'.repeat(lvl) + '○'.repeat(MAX_LEVEL - lvl);
-          const d = document.createElement('div'); d.style.cssText = 'font-size:0.85em;opacity:0.8'; d.textContent = u.desc;
-          r.info.append(t, d);
-          r.btn.textContent = p === null ? 'Au maximum' : p + ' $'; r.btn.disabled = p === null || m < p;
-        }
-      };
-      refresh();
-      return ctx.ui.modal({ title: 'Boutique', body, actions: [{ label: 'Fermer', kind: 'primary' }] });
-    },
-
     /** Garage : véhicule et couleur (ce qui est débloqué par les easter eggs). */
     openGarage(cur) {
       const un = eggs.unlocked(), body = document.createElement('div');
       body.style.cssText = 'display:flex;flex-direction:column;gap:12px;text-align:left';
-      const section = (title) => { const t = document.createElement('div'); t.textContent = title; t.style.fontWeight = '700'; const r = document.createElement('div'); r.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px'; body.append(t, r); return r; };
+      const section = (title) => { const t = document.createElement('div'); t.textContent = title; t.className = 'rw-sub'; const r = document.createElement('div'); r.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px'; body.append(t, r); return r; };
       const vRow = section('Véhicule'), cRow = section('Couleur');
       const marks = [];
-      const refresh = () => marks.forEach((m) => { m.el.style.outline = m.on() ? '3px solid #fff' : 'none'; });
-      for (const [key, v] of Object.entries(VEHICLES)) {
-        const ok = un.vehicles.includes(key), b = document.createElement('button');
-        b.className = 'rw-btn rw-btn--small'; b.textContent = v.name; if (!ok) b.insertAdjacentHTML('afterbegin', icon('lock') + ' '); b.disabled = !ok;
+      const refresh = () => marks.forEach((m) => m.sync());
+      vRow.className = 'rw-shop'; vRow.style.cssText = '';
+      for (const [key, v] of Object.entries(VEHICLES)) {     // mêmes lignes que la boutique
+        const ok = un.vehicles.includes(key), row = document.createElement('div'), name = document.createElement('b'), b = document.createElement('button');
+        row.className = 'rw-row rw-shop-row'; name.className = 'rw-shop-name rw-pixel-text'; name.textContent = v.name;
+        const ico = document.createElement('span'); ico.className = 'rw-ico-lg'; ico.innerHTML = ok ? '' : icon('lock');
+        row.append(ico, name, document.createElement('span'), b); vRow.append(row);
         b.onclick = () => { cur.vehicle = key; hooks.vehicle(key); refresh(); };
-        vRow.append(b); marks.push({ el: b, on: () => cur.vehicle === key });
+        marks.push({ sync: () => { const on = cur.vehicle === key; b.className = 'rw-btn rw-btn--small' + (ok && !on ? '' : ' rw-btn--secondary'); b.textContent = !ok ? 'Verrouillé' : on ? 'Choisi' : 'Choisir'; b.disabled = !ok || on; } });
       }
       for (const [key, c] of Object.entries(COLORS)) {
         const ok = un.colors.includes(key), b = document.createElement('button');
         b.title = ok ? c.name : 'Verrouillée'; b.disabled = !ok;
         b.style.cssText = 'width:34px;height:34px;border:3px solid #111;cursor:' + (ok ? 'pointer' : 'not-allowed') + ';background:' + (ok ? hex(c.hex) : '#555') + ';opacity:' + (ok ? 1 : 0.45);
         b.onclick = () => { cur.color = key; hooks.color(key); refresh(); };
-        cRow.append(b); marks.push({ el: b, on: () => cur.color === key });
+        cRow.append(b); marks.push({ sync: () => { b.style.outline = cur.color === key ? '3px solid var(--rw-ink)' : 'none'; b.style.outlineOffset = '2px'; } });
       }
       refresh();
       return ctx.ui.modal({ title: 'Garage', body, actions: [{ label: 'Fermer', kind: 'primary' }] });
