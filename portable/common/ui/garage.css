@@ -40,8 +40,10 @@
 .g-sw { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(0,0,0,.18); }
 .g-sw:hover { transform: scale(1.12); }
 .g-sw.is-sel { outline: calc(var(--u) * .3) solid var(--rw-select); outline-offset: 1px; z-index: 1; position: relative; }
-.g-play { left: calc(var(--u) * 1.2); bottom: calc(var(--u) * 1.2); }
-.g-back { left: calc(var(--u) * 49); bottom: calc(var(--u) * 1.2); }
+.g-play { right: calc(var(--u) * 38.5); bottom: calc(var(--u) * 1.2); }
+.g-back { left: calc(var(--u) * 1.2); bottom: calc(var(--u) * 1.2); }
+.rw-btn.g-play, .rw-btn.g-back { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 1.2); width: auto; height: calc(var(--u) * 6); padding: 0 calc(var(--u) * 2); }
+.rw-btn.g-play svg, .rw-btn.g-back svg { height: 40%; }
 
 /* fiches (colonnes pleine hauteur) */
 .rw-fiches { display: flex; align-items: stretch; z-index: 55; background: var(--rw-ink); gap: 0; }

@@ -2,17 +2,17 @@
 
 **Esprit** : un jeu pour le fun, sans réfléchir. On triche, on fait n'importe quoi, petites idées drôles (touche G, araignée géante…). Pas de punition lourde. Design identique au menu (`common/ui`, thème `goofy` avec un **violet** à la place de l'orange, Silkscreen / Pixelify Sans). Aucun son, aucun CDN, hors connexion. Repart de zéro : pas de reprise de la sauvegarde de la v17.
 
-**Monde** : `world/` est encore la v17 portée : l'adoption de `common/world/` n'est PAS faite (voir LIVRAISON.md : trafic, villes, structures et sites en dépendent). Ne le modifier que pour cette adoption. Tout ce qui touche au décor se fait depuis l'extérieur (`render/tree-lod.js`, `boot/90-boot.js`).
+**Monde** : `world/` est encore la v17 portée : l'adoption de `common/world/` n'est PAS faite (voir LIVRAISON.md : trafic, villes, structures et sites en dépendent). Ne le modifier que pour cette adoption. Tout ce qui touche au décor se fait depuis l'extérieur (`render/render-2.js`, `boot/boot.js`).
 
 ## Structure
 - `index.html` (boot du noyau) · `game.js` (`defineGame`, entrée « Triche » des réglages) · `config.js` (interrupteurs : `POLICE_STARS`, `ALWAYS_LEVIATHAN`, `START_MONEY`).
 - `engine/shared.js` : `GS` (état partagé, ex-globales de la v17) et `host` (contexte du noyau). `engine/modules.js` : ordre de chargement.
 - `player/vehicle.js` : voiture du joueur = `createVehicle` (style `lowpoly`, physique `goofy`), n'importe quel modèle du catalogue (`swapModel`). Le module fait conduite, dégâts nets, flammes, feux, vue intérieure + sapin ; le jeu garde les PV (`GS.carHp`), boutique, canon, ailes, triches.
-- `economy/wildlife.js` : faune et monstres de biome (`common/creatures`) : animaux en entrant dans un biome, monstre du biome avec une chance, plus de monstres avec le niveau, jamais de boss tout seul.
-- `economy/progress.js` : points cumulés, niveaux (difficulté), étapes d'amélioration (U), concession de voitures (K), évolution de « ma voiture » (verte moche → rouge → jaune), argent des cascades (`common/stunts`, branché dans `player/vehicle.js`), biomes visités. `economy/62-shop.js` : boutique 1–9, 0.
+- `economy/economy-2.js` (boutique et faune) : faune et monstres de biome (`common/creatures`) : animaux en entrant dans un biome, monstre du biome avec une chance, plus de monstres avec le niveau, jamais de boss tout seul.
+- `economy/economy-3.js` (progression) : points cumulés, niveaux (difficulté), étapes d'amélioration (U), concession de voitures (K), évolution de « ma voiture » (verte moche → rouge → jaune), argent des cascades (`common/stunts`, branché dans `player/vehicle.js`), biomes visités. `economy/62-shop.js` : boutique 1–9, 0.
 - `bosses/61-entities.js` : monstres (boss, Gabriel, brainrots, **araignée géante**), difficulté par niveau, 9 monstres au plus.
-- `ui/81-menu.js` : thème par biome, préchauffage, carte « Ta progression », « Effacer la partie ». `ui/cheats-ui.js` : panneau de triche (ouvert par `cheats.html` → `index.html?triche`, ou par l'entrée « Triche » des réglages).
-- `render/tree-lod.js` : arbres simplifiés au-delà des chunks voisins. `boot/90-boot.js` : boucle, chargement progressif des chunks.
+- `ui/81-menu.js` : thème par biome, préchauffage, carte « Ta progression », « Effacer la partie ». `ui/ui-1.js` : panneau de triche (ouvert par `cheats.html` → `index.html?triche`, ou par l'entrée « Triche » des réglages).
+- `render/render-2.js` : arbres simplifiés au-delà des chunks voisins. `boot/90-boot.js` : boucle, chargement progressif des chunks.
 
 ## Règles de rendu (PC modeste)
 Budget : 350 appels de rendu, ~1 M de triangles. Mesure du testeur (`tools/smoke.py pages --only goofy`) : 437 appels / 1,16 M avant → **248 / 479 k** (p95). Leviers : arbres simplifiés (`tree-lod.js`), rayon de chunks 4 en toutes circonstances, 9 monstres au plus, trucs goofy en un seul maillage. Mesure avant d'ajouter du décor.

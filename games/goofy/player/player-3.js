@@ -1,4 +1,5 @@
 // Groupe de modules (64-survival.js) : moins de requêtes au chargement. Voir AGENT.md.
+import { placeHoodFire, updateHoodFire } from '../fx/hood-fire.js';
 import { GS, host } from '../engine/shared.js';
 import { crunch, wrench } from '../audio/audio.js';
 import { shopMsg } from '../economy/economy-2.js';
@@ -108,6 +109,7 @@ function updateCarFire(dt) {
   const f = GS.carHp / maxCarHp();
   // flammes de capot (fx/hood-fire.js) : dès 40 % de vie, de plus en plus fortes ; brasier sur une épave
   GS.hoodFireLevel = GS.carBurnt ? 1 : f > 0.4 ? 0 : Math.min(1, 0.3 + (0.4 - f) / 0.4 * 0.7);
+  updateHoodFire(dt, GS.onFoot && !GS.carBurnt ? 0 : GS.hoodFireLevel, GS.camMode === 0);
   if (!GS.carBurnt) return;
   fireT -= dt;
   if (fireT > 0) return;
@@ -133,6 +135,7 @@ function buyRepair() {
   return true;
 }
 GS.buyRepair = buyRepair;
+GS.carAttachments.push(v => placeHoodFire(v.group, v.dims)); placeHoodFire(GS.veh.group, GS.veh.dims);
 // moteur renforcé : une prise d'air sur le capot ; +12 % de vitesse de pointe et +25 % d'accélération au sol
 const scoop = new THREE.Mesh(GS.mergeGeos([xform(GS.plain(new THREE.BoxGeometry(0.5, 0.11, 0.66)), 0, 0.055, 0), xform(GS.plain(new THREE.BoxGeometry(0.4, 0.06, 0.04)), 0, 0.075, -0.34)]),
   new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.4, metalness: 0.7 }));

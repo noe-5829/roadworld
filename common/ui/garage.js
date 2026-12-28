@@ -92,8 +92,8 @@ export function createGarage() {
       R.buy = h('button', { class: 'rw-btn g-buy', attrs: { type: 'button', 'aria-label': 'Acheter' }, style: { '--b': 'var(--rw-upgrade)', '--b-deep': 'var(--rw-violet-deep)', '--b-ink': 'var(--rw-white)', borderColor: 'var(--rw-white)' }, html: icon('cart'), on: { click: () => { const it = items[index]; opts.onUpgrade && opts.onUpgrade(it); } } });
       R.buy.append(R.price);
       R.pal = pal.map((c) => { const k = cssColor(c).toLowerCase(); return h('button', { class: 'g-sw', data: { c: k }, style: { background: k }, attrs: { type: 'button', 'aria-label': 'Couleur ' + k }, on: { click: () => paint(k) } }); });
-      const play = h('button', { class: 'rw-btn rw-btn--gray g-play', attrs: { type: 'button', 'aria-label': 'Jouer' }, html: icon('play'), on: { click: () => opts.onPlay && opts.onPlay(items[index]) } });
-      const back = h('button', { class: 'rw-btn rw-btn--gray g-back', attrs: { type: 'button', 'aria-label': 'Retour' }, html: icon('back'), on: { click: () => opts.onBack && opts.onBack() } });
+      const play = h('button', { class: 'rw-btn rw-btn--gray g-play', attrs: { type: 'button', 'aria-label': 'Jouer' }, html: icon('play'), on: { click: () => opts.onPlay && opts.onPlay(items[index]) } }, 'Jouer');
+      const back = h('button', { class: 'rw-btn rw-btn--gray g-back', attrs: { type: 'button', 'aria-label': 'Retour' }, html: icon('back'), on: { click: () => opts.onBack && opts.onBack() } }, 'Retour');
       const stage = h('div', { class: 'g-stage' }, o.stage || null);
       el = h('div', { class: 'rw-screen rw-garage' + (o.stage ? ' has-stage' : '') },
         h('div', { class: 'g-head' }, R.name, R.rar, R.stats), R.total, stage, R.car,

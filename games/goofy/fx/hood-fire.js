@@ -1,10 +1,8 @@
 // Flammes de capot (mission 6) : un objet fixé à la voiture, donc il suit le capot à la perfection, quelle que soit la vitesse.
 // Plus de particules lâchées dans le monde, plus de sphère qui grossit : des langues de feu dessinées (texture générée, sans fichier),
 // en fusion additive, qui vacillent. Allumées par la survie (GS.hoodFireLevel : 0 éteint … 1 brasier).
-import { GS } from '../engine/shared.js';
-
 const TONGUES = 7;
-let group = null, tongues = null, light = null;
+let group = null, tongues = null;
 
 function flameTexture() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 256;
@@ -25,7 +23,14 @@ function flameTexture() {
   return t;
 }
 
-export function createHoodFire(car) {
+// Le feu se pose sur le capot de la voiture courante (car = son groupe, dims = sa taille) ; au changement de voiture on le déplace.
+export function placeHoodFire(car, dims) {
+  if (!group) build();
+  group.position.set(0, dims.height * 0.5, dims.zFront * 0.6);
+  car.add(group);
+}
+
+function build() {
   group = new THREE.Group();
   group.visible = false;
   const tex = flameTexture();
@@ -38,21 +43,18 @@ export function createHoodFire(car) {
     b.rotation.y = Math.PI / 2;                                                // deux plans croisés : visible sous tous les angles
     a.renderOrder = b.renderOrder = 5; a.frustumCulled = b.frustumCulled = false;
     t.add(a, b);
-    // répartition sur le capot (repère voiture : avant = −z ; le capot va de z = −1,4 à −3,5)
+    // répartition autour du milieu du capot (repère voiture : avant = −z)
     const u = i / (TONGUES - 1);
-    t.position.set((u - 0.5) * 1.5 + (Math.random() - 0.5) * 0.15, 0.8, -1.7 - ((i * 0.618) % 1) * 1.5);
-    t.userData = { ph: Math.random() * 6.28, sp: 7 + Math.random() * 6, h: 0.75 + Math.random() * 0.6, w: 0.55 + Math.random() * 0.25 };
+    t.position.set((u - 0.5) * 1.1 + (Math.random() - 0.5) * 0.15, 0, ((i * 0.618) % 1 - 0.5) * 0.8);
+    t.userData = { ph: Math.random() * 6.28, sp: 7 + Math.random() * 6, h: 0.6 + Math.random() * 0.5, w: 0.45 + Math.random() * 0.2 };
     group.add(t); tongues.push(t);
   }
-  light = new THREE.PointLight(0xff7a22, 0, 7, 2);
-  light.position.set(0, 1.1, -2.4); group.add(light);
-  car.add(group);
 }
 
 let T = 0;
 export function updateHoodFire(dt, level, inside) {
   if (!group) return;
-  if (level <= 0.001) { if (group.visible) { group.visible = false; light.intensity = 0; } return; }
+  if (level <= 0.001) { group.visible = false; return; }
   group.visible = true; T += dt;
   const k = inside ? 0.55 : 1;                                                 // vue intérieure : plus basses, pour ne pas boucher le paysage
   for (const t of tongues) {
@@ -62,5 +64,4 @@ export function updateHoodFire(dt, level, inside) {
     t.rotation.z = Math.sin(T * d.sp * 0.6 + d.ph) * 0.18;                      // la langue vacille
     t.rotation.y = d.ph + T * 0.9;                                             // et tourne, pour que les plans croisés ne se voient jamais de chant
   }
-  light.intensity = (0.8 + 1.6 * level) * (0.85 + 0.15 * Math.sin(T * 17));
 }
