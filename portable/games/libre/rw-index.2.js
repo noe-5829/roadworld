@@ -999,9 +999,26 @@
   });
 
   // common/core/perf.js
+  function lireAppris(gpu) {
+    try {
+      const m = JSON.parse(localStorage.getItem(CLE_APPRIS));
+      if (m && m.gpu === gpu && Date.now() - m.quand < DUREE_APPRIS && ORDER.includes(m.tier)) return m.tier;
+    } catch {
+    }
+    return null;
+  }
+  function noterAppris(gpu, tier) {
+    try {
+      if (tier) localStorage.setItem(CLE_APPRIS, JSON.stringify({ gpu, tier, quand: Date.now() }));
+      else localStorage.removeItem(CLE_APPRIS);
+    } catch {
+    }
+  }
   function createPerf(renderer, settings, events, opts = {}) {
     const forced = ORDER.includes(opts.forceQuality) ? opts.forceQuality : null;
-    const startTier = ORDER.includes(opts.startTier) ? opts.startTier : "medium";
+    const detected = ORDER.includes(opts.startTier) ? opts.startTier : "medium";
+    const gpuName = opts.gpuName || "", appris = lireAppris(gpuName);
+    let startTier = appris && ORDER.indexOf(appris) < ORDER.indexOf(detected) ? appris : detected, age = 0;
     let setting = settings.get("quality");
     let auto = !forced && setting === "auto";
     let quality = forced || (auto ? startTier : ORDER.includes(setting) ? setting : startTier);
@@ -1020,6 +1037,10 @@
     };
     function applyQuality(q) {
       auto = q === "auto";
+      if (auto) {
+        startTier = detected;
+        noterAppris(gpuName, null);
+      }
       quality = auto ? startTier : q;
       scale = 1;
       ceiling = 1;
@@ -1076,6 +1097,7 @@
         stats.frameMs = ema;
         stats.fps = 1e3 / ema;
         sinceRise += dtMs;
+        age += dtMs;
         if (!auto) return;
         if (ema > targetMs * 1.3) {
           slow += dtMs;
@@ -1092,10 +1114,11 @@
             scale = Math.max(MIN_SCALE, scale - 0.1);
             if (sinceRise < 8e3) ceiling = Math.max(MIN_SCALE, scale);
             apply();
-          } else if (quality !== "low") {
+          } else if (quality !== "low" && age > DELAI_APPRENTISSAGE) {
             quality = ORDER[ORDER.indexOf(quality) - 1];
             scale = 0.85;
             ceiling = 1;
+            noterAppris(gpuName, quality);
             apply();
             events.emit("perf:quality", { quality, tier: api.tier });
           }
@@ -1167,7 +1190,7 @@
     apply();
     return api;
   }
-  var ORDER, TIERS, MIN_SCALE;
+  var ORDER, TIERS, MIN_SCALE, CLE_APPRIS, DUREE_APPRIS, DELAI_APPRENTISSAGE;
   var init_perf = __esm({
     "common/core/perf.js"() {
       ORDER = ["low", "medium", "high"];
@@ -1177,6 +1200,9 @@
         high: { pixelRatio: 1.5, shadowMapSize: 2048, shadowDistance: 130, viewDistance: 800, density: 1, particles: 1, maxCars: 22, maxPeople: 30 }
       };
       MIN_SCALE = 0.6;
+      CLE_APPRIS = "rw-palier-appris";
+      DUREE_APPRIS = 7 * 864e5;
+      DELAI_APPRENTISSAGE = 2e4;
     }
   });
 
@@ -1298,11 +1324,15 @@
     const intelXe = /iris.*xe|\barc\b/i.test(r);
     const radeonIntegrated = /radeon(\(tm\))?\s+graphics/i.test(r) && !/\b(rx|pro|vii|xt)\b/i.test(r);
     const weakIntegrated = /intel|uhd|hd graphics|vega|mali|adreno|powervr|videocore/i.test(r) && !intelXe;
-    const integrated = apple || intelXe || weakIntegrated || radeonIntegrated;
+    const radeonM = /radeon\s+(6[16]0|680|740|760|780|880|890)m\b/i.test(r);
+    const tinyDiscrete = /geforce\s+(gt\s?[2-7]\d{2}|210)\b|\bnvs\b|radeon\s+(hd\s?\d{4}|r5\s?\d{3})\b/i.test(r);
+    const modestDiscrete = /geforce\s+(gt\s?10[13]0|mx\s?\d{3})\b|quadro\s+(k\d{3,4}|p[46]\d{2})\b/i.test(r);
+    const integrated = apple || intelXe || weakIntegrated || radeonIntegrated || radeonM;
     let tier = "medium";
     if (software) tier = "low";
     else if (apple) tier = "high";
-    else if (intelXe || radeonIntegrated) tier = "medium";
+    else if (tinyDiscrete) tier = "low";
+    else if (intelXe || radeonIntegrated || radeonM || modestDiscrete) tier = "medium";
     else if (weakIntegrated) tier = "low";
     else if (/nvidia|geforce|rtx|gtx|radeon|amd/i.test(r)) tier = "high";
     return { software, integrated, tier };
@@ -3613,7 +3643,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE2.PCFShadowMap;
     renderer.setSize(innerWidth, innerHeight, false);
-    const perf = createPerf(renderer, settings, events, { forceQuality, startTier: gpu.tier });
+    const perf = createPerf(renderer, settings, events, { forceQuality, startTier: gpu.tier, gpuName: gpu.renderer });
     let loader = null;
     const audio = createAudio(settings, events, { getBuffer: (id) => loader && loader.get(id) });
     const origin = createOrigin(events);
@@ -11574,6 +11604,7 @@ void main() {
       roads(b, x0, z0, (lx, lz) => meshAt(H, M, STEP7, lx, lz));
       yield;
       if (F.ramps || F.pads) features(env2, cx, cz, F);
+      yield;
       if (F.signs !== false && !deps.far) roadsideSigns(env2);
       if (deps.far) env2.deco = new MeshBuilder(256);
       if (!deps.far) {
@@ -11593,6 +11624,7 @@ void main() {
         makeFarm(env2, floor);
         makeFields(env2, floor);
       } else if (F.fields !== false && F.silhouettes) makeFarm({ ...env2, b: env2.deco, M: farModels(env2.M) }, floor);
+      yield;
       if (deps.decorate) deps.decorate(env2, h2);
       yield;
       env2.far = !!deps.far;
@@ -11608,6 +11640,7 @@ void main() {
         };
         scatterGoofy({ ...env2, b: env2.deco, N: res, STEP: step, ground: (lx, lz) => meshAt(H, M, STEP7, lx, lz) }, hn, density, deps.gtemplates);
       }
+      yield;
       const group = new THREE2.Group();
       let all = b, lod = null, ground = 0;
       if (env2.deco && env2.deco.n) {
@@ -11621,14 +11654,18 @@ void main() {
           for (const v of list) for (let i = 0; i < v.n * 3; i += 3) box3.expandByPoint(p.set(v.pos[i], v.pos[i + 1], v.pos[i + 2]));
           return box3;
         };
+        yield;
         const rest = byQuarter(b, CELL);
+        yield;
         boxes = [0, 1, 2, 3].map((q) => boxOf([env2.vf[q], env2.vl[q]]));
         baseBoxes = rest.map((v) => boxOf([v]));
         lod = { detail: env2.vf.map((v) => v.n), base: rest.map((v) => v.n), far: env2.vl.map((v) => v.n) };
         all = env2.vf[0];
         for (const v of [env2.vf[1], env2.vf[2], env2.vf[3], ...rest, ...env2.vl]) all.append(v);
       }
+      yield;
       const geo2 = all.build(THREE2);
+      yield;
       if (lod) {
         geo2.userData.lod = lod;
         geo2.userData.boxes = boxes;
@@ -20841,7 +20878,7 @@ ${K.spin} vrille`);
           const hx = -Math.sin(s.yaw), hz = -Math.cos(s.yaw);
           let gap = 1e9;
           const look = (ox, oz) => {
-            const dx2 = ox - s.x, dz2 = oz - s.z, f = dx2 * hx + dz2 * hz, l = Math.abs(-dx2 * hz + dz2 * hx);
+            const dx = ox - s.x, dz = oz - s.z, f = dx * hx + dz * hz, l = Math.abs(-dx * hz + dz * hx);
             if (f > 0 && l < 3 && f < gap) gap = f;
           };
           for (const o of cars) if (o !== c) look(o.v.state.x, o.v.state.z);
@@ -20853,19 +20890,6 @@ ${K.spin} vrille`);
           const diff = tv - s.speed;
           c.v.step(dt, { throttle: diff > 0 ? Math.min(1, diff * 0.3) : 0, steer: Math.max(-1, Math.min(1, -err * 1.8)), brake: red < 7 && s.speed > 0.3 ? 0.7 : diff < -1.5 ? Math.min(1, -diff * 0.15) : 0, handbrake: red < 7 && Math.abs(s.speed) <= 0.3, nitro: false, jump: false });
           c.v.setHeadlights(night > 0.45);
-        }
-        const dx = ps.x - s.x, dz = ps.z - s.z, dd = Math.hypot(dx, dz);
-        if (dd < 3.8 && dd > 0.01) {
-          const nx = dx / dd, nz = dz / dd, rel = (ps.vx - s.vx) * -nx + (ps.vz - s.vz) * -nz;
-          if (rel > 1) {
-            const pt = { x: s.x + nx * 1.9, y: s.y + 0.6, z: s.z + nz * 1.9 };
-            pl.ram(c.v, pt, { x: nx, y: 0, z: nz }, rel);
-          }
-          const push = (3.8 - dd) * 0.5;
-          ps.x += nx * push;
-          ps.z += nz * push;
-          s.x -= nx * push;
-          s.z -= nz * push;
         }
       }
     };
@@ -20917,7 +20941,7 @@ ${K.spin} vrille`);
         if (Math.abs(a) < 14 && line === 0) continue;
         const x = vertical2 ? s.x + line + side * (HWY_HALF - 1.1) : s.x + a, z = vertical2 ? s.z + a : s.z + line + side * (HWY_HALF - 1.1);
         try {
-          const pk = picker.next(), v = createVehicle(ctx2, { model: pk.model, style: "lowpoly", color: pk.color, physics: "realistic", detail: "low" });
+          const pk = picker.next(), v = createVehicle(ctx2, { model: pk.model, style: "lowpoly", color: pk.color, physics: "realistic", detail: "low", collide: false });
           v.group.position.set(x, heightAt(x, z), z);
           v.group.rotation.y = vertical2 ? prnd() < 0.5 ? 0 : Math.PI : prnd() < 0.5 ? Math.PI / 2 : -Math.PI / 2;
           v.setHeadlights && v.setHeadlights(false);
@@ -24513,6 +24537,67 @@ ${K.spin} vrille`);
     }
   });
 
+  // games/libre/stations.js
+  function createStations(ctx2, world2) {
+    const THREE2 = ctx2.THREE, sites = [new THREE2.Group(), new THREE2.Group()];
+    for (const s of sites) {
+      s.visible = false;
+      ctx2.scene.add(s);
+    }
+    ctx2.loader.register({ "station/atelier": { type: "gltf", url: new URL("../../assets/bibliotheque/ferme-batiments/OpenBarn.glb", window.__RW_BASE + "games/libre/stations.js").href } }, window.__RW_BASE + "games/libre/stations.js");
+    setTimeout(() => ctx2.loader.load(["station/atelier"]).then(() => {
+      for (const s of sites) {
+        const m = ctx2.loader.get("station/atelier").scene.clone(true), box3 = new THREE2.Box3().setFromObject(m), t = box3.getSize(new THREE2.Vector3()), c = box3.getCenter(new THREE2.Vector3());
+        const k = LARGEUR / Math.max(t.x, t.z), g = new THREE2.Group();
+        m.position.set(-c.x, -box3.min.y, -c.z);
+        g.add(m);
+        g.scale.setScalar(k);
+        s.add(g);
+      }
+    }, (e) => console.warn("[stations]", e.message || e)), 4e3);
+    function proches(p) {
+      let i = null;
+      const i0 = Math.round(p.x / 700);
+      for (let n = i0 - 3; n <= i0 + 3; n++) if (isHwy(n) && (i === null || Math.abs(roadX(n, p.z) - p.x) < Math.abs(roadX(i, p.z) - p.x))) i = n;
+      if (i === null) return [];
+      const k = Math.floor((p.z - DECALAGE) / PAS2);
+      return [k, k + 1].map((n) => {
+        const z = n * PAS2 + DECALAGE, x = roadX(i, z);
+        return { x, z, bx: x + LANE_HALF + 14 };
+      });
+    }
+    let liste = [], cle = "";
+    return {
+      update(p) {
+        liste = proches(p);
+        const c = liste.map((s) => Math.round(s.x) + ":" + s.z).join();
+        if (c === cle) return;
+        cle = c;
+        sites.forEach((g, n) => {
+          const s = liste[n];
+          g.visible = !!s;
+          if (s) g.position.set(s.bx, world2.terrainAt(s.bx, s.z), s.z);
+        });
+      },
+      /** Vrai si la voiture est arrêtée devant un atelier. */
+      devant(p, vitesse) {
+        return Math.abs(vitesse) < 3 && liste.some((s) => Math.abs(p.z - s.z) < 14 && p.x > s.x - LANE_HALF && p.x < s.bx + 4);
+      },
+      get liste() {
+        return liste;
+      }
+    };
+  }
+  var PAS2, DECALAGE, LARGEUR;
+  var init_stations = __esm({
+    "games/libre/stations.js"() {
+      init_world();
+      PAS2 = 1400;
+      DECALAGE = 350;
+      LARGEUR = 11;
+    }
+  });
+
   // games/libre/game.js
   var game_exports = {};
   __export(game_exports, {
@@ -24590,7 +24675,7 @@ ${K.spin} vrille`);
     ctx.save.set("vehicle", cur.vehicle);
     ctx.save.set("color", cur.color);
   }
-  var MODE_FR, HELP_CAR, HELP_FOOT, HELP_START, NIGHT_CYCLE, NIGHT_PLAN, skyT, mirT, cheats, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL, thin, thinT, arsenal, photoNet, carte, balades, santeSauvee, santeVue, helpOn, wearStep, towT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, ICONS2, fmtDmg, game_default;
+  var MODE_FR, HELP_CAR, HELP_FOOT, HELP_START, NIGHT_CYCLE, NIGHT_PLAN, skyT, mirT, cheats, ctx, sky, world, eggs, fx, car, walker, rig, hud, wild, villagers, lamp, traffic, trains, streetL, carL, thin, thinT, arsenal, photoNet, stations, carte, balades, santeSauvee, santeVue, helpOn, wearStep, towT, mode, flying, cruise, photoOn, saveT, helpT, modalOpen, modalT, atTitle, title, cur, fwd, money2, shop, ICONS2, fmtDmg, game_default;
   var init_game = __esm({
     "games/libre/game.js"() {
       init_core();
@@ -24612,9 +24697,10 @@ ${K.spin} vrille`);
       init_vehicles();
       init_balades();
       init_carte();
+      init_stations();
       init_world();
       MODE_FR = { back: "Vue arri\xE8re", interior: "Vue int\xE9rieure", front: "Vue avant" };
-      HELP_CAR = "Z/S avancer, freiner \xB7 Q/D tourner \xB7 Tab ou Maj turbo \xB7 Espace frein \xE0 main \xB7 A croisi\xE8re \xB7 E voler \xB7 F descendre \xB7 C cam\xE9ra \xB7 P photo \xB7 L livraison \xB7 V point de vue \xB7 M carte \xB7 J journal \xB7 G garage \xB7 B boutique \xB7 R tirer \xB7 T arme \xB7 \xC9chap pause \xB7 H fermer";
+      HELP_CAR = "Z/S avancer, freiner \xB7 Q/D tourner \xB7 Tab ou Maj turbo \xB7 Espace frein \xE0 main \xB7 A croisi\xE8re \xB7 E voler \xB7 F descendre \xB7 C cam\xE9ra \xB7 P photo \xB7 L livraison \xB7 V point de vue \xB7 M carte \xB7 K r\xE9parer (station) \xB7 J journal \xB7 G garage \xB7 B boutique \xB7 R tirer \xB7 T arme \xB7 \xC9chap pause \xB7 H fermer";
       HELP_FOOT = "ZQSD marcher \xB7 Maj courir \xB7 Espace sauter \xB7 F monter ou d\xE9panneuse \xB7 \xC9chap pause \xB7 H fermer";
       HELP_START = "\xC9chap : pause et menu \xB7 H : toutes les touches";
       NIGHT_CYCLE = 600;
@@ -24708,7 +24794,8 @@ ${K.spin} vrille`);
           aide: ["h"],
           livraison: ["l"],
           vue: ["v"],
-          carte: ["m"]
+          carte: ["m"],
+          station: ["k"]
         },
         async init(c) {
           ctx = c;
@@ -24748,6 +24835,7 @@ ${K.spin} vrille`);
           arsenal = createArsenal(ctx, { targets: () => traffic.cars.map((c2) => c2.v) });
           trains = createTrains(ctx, world);
           balades = createBalades(ctx, world);
+          stations = createStations(ctx, world);
           carte = createCarte(balades);
           wild = createWildlife2(ctx);
           villagers = createVillagers(ctx);
@@ -24871,6 +24959,15 @@ ${K.spin} vrille`);
             }
             if (i.pressed("vue") && mode === "car" && !(car.vehicle.destroyed || car.vehicle.broken)) balades.pointDeVue(vs);
             if (i.pressed("carte")) carte.basculer(vs);
+            stations.update(vs);
+            const alAtelier = mode === "car" && !car.vehicle.destroyed && car.vehicle.hp < car.vehicle.maxHp && stations.devant(vs, vs.speed);
+            if (alAtelier && i.pressed("station")) {
+              const prix = Math.min(Math.floor(money2.total), repairCost(car.vehicle));
+              money2.total -= prix;
+              car.vehicle.repair();
+              payDone();
+              ctx.ui.toast("Voiture r\xE9par\xE9e (\u2212" + prix + " $)", { kind: "info", duration: 3e3 });
+            }
             if (i.pressed("journal")) hud.openJournal();
             if (i.pressed("garage")) hud.openGarage(cur);
             if (i.pressed("shop")) ctx.ui.shop.show({ ...shopContent(), refresh: shopContent });
@@ -24967,6 +25064,7 @@ ${K.spin} vrille`);
           car.haze = Math.max(sky.weather.rain, sky.weather.snow, 1 - Math.min(1, sky.weather.fog));
           world.setWetness(car.wet);
           traffic.update(dt, car.vehicle, car.night);
+          vehicleCollisions(ctx).update(dt);
           {
             const i2 = ctx.input;
             arsenal.update(dt, car.vehicle, { enabled: mode === "car" && !(car.vehicle.destroyed || car.vehicle.broken) && !photoOn, fire: i2.down("fire"), next: i2.pressed("weapon") });
@@ -25044,7 +25142,7 @@ ${K.spin} vrille`);
             }
           }
           const near = mode === "foot" && Math.hypot(walker.s.x - vs.x, walker.s.z - vs.z) < 5;
-          hud.update(dt, { x: px, z: pz, yaw: mode === "car" ? vs.yaw : rig.s.footYaw, speedKmh: mode === "car" ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? photoNet ? "" : "Photo : ZQSD bouger, E/X monter/descendre, Maj vite, H masquer le texte, P quitter" : flying ? "En vol : X descendre \xB7 Espace monter \xB7 E atterrir" : helpOn ? mode === "foot" ? HELP_FOOT : HELP_CAR : mode === "foot" && (car.vehicle.destroyed || car.vehicle.broken) ? "F : appeler la d\xE9panneuse \xB7 H : aide" : helpT > 0 ? HELP_START : near ? "F : monter dans la voiture" : balades.texte(vs) });
+          hud.update(dt, { x: px, z: pz, yaw: mode === "car" ? vs.yaw : rig.s.footYaw, speedKmh: mode === "car" ? Math.abs(sp) * 3.6 : null, hour: sky.hour, hintText: photoOn ? photoNet ? "" : "Photo : ZQSD bouger, E/X monter/descendre, Maj vite, H masquer le texte, P quitter" : flying ? "En vol : X descendre \xB7 Espace monter \xB7 E atterrir" : helpOn ? mode === "foot" ? HELP_FOOT : HELP_CAR : mode === "foot" && (car.vehicle.destroyed || car.vehicle.broken) ? "F : appeler la d\xE9panneuse \xB7 H : aide" : helpT > 0 ? HELP_START : near ? "F : monter dans la voiture" : mode === "car" && car.vehicle.hp < car.vehicle.maxHp && stations.devant(vs, vs.speed) ? "K : r\xE9parer \xE0 l\u2019atelier (" + repairCost(car.vehicle) + " $)" : balades.texte(vs) });
           saveT += dt;
           if (santeSauvee !== null && car.vehicle) {
             const v2 = car.vehicle;

@@ -1,0 +1,4 @@
+50 LowPoly Guns, par Quaternius (https://quaternius.com)
+Licence : CC0 1.0 (domaine public), https://creativecommons.org/publicdomain/zero/1.0/
+Page d'origine : https://opengameart.org/content/low-poly-guns-pack
+Fichier .glb repris de https://github.com/Touhid-HZ/shooter-asset-library (ATTRIBUTION.md).

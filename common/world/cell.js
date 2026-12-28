@@ -78,6 +78,7 @@ export function createCellBuilder(ctx, deps) {
     yield;
     // 4) tremplins et plaques de vitesse
     if (F.ramps || F.pads) features(env, cx, cz, F);
+    yield;
     if (F.signs !== false && !deps.far) roadsideSigns(env);
     if (deps.far) env.deco = new MeshBuilder(256);                   // arbres, maisons et lieux lointains : cachés dès que la cellule détaillée est là
     if (!deps.far) { env.vf = [0, 1, 2, 3].map(() => new MeshBuilder(2048)); env.vl = [0, 1, 2, 3].map(() => new MeshBuilder(256)); }   // par quarts : arbres et bâtiments
@@ -93,6 +94,7 @@ export function createCellBuilder(ctx, deps) {
     else if (deps.far && F.silhouettes) makeSites({ ...env, b: env.deco }, h);       // ruines, cabanes, tours : déjà peu de triangles
     if (F.fields !== false && !deps.far) { makeFarm(env, floor); makeFields(env, floor); }
     else if (F.fields !== false && F.silhouettes) makeFarm({ ...env, b: env.deco, M: farModels(env.M) }, floor);     // les fermes se voient de loin
+    yield;
     if (deps.decorate) deps.decorate(env, h);
     yield;
     // 6) végétation
@@ -105,6 +107,7 @@ export function createCellBuilder(ctx, deps) {
       // posés au plus bas du relief fin et du relief grossier dessiné au loin : un arbre enfoncé ne se voit pas, un arbre en l'air si
       scatterGoofy({ ...env, b: env.deco, N: res, STEP: step, ground: (lx, lz) => meshAt(H, M, STEP, lx, lz) }, hn, density, deps.gtemplates);
     }
+    yield;   // chaque pause laisse passer une image : sans elles, végétation, tri et géométrie s'enchaînaient d'un bloc
     // 7) objets Three
     const group = new THREE.Group();
     // géométrie : [végétation détaillée, 4 quarts | tout le reste | végétation simplifiée, 4 quarts] ; chaque quart est dessiné détaillé ou
@@ -114,14 +117,18 @@ export function createCellBuilder(ctx, deps) {
     let boxes = null, baseBoxes = null;
     if (env.vf) {                                                        // cellule proche : tout est rangé par quarts, avec leur boîte, pour ne pas dessiner ce qui est hors champ
       const boxOf = (list) => { const box = new THREE.Box3(), p = new THREE.Vector3(); for (const v of list) for (let i = 0; i < v.n * 3; i += 3) box.expandByPoint(p.set(v.pos[i], v.pos[i + 1], v.pos[i + 2])); return box; };
+      yield;
       const rest = byQuarter(b, CELL);                                   // le reste (sol, routes, rochers, bâtiments en code)
+      yield;
       boxes = [0, 1, 2, 3].map((q) => boxOf([env.vf[q], env.vl[q]]));
       baseBoxes = rest.map((v) => boxOf([v]));
       lod = { detail: env.vf.map((v) => v.n), base: rest.map((v) => v.n), far: env.vl.map((v) => v.n) };
       all = env.vf[0];
       for (const v of [env.vf[1], env.vf[2], env.vf[3], ...rest, ...env.vl]) all.append(v);
     }
+    yield;
     const geo = all.build(THREE);
+    yield;
     if (lod) { geo.userData.lod = lod; geo.userData.boxes = boxes; geo.userData.baseBoxes = baseBoxes; lodGroups(geo, 0); }
     if (ground) geo.userData.ground = ground;
     const mesh = new THREE.Mesh(geo, lod ? mat.fade || [mat.world] : mat.world);

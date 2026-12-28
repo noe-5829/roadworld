@@ -11,9 +11,9 @@
   {
    "n": 2,
    "role": "Cœur de Chaos Road",
-   "livraison": "28 déc. (lot 105)",
+   "livraison": "28 déc. (lot 108)",
    "etat": "à relancer",
-   "note": "Équilibrage (liste du lot 105)."
+   "note": "Équilibrage fait ; suite : première minute de jeu."
   },
   {
    "n": 3,
@@ -53,16 +53,16 @@
   {
    "n": 8,
    "role": "Véhicules et physique",
-   "livraison": "28 déc. (lot 105)",
+   "livraison": "28 déc. (lot 108)",
    "etat": "à relancer",
-   "note": "Fusil « Zsky » (liste du lot 105)."
+   "note": "Pointes et canon lourd en boutique."
   },
   {
    "n": 9,
    "role": "Rendu et performance",
-   "livraison": "28 déc. (lot 105)",
+   "livraison": "28 déc. (lot 108)",
    "etat": "à relancer",
-   "note": "Libre au palier automatique (liste du lot 105)."
+   "note": "Palier petit PC et saccades."
   },
   {
    "n": 10,
@@ -88,23 +88,30 @@
   {
    "n": 13,
    "role": "Libre",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 108)",
    "etat": "à relancer",
-   "note": "Carte (carte.js) (liste du lot 105)."
+   "note": "Stations de réparation dans Libre."
   },
   {
    "n": 14,
    "role": "Police et allègement de Chaos Road",
-   "livraison": "28 déc. (lot 105)",
+   "livraison": "28 déc. (lot 108)",
    "etat": "à relancer",
-   "note": "1 et 2 étoiles (liste du lot 105)."
+   "note": "Arrestation à la portière ; allègement en cours."
   },
   {
    "n": 15,
    "role": "Rangement docs et assets",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 108)",
    "etat": "à relancer",
-   "note": "docs/requests/ (liste du lot 105)."
+   "note": "Tour de qualité des docs."
+  },
+  {
+   "n": 16,
+   "role": "Correctifs",
+   "livraison": "28 déc. (lot 108)",
+   "etat": "à relancer",
+   "note": "Chocs de Libre."
   }
  ]
 }

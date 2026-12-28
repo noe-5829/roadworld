@@ -19,6 +19,7 @@ Un dossier = un propriétaire : on n'écrit que chez soi. Détail de chaque rôl
 | 13 · Libre | `games/libre/` |
 | 14 · police et allègement | `games/goofy/police/` ; pour l'allègement seulement : `world/`, `render/`, voiture du joueur |
 | 15 · docs et assets | `docs/` (sauf `NOE/`, `CONSIGNES/` et les fichiers ci-dessus), suppression des assets inutiles |
+| 16 · correctifs | aucun dossier propre : petits correctifs livrés en patch (`git apply`) |
 
 **Le chef** possède tout le reste : racine, `chef/`, `admin/`, `vendor/`, `docs/NOE/`, `docs/CONSIGNES/`, et tout dossier non listé.
 

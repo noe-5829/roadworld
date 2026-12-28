@@ -71,3 +71,8 @@ Armes (`player/weapons.js`, pas encore fusionné le 23) : voir `LIVRAISON.md`.
 
 ## 23 déc. : tâches 2 à 5 de la liste du 22 au soir
 2 fait (nom + récompense des dinosaures, `DINO_REWARD`) · 3 fait côté cœur (`MYTHIC_IDS`, `tools/test-prix.mjs`, demande `mythic` au catalogue) · 4 fait (`player/commands.js`) · 5 en attente d'une demande de l'agent 14. Liste finie.
+
+## 28 déc. : équilibrage sur les gains mesurés (`docs/requests/t-2-equilibre-gains.md`)
+`python3 tools/smoke.py joueur --phase 190` (lot 106, missions comprises) : tranquille 1 429 $/min (5 épaves), fonceur 1 366 (6 épaves), tranquille 2 872 (2 épaves, un fourgon BRI à 3 800 $) ; moyenne ≈ 1 890 net.
+Changé : 1re amélioration 8 000 → 6 000 $ ; prix de base des véhicules 17 000…35 000 → 12 500…26 000. Simulateur : le bonus de niveau ne porte plus que sur 20 % des gains (monstres, missions).
+Résultat simulé à 1 900 $/min : amélioration à 3 min, véhicule toutes les 15 min (médiane), le plus cher à 4 h 20 (à 1 400 : 4 min, 21 min, 5 h 53 ; à 2 800 : 2 min, 10 min, 2 h 57).

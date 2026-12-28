@@ -1,4 +1,5 @@
-// Arrestation à pied et prison. Un agent collé à toi fait monter la jauge : cours pour t'en sortir.
+// Arrestation et prison. Un agent collé à toi (à pied, ou à ta portière si tu es arrêté à 1 ou 2 étoiles) fait monter la jauge :
+// cours ou démarre pour t'en sortir.
 // En prison : attendre la fin de la peine, payer la caution, ou tenter l'évasion (trois appuis dans le vert).
 import { GS } from '../engine/shared.js';
 import { showHint } from '../player/player-1.js';
@@ -28,6 +29,7 @@ function ensureCss() { if (!document.getElementById('rw-jail-css')) el('style', 
 function showGauge() {
   if (!bar) { ensureCss(); bar = el('div', 'rw-arrest', 'Arrestation · cours !', document.body); fill = el('b', '', '', el('i', '', '', bar)); }
   bar.hidden = gauge <= 0;
+  bar.firstChild.textContent = GS.onFoot ? 'Arrestation · cours !' : 'Arrestation · démarre !';
   if (fill) fill.style.width = Math.min(100, gauge / HOLD * 100) + '%';
 }
 
@@ -39,7 +41,7 @@ function arrest(stars) {
   pad = padHeld();
   GS.modalOpen = true;                              // les touches du jeu sont gelées
   if (document.exitPointerLock) document.exitPointerLock();
-  jail = { left: SENTENCE, bail: BAIL[Math.min(5, stars)], game: null, tried: false, hp: GS.footHp, carHp: GS.carHp };
+  jail = { foot: GS.onFoot, left: SENTENCE, bail: BAIL[Math.min(5, stars)], game: null, tried: false, hp: GS.footHp, carHp: GS.carHp };
   GS.heatClear();
   box = el('div', 'rw-jail', '', document.body);
   el('h2', '', 'Tu es arrêté', box);
@@ -56,7 +58,7 @@ function release(how) {
   const j = jail; jail = null;
   box.remove(); box = null; GS.modalOpen = false;
   GS.footHp = j.hp; GS.carHp = j.carHp;
-  GS.boardCar(true);
+  if (j.foot) GS.boardCar(true);                    // arrêté dans sa voiture : on la retrouve là où elle est
   GS.heatClear();                                   // on ne sort jamais de cellule déjà recherché (sauf évasion, juste après)
   if (how === 'escape') { GS.heatAdd(55, 'évasion'); showHint('Évadé ! La police te recherche', 2600); }
   else showHint(how === 'bail' ? 'Libéré sous caution' : 'Peine purgée', 2200);
@@ -127,8 +129,10 @@ export function updateArrest(dt, officers, stars) {
     return false;
   }
   let held = 0;
-  if (GS.onFoot && !GS.gameOver && stars > 0 && GS.P.alt < 1) {
-    for (const o of officers) if (o.state !== 'dead' && o.state !== 'board' && Math.hypot(o.x - GS.P.x, o.z - GS.P.z) < REACH) held++;
+  const still = GS.onFoot || (stars <= 2 && Math.hypot(GS.P.vx, GS.P.vz) < 2.5);   // en voiture : seulement à l'arrêt, à 1 ou 2 étoiles
+  if (still && !GS.gameOver && stars > 0 && GS.P.alt < 1) {
+    const reach = GS.onFoot ? REACH : 2.7;
+    for (const o of officers) if (o.state !== 'dead' && o.state !== 'board' && Math.hypot(o.x - GS.P.x, o.z - GS.P.z) < reach) held++;
   }
   gauge = held ? gauge + dt * (1 + (held - 1) * 0.4) : Math.max(0, gauge - dt * 2);
   if (gauge >= HOLD) { arrest(stars); return true; }
