@@ -790,9 +790,9 @@
         S.set("quality", v);
         ctx.perf && ctx.perf.setQuality && ctx.perf.setQuality(v);
       })),
-      row("Images / s max", segment(FPSCAP, S.get("fpsCap") == null ? 60 : S.get("fpsCap"), (v) => S.set("fpsCap", v))),
+      row("Images max", segment(FPSCAP, S.get("fpsCap") == null ? 60 : S.get("fpsCap"), (v) => S.set("fpsCap", v))),
       row("R\xE9solution", ...slider(0.5, 1, 0.05, S.get("resolutionScale") || 1, (v) => S.set("resolutionScale", v), pct)),
-      row("Compteur d'images/s", toggle(S.get("showFps"), (v) => S.set("showFps", v), "Afficher les images par seconde")),
+      row("Compteur FPS", toggle(S.get("showFps"), (v) => S.set("showFps", v), "Afficher les images par seconde")),
       row("Plein \xE9cran", h("button", { class: "rw-btn rw-btn--secondary rw-btn--small", attrs: { type: "button" }, text: "Plein \xE9cran", on: { click: () => {
         try {
           document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
@@ -871,6 +871,7 @@
     } }] }) } });
     const keysBtn = openControls && ctx.input && h("button", { class: "rw-btn rw-btn--secondary rw-btn--small", attrs: { type: "button" }, text: "Touches", on: { click: openControls } });
     if (keysBtn) colB.append(h("div", { class: "rw-tabs rw-tabs--gap" }, keysBtn));
+    if (ctx.save) colB.append(h("div", { class: "rw-tabs rw-tabs--gap-reset" }, resetBtn));
     const list = h("div", { class: "rw-scroll rw-cols" }, colA, colB);
     return h(
       "div",
@@ -881,7 +882,7 @@
         "div",
         { class: "rw-foot" },
         h("button", { class: "rw-btn rw-btn--secondary", attrs: { type: "button" }, html: icon("back"), on: { click: onBack } }, "Retour"),
-        resetBtn,
+        ...ctx.save ? [] : [resetBtn],
         ...(ctx.hiddenSettingsEntries || []).map((e) => h("button", { class: "rw-hidden-entry", attrs: { type: "button", "aria-label": e.label || "Entr\xE9e discr\xE8te" }, on: { click: () => e.onOpen && e.onOpen() } }))
       )
     );
@@ -1638,8 +1639,8 @@
           const k = cssColor(c).toLowerCase();
           return h("button", { class: "g-sw", data: { c: k }, style: { background: k }, attrs: { type: "button", "aria-label": "Couleur " + k }, on: { click: () => paint(k) } });
         });
-        const play = h("button", { class: "rw-btn rw-btn--gray g-play", attrs: { type: "button", "aria-label": "Jouer" }, html: icon("play"), on: { click: () => opts.onPlay && opts.onPlay(items[index]) } });
-        const back = h("button", { class: "rw-btn rw-btn--gray g-back", attrs: { type: "button", "aria-label": "Retour" }, html: icon("back"), on: { click: () => opts.onBack && opts.onBack() } });
+        const play = h("button", { class: "rw-btn rw-btn--gray g-play", attrs: { type: "button", "aria-label": "Jouer" }, html: icon("play"), on: { click: () => opts.onPlay && opts.onPlay(items[index]) } }, "Jouer");
+        const back = h("button", { class: "rw-btn rw-btn--gray g-back", attrs: { type: "button", "aria-label": "Retour" }, html: icon("back"), on: { click: () => opts.onBack && opts.onBack() } }, "Retour");
         const stage = h("div", { class: "g-stage" }, o.stage || null);
         el2 = h(
           "div",

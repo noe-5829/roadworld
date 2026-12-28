@@ -236,3 +236,17 @@ body:has(#rw-ui > .rw-screen.rw-dim:not([hidden])) .rw-toasts { left: calc(var(-
 /* onglet absent (jeu sans boutique) ; et sur l'écran-titre les messages vont dans le coin pour ne rien couvrir */
 .m-pause-tabs .rw-btn[hidden] { display: none; }
 body:has(.rw-title-screen:not([hidden])) .rw-toasts { top: auto; bottom: calc(var(--u) * 2); left: auto; right: calc(var(--u) * 2); transform: none; max-width: 22vw; }
+
+/* Réglages dans la pause : lignes resserrées pour que toute la liste tienne sans défiler sur un écran de portable. */
+.m-pause-body .rw-settings .rw-row > span:first-child { white-space: nowrap; }
+.m-pause-body .rw-settings .rw-section { margin: 0; }
+.m-pause-body .rw-settings .rw-foot .rw-btn { min-height: calc(var(--u) * 2.8); }
+/* dans la pause, le pied ne contient plus que « Retour » (masqué : les onglets suffisent) */
+.rw-pause:has(.m-pause-tabs:not([hidden])) .rw-settings .rw-foot:not(:has(.rw-hidden-entry)) { display: none; }
+.rw-pause:has(.m-pause-tabs:not([hidden])) .rw-settings .rw-foot { height: 0; position: relative; }       /* reste l'entrée discrète, sans prendre de ligne */
+.rw-pause:has(.m-pause-tabs:not([hidden])) .rw-settings .rw-foot .rw-hidden-entry { position: absolute; right: 0; bottom: 0; }
+.rw-tabs--gap-reset { margin-top: calc(var(--u) * .6); }
+.m-pause-body .rw-settings .rw-row .rw-btn { min-height: calc(var(--u) * 2.7); padding-top: 0; padding-bottom: 0; }
+.m-pause-body .rw-settings .rw-col { gap: calc(var(--u) * .4); }
+.m-pause-body .rw-settings .rw-row { min-height: calc(var(--u) * 3.4); padding-top: calc(var(--u) * .15); padding-bottom: calc(var(--u) * .15); }
+.rw-pause:has(.m-pause-body .rw-settings) { gap: calc(var(--u) * .6); padding-top: calc(var(--u) * 1); padding-bottom: calc(var(--u) * 1); }

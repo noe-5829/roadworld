@@ -1802,7 +1802,7 @@
     const el7 = h("span", { class: "rw-od rw-num", attrs: { "aria-live": "off" } });
     let cols = [], current2 = null, label = null;
     const strip = "0\n1\n2\n3\n4\n5\n6\n7\n8\n9";
-    function build3(digits) {
+    function build4(digits) {
       el7.textContent = "";
       cols = [];
       for (let i = 0; i < digits.length; i++) {
@@ -1824,7 +1824,7 @@
         const prev = current2 == null ? -1 : String(current2).length;
         current2 = v;
         if (s.length !== prev) {
-          build3(s);
+          build4(s);
           if (instant !== false) el7.classList.add("is-instant");
         } else if (instant) el7.classList.add("is-instant");
         for (let i = 0; i < cols.length; i++) {
@@ -2384,9 +2384,9 @@
         S3.set("quality", v);
         ctx3.perf && ctx3.perf.setQuality && ctx3.perf.setQuality(v);
       })),
-      row("Images / s max", segment(FPSCAP, S3.get("fpsCap") == null ? 60 : S3.get("fpsCap"), (v) => S3.set("fpsCap", v))),
+      row("Images max", segment(FPSCAP, S3.get("fpsCap") == null ? 60 : S3.get("fpsCap"), (v) => S3.set("fpsCap", v))),
       row("R\xE9solution", ...slider(0.5, 1, 0.05, S3.get("resolutionScale") || 1, (v) => S3.set("resolutionScale", v), pct)),
-      row("Compteur d'images/s", toggle(S3.get("showFps"), (v) => S3.set("showFps", v), "Afficher les images par seconde")),
+      row("Compteur FPS", toggle(S3.get("showFps"), (v) => S3.set("showFps", v), "Afficher les images par seconde")),
       row("Plein \xE9cran", h("button", { class: "rw-btn rw-btn--secondary rw-btn--small", attrs: { type: "button" }, text: "Plein \xE9cran", on: { click: () => {
         try {
           document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
@@ -2465,6 +2465,7 @@
     } }] }) } });
     const keysBtn = openControls && ctx3.input && h("button", { class: "rw-btn rw-btn--secondary rw-btn--small", attrs: { type: "button" }, text: "Touches", on: { click: openControls } });
     if (keysBtn) colB.append(h("div", { class: "rw-tabs rw-tabs--gap" }, keysBtn));
+    if (ctx3.save) colB.append(h("div", { class: "rw-tabs rw-tabs--gap-reset" }, resetBtn));
     const list2 = h("div", { class: "rw-scroll rw-cols" }, colA, colB);
     return h(
       "div",
@@ -2475,7 +2476,7 @@
         "div",
         { class: "rw-foot" },
         h("button", { class: "rw-btn rw-btn--secondary", attrs: { type: "button" }, html: icon("back"), on: { click: onBack } }, "Retour"),
-        resetBtn,
+        ...ctx3.save ? [] : [resetBtn],
         ...(ctx3.hiddenSettingsEntries || []).map((e2) => h("button", { class: "rw-hidden-entry", attrs: { type: "button", "aria-label": e2.label || "Entr\xE9e discr\xE8te" }, on: { click: () => e2.onOpen && e2.onOpen() } }))
       )
     );
@@ -2574,7 +2575,7 @@
   }
   function createCard() {
     let el7 = null, cols = [], opts = null, index = 0, onKey3 = null;
-    function build3() {
+    function build4() {
       clear(el7);
       cols = [];
       opts.items.forEach((it, i) => {
@@ -2623,7 +2624,7 @@
           }
         }, { passive: false });
         root().appendChild(el7);
-        build3();
+        build4();
         onKey3 = (e2) => {
           if (e2.key === "ArrowRight" || e2.key === "d") select(index + 1, true);
           else if (e2.key === "ArrowLeft" || e2.key === "q") select(index - 1, true);
@@ -2642,7 +2643,7 @@
       update(items2) {
         if (opts) {
           opts.items = opts.sortByRarity ? sortByRarity(items2) : items2;
-          build3();
+          build4();
         }
       },
       close() {
@@ -2885,11 +2886,11 @@
       clear(cashEl);
       cashEl.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt(g.cash) }));
       clear(tabBar);
-      const T3 = [];
-      if (g.vehicles && g.vehicles.length) T3.push(["vehicules", "V\xE9hicules"]);
-      if (g.equipment && g.equipment.length) T3.push(["equipements", "\xC9quipements"]);
-      if (articles) T3.push(["articles", "Articles"]);
-      for (const [id, label] of T3) tabBar.append(h("button", { class: "rw-btn rw-btn--small" + (id === tab ? " is-current" : " rw-btn--secondary"), attrs: { type: "button", role: "tab" }, text: label, on: { click: () => {
+      const T4 = [];
+      if (g.vehicles && g.vehicles.length) T4.push(["vehicules", "V\xE9hicules"]);
+      if (g.equipment && g.equipment.length) T4.push(["equipements", "\xC9quipements"]);
+      if (articles) T4.push(["articles", "Articles"]);
+      for (const [id, label] of T4) tabBar.append(h("button", { class: "rw-btn rw-btn--small" + (id === tab ? " is-current" : " rw-btn--secondary"), attrs: { type: "button", role: "tab" }, text: label, on: { click: () => {
         tab = id;
         preview = null;
         render2();
@@ -3041,7 +3042,7 @@
       const first = body2.querySelector("button, input") || tabBar.querySelector(".is-current") || tabBar.querySelector("button");
       if (first) first.focus();
     }
-    function build3() {
+    function build4() {
       tabBar = h(
         "nav",
         { class: "m-pause-tabs", attrs: { role: "tablist", "aria-label": "Menu pause" } },
@@ -3081,7 +3082,7 @@
     return {
       open() {
         ensureTheme(ctx3);
-        if (!el7) build3();
+        if (!el7) build4();
         el7.hidden = false;
         tabBar.hidden = false;
         title.textContent = "Pause";
@@ -3094,7 +3095,7 @@
       },
       /** Ouvre les réglages seuls (hors pause) : utilisé par le menu principal. */
       openSettings(onClose) {
-        if (!el7) build3();
+        if (!el7) build4();
         el7.hidden = false;
         card.classList.add("rw-panel-wide");
         tabBar.hidden = true;
@@ -3232,8 +3233,8 @@
           const k = cssColor(c).toLowerCase();
           return h("button", { class: "g-sw", data: { c: k }, style: { background: k }, attrs: { type: "button", "aria-label": "Couleur " + k }, on: { click: () => paint4(k) } });
         });
-        const play = h("button", { class: "rw-btn rw-btn--gray g-play", attrs: { type: "button", "aria-label": "Jouer" }, html: icon("play"), on: { click: () => opts.onPlay && opts.onPlay(items2[index]) } });
-        const back2 = h("button", { class: "rw-btn rw-btn--gray g-back", attrs: { type: "button", "aria-label": "Retour" }, html: icon("back"), on: { click: () => opts.onBack && opts.onBack() } });
+        const play = h("button", { class: "rw-btn rw-btn--gray g-play", attrs: { type: "button", "aria-label": "Jouer" }, html: icon("play"), on: { click: () => opts.onPlay && opts.onPlay(items2[index]) } }, "Jouer");
+        const back2 = h("button", { class: "rw-btn rw-btn--gray g-back", attrs: { type: "button", "aria-label": "Retour" }, html: icon("back"), on: { click: () => opts.onBack && opts.onBack() } }, "Retour");
         const stage = h("div", { class: "g-stage" }, o.stage || null);
         el7 = h(
           "div",
@@ -3877,9 +3878,9 @@
     return x - (k * ROAD_SP + wig(z, k));
   }
   function biomeAt(x, z) {
-    const T3 = 0.65 * vn(x * 6e-4 + 300, z * 6e-4 + 120) + 0.35 * vn(x * 13e-4 + 50, z * 13e-4 + 70);
+    const T4 = 0.65 * vn(x * 6e-4 + 300, z * 6e-4 + 120) + 0.35 * vn(x * 13e-4 + 50, z * 13e-4 + 70);
     const M2 = 0.65 * vn(x * 6e-4 + 900, z * 6e-4 + 40) + 0.35 * vn(x * 13e-4 + 400, z * 13e-4 + 20);
-    const cold = 1 - ss(0.33, 0.43, T3), hot = ss(0.57, 0.67, T3), tmp = 1 - cold - hot;
+    const cold = 1 - ss(0.33, 0.43, T4), hot = ss(0.57, 0.67, T4), tmp = 1 - cold - hot;
     const dry = 1 - ss(0.37, 0.47, M2), wet = ss(0.53, 0.63, M2), mid = 1 - dry - wet;
     BW[B_TUNDRA] = cold * dry;
     BW[B_TAIGA] = cold * (1 - dry);
@@ -5722,8 +5723,8 @@ if (uRwWet > 0.001) {
   function createPrecip(ctx3, { flat = false, emit = () => {
   }, rnd = Math.random } = {}) {
     const THREE2 = ctx3.THREE;
-    const group = new THREE2.Group();
-    group.name = "sky-precip";
+    const group2 = new THREE2.Group();
+    group2.name = "sky-precip";
     const H = 30;
     const V3 = () => new THREE2.Vector3();
     const mk = (vert, frag, extra, blending) => new THREE2.ShaderMaterial({
@@ -5786,7 +5787,7 @@ if (uRwWet > 0.001) {
       snowMat.uniforms.uScale.value = p[5] * 0.5 * renderer2.domElement.height;
       snowMat.uniforms.uOrtho.value = camera2.isOrthographicCamera ? 1 : 0;
     };
-    group.add(rain, snow);
+    group2.add(rain, snow);
     const SEG2 = BOLT_STEPS + 12, bpos = new Float32Array(3 * SEG2 * 2 * 3);
     const bg = new THREE2.BufferGeometry();
     bg.setAttribute("position", new THREE2.BufferAttribute(bpos, 3));
@@ -5796,7 +5797,7 @@ if (uRwWet > 0.001) {
     bolt.visible = false;
     bolt.name = "sky-bolt";
     bolt.renderOrder = 6;
-    group.add(bolt);
+    group2.add(bolt);
     function buildBolt(bx, bz, gy) {
       const path = [];
       let x = bx, z = bz;
@@ -5846,7 +5847,7 @@ if (uRwWet > 0.001) {
       emit("sky:lightning", { distance: d, intensity: flAmp, azimuth: az });
     }
     return {
-      group,
+      group: group2,
       rain,
       snow,
       bolt,
@@ -6028,22 +6029,22 @@ void main() {
     const weather = createWeather({ initial: opts.weather || "partly", seed: opts.weatherSeed, emit });
     if (opts.cloudCover !== void 0) weather.setParam("cover", clamp4(opts.cloudCover, 0, 1));
     if (opts.weatherAuto) weather.auto(opts.weatherAuto);
-    const group = new THREE2.Group();
-    group.name = "sky";
+    const group2 = new THREE2.Group();
+    group2.name = "sky";
     const hemi2 = new THREE2.HemisphereLight(16777215, 16777215, 0.5);
     const sun2 = new THREE2.DirectionalLight(16777215, 0.8);
-    group.add(hemi2, sun2, sun2.target);
+    group2.add(hemi2, sun2, sun2.target);
     const cloudsOn = opts.clouds !== false;
     const dome = createDome(ctx3, { flat, cloudQuality: flat || !cloudsOn ? 0 : opts.cloudQuality ?? CLOUDQ[quality()] ?? 2, srgbOut: pal.srgb });
     if (opts.toneMapped === false) dome.mesh.material.toneMapped = false;
-    group.add(dome.mesh);
+    group2.add(dome.mesh);
     let rainMem = 0, bowForced = null;
     const horizon = opts.horizon && typeof opts.horizon.heightAt === "function" ? createHorizon(ctx3, { ...opts.horizon, srgb: pal.srgb }) : null;
     if (horizon) ctx3.scene.add(horizon.mesh);
     const surface = opts.surface ? createSurface(ctx3) : null;
     const stars = opts.stars === false ? null : createStars2(ctx3, { count: 1400 });
     if (stars) {
-      group.add(stars.points);
+      group2.add(stars.points);
       stars.uniforms.uSharp.value = flat ? 1 : 0;
       stars.setCount(STARS[quality()] || 1e3);
       if (!flat && cloudsOn) stars.link(dome.uniforms);
@@ -6051,18 +6052,18 @@ void main() {
     const flatClouds = flat && cloudsOn ? createFlatClouds(ctx3) : null;
     if (flatClouds) {
       if (opts.toneMapped === false) flatClouds.material.toneMapped = false;
-      group.add(flatClouds.mesh);
+      group2.add(flatClouds.mesh);
     }
     const precip = opts.precipitation === false ? null : createPrecip(ctx3, { flat, emit });
     if (precip) {
       precip.setQuality(quality());
-      group.add(precip.group);
+      group2.add(precip.group);
     }
     weather.strike = (distance, intensity) => {
       if (precip) precip.strike(distance, intensity);
     };
     const rig = createShadowRig(ctx3, sun2, { flat, enabled: opts.shadows !== false, halfRate: !!opts.shadowsHalfRate });
-    group.add(...rig.lights);
+    group2.add(...rig.lights);
     rig.configure(tier2());
     if (!ctx3.scene.background || !ctx3.scene.background.isColor) ctx3.scene.background = new THREE2.Color();
     let ownFog = false, fogScale = 1, camDist = 0, drawDist = 0;
@@ -6084,7 +6085,7 @@ void main() {
       f.far = far + camDist;
     };
     fogRange();
-    ctx3.scene.add(group);
+    ctx3.scene.add(group2);
     const sunDir = new THREE2.Vector3(0, 1, 0);
     const moonDir = new THREE2.Vector3(0, -1, 0);
     const lightDir2 = new THREE2.Vector3(0, 1, 0);
@@ -6262,7 +6263,7 @@ void main() {
       dirty = true;
     };
     const api = {
-      group,
+      group: group2,
       sun: sun2,
       hemi: hemi2,
       sunDir,
@@ -6423,7 +6424,7 @@ void main() {
       },
       dispose() {
         offs.forEach((off) => off && off());
-        ctx3.scene.remove(group);
+        ctx3.scene.remove(group2);
         rig.dispose();
         dome.dispose();
         if (horizon) {
@@ -6903,10 +6904,10 @@ void main() {
     geo.userData.lodIdx = [new THREE.BufferAttribute(idx, 1), new THREE.BufferAttribute(new Uint16Array(idx2), 1)];
     geo.userData.lod = 0;
     geo.setIndex(geo.userData.lodIdx[0]);
-    const group = new THREE.Group();
+    const group2 = new THREE.Group();
     const terrain = new THREE.Mesh(geo, terrainMat);
     terrain.receiveShadow = true;
-    group.add(terrain);
+    group2.add(terrain);
     const gh = (gi, gj) => hs[(gj + 1) * M2 + gi + 1];
     const hAt = (x, z) => {
       const gx = (x - x0) / SP, gz = (z - z0) / SP;
@@ -7006,19 +7007,19 @@ void main() {
       const m = makeInstances(GEO[kind], lists[kind]);
       if (m) {
         m.userData.kind = kind;
-        group.add(m);
+        group2.add(m);
         meshes.push(m);
       }
     }
     const SS = GS.bakeChunkStructures(cx, cz, x0, z0);
     for (const m of SS.meshes) {
-      group.add(m);
+      group2.add(m);
       meshes.push(m);
     }
     for (const t of SS.solids) solids.push(t);
-    scene.add(group);
+    scene.add(group2);
     for (const m of meshes) if (m.isInstancedMesh && m.userData.kind && m.userData.kind !== "grass") settle(m, cx, cz);
-    const ch = { cx, cz, group, geo, solids, meshes, cy: (ymin + ymax) / 2, rad: Math.hypot(CH * 0.7072 + SS.ext, (ymax - ymin) / 2 + 18 + (SS.meshes.length ? 14 : 0)), svc: SS.svc, pk: SS.pk, anims: SS.anims };
+    const ch = { cx, cz, group: group2, geo, solids, meshes, cy: (ymin + ymax) / 2, rad: Math.hypot(CH * 0.7072 + SS.ext, (ymax - ymin) / 2 + 18 + (SS.meshes.length ? 14 : 0)), svc: SS.svc, pk: SS.pk, anims: SS.anims };
     return ch;
   }
   function disposeChunk(c) {
@@ -8049,10 +8050,10 @@ void main() {
     return houseT(0);
   }
   function trySite(out, kind, seed, x, z, ry) {
-    const T3 = getTpl(kind, seed), rr = T3.rad;
+    const T4 = getTpl(kind, seed), rr = T4.rad;
     if (inCityZone(x, z) || inCityZone(x + rr + 6, z) || inCityZone(x - rr - 6, z) || inCityZone(x, z + rr + 6) || inCityZone(x, z - rr - 6)) return false;
     for (const s of out) if (Math.hypot(s.x - x, s.z - z) < s.T.rad + rr + 1) return false;
-    const c = Math.cos(ry), sn = Math.sin(ry), hx = T3.fx * 0.4, hz = T3.fz * 0.4;
+    const c = Math.cos(ry), sn = Math.sin(ry), hx = T4.fx * 0.4, hz = T4.fz * 0.4;
     let hmax = -1e9, hmin = 1e9;
     for (let q3 = 0; q3 < 5; q3++) {
       const u = q3 === 0 ? 0 : q3 & 1 ? -hx : hx, v = q3 === 0 ? 0 : q3 & 2 ? -hz : hz;
@@ -8060,8 +8061,8 @@ void main() {
       if (h4 > hmax) hmax = h4;
       if (h4 < hmin) hmin = h4;
     }
-    if (hmin < -4.5 || hmax - hmin > T3.slope) return false;
-    out.push({ kind, seed, x, z, ry, T: T3, y: hmax, ri: rr + 0.5, ro: rr + 4 });
+    if (hmin < -4.5 || hmax - hmin > T4.slope) return false;
+    out.push({ kind, seed, x, z, ry, T: T4, y: hmax, ri: rr + 0.5, ro: rr + 4 });
     return true;
   }
   function genSites(cx, cz) {
@@ -8120,8 +8121,8 @@ void main() {
         }
         if (stHere && i === 2 && side === 1 && bi !== B_TUNDRA && bi !== B_SWAMP) kind = "station";
         if (!kind) continue;
-        const T3 = getTpl(kind, seed);
-        const off = 15.5 + (kind === "station" ? 11 : T3.fz / 2) + c * 6;
+        const T4 = getTpl(kind, seed);
+        const off = 15.5 + (kind === "station" ? 11 : T4.fz / 2) + c * 6;
         const sx2 = rx + side * nn * off, sz2 = zs - side * wd * nn * off;
         let ry = Math.atan2(-side, side * wd) + (c - 0.5) * 0.16;
         if (kind === "bill") ry += side * 0.93;
@@ -8288,11 +8289,11 @@ void main() {
         }
       }
     }
-    const T3 = sbEnd();
-    if (T3.s) {
-      const p = T3.s.attributes;
+    const T4 = sbEnd();
+    if (T4.s) {
+      const p = T4.s.attributes;
       acc.s.push({ p: p.position.array, n: p.normal.array, c: p.color.array, u: null });
-      T3.s = null;
+      T4.s = null;
     }
   }
   function updateStructAnims(dt) {
@@ -8302,16 +8303,16 @@ void main() {
     const sites = genSites(cx, cz), acc = { s: [], w: [], g: [] }, solids = [], svc = [], pk = [], anims = [];
     let ext = 0;
     for (const st of sites) {
-      const T3 = st.T, c = Math.cos(st.ry), s = Math.sin(st.ry), lx = st.x - x0, lz = st.z - z0;
+      const T4 = st.T, c = Math.cos(st.ry), s = Math.sin(st.ry), lx = st.x - x0, lz = st.z - z0;
       const jit = 0.95 + 0.1 * h2(Math.floor(st.x), Math.floor(st.z));
-      bakeGeo(acc.s, T3.s, lx, st.y, lz, c, s, jit);
-      bakeGeo(acc.w, T3.w, lx, st.y, lz, c, s, 1);
-      bakeGeo(acc.g, T3.g, lx, st.y, lz, c, s, 1);
-      for (const q3 of T3.circ) {
+      bakeGeo(acc.s, T4.s, lx, st.y, lz, c, s, jit);
+      bakeGeo(acc.w, T4.w, lx, st.y, lz, c, s, 1);
+      bakeGeo(acc.g, T4.g, lx, st.y, lz, c, s, 1);
+      for (const q3 of T4.circ) {
         solids.push({ x: st.x + q3[0] * c + q3[1] * s, z: st.z - q3[0] * s + q3[1] * c, r: q3[2], h: st.y, cb: q3[4], ct: q3[3], cr: q3[5], air: q3[6] });
       }
-      for (const v of T3.svc) svc.push({ x: st.x + v.x * c + v.z * s, z: st.z - v.x * s + v.z * c, r: v.r, type: v.type, y: st.y });
-      for (const p of T3.pk || []) pk.push({ x: st.x + p.x * c + p.z * s, y: st.y + p.y, z: st.z - p.x * s + p.z * c, kind: p.kind, site: st });
+      for (const v of T4.svc) svc.push({ x: st.x + v.x * c + v.z * s, z: st.z - v.x * s + v.z * c, r: v.r, type: v.type, y: st.y });
+      for (const p of T4.pk || []) pk.push({ x: st.x + p.x * c + p.z * s, y: st.y + p.y, z: st.z - p.x * s + p.z * c, kind: p.kind, site: st });
       if (st.kind === "mill") {
         const B3 = windmillBlades(), hub = MILL_HUB;
         const m = new THREE.Mesh(B3.s, structMat);
@@ -8325,7 +8326,7 @@ void main() {
         m.receiveShadow = true;
         anims.push({ m, spin: 0.45 + 0.35 * h2(Math.floor(st.z), 5) });
       }
-      ext = Math.max(ext, Math.abs(lx - CH / 2) + T3.rad - CH / 2, Math.abs(lz - CH / 2) + T3.rad - CH / 2);
+      ext = Math.max(ext, Math.abs(lx - CH / 2) + T4.rad - CH / 2, Math.abs(lz - CH / 2) + T4.rad - CH / 2);
     }
     roadProps(acc, solids, cx, cz, x0, z0);
     const meshes = [];
@@ -9688,11 +9689,11 @@ void main() {
       return { P: P2, N, hex: t.hex, mat: t.mat };
     };
     const cen = (t) => [(t.P[0] + t.P[3] + t.P[6]) / 3, (t.P[1] + t.P[4] + t.P[7]) / 3, (t.P[2] + t.P[5] + t.P[8]) / 3];
-    let T3 = tris.map((t) => conv(t));
+    let T4 = tris.map((t) => conv(t));
     let minY = 9;
-    for (const t of T3) for (let i = 1; i < 9; i += 3) minY = Math.min(minY, t.P[i]);
+    for (const t of T4) for (let i = 1; i < 9; i += 3) minY = Math.min(minY, t.P[i]);
     const lift = quat && minY < 0 ? -minY : 0;
-    if (lift) for (const t of T3) for (let i = 1; i < 9; i += 3) t.P[i] += lift;
+    if (lift) for (const t of T4) for (let i = 1; i < 9; i += 3) t.P[i] += lift;
     const quatWheels = [];
     if (quat) {
       const key2 = (x, y, z) => Math.round(x * 200) + "," + Math.round(y * 200) + "," + Math.round(z * 200), parent = /* @__PURE__ */ new Map();
@@ -9707,15 +9708,15 @@ void main() {
         return r;
       };
       const blk = [], tire = entry.tire || /^black$/i;
-      T3.forEach((t, i) => {
+      T4.forEach((t, i) => {
         if (tire.test(t.mat)) blk.push(i);
       });
       for (const i of blk) for (let k = 0; k < 9; k += 3) {
-        const kk2 = key2(T3[i].P[k], T3[i].P[k + 1], T3[i].P[k + 2]);
+        const kk2 = key2(T4[i].P[k], T4[i].P[k + 1], T4[i].P[k + 2]);
         if (!parent.has(kk2)) parent.set(kk2, kk2);
       }
       for (const i of blk) {
-        const t = T3[i], k0 = key2(t.P[0], t.P[1], t.P[2]);
+        const t = T4[i], k0 = key2(t.P[0], t.P[1], t.P[2]);
         for (const k of [3, 6]) {
           const a = find(k0), b = find(key2(t.P[k], t.P[k + 1], t.P[k + 2]));
           if (a !== b) parent.set(b, a);
@@ -9723,13 +9724,13 @@ void main() {
       }
       const comps = /* @__PURE__ */ new Map();
       for (const i of blk) {
-        const r = find(key2(T3[i].P[0], T3[i].P[1], T3[i].P[2]));
+        const r = find(key2(T4[i].P[0], T4[i].P[1], T4[i].P[2]));
         let c = comps.get(r);
         if (!c) comps.set(r, c = { ids: [], mn: [9, 9, 9], mx: [-9, -9, -9] });
         c.ids.push(i);
         for (let k = 0; k < 9; k += 3) for (let a = 0; a < 3; a++) {
-          c.mn[a] = Math.min(c.mn[a], T3[i].P[k + a]);
-          c.mx[a] = Math.max(c.mx[a], T3[i].P[k + a]);
+          c.mn[a] = Math.min(c.mn[a], T4[i].P[k + a]);
+          c.mx[a] = Math.max(c.mx[a], T4[i].P[k + a]);
         }
       }
       const wh = [...comps.values()].filter((c) => {
@@ -9740,7 +9741,7 @@ void main() {
         const drop2 = /* @__PURE__ */ new Set(), zc = wh.reduce((a, c) => a + (c.mx[2] + c.mn[2]) / 2, 0) / 4;
         for (const c of wh) {
           const cx = (c.mx[0] + c.mn[0]) / 2, cy = (c.mx[1] + c.mn[1]) / 2, cz = (c.mx[2] + c.mn[2]) / 2, ids = [...c.ids];
-          T3.forEach((t, i) => {
+          T4.forEach((t, i) => {
             if (!lib && /^grey$/i.test(t.mat)) {
               const m = cen(t);
               if (m[0] > c.mn[0] - 0.05 && m[0] < c.mx[0] + 0.05 && m[1] > c.mn[1] - 0.02 && m[1] < c.mx[1] + 0.02 && m[2] > c.mn[2] - 0.02 && m[2] < c.mx[2] + 0.02) ids.push(i);
@@ -9749,7 +9750,7 @@ void main() {
           const g = /* @__PURE__ */ new Map();
           for (const i of ids) {
             drop2.add(i);
-            const t = T3[i], P2 = [], N = t.N;
+            const t = T4[i], P2 = [], N = t.N;
             for (let k = 0; k < 9; k += 3) P2.push(t.P[k] - cx, t.P[k + 1] - cy, t.P[k + 2] - cz);
             let e2 = g.get(t.hex);
             if (!e2) g.set(t.hex, e2 = { pos: [], nor: [] });
@@ -9758,11 +9759,11 @@ void main() {
           }
           quatWheels.push({ x: cx, y: cy, z: cz, front: cz < zc, r: (c.mx[1] - c.mn[1]) / 2, parts: [...g.entries()].map(([hex2, e2]) => ({ pos: Float32Array.from(e2.pos), nor: Float32Array.from(e2.nor), hex: hex2, tag: "", layer: "fixed" })) });
         }
-        T3 = T3.filter((_, i) => !drop2.has(i));
+        T4 = T4.filter((_, i) => !drop2.has(i));
       }
     }
     const bb = { x: 0, y: 0, zmin: 9, zmax: -9 };
-    for (const t of T3) for (let i = 0; i < 9; i += 3) {
+    for (const t of T4) for (let i = 0; i < 9; i += 3) {
       bb.x = Math.max(bb.x, Math.abs(t.P[i]));
       bb.y = Math.max(bb.y, t.P[i + 1]);
       bb.zmin = Math.min(bb.zmin, t.P[i + 2]);
@@ -9773,11 +9774,11 @@ void main() {
       const a = t.P, ux = a[3] - a[0], uy = a[4] - a[1], uz = a[5] - a[2], vx = a[6] - a[0], vy = a[7] - a[1], vz = a[8] - a[2];
       return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
     };
-    const cls = new Array(T3.length).fill("fixed");
+    const cls = new Array(T4.length).fill("fixed");
     let paintHue = null;
     if (!quat) {
-      const bins = new Array(12).fill(0), total = T3.reduce((a, t) => a + area(t), 0), hs = [];
-      T3.forEach((t, i) => {
+      const bins = new Array(12).fill(0), total = T4.reduce((a, t) => a + area(t), 0), hs = [];
+      T4.forEach((t, i) => {
         const c = hsl(t.hex);
         if (c.h >= 185 && c.h <= 232 && c.l > 0.8) {
           cls[i] = "glass";
@@ -9805,26 +9806,26 @@ void main() {
             sy += Math.sin(h4 * Math.PI / 180) * a;
           }
           paintHue = (Math.atan2(sy, sx2) * 180 / Math.PI + 360) % 360;
-          T3.forEach((t, i) => {
+          T4.forEach((t, i) => {
             const c = hsl(t.hex);
             if (cls[i] === "fixed" && c.s > 0.3 && c.l > 0.25 && c.l < 0.92 && hueDist(c.h, paintHue) <= 24) cls[i] = "paint";
           });
         }
       }
     } else if (lib) {
-      T3.forEach((t, i) => {
+      T4.forEach((t, i) => {
         const m = t.mat.toLowerCase(), c = cen(t), rear = c[2] > (bb.zmin + bb.zmax) / 2;
         if (rear && c[1] > 0.93 * H && /^(red|windows)$/.test(m)) cls[i] = m === "red" ? "siren_a" : "siren_b";
         else if (/window/.test(m)) cls[i] = "glass";
         else if (/^lights$/.test(m)) cls[i] = rear ? "tail" : "head";
         else if (repaint && entry.paint && entry.paint.test(t.mat)) cls[i] = "paint";
       });
-      if (entry.glassOut) T3.forEach((t, i) => {
+      if (entry.glassOut) T4.forEach((t, i) => {
         const c = cen(t);
         if (cls[i] === "glass" && Math.abs(t.N[0]) > 0.7) for (let k = 0; k < 9; k += 3) t.P[k] += Math.sign(c[0]) * entry.glassOut;
       });
     } else {
-      T3.forEach((t, i) => {
+      T4.forEach((t, i) => {
         const m = t.mat.toLowerCase(), c = cen(t);
         if (/window/.test(m)) cls[i] = "glass";
         else if (/headlight|whitelight/.test(m)) cls[i] = c[2] < (bb.zmin + bb.zmax) / 2 ? "head" : "rev";
@@ -9834,7 +9835,7 @@ void main() {
         else cls[i] = repaint ? "paint" : "fixed";
       });
     }
-    if (!quat) T3.forEach((t, i) => {
+    if (!quat) T4.forEach((t, i) => {
       if (cls[i] !== "fixed") return;
       const c = hsl(t.hex), z = cen(t)[2], y = cen(t)[1];
       if (y > 0.8 * H) return;
@@ -9842,7 +9843,7 @@ void main() {
       else if (z > bb.zmax - 0.3 * s && (c.h <= 8 || c.h >= 350) && c.s > 0.5 && c.l > 0.35 && c.l < 0.68 && (paintHue === null || hueDist(paintHue, 0) > 16)) cls[i] = "tail";
     });
     const parts = [], groups = /* @__PURE__ */ new Map();
-    T3.forEach((t, i) => {
+    T4.forEach((t, i) => {
       const c = cls[i], lamp = c === "head" || c === "tail" || c === "rev" || c === "siren_a" || c === "siren_b";
       if (lamp) return;
       const layer = c === "paint" ? "paint" : "fixed", tag = c === "glass" ? "glass" : "", hex2 = c === "paint" ? 16777215 : t.hex, key2 = layer + "|" + tag + "|" + hex2;
@@ -9852,13 +9853,13 @@ void main() {
       g.nor.push(...t.N);
     });
     for (const g of groups.values()) parts.push({ pos: Float32Array.from(g.pos), nor: Float32Array.from(g.nor), hex: g.hex, tag: g.tag, layer: g.layer });
-    const idxOf = (c) => T3.map((_, i) => i).filter((i) => cls[i] === c);
+    const idxOf = (c) => T4.map((_, i) => i).filter((i) => cls[i] === c);
     const W2 = bb.x, lw = 0.3 * s, lh = 0.1 * s;
     const lampGeom = (tag) => {
       const ids = idxOf(tag), pos = [], nor = [], sides = { l: false, r: false };
       let sx2 = 0, sy = 0, n = 0;
       for (const i of ids) {
-        const t = T3[i], c = cen(t);
+        const t = T4[i], c = cen(t);
         pos.push(...t.P);
         nor.push(...t.N);
         sides[c[0] < 0 ? "l" : "r"] = true;
@@ -9866,7 +9867,7 @@ void main() {
         sy += c[1];
         n++;
       }
-      if (n) parts.push({ pos: Float32Array.from(pos), nor: Float32Array.from(nor), hex: tag === "tail" ? 12852252 : tag === "head" ? 16773577 : T3[ids[0]].hex, tag, layer: "lamp" });
+      if (n) parts.push({ pos: Float32Array.from(pos), nor: Float32Array.from(nor), hex: tag === "tail" ? 12852252 : tag === "head" ? 16773577 : T4[ids[0]].hex, tag, layer: "lamp" });
       return { sides, x: n ? sx2 / n : 0.3 * W2, y: n ? sy / n : 0.5 * H, n };
     };
     const hd = lampGeom("head"), tl = lampGeom("tail");
@@ -9905,7 +9906,7 @@ void main() {
     const glassIdx = idxOf("glass");
     let gy0 = 9, gy1 = -9, gz0 = 9, gz1 = -9, gx = 0;
     for (const i of glassIdx) for (let k = 0; k < 9; k += 3) {
-      const P2 = T3[i].P;
+      const P2 = T4[i].P;
       gy0 = Math.min(gy0, P2[k + 1]);
       gy1 = Math.max(gy1, P2[k + 1]);
       gz0 = Math.min(gz0, P2[k + 2]);
@@ -9915,7 +9916,7 @@ void main() {
     const hasGlass = glassIdx.length > 0;
     let rz0 = 9, rz1 = -9;
     if (hasGlass) for (const i of glassIdx) for (let k = 0; k < 9; k += 3) {
-      const P2 = T3[i].P;
+      const P2 = T4[i].P;
       if (P2[k + 1] > gy1 - 0.06 * s) {
         rz0 = Math.min(rz0, P2[k + 2]);
         rz1 = Math.max(rz1, P2[k + 2]);
@@ -9924,7 +9925,7 @@ void main() {
     const interior = hasGlass ? { hasCabin: true, cabW: gx * 2, zmin: gz0, zmax: gz1, top: gy1, belt: gy0, roofZ0: rz0, roofZ1: rz1, eye: null } : { hasCabin: false, cabW: bb.x * 1.6, eye: [-bb.x * 0.2, H * 0.7, bb.zmin + L * 0.3] };
     if (hasGlass) interior.eye = [-gx * 0.4, gy0 + 0.5 * (gy1 - gy0), Math.min(rz0 + 0.3 * s, gz1 - 0.45 * s)];
     let hy = 0, hz = 0, hn = 0;
-    for (const t of T3) {
+    for (const t of T4) {
       const c = cen(t);
       if (c[2] < bb.zmin + 0.38 * L && c[2] < (hasGlass ? gz0 : bb.zmin + 0.3 * L) && Math.abs(c[0]) < 0.4 * bb.x && t.N[1] > 0.5) {
         hy = Math.max(hy, c[1]);
@@ -9935,7 +9936,7 @@ void main() {
     const hoodZ = hn ? hz / hn : bb.zmin + 0.25 * L, hoodY = hn ? hy : 0.6 * H;
     const midZ = hasGlass ? (gz0 + gz1) / 2 : (bb.zmin + bb.zmax) / 2, beltY = hasGlass ? gy0 : 0.5 * H;
     const anchors = { hood: [0, hoodY + 0.05, hoodZ], door_l: [-bb.x, beltY - 0.15 * s, midZ], door_r: [bb.x, beltY - 0.15 * s, midZ], bumper_f: [0, 0.25 * H, bb.zmin], bumper_r: [0, 0.25 * H, bb.zmax], mirror_l: [-bb.x, beltY + 0.1 * s, hasGlass ? gz0 + 0.2 * s : midZ], mirror_r: [bb.x, beltY + 0.1 * s, hasGlass ? gz0 + 0.2 * s : midZ] };
-    const glassHex = glassIdx.length ? T3[glassIdx[0]].hex : 989992;
+    const glassHex = glassIdx.length ? T4[glassIdx[0]].hex : 989992;
     return { id: entry.id, lineFixed: lib, parts, wheels, dims: dims2, interior, lamps: { lx: rv.lx, ly: rv.ly, hz: bb.zmin - 0.02, tz: bb.zmax + 0.02 }, anchors, hoodAnchor: anchors.hood, hoodExtent: [Math.max(0.6, 0.55 * bb.x * 2), Math.max(0.6, hasGlass ? gz0 - bb.zmin - 0.3 : 0.25 * L)], glassHex, paintable: parts.some((p) => p.layer === "paint"), scale: s };
   }
   function glbTemplateFor(THREE2, id, spec, detailLen, budget) {
@@ -10589,9 +10590,9 @@ void main() {
     };
     const tmp = [0, 0, 0], tmp2 = [0, 0, 0], rnd = Math.random;
     const tier2 = () => ctx3.perf && ctx3.perf.tier && ctx3.perf.tier.particles || 1;
-    const group = new THREE2.Group();
-    group.name = "fx";
-    ctx3.scene.add(group);
+    const group2 = new THREE2.Group();
+    group2.name = "fx";
+    ctx3.scene.add(group2);
     const halo = makeHaloTexture(THREE2), flameTex = makeFlameTexture(THREE2);
     const mats = new Float32Array(16 * SLOTS);
     const cubes = createParticleSet(THREE2, { geometry: new THREE2.BoxGeometry(1, 1, 1), material: new THREE2.MeshBasicMaterial(), max: 520, gravity: 22, bounce: 0.35, tumble: true });
@@ -10603,7 +10604,7 @@ void main() {
     const caps = [520, 320, 320, 160, 100];
     sets.forEach((s, i) => {
       s.mesh.renderOrder = i < 2 ? 2 : 3;
-      group.add(s.mesh);
+      group2.add(s.mesh);
     });
     const flat = (geo, opacity, max) => {
       const mat = new THREE2.MeshBasicMaterial({ color: color(920844), transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -10612,7 +10613,7 @@ void main() {
       m.count = 0;
       m.renderOrder = 1;
       m.instanceMatrix.setUsage(THREE2.DynamicDrawUsage);
-      group.add(m);
+      group2.add(m);
       return { m, max, n: 0, ptr: 0 };
     };
     const quad = new THREE2.PlaneGeometry(1, 1);
@@ -10634,7 +10635,7 @@ void main() {
     const emitters = [];
     let interior = false, now = 0, lastExplicit = -9, lastAuto;
     const fx2 = {
-      group,
+      group: group2,
       halo,
       /** Hauteur du sol pour les débris : le jeu peut la remplacer (fx.ground = (x, z) => …). */
       ground: (x, z) => 0,
@@ -10826,7 +10827,7 @@ void main() {
         }
         halo.dispose();
         flameTex.dispose();
-        ctx3.scene.remove(group);
+        ctx3.scene.remove(group2);
         instances.delete(ctx3);
       }
     };
@@ -11863,7 +11864,7 @@ void main() {
     };
     let lastAimRange = 0, model = null;
     const wp = new THREE2.Vector3(), wd = new THREE2.Vector3(), tq = new THREE2.Quaternion(), muz = new THREE2.Vector3();
-    function build3() {
+    function build4() {
       if (model) {
         v.group.remove(model.root);
         model.root.traverse((o) => {
@@ -11900,7 +11901,7 @@ void main() {
     w.upgrade = function upgrade() {
       if (w.level >= 5) return w.level;
       w.level++;
-      build3();
+      build4();
       return w.level;
     };
     w.fire = function fire2() {
@@ -12003,7 +12004,7 @@ void main() {
         model = null;
       }
     };
-    build3();
+    build4();
     w.ammo = w.mag;
     return w;
   }
@@ -12762,18 +12763,18 @@ void main() {
     parts.push(B3([mirrorPos[0], mirrorPos[1] + 0.085, mirrorPos[2] - 0.02], [0.03, 0.12, 0.03], MIRROR), B3(mirrorPos, [0.3, 0.085, 0.04], MIRROR), B3([mirrorPos[0], mirrorPos[1], mirrorPos[2] + 0.022], [0.27, 0.06, 8e-3], MIRRORFACE));
     const geo = toGeo(THREE2, parts);
     const mat = new THREE2.MeshLambertMaterial({ vertexColors: true });
-    const group = new THREE2.Group();
-    group.name = "interior";
-    group.visible = false;
+    const group2 = new THREE2.Group();
+    group2.name = "interior";
+    group2.visible = false;
     const mesh = new THREE2.Mesh(geo, mat);
-    group.add(mesh);
+    group2.add(mesh);
     const shell2 = GLB ? liningGeo(THREE2, tpl2, meshes) : null, both = GLB && tpl2.lineFixed && tpl2.paintable, lining = shell2 ? new THREE2.MeshLambertMaterial({ color: 3816773, side: THREE2.BackSide }) : null;
-    if (lining) group.add(new THREE2.Mesh(shell2, lining));
-    if (both) group.add(new THREE2.Mesh(meshes.paint.geometry, lining));
+    if (lining) group2.add(new THREE2.Mesh(shell2, lining));
+    if (both) group2.add(new THREE2.Mesh(meshes.paint.geometry, lining));
     const wheelTilt = new THREE2.Group();
     wheelTilt.position.set(ex, ey - (GLB ? 0.36 : 0.4), ez - (GLB ? 0.45 : 0.55));
     wheelTilt.rotation.x = -0.5;
-    group.add(wheelTilt);
+    group2.add(wheelTilt);
     const wheelSpin = new THREE2.Group();
     wheelTilt.add(wheelSpin);
     const rim = [], rimHex = GLB ? 4869977 : WHEEL;
@@ -12807,7 +12808,7 @@ void main() {
       const own = faceGeo.clone();
       faces.push(own);
       g.add(new THREE2.Mesh(own, gaugeMat), needle);
-      group.add(g);
+      group2.add(g);
       return { g, needle };
     };
     const speedo = gauge2(ex - 0.062), state = gauge2(ex + 0.062), lamp = new THREE2.Mesh(lampGeo2, lampMat);
@@ -12818,13 +12819,13 @@ void main() {
     };
     const hook = new THREE2.Group();
     hook.position.set(mirrorPos[0], mirrorPos[1] - 0.05, mirrorPos[2] + 0.03);
-    group.add(hook);
+    group2.add(hook);
     const eyeAnchor = new THREE2.Group();
     eyeAnchor.position.set(ex, ey, ez);
-    group.add(eyeAnchor);
+    group2.add(eyeAnchor);
     const sw = { ax: 0, az: 0, vx: 0, vz: 0, held: null };
     const I22 = {
-      group,
+      group: group2,
       eye: new THREE2.Vector3(ex, ey, ez),
       eyeAnchor,
       hook,
@@ -12853,7 +12854,7 @@ void main() {
       /** aLat : accélération latérale (m/s², + = vers la droite) ; aFwd : accélération avant (m/s²) ; steer −1..1 ;
        *  speed01 : vitesse / vitesse maximale ; state01 : points de vie 0..1, ou null si le jeu les compte lui-même (cadran masqué). */
       update(dt, aLat, aFwd, steer2, speed01 = 0, state01 = null) {
-        if (!group.visible) return;
+        if (!group2.visible) return;
         wheelSpin.rotation.z += (-steer2 * 1.6 - wheelSpin.rotation.z) * Math.min(1, dt * 14);
         const tz = Math.max(-0.6, Math.min(0.6, -aLat * 0.035)), tx = Math.max(-0.6, Math.min(0.6, -aFwd * 0.028));
         sw.vz += ((tz - sw.az) * 110 - sw.vz * 3.2) * dt;
@@ -12971,9 +12972,9 @@ void main() {
     const hex2 = spec.color != null ? spec.color : rs.color ?? 13421772;
     const stats = { ...rs.stats || { engine: 3, protection: 3, life: 3 } };
     const R2 = { ctx: ctx3, THREE: THREE2, tpl: tpl2, fx: fx2, mats, style, layerNames: ["paint", "fixed", "lamp"], meshes: {}, wheels: [], pieces: [], pieceGeos: [], bits: [], burn: 0, burnT: 0, crashCd: 0, glassState: "ok", lampCol: {}, lampsForced: false, flame: null, disposed: false, now: 0, turret: 0, interior: null };
-    const group = new THREE2.Group();
-    group.name = "vehicle:" + model;
-    group.rotation.order = "YXZ";
+    const group2 = new THREE2.Group();
+    group2.name = "vehicle:" + model;
+    group2.rotation.order = "YXZ";
     const lo = [9, 9, 9], hi = [-9, -9, -9];
     for (const name of R2.layerNames) {
       const L = tpl2.layers[name], g = new THREE2.BufferGeometry();
@@ -12984,7 +12985,7 @@ void main() {
       g.boundingSphere.radius += 0.6;
       const m = new THREE2.Mesh(g, name === "paint" ? mats.paint(hex2, 0) : mats[name]);
       m.castShadow = name === "paint";
-      group.add(m);
+      group2.add(m);
       R2.meshes[name] = m;
       for (let i = 0; i < L.pos.length; i += 3) for (let k = 0; k < 3; k++) {
         lo[k] = Math.min(lo[k], L.pos[i + k]);
@@ -13010,7 +13011,7 @@ void main() {
         m.name = "lite-" + n;
         m.raycast = () => {
         };
-        group.add(m);
+        group2.add(m);
         R2.lite[n] = m;
       }
     }
@@ -13020,7 +13021,7 @@ void main() {
       m.castShadow = true;
       m.raycast = () => {
       };
-      group.add(m);
+      group2.add(m);
       R2.shadow = m;
       R2.pieceGeos.push(g);
       R2.meshes.paint.castShadow = false;
@@ -13033,14 +13034,14 @@ void main() {
       pivot.position.set(x, tpl2.wheelY ? tpl2.wheelY[wi] : r, z);
       const mesh = new THREE2.Mesh(tpl2.wheelGeos ? tpl2.wheelGeos[wi] : wheelGeometry(THREE2, r, ww, style), mats.wheel);
       pivot.add(mesh);
-      group.add(pivot);
+      group2.add(pivot);
       R2.wheels.push({ x, z, r, front: !!front, pivot, mesh, lost: false });
     });
     for (const p of rs.pieces || []) {
       const g = pieceGeometry(THREE2, p), pivot = new THREE2.Group();
       pivot.position.set(...p.pivot);
       pivot.add(new THREE2.Mesh(g, mats.fixed));
-      group.add(pivot);
+      group2.add(pivot);
       let disc = null;
       if (p.disc) {
         const dg = new THREE2.CircleGeometry(p.disc, 24);
@@ -13057,7 +13058,7 @@ void main() {
     }
     R2.hoodAnchor = new THREE2.Group();
     R2.hoodAnchor.position.set(...tpl2.hoodAnchor);
-    group.add(R2.hoodAnchor);
+    group2.add(R2.hoodAnchor);
     R2.hoodExtent = tpl2.hoodExtent;
     const lampMesh = R2.meshes.lamp, lampRegions = tpl2.layers.lamp.regions, cc = new THREE2.Color();
     function setLamp(tag, h4) {
@@ -13075,7 +13076,7 @@ void main() {
       sp.scale.set(size, size, 1);
       sp.position.set(x, y, z);
       sp.visible = false;
-      group.add(sp);
+      group2.add(sp);
       return sp;
     };
     const Lp = tpl2.lamps, wantHalos = !!spec.halos, top = tpl2.dims.height;
@@ -13092,7 +13093,7 @@ void main() {
     }
     const P2 = resolvePreset(spec.physics || "arcade", rs.handling, stats);
     const v = {
-      group,
+      group: group2,
       ctx: ctx3,
       model,
       tier: rs.tier ?? 0,
@@ -13223,14 +13224,14 @@ void main() {
       s.z = z;
       s.yaw = yaw;
       if (y !== void 0) s.y = y;
-      group.position.set(s.x, s.y, s.z);
-      group.rotation.set(0, s.yaw, 0);
+      group2.position.set(s.x, s.y, s.z);
+      group2.rotation.set(0, s.yaw, 0);
     };
     v.rebase = (dx, dz) => {
       v.state.x -= dx;
       v.state.z -= dz;
-      group.position.x -= dx;
-      group.position.z -= dz;
+      group2.position.x -= dx;
+      group2.position.z -= dz;
       for (const b of R2.bits) {
         b.obj.position.x -= dx;
         b.obj.position.z -= dz;
@@ -13239,7 +13240,7 @@ void main() {
     Object.defineProperty(v, "interior", { get() {
       if (!R2.interior) {
         R2.interior = buildInterior(THREE2, tpl2, style, R2.meshes);
-        group.add(R2.interior.group);
+        group2.add(R2.interior.group);
       }
       return R2.interior;
     } });
@@ -13252,10 +13253,10 @@ void main() {
       return v.view;
     };
     v.getInteriorPose = (outPos, outQuat) => {
-      group.updateMatrixWorld(true);
+      group2.updateMatrixWorld(true);
       const a = v.interior.eyeAnchor;
       a.getWorldPosition(outPos);
-      group.getWorldQuaternion(outQuat);
+      group2.getWorldQuaternion(outQuat);
       return outPos;
     };
     const aq = new THREE2.Quaternion(), dq = new THREE2.Quaternion(), eul = new THREE2.Euler(0, 0, 0, "YXZ"), de = new THREE2.Euler(0, 0, 0, "XYZ");
@@ -13283,7 +13284,7 @@ void main() {
       s.pitch = eul.x;
       s.yaw = eul.y;
       s.roll = eul.z;
-      group.quaternion.copy(aq);
+      group2.quaternion.copy(aq);
     }
     function landAttitude() {
       const s = v.state, a = R2.air;
@@ -13319,7 +13320,7 @@ void main() {
       const hit = v.kind === "heli" ? stepHeli(v, dt, c) : stepGround(v, dt, c);
       const hitCopy = hit ? { ...hit } : null;
       const inAir = !s.onGround && !s.flying && v.kind !== "heli" && P2.airSpin && !v.destroyed && !s.dashing;
-      group.position.set(s.x, s.y, s.z);
+      group2.position.set(s.x, s.y, s.z);
       if (inAir) airAttitude(dt, c);
       else {
         if (R2.air) landAttitude();
@@ -13327,15 +13328,15 @@ void main() {
         sg.p += (sg.tp - sg.p) * k;
         sg.r += (sg.tr - sg.r) * k;
         sg.y += (sg.ty - sg.y) * k;
-        group.rotation.set(s.pitch + sg.p, s.yaw, s.roll + sg.r);
-        group.position.y = s.y + sg.y;
+        group2.rotation.set(s.pitch + sg.p, s.yaw, s.roll + sg.r);
+        group2.position.y = s.y + sg.y;
       }
-      group.updateMatrixWorld(true);
+      group2.updateMatrixWorld(true);
       if (hitCopy) v.damage({ point: { x: hitCopy.px, y: hitCopy.py, z: hitCopy.pz }, normal: { x: hitCopy.nx, y: 0, z: hitCopy.nz }, impulse: hitCopy.sev });
       if (s.landed > 10 && v.kind !== "heli") v.damage({ point: { x: s.x, y: s.y + 0.2, z: s.z }, normal: { x: 0, y: 1, z: 0 }, impulse: 2 + (s.landed - 10) * 0.7 });
       if (v.kind === "heli" && v.destroyed && s.landed > 4) {
       }
-      const cam = ctx3.camera, far = cam ? tp.copy(cam.position).sub(group.position).lengthSq() > 4900 : false;
+      const cam = ctx3.camera, far = cam ? tp.copy(cam.position).sub(group2.position).lengthSq() > 4900 : false;
       for (const w of R2.wheels) {
         if (w.lost) continue;
         w.pivot.visible = !far;
@@ -13344,7 +13345,7 @@ void main() {
           if (w.front && v.kind !== "tank") w.pivot.rotation.y = -s.steer * 0.5;
         }
       }
-      const near2 = cam ? tp.copy(cam.position).sub(group.position).lengthSq() < 15600 : true;
+      const near2 = cam ? tp.copy(cam.position).sub(group2.position).lengthSq() < 15600 : true;
       if (R2.shadow) {
         R2.shadow.castShadow = near2 && v.view !== "interior";
         for (const n of R2.layerNames) R2.meshes[n].castShadow = false;
@@ -13423,7 +13424,7 @@ void main() {
     }
     updateLamps();
     v.place(0, 0, 0, 0);
-    if (spec.parent !== false && ctx3.scene) ctx3.scene.add(group);
+    if (spec.parent !== false && ctx3.scene) ctx3.scene.add(group2);
     if (spec.parent !== false && spec.collide !== false) vehicleCollisions(ctx3).add(v);
     v._R = R2;
     syncLite();
@@ -14108,11 +14109,11 @@ void main() {
           w.x = w.y = w.z = 0;
         }
         let pitch, roll, yaw;
-        const T3 = controls.trick;
-        if (T3) {
-          pitch = clamp11(T3.pitch || 0, -1, 1);
-          roll = clamp11(T3.roll || 0, -1, 1);
-          yaw = clamp11(T3.yaw || 0, -1, 1);
+        const T4 = controls.trick;
+        if (T4) {
+          pitch = clamp11(T4.pitch || 0, -1, 1);
+          roll = clamp11(T4.roll || 0, -1, 1);
+          yaw = clamp11(T4.yaw || 0, -1, 1);
         } else {
           const spin = !!controls.handbrake, thr = controls.throttle || 0, st = Math.abs(controls.steer || 0) < A2.steerDeadzone ? 0 : clamp11(controls.steer, -1, 1);
           pitch = thr < -0.5 || (controls.brake || 0) > 0.5 ? 1 : spin && thr > 0.5 ? -1 : 0;
@@ -15785,30 +15786,30 @@ ${K2.spin} vrille`);
     scene.add(g);
     return { g, spins, circles: e2.circles, body: bm };
   }
-  function setTrafficFar(T3, far) {
-    const g = T3.g;
+  function setTrafficFar(T4, far) {
+    const g = T4.g;
     if (g.userData.lib) {
-      for (const s of T3.spins) s.visible = !far;
+      for (const s of T4.spins) s.visible = !far;
       return;
     }
-    if (far && !T3.farMesh) {
-      let geo = farCache.get(T3.body.geometry);
+    if (far && !T4.farMesh) {
+      let geo = farCache.get(T4.body.geometry);
       if (!geo) {
-        const parts = [T3.body.geometry.clone()];
-        for (const s of T3.spins) {
+        const parts = [T4.body.geometry.clone()];
+        for (const s of T4.spins) {
           const w = s.children[0].geometry.clone();
           w.translate(s.position.x, s.position.y, s.position.z);
           parts.push(w);
         }
         geo = GS.mergeGeos(parts);
-        farCache.set(T3.body.geometry, geo);
+        farCache.set(T4.body.geometry, geo);
       }
-      T3.farMesh = new THREE.Mesh(geo, trafficMat);
-      g.add(T3.farMesh);
+      T4.farMesh = new THREE.Mesh(geo, trafficMat);
+      g.add(T4.farMesh);
     }
-    if (T3.farMesh) T3.farMesh.visible = far;
-    T3.body.visible = !far;
-    for (const s of T3.spins) s.visible = !far;
+    if (T4.farMesh) T4.farMesh.visible = far;
+    T4.body.visible = !far;
+    for (const s of T4.spins) s.visible = !far;
   }
   function laneX(k, z, zdir) {
     return k * ROAD_SP + wig(z, k) + 3.3 * (zdir < 0 ? 1 : -1);
@@ -15831,76 +15832,76 @@ ${K2.spin} vrille`);
       if (traffic.length < MAXT) trySpawnTraffic();
     }
     for (let i = traffic.length - 1; i >= 0; i--) {
-      const T3 = traffic[i];
-      if (Math.hypot(T3.x - GS.P.x, T3.z - GS.P.z) > 800) {
-        scene.remove(T3.g);
+      const T4 = traffic[i];
+      if (Math.hypot(T4.x - GS.P.x, T4.z - GS.P.z) > 800) {
+        scene.remove(T4.g);
         traffic.splice(i, 1);
         continue;
       }
-      let vt = T3.base;
+      let vt = T4.base;
       for (const o of traffic) {
-        if (o === T3 || o.k !== T3.k || o.zdir !== T3.zdir) continue;
-        const gap = (o.z - T3.z) * T3.zdir - 6;
+        if (o === T4 || o.k !== T4.k || o.zdir !== T4.zdir) continue;
+        const gap = (o.z - T4.z) * T4.zdir - 6;
         if (gap > 0 && gap < 40) vt = Math.min(vt, o.v, Math.max(0, gap * 1.2));
       }
-      const gp = (GS.P.z - T3.z) * T3.zdir - 6;
-      if (gp > 0 && gp < 40 && Math.abs(GS.P.x - laneX(T3.k, GS.P.z, T3.zdir)) < 2.8) vt = Math.min(vt, Math.max(0, gp * 1.2));
-      if (T3.stun > 0) {
-        T3.stun -= dt;
+      const gp = (GS.P.z - T4.z) * T4.zdir - 6;
+      if (gp > 0 && gp < 40 && Math.abs(GS.P.x - laneX(T4.k, GS.P.z, T4.zdir)) < 2.8) vt = Math.min(vt, Math.max(0, gp * 1.2));
+      if (T4.stun > 0) {
+        T4.stun -= dt;
         vt = 0;
       }
-      T3.v += clamp2(vt - T3.v, -25 * dt, 6 * dt);
-      const dxdz = (wig(T3.z + 1, T3.k) - wig(T3.z - 1, T3.k)) / 2;
-      T3.z += T3.zdir * T3.v * dt / Math.sqrt(1 + dxdz * dxdz);
-      if (T3.off) T3.off *= Math.exp(-dt * 0.25);
-      T3.x = laneX(T3.k, T3.z, T3.zdir) + (T3.off || 0);
-      const dxv = dxdz * T3.zdir, dzv = T3.zdir, l = Math.hypot(dxv, dzv);
-      T3.fx = dxv / l;
-      T3.fz = dzv / l;
-      T3.yaw = Math.atan2(-T3.fx, -T3.fz);
-      const hf = surfaceAt(T3.x + T3.fx * 1.8, T3.z + T3.fz * 1.8), hb = surfaceAt(T3.x - T3.fx * 1.8, T3.z - T3.fz * 1.8);
-      T3.y = (hf + hb) / 2;
-      T3.pitch = Math.atan2(hf - hb, 3.6);
-      const dd = Math.hypot(T3.x - GS.P.x, T3.z - GS.P.z), nearC = dd < MERGE_FAR;
-      if (nearC) for (const s of T3.spins) s.rotation.x -= T3.v * dt / 0.4;
-      if (nearC !== T3.wOn) {
-        T3.wOn = nearC;
-        setTrafficFar(T3, !nearC);
+      T4.v += clamp2(vt - T4.v, -25 * dt, 6 * dt);
+      const dxdz = (wig(T4.z + 1, T4.k) - wig(T4.z - 1, T4.k)) / 2;
+      T4.z += T4.zdir * T4.v * dt / Math.sqrt(1 + dxdz * dxdz);
+      if (T4.off) T4.off *= Math.exp(-dt * 0.25);
+      T4.x = laneX(T4.k, T4.z, T4.zdir) + (T4.off || 0);
+      const dxv = dxdz * T4.zdir, dzv = T4.zdir, l = Math.hypot(dxv, dzv);
+      T4.fx = dxv / l;
+      T4.fz = dzv / l;
+      T4.yaw = Math.atan2(-T4.fx, -T4.fz);
+      const hf = surfaceAt(T4.x + T4.fx * 1.8, T4.z + T4.fz * 1.8), hb = surfaceAt(T4.x - T4.fx * 1.8, T4.z - T4.fz * 1.8);
+      T4.y = (hf + hb) / 2;
+      T4.pitch = Math.atan2(hf - hb, 3.6);
+      const dd = Math.hypot(T4.x - GS.P.x, T4.z - GS.P.z), nearC = dd < MERGE_FAR;
+      if (nearC) for (const s of T4.spins) s.rotation.x -= T4.v * dt / 0.4;
+      if (nearC !== T4.wOn) {
+        T4.wOn = nearC;
+        setTrafficFar(T4, !nearC);
       }
-      T3.body.castShadow = dd < 125;
-      T3.g.visible = dd < 640;
+      T4.body.castShadow = dd < 125;
+      T4.g.visible = dd < 640;
     }
   }
-  function destroyTraffic(T3, i, power, lite) {
-    if (!T3.wOn) {
-      T3.wOn = true;
-      setTrafficFar(T3, false);
+  function destroyTraffic(T4, i, power, lite) {
+    if (!T4.wOn) {
+      T4.wOn = true;
+      setTrafficFar(T4, false);
     }
-    GS.createExplosion(T3.x, T3.y, T3.z, power, lite);
+    GS.createExplosion(T4.x, T4.y, T4.z, power, lite);
     traffic.splice(i, 1);
-    if (lite) scene.remove(T3.g);
+    if (lite) scene.remove(T4.g);
     else {
       const fx2 = -Math.sin(GS.P.yaw), fz = -Math.cos(GS.P.yaw), sp = 16 + 9 * power + Math.hypot(GS.P.vx, GS.P.vz) * 0.45;
       wrecks.push({
-        g: T3.g,
-        x: T3.x,
-        y: T3.y,
-        z: T3.z,
+        g: T4.g,
+        x: T4.x,
+        y: T4.y,
+        z: T4.z,
         vx: fx2 * sp + (Math.random() - 0.5) * 6,
         vz: fz * sp + (Math.random() - 0.5) * 6,
         vy: 11 + Math.random() * 6,
         sx: (Math.random() - 0.5) * 7,
         sy: (Math.random() - 0.5) * 5,
         sz: (Math.random() - 0.5) * 8,
-        rx: T3.pitch || 0,
-        ry: T3.yaw,
+        rx: T4.pitch || 0,
+        ry: T4.yaw,
         rz: 0,
         age: 0,
         pf: 0
       });
     }
     GS.carsDestroyed++;
-    GS.addMoney(GS.CAR_REW[T3.type] || 30, CAR_NAME[T3.type] || "Voiture");
+    GS.addMoney(GS.CAR_REW[T4.type] || 30, CAR_NAME[T4.type] || "Voiture");
     GS.heatAdd(9, "voiture");
   }
   function subdivide(geo, max) {
@@ -15946,12 +15947,12 @@ ${K2.spin} vrille`);
     g.userData.dented = true;
     return g;
   }
-  function dentMesh(T3, mesh, lx, lz, dx, dz, depth) {
+  function dentMesh(T4, mesh, lx, lz, dx, dz, depth) {
     if (!mesh.geometry.userData.dented) {
       const src = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
       const own = subdivide(src, 0.45);
       mesh.geometry = own;
-      T3.g.addEventListener("removed", () => own.dispose());
+      T4.g.addEventListener("removed", () => own.dispose());
     }
     const p = mesh.geometry.attributes.position;
     for (let i = 0; i < p.count; i++) {
@@ -15964,29 +15965,29 @@ ${K2.spin} vrille`);
     mesh.geometry.computeVertexNormals();
     mesh.geometry.computeBoundingSphere();
   }
-  function bumpTraffic(T3, c, nx, nz, impact) {
-    const cs = Math.cos(T3.yaw), sn = Math.sin(T3.yaw);
+  function bumpTraffic(T4, c, nx, nz, impact) {
+    const cs = Math.cos(T4.yaw), sn = Math.sin(T4.yaw);
     const px2 = sn * c.z + nx * c.r, pz2 = cs * c.z + nz * c.r;
-    const box3 = T3.body.geometry.boundingBox || (T3.body.geometry.computeBoundingBox(), T3.body.geometry.boundingBox);
+    const box3 = T4.body.geometry.boundingBox || (T4.body.geometry.computeBoundingBox(), T4.body.geometry.boundingBox);
     const lx = clamp2(px2 * cs - pz2 * sn, box3.min.x, box3.max.x), lz = clamp2(px2 * sn + pz2 * cs, box3.min.z, box3.max.z);
     const dx = -(nx * cs - nz * sn), dz = -(nx * sn + nz * cs);
     const depth = Math.min(0.4, 0.1 + impact * 0.025);
-    T3.g.traverse((o) => {
-      if (o.isMesh && (o.material === trafficMat || o.material === lightsMat) && !T3.spins.includes(o.parent)) dentMesh(T3, o, lx, lz, dx, dz, depth);
+    T4.g.traverse((o) => {
+      if (o.isMesh && (o.material === trafficMat || o.material === lightsMat) && !T4.spins.includes(o.parent)) dentMesh(T4, o, lx, lz, dx, dz, depth);
     });
   }
   function collideTraffic() {
     for (let i = traffic.length - 1; i >= 0; i--) {
-      const T3 = traffic[i];
-      const tbx = Math.sin(T3.yaw), tbz = Math.cos(T3.yaw);
+      const T4 = traffic[i];
+      const tbx = Math.sin(T4.yaw), tbz = Math.cos(T4.yaw);
       let hit = false, impact = 0, hnx = 0, hnz = 0, overlap = 0, hc = null;
-      for (const c of T3.circles) {
-        const cx = T3.x + tbx * c.z, cz = T3.z + tbz * c.z;
+      for (const c of T4.circles) {
+        const cx = T4.x + tbx * c.z, cz = T4.z + tbz * c.z;
         const ex = GS.P.x - cx, ez = GS.P.z - cz, rr = c.r + 1.7;
         const d2 = ex * ex + ez * ez;
         if (d2 < rr * rr) {
           const d = Math.sqrt(d2) || 1e-3, nx = ex / d, nz = ez / d;
-          const rel = (GS.P.vx - T3.fx * T3.v) * nx + (GS.P.vz - T3.fz * T3.v) * nz;
+          const rel = (GS.P.vx - T4.fx * T4.v) * nx + (GS.P.vz - T4.fz * T4.v) * nz;
           impact = Math.max(impact, Math.abs(rel));
           hit = true;
           hnx = nx;
@@ -15997,25 +15998,25 @@ ${K2.spin} vrille`);
         }
       }
       if (hit && impact < BUMP_MAX) {
-        const rel = (GS.P.vx - T3.fx * T3.v) * hnx + (GS.P.vz - T3.fz * T3.v) * hnz;
+        const rel = (GS.P.vx - T4.fx * T4.v) * hnx + (GS.P.vz - T4.fz * T4.v) * hnz;
         GS.P.x += hnx * overlap * 0.6;
         GS.P.z += hnz * overlap * 0.6;
-        T3.off = clamp2((T3.off || 0) - hnx * overlap * 0.6, -3, 3);
-        T3.z -= hnz * overlap * 0.6;
+        T4.off = clamp2((T4.off || 0) - hnx * overlap * 0.6, -3, 3);
+        T4.z -= hnz * overlap * 0.6;
         if (rel < 0) {
           GS.P.vx -= hnx * rel * 0.9;
           GS.P.vz -= hnz * rel * 0.9;
         }
-        if (rel < -2.5 && !(T3.stun > 1.2)) {
-          T3.stun = 1.8;
-          T3.v = Math.max(0, -(hnx * T3.fx + hnz * T3.fz) * -rel);
-          bumpTraffic(T3, hc, hnx, hnz, -rel);
+        if (rel < -2.5 && !(T4.stun > 1.2)) {
+          T4.stun = 1.8;
+          T4.v = Math.max(0, -(hnx * T4.fx + hnz * T4.fz) * -rel);
+          bumpTraffic(T4, hc, hnx, hnz, -rel);
         }
       } else if (hit) {
         const pw = clamp2(impact / 22, 0.8, 1.8);
         GS.P.x += hnx * overlap * 0.45;
         GS.P.z += hnz * overlap * 0.45;
-        destroyTraffic(T3, i, pw, false);
+        destroyTraffic(T4, i, pw, false);
         const kick = 12 + 8 * pw, fx2 = -Math.sin(GS.P.yaw), fz = -Math.cos(GS.P.yaw);
         GS.P.vx += fx2 * kick;
         GS.P.vz += fz * kick;
@@ -17909,13 +17910,13 @@ ${K2.spin} vrille`);
     if (!spec) throw new Error("createCreature : esp\xE8ce de biblioth\xE8que inconnue \xAB " + id + " \xBB");
     if (spec.static) throw new Error("createGlbCreature : " + id + " n'a pas de squelette (cr\xE9ature ordinaire : createCreature)");
     if (!m) throw new Error("createCreature(" + id + ") : mod\xE8le pas encore charg\xE9 : appelle loadLibrary(THREE, ['" + id + "']) et attends la promesse");
-    const scale = o.scale === void 0 ? 1 : o.scale, group = new THREE2.Group();
-    group.name = "creature:" + id;
+    const scale = o.scale === void 0 ? 1 : o.scale, group2 = new THREE2.Group();
+    group2.name = "creature:" + id;
     const holder = new THREE2.Group();
     holder.rotation.y = m.faceFix;
     holder.scale.setScalar(m.scale * scale);
     holder.position.set(m.offset[0] * scale, m.offset[1] * scale, m.offset[2] * scale);
-    group.add(holder);
+    group2.add(holder);
     const model = cloneSkinned(THREE2, m.scene);
     holder.add(model);
     if (m.merged) {
@@ -17966,7 +17967,7 @@ ${K2.spin} vrille`);
       a.timeScale = ts === void 0 ? 1 : ts;
     };
     const C3 = {
-      group,
+      group: group2,
       id,
       name: spec.name,
       kind: "animal",
@@ -18008,11 +18009,11 @@ ${K2.spin} vrille`);
         C3.anim = v < 0.05 ? "idle" : v > spec.walk * 1.6 ? "run" : "walk";
       },
       face(dx, dz) {
-        group.rotation.y = Math.atan2(-dx, -dz);
+        group2.rotation.y = Math.atan2(-dx, -dz);
       },
       rebase(dx, dz) {
-        group.position.x -= dx;
-        group.position.z -= dz;
+        group2.position.x -= dx;
+        group2.position.z -= dz;
       },
       lookAt(x, z, w) {
         C3.look = { x, z, w: w === void 0 ? 1 : w };
@@ -18067,7 +18068,7 @@ ${K2.spin} vrille`);
       setDetail(level) {
         if (level === C3.detail) return;
         C3.detail = level;
-        group.visible = level !== -1;
+        group2.visible = level !== -1;
       },
       detailByDistance(d, near2, far) {
         const n = near2 === void 0 ? 70 : near2, f = far === void 0 ? 200 : far;
@@ -18122,7 +18123,7 @@ ${K2.spin} vrille`);
       },
       dispose() {
         mixer.stopAllAction();
-        if (group.parent) group.parent.remove(group);
+        if (group2.parent) group2.parent.remove(group2);
       }
     };
     fade("idle");
@@ -18275,8 +18276,8 @@ ${K2.spin} vrille`);
       ALIASES = {};
       norm2 = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
       for (const id of Object.keys(TABLE)) {
-        const [name, kind, biomes, variants, scale, build3, extra] = TABLE[id];
-        META[id] = { id, name, kind, biomes, variants, scale, build: build3, graze: GRAZERS.includes(id), habitat: extra && extra.habitat || "ground", insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit), glb: !!(extra && extra.glb), glbStatic: !!(extra && extra.glbStatic) };
+        const [name, kind, biomes, variants, scale, build4, extra] = TABLE[id];
+        META[id] = { id, name, kind, biomes, variants, scale, build: build4, graze: GRAZERS.includes(id), habitat: extra && extra.habitat || "ground", insect: !!(extra && extra.insect), unlit: !!(extra && extra.unlit), glb: !!(extra && extra.glb), glbStatic: !!(extra && extra.glbStatic) };
         const cb = COMBAT[id] || {}, monster = kind === "monster" || kind === "spider";
         Object.assign(META[id], LIBRARY[id] ? { behaves: LIBRARY[id].behaves, legacy: LIBRARY[id].legacy, graze: !!LIBRARY[id].graze } : {});
         Object.assign(META[id], { hp: LIBRARY[id] ? LIBRARY[id].hp : cb.hp || 10, mass: LIBRARY[id] ? LIBRARY[id].mass : cb.mass === void 0 ? 10 : cb.mass, blood: LIBRARY[id] && LIBRARY[id].blood || cb.blood || RED, resist: LIBRARY[id] && LIBRARY[id].resist || cb.resist || null, hit: cb.hit || (kind === "animal" ? 1.4 : kind === "ambient" ? 1.7 : 1), corpse: cb.corpse || (monster ? 10 : 12) });
@@ -18920,11 +18921,11 @@ ${K2.spin} vrille`);
     const baked = bakeModel(THREE2, id, style, variant), def = baked.def, mat = sharedMaterial(THREE2, meta.unlit);
     const scale = (opts.scale === void 0 ? 1 : opts.scale) * (meta.scale || 1), shadows = opts.shadows !== false;
     const parts = [];
-    const group = new THREE2.Group();
-    group.name = "creature:" + id;
+    const group2 = new THREE2.Group();
+    group2.name = "creature:" + id;
     const model = new THREE2.Group();
     model.scale.setScalar(scale);
-    group.add(model);
+    group2.add(model);
     const rig = new THREE2.Group();
     rig.position.y = def.baseY;
     rig.rotation.z = def.roll;
@@ -18964,7 +18965,7 @@ ${K2.spin} vrille`);
     if (head2 && hb) head2.rotation.set(hb.x, hb.y, hb.z);
     const limbs = def.limbs.map((l, i) => ({ l, o: mesh(baked.limbs[i], l.up ? host2 : rig, l.pivot), sg: l.sg === void 0 ? 1 : l.sg }));
     if ((opts._lod || opts.lod) && !baked.lod1) {
-      group.updateMatrixWorld(true);
+      group2.updateMatrixWorld(true);
       const inv2 = new THREE2.Matrix4().copy(model.matrixWorld).invert();
       baked.lod1 = mergeBaked2(THREE2, parts.map((p) => ({ geo: p.geo, m: new THREE2.Matrix4().multiplyMatrices(inv2, p.obj.matrixWorld) })));
       if (baked.lodGeo) {
@@ -19063,7 +19064,7 @@ ${K2.spin} vrille`);
       if (r > 0 && r < 0.999 && !hpBar) {
         hpBar = makeHpBar(THREE2, Math.min(6, Math.max(2, Math.max(C3.info.length, C3.info.height) * 0.35)));
         hpBar.group.position.y = Math.max(C3.info.height * 1.15 + 0.4, C3.info.height + 2.6);
-        group.add(hpBar.group);
+        group2.add(hpBar.group);
       }
       if (hpBar) {
         hpBar.group.visible = r > 0 && r < 0.999;
@@ -19074,7 +19075,7 @@ ${K2.spin} vrille`);
       }
     }
     const C3 = {
-      group,
+      group: group2,
       model,
       lod1: baked.lod1 || null,
       lod1Tris: baked.lod1Tris || 0,
@@ -19146,7 +19147,7 @@ ${K2.spin} vrille`);
         C3.alert = 0;
         C3.look = null;
         C3.anim = "dead";
-        C3.fallSide = info && info.dir ? info.dir.x * Math.cos(group.rotation.y) - info.dir.z * Math.sin(group.rotation.y) >= 0 ? -1 : 1 : Math.random() < 0.5 ? -1 : 1;
+        C3.fallSide = info && info.dir ? info.dir.x * Math.cos(group2.rotation.y) - info.dir.z * Math.sin(group2.rotation.y) >= 0 ? -1 : 1 : Math.random() < 0.5 ? -1 : 1;
         if (C3.detail !== 0) C3.setDetail(0);
         if (C3.onDeath) C3.onDeath(info || null);
       },
@@ -19160,7 +19161,7 @@ ${K2.spin} vrille`);
           d = free[Math.random() * free.length | 0];
         }
         if (d.gone) return null;
-        group.updateMatrixWorld(true);
+        group2.updateMatrixWorld(true);
         const m = new THREE2.Matrix4().copy(d.obj.matrixWorld);
         d.gone = true;
         if (d.name === "head") hGone = true;
@@ -19199,12 +19200,12 @@ ${K2.spin} vrille`);
       },
       /** Tourne vers une direction monde (dx, dz) : l'avant du modèle est −Z. */
       face(dx, dz) {
-        group.rotation.y = Math.atan2(-dx, -dz);
+        group2.rotation.y = Math.atan2(-dx, -dz);
       },
       /** Origine flottante : à appeler avec le dx, dz de l'événement world:rebase. */
       rebase(dx, dz) {
-        group.position.x -= dx;
-        group.position.z -= dz;
+        group2.position.x -= dx;
+        group2.position.z -= dz;
       },
       update(dt) {
         if (C3.detail !== 0) return;
@@ -19313,7 +19314,7 @@ ${K2.spin} vrille`);
           head2.rotation.x = hb.x - pitch * 0.8 - gr * 0.85 + (k === "bound" ? -Math.cos(ph) * 0.12 * A2 : Math.sin(ph * 2) * 0.05 * A2) + Math.sin(t * 0.9) * 0.03 * idle2;
           const lw = C3.look ? C3.look.w : 0;
           lk += (lw - lk) * Math.min(1, dt * 4);
-          if (C3.look) lyaw += (clamp13(wrapA(Math.atan2(-(C3.look.x - group.position.x), -(C3.look.z - group.position.z)) - group.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
+          if (C3.look) lyaw += (clamp13(wrapA(Math.atan2(-(C3.look.x - group2.position.x), -(C3.look.z - group2.position.z)) - group2.rotation.y), -1.1, 1.1) - lyaw) * Math.min(1, dt * 6);
           else lyaw -= lyaw * Math.min(1, dt * 4);
           head2.rotation.y = hb.y + Math.sin(t * 0.55 + seed) * 0.2 * idle2 * (1 - gr) * (1 - lk) + lyaw * lk;
           head2.rotation.z = hb.z;
@@ -19338,7 +19339,7 @@ ${K2.spin} vrille`);
       dispose() {
         if (hpBar) {
           hpBar.dispose();
-          group.remove(hpBar.group);
+          group2.remove(hpBar.group);
           hpBar = null;
         }
         if (flexMesh) {
@@ -19346,7 +19347,7 @@ ${K2.spin} vrille`);
           flexMesh = null;
         }
         if (batch) batch.dispose();
-        if (group.parent) group.parent.remove(group);
+        if (group2.parent) group2.parent.remove(group2);
       }
     };
     if (head2) detachables.push({ name: "head", obj: head2, geo: baked.head, gone: false });
@@ -19356,7 +19357,7 @@ ${K2.spin} vrille`);
       Object.defineProperty(L, "gone", { get: () => q3.gone });
       detachables.push(q3);
     });
-    if (!noMesh && opts.batch !== false && limbs.length) batch = batchRigidMeshes(THREE2, group, { name: "creature-skin", cacheKey: id + "|" + style + "|" + variant + "|" + scale.toFixed(3) });
+    if (!noMesh && opts.batch !== false && limbs.length) batch = batchRigidMeshes(THREE2, group2, { name: "creature-skin", cacheKey: id + "|" + style + "|" + variant + "|" + scale.toFixed(3) });
     C3.update(0);
     return C3;
   }
@@ -19387,13 +19388,13 @@ ${K2.spin} vrille`);
     return 0.5 + 0.5 * Math.cos(h4 / 24 * TAU5);
   }
   function factorsOf(timeBias, c) {
-    const T3 = Object.assign({}, TUNING, c.tuning);
-    const time = 1 + T3.timeStrength * timeBias * (2 * nightness(c) - 1);
-    const speed = 1 + T3.speedGain * clamp14(Math.abs(num2(c.speed, 0)) / T3.speedRef, 0, 1.5);
-    const research = 1 + T3.researchGain * clamp14(num2(c.research, 0), 0, 6);
-    const difficulty = 1 + T3.difficultyGain * Math.max(0, num2(c.difficulty, 0));
-    const money2 = 1 + T3.moneyGain * clamp14(Math.log10(1 + Math.max(0, num2(c.money, 0))) / Math.log10(1 + T3.moneyRef), 0, 1);
-    return { factors: { time, speed, research, difficulty, money: money2 }, max: T3.maxChance };
+    const T4 = Object.assign({}, TUNING, c.tuning);
+    const time = 1 + T4.timeStrength * timeBias * (2 * nightness(c) - 1);
+    const speed = 1 + T4.speedGain * clamp14(Math.abs(num2(c.speed, 0)) / T4.speedRef, 0, 1.5);
+    const research = 1 + T4.researchGain * clamp14(num2(c.research, 0), 0, 6);
+    const difficulty = 1 + T4.difficultyGain * Math.max(0, num2(c.difficulty, 0));
+    const money2 = 1 + T4.moneyGain * clamp14(Math.log10(1 + Math.max(0, num2(c.money, 0))) / Math.log10(1 + T4.moneyRef), 0, 1);
+    return { factors: { time, speed, research, difficulty, money: money2 }, max: T4.maxChance };
   }
   function chanceOf(base, timeBias, c) {
     const { factors, max } = factorsOf(timeBias, c);
@@ -20116,12 +20117,12 @@ ${K2.spin} vrille`);
     function lob(m, ai, tx, ty, tz, vx, vz) {
       const r = rocks.find((q3) => !q3.on);
       if (!r) return;
-      const sx2 = m.x, sy = ground3(m.x, m.z) + m.cr.info.height * 0.8, sz2 = m.z, dist = Math.hypot(tx - sx2, tz - sz2), T3 = clamp15(dist / 20, 0.7, 1.8);
-      const ex = tx + vx * T3, ez = tz + vz * T3;
+      const sx2 = m.x, sy = ground3(m.x, m.z) + m.cr.info.height * 0.8, sz2 = m.z, dist = Math.hypot(tx - sx2, tz - sz2), T4 = clamp15(dist / 20, 0.7, 1.8);
+      const ex = tx + vx * T4, ez = tz + vz * T4;
       r.m.position.set(sx2, sy, sz2);
-      r.vx = (ex - sx2) / T3;
-      r.vz = (ez - sz2) / T3;
-      r.vy = (ty + 0.8 - sy + 0.5 * G2 * T3 * T3) / T3;
+      r.vx = (ex - sx2) / T4;
+      r.vz = (ez - sz2) / T4;
+      r.vy = (ty + 0.8 - sy + 0.5 * G2 * T4 * T4) / T4;
       r.on = true;
       r.m.visible = true;
       r.dmg = ai.rock;
@@ -20533,8 +20534,8 @@ ${K2.spin} vrille`);
             CM.mode = "hold";
             CM.alert = 1;
             if (m.t <= 0) {
-              const T3 = 0.85, ex = tg.x + (tg.vx || 0) * T3, ez = tg.z + (tg.vz || 0) * T3;
-              m.leap = { t: 0, T: T3, sx: m.x, sz: m.z, ex, ez, peak: 3.4 };
+              const T4 = 0.85, ex = tg.x + (tg.vx || 0) * T4, ez = tg.z + (tg.vz || 0) * T4;
+              m.leap = { t: 0, T: T4, sx: m.x, sz: m.z, ex, ez, peak: 3.4 };
               m.st = "leap";
               m.did = false;
               if (o.onEffect) o.onEffect({ kind: "web", monster: m, duration: 2, factor: 0.6 });
@@ -21671,8 +21672,8 @@ ${K2.spin} vrille`);
     GS.CITY.blast(x, z, r);
     GS.copsBlast(x, z, r);
     for (let i = traffic.length - 1; i >= 0; i--) {
-      const T3 = traffic[i];
-      if (Math.hypot(T3.x - x, T3.z - z) < r) destroyTraffic(T3, i, 1, true);
+      const T4 = traffic[i];
+      if (Math.hypot(T4.x - x, T4.z - z) < r) destroyTraffic(T4, i, 1, true);
     }
     for (const a of animals) if (!a.dead && Math.hypot(a.x - x, a.z - z) < r) killAnimal(a, 30);
     for (let i = ents.length - 1; i >= 0; i--) {
@@ -22215,6 +22216,87 @@ ${K2.spin} vrille`);
     }
   });
 
+  // games/goofy/fx/hood-fire.js
+  function flameTexture() {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 256;
+    const g = c.getContext("2d");
+    g.beginPath();
+    g.moveTo(64, 250);
+    g.bezierCurveTo(8, 230, 14, 150, 52, 112);
+    g.bezierCurveTo(46, 150, 62, 150, 74, 100);
+    g.bezierCurveTo(92, 66, 70, 36, 82, 4);
+    g.bezierCurveTo(118, 56, 124, 120, 120, 170);
+    g.bezierCurveTo(118, 226, 96, 244, 64, 250);
+    g.closePath();
+    const gr = g.createLinearGradient(0, 256, 0, 0);
+    gr.addColorStop(0, "#fffbe0");
+    gr.addColorStop(0.22, "#ffe45a");
+    gr.addColorStop(0.5, "#ff9a14");
+    gr.addColorStop(0.8, "#e83a0a");
+    gr.addColorStop(1, "rgba(120,10,0,0)");
+    g.fillStyle = gr;
+    g.shadowColor = "#ff7a00";
+    g.shadowBlur = 14;
+    g.fill();
+    const t = new THREE.CanvasTexture(c);
+    return t;
+  }
+  function placeHoodFire(car, dims2) {
+    if (!group) build();
+    group.position.set(0, dims2.height * 0.5, dims2.zFront * 0.6);
+    car.add(group);
+  }
+  function build() {
+    group = new THREE.Group();
+    group.visible = false;
+    const tex = flameTexture();
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+    const geo = new THREE.PlaneGeometry(1, 1);
+    geo.translate(0, 0.5, 0);
+    tongues = [];
+    for (let i = 0; i < TONGUES; i++) {
+      const t = new THREE.Group();
+      const a = new THREE.Mesh(geo, mat), b = new THREE.Mesh(geo, mat);
+      b.rotation.y = Math.PI / 2;
+      a.renderOrder = b.renderOrder = 5;
+      a.frustumCulled = b.frustumCulled = false;
+      t.add(a, b);
+      const u = i / (TONGUES - 1);
+      t.position.set((u - 0.5) * 1.1 + (Math.random() - 0.5) * 0.15, 0, (i * 0.618 % 1 - 0.5) * 0.8);
+      t.userData = { ph: Math.random() * 6.28, sp: 7 + Math.random() * 6, h: 0.6 + Math.random() * 0.5, w: 0.45 + Math.random() * 0.2 };
+      group.add(t);
+      tongues.push(t);
+    }
+  }
+  function updateHoodFire(dt, level, inside) {
+    if (!group) return;
+    if (level <= 1e-3) {
+      group.visible = false;
+      return;
+    }
+    group.visible = true;
+    T2 += dt;
+    const k = inside ? 0.55 : 1;
+    for (const t of tongues) {
+      const d = t.userData, f = 0.78 + 0.22 * Math.sin(T2 * d.sp + d.ph) + 0.12 * Math.sin(T2 * d.sp * 2.3 + d.ph * 1.7);
+      const h4 = d.h * (0.55 + 0.9 * level) * f * k;
+      t.scale.set(d.w * (0.7 + 0.5 * level) * k, h4, 1);
+      t.rotation.z = Math.sin(T2 * d.sp * 0.6 + d.ph) * 0.18;
+      t.rotation.y = d.ph + T2 * 0.9;
+    }
+  }
+  var TONGUES, group, tongues, T2;
+  var init_hood_fire = __esm({
+    "games/goofy/fx/hood-fire.js"() {
+      TONGUES = 7;
+      group = null;
+      tongues = null;
+      T2 = 0;
+    }
+  });
+
   // games/goofy/player/player-3.js
   function paintCar2() {
     paintCar();
@@ -22316,6 +22398,7 @@ ${K2.spin} vrille`);
     const B3 = GS.onFoot ? GS.PK : GS.P;
     const f = GS.carHp / maxCarHp();
     GS.hoodFireLevel = GS.carBurnt ? 1 : f > 0.4 ? 0 : Math.min(1, 0.3 + (0.4 - f) / 0.4 * 0.7);
+    updateHoodFire(dt, GS.onFoot && !GS.carBurnt ? 0 : GS.hoodFireLevel, GS.camMode === 0);
     if (!GS.carBurnt) return;
     fireT -= dt;
     if (fireT > 0) return;
@@ -22377,6 +22460,7 @@ ${K2.spin} vrille`);
   var HP_ARMOR, FOOT_HP, REPAIR_SHOP, REPAIR_STATION, CRASH_MIN, CRASH_K, deathKind, hurtAt, maxCarHp, godMode, overUi, hurtEl, camBeforeDeath, hpFrac, DEATH_TXT, deathFee, fireT, scoop;
   var init_player_3 = __esm({
     "games/goofy/player/player-3.js"() {
+      init_hood_fire();
       init_shared();
       init_audio2();
       init_economy_2();
@@ -22417,6 +22501,8 @@ ${K2.spin} vrille`);
       fireT = 0;
       GS.repairCost = repairCost;
       GS.buyRepair = buyRepair;
+      GS.carAttachments.push((v) => placeHoodFire(v.group, v.dims));
+      placeHoodFire(GS.veh.group, GS.veh.dims);
       scoop = new THREE.Mesh(
         GS.mergeGeos([xform(GS.plain(new THREE.BoxGeometry(0.5, 0.11, 0.66)), 0, 0.055, 0), xform(GS.plain(new THREE.BoxGeometry(0.4, 0.06, 0.04)), 0, 0.075, -0.34)]),
         new THREE.MeshStandardMaterial({ color: 2764598, roughness: 0.4, metalness: 0.7 })
@@ -22613,12 +22699,12 @@ ${K2.spin} vrille`);
           return g;
         }
         const QI = [0, 1, 2, 0, 2, 3];
-        function cityQuad(b, P2, nx, ny, nz, C3, T3) {
+        function cityQuad(b, P2, nx, ny, nz, C3, T4) {
           for (const i of QI) {
             b.p.push(P2[i][0], P2[i][1], P2[i][2]);
             b.n.push(nx, ny, nz);
             b.c.push(C3[i][0], C3[i][1], C3[i][2]);
-            if (T3) b.t.push(T3[i][0], T3[i][1]);
+            if (T4) b.t.push(T4[i][0], T4[i][1]);
           }
         }
         function cityBox(Wb, Rb, x0, y0, z0, x1, y1, z1, col, ou, ov, wall) {
@@ -23641,17 +23727,17 @@ ${K2.spin} vrille`);
   function bake(type) {
     let e2 = cache4.get(type);
     if (e2) return e2;
-    const T3 = TYPES[type];
-    const v = createVehicle(host.ctx, { model: T3.model, color: T3.color, detail: "low", physics: "goofy" });
-    const group = v.group;
-    group.position.set(0, 0, 0);
-    group.rotation.set(0, 0, 0);
-    group.updateMatrixWorld(true);
+    const T4 = TYPES[type];
+    const v = createVehicle(host.ctx, { model: T4.model, color: T4.color, detail: "low", physics: "goofy" });
+    const group2 = v.group;
+    group2.position.set(0, 0, 0);
+    group2.rotation.set(0, 0, 0);
+    group2.updateMatrixWorld(true);
     const wheelInfo = v.wheelsInfo || [], wheelPivots = new Set(wheelInfo.map((w) => w.pivot));
-    const direct = group.children.filter((o) => o.isMesh && o.geometry.attributes.normal);
+    const direct = group2.children.filter((o) => o.isMesh && o.geometry.attributes.normal);
     const part2 = (o) => ({ geo: o.geometry, mat: o.material, matrix: o.matrix.clone() });
     const parts = direct.filter((o) => o.visible).map(part2);
-    if (T3.bar) {
+    if (T4.bar) {
       const at = new THREE.Box3();
       for (const p of parts) {
         p.geo.computeBoundingBox();
@@ -23664,7 +23750,7 @@ ${K2.spin} vrille`);
     const body2 = fuse(parts);
     const pieces = [];
     for (const p of v.spec.pieces || []) {
-      const pivot = group.children.find((o) => !o.isMesh && !wheelPivots.has(o) && o.position.distanceTo(new THREE.Vector3(...p.pivot)) < 1e-4 && o.children.some((k) => k.isMesh));
+      const pivot = group2.children.find((o) => !o.isMesh && !wheelPivots.has(o) && o.position.distanceTo(new THREE.Vector3(...p.pivot)) < 1e-4 && o.children.some((k) => k.isMesh));
       if (!pivot) continue;
       const mesh = pivot.children.find((k) => k.isMesh);
       pieces.push({ name: p.name, spin: p.spin, pos: p.pivot, geo: fuse([{ geo: mesh.geometry, mat: mesh.material, matrix: I() }]) });
@@ -23677,9 +23763,9 @@ ${K2.spin} vrille`);
       wheels = { geo, at: wheelInfo.map((w) => ({ x: w.pivot.position.x, y: w.pivot.position.y, z: w.pivot.position.z, turn: Math.sign(w.pivot.position.x) !== Math.sign(wheelInfo[0].pivot.position.x) })) };
     }
     const bb = body2.boundingBox, len = bb.max.z - bb.min.z, width = bb.max.x - bb.min.x;
-    const circles = T3.air ? [] : len > 6 ? [{ z: -len / 4, r: width / 2 + 1 }, { z: len / 4, r: width / 2 + 1 }] : [{ z: 0, r: 2.1 }];
+    const circles = T4.air ? [] : len > 6 ? [{ z: -len / 4, r: width / 2 + 1 }, { z: len / 4, r: width / 2 + 1 }] : [{ z: 0, r: 2.1 }];
     let decal = null;
-    if (T3.decal) {
+    if (T4.decal) {
       const van = len > 5 || bb.max.y > 2.2;
       decal = fuseUv([-1, 1].map((s) => {
         const g = new THREE.PlaneGeometry(1.3, 0.32);
@@ -23689,7 +23775,7 @@ ${K2.spin} vrille`);
       }));
     }
     v.dispose();
-    e2 = { body: body2, pieces, wheels, circles, decal, far: farGeo(body2), top: bb.max.y - (T3.bar ? 0.06 : 0), width, length: len };
+    e2 = { body: body2, pieces, wheels, circles, decal, far: farGeo(body2), top: bb.max.y - (T4.bar ? 0.06 : 0), width, length: len };
     cache4.set(type, e2);
     return e2;
   }
@@ -23708,7 +23794,7 @@ ${K2.spin} vrille`);
     m.wheels.instanceMatrix.needsUpdate = true;
   }
   function makeCar(type) {
-    const T3 = TYPES[type], B3 = bake(type);
+    const T4 = TYPES[type], B3 = bake(type);
     const g = new THREE.Group();
     g.rotation.order = "YXZ";
     const near2 = new THREE.Group();
@@ -23729,7 +23815,7 @@ ${K2.spin} vrille`);
       m.pieces.push({ name: p.name, spin: p.spin, pivot });
     }
     if (B3.decal) near2.add(new THREE.Mesh(B3.decal, decalMat));
-    if (T3.bar) {
+    if (T4.bar) {
       const by = B3.top + 0.02, bz = 0.2;
       const l = new THREE.Mesh(lampGeo, barRed);
       l.position.set(-0.3, by + 0.09, bz);
@@ -24189,31 +24275,31 @@ ${K2.spin} vrille`);
     return null;
   }
   function addCar(type, x, z, yaw) {
-    const T3 = TYPES[type], m = makeCar(type);
+    const T4 = TYPES[type], m = makeCar(type);
     const c = {
       kind: "cop",
       type,
-      T: T3,
+      T: T4,
       car: m,
       g: m.g,
       body: m.body,
       circles: m.circles,
       x,
       z,
-      y: surfaceAt(x, z) + (T3.air ? 45 : 0),
+      y: surfaceAt(x, z) + (T4.air ? 45 : 0),
       yaw,
-      v: T3.air ? 0 : 24,
+      v: T4.air ? 0 : 24,
       vx: 0,
       vz: 0,
       orbit: Math.random() * 6.283,
       shoot: 3,
       burst: 0,
       burstT: 0,
-      air: !!T3.air,
+      air: !!T4.air,
       block: false,
-      hp: T3.hp,
+      hp: T4.hp,
       state: "chase",
-      crewAlive: T3.crew,
+      crewAlive: T4.crew,
       out: 0,
       pitch: 0,
       ramCd: 0,
@@ -24300,12 +24386,12 @@ ${K2.spin} vrille`);
     for (const o of officers) if (o.state !== "dead" && Math.hypot(o.x - x, o.z - z) < r) hurtOfficer(o, 80, "blast");
   }
   function makeOfficer(c, x, z) {
-    const T3 = c.T, per = buildPerson(T3.look);
+    const T4 = c.T, per = buildPerson(T4.look);
     per.g.traverse((m) => {
       if (m.isMesh) m.castShadow = true;
     });
     scene.add(per.g);
-    const o = { kind: "officer", c, per, x, z, y: surfaceAt(x, z), yaw: c.yaw, state: "run", hp: T3.rifle ? 70 : 34, rifle: T3.rifle, tShoot: 0.6 + Math.random() * 0.8, t: 0, spd: 0, aim: 0, bored: 0 };
+    const o = { kind: "officer", c, per, x, z, y: surfaceAt(x, z), yaw: c.yaw, state: "run", hp: T4.rifle ? 70 : 34, rifle: T4.rifle, tShoot: 0.6 + Math.random() * 0.8, t: 0, spd: 0, aim: 0, bored: 0 };
     officers.push(o);
     return o;
   }
@@ -24404,7 +24490,7 @@ ${K2.spin} vrille`);
     return false;
   }
   function copStep(c, dt) {
-    const T3 = c.T;
+    const T4 = c.T;
     const dx = GS.P.x - c.x, dz = GS.P.z - c.z, dist = Math.hypot(dx, dz);
     c.dist = dist;
     c.ramCd -= dt;
@@ -24438,9 +24524,9 @@ ${K2.spin} vrille`);
         const want = steer(c, Math.atan2(-(ax - c.x), -(az - c.z)), way ? Math.hypot(ax - c.x, az - c.z) : dist, dt), err = angDiff(want, c.yaw);
         const tr = 2.4 * clamp2(1.5 - c.v / 55, 0.45, 1);
         c.yaw += clamp2(err, -tr * dt, tr * dt);
-        vt = (away ? T3.v * 0.7 : T3.v) * clamp2(1.25 - Math.abs(err) / 2, 0.28, 1);
+        vt = (away ? T4.v * 0.7 : T4.v) * clamp2(1.25 - Math.abs(err) / 2, 0.28, 1);
         if (way) vt = Math.min(vt, 24);
-        if (T3.gun && !away && dist < 36) vt = 0;
+        if (T4.gun && !away && dist < 36) vt = 0;
         if (!away && dist < 14 && Math.abs(err) < 0.5) vt = Math.max(vt, 18);
         if (backingUp(c, dist, dt)) {
           vt = -9;
@@ -24502,7 +24588,7 @@ ${K2.spin} vrille`);
           GS.P.vx += nx * impact * 0.5;
           GS.P.vz += nz * impact * 0.5;
           c.v = Math.max(0, c.v - impact * 0.6);
-          hurtPlayer(clamp2((impact - 5) * 0.5 * T3.pow, 0, 28), "ram");
+          hurtPlayer(clamp2((impact - 5) * 0.5 * T4.pow, 0, 28), "ram");
           for (let i = 0; i < 6; i++) GS.pt(GS.fire, (cx + GS.P.x) / 2, GS.P.y + 0.7, (cz + GS.P.z) / 2, (Math.random() - 0.5) * 8, 1 + Math.random() * 4, (Math.random() - 0.5) * 8, 0.06, 0.3, 1, 0.8, 0.35);
           crunch(impact);
           hurtCop(c, impact * 2.1 * (GS.levOn ? 4 : 1));
@@ -24897,9 +24983,9 @@ ${K2.spin} vrille`);
   function footVehicles(dt) {
     footHitCd -= dt;
     circlesPush(PK.x, PK.z, PK.yaw, PK_CIRCLES, 0);
-    for (const T3 of traffic) {
-      if (Math.abs(T3.x - GS.P.x) > 14 || Math.abs(T3.z - GS.P.z) > 14) continue;
-      vehicleVsFoot(T3, T3.yaw, T3.v);
+    for (const T4 of traffic) {
+      if (Math.abs(T4.x - GS.P.x) > 14 || Math.abs(T4.z - GS.P.z) > 14) continue;
+      vehicleVsFoot(T4, T4.yaw, T4.v);
     }
     for (const o of GS.CITY.cars) {
       if (Math.abs(o.x - GS.P.x) > 14 || Math.abs(o.z - GS.P.z) > 14) continue;
@@ -26155,8 +26241,8 @@ ${K2.spin} vrille`);
         { id: "epic", nom: "\xC9pique", color: "#b060ff" },
         { id: "mythic", nom: "Mythique", color: "#ff4d6d" },
         { id: "legendary", nom: "L\xE9gendaire", color: "#ffb02e" }
-      ].map((T3) => ({ ...T3, base: TIER_PRICE[T3.id], lvl: TIER_LEVEL[T3.id] }));
-      tierOf = (f) => TIERS3.find((T3) => T3.id === tierIdOf(f));
+      ].map((T4) => ({ ...T4, base: TIER_PRICE[T4.id], lvl: TIER_LEVEL[T4.id] }));
+      tierOf = (f) => TIERS3.find((T4) => T4.id === tierIdOf(f));
       cars = [{ id: "evo", name: "Ma voiture", rarity: "common", stats: { engine: 2, protection: 2, life: 3 } }].concat(listVehicles());
       cars.sort((a, b) => (b.id === "evo") - (a.id === "evo") || TIERS3.indexOf(tierOf(a)) - TIERS3.indexOf(tierOf(b)) || vehiclePrice(a) - vehiclePrice(b));
       priceOf = vehiclePrice;
@@ -26525,7 +26611,7 @@ ${K2.spin} vrille`);
     main.replaceChildren(main.querySelector("h1"), bar2, body, foot);
     setTab("joueur");
   }
-  function build() {
+  function build2() {
     built = true;
     const sel = $2("ch-vsel"), grid = el6("div", "m-grid"), spawnRow = sel.closest(".row");
     spawnRow.replaceWith(grid);
@@ -26679,7 +26765,7 @@ ${K2.spin} vrille`);
     if (e2.key === "Escape") close2();
   }
   function open() {
-    if (!built) build();
+    if (!built) build2();
     $2("ch-money").value = Math.min(1e7, GS.money);
     paint3();
     say("");
@@ -26980,9 +27066,9 @@ ${K2.spin} vrille`);
       avatar.g.rotation.y = GS.P.yaw;
       avatar.g.visible = GS.camMode !== 0;
     } else avatar.g.visible = false;
-    for (const T3 of traffic) {
-      T3.g.position.set(T3.x - ox, T3.y, T3.z - oz);
-      T3.g.rotation.set(T3.pitch, T3.yaw, 0);
+    for (const T4 of traffic) {
+      T4.g.position.set(T4.x - ox, T4.y, T4.z - oz);
+      T4.g.rotation.set(T4.pitch, T4.yaw, 0);
     }
     if (GS.gabFaces.length) {
       const lum2 = 0.32 + 0.68 * GS.daylight;
@@ -27330,8 +27416,8 @@ ${K2.spin} vrille`);
     if (out) return out;
     const src = geo.index ? geo.toNonIndexed() : geo, P2 = src.attributes.position, keepI = [];
     for (let i = 0; i < P2.count; i += 3) {
-      T2.set(A.fromBufferAttribute(P2, i), B2.fromBufferAttribute(P2, i + 1), C2.fromBufferAttribute(P2, i + 2));
-      if (T2.getArea() > 1e-6) keepI.push(i, i + 1, i + 2);
+      T3.set(A.fromBufferAttribute(P2, i), B2.fromBufferAttribute(P2, i + 1), C2.fromBufferAttribute(P2, i + 2));
+      if (T3.getArea() > 1e-6) keepI.push(i, i + 1, i + 2);
     }
     out = new THREE.BufferGeometry();
     for (const [name, at] of Object.entries(src.attributes)) {
@@ -27430,7 +27516,7 @@ ${K2.spin} vrille`);
       for (const L of lots.values()) L.mesh.position.set(ax - ox, 0, az - oz);
     };
   }
-  var NEAR, NEAR_OF, SMALL, MOVE, NO_SHADOW, keep, lean, A, B2, C2, T2;
+  var NEAR, NEAR_OF, SMALL, MOVE, NO_SHADOW, keep, lean, A, B2, C2, T3;
   var init_batch2 = __esm({
     "games/goofy/render/batch.js"() {
       init_shared();
@@ -27445,12 +27531,12 @@ ${K2.spin} vrille`);
       A = new THREE.Vector3();
       B2 = new THREE.Vector3();
       C2 = new THREE.Vector3();
-      T2 = new THREE.Triangle();
+      T3 = new THREE.Triangle();
     }
   });
 
   // games/goofy/render/render-2.js
-  function build2(parts, H) {
+  function build3(parts, H) {
     const pos = [], col = [];
     for (const q3 of parts) {
       const g = q3.geo.index ? q3.geo.toNonIndexed() : q3.geo;
@@ -27485,15 +27571,15 @@ ${K2.spin} vrille`);
       cone = (r, h4, y, c) => ({ geo: new THREE.ConeGeometry(r, h4, 5, 1, true), m: TR2(0, y, 0), c });
       blob = (r, y, c, sy) => ({ geo: new THREE.IcosahedronGeometry(r, 0), m: SC(0, y, 0, 1, sy, 1), c });
       FAR = {
-        pine: build2([trunk(0.35, 0.42, 3, BROWN2), cone(3, 5.6, 4.4, LEAF3), cone(1.9, 5, 7.4, LEAF3)], 10.3),
-        snowpine: build2([trunk(0.35, 0.42, 3, BROWN2), cone(2.3, 5.2, 4.8, [0.78, 0.86, 0.84]), cone(1.5, 4.8, 7.8, [0.92, 0.96, 0.97])], 10.3),
-        oak: build2([trunk(0.4, 0.55, 3.6, BROWN2), blob(3.6, 6.1, LEAF22, 0.95)], 9.7),
-        birch: build2([trunk(0.25, 0.3, 5.2, [0.88, 0.87, 0.8]), blob(2.6, 6.3, [0.3, 0.46, 0.14], 1.1)], 8.6),
-        jungle: build2([trunk(0.6, 0.85, 11, BROWN2), blob(5.2, 11.6, [0.1, 0.45, 0.12], 0.6)], 14),
-        acacia: build2([trunk(0.3, 0.4, 5.5, BROWN2), blob(4.2, 5.9, [0.42, 0.5, 0.18], 0.3)], 7),
-        willow: build2([trunk(0.4, 0.65, 4.2, [0.28, 0.2, 0.14]), blob(4, 5.4, [0.2, 0.36, 0.15], 0.6)], 8),
-        palm: build2([trunk(0.22, 0.36, 8.2, BROWN2), blob(3.8, 8.4, [0.2, 0.46, 0.16], 0.3)], 9),
-        cactus: build2([trunk(0.45, 0.5, 4.3, [0.2, 0.5, 0.25])], 4.7)
+        pine: build3([trunk(0.35, 0.42, 3, BROWN2), cone(3, 5.6, 4.4, LEAF3), cone(1.9, 5, 7.4, LEAF3)], 10.3),
+        snowpine: build3([trunk(0.35, 0.42, 3, BROWN2), cone(2.3, 5.2, 4.8, [0.78, 0.86, 0.84]), cone(1.5, 4.8, 7.8, [0.92, 0.96, 0.97])], 10.3),
+        oak: build3([trunk(0.4, 0.55, 3.6, BROWN2), blob(3.6, 6.1, LEAF22, 0.95)], 9.7),
+        birch: build3([trunk(0.25, 0.3, 5.2, [0.88, 0.87, 0.8]), blob(2.6, 6.3, [0.3, 0.46, 0.14], 1.1)], 8.6),
+        jungle: build3([trunk(0.6, 0.85, 11, BROWN2), blob(5.2, 11.6, [0.1, 0.45, 0.12], 0.6)], 14),
+        acacia: build3([trunk(0.3, 0.4, 5.5, BROWN2), blob(4.2, 5.9, [0.42, 0.5, 0.18], 0.3)], 7),
+        willow: build3([trunk(0.4, 0.65, 4.2, [0.28, 0.2, 0.14]), blob(4, 5.4, [0.2, 0.36, 0.15], 0.6)], 8),
+        palm: build3([trunk(0.22, 0.36, 8.2, BROWN2), blob(3.8, 8.4, [0.2, 0.46, 0.16], 0.3)], 9),
+        cactus: build3([trunk(0.45, 0.5, 4.3, [0.2, 0.5, 0.25])], 4.7)
       };
       FAR.bush = FAR.oak;
       initBatches({ chunks, GEO, FAR, CH });
