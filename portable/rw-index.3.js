@@ -3662,7 +3662,7 @@
         invalidate();
       },
       pause() {
-        if (ctx.paused || !ctx.ui) return;
+        if (ctx.paused || ctx.noPause || !ctx.ui) return;
         ctx.paused = true;
         input.releaseAll();
         input.unlockPointer();

@@ -8,8 +8,8 @@ let el = null, data = null;
 const h = (tag, css, text) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; };
 function render(st) {
   el.textContent = '';
-  const box = h('div', 'background:var(--rw-night,#2b1d33);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-accent,#b794ff);padding:18px 22px;width:min(620px,92vw);max-height:90vh;overflow:auto;font-size:14px;line-height:1.5');
-  const title = t => box.appendChild(h('div', 'margin:12px 0 6px;font-size:18px;color:var(--rw-accent,#b794ff)', t));
+  const box = h('div', 'background:var(--rw-night,#2b1d33);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-accent,#b794ff);padding:18px 22px;width:min(620px,92vw);max-height:90vh;overflow:auto;font-size:clamp(11px,1.9vh,14px);line-height:1.4');
+  const title = t => box.appendChild(h('div', 'margin:12px 0 6px;font-size:1.28em;color:var(--rw-accent,#b794ff)', t));
   title('Prochain objectif');
   const g = nextGoal(st);
   if (!g) box.appendChild(h('div', '', 'Tout est à toi. Bravo !'));
@@ -24,10 +24,12 @@ function render(st) {
   title('Records');
   const grid = box.appendChild(h('div', 'display:grid;grid-template-columns:1fr auto;column-gap:16px'));
   for (const [k, v] of records(st)) { grid.appendChild(h('span', '', k)); grid.appendChild(h('span', 'text-align:right', v)); }
-  box.appendChild(h('div', 'margin-top:12px;opacity:.8', 'Touche B pour fermer'));
+  box.appendChild(h('div', 'margin-top:12px;opacity:.8', 'B ou Échap pour fermer'));
   el.appendChild(box);
 }
-const close = () => { if (el && el.style.display !== 'none') { el.style.display = 'none'; GS.modalOpen = false; } };
+// Échap (ou P) ferme le panneau sans ouvrir le menu pause par-dessus.
+function onKey(e) { if (e.key !== 'Escape' && e.key !== 'p') return; e.preventDefault(); e.stopImmediatePropagation(); close(); }
+const close = () => { if (el && el.style.display !== 'none') { el.style.display = 'none'; GS.modalOpen = false; removeEventListener('keydown', onKey, true); } };
 export function updateBilan(stateOf) {                       // appelé à chaque image ; stateOf() fabrique l'état seulement à l'ouverture
   if (!host.ctx.input.pressed('bilan')) return;
   if (el && el.style.display !== 'none') { close(); return; }
@@ -35,6 +37,6 @@ export function updateBilan(stateOf) {                       // appelé à chaqu
   if (!el) { el = h('div', 'position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(10,8,16,.6)'); el.id = 'bilan'; document.body.appendChild(el); }
   const g = save.gains && report(save.gains);
   data = { ...stateOf(), save, perMin: g && g.minutes >= 5 ? g.perMin : 0 };
-  render(data); el.style.display = 'flex'; GS.modalOpen = true;
+  render(data); el.style.display = 'flex'; GS.modalOpen = true; addEventListener('keydown', onKey, true);
 }
-setInterval(() => { if (GS.gameOver) close(); }, 250);
+addEventListener('goofy:mort', close);

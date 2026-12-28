@@ -100,7 +100,7 @@ export async function boot(loadGame, opts = {}) {
     /** À appeler si tu modifies la scène PENDANT la pause (en pause le décor n'est redessiné que si nécessaire). Sans effet en jeu. */
     requestRender() { invalidate(); },
     pause() {
-      if (ctx.paused || !ctx.ui) return;
+      if (ctx.paused || ctx.noPause || !ctx.ui) return;          // noPause : écran de fin de partie, rien à mettre en pause
       ctx.paused = true; input.releaseAll(); input.unlockPointer();
       if (ctx.save) ctx.save.flush();
       invalidate(); ctx.ui.pause.open(); events.emit('game:pause');

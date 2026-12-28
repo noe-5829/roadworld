@@ -154,6 +154,7 @@ function close() {
   panel.hidden = true; GS.modalOpen = false; removeEventListener('keydown', onKey, true);
   if (back && back.isConnected) back.focus({ preventScroll: true });
 }
+addEventListener('goofy:mort', () => { if (!panel.hidden) close(); });
 GS.openCheats = open;
 
 // Import d'une sauvegarde (Réglages) : la partie en cours ne doit plus rien écrire avant le rechargement, sinon elle écrase l'import.

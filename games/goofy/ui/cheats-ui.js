@@ -56,4 +56,5 @@ function open() {
   panel.hidden = false; GS.modalOpen = true; $('ch-close').focus({ preventScroll: true }); panel.scrollTop = 0;   // s'ouvre en haut (le focus sur « Fermer » faisait défiler jusqu'en bas)
 }
 function close() { panel.hidden = true; GS.modalOpen = false; }
+addEventListener('goofy:mort', () => { if (!panel.hidden) close(); });
 GS.openCheats = open;
