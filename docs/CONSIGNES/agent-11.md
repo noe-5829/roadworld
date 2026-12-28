@@ -5,9 +5,9 @@
 
 Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`.
 
-## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
-1. **Images des cartes** : quand Noé les envoie, cadre-les et vérifie les trois.
-2. **Écran de chargement** des trois jeux : une image du jeu, une barre lisible, rien d'autre.
-3. Vérifie l'accueil de 1024×640 à 1920×1080, y compris pendant la copie hors connexion.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 105, 28 déc.
+1. **Écran de chargement** des trois jeux : une image du jeu et une barre lisible, rien d'autre.
+2. **Accueil** de 1024×640 à 1920×1080, y compris pendant la copie hors connexion.
+3. **Images des cartes** : en attendant celles de Noé, fabrique trois belles captures réelles des jeux pour les cartes.
 
-Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-11_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Livraison : voir « Le zip » dans `LIRE-EN-PREMIER.md` (avec `LIVRAISON.md` **et** `QUESTIONS.md`).

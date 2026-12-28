@@ -4,9 +4,9 @@
 
 Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Noé : « il y a trop de MD, les agents et toi avez trop à lire ». Ne touche à aucun code de jeu.
 
-## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 99, 27 déc.
-1. **`docs/requests/OUVERTES.md`** : retire ce que les lots 97 à 99 ont réglé, en le vérifiant dans le code.
-2. **Règles contradictoires** : `AGENTS.md` dit « pas de campagne de tests », les consignes demandent de tester. Une seule règle, à jour.
-3. **Code mort** (`docs/requests/15-code-mort.md`) : confirme un par un, puis donne la liste exacte à supprimer.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 105, 28 déc.
+1. **`docs/requests/`** : supprime les demandes réglées par les lots 97 à 105 après vérification dans le code, et mets `OUVERTES.md` à jour.
+2. **Règles contradictoires** : `AGENTS.md`, `OWNERS.md` et `docs/CONSIGNES/` doivent dire la même chose (le protocole du zip du 28 déc. prime).
+3. **Code et assets morts** : liste exacte à supprimer, vérifiée un par un.
 
-Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Zip : `agent-15_(description)_AAAA-MM-JJ_HHhMM.zip`.
+Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Livraison : voir « Le zip » dans `LIRE-EN-PREMIER.md` (avec `LIVRAISON.md` **et** `QUESTIONS.md`).

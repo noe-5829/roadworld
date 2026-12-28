@@ -11,3 +11,7 @@ assets-a-trier/nas-dashboard*.zip
 assets-a-trier/RoadWorld-*.zip
 assets-a-trier/kenney_*.zip
 
+
+# Fichiers de livraison des agents (dans le zip, jamais dans le dépôt)
+/LIVRAISON.md
+/QUESTIONS.md

@@ -1,110 +1,110 @@
 {
- "maj": "2026-12-27",
+ "maj": "2026-12-28",
  "agents": [
   {
    "n": 1,
    "role": "Monde commun",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 105)",
    "etat": "à relancer",
-   "note": "Libre ≤ 150 000 triangles avec les champs, villages et monuments (nouvelle liste dans le dépôt)."
+   "note": "Arbres lointains de Libre (docs/requests/9-1-arbres-lointains-libre.md) (liste du lot 105)."
   },
   {
    "n": 2,
    "role": "Cœur de Chaos Road",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 105)",
    "etat": "à relancer",
-   "note": "Panneau Progression (B) et bandeau de mission (nouvelle liste dans le dépôt)."
+   "note": "Équilibrage (liste du lot 105)."
   },
   {
    "n": 3,
    "role": "Arcade",
    "livraison": "tout le travail (lot 97)",
    "etat": "à relancer",
-   "note": "Garage (nouvelle liste dans le dépôt)."
+   "note": "Garage (liste du lot 105)."
   },
   {
    "n": 4,
    "role": "Testeur",
-   "livraison": "",
+   "livraison": "28 déc. (lot 105)",
    "etat": "à relancer",
-   "note": "Vérifie les lots 97 à 99 (nouvelle liste dans le dépôt)."
+   "note": "Vérifie les lots 103 à 105 (liste du lot 105)."
   },
   {
    "n": 5,
    "role": "Ciel, météo, lumière",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 105)",
    "etat": "à relancer",
-   "note": "Sol vu de très haut délavé (nouvelle liste dans le dépôt)."
+   "note": "Nuit, aube, pluie, orage (liste du lot 105)."
   },
   {
    "n": 6,
    "role": "Garage, HUD, manette",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 105)",
    "etat": "à relancer",
-   "note": "Réglages de la pause (nouvelle liste dans le dépôt)."
+   "note": "Fiche voiture commune (liste du lot 105)."
   },
   {
    "n": 7,
    "role": "Créatures",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 105)",
    "etat": "à relancer",
-   "note": "Alphas et blessures (nouvelle liste dans le dépôt)."
+   "note": "Alphas et blessures (liste du lot 105)."
   },
   {
    "n": 8,
    "role": "Véhicules et physique",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 105)",
    "etat": "à relancer",
-   "note": "Armes dans Chaos Road (nouvelle liste dans le dépôt)."
+   "note": "Fusil « Zsky » (liste du lot 105)."
   },
   {
    "n": 9,
    "role": "Rendu et performance",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 105)",
    "etat": "à relancer",
-   "note": "Chargement ≤ 10 s (nouvelle liste dans le dépôt)."
+   "note": "Libre au palier automatique (liste du lot 105)."
   },
   {
    "n": 10,
    "role": "Menus et triches",
    "livraison": "tout le travail (lot 97)",
    "etat": "à relancer",
-   "note": "Écrans-titres des trois jeux au même gabarit (mêmes boutons, même ordre (nouvelle liste dans le dépôt)."
+   "note": "Écrans-titres des trois jeux au même gabarit (Jouer, Réglages, Commandes, Retour à l'accueil) ; Arcade garde ses boutons en plus (liste du lot 105)."
   },
   {
    "n": 11,
    "role": "Page d'accueil",
    "livraison": "tout le travail (lot 97)",
    "etat": "à relancer",
-   "note": "Images des cartes (nouvelle liste dans le dépôt)."
+   "note": "Écran de chargement des trois jeux (liste du lot 105)."
   },
   {
    "n": 12,
    "role": "Renfort Arcade",
    "livraison": "tout le travail (lot 97)",
    "etat": "à relancer",
-   "note": "Garage d'Arcade (nouvelle liste dans le dépôt)."
+   "note": "Garage d'Arcade (liste du lot 105)."
   },
   {
    "n": 13,
    "role": "Libre",
    "livraison": "tout le travail (lot 97)",
    "etat": "à relancer",
-   "note": "Carte (refaite par le chef, carte.js) (nouvelle liste dans le dépôt)."
+   "note": "Carte (carte.js) (liste du lot 105)."
   },
   {
    "n": 14,
    "role": "Police et allègement de Chaos Road",
-   "livraison": "tout le travail (lot 97)",
+   "livraison": "28 déc. (lot 105)",
    "etat": "à relancer",
-   "note": "Attroupement de police (nouvelle liste dans le dépôt)."
+   "note": "1 et 2 étoiles (liste du lot 105)."
   },
   {
    "n": 15,
    "role": "Rangement docs et assets",
    "livraison": "tout le travail (lot 97)",
    "etat": "à relancer",
-   "note": "docs/requests/OUVERTES.md (nouvelle liste dans le dépôt)."
+   "note": "docs/requests/ (liste du lot 105)."
   }
  ]
 }
