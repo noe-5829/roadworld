@@ -1,8 +1,9 @@
 // Groupe de modules (61-entities.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS, host } from '../engine/shared.js';
 import { TUNING } from '../../../common/creatures/index.js';
+import { disposeObject } from '../../../common/render/index.js';
 import { save } from '../player/player-1.js';
-import { animals, killAnimal, makeAnimal, sph } from '../animals/animals.js';
+import { animals, killAnimal, makeAnimal } from '../animals/animals.js';
 import { bleed, puff } from '../fx/fx.js';
 import { scene } from '../render/render-1.js';
 import { lamC, mbox, mergeByMaterial } from '../tools/tools.js';
@@ -32,10 +33,6 @@ function labelSprite(text, color) {
   return sp;
 }
 
-function msphere(parent, sx, sy, sz, mat, x, y, z, seg) {
-  const m = new THREE.Mesh(sph(seg || 12), mat);
-  m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m;
-}
 export function makeBoss() {
   const g = new THREE.Group(), legs = [], arms = [];
   const red = lamC(0x7f1d1d), dred = lamC(0x450a0a), bone = lamC(0xe5e7eb), blk = lamC(0x050505);
@@ -154,7 +151,7 @@ export const threats = createThreats({
   onEffect(ev) { if (ev.kind === 'web') { GS.webT = ev.duration; GS.webK = ev.factor; host.ctx.ui.toast('Toile d’araignée !', { kind: 'bad', duration: 1200 }); } },
   onKill(m) {                                             // récompense ; le corps reste un moment (gore), la cible, elle, disparaît tout de suite
     const i = ents.findIndex((e) => e.th === m);
-    if (i >= 0) { const E = ents[i]; ents.splice(i, 1); save.mk = (save.mk || 0) + 1; GS.addMoney(E.reward, E.name); }
+    if (i >= 0) { const E = ents[i]; ents.splice(i, 1); freeEnt(E); save.mk = (save.mk || 0) + 1; GS.addMoney(E.reward, E.name); }
   },
 });
 const setLabel = (E) => E.label.userData.set((E.kind === 'boss' ? 'BOSS ' : 'ARAIGNÉE ') + E.hp + '/' + E.maxhp);
@@ -196,15 +193,20 @@ GS.combat = combat; GS.gore = gore; GS.threats = threats;
 export function spawnGabriel() { if (crowded()) return; pushEnt('gab', makeGabriel(), 70, 110, 50, { hp: 3, maxhp: 3, r: 1.9, spd: 16, reward: 400, name: 'Gabriel Vatal' }); }
 GS.spawnSpider = spawnSpider;
 // monstres qui arrivent tout seuls quand la difficulté monte (appelé par economy/progress.js)
-// Plus de « brain rot » ni de monstres aléatoires : seuls restent de vrais animaux et les monstres de biome (economy/wildlife.js, avec une chance),
+// Plus de « brain rot » ni de monstres aléatoires : seuls restent de vrais animaux et les monstres de biome (economy/economy-2.js, section wildlife, avec une chance),
 // et les boss ne viennent que d'un déclencheur du joueur (boutique, triche).
 GS.spawnWild = () => {};
 
+// libère ce que l'entité a créé pour elle seule (géométries fusionnées, étiquette) ; les matériaux de couleur sont partagés et restent
+function freeEnt(E) {
+  if (E.label) { E.label.material.map.dispose(); E.label.material.dispose(); }
+  if (!E.cr) disposeObject(E.g);                               // les créatures du module se libèrent avec E.cr.dispose()
+}
 function killEnt(E, i) {
   GS.createExplosion(E.x, E.y + 1.5, E.z, E.kind === 'boss' || E.kind === 'spider' ? 1.8 : 1.1, E.kind !== 'boss');
   bleed(E.x, E.y + 1.5, E.z, E.kind === 'boss' ? 2.5 : 0.8, 0, 0);
   scene.remove(E.g); ents.splice(i, 1);
-  if (E.cr) E.cr.dispose();
+  freeEnt(E); if (E.cr) E.cr.dispose();
   if (E.kind === 'wildani') GS.animalsKilled = (GS.animalsKilled || 0) + 1; else save.mk = (save.mk || 0) + 1;     // « monstres vaincus » (carte de progression)
   GS.addMoney(E.reward, E.name);
 }
@@ -226,10 +228,10 @@ export function updateEnts(dt) {
   for (let i = ents.length - 1; i >= 0; i--) {
     const E = ents[i];
     const dx = GS.P.x - E.x, dz = GS.P.z - E.z, d = Math.hypot(dx, dz) || 0.001;
-    if (d > 800 || (E.kind === 'wildani' && d > 300)) { scene.remove(E.g); if (E.cr) E.cr.dispose(); ents.splice(i, 1); continue; }
+    if (d > 800 || (E.kind === 'wildani' && d > 300)) { scene.remove(E.g); freeEnt(E); if (E.cr) E.cr.dispose(); ents.splice(i, 1); continue; }
     E.t -= dt; E.hitCd -= dt; E.ph += dt;
     if (E.th) {                                           // proxy d'une créature du module : elle se déplace et attaque toute seule ; ici, on suit et on évite que la voiture la traverse
-      if (E.th.removed || E.cr.dead) { ents.splice(i, 1); continue; }
+      if (E.th.removed || E.cr.dead) { freeEnt(E); ents.splice(i, 1); continue; }
       E.x = E.th.x; E.z = E.th.z; E.y = E.cr.group.position.y; E.yaw = E.th.h;
       const rr = E.r + 1.8;
       if (GS.P.alt < 5 && d < rr) {

@@ -1,0 +1,42 @@
+{
+ "libre-sauvegarde": {
+  "ok": true,
+  "detail": "argent et berline repris",
+  "commit": "d581af5"
+ },
+ "libre-achat": {
+  "ok": true,
+  "detail": "pneus achetés (5000 → 4880), conservés au rechargement",
+  "commit": "d581af5"
+ },
+ "arcade-sauvegarde": {
+  "ok": true,
+  "detail": "argent repris",
+  "commit": "d581af5"
+ },
+ "arcade-achat": {
+  "ok": true,
+  "detail": "amélioration achetée (50000 → 49600), conservée au rechargement",
+  "commit": "d581af5"
+ },
+ "arcade-police": {
+  "ok": true,
+  "detail": "6 étoiles sur 6",
+  "commit": "d581af5"
+ },
+ "goofy-sauvegarde": {
+  "ok": true,
+  "detail": "argent repris",
+  "commit": "d581af5"
+ },
+ "goofy-achat": {
+  "ok": true,
+  "detail": "Citadine achetée à 20500 $, conservée au rechargement",
+  "commit": "d581af5"
+ },
+ "goofy-police": {
+  "ok": true,
+  "detail": "5 étoiles sur 5",
+  "commit": "3fbb506"
+ }
+}

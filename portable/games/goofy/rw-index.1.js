@@ -481,9 +481,9 @@
     }
     function firstPad() {
       try {
-        const list2 = navigator.getGamepads ? navigator.getGamepads() : EMPTY;
-        for (let i = 0; i < list2.length; i++) {
-          const p = list2[i];
+        const list3 = navigator.getGamepads ? navigator.getGamepads() : EMPTY;
+        for (let i = 0; i < list3.length; i++) {
+          const p = list3[i];
           if (p && p.connected && p.mapping === "standard") return p;
         }
       } catch (e2) {
@@ -508,8 +508,8 @@
       },
       /** Rétablit les touches d'origine du jeu (une action, ou toutes). Les réglages sont avertis avec keys = null. */
       resetBindings(action) {
-        const list2 = action ? [action] : Object.keys(defaults);
-        for (const a of list2) if (defaults[a]) {
+        const list3 = action ? [action] : Object.keys(defaults);
+        for (const a of list3) if (defaults[a]) {
           binds[a] = defaults[a].slice();
           if (opts.onRebind) opts.onRebind(a, null);
         }
@@ -643,7 +643,9 @@
         jump: "Sauter",
         up: "Monter",
         down: "Descendre",
-        map: "Carte"
+        map: "Carte",
+        voler: "Voler / atterrir",
+        croisiere: "Avance sans arr\xEAt"
       };
       KEY_LABELS = { " ": "Espace", ArrowUp: "\u2191", ArrowDown: "\u2193", ArrowLeft: "\u2190", ArrowRight: "\u2192", Escape: "\xC9chap", Enter: "Entr\xE9e", Shift: "Maj", Control: "Ctrl", Tab: "Tab", Backspace: "Retour" };
       PAD_LABELS = {
@@ -797,12 +799,12 @@
        * Si certaines échouent, toutes les autres sont quand même chargées puis une Error liste les échecs (en français).
        */
       async load(ids, onProgress) {
-        const list2 = [...new Set(ids)];
+        const list3 = [...new Set(ids)];
         let n = 0, next = 0;
         const errors = [];
         const worker = async () => {
-          while (next < list2.length) {
-            const id = list2[next++];
+          while (next < list3.length) {
+            const id = list3[next++];
             if (!promises.has(id)) promises.set(id, start(id));
             try {
               await promises.get(id);
@@ -810,10 +812,10 @@
               promises.delete(id);
               errors.push(e2.message);
             }
-            if (onProgress) onProgress(++n / list2.length, id);
+            if (onProgress) onProgress(++n / list3.length, id);
           }
         };
-        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, list2.length) }, worker));
+        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, list3.length) }, worker));
         if (errors.length) throw new Error(errors.join("\n"));
       },
       get: (id) => values.get(id),
@@ -875,9 +877,9 @@
           touched.push(p, false);
           p.visible = true;
         }
-        const vp = shared.get("rw:warm-vp") || shared.set("rw:warm-vp", [new THREE2.Vector4(), new THREE2.Vector4()]).get("rw:warm-vp");
-        renderer2.getViewport(vp[0]);
-        renderer2.getScissor(vp[1]);
+        const vp2 = shared.get("rw:warm-vp") || shared.set("rw:warm-vp", [new THREE2.Vector4(), new THREE2.Vector4()]).get("rw:warm-vp");
+        renderer2.getViewport(vp2[0]);
+        renderer2.getScissor(vp2[1]);
         const scissorTest = renderer2.getScissorTest();
         const shadowMap = renderer2.shadowMap;
         const prevShadowUpdate = shadowMap.needsUpdate;
@@ -889,8 +891,8 @@
           if (o.shadows !== false && shadowMap.enabled && !shadowMap.autoUpdate) shadowMap.needsUpdate = true;
           renderer2.render(scene2, cam);
         } finally {
-          renderer2.setViewport(vp[0].x, vp[0].y, vp[0].z, vp[0].w);
-          renderer2.setScissor(vp[1].x, vp[1].y, vp[1].z, vp[1].w);
+          renderer2.setViewport(vp2[0].x, vp2[0].y, vp2[0].z, vp2[0].w);
+          renderer2.setScissor(vp2[1].x, vp2[1].y, vp2[1].z, vp2[1].w);
           renderer2.setScissorTest(scissorTest);
           if (!shadowMap.autoUpdate) shadowMap.needsUpdate = prevShadowUpdate;
           for (let i = touched.length - 2; i >= 0; i -= 2) touched[i].visible = touched[i + 1];
@@ -911,18 +913,18 @@
       /** Préchauffe plusieurs objets, un par image (budget perf.schedule). Promesse résolue à la fin ; onProgress(0..1). */
       warmMany(objects, camera2, onProgress) {
         return new Promise((resolve) => {
-          const list2 = objects.slice();
-          const total = list2.length || 1;
-          if (!list2.length) return resolve();
+          const list3 = objects.slice();
+          const total = list3.length || 1;
+          if (!list3.length) return resolve();
           const step2 = () => {
-            const o = list2.shift();
+            const o = list3.shift();
             try {
               api.warm(o, camera2);
             } catch (e2) {
               console.warn("[roadworld] pr\xE9chauffage ignor\xE9 :", e2);
             }
-            if (onProgress) onProgress(1 - list2.length / total);
-            if (!list2.length) resolve();
+            if (onProgress) onProgress(1 - list3.length / total);
+            if (!list3.length) resolve();
             else if (deps.schedule) deps.schedule(step2, 5);
             else setTimeout(step2, 0);
           };
@@ -1256,8 +1258,8 @@
       },
       /** Aide pour le gestionnaire de world:rebase : décale un Object3D (ou plusieurs) de −(dx, dz). */
       shift(objects, payload) {
-        const list2 = Array.isArray(objects) ? objects : [objects];
-        for (const o of list2) {
+        const list3 = Array.isArray(objects) ? objects : [objects];
+        for (const o of list3) {
           o.position.x -= payload.dx;
           o.position.z -= payload.dz;
         }
@@ -1697,14 +1699,14 @@
     if (s) return s;
     const g = G[name] || G.star, w = Math.max(...g.map((r) => r.length)), hh = g.length;
     let d = "";
-    g.forEach((row3, y) => {
-      for (let x = 0; x < row3.length; ) {
-        if (row3[x] !== "X") {
+    g.forEach((row4, y) => {
+      for (let x = 0; x < row4.length; ) {
+        if (row4[x] !== "X") {
           x++;
           continue;
         }
         let e2 = x;
-        while (row3[e2] === "X") e2++;
+        while (row4[e2] === "X") e2++;
         d += `M${x} ${y}h${e2 - x}v1h-${e2 - x}z`;
         x = e2;
       }
@@ -1772,15 +1774,15 @@
     const el7 = document.createElement("span");
     el7.className = "rw-stars";
     el7.setAttribute("aria-label", "Niveau de recherche");
-    const list2 = Array.from({ length: max }, makeStar);
-    list2.forEach((s) => el7.appendChild(s));
+    const list3 = Array.from({ length: max }, makeStar);
+    list3.forEach((s) => el7.appendChild(s));
     const api = {
       el: el7,
       max,
       /** level : étoiles acquises (0 à max) ; searching : la police cherche (clignotement). */
       set(level, searching2 = false) {
         const n = Math.max(0, Math.min(max, Math.round(Number(level) || 0)));
-        list2.forEach((s, i) => s.classList.toggle("is-on", i < n));
+        list3.forEach((s, i) => s.classList.toggle("is-on", i < n));
         el7.classList.toggle("is-off", n === 0);
         el7.classList.toggle("is-searching", !!searching2 && n > 0);
         el7.setAttribute("aria-label", "Niveau de recherche : " + n + " sur " + max);
@@ -2095,13 +2097,13 @@
         if (p.title) e2.append(h("b", { class: "h-key-title", text: p.title }));
         for (const [k, label] of p.keys) e2.append(h("span", { class: "h-key" }, h("kbd", { text: k }), h("span", { text: label })));
       },
-      slots(list2) {
+      slots(list3) {
         const box3 = refs.slots;
         if (!box3) return;
-        list2 = Array.isArray(list2) ? list2 : [];
-        while (box3.children.length < list2.length) box3.appendChild(h("div", { class: "h-slot" }, h("span"), h("b"), h("i")));
-        while (box3.children.length > list2.length) box3.lastChild.remove();
-        list2.forEach((it, i) => {
+        list3 = Array.isArray(list3) ? list3 : [];
+        while (box3.children.length < list3.length) box3.appendChild(h("div", { class: "h-slot" }, h("span"), h("b"), h("i")));
+        while (box3.children.length > list3.length) box3.lastChild.remove();
+        list3.forEach((it, i) => {
           const s = box3.children[i], o = typeof it === "string" ? { icon: it } : it || {};
           const ic = s.firstChild;
           if (ic.dataset.k !== (o.icon || o.label || "")) {
@@ -2162,11 +2164,11 @@
         if (!refs.counters || !v) return;
         for (const k in refs.counters) if (v[k] != null) setText(refs.counters[k], v[k]);
       },
-      help(list2) {
+      help(list3) {
         const u = refs.help;
         if (!u) return;
         u.textContent = "";
-        for (const r of list2 || []) u.appendChild(h("li", null, ...(r.keys || []).map((k) => h("kbd", { text: k })), h("span", { text: r.label || "" })));
+        for (const r of list3 || []) u.appendChild(h("li", null, ...(r.keys || []).map((k) => h("kbd", { text: k })), h("span", { text: r.label || "" })));
       }
     };
     function applyAll() {
@@ -2402,7 +2404,7 @@
     if (ctx3.save) {
       const file = h("input", { type: "file", accept: "application/json,.json", hidden: true });
       const IMPORT_MAX = 2 * 1024 * 1024;
-      const fail = (body2) => ctx3.ui && ctx3.ui.modal ? ctx3.ui.modal({ tone: "bad", title: "Sauvegarde impossible", body: body2, actions: [{ label: "Fermer", kind: "primary" }] }) : tell(body2, "bad");
+      const fail = (body3) => ctx3.ui && ctx3.ui.modal ? ctx3.ui.modal({ tone: "bad", title: "Sauvegarde impossible", body: body3, actions: [{ label: "Fermer", kind: "primary" }] }) : tell(body3, "bad");
       file.addEventListener("change", async () => {
         const f = file.files && file.files[0];
         file.value = "";
@@ -2466,12 +2468,12 @@
     const keysBtn = openControls && ctx3.input && h("button", { class: "rw-btn rw-btn--secondary rw-btn--small", attrs: { type: "button" }, text: "Touches", on: { click: openControls } });
     if (keysBtn) colB.append(h("div", { class: "rw-tabs rw-tabs--gap" }, keysBtn));
     if (ctx3.save) colB.append(h("div", { class: "rw-tabs rw-tabs--gap-reset" }, resetBtn));
-    const list2 = h("div", { class: "rw-scroll rw-cols" }, colA, colB);
+    const list3 = h("div", { class: "rw-scroll rw-cols" }, colA, colB);
     return h(
       "div",
       { class: "rw-settings", style: { display: "contents" } },
       h("h1", { class: "rw-title", text: "R\xE9glages" }),
-      list2,
+      list3,
       h(
         "div",
         { class: "rw-foot" },
@@ -2489,7 +2491,7 @@
     return Object.entries(d).map(([action, v]) => ({ action, label: v && v.label, keys: Array.isArray(v) ? v : v && v.keys || [] }));
   }
   function buildControls(ctx3, onBack) {
-    const list2 = h("div", { class: "rw-scroll" });
+    const list3 = h("div", { class: "rw-scroll" });
     let listening = null;
     const stop = () => {
       if (listening) {
@@ -2503,24 +2505,24 @@
     const rawBindings = () => ctx3.input && ctx3.input.bindings ? ctx3.input.bindings() : {};
     function render2() {
       stop();
-      clear(list2);
+      clear(list3);
       const rows2 = describe(ctx3);
-      if (!rows2.length) list2.appendChild(h("p", { class: "rw-note", text: "Aucune commande d\xE9clar\xE9e par ce jeu." }));
+      if (!rows2.length) list3.appendChild(h("p", { class: "rw-note", text: "Aucune commande d\xE9clar\xE9e par ce jeu." }));
       const editable = !!(ctx3.input && ctx3.input.rebind);
       for (const r of rows2) {
         const keys2 = h("div", { class: "rw-keys" });
         r.keys.forEach((k) => keys2.appendChild(h("kbd", { text: k })));
         if (!r.keys.length) keys2.appendChild(h("span", { class: "rw-note", text: "\u2014" }));
         const edit = editable && h("button", { class: "rw-tab", attrs: { type: "button" }, text: "Changer", on: { click: () => listen(r, keys2, edit) } });
-        list2.appendChild(h("div", { class: "rw-row" }, h("span", { text: r.label || r.action }), keys2, edit));
+        list3.appendChild(h("div", { class: "rw-row" }, h("span", { text: r.label || r.action }), keys2, edit));
       }
-      if (editable) list2.appendChild(h("p", { class: "rw-note", text: "Clique sur \xAB Changer \xBB puis appuie sur la nouvelle touche. \xC9chap annule." }));
+      if (editable) list3.appendChild(h("p", { class: "rw-note", text: "Clique sur \xAB Changer \xBB puis appuie sur la nouvelle touche. \xC9chap annule." }));
     }
     function listen(r, keysEl, btn) {
       stop();
       render2();
       const idx = describe(ctx3).findIndex((x) => x.action === r.action);
-      const rowEl = list2.children[idx], k = rowEl.querySelector(".rw-keys");
+      const rowEl = list3.children[idx], k = rowEl.querySelector(".rw-keys");
       k.textContent = "";
       k.appendChild(h("kbd", { class: "is-listening", text: "Appuie sur une touche\u2026" }));
       const fn = (e2) => {
@@ -2550,7 +2552,7 @@
       "div",
       { class: "rw-controls", style: { display: "contents" } },
       h("h1", { class: "rw-title", text: "Commandes" }),
-      list2,
+      list3,
       h("div", { class: "rw-foot" }, h("button", { class: "rw-btn rw-btn--secondary", attrs: { type: "button" }, html: icon("back"), on: { click: () => {
         stop();
         onBack();
@@ -2702,8 +2704,8 @@
     });
   }
   function vehicleSheetNodes(o) {
-    const v = o.vehicle, c = o.current || v, list2 = o.stats || VEHICLE_STATS;
-    const tot = (x) => totals(x, o.equipment, list2, o.scale || 1);
+    const v = o.vehicle, c = o.current || v, list3 = o.stats || VEHICLE_STATS;
+    const tot = (x) => totals(x, o.equipment, list3, o.scale || 1);
     const mine = v.id === c.id, max = !!v.maxLevel && (v.level || 1) >= v.maxLevel;
     const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
     const next = mine && !max && v.statsNext ? tot({ ...v, stats: v.statsNext }) : null;
@@ -2736,7 +2738,7 @@
       act2 ? h("button", { class: "rw-btn rw-btn--small rw-gc-act" + (act2[1] ? "" : " rw-btn--secondary"), attrs: { type: "button", ...act2[1] ? {} : { disabled: "" } }, text: act2[0], on: { click: () => act2[1] && act2[2](v) } }) : null,
       why ? h("p", { class: "rw-gc-why", text: why }) : null,
       h("p", { class: "rw-gc-cap", text: mine ? next ? "Au niveau suivant" : "Ta voiture" : "Compar\xE9e \xE0 ta voiture" }),
-      ...compareBars(tot(mine ? v : c), next || tot(v), list2)
+      ...compareBars(tot(mine ? v : c), next || tot(v), list3)
     ].filter(Boolean);
   }
   var VEHICLE_STATS, formatCash;
@@ -2756,7 +2758,7 @@
     let sel = null;
     const cashEl = h("p", { class: "rw-shop-cash" });
     const tabBar = h("nav", { class: "rw-gs-tabs", attrs: { role: "tablist" } });
-    const list2 = h("div", { class: "rw-gs-list" });
+    const list3 = h("div", { class: "rw-gs-list" });
     const panel2 = h("div", { class: "rw-gs-stats" });
     const cur3 = () => (g.vehicles || []).find((v) => v.id === g.vehicleId) || (g.vehicles || [])[0] || null;
     const equipOf = () => g.equipment || [];
@@ -2768,7 +2770,7 @@
       } else if (ok) local();
       render2();
       if (tab === "vehicules") {
-        const f = panel2.querySelector(".rw-gc-act:not([disabled])") || list2.querySelector(".rw-gc.is-seen");
+        const f = panel2.querySelector(".rw-gc-act:not([disabled])") || list3.querySelector(".rw-gc.is-seen");
         if (f) f.focus({ preventScroll: true });
       }
     };
@@ -2804,14 +2806,14 @@
     const stateOf = (v) => v.id === g.vehicleId ? "Choisie" : v.owned ? "\xC0 toi" : v.locked ? v.note || "Verrouill\xE9e" : fmt(v.price);
     const look = (v) => {
       sel = v.id;
-      for (const t of list2.querySelectorAll(".rw-gc")) t.classList.toggle("is-seen", t.dataset.id === String(v.id));
+      for (const t of list3.querySelectorAll(".rw-gc")) t.classList.toggle("is-seen", t.dataset.id === String(v.id));
       renderDetail();
     };
     function vehicleGrid() {
       const seen = selected();
       for (const v of sortByRarity(g.vehicles || [])) {
         const mine = v.id === g.vehicleId, rar = rarOf(v);
-        list2.append(h(
+        list3.append(h(
           "button",
           {
             class: "rw-gc" + (mine ? " is-current" : "") + (seen && v.id === seen.id ? " is-seen" : "") + (v.owned ? " is-owned" : "") + (!v.owned && v.locked ? " is-locked" : ""),
@@ -2873,7 +2875,7 @@
         else act2 = button("Retirer", true, () => apply(g.onEquip && g.onEquip(e2, false), () => {
           e2.equipped = false;
         }), () => toggled(false));
-        list2.append(h(
+        list3.append(h(
           "div",
           { class: "rw-row rw-gs-row" + (e2.equipped ? " is-current" : "") },
           h("span", { class: "rw-ico-lg", html: e2.icon ? icon(e2.icon) : "" }),
@@ -2895,18 +2897,18 @@
         preview = null;
         render2();
       } } }));
-      const keep2 = list2.scrollTop;
-      clear(list2);
-      list2.classList.toggle("is-grid", tab === "vehicules");
+      const keep2 = list3.scrollTop;
+      clear(list3);
+      list3.classList.toggle("is-grid", tab === "vehicules");
       if (tab === "vehicules") vehicleGrid();
       else if (tab === "equipements") equipmentRows();
-      else if (articles) list2.append(articles);
+      else if (articles) list3.append(articles);
       renderStats();
       panel2.hidden = tab === "articles";
-      list2.scrollTop = keep2;
+      list3.scrollTop = keep2;
     }
-    list2.addEventListener("keydown", (e2) => {
-      const t = [...list2.querySelectorAll(".rw-gc")], i = t.indexOf(document.activeElement);
+    list3.addEventListener("keydown", (e2) => {
+      const t = [...list3.querySelectorAll(".rw-gc")], i = t.indexOf(document.activeElement);
       if (i < 0) return;
       const cols = t.filter((x) => x.offsetTop === t[0].offsetTop).length || 1;
       const n = t[i + ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e2.key] || 0)];
@@ -2918,10 +2920,10 @@
     });
     render2();
     requestAnimationFrame(() => {
-      const t = list2.querySelector(".rw-gc.is-current");
-      if (t) list2.scrollTop = Math.max(0, t.offsetTop - (list2.clientHeight - t.offsetHeight) / 2);
+      const t = list3.querySelector(".rw-gc.is-current");
+      if (t) list3.scrollTop = Math.max(0, t.offsetTop - (list3.clientHeight - t.offsetHeight) / 2);
     });
-    return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list2, panel2));
+    return h("div", { class: "rw-gs" }, h("div", { class: "rw-gs-head" }, cashEl, tabBar), h("div", { class: "rw-gs-body" }, list3, panel2));
   }
   var STATS, fmt;
   var init_garage_shop = __esm({
@@ -2944,14 +2946,14 @@
     let items2 = (o.items || []).map((x) => ({ ...x }));
     let cash = Number(o.cash) || 0;
     const head2 = h("p", { class: "rw-shop-cash" });
-    const body2 = h("div", { class: "rw-shop" });
+    const body3 = h("div", { class: "rw-shop" });
     const render2 = () => {
       clear(head2);
       head2.append(h("span", { class: "rw-sub", text: "Argent" }), h("span", { class: "rw-num rw-money", text: fmt2(cash) }));
-      clear(body2);
+      clear(body3);
       for (const it of items2) {
         const can = !it.owned && !it.locked && cash >= (it.price || 0);
-        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt2(it.price) : "Gratuit";
+        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? it.note ? "" : "Verrouill\xE9" : it.price ? fmt2(it.price) : "Gratuit";
         const priceCls = it.owned || it.locked ? "rw-sub" : can || !it.price ? "rw-num rw-money" : "rw-num rw-bad";
         const btn = h("button", {
           class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
@@ -2972,7 +2974,7 @@
             render2();
           } }
         });
-        body2.appendChild(h(
+        body3.appendChild(h(
           "div",
           { class: "rw-row rw-shop-row" + (it.owned ? " is-owned" : "") },
           h("span", { class: "rw-ico-lg", html: it.icon ? icon(it.icon) : "" }),
@@ -2981,10 +2983,10 @@
           btn
         ));
       }
-      if (!items2.length) body2.appendChild(h("p", { class: "rw-sub", text: "Rien \xE0 acheter pour le moment." }));
+      if (!items2.length) body3.appendChild(h("p", { class: "rw-sub", text: "Rien \xE0 acheter pour le moment." }));
     };
     render2();
-    return h("div", { class: "rw-shop-wrap" }, head2, body2);
+    return h("div", { class: "rw-shop-wrap" }, head2, body3);
   }
   function createShop(ctx3) {
     return {
@@ -3008,8 +3010,8 @@
   });
 
   // common/ui/pause.js
-  function commandsNode(list2) {
-    return h("ul", { class: "rw-cmd-list" }, (list2 || []).map((r) => h(
+  function commandsNode(list3) {
+    return h("ul", { class: "rw-cmd-list" }, (list3 || []).map((r) => h(
       "li",
       { class: "rw-row" },
       h("span", { class: "rw-cmd-keys" }, (r.keys || []).map((k) => h("kbd", { text: k }))),
@@ -3017,7 +3019,7 @@
     )));
   }
   function createPause(ctx3, overlays) {
-    let el7 = null, card = null, tabBar = null, body2 = null, title = null, quit = null, current2 = "reprendre";
+    let el7 = null, card = null, tabBar = null, body3 = null, title = null, quit = null, current2 = "reprendre";
     function setTab2(id) {
       current2 = id;
       for (const b of tabBar.children) {
@@ -3028,18 +3030,18 @@
         b.setAttribute("aria-selected", on ? "true" : "false");
       }
       card.classList.toggle("rw-panel-wide", id === "boutique" || id === "commandes" || id === "reglages");
-      clear(body2);
+      clear(body3);
       if (!id) return;
       if (id === "boutique") {
         const s = ctx3.getShop ? ctx3.getShop() : null;
-        body2.append(buildShopNode(s || { title: "Boutique", cash: 0, items: [] }));
+        body3.append(buildShopNode(s || { title: "Boutique", cash: 0, items: [] }));
       } else if (id === "commandes") {
-        const list2 = ctx3.getCommands ? ctx3.getCommands() : null;
-        body2.append(list2 ? commandsNode(list2) : buildControls(ctx3, () => setTab2(null)));
+        const list3 = ctx3.getCommands ? ctx3.getCommands() : null;
+        body3.append(list3 ? commandsNode(list3) : buildControls(ctx3, () => setTab2(null)));
       } else if (id === "reglages") {
-        body2.append(buildSettings(ctx3, () => setTab2(null), () => setTab2("commandes")));
+        body3.append(buildSettings(ctx3, () => setTab2(null), () => setTab2("commandes")));
       }
-      const first = body2.querySelector("button, input") || tabBar.querySelector(".is-current") || tabBar.querySelector("button");
+      const first = body3.querySelector("button, input") || tabBar.querySelector(".is-current") || tabBar.querySelector("button");
       if (first) first.focus();
     }
     function build4() {
@@ -3055,7 +3057,7 @@
           on: { click: () => t.action ? ctx3.resume() : setTab2(t.id) }
         }))
       );
-      body2 = h("div", { class: "m-pause-body" });
+      body3 = h("div", { class: "m-pause-body" });
       quit = h("button", {
         class: "rw-btn rw-btn--danger rw-btn--small m-pause-quit",
         attrs: { type: "button" },
@@ -3072,7 +3074,7 @@
         { class: "rw-card rw-pause", attrs: { role: "dialog", "aria-modal": "true", "aria-label": "Pause" } },
         title = h("h1", { class: "rw-title", text: "Pause" }),
         tabBar,
-        body2,
+        body3,
         quit
       );
       el7 = h("div", { class: "rw-screen rw-dim" }, card);
@@ -3101,8 +3103,8 @@
         tabBar.hidden = true;
         title.textContent = "R\xE9glages";
         quit.hidden = true;
-        clear(body2);
-        body2.append(buildSettings(ctx3, () => {
+        clear(body3);
+        body3.append(buildSettings(ctx3, () => {
           if (onClose) {
             el7.hidden = true;
             onClose();
@@ -3357,8 +3359,8 @@
     const held = { up: 0, down: 0, left: 0, right: 0, a: 0, b: 0 };
     let prevScope = null;
     const readPad = () => {
-      const list2 = navigator.getGamepads ? navigator.getGamepads() : [];
-      for (let i = 0; i < list2.length; i++) if (list2[i] && list2[i].connected) return list2[i];
+      const list3 = navigator.getGamepads ? navigator.getGamepads() : [];
+      for (let i = 0; i < list3.length; i++) if (list3[i] && list3[i].connected) return list3[i];
       return null;
     };
     const down = (pad2) => {
@@ -3808,35 +3810,33 @@
 
   // games/goofy/player/commands.js
   function commandList(input) {
-    const k = (...actions) => actions.flatMap((a) => (input.bindings()[a] || []).slice(0, 1)).map((x) => input.keyLabel(x));
+    const names = (a, all) => (input.bindings()[a] || []).slice(0, all ? void 0 : 1).map((x) => input.keyLabel(x));
+    const k = (...actions) => actions.flatMap((a) => names(a));
     return [
       { keys: k("accelerate"), label: "Avancer" },
-      { keys: k("brake"), label: "Reculer \xB7 freiner" },
+      { keys: k("brake"), label: "Reculer \xB7 freiner (h\xE9lico : descendre)" },
       { keys: k("left", "right"), label: "Tourner \xE0 gauche \xB7 \xE0 droite" },
-      { keys: k("handbrake"), label: "Drift \xB7 monter" },
-      { keys: k("trickUp"), label: "En l\u2019air : salto avant" },
-      { keys: k("trickDown"), label: "En l\u2019air : salto arri\xE8re" },
+      { keys: k("handbrake"), label: "Drift \xB7 monter \xB7 vrille en l\u2019air (avec les fl\xE8ches)" },
+      { keys: k("trickUp", "trickDown"), label: "En l\u2019air : salto avant \xB7 arri\xE8re" },
       { keys: k("trickLeft", "trickRight"), label: "En l\u2019air : tonneau \xE0 gauche \xB7 \xE0 droite" },
-      { keys: k("handbrake"), label: "En l\u2019air, avec " + k("trickLeft", "trickRight").join(" ") + " : vrille" },
-      { keys: k("nitro"), label: "Nitro" },
+      { keys: names("nitro", true), label: "Nitro (h\xE9lico : boost)" },
       { keys: k("cruise"), label: "Avancer sans arr\xEAt" },
-      { keys: k("fly"), label: "Vol" },
+      { keys: k("fly"), label: "Vol (arr\xEAt\xE9 par la police : \xE9vasion)" },
       { keys: k("turbo"), label: "Turbo" },
       { keys: k("normal"), label: "Conduite normale" },
       { keys: k("dismount"), label: "Descendre \xB7 monter" },
       { keys: k("recall"), label: "Revenir sur la route (\xE0 pied : rappeler la voiture)" },
-      { keys: [...k("handbrake"), ...k("brake")], label: "H\xE9lico : monter \xB7 descendre" },
-      { keys: k("nitro"), label: "H\xE9lico : boost" },
       { keys: k("view"), label: "Changer de vue" },
       { keys: k("fire"), label: "Tirer (arme achet\xE9e au garage)" },
       { keys: k("weapon"), label: "Arme suivante" },
       { keys: k("garage"), label: "Voitures" },
       { keys: k("upgrade"), label: "Am\xE9liorer la voiture" },
-      { keys: k("stats"), label: "Mes gains par minute" },
-      { keys: k("mission"), label: "Changer de mission" },
       { keys: k("bilan"), label: "Ma progression" },
-      { keys: ["1", "\u2013", "9"], label: "Acheter (comme la Boutique)" },
-      { keys: ["\xC9chap"], label: "Menu pause" }
+      { keys: k("mission"), label: "Changer de mission" },
+      { keys: k("stats"), label: "Mes gains par minute" },
+      { keys: [...k("shop1"), "\u2026", ...k("shop0")], label: "Acheter (comme la Boutique)" },
+      { keys: k("confirm"), label: "Repartir (voiture d\xE9truite) \xB7 payer l\u2019amende" },
+      { keys: names("pause", true), label: "Menu pause" }
     ];
   }
   var init_commands = __esm({
@@ -4021,12 +4021,12 @@
     if (v < 0.3) return [0.75, 0.95, 0.9];
     return [s, s * (1 + rng() * 0.1), s * 0.95];
   }
-  function makeInstances(geo, list2) {
-    if (!list2.length) return null;
-    const mesh = new THREE.InstancedMesh(geo, leafMat, list2.length);
+  function makeInstances(geo, list3) {
+    if (!list3.length) return null;
+    const mesh = new THREE.InstancedMesh(geo, leafMat, list3.length);
     mesh.frustumCulled = false;
     mesh.receiveShadow = true;
-    list2.forEach((t, n) => {
+    list3.forEach((t, n) => {
       dummy.position.set(t.lx, t.h + (t.dy === void 0 ? -0.15 : t.dy), t.lz);
       dummy.rotation.set(0, t.ry, 0);
       dummy.scale.set(t.sx, t.sy, t.sz);
@@ -4862,14 +4862,14 @@ void main() {
       cosA[i] = Math.cos(t);
       sinA[i] = Math.sin(t);
     }
-    let started = false, dirty = true, sig = "", lite = false;
+    let started = false, dirty = true, sig = "", lite = false, altitude = 0;
     const tmp = [0, 0, 0];
     function land(x, z, h4, out, id) {
       const t = clamp3((h4 - sea) / 240, 0, 1), rock = ss2(0.1, 0.45, t), snow = ss2(0.58, 0.8, t);
-      if (h4 < sea + 0.5) {
-        out[0] = 0.2;
-        out[1] = 0.38;
-        out[2] = 0.5;
+      if (h4 < sea - 0.2) {
+        out[0] = 0.3;
+        out[1] = 0.45;
+        out[2] = 0.47;
         return out;
       }
       const c = id && BIOME_COL[id] || [0.3, 0.46, 0.26];
@@ -4889,15 +4889,15 @@ void main() {
       let r = 0;
       while (r < NR - 2 && D > ROWS[r + 1]) r++;
       const rf = r + clamp3((D - ROWS[r]) / (ROWS[r + 1] - ROWS[r]), -1, 1);
-      return 1 - (NR - 1 - rf) * 5e-3;
+      return 1 - (NR - 1 - rf) * STEP3;
     }
     function put(v, vx, vy, vz, shell2) {
-      const s = shell2 / (Math.hypot(vx, vy, vz) || 1), o = v * 3;
+      const s = shell2 / (Math.hypot(vx, vz) || 1), o = v * 3;
       pos[o] = vx * s;
       pos[o + 1] = vy * s;
       pos[o + 2] = vz * s;
     }
-    function row3(r, cx, cy, cz) {
+    function row4(r, cx, cy, cz) {
       const D = ROWS[r], first = r * (AZ + 1), shell2 = shellAt(D);
       let id = null;
       for (let i = 0; i <= AZ; i++) {
@@ -4955,16 +4955,23 @@ void main() {
     }
     return {
       mesh,
+      /** Hauteur de la caméra au-dessus du sol (m), mise à jour par `update` : le ciel éloigne la brume avec elle. */
+      get altitude() {
+        return altitude;
+      },
       /** À appeler ~20 fois par seconde. cam : position de la caméra ; fog : couleur de brume en espace d'AFFICHAGE ({r,g,b} 0..1) ; daylight : 0 nuit … 1 jour ; visibility : 1 temps clair … 0 bouché (les montagnes disparaissent dans la brume). */
       update(cam, fog, daylight, visibility = 1, snowCover = 0) {
         if (!want) return;
         const far = ctx3.camera.far || 1500, fg = ctx3.scene.fog;
-        mesh.scale.setScalar(clamp3((fg ? fg.far : far) * 1.12, 300, far * 0.92));
         mesh.position.set(cam.x, cam.y, cam.z);
         if (origin) {
           const o = origin();
           cam = { x: cam.x + o.x, y: cam.y, z: cam.z + o.y };
         }
+        altitude = Math.max(0, cam.y - Math.max(sea, heightAt2(cam.x, cam.z)));
+        const loaded = (ctx3.perf && ctx3.perf.tier && ctx3.perf.tier.viewDistance || 500) * 0.95, up = ss2(60, 200, altitude);
+        mesh.scale.setScalar(clamp3((fg ? fg.far : far) * 1.12 * (1 - up) + loaded * 1.03 / 0.92 * up, 250, far * 0.92));
+        const edge = fg ? clamp3((Math.hypot(altitude, loaded) - fg.near) / Math.max(1, fg.far - fg.near), 0, 1) : 1;
         const low = !!(ctx3.perf && ctx3.perf.tier && ctx3.perf.tier.viewDistance <= 300);
         if (low !== lite) {
           lite = low;
@@ -4975,11 +4982,11 @@ void main() {
             dirty = true;
           }
         }
-        let todo = started ? 1 : 4;
+        let todo = built2 < NR ? 3 : 1;
         for (let r = 0; r < NR && todo > 0; r++) {
           const a = anchor[r], moved = Math.hypot(cam.x - a.x, cam.y - a.y, cam.z - a.z);
-          if (moved > Math.max(30, ROWS[r] * (lite ? 0.1 : 0.05))) {
-            row3(r, cam.x, cam.y, cam.z);
+          if (moved > Math.max(lite ? 90 : 30, ROWS[r] * (lite ? 0.2 : 0.05))) {
+            row4(r, cam.x, cam.y, cam.z);
             todo--;
           }
         }
@@ -4987,22 +4994,25 @@ void main() {
         started = true;
         mesh.visible = built2 >= NR;
         const lk = 0.28 + 0.72 * clamp3(daylight, 0, 1), alt = ss2(90, 420, cam.y);
-        const now = `${fog.r * 255 | 0},${fog.g * 255 | 0},${fog.b * 255 | 0},${lk * 100 | 0},${alt * 50 | 0},${visibility * 50 | 0},${snowCover * 40 | 0}`;
+        const haze = (D) => {
+          const low2 = Math.max(0, 0.36 - 0.35 * Math.exp(-(D - 420) / 1900)), high = 0.82 - 0.4 * (D / ROWS[NR - 1]);
+          const ground3 = 1 - (low2 + (high - low2) * alt), air = edge + (1 - high - edge) * ss2(loaded, loaded * 4, D);
+          return 1 - (1 - (ground3 + (air - ground3) * up)) * visibility;
+        };
+        const now = `${fog.r * 255 | 0},${fog.g * 255 | 0},${fog.b * 255 | 0},${lk * 100 | 0},${alt * 50 | 0},${visibility * 50 | 0},${snowCover * 40 | 0},${up * 40 | 0},${edge * 40 | 0}`;
         if (!dirty && now === sig) return;
         if (dirty) geo.attributes.position.needsUpdate = true;
         dirty = false;
         sig = now;
         for (let r = 0; r < NR; r++) {
-          const D = ROWS[r], low2 = 0.36 - 0.35 * Math.exp(-(D - 420) / 1900);
-          const high = 0.82 - 0.4 * (D / ROWS[NR - 1]), f = 1 - (low2 + (high - low2) * alt) * visibility;
+          const f = haze(ROWS[r]);
           for (let i = 0; i <= AZ; i++) tint2((r * (AZ + 1) + i) * 3, f);
         }
         if (roads) for (let v = NT; v < NV; v++) {
-          const o = v * 3, s = Math.hypot(pos[o], pos[o + 1], pos[o + 2]);
+          const o = v * 3, s = Math.hypot(pos[o], pos[o + 2]);
           if (!s) continue;
-          const rf = NR - 1 - (1 - s - 15e-4) / 5e-3, k = clamp3(Math.floor(rf), 0, NR - 2), D = ROWS[k] + (ROWS[k + 1] - ROWS[k]) * clamp3(rf - k, -1, 1);
-          const low2 = Math.max(0, 0.36 - 0.35 * Math.exp(-(D - 420) / 1900)), high = 0.82 - 0.4 * (D / ROWS[NR - 1]);
-          tint2(o, 1 - (low2 + (high - low2) * alt) * visibility);
+          const rf = NR - 1 - (1 - s - 15e-4) / STEP3, k = clamp3(Math.floor(rf), 0, NR - 2), D = ROWS[k] + (ROWS[k + 1] - ROWS[k]) * clamp3(rf - k, -1, 1);
+          tint2(o, haze(D));
         }
         function tint2(o, f) {
           let r = base[o], g = base[o + 1], b = base[o + 2];
@@ -5044,11 +5054,12 @@ void main() {
       }
     };
   }
-  var AZ, ROWS, NR, NT, RN, RS, RSTEP, NV, BIOME_COL, WOODS, clamp3, LUT, ss2, toLin;
+  var AZ, ROWS, STEP3, NR, NT, RN, RS, RSTEP, NV, BIOME_COL, WOODS, clamp3, LUT, ss2, toLin;
   var init_horizon = __esm({
     "common/sky/horizon.js"() {
       AZ = 160;
-      ROWS = [300, 360, 430, 510, 600, 710, 840, 1e3, 1200, 1450, 1800, 2400, 3200, 4300, 5800, 7800, 10500];
+      ROWS = [300, 330, 363, 399, 439, 483, 531, 585, 643, 707, 778, 856, 942, 1036, 1139, 1253, 1379, 1517, 1668, 1835, 2019, 2221, 2443, 2687, 2956, 3700, 4600, 5800, 7300, 9e3, 10500];
+      STEP3 = 27e-4;
       NR = ROWS.length;
       NT = (AZ + 1) * NR;
       RN = 7;
@@ -6381,7 +6392,12 @@ void main() {
             fp.z = e2[14];
           }
         }
-        camDist += (Math.hypot(e2[12] - fp.x, e2[13] - fp.y, e2[14] - fp.z) - camDist) * Math.min(1, dt * 3);
+        let reach = Math.hypot(e2[12] - fp.x, e2[13] - fp.y, e2[14] - fp.z);
+        if (horizon && ctx3.scene.fog) {
+          const room = ctx3.camera.far * 0.95 - (ctx3.scene.fog.far - camDist);
+          reach = Math.max(reach, Math.min(Math.max(0, horizon.altitude - 60) * 1.2, Math.max(0, room)));
+        }
+        camDist += (reach - camDist) * Math.min(1, dt * 3);
         let flash = 0;
         if (precip) {
           precip.update(dt, weather.params, fp, ctx3.camera, look);
@@ -7319,7 +7335,7 @@ void main() {
     }
     mDone(m, x, y, z, ry);
   }
-  function pWin(w, h4, x, y, z, ry, lit, tint2) {
+  function pWin(w, h4, x, y, z, ry, lit2, tint2) {
     const g = GS.plain(new THREE.PlaneGeometry(w, h4));
     _e.set(0, ry || 0, 0);
     _q.setFromEuler(_e);
@@ -7327,14 +7343,14 @@ void main() {
     g.applyMatrix4(_m4);
     const n = g.attributes.position.count, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
-      a[i * 3] = lit;
+      a[i * 3] = lit2;
       a[i * 3 + 1] = tint2 === void 0 ? 0.3 : tint2;
       a[i * 3 + 2] = 0;
     }
     g.setAttribute("color", new THREE.BufferAttribute(a, 3));
     GS.SB.w.push(g);
   }
-  function pLamp(w, h4, x, y, z, ry, rx, lit) {
+  function pLamp(w, h4, x, y, z, ry, rx, lit2) {
     const g = GS.plain(new THREE.PlaneGeometry(w, h4));
     _e.set(rx || 0, ry || 0, 0, "YXZ");
     _q.setFromEuler(_e);
@@ -7342,7 +7358,7 @@ void main() {
     g.applyMatrix4(_m4);
     const n = g.attributes.position.count, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
-      a[i * 3] = lit === void 0 ? 1 : lit;
+      a[i * 3] = lit2 === void 0 ? 1 : lit2;
       a[i * 3 + 1] = 3;
       a[i * 3 + 2] = 0;
     }
@@ -7401,13 +7417,13 @@ void main() {
     const ry = [0, Math.PI / 2, Math.PI, -Math.PI / 2][wall], sn = Math.sin(ry), cs = Math.cos(ry);
     const half = (wall % 2 === 0 ? d : w) / 2, side = wall % 2 === 1;
     const at = (p, o) => [sn * (half + o) + cs * p, cs * (half + o) - sn * p];
-    const lit = r() < litP ? 0.78 + 0.22 * r() : 0, tint2 = r();
+    const lit2 = r() < litP ? 0.78 + 0.22 * r() : 0, tint2 = r();
     if (frame) {
       const [fx2, fz] = at(pos, 0.02);
       pBox(side ? 0.06 : ww + 0.22, wh + 0.22, side ? ww + 0.22 : 0.06, frame, fx2, y - 0.11, fz);
     }
     const [gx, gz] = at(pos, 0.055);
-    pWin(ww, wh, gx, y, gz, ry, lit, tint2);
+    pWin(ww, wh, gx, y, gz, ry, lit2, tint2);
     if (shut) for (const s of [-1, 1]) {
       const [sx2, sz2] = at(pos + s * (ww / 2 + ww * 0.24), 0.05);
       pBox(side ? 0.08 : ww * 0.46, wh, side ? ww * 0.46 : 0.08, shut, sx2, y, sz2);
@@ -7882,17 +7898,17 @@ void main() {
       for (const s of [-1, 1]) pBox(0.22, 3.4, 0.22, dk, s * (w / 2 + 0.2), 0.3, d / 2 + 3);
       pBox(w + 0.8, 0.16, 3.2, dk, 0, 3.6, d / 2 + 1.7);
       pSign(w * 0.6, w * 0.3, cell, 0, wh - 0.1, d / 2 + 0.3, 0);
-      const lit = cell === 12 ? 1 : cell === 13 ? 0.9 : cell === 15 ? 0.5 : 0;
+      const lit2 = cell === 12 ? 1 : cell === 13 ? 0.9 : cell === 15 ? 0.5 : 0;
       for (const s of [-1, 1]) {
         pBox(1.5, 1.7, 0.08, dk, s * w * 0.3, 1, d / 2 + 0.28);
-        pWin(1.3, 1.5, s * w * 0.3, 1.1, d / 2 + 0.33, 0, lit, 0.2 + r() * 0.3);
+        pWin(1.3, 1.5, s * w * 0.3, 1.1, d / 2 + 0.33, 0, lit2, 0.2 + r() * 0.3);
       }
       for (const s of [-1, 1]) pBox(0.55, 1.15, 0.07, wood, s * 0.3, 0.9, d / 2 + 0.3);
       pBox(w * 0.6, 0.1, 0.1, dk, 0, 0.9, d / 2 + 3.9);
       pBox(0.12, 0.9, 0.12, dk, -w * 0.3, 0, d / 2 + 3.9);
       pBox(0.12, 0.9, 0.12, dk, w * 0.3, 0, d / 2 + 3.9);
       pCyl(0.4, 0.4, 0.9, 8, K(7162410), w / 2 + 0.2, 0.3, d / 2 + 2.4);
-      for (const s of [-1, 1]) wallWin(w, d, s > 0 ? 1 : 3, 0, 1.4, 1, 1.2, r, lit * 0.4, null, dk);
+      for (const s of [-1, 1]) wallWin(w, d, s > 0 ? 1 : 3, 0, 1.4, 1, 1.2, r, lit2 * 0.4, null, dk);
       const rr = d / 2 + 1.2;
       for (const x of [-w / 3, 0, w / 3]) pCirc(x, 1.2, rr, wh + ff + 0.3);
       GS.SB.fx = w + 1;
@@ -8171,11 +8187,11 @@ void main() {
     trySite(out, kind, seed, x, z, c * Math.PI * 2);
   }
   function chunkBlockers(cx, cz) {
-    const list2 = [];
-    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) for (const s of genSites(cx + dx, cz + dz)) list2.push(s);
-    return list2;
+    const list3 = [];
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) for (const s of genSites(cx + dx, cz + dz)) list3.push(s);
+    return list3;
   }
-  function bakeGeo(list2, g, lx, y, lz, c, s, jit) {
+  function bakeGeo(list3, g, lx, y, lz, c, s, jit) {
     if (!g) return;
     const P2 = g.attributes.position.array, N = g.attributes.normal.array, n = P2.length;
     const op = new Float32Array(n), on = new Float32Array(n);
@@ -8196,18 +8212,18 @@ void main() {
         for (let i = 0; i < C3.length; i++) oc[i] = C3[i] * jit;
       }
     }
-    list2.push({ p: op, n: on, c: oc, u: g.attributes.uv ? g.attributes.uv.array : null });
+    list3.push({ p: op, n: on, c: oc, u: g.attributes.uv ? g.attributes.uv.array : null });
   }
-  function mergeBaked(list2) {
+  function mergeBaked(list3) {
     let total = 0, hasC = false, hasU = false;
-    for (const e2 of list2) {
+    for (const e2 of list3) {
       total += e2.p.length;
       if (e2.c) hasC = true;
       if (e2.u) hasU = true;
     }
     const pos = new Float32Array(total), nor = new Float32Array(total), col = hasC ? new Float32Array(total) : null, uv = hasU ? new Float32Array(total / 3 * 2) : null;
     let o = 0, u = 0;
-    for (const e2 of list2) {
+    for (const e2 of list3) {
       pos.set(e2.p, o);
       nor.set(e2.n, o);
       if (col && e2.c) col.set(e2.c, o);
@@ -8330,9 +8346,9 @@ void main() {
     }
     roadProps(acc, solids, cx, cz, x0, z0);
     const meshes = [];
-    const add = (list2, mat, kind, lit) => {
-      if (!list2.length) return;
-      const m = new THREE.Mesh(mergeBaked(list2), mat);
+    const add = (list3, mat, kind, lit2) => {
+      if (!list3.length) return;
+      const m = new THREE.Mesh(mergeBaked(list3), mat);
       m.userData.kind = kind;
       m.userData.own = true;
       m.receiveShadow = kind === "struct";
@@ -9652,7 +9668,7 @@ void main() {
         matHex = tcol.getHex();
       }
       const n = idx ? idx.count : P2.count, get = (i) => idx ? idx.getX(i) : i;
-      const list2 = isWheel ? [] : tris;
+      const list3 = isWheel ? [] : tris;
       for (let t = 0; t < n; t += 3) {
         const a = get(t), b = get(t + 1), c = get(t + 2), pp = [], nn = [];
         for (const i of [a, b, c]) {
@@ -9663,11 +9679,11 @@ void main() {
         }
         let hex2 = matHex;
         if (pal && UV) hex2 = pal((UV.getX(a) + UV.getX(b) + UV.getX(c)) / 3, (UV.getY(a) + UV.getY(b) + UV.getY(c)) / 3);
-        list2.push({ P: pp, N: nn, hex: hex2, mat: mat ? mat.name || "" : "" });
+        list3.push({ P: pp, N: nn, hex: hex2, mat: mat ? mat.name || "" : "" });
       }
       if (isWheel) {
         const c = new THREE2.Vector3().setFromMatrixPosition(M2);
-        wheelMeshes.push({ name, c, tris: list2 });
+        wheelMeshes.push({ name, c, tris: list3 });
       }
     });
     let flip = !quat;
@@ -10125,15 +10141,15 @@ void main() {
     const add = (x, y, z, w2, h4, d, hex2, tag, layer) => parts.push(boxPart(THREE2, [x, y, z], [w2, h4, d], hex2, tag, layer));
     const w = spec.w, sill = spec.sill ?? 0.32;
     let zf, zb;
-    const body2 = spec.body;
-    if (body2 && spec.cabin && !spec.flatCabin) {
+    const body3 = spec.body;
+    if (body3 && spec.cabin && !spec.flatCabin) {
       const ref2 = Math.min(...spec.cabin.map((p) => p[1]));
       spec = { ...spec, cabin: spec.cabin.map(([z, y]) => [z, y > ref2 + 1e-6 ? ref2 + (y - ref2) * (spec.cabinScale ?? 1.25) : y]) };
     }
-    if (body2) {
-      zf = body2[0][0];
-      zb = body2[body2.length - 1][0];
-      const shape = [[zf, sill], ...body2, [zb, sill]];
+    if (body3) {
+      zf = body3[0][0];
+      zb = body3[body3.length - 1][0];
+      const shape = [[zf, sill], ...body3, [zb, sill]];
       if (!vox) {
         parts.push(profilePart(THREE2, shape, w, 0.1, 16777215, "", "paint", 40));
         if (spec.cabin) parts.push(profilePart(THREE2, spec.cabin, spec.cabW, 0.04, GLASS3, "glass", "fixed", 40));
@@ -10145,7 +10161,7 @@ void main() {
       } else {
         const cell = Math.max(0.36, (zb - zf) / 11);
         for (let z = zf; z < zb - 1e-6; z += cell) {
-          const zc = Math.min(zb, z + cell / 2), d = Math.min(cell, zb - z), top = topAt(body2, zc);
+          const zc = Math.min(zb, z + cell / 2), d = Math.min(cell, zb - z), top = topAt(body3, zc);
           add(0, (sill + top) / 2, zc - 0, w, top - sill, d + 1e-3, 16777215, "", "paint");
           parts[parts.length - 1].layer = "paint";
         }
@@ -10170,8 +10186,8 @@ void main() {
     S3.zb = zb;
     if (spec.parts) spec.parts(add, S3);
     for (const ex of spec.extrasList) ex(add, S3);
-    const sideTop = (z) => body2 ? topAt(body2, z) : sill + 1;
-    if (body2 && spec.hood !== false && spec.cabin) {
+    const sideTop = (z) => body3 ? topAt(body3, z) : sill + 1;
+    if (body3 && spec.hood !== false && spec.cabin) {
       const z0 = zf + 0.4, z1 = Math.min(...spec.cabin.map((p) => p[0])) - 0.05;
       if (z1 > z0 + 0.4) {
         const y0 = sideTop(z0), y1 = sideTop(z1), L3 = Math.hypot(z1 - z0, y1 - y0);
@@ -10179,7 +10195,7 @@ void main() {
         S3.hood = [0, (y0 + y1) / 2 + 0.2, (z0 + z1) / 2];
       }
     }
-    if (body2 && spec.door !== false && spec.cabin) {
+    if (body3 && spec.door !== false && spec.cabin) {
       const dz = spec.door || [Math.min(...spec.cabin.map((p) => p[0])) + 0.1, Math.max(...spec.cabin.map((p) => p[0])) - 0.3];
       const zc = (dz[0] + dz[1]) / 2, top = sideTop(zc) + 0.05, h4 = top - sill;
       for (const s of [-1, 1]) parts.push(boxPart(THREE2, [s * (w / 2 + 5e-3), sill + h4 / 2, zc], [0.05, h4, dz[1] - dz[0]], 16777215, "door_" + (s < 0 ? "l" : "r"), "paint"));
@@ -10188,12 +10204,12 @@ void main() {
       const bh = 0.22, by = sill + bh / 2 - 0.06, bw = (spec.boxed ? w : w) * 0.96;
       parts.push(boxPart(THREE2, [0, by, zf - 0.06], [bw, bh, 0.16], TRIM4, "bumper_f", "fixed"), boxPart(THREE2, [0, by, zb + 0.06], [bw, bh, 0.16], TRIM4, "bumper_r", "fixed"));
     }
-    if (spec.mirrors !== false && body2 && spec.cabin) {
+    if (spec.mirrors !== false && body3 && spec.cabin) {
       const zm = Math.min(...spec.cabin.map((p) => p[0])) + 0.2, ym = sideTop(zm) + 0.2;
       for (const s of [-1, 1]) parts.push(boxPart(THREE2, [s * (w / 2 + 0.1), ym, zm], [0.14, 0.11, 0.07], TRIM4, "mirror_" + (s < 0 ? "l" : "r"), "fixed"));
     }
     const L = spec.lights || {}, lx = L.x ?? w * 0.31, lw = L.w ?? 0.36;
-    const hz = L.hz ?? (body2 ? zf - 0.115 : zf - 0.03), tz = L.tz ?? (body2 ? zb + 0.115 : zb + 0.03), ly = L.y ?? (body2 ? topAt(body2, zf + 0.25) - 0.15 : sill + 0.5);
+    const hz = L.hz ?? (body3 ? zf - 0.115 : zf - 0.03), tz = L.tz ?? (body3 ? zb + 0.115 : zb + 0.03), ly = L.y ?? (body3 ? topAt(body3, zf + 0.25) - 0.15 : sill + 0.5);
     if (!spec.bike) for (const s of [-1, 1]) {
       parts.push(boxPart(THREE2, [s * lx, ly, hz], [lw, 0.12, 0.06], HEADC, "head", "lamp"), boxPart(THREE2, [s * lx, ly + 0.02, tz], [lw, 0.12, 0.06], TAILC, "tail", "lamp"), boxPart(THREE2, [s * (lx - lw * 0.3), ly - 0.2, tz + 0.01], [lw * 0.5, 0.07, 0.05], REVC, "rev", "lamp"));
     }
@@ -10201,7 +10217,7 @@ void main() {
       parts.push(boxPart(THREE2, [0, ly, hz], [lw, 0.14, 0.06], HEADC, "head", "lamp"), boxPart(THREE2, [0, ly, tz], [lw, 0.1, 0.06], TAILC, "tail", "lamp"), boxPart(THREE2, [0, ly - 0.15, tz], [lw * 0.6, 0.06, 0.05], REVC, "rev", "lamp"));
     }
     separateCoplanar(parts);
-    const maxLen = spec.refine ?? detailLen * (zb - zf > 6 ? 1.6 : 1) * (body2 ? 1 : 1.7);
+    const maxLen = spec.refine ?? detailLen * (zb - zf > 6 ? 1.6 : 1) * (body3 ? 1 : 1.7);
     const layers = refineAssemble(THREE2, parts, maxLen, BUDGET[detailLen] || 9500, !!spec.refine);
     const bb = { minY: 9, maxY: 0, maxX: 0 };
     for (const p of parts) for (let i = 0; i < p.pos.length; i += 3) {
@@ -10224,10 +10240,10 @@ void main() {
       else for (const s of [-1, 1]) wheels.push([s * tr, az, az === axles[0], az === axles[axles.length - 1] && spec.rear ? spec.rear : wr]);
     }
     const dims2 = { length: zb - zf, width: bb.maxX * 2, height: bb.maxY, zFront: zf, zBack: zb, wheelBase: axles.length ? axles[axles.length - 1] - axles[0] : zb - zf, track: spec.bike ? spec.track ?? w / 2 : wideTrack };
-    const interior = { eye: spec.eye || null, hasCabin: !!(body2 && spec.cabin), cabW: spec.cabW || w * 0.85 };
-    if (body2 && spec.cabin) {
+    const interior = { eye: spec.eye || null, hasCabin: !!(body3 && spec.cabin), cabW: spec.cabW || w * 0.85 };
+    if (body3 && spec.cabin) {
       const zs = spec.cabin.map((p) => p[0]), z0 = Math.min(...zs), z1 = Math.max(...zs), top = Math.max(...spec.cabin.map((p) => p[1]));
-      const roofZ = spec.cabin.filter((p) => p[1] > top - 0.06).map((p) => p[0]), belt = topAt(body2, z0 + 0.15);
+      const roofZ = spec.cabin.filter((p) => p[1] > top - 0.06).map((p) => p[0]), belt = topAt(body3, z0 + 0.15);
       Object.assign(interior, { zmin: z0, zmax: z1, top, belt, roofZ0: Math.min(...roofZ), roofZ1: Math.max(...roofZ) });
       if (!interior.eye) interior.eye = [-spec.cabW * 0.2, belt + 0.1 + 0.25, Math.min(Math.max(Math.min(...roofZ) + 0.35, z0 + 0.52 + 0.1 + 0.55), z1 - 0.45)];
     } else if (!interior.eye) interior.eye = [-w * 0.2, sill + (bb.maxY - sill) * 0.7, zf + (zb - zf) * 0.3];
@@ -11377,7 +11393,8 @@ void main() {
     const sp = Math.hypot(s.vx, s.vz);
     if (!G3 || sp < 0.5) return 0;
     const d = 0.4 / sp;
-    return clamp5((G3(s.x + s.vx * d, s.z + s.vz * d) - G3(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
+    const k = (G3(s.x + s.vx * d, s.z + s.vz * d) - G3(s.x - s.vx * d, s.z - s.vz * d)) / 0.8;
+    return Math.abs(k) > 1.5 ? 0 : clamp5(k * sp, -40, 40);
   }
   function vertical(v, dt, c, fx2, fz, rx, rz, vf) {
     const s = v.state, P2 = v.P, W2 = v.world, d = v.dims, G3 = W2 && W2.groundAt ? W2.groundAt : null;
@@ -12115,8 +12132,8 @@ void main() {
           if (t - dt <= 0) cool2.delete(k);
           else cool2.set(k, t - dt);
         }
-        const list2 = [...set];
-        for (let i = 0; i < list2.length; i++) for (let j = i + 1; j < list2.length; j++) pair(list2[i], list2[j], dt);
+        const list3 = [...set];
+        for (let i = 0; i < list3.length; i++) for (let j = i + 1; j < list3.length; j++) pair(list3[i], list3[j], dt);
       },
       /** Explosion en (x, y, z) : blesse et repousse les voisins (chute linéaire jusqu'à `radius`). from = le véhicule qui explose (épargné). */
       splash(x, y, z, radius, maxImpulse, from) {
@@ -12797,7 +12814,7 @@ void main() {
       const a = 2.36 - k * 0.59;
       face.push(boxPart(THREE2, [-Math.sin(a) * R0 * 0.74, Math.cos(a) * R0 * 0.74, 3e-3], [4e-3, 9e-3, 1e-3], 15265266, "", "fixed", [0, 0, a]));
     }
-    const faceGeo = toGeo(THREE2, face), needleGeo = new THREE2.BoxGeometry(4e-3, R0 * 0.8, 2e-3).translate(0, R0 * 0.3, 0), lampGeo2 = new THREE2.CircleGeometry(8e-3, 10);
+    const faceGeo = toGeo(THREE2, face), needleGeo = new THREE2.BoxGeometry(4e-3, R0 * 0.8, 2e-3).translate(0, R0 * 0.3, 0), lampGeo = new THREE2.CircleGeometry(8e-3, 10);
     const faces = [];
     const gauge2 = (x) => {
       const g = new THREE2.Group();
@@ -12811,7 +12828,7 @@ void main() {
       group2.add(g);
       return { g, needle };
     };
-    const speedo = gauge2(ex - 0.062), state = gauge2(ex + 0.062), lamp = new THREE2.Mesh(lampGeo2, lampMat);
+    const speedo = gauge2(ex - 0.062), state = gauge2(ex + 0.062), lamp = new THREE2.Mesh(lampGeo, lampMat);
     lamp.position.set(0, -0.022, 7e-3);
     state.g.add(lamp);
     const turn = (needle, k, dt) => {
@@ -12875,7 +12892,7 @@ void main() {
         faceGeo.dispose();
         faces.forEach((g) => g.dispose());
         needleGeo.dispose();
-        lampGeo2.dispose();
+        lampGeo.dispose();
         gaugeMat.dispose();
         needleMat.dispose();
         lampMat.dispose();
@@ -13160,9 +13177,9 @@ void main() {
       nv.damageScale = v.damageScale;
       nv.setHeadlights(v.headlights);
       nv.siren = v.siren;
-      const view = v.view;
+      const view2 = v.view;
       v.dispose();
-      if (view === "interior") nv.setView("interior");
+      if (view2 === "interior") nv.setView("interior");
       return nv;
     };
     R2.nW = 0;
@@ -13244,8 +13261,8 @@ void main() {
       }
       return R2.interior;
     } });
-    v.setView = (view) => {
-      const inside = view === "interior";
+    v.setView = (view2) => {
+      const inside = view2 === "interior";
       v.view = inside ? "interior" : "exterior";
       v.interior.group.visible = inside;
       fx2.setInteriorView(inside);
@@ -13879,8 +13896,8 @@ void main() {
         addTrick("perfectLanding", 1, null, cfg.tricks.points.perfectLanding, false);
         air = null;
       }
-      const list2 = Object.keys(a.tricks).map((k) => ({ type: k, name: a.tricks[k].name, label: a.tricks[k].label, count: a.tricks[k].count, degrees: a.tricks[k].degrees, dir: a.tricks[k].dir, points: a.tricks[k].points }));
-      const rawPoints = list2.reduce((n, t) => n + t.points, 0);
+      const list3 = Object.keys(a.tricks).map((k) => ({ type: k, name: a.tricks[k].name, label: a.tricks[k].label, count: a.tricks[k].count, degrees: a.tricks[k].degrees, dir: a.tricks[k].dir, points: a.tricks[k].points }));
+      const rawPoints = list3.reduce((n, t) => n + t.points, 0);
       const combo = ROTATION_TRICKS.filter((k) => a.tricks[k]).length, comboMult = comboMultiplier(cfg, combo);
       const trickPoints = Math.round(rawPoints * (bail ? L.bailKeep : 1));
       chain = a.chain;
@@ -13900,10 +13917,10 @@ void main() {
       stats.bestTrickScore = Math.max(stats.bestTrickScore, trickPoints);
       lastLand = clock;
       tw.t = 0;
-      lastJump = { x: s.x, z: s.z, from: { x: a.x0, z: a.z0 }, distance, airTime: a.t, height: a.maxAlt, impact, tilt, clean: !bail, bail, perfect: !!a.tricks.perfectLanding, counted, tricks: list2, trickPoints, combo, comboMult, farm, jumpMoney, trickMoney, money: money2, record };
+      lastJump = { x: s.x, z: s.z, from: { x: a.x0, z: a.z0 }, distance, airTime: a.t, height: a.maxAlt, impact, tilt, clean: !bail, bail, perfect: !!a.tricks.perfectLanding, counted, tricks: list3, trickPoints, combo, comboMult, farm, jumpMoney, trickMoney, money: money2, record };
       emit("land", lastJump);
       pay3(jumpMoney, "jump", { distance });
-      pay3(trickMoney, "trick", { tricks: list2.length });
+      pay3(trickMoney, "trick", { tricks: list3.length });
     }
     function cancelAir() {
       air = null;
@@ -14624,7 +14641,7 @@ ${K2.spin} vrille`);
     }
     stunt.tracker = createStuntTracker(v, { config: "goofy", events: ctx2.events });
     stunt.air = createAirControl(v, { config: "goofy" });
-    stunt.hud = createStuntHud(ctx2, stunt.tracker);
+    stunt.hud = createStuntHud(ctx2, stunt.tracker, { keys: { back: "\u2193 ou S", front: "\u2191 ou Espace+Z", roll: "\u2190 \u2192 ou Q/D", spin: "Espace + \u2190 \u2192" } });
     stunt.tracker.on("money", (e2) => GS.stuntMoney && GS.stuntMoney(e2.amount, e2.source));
     stunt.tracker.on("land", (e2) => GS.stuntLand && GS.stuntLand(e2));
     if (GS.applyStreak) GS.applyStreak();
@@ -14642,7 +14659,6 @@ ${K2.spin} vrille`);
       old.group.remove(w.pivot);
       free(w.pivot, true);
     }
-    free(old._shadowProxy, false);
   }
   function landHeli() {
     const s = veh.state;
@@ -15089,15 +15105,15 @@ ${K2.spin} vrille`);
     g.applyMatrix4(_o.matrix);
     return g;
   }
-  function mergeGeos(list2) {
+  function mergeGeos(list3) {
     let total = 0, hasCol = false;
-    for (const g of list2) {
+    for (const g of list3) {
       total += g.attributes.position.count;
       if (g.attributes.color) hasCol = true;
     }
     const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), col = hasCol ? new Float32Array(total * 3).fill(1) : null;
     let o = 0;
-    for (const g of list2) {
+    for (const g of list3) {
       pos.set(g.attributes.position.array, o * 3);
       nor.set(g.attributes.normal.array, o * 3);
       if (col && g.attributes.color) col.set(g.attributes.color.array, o * 3);
@@ -15518,15 +15534,15 @@ ${K2.spin} vrille`);
       B3(0.26, 0.12, 0.04, lighten2(o.bag, 1.3), 0, HIP_Y + 0.4, 0.28);
     }
     if (o.weapon) B3(0.06, 0.14, 0.05, 1381653, 0.225, HIP_Y + 0.02, 0);
-    const body2 = GS.mergeGeos(parts);
-    const limb = (list2) => GS.mergeGeos(list2.map(([w, h4, d, hex2, x, y, z]) => xform(paintLin(GS.plain(new THREE.BoxGeometry(w, h4, d)), hex2), x, y, z)));
+    const body3 = GS.mergeGeos(parts);
+    const limb = (list3) => GS.mergeGeos(list3.map(([w, h4, d, hex2, x, y, z]) => xform(paintLin(GS.plain(new THREE.BoxGeometry(w, h4, d)), hex2), x, y, z)));
     const sh = o.shoes || 15790320;
     const leg = limb([[0.165, 0.82, 0.195, o.pants, 0, -0.41, 0], [0.175, 0.095, 0.3, sh, 0, -0.865, -0.05], [0.178, 0.03, 0.305, lighten2(sh, 0.55), 0, -0.9, -0.05]]);
     const long = o.sleeves === "long";
     const arm = limb([[0.115, 0.3, 0.135, o.top, 0, -0.15, 0], [0.098, 0.27, 0.115, long ? o.top : skin, 0, -0.44, 0], [0.09, 0.095, 0.095, skin, 0, -0.63, 0]]);
     const wp = o.weapon === "rifle" ? limb([[0.06, 0.1, 0.55, 1184534, 0, 0.02, -0.2], [0.04, 0.04, 0.3, 657931, 0, 0.03, -0.62], [0.05, 0.16, 0.05, 1184534, 0, -0.08, -0.15], [0.06, 0.12, 0.16, 1184534, 0, -0.01, 0.15]]) : o.weapon === "pistol" ? limb([[0.045, 0.07, 0.2, 1316119, 0, 0.02, -0.1], [0.04, 0.1, 0.045, 1316119, 0, -0.04, -0.02]]) : null;
-    const far = GS.mergeGeos([body2, xform(leg.clone(), -0.1, HIP_Y, 0), xform(leg.clone(), 0.1, HIP_Y, 0), xform(arm.clone(), -0.285, SHOULDER_Y, 0), xform(arm.clone(), 0.285, SHOULDER_Y, 0)]);
-    e2 = { body: body2, far, leg, arm, wp };
+    const far = GS.mergeGeos([body3, xform(leg.clone(), -0.1, HIP_Y, 0), xform(leg.clone(), 0.1, HIP_Y, 0), xform(arm.clone(), -0.285, SHOULDER_Y, 0), xform(arm.clone(), 0.285, SHOULDER_Y, 0)]);
+    e2 = { body: body3, far, leg, arm, wp };
     personCache.set(key2, e2);
     return e2;
   }
@@ -15534,9 +15550,9 @@ ${K2.spin} vrille`);
     const e2 = personGeos2(o);
     const g = new THREE.Group(), root2 = new THREE.Group();
     g.add(root2);
-    const body2 = new THREE.Mesh(e2.body, personMat);
-    body2.castShadow = true;
-    root2.add(body2);
+    const body3 = new THREE.Mesh(e2.body, personMat);
+    body3.castShadow = true;
+    root2.add(body3);
     const mk = (geo, x, y, ph) => {
       const pv = new THREE.Group();
       pv.position.set(x, y, 0);
@@ -15554,7 +15570,7 @@ ${K2.spin} vrille`);
       wp.visible = false;
       arms[1].pv.add(wp);
     }
-    return { g, root: root2, body: body2, legs, arms, wp, e: e2, far: false, ph: 0, aim: 0, fall: 0 };
+    return { g, root: root2, body: body3, legs, arms, wp, e: e2, far: false, ph: 0, aim: 0, fall: 0 };
   }
   function setPersonLOD(p, far) {
     if (p.far === far) return;
@@ -15626,13 +15642,13 @@ ${K2.spin} vrille`);
     const key2 = type + hex2;
     let e2 = trafficCache.get(key2);
     if (e2) return e2;
-    const body2 = [], lamp = [];
+    const body3 = [], lamp = [];
     const P_ = (g, c, x, y, z) => {
       const q3 = paint(GS.plain(g), c);
       if (x !== void 0) xform(q3, x, y, z);
       return q3;
     };
-    const bx = (w, h4, d, c, x, y, z, list2) => (list2 || body2).push(P_(new THREE.BoxGeometry(w, h4, d), c, x, y, z));
+    const bx = (w, h4, d, c, x, y, z, list3) => (list3 || body3).push(P_(new THREE.BoxGeometry(w, h4, d), c, x, y, z));
     const lights = (hz, tz, y, sx2, w) => {
       for (const s of [-1, 1]) {
         bx(w || 0.36, 0.12, 0.05, HEADC2, s * sx2, y, hz, lamp);
@@ -15641,9 +15657,9 @@ ${K2.spin} vrille`);
     };
     let circles;
     if (type === "hatch" || type === "taxi") {
-      body2.push(P_(profileGeo([[-1.9, 0.32], [-1.96, 0.56], [-1.78, 0.72], [-1, 0.8], [-0.5, 0.84], [1.25, 0.84], [1.9, 0.76], [1.96, 0.5], [1.9, 0.32]], 1.8, 0.08), hex2));
-      body2.push(P_(profileGeo([[-0.5, 0.86], [0.02, 1.28], [0.95, 1.32], [1.45, 0.86]], 1.56, 0.025), GLASS4));
-      body2.push(P_(profileGeo([[0, 1.27], [0.06, 1.36], [0.9, 1.38], [0.97, 1.3]], 1.6, 0.03), hex2));
+      body3.push(P_(profileGeo([[-1.9, 0.32], [-1.96, 0.56], [-1.78, 0.72], [-1, 0.8], [-0.5, 0.84], [1.25, 0.84], [1.9, 0.76], [1.96, 0.5], [1.9, 0.32]], 1.8, 0.08), hex2));
+      body3.push(P_(profileGeo([[-0.5, 0.86], [0.02, 1.28], [0.95, 1.32], [1.45, 0.86]], 1.56, 0.025), GLASS4));
+      body3.push(P_(profileGeo([[0, 1.27], [0.06, 1.36], [0.9, 1.38], [0.97, 1.3]], 1.6, 0.03), hex2));
       bx(1.7, 0.2, 0.1, TRIM5, 0, 0.4, -2);
       bx(1.7, 0.2, 0.1, TRIM5, 0, 0.4, 2);
       lights(-2.02, 2.02, 0.66, 0.55);
@@ -15654,9 +15670,9 @@ ${K2.spin} vrille`);
         bx(0.56, 0.17, 0.26, 16770186, 0, 1.52, 0.45, lamp);
       }
     } else if (type === "sport") {
-      body2.push(P_(profileGeo([[-2, 0.3], [-2.08, 0.5], [-1.9, 0.64], [-1.2, 0.7], [-0.7, 0.74], [1.2, 0.78], [1.9, 0.72], [1.98, 0.5], [1.9, 0.3]], 1.92, 0.08), hex2));
-      body2.push(P_(profileGeo([[-0.7, 0.76], [-0.1, 1.1], [0.7, 1.12], [1.3, 0.78]], 1.58, 0.025), GLASS4));
-      body2.push(P_(profileGeo([[-0.1, 1.09], [-0.06, 1.16], [0.66, 1.17], [0.72, 1.1]], 1.6, 0.03), hex2));
+      body3.push(P_(profileGeo([[-2, 0.3], [-2.08, 0.5], [-1.9, 0.64], [-1.2, 0.7], [-0.7, 0.74], [1.2, 0.78], [1.9, 0.72], [1.98, 0.5], [1.9, 0.3]], 1.92, 0.08), hex2));
+      body3.push(P_(profileGeo([[-0.7, 0.76], [-0.1, 1.1], [0.7, 1.12], [1.3, 0.78]], 1.58, 0.025), GLASS4));
+      body3.push(P_(profileGeo([[-0.1, 1.09], [-0.06, 1.16], [0.66, 1.17], [0.72, 1.1]], 1.6, 0.03), hex2));
       bx(0.5, 0.06, 0.9, TRIM5, 0, 0.73, -1.3);
       bx(1.7, 0.05, 0.3, TRIM5, 0, 1.03, 1.84);
       for (const sx2 of [-1, 1]) bx(0.06, 0.26, 0.1, TRIM5, sx2 * 0.7, 0.9, 1.82);
@@ -15665,17 +15681,17 @@ ${K2.spin} vrille`);
       lights(-2.08, 2, 0.6, 0.62, 0.42);
       circles = [{ z: 0, r: 2.1 }];
     } else if (type === "pickup") {
-      body2.push(P_(profileGeo([[-2.3, 0.32], [-2.36, 0.6], [-2.12, 0.78], [-1.2, 0.86], [-0.75, 0.88], [2.3, 0.88], [2.36, 0.62], [2.3, 0.32]], 1.9, 0.08), hex2));
-      body2.push(P_(profileGeo([[-1.2, 0.9], [-0.72, 1.42], [0.28, 1.46], [0.56, 0.9]], 1.64, 0.025), GLASS4));
-      body2.push(P_(profileGeo([[-0.72, 1.4], [-0.68, 1.48], [0.22, 1.5], [0.26, 1.42]], 1.68, 0.03), hex2));
+      body3.push(P_(profileGeo([[-2.3, 0.32], [-2.36, 0.6], [-2.12, 0.78], [-1.2, 0.86], [-0.75, 0.88], [2.3, 0.88], [2.36, 0.62], [2.3, 0.32]], 1.9, 0.08), hex2));
+      body3.push(P_(profileGeo([[-1.2, 0.9], [-0.72, 1.42], [0.28, 1.46], [0.56, 0.9]], 1.64, 0.025), GLASS4));
+      body3.push(P_(profileGeo([[-0.72, 1.4], [-0.68, 1.48], [0.22, 1.5], [0.26, 1.42]], 1.68, 0.03), hex2));
       bx(1.8, 0.3, 1.9, 2895668, 0, 1, 1.45);
       bx(1.8, 0.2, 0.1, TRIM5, 0, 0.4, -2.38);
       bx(1.8, 0.2, 0.1, TRIM5, 0, 0.4, 2.4);
       lights(-2.42, 2.42, 0.7, 0.62);
       circles = [{ z: -0.5, r: 2.1 }, { z: 1.2, r: 1.9 }];
     } else if (type === "van" || type === "ambulance") {
-      body2.push(P_(profileGeo([[-2.2, 0.32], [-2.28, 0.7], [-2.12, 1.3], [-1.72, 1.78], [2.15, 1.8], [2.25, 1.4], [2.25, 0.32]], 1.95, 0.1), hex2));
-      body2.push(P_(profileGeo([[-2.18, 1.22], [-1.77, 1.76], [-1.42, 1.76], [-1.46, 1.22]], 1.7, 0.02), GLASS4));
+      body3.push(P_(profileGeo([[-2.2, 0.32], [-2.28, 0.7], [-2.12, 1.3], [-1.72, 1.78], [2.15, 1.8], [2.25, 1.4], [2.25, 0.32]], 1.95, 0.1), hex2));
+      body3.push(P_(profileGeo([[-2.18, 1.22], [-1.77, 1.76], [-1.42, 1.76], [-1.46, 1.22]], 1.7, 0.02), GLASS4));
       for (const s of [-1, 1]) bx(0.03, 0.42, 1, GLASS4, s * 1, 1.42, -1);
       bx(1.8, 0.2, 0.1, TRIM5, 0, 0.4, -2.25);
       bx(1.8, 0.2, 0.1, TRIM5, 0, 0.4, 2.3);
@@ -15716,7 +15732,7 @@ ${K2.spin} vrille`);
       lights(-5.14, 4.53, 0.9, 0.8, 0.4);
       circles = [{ z: -3.8, r: 2.4 }, { z: 0, r: 2.4 }, { z: 3.2, r: 2.4 }];
     }
-    e2 = { body: GS.mergeGeos(body2), lamp: GS.mergeGeos(lamp), circles };
+    e2 = { body: GS.mergeGeos(body3), lamp: GS.mergeGeos(lamp), circles };
     trafficCache.set(key2, e2);
     return e2;
   }
@@ -16556,15 +16572,15 @@ ${K2.spin} vrille`);
     const hw = o.hw, hh = o.hh, hl = o.hl, lw = o.lw === void 0 ? 0.1 : o.lw;
     const hipY = legH + hgt * 0.12, by = legH + hgt * 0.5, topY = legH + hgt;
     const legR = o.legR === void 0 ? 1 : o.legR, roll = o.roll || 0;
-    const body2 = [
+    const body3 = [
       S(wid, hgt, len * 0.78, col, 0, by, 0),
       S(wid * 0.95, hgt * 1.04, len * 0.46, col, 0, by + hgt * 0.03, -len * 0.2),
       S(wid * 0.92, hgt * 0.98, len * 0.44, col, 0, by - hgt * 0.01, len * 0.24)
     ];
-    if (o.belly !== void 0) body2.push(S(wid * 0.72, hgt * 0.45, len * 0.7, o.belly, 0, by - hgt * 0.3, 0));
-    if (o.bodyExtra) body2.push(...o.bodyExtra);
+    if (o.belly !== void 0) body3.push(S(wid * 0.72, hgt * 0.45, len * 0.7, o.belly, 0, by - hgt * 0.3, 0));
+    if (o.bodyExtra) body3.push(...o.bodyExtra);
     const hpy = topY + neck * 0.9 - hh * 0.1, hpz = -(len * 0.5 + (o.reach === void 0 ? 0.08 : o.reach));
-    body2.push(T([[0, by + hgt * 0.15, -len * 0.3], [0, (by + hgt * 0.15 + hpy) / 2 + neck * 0.1, (-len * 0.3 + hpz) / 2], [0, hpy - hh * 0.1, hpz + hl * 0.12]], nw * 0.62, nw * 0.46, col));
+    body3.push(T([[0, by + hgt * 0.15, -len * 0.3], [0, (by + hgt * 0.15 + hpy) / 2 + neck * 0.1, (-len * 0.3 + hpz) / 2], [0, hpy - hh * 0.1, hpz + hl * 0.12]], nw * 0.62, nw * 0.46, col));
     const sn = o.snout || "blunt", sc = o.snoutCol === void 0 ? tint(hc, 0.85) : o.snoutCol;
     const head2 = [S(hw, hh, hl * 0.62, hc, 0, 0, -hl * 0.22)];
     if (sn === "pointy") head2.push(S(hw * 0.5, hh * 0.5, hl * 0.62, sc, 0, -hh * 0.1, -hl * 0.58), S(hw * 0.2, hh * 0.2, hw * 0.2, 1381653, 0, -hh * 0.06, -hl * 0.9));
@@ -16582,7 +16598,7 @@ ${K2.spin} vrille`);
     const hz = Math.max(hw, hh) * 0.75, bz = Math.max(wid, hgt) * 0.62;
     const def = {
       rig: "quad",
-      body: body2,
+      body: body3,
       upper: null,
       zones: [{ n: "body", x: 0, y: by, z: -len * 0.18, r: bz, m: 1 }, { n: "body", x: 0, y: by, z: len * 0.22, r: bz * 0.97, m: 1 }, { n: "head", x: 0, y: hpy, z: hpz - hl * 0.3, r: hz, m: 2 }],
       head: { pivot: [0, hpy, hpz], parts: head2, base: { x: o.headPitch || 0, y: 0, z: o.headRoll || 0 } },
@@ -16619,14 +16635,14 @@ ${K2.spin} vrille`);
     const foot = o.foot === void 0 ? tint(legCol, 0.6) : o.foot, neck = o.neck === void 0 ? 0.1 : o.neck;
     const legL = o.legL, legW = o.legW, armL = o.armL, armW = o.armW, hand = o.hand || armW * 1.6;
     const stoop = o.stoop || 0, blocky = !!o.blocky;
-    const body2 = o.torsoParts ? o.torsoParts.slice() : [blocky ? B(tw, th, td, col, 0, th / 2, 0) : S(tw, th, td, col, 0, th * 0.5, 0)];
-    if (!blocky && !o.torsoParts) body2.push(S(tw * 0.9, th * 0.4, td * 0.95, tint(col, 0.9), 0, th * 0.12, 0));
-    if (o.bodyExtra) body2.push(...o.bodyExtra);
+    const body3 = o.torsoParts ? o.torsoParts.slice() : [blocky ? B(tw, th, td, col, 0, th / 2, 0) : S(tw, th, td, col, 0, th * 0.5, 0)];
+    if (!blocky && !o.torsoParts) body3.push(S(tw * 0.9, th * 0.4, td * 0.95, tint(col, 0.9), 0, th * 0.12, 0));
+    if (o.bodyExtra) body3.push(...o.bodyExtra);
     const head2 = [blocky ? B(hw, hh, hd, headCol, 0, 0, -hd * 0.2) : S(hw, hh, hd, headCol, 0, 0, -hd * 0.2)];
     if (o.headExtra) head2.push(...o.headExtra);
     const def = {
       rig: "biped",
-      body: body2,
+      body: body3,
       upper: { pivot: [0, legL, 0], pitch: -stoop },
       head: { pivot: [0, th + neck, -td * 0.18 - (o.headFwd || 0)], parts: head2, base: { x: o.headPitch === void 0 ? stoop * 0.6 : o.headPitch, y: 0, z: 0 } },
       tail: o.tailParts ? { pivot: [0, th * 0.1, td * 0.4], parts: o.tailParts } : null,
@@ -16677,9 +16693,9 @@ ${K2.spin} vrille`);
         T([[sx2 * 0.2, 0.6, -0.06], [sx2 * 0.32, 0.7, -0.05], [sx2 * 0.38, 0.84, -0.07]], 0.02, 0.01, bone)
       );
     }
-    const body2 = [S(0.3, 0.32, 0.1, cream, 0, by + 0.05, len * 0.5 - 0.03)];
-    if (!stag) for (let i = 0; i < 6; i++) body2.push(S(0.07, 0.05, 0.07, cream, (i % 2 ? 1 : -1) * 0.14, by + 0.2, -0.45 + i * 0.2));
-    return quadruped({ len, wid: 0.5, hgt: 0.55, legH: 0.85, neck: 0.55, nw: 0.2, hw: 0.2, hh: 0.22, hl: 0.4, lw: 0.09, col, dark: 5913378, belly: 14271648, legCol: tint(col, 0.82), snout: "pointy", snoutCol: 7031344, ears: "round", earCol: 7031344, reach: 0.1, headExtra: head2, bodyExtra: body2, tailParts: [S(0.1, 0.14, 0.1, cream, 0, -0.04, 0.05)], walk: 1.6, run: 8, stride: 2.2, height: stag ? 2.35 : 1.75 });
+    const body3 = [S(0.3, 0.32, 0.1, cream, 0, by + 0.05, len * 0.5 - 0.03)];
+    if (!stag) for (let i = 0; i < 6; i++) body3.push(S(0.07, 0.05, 0.07, cream, (i % 2 ? 1 : -1) * 0.14, by + 0.2, -0.45 + i * 0.2));
+    return quadruped({ len, wid: 0.5, hgt: 0.55, legH: 0.85, neck: 0.55, nw: 0.2, hw: 0.2, hh: 0.22, hl: 0.4, lw: 0.09, col, dark: 5913378, belly: 14271648, legCol: tint(col, 0.82), snout: "pointy", snoutCol: 7031344, ears: "round", earCol: 7031344, reach: 0.1, headExtra: head2, bodyExtra: body3, tailParts: [S(0.1, 0.14, 0.1, cream, 0, -0.04, 0.05)], walk: 1.6, run: 8, stride: 2.2, height: stag ? 2.35 : 1.75 });
   }
   function wolf(v) {
     const col = pick2([7830400, 3422269, 14474456], v), len = 1.3, by = 0.6 + 0.25;
@@ -16778,10 +16794,10 @@ ${K2.spin} vrille`);
   }
   function lizard(v) {
     const sand = (v | 0) % 2 === 1, col = sand ? 13732410 : 7317578, belly = sand ? 15784352 : 14868640, dark = sand ? 9063711 : 4156206;
-    const body2 = [S(0.3, 0.14, 0.5, col, 0, 0.15, 0.02), S(0.24, 0.08, 0.44, belly, 0, 0.11, 0.02), B(0.06, 0.03, 0.4, dark, 0, 0.225, 0.02)];
-    for (let i = 0; i < 4; i++) body2.push(C(0.04, 0.07, 0.04, dark, 0, 0.245, -0.12 + i * 0.1));
+    const body3 = [S(0.3, 0.14, 0.5, col, 0, 0.15, 0.02), S(0.24, 0.08, 0.44, belly, 0, 0.11, 0.02), B(0.06, 0.03, 0.4, dark, 0, 0.225, 0.02)];
+    for (let i = 0; i < 4; i++) body3.push(C(0.04, 0.07, 0.04, dark, 0, 0.245, -0.12 + i * 0.1));
     const head2 = [S(0.2, 0.12, 0.24, col, 0, 0, -0.08), S(0.14, 0.08, 0.14, tint(col, 1.1), 0, -0.01, -0.2), S(0.05, 0.06, 0.05, 1118481, -0.08, 0.05, -0.08), S(0.05, 0.06, 0.05, 1118481, 0.08, 0.05, -0.08)];
-    const d = crawler({ body: body2, head: { pivot: [0, 0.16, -0.27], parts: head2, base: { x: 0, y: 0, z: 0 } }, tail: { pivot: [0, 0.14, 0.27], parts: [T([[0, 0, 0], [0, -0.01, 0.3], [0, -0.03, 0.55], [0, -0.04, 0.82]], 0.07, 0.012, col)] }, height: 0.3, length: 1.2, radius: 0.5, stride: 0.45, walk: 0.7, run: 3.2 });
+    const d = crawler({ body: body3, head: { pivot: [0, 0.16, -0.27], parts: head2, base: { x: 0, y: 0, z: 0 } }, tail: { pivot: [0, 0.14, 0.27], parts: [T([[0, 0, 0], [0, -0.01, 0.3], [0, -0.03, 0.55], [0, -0.04, 0.82]], 0.07, 0.012, col)] }, height: 0.3, length: 1.2, radius: 0.5, stride: 0.45, walk: 0.7, run: 3.2 });
     for (const sx2 of [-1, 1]) for (const front of [true, false]) {
       d.limbs.push({
         pivot: [sx2 * 0.14, 0.13, front ? -0.17 : 0.17],
@@ -16799,9 +16815,9 @@ ${K2.spin} vrille`);
   }
   function scorpion(v) {
     const black = (v | 0) % 2 === 1, col = black ? 2959919 : 14200922, dark = black ? 7154989 : 9068330, light = tint(col, 1.12);
-    const body2 = [S(0.42, 0.2, 0.5, col, 0, 0.24, 0.02), S(0.36, 0.18, 0.3, light, 0, 0.27, -0.2), S(0.05, 0.05, 0.05, 1118481, -0.06, 0.34, -0.3), S(0.05, 0.05, 0.05, 1118481, 0.06, 0.34, -0.3)];
-    for (let i = 0; i < 3; i++) body2.push(B(0.3 - i * 0.03, 0.07, 0.1, dark, 0, 0.35 - i * 0.015, 0.1 + i * 0.1));
-    const d = crawler({ body: body2, head: null, tail: { pivot: [0, 0.26, 0.3], parts: [
+    const body3 = [S(0.42, 0.2, 0.5, col, 0, 0.24, 0.02), S(0.36, 0.18, 0.3, light, 0, 0.27, -0.2), S(0.05, 0.05, 0.05, 1118481, -0.06, 0.34, -0.3), S(0.05, 0.05, 0.05, 1118481, 0.06, 0.34, -0.3)];
+    for (let i = 0; i < 3; i++) body3.push(B(0.3 - i * 0.03, 0.07, 0.1, dark, 0, 0.35 - i * 0.015, 0.1 + i * 0.1));
+    const d = crawler({ body: body3, head: null, tail: { pivot: [0, 0.26, 0.3], parts: [
       T([[0, 0, 0], [0, 0.1, 0.18], [0, 0.32, 0.3], [0, 0.55, 0.28], [0, 0.7, 0.12], [0, 0.72, -0.05]], 0.07, 0.035, col),
       C(0.08, 0.2, 0.08, 3809312, 0, 0.735, -0.075, -2.09, 0, 0)
     ] }, height: 0.95, length: 1.1, radius: 0.45, stride: 0.3, walk: 0.6, run: 2.6 });
@@ -16834,7 +16850,7 @@ ${K2.spin} vrille`);
   }
   function cow(v) {
     const brown = (v | 0) % 2 === 1, white = 15921128, dark = brown ? 9067061 : 2763306, by = 0.7 + 0.425, len = 2;
-    const body2 = [S(0.9, 0.5, 0.5, dark, 0.05, by + 0.18, 0.25), S(0.88, 0.46, 0.4, dark, -0.03, by - 0.05, -0.45), S(0.7, 0.5, 0.3, dark, 0, by + 0.2, -0.05), S(0.3, 0.2, 0.3, 15378848, 0, 0.66, len * 0.28)];
+    const body3 = [S(0.9, 0.5, 0.5, dark, 0.05, by + 0.18, 0.25), S(0.88, 0.46, 0.4, dark, -0.03, by - 0.05, -0.45), S(0.7, 0.5, 0.3, dark, 0, by + 0.2, -0.05), S(0.3, 0.2, 0.3, 15378848, 0, 0.66, len * 0.28)];
     const head2 = [S(0.27, 0.22, 0.3, dark, 0, 0.1, -0.16)];
     for (const sx2 of [-1, 1]) head2.push(C(0.07, 0.22, 0.07, 15260864, sx2 * 0.21, 0.2, 0, 0, 0, -sx2 * 0.7));
     return quadruped({
@@ -16856,7 +16872,7 @@ ${K2.spin} vrille`);
       legCol: white,
       hoof: 3813418,
       reach: 0.05,
-      bodyExtra: body2,
+      bodyExtra: body3,
       headExtra: head2,
       tailParts: [T([[0, 0, 0], [0, -0.2, 0.05], [0, -0.7, 0.08]], 0.03, 0.02, white), S(0.1, 0.18, 0.1, dark, 0, -0.78, 0.08)],
       walk: 1.1,
@@ -17010,7 +17026,7 @@ ${K2.spin} vrille`);
   }
   function pigeon(v) {
     const i = (v | 0) % 3, col = [9410726, 15658730, 9268309][i], neck = [5940627, 14474453, 8150688][i], foot = 13724266;
-    const body2 = [
+    const body3 = [
       S(0.26, 0.24, 0.42, col, 0, 0.28, 0),
       S(0.2, 0.2, 0.18, neck, 0, 0.34, -0.14),
       B(0.13, 0.03, 0.2, tint(col, 0.75), 0, 0.27, 0.27),
@@ -17027,7 +17043,7 @@ ${K2.spin} vrille`);
     ];
     const d = {
       rig: "bird",
-      body: body2,
+      body: body3,
       upper: null,
       head: { pivot: [0, 0.42, -0.17], parts: head2, base: { x: 0, y: 0, z: 0 } },
       tail: null,
@@ -17055,7 +17071,7 @@ ${K2.spin} vrille`);
       init_geo3();
       init_rigs();
       PI2 = Math.PI;
-      pick2 = (list2, v) => list2[(v | 0) % list2.length];
+      pick2 = (list3, v) => list3[(v | 0) % list3.length];
     }
   });
 
@@ -17077,8 +17093,8 @@ ${K2.spin} vrille`);
       B(0.04, 0.06, 0.03, 16315624, -0.07, -0.15, -0.27),
       B(0.04, 0.06, 0.03, 16315624, 0.07, -0.15, -0.27)
     ];
-    const body2 = [S(0.5, 0.3, 0.45, 7234650, 0, 1, 0)];
-    for (let i = 0; i < 4; i++) body2.push(B(0.46 - i * 0.03, 0.03, 0.05, bone, 0, 0.45 + i * 0.14, -0.19), C(0.07, 0.15, 0.07, bone, 0, 0.35 + i * 0.22, 0.2));
+    const body3 = [S(0.5, 0.3, 0.45, 7234650, 0, 1, 0)];
+    for (let i = 0; i < 4; i++) body3.push(B(0.46 - i * 0.03, 0.03, 0.05, bone, 0, 0.45 + i * 0.14, -0.19), C(0.07, 0.15, 0.07, bone, 0, 0.35 + i * 0.22, 0.2));
     return biped({
       legL: 1.6,
       legW: 0.1,
@@ -17094,7 +17110,7 @@ ${K2.spin} vrille`);
       legCol: 4932669,
       headCol: bone,
       foot: 2959396,
-      bodyExtra: body2,
+      bodyExtra: body3,
       headExtra: head2,
       height: 3.8,
       walk: 1.4,
@@ -17144,14 +17160,14 @@ ${K2.spin} vrille`);
   }
   function sandColossus() {
     const sand = 13214826, deep = 11569749, crack = 723e4;
-    const body2 = [
+    const body3 = [
       B(0.5, 0.6, 0.1, 16747068, 0, 0.85, -0.52),
       B(0.7, 0.2, 0.06, 16761962, 0, 0.85, -0.57),
       B(0.95, 0.6, 0.95, deep, -1.15, 1.4, 0),
       B(0.95, 0.6, 0.95, deep, 1.15, 1.4, 0),
       B(1.4, 0.35, 0.8, deep, 0, 0.1, 0)
     ];
-    for (let i = 0; i < 4; i++) body2.push(B(0.05, 0.5, 0.03, crack, -0.55 + i * 0.37, 0.5 + i % 2 * 0.3, -0.51));
+    for (let i = 0; i < 4; i++) body3.push(B(0.05, 0.5, 0.03, crack, -0.55 + i * 0.37, 0.5 + i % 2 * 0.3, -0.51));
     const head2 = [B(0.7, 0.14, 0.3, 9399870, 0, 0.22, -0.2), B(0.5, 0.08, 0.04, 16769658, 0, 0.06, -0.33)];
     for (const sx2 of [-1, 1]) head2.push(C(0.15, 0.32, 0.15, deep, sx2 * 0.22, 0.43, 0));
     return biped({
@@ -17171,7 +17187,7 @@ ${K2.spin} vrille`);
       armCol: sand,
       headCol: sand,
       foot: 9399870,
-      bodyExtra: body2,
+      bodyExtra: body3,
       headExtra: head2,
       height: 3.9,
       walk: 1,
@@ -17182,8 +17198,8 @@ ${K2.spin} vrille`);
   }
   function mutantCow() {
     const col = 10208378, mag = 11553434, bone = 15260864, len = 2.8, by = 1 + 0.65;
-    const body2 = [S(1.35, 0.7, 0.9, mag, 0.05, by + 0.25, 0.3), S(1.3, 0.6, 0.7, mag, -0.05, by - 0.1, -0.7), S(0.5, 0.4, 0.5, 14248586, 0, 0.92, len * 0.28)];
-    for (let i = 0; i < 6; i++) body2.push(C(0.2, 0.5 - Math.abs(i - 2.5) * 0.04, 0.2, bone, 0, 2.38, -1 + i * 0.42));
+    const body3 = [S(1.35, 0.7, 0.9, mag, 0.05, by + 0.25, 0.3), S(1.3, 0.6, 0.7, mag, -0.05, by - 0.1, -0.7), S(0.5, 0.4, 0.5, 14248586, 0, 0.92, len * 0.28)];
+    for (let i = 0; i < 6; i++) body3.push(C(0.2, 0.5 - Math.abs(i - 2.5) * 0.04, 0.2, bone, 0, 2.38, -1 + i * 0.42));
     const head2 = [S(0.16, 0.16, 0.1, 16722474, 0, 0.22, -0.5), S(0.13, 0.13, 0.1, 16722474, 0.28, 0.12, -0.5), S(0.13, 0.13, 0.1, 16722474, -0.28, 0.12, -0.5)];
     for (const sx2 of [-1, 1]) head2.push(T([[sx2 * 0.3, 0.3, 0.05], [sx2 * 0.6, 0.55, 0.05], [sx2 * 0.85, 0.95, -0.05], [sx2 * 0.72, 1.3, -0.25]], 0.1, 0.025, bone), C(0.09, 0.26, 0.09, 16315624, sx2 * 0.2, -0.38, -0.72, PI3, 0, 0));
     return quadruped({
@@ -17206,7 +17222,7 @@ ${K2.spin} vrille`);
       legCol: 8233823,
       hoof: 2759216,
       reach: 0.05,
-      bodyExtra: body2,
+      bodyExtra: body3,
       headExtra: head2,
       tailParts: [T([[0, 0, 0], [0, -0.3, 0.1], [0, -1, 0.2]], 0.06, 0.03, col), C(0.2, 0.38, 0.2, bone, 0, -1.2, 0.2, PI3, 0, 0)],
       walk: 1.4,
@@ -17217,8 +17233,8 @@ ${K2.spin} vrille`);
     });
   }
   function rockTroll() {
-    const stone = 6975608, moss = 6261315, body2 = [];
-    [[-0.3, 0.95, 0.3], [0.25, 1.05, 0.25], [0, 0.7, 0.45]].forEach((p, i) => body2.push(B(0.5, 0.22, 0.42, stone, p[0], p[1], p[2], 0.3, 0.2 * (i - 1), 0.1 * (i - 1)), S(0.4, 0.14, 0.38, moss, p[0], p[1] + 0.14, p[2])));
+    const stone = 6975608, moss = 6261315, body3 = [];
+    [[-0.3, 0.95, 0.3], [0.25, 1.05, 0.25], [0, 0.7, 0.45]].forEach((p, i) => body3.push(B(0.5, 0.22, 0.42, stone, p[0], p[1], p[2], 0.3, 0.2 * (i - 1), 0.1 * (i - 1)), S(0.4, 0.14, 0.38, moss, p[0], p[1] + 0.14, p[2])));
     const head2 = [B(0.5, 0.1, 0.2, 5924434, 0, 0.14, -0.15), S(0.12, 0.14, 0.12, 7174248, 0, -0.02, -0.28), S(0.06, 0.05, 0.04, 16726586, -0.1, 0.07, -0.24), S(0.06, 0.05, 0.04, 16726586, 0.1, 0.07, -0.24)];
     for (const sx2 of [-1, 1]) head2.push(C(0.08, 0.24, 0.08, 15260864, sx2 * 0.14, -0.1, -0.22));
     head2.push(B(0.34, 0.34, 0.6, 8227448, 0, -0.16, 0.42));
@@ -17238,7 +17254,7 @@ ${K2.spin} vrille`);
       armCol: 8227448,
       headCol: 9082500,
       foot: 5068106,
-      bodyExtra: body2,
+      bodyExtra: body3,
       headExtra: head2,
       height: 3.2,
       walk: 1.2,
@@ -17306,7 +17322,7 @@ ${K2.spin} vrille`);
   // common/creatures/ambient-models.js
   function bird(o) {
     const { L, span, col, belly, wing, tip, beak, flap } = o, head2 = o.head === void 0 ? col : o.head, tailC = o.tail === void 0 ? tint(col, 0.7) : o.tail;
-    const body2 = [
+    const body3 = [
       S(L * 0.45, L * 0.4, L, col, 0, 0, 0),
       S(L * 0.4, L * 0.36, L * 0.45, belly, 0, -L * 0.04, -L * 0.18),
       B(L * 0.04, L * 0.12, L * 0.04, 13672560, -L * 0.08, -L * 0.25, L * 0.1),
@@ -17320,7 +17336,7 @@ ${K2.spin} vrille`);
     ];
     const d = {
       rig: "bird",
-      body: body2,
+      body: body3,
       upper: null,
       head: { pivot: [0, L * 0.13, -L * 0.48], parts: hd, base: { x: 0, y: 0, z: 0 } },
       tail: { pivot: [0, 0, L * 0.48], parts: [B(L * 0.3, L * 0.02, L * (o.tailLen || 0.5), tailC, 0, 0, L * (o.tailLen || 0.5) * 0.5), B(L * 0.18, L * 0.02, L * 0.2, tint(tailC, 0.85), 0, 0, L * (o.tailLen || 0.5) * 0.9)] },
@@ -17376,17 +17392,17 @@ ${K2.spin} vrille`);
   }
   function fish(o) {
     const { L, col, belly, fin } = o;
-    const body2 = [
+    const body3 = [
       S(L * 0.3, L * 0.34, L * 0.8, col, 0, 0, -L * 0.04),
       S(L * 0.24, L * 0.2, L * 0.7, belly, 0, -L * 0.1, -L * 0.04),
       S(L * 0.12, L * 0.3, L * 0.22, fin, 0, L * 0.22, L * 0.05),
       S(L * 0.06, L * 0.06, L * 0.05, 1118481, -L * 0.13, L * 0.07, -L * 0.3),
       S(L * 0.06, L * 0.06, L * 0.05, 1118481, L * 0.13, L * 0.07, -L * 0.3)
     ];
-    if (o.stripe) for (let i = 0; i < 3; i++) body2.push(S(L * 0.32, L * 0.36, L * 0.06, o.stripe, 0, 0, -L * 0.2 + i * L * 0.16));
+    if (o.stripe) for (let i = 0; i < 3; i++) body3.push(S(L * 0.32, L * 0.36, L * 0.06, o.stripe, 0, 0, -L * 0.2 + i * L * 0.16));
     const d = {
       rig: "fish",
-      body: body2,
+      body: body3,
       upper: null,
       head: null,
       tail: { pivot: [0, 0, L * 0.34], parts: [S(L * 0.05, L * 0.42, L * 0.3, fin, 0, 0, L * 0.14), S(L * 0.05, L * 0.2, L * 0.2, tint(fin, 0.85), 0, 0, L * 0.02)] },
@@ -17410,10 +17426,10 @@ ${K2.spin} vrille`);
     return fish({ L: 1, col: s ? 15237226 : 12109004, belly: s ? 16175296 : 15659765, fin: s ? 13130314 : 8359062, cruise: 2.2 });
   }
   function insect(o) {
-    const { L, span, col, wing, flap } = o, body2 = o.body || [];
+    const { L, span, col, wing, flap } = o, body3 = o.body || [];
     const d = {
       rig: "bird",
-      body: [S(L * 0.34, L * 0.34, L * 0.55, col, 0, 0, -L * 0.2), S(L * 0.3, L * 0.3, L * 0.3, o.headCol || col, 0, 0, -L * 0.55), ...body2],
+      body: [S(L * 0.34, L * 0.34, L * 0.55, col, 0, 0, -L * 0.2), S(L * 0.3, L * 0.3, L * 0.3, o.headCol || col, 0, 0, -L * 0.55), ...body3],
       upper: null,
       head: null,
       tail: null,
@@ -17504,7 +17520,7 @@ ${K2.spin} vrille`);
       S(0.2, 0.2, 0.26, tint(dark, 0.7), 0, -0.05, 2.45)
     ];
     for (const sx2 of [-1, 1]) for (let k = 0; k < 3; k++) abd.push(S(0.14, 0.1, 0.3, tint(dark, 1.45), sx2 * (0.55 + k * 0.1), 0.35 - k * 0.2, 0.4 + k * 0.45));
-    const body2 = [S(1.25, 0.95, 1.35, tint(dark, 1.05), 0, 1.2, -0.65), S(0.6, 0.45, 0.5, dark, 0, 1.15, 0.12)];
+    const body3 = [S(1.25, 0.95, 1.35, tint(dark, 1.05), 0, 1.2, -0.65), S(0.6, 0.45, 0.5, dark, 0, 1.15, 0.12)];
     const head2 = [
       S(0.34, 0.38, 0.32, dark, -0.26, -0.08, 0),
       S(0.34, 0.38, 0.32, dark, 0.26, -0.08, 0),
@@ -17522,7 +17538,7 @@ ${K2.spin} vrille`);
     ];
     const d = {
       rig: "crawl",
-      body: body2,
+      body: body3,
       upper: null,
       head: { pivot: [0, 1.15, -1.3], parts: head2, base: { x: 0, y: 0, z: 0 } },
       tail: { pivot: [0, 1.25, 0.2], parts: abd },
@@ -17687,16 +17703,16 @@ ${K2.spin} vrille`);
     return { static: true, lodGeo, geo, length: spec.len, height, width: size.x * s, tris: P2.length / 9 | 0, meshes: 1 };
   }
   function splitLegs(THREE2, P2, N, K2, legY, H, amp) {
-    const nT = P2.length / 9 | 0, vid = /* @__PURE__ */ new Map(), id = new Int32Array(nT * 3);
-    for (let i = 0; i < nT * 3; i++) {
-      const k = Math.round(P2[i * 3] * 400) + "," + Math.round(P2[i * 3 + 1] * 400) + "," + Math.round(P2[i * 3 + 2] * 400);
-      let q3 = vid.get(k);
-      if (q3 === void 0) {
-        q3 = vid.size;
-        vid.set(k, q3);
+    const cut = sliceAt(P2, N, K2, legY), nT = cut.tris.length, vid = /* @__PURE__ */ new Map(), id = new Int32Array(nT * 3);
+    cut.tris.forEach((tr, t) => tr.v.forEach((q3, v) => {
+      const k = Math.round(q3[0] * 400) + "," + Math.round(q3[1] * 400) + "," + Math.round(q3[2] * 400);
+      let n = vid.get(k);
+      if (n === void 0) {
+        n = vid.size;
+        vid.set(k, n);
       }
-      id[i] = q3;
-    }
+      id[t * 3 + v] = n;
+    }));
     const par = new Int32Array(vid.size).map((_, i) => i), find = (a) => {
       while (par[a] !== a) {
         par[a] = par[par[a]];
@@ -17705,36 +17721,38 @@ ${K2.spin} vrille`);
       return a;
     };
     const low = [];
-    for (let t = 0; t < nT; t++) if ((P2[t * 9 + 1] + P2[t * 9 + 4] + P2[t * 9 + 7]) / 3 < legY) {
-      low.push(t);
-      par[find(id[t * 3])] = find(id[t * 3 + 1]);
-      par[find(id[t * 3 + 1])] = find(id[t * 3 + 2]);
-    }
+    cut.tris.forEach((tr, t) => {
+      if (tr.low) {
+        low.push(t);
+        par[find(id[t * 3])] = find(id[t * 3 + 1]);
+        par[find(id[t * 3 + 1])] = find(id[t * 3 + 2]);
+      }
+    });
     const comp = /* @__PURE__ */ new Map();
     for (const t of low) {
       const r = find(id[t * 3]);
       let c = comp.get(r);
-      if (!c) comp.set(r, c = { tris: [], minY: 1e9, maxY: -1e9, sx: 0, sz: 0, n: 0 });
+      if (!c) comp.set(r, c = { tris: [], minY: 1e9, sx: 0, sz: 0, n: 0 });
       c.tris.push(t);
-      for (let v = 0; v < 3; v++) {
-        const y = P2[t * 9 + v * 3 + 1];
-        c.minY = Math.min(c.minY, y);
-        c.maxY = Math.max(c.maxY, y);
-        c.sx += P2[t * 9 + v * 3];
-        c.sz += P2[t * 9 + v * 3 + 2];
+      for (const q3 of cut.tris[t].v) {
+        c.minY = Math.min(c.minY, q3[1]);
+        c.sx += q3[0];
+        c.sz += q3[2];
         c.n++;
       }
     }
     const ground3 = [...comp.values()].filter((c) => c.minY < H * 0.05).sort((a, b) => b.tris.length - a.tris.length);
     if (ground3.length < 4) return null;
-    const four = ground3.slice(0, 4);
-    if (four[3].tris.length < four[0].tris.length * 0.4) return null;
-    four.forEach((c) => {
+    const legs = ground3.slice(0, 4);
+    if (legs[3].tris.length < legs[0].tris.length * 0.4) return null;
+    legs.forEach((c) => {
       c.x = c.sx / c.n;
       c.z = c.sz / c.n;
     });
-    four.sort((a, b) => a.z - b.z);
-    const legs = [four[0], four[1], four[2], four[3]].map((c, i) => Object.assign(c, { front: i < 2 }));
+    legs.sort((a, b) => a.z - b.z);
+    legs.forEach((c, i) => {
+      c.front = i < 2;
+    });
     for (const f of [true, false]) {
       const pair = legs.filter((c) => c.front === f);
       if (Math.abs(pair[0].x - pair[1].x) < H * 0.04) return null;
@@ -17742,37 +17760,75 @@ ${K2.spin} vrille`);
       pair[0].sg = -1;
       pair[1].sg = 1;
     }
-    const take = /* @__PURE__ */ new Set(), mkGeo = (tris, ox, oy, oz) => {
+    const mkGeo = (tris, ox, oy, oz) => {
       const n = tris.length * 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
-      tris.forEach((t, k) => {
-        for (let v = 0; v < 3; v++) {
-          const a = t * 9 + v * 3, b = (k * 3 + v) * 3;
-          pos[b] = P2[a] - ox;
-          pos[b + 1] = P2[a + 1] - oy;
-          pos[b + 2] = P2[a + 2] - oz;
-          nor[b] = N[a];
-          nor[b + 1] = N[a + 1];
-          nor[b + 2] = N[a + 2];
-          col[b] = K2[a];
-          col[b + 1] = K2[a + 1];
-          col[b + 2] = K2[a + 2];
+      tris.forEach((tr, k) => tr.v.forEach((q3, v) => {
+        const b = (k * 3 + v) * 3;
+        pos[b] = q3[0] - ox;
+        pos[b + 1] = q3[1] - oy;
+        pos[b + 2] = q3[2] - oz;
+        for (let e2 = 0; e2 < 3; e2++) {
+          nor[b + e2] = q3[3 + e2];
+          col[b + e2] = q3[6 + e2];
         }
-      });
+      }));
       const g = new THREE2.BufferGeometry();
       g.setAttribute("position", new THREE2.BufferAttribute(pos, 3));
       g.setAttribute("normal", new THREE2.BufferAttribute(nor, 3));
       g.setAttribute("color", new THREE2.BufferAttribute(col, 3));
       return g;
     };
-    const geos = [], defs = [];
+    const take = /* @__PURE__ */ new Set(), geos = [], defs = [];
     for (const c of legs) {
+      const own = c.tris.map((t) => cut.tris[t]);
       c.tris.forEach((t) => take.add(t));
-      geos.push(mkGeo(c.tris, c.x, c.maxY, c.z));
-      defs.push({ pivot: [c.x, c.maxY, c.z], ph: c.front === c.sg > 0 ? 0 : Math.PI, ax: "x", amp, role: "leg", front: c.front, sg: c.sg });
+      let ax = 0, az = 0, na = 0;
+      for (const tr of own) for (const q3 of tr.v) if (q3[1] > legY - 1e-4) {
+        ax += q3[0];
+        az += q3[2];
+        na++;
+      }
+      ax = na ? ax / na : c.x;
+      az = na ? az / na : c.z;
+      const parents = new Set(own.map((tr) => tr.parent)), collar = [];
+      for (const tr of cut.tris) if (!tr.low && tr.sliced && parents.has(tr.parent)) collar.push({ v: tr.v.map((q3) => {
+        const y = Math.min(q3[1], legY + H * 0.09), r = q3.slice(), k = q3[1] > legY + 1e-4 ? 0.82 : 1;
+        r[0] = ax + (q3[0] - ax) * k;
+        r[1] = y;
+        r[2] = az + (q3[2] - az) * k;
+        return r;
+      }) });
+      geos.push(mkGeo(own.concat(collar), ax, legY, az));
+      defs.push({ pivot: [ax, legY, az], ph: c.front === c.sg > 0 ? 0 : Math.PI, ax: "x", amp, role: "leg", front: c.front, sg: c.sg });
     }
-    const rest = [];
-    for (let t = 0; t < nT; t++) if (!take.has(t)) rest.push(t);
-    return { body: mkGeo(rest, 0, 0, 0), geos, defs };
+    return { body: mkGeo(cut.tris.filter((_, t) => !take.has(t)), 0, 0, 0), geos, defs };
+  }
+  function sliceAt(P2, N, K2, h4) {
+    const tris = [], vert = (i) => [P2[i], P2[i + 1], P2[i + 2], N[i], N[i + 1], N[i + 2], K2[i], K2[i + 1], K2[i + 2]];
+    const mix2 = (a, b) => {
+      const [lo, hi] = a[1] < b[1] ? [a, b] : [b, a], t = (h4 - lo[1]) / (hi[1] - lo[1]), r = lo.map((v, k) => v + (hi[k] - v) * t);
+      r[1] = h4;
+      return r;
+    };
+    for (let t = 0; t * 9 < P2.length; t++) {
+      const v = [vert(t * 9), vert(t * 9 + 3), vert(t * 9 + 6)], under = v.map((q3) => q3[1] < h4), count = under.filter(Boolean).length;
+      if (count === 3 || count === 0) {
+        tris.push({ v, low: count === 3, parent: t, sliced: false });
+        continue;
+      }
+      const lo = [], hi = [];
+      for (let k = 0; k < 3; k++) {
+        const a = v[k], b = v[(k + 1) % 3];
+        (a[1] < h4 ? lo : hi).push(a);
+        if (a[1] < h4 !== b[1] < h4) {
+          const m = mix2(a, b);
+          lo.push(m);
+          hi.push(m);
+        }
+      }
+      for (const [poly, low] of [[lo, true], [hi, false]]) for (let k = 1; k + 1 < poly.length; k++) tris.push({ v: [poly[0], poly[k], poly[k + 1]], low, parent: t, sliced: true });
+    }
+    return { tris };
   }
   function decimateGeo(THREE2, geos, H, ratio) {
     const src = geos.map((g2) => ({ p: g2.attributes.position.array, n: g2.attributes.normal.array, c: g2.attributes.color.array, o: g2.userData.offset || [0, 0, 0] }));
@@ -18123,6 +18179,9 @@ ${K2.spin} vrille`);
       },
       dispose() {
         mixer.stopAllAction();
+        group2.traverse((o2) => {
+          if (o2.isSkinnedMesh && o2.skeleton) o2.skeleton.dispose();
+        });
         if (group2.parent) group2.parent.remove(group2);
       }
     };
@@ -18711,6 +18770,21 @@ ${K2.spin} vrille`);
   });
 
   // common/render/dispose.js
+  function disposeObject(obj, { materials = false } = {}) {
+    obj.traverse((o) => {
+      if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
+      if (o.isSprite) {
+        if (materials && o.material) {
+          if (o.material.map) o.material.map.dispose();
+          o.material.dispose();
+        }
+        return;
+      }
+      if (o.geometry && !(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose();
+      if (materials && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
+      if (o.isInstancedMesh && o.dispose) o.dispose();
+    });
+  }
   var init_dispose = __esm({
     "common/render/dispose.js"() {
     }
@@ -19417,15 +19491,15 @@ ${K2.spin} vrille`);
     const f = m.factors, pc = (v) => Math.round(v * 100) + " %";
     return BIOMES[m.biome].label + " : " + META[m.monster].name + " " + pc(m.chance) + " = base " + pc(m.base) + " \xD7 heure " + f.time.toFixed(2) + " \xD7 vitesse " + f.speed.toFixed(2) + " \xD7 recherche " + f.research.toFixed(2) + " \xD7 difficult\xE9 " + f.difficulty.toFixed(2) + " \xD7 argent " + f.money.toFixed(2) + " (plafond " + pc(Object.assign({}, TUNING, (context2 || {}).tuning).maxChance) + "). Sinon araign\xE9e g\xE9ante " + pc(s.chance) + ". Un tirage par travers\xE9e du biome.";
   }
-  function weightedPick(list2, rng) {
+  function weightedPick(list3, rng) {
     let sum2 = 0;
-    for (const e2 of list2) sum2 += e2[1];
+    for (const e2 of list3) sum2 += e2[1];
     let r = rng() * sum2;
-    for (const e2 of list2) {
+    for (const e2 of list3) {
       r -= e2[1];
       if (r <= 0) return e2;
     }
-    return list2[list2.length - 1];
+    return list3[list3.length - 1];
   }
   function planSpawn(biome, context2) {
     const c = context2 || {}, id = resolveBiome(biome), B3 = id && BIOMES[id];
@@ -19665,7 +19739,7 @@ ${K2.spin} vrille`);
     root2.add(dm);
     const D = { x: new Float32Array(ND), y: new Float32Array(ND), z: new Float32Array(ND), r: new Float32Array(ND), sx: new Float32Array(ND), sz: new Float32Array(ND), age: new Float32Array(ND), on: new Uint8Array(ND), grow: new Float32Array(ND) };
     let dHeadS = NB, dHeadB = 0, dHi = 0, dDirty = false;
-    const pools = [];
+    const pools2 = [];
     function decal(x, z, size, hex2, stretchX, stretchZ, dark, big) {
       let i;
       if (big) {
@@ -19675,7 +19749,7 @@ ${K2.spin} vrille`);
         i = dHeadS;
         dHeadS = NB + (dHeadS - NB + 1) % (ND - NB);
       }
-      for (let k2 = pools.length - 1; k2 >= 0; k2--) if (pools[k2].i === i) pools.splice(k2, 1);
+      for (let k2 = pools2.length - 1; k2 >= 0; k2--) if (pools2[k2].i === i) pools2.splice(k2, 1);
       D.x[i] = x;
       D.y[i] = ground3(x, z) + 0.03 + i % 5 * 4e-3;
       D.z[i] = z;
@@ -19696,9 +19770,9 @@ ${K2.spin} vrille`);
       return i;
     }
     function pool(x, z, rmax, hex2) {
-      if (pools.length >= 10) pools.shift();
+      if (pools2.length >= 10) pools2.shift();
       const i = decal(x, z, rmax * 0.25, hex2, 1, 1, 0.62, true);
-      pools.push({ i, rmax, age: 0 });
+      pools2.push({ i, rmax, age: 0 });
     }
     const mat = sharedMaterial(THREE2), C3 = [];
     for (let i = 0; i < NC; i++) {
@@ -19873,15 +19947,15 @@ ${K2.spin} vrille`);
           pm.instanceMatrix.needsUpdate = true;
           pm.instanceColor.needsUpdate = true;
         }
-        for (let i = pools.length - 1; i >= 0; i--) {
-          const p = pools[i];
+        for (let i = pools2.length - 1; i >= 0; i--) {
+          const p = pools2[i];
           p.age += dt;
           const u = Math.min(1, p.age / 7), s = p.rmax * (0.25 + 0.75 * (1 - (1 - u) * (1 - u)));
           D.sx[p.i] = s;
           D.sz[p.i] = s;
           D.age[p.i] = Math.min(D.age[p.i], 0.31);
           dDirty = true;
-          if (u >= 1) pools.splice(i, 1);
+          if (u >= 1) pools2.splice(i, 1);
         }
         if (dHi) {
           let dh = 0;
@@ -19966,7 +20040,7 @@ ${K2.spin} vrille`);
         for (let i = 0; i < pHi; i++) if (P2.st[i]) p++;
         for (let i = 0; i < dHi; i++) if (D.on[i]) d++;
         for (const k of C3) if (k.on) c++;
-        return { enabled: true, drops: p, decals: d, chunks: c, jets: J.length, bleeding: B3.length, pools: pools.length, drawCalls: (p ? 1 : 0) + (d ? 1 : 0) + c, capacity: { drops: NP, decals: ND, chunks: NC } };
+        return { enabled: true, drops: p, decals: d, chunks: c, jets: J.length, bleeding: B3.length, pools: pools2.length, drawCalls: (p ? 1 : 0) + (d ? 1 : 0) + c, capacity: { drops: NP, decals: ND, chunks: NC } };
       },
       clear() {
         for (let i = 0; i < NP; i++) {
@@ -19983,7 +20057,7 @@ ${K2.spin} vrille`);
         }
         J.length = 0;
         B3.length = 0;
-        pools.length = 0;
+        pools2.length = 0;
         pm.count = 0;
         dm.count = 0;
         pHi = 0;
@@ -20101,7 +20175,7 @@ ${K2.spin} vrille`);
   function createThreats(opts) {
     const o = opts || {}, ramK = opts && opts.ramDamage !== void 0 ? opts.ramDamage : 0.28, THREE2 = o.THREE || (typeof globalThis !== "undefined" ? globalThis.THREE : void 0), rng = o.rng || Math.random;
     const ground3 = o.groundAt || (() => 0), accept = o.accept || null, maxActive = o.maxActive || 9, activeR = o.activeRadius || 240, dScale = o.damageScale === void 0 ? 1 : o.damageScale;
-    const list2 = [], alive = [], byReason = { tirage: 0, tracker: 0, joueur: 0, "forc\xE9": 0 };
+    const list3 = [], alive = [], byReason = { tirage: 0, tracker: 0, joueur: 0, "forc\xE9": 0 };
     let uid = 0, hitsOnPlayer = 0, kills = 0, lastDiff = 0;
     const rocks = [];
     if (THREE2) {
@@ -20160,7 +20234,7 @@ ${K2.spin} vrille`);
         st: ai.style === "ambush" ? "dormant" : "idle",
         t: 0,
         cd: 1 + rng(),
-        flank: list2.length * 2.39996 % TAU8 + rng() * 0.4,
+        flank: list3.length * 2.39996 % TAU8 + rng() * 0.4,
         speedMul: 0.9 + rng() * 0.22,
         rad: cr.info.radius * 0.55,
         wk: cr.info.walkSpeed,
@@ -20194,7 +20268,7 @@ ${K2.spin} vrille`);
         kills++;
         if (o.onKill) o.onKill(m);
       };
-      list2.push(m);
+      list3.push(m);
       alive.push(m);
       byReason[why]++;
       return m;
@@ -20654,8 +20728,8 @@ ${K2.spin} vrille`);
       pathBudget = 1;
       night = Math.max(0, Math.min(1, ctx3 && ctx3.night || 0));
       lastDiff = ctx3 && ctx3.difficulty !== void 0 ? ctx3.difficulty : 0;
-      for (let i = list2.length - 1; i >= 0; i--) {
-        const m = list2[i], cr = m.cr, dist = Math.hypot(tg.x - m.x, tg.z - m.z);
+      for (let i = list3.length - 1; i >= 0; i--) {
+        const m = list3[i], cr = m.cr, dist = Math.hypot(tg.x - m.x, tg.z - m.z);
         if (m.dead) {
           cr.update(dt);
           cr.detailByDistance(dist);
@@ -20719,12 +20793,12 @@ ${K2.spin} vrille`);
       for (let i = alive.length - 1; i >= 0; i--) if (alive[i].dead) alive.splice(i, 1);
     }
     function remove(i) {
-      const m = list2[i];
+      const m = list3[i];
       m.removed = true;
       m.cr.dispose();
       const j = alive.indexOf(m);
       if (j >= 0) alive.splice(j, 1);
-      list2.splice(i, 1);
+      list3.splice(i, 1);
     }
     return {
       add,
@@ -20735,7 +20809,7 @@ ${K2.spin} vrille`);
         return add(type, Object.assign({}, opt, { reason: "joueur" }));
       },
       list() {
-        return list2;
+        return list3;
       },
       /** Créatures vivantes, pour combat.shoot/explode/slash/ram. */
       targets() {
@@ -20745,19 +20819,19 @@ ${K2.spin} vrille`);
       },
       /** Résultat de combat (r.knock) → pousse la bête. */
       knock(cr, k) {
-        const m = list2.find((q3) => q3.cr === cr);
+        const m = list3.find((q3) => q3.cr === cr);
         if (m && k) {
           m.kx += k.x * k.power;
           m.kz += k.z * k.power;
         }
       },
       stats() {
-        const s = { active: alive.length, corpses: list2.length - alive.length, hitsOnPlayer, kills, byReason: Object.assign({}, byReason), states: {} };
+        const s = { active: alive.length, corpses: list3.length - alive.length, hitsOnPlayer, kills, byReason: Object.assign({}, byReason), states: {} };
         for (const m of alive) s.states[m.st] = (s.states[m.st] || 0) + 1;
         return s;
       },
       clear() {
-        for (let i = list2.length - 1; i >= 0; i--) remove(i);
+        for (let i = list3.length - 1; i >= 0; i--) remove(i);
       },
       dispose() {
         this.clear();
@@ -20872,8 +20946,8 @@ ${K2.spin} vrille`);
     if (Math.abs(surfaceAt(x + 3, z) - h4) / 3 > 0.5) return;
     biomeAt(x, z);
     const b = rouletteBiome(Math.random());
-    const list2 = SPECIES_BY_BIOME[b];
-    const name = list2[Math.floor(Math.random() * list2.length)];
+    const list3 = SPECIES_BY_BIOME[b];
+    const name = list3[Math.floor(Math.random() * list3.length)];
     if (!isLoaded(THREE, name)) {
       ensureLoad(name);
       return;
@@ -21526,11 +21600,19 @@ ${K2.spin} vrille`);
     if (crowded()) return;
     pushEnt("gab", makeGabriel(), 70, 110, 50, { hp: 3, maxhp: 3, r: 1.9, spd: 16, reward: 400, name: "Gabriel Vatal" });
   }
+  function freeEnt(E) {
+    if (E.label) {
+      E.label.material.map.dispose();
+      E.label.material.dispose();
+    }
+    if (!E.cr) disposeObject(E.g);
+  }
   function killEnt(E, i) {
     GS.createExplosion(E.x, E.y + 1.5, E.z, E.kind === "boss" || E.kind === "spider" ? 1.8 : 1.1, E.kind !== "boss");
     bleed(E.x, E.y + 1.5, E.z, E.kind === "boss" ? 2.5 : 0.8, 0, 0);
     scene.remove(E.g);
     ents.splice(i, 1);
+    freeEnt(E);
     if (E.cr) E.cr.dispose();
     if (E.kind === "wildani") GS.animalsKilled = (GS.animalsKilled || 0) + 1;
     else save.mk = (save.mk || 0) + 1;
@@ -21559,6 +21641,7 @@ ${K2.spin} vrille`);
       const dx = GS.P.x - E.x, dz = GS.P.z - E.z, d = Math.hypot(dx, dz) || 1e-3;
       if (d > 800 || E.kind === "wildani" && d > 300) {
         scene.remove(E.g);
+        freeEnt(E);
         if (E.cr) E.cr.dispose();
         ents.splice(i, 1);
         continue;
@@ -21568,6 +21651,7 @@ ${K2.spin} vrille`);
       E.ph += dt;
       if (E.th) {
         if (E.th.removed || E.cr.dead) {
+          freeEnt(E);
           ents.splice(i, 1);
           continue;
         }
@@ -21764,6 +21848,7 @@ ${K2.spin} vrille`);
     "games/goofy/bosses/bosses.js"() {
       init_shared();
       init_creatures();
+      init_render();
       init_player_1();
       init_animals2();
       init_fx2();
@@ -21833,6 +21918,7 @@ ${K2.spin} vrille`);
           if (i >= 0) {
             const E = ents[i];
             ents.splice(i, 1);
+            freeEnt(E);
             save.mk = (save.mk || 0) + 1;
             GS.addMoney(E.reward, E.name);
           }
@@ -22133,8 +22219,8 @@ ${K2.spin} vrille`);
     }
   }
   function gabNote(on, msg) {
-    const row3 = $("gabrow");
-    if (row3) row3.classList.toggle("set", on);
+    const row4 = $("gabrow");
+    if (row4) row4.classList.toggle("set", on);
     if (GS.started && msg) showHint(msg, 2400);
   }
   function setGabrielImage(src, save2, msg) {
@@ -22201,8 +22287,8 @@ ${K2.spin} vrille`);
       pickGabriel = () => gabInput.click();
       GS.pickGabriel = pickGabriel;
       {
-        const row3 = $("gabrow");
-        if (row3) row3.addEventListener("click", pickGabriel);
+        const row4 = $("gabrow");
+        if (row4) row4.addEventListener("click", pickGabriel);
       }
       addEventListener("dragover", (e2) => e2.preventDefault());
       addEventListener("drop", (e2) => {
@@ -22625,25 +22711,25 @@ ${K2.spin} vrille`);
           }
           return true;
         }
-        function winCanvas(lit) {
+        function winCanvas(lit2) {
           const cv = document.createElement("canvas");
           cv.width = cv.height = 128;
           const g = cv.getContext("2d");
-          g.fillStyle = lit ? "#000" : "#fff";
+          g.fillStyle = lit2 ? "#000" : "#fff";
           g.fillRect(0, 0, 128, 128);
           for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
             const on = h2(x * 3 + 1, y * 5 + 2) < 0.4, warm = h2(x + 9, y + 4) < 0.6;
-            if (lit) {
+            if (lit2) {
               if (!on) continue;
               g.fillStyle = warm ? "#ffd98a" : "#a9d6ff";
             } else g.fillStyle = on ? "#6d86a2" : "#27323f";
             g.fillRect(x * 32 + 7, y * 32 + 8, 18, 17);
-            if (!lit) {
+            if (!lit2) {
               g.fillStyle = "rgba(255,255,255,.18)";
               g.fillRect(x * 32 + 7, y * 32 + 8, 18, 5);
             }
           }
-          if (!lit) {
+          if (!lit2) {
             g.fillStyle = "#cfcfcf";
             for (let y = 0; y < 4; y++) g.fillRect(0, y * 32 + 28, 128, 4);
           }
@@ -23071,8 +23157,8 @@ ${K2.spin} vrille`);
           const [x, z] = cW(c, ax ? s : o.l, ax ? o.l : s), d = Math.hypot(x - GS.P.x, z - GS.P.z);
           if (d < 50 || d > 230) return false;
           if (park) {
-            const list2 = ax ? C_US : C_VS;
-            if (list2.some((q3, i) => !(ax && i === C_AVE) && Math.abs(s - q3) < 16)) return false;
+            const list3 = ax ? C_US : C_VS;
+            if (list3.some((q3, i) => !(ax && i === C_AVE) && Math.abs(s - q3) < 16)) return false;
           }
           for (const q3 of cityCars) if (Math.hypot(q3.x - x, q3.z - z) < 12) return false;
           const type = pickCarType(true);
@@ -23102,11 +23188,11 @@ ${K2.spin} vrille`);
             const s0 = o.s;
             o.s += o.dir * o.v * dt;
             o.l += (tl - o.l) * Math.min(1, 4 * dt);
-            const list2 = o.ax ? C_US : C_VS;
-            for (let i = 0; i < list2.length; i++) {
+            const list3 = o.ax ? C_US : C_VS;
+            for (let i = 0; i < list3.length; i++) {
               if (o.ax && i === C_AVE) continue;
               const key2 = (1 - o.ax) * 100 + i;
-              if ((s0 - list2[i]) * (o.s - list2[i]) <= 0 && o.lastX !== key2) {
+              if ((s0 - list3[i]) * (o.s - list3[i]) <= 0 && o.lastX !== key2) {
                 o.lastX = key2;
                 if (Math.random() < 0.4) {
                   const old = o.st;
@@ -23648,6 +23734,66 @@ ${K2.spin} vrille`);
     }
   });
 
+  // games/goofy/police/crowd.js
+  function shown(mesh, root2) {
+    for (let o = mesh.parent; o; o = o.parent) {
+      if (!o.visible) return false;
+      if (o === root2) return true;
+    }
+    return false;
+  }
+  function drawOfficers(officers2) {
+    for (const p of pools.values()) p.n = 0;
+    if (officers2.length) view.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    for (const o of officers2) {
+      const g = o.per.g;
+      if (!o.parts) {
+        o.parts = [];
+        g.traverse((m) => {
+          if (m.isMesh) {
+            o.parts.push(m);
+            m.visible = false;
+          }
+        });
+      }
+      body.center.copy(g.position);
+      body.center.y += 1;
+      if (!g.visible || !view.intersectsSphere(body)) continue;
+      g.updateMatrixWorld(true);
+      for (const m of o.parts) {
+        if (!shown(m, g)) continue;
+        const key2 = m.geometry.id + ":" + m.material.id;
+        let p = pools.get(key2);
+        if (!p) {
+          const mesh = new THREE.InstancedMesh(m.geometry, m.material, CAP);
+          mesh.frustumCulled = false;
+          mesh.castShadow = m.castShadow;
+          mesh.receiveShadow = m.receiveShadow;
+          mesh.name = "agents";
+          scene.add(mesh);
+          pools.set(key2, p = { mesh, n: 0 });
+        }
+        if (p.n < CAP) p.mesh.setMatrixAt(p.n++, m.matrixWorld);
+      }
+    }
+    for (const p of pools.values()) {
+      p.mesh.count = p.n;
+      p.mesh.visible = p.n > 0;
+      if (p.n) p.mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+  var CAP, pools, view, vp, body;
+  var init_crowd3 = __esm({
+    "games/goofy/police/crowd.js"() {
+      init_render_1();
+      CAP = 16;
+      pools = /* @__PURE__ */ new Map();
+      view = new THREE.Frustum();
+      vp = new THREE.Matrix4();
+      body = new THREE.Sphere(new THREE.Vector3(), 2.6);
+    }
+  });
+
   // games/goofy/police/units.js
   var STAR_AT, HEAT_MAX, STAR_MAX, MAX_CARS, MAX_OFFICERS, ESCAPE_BONUS, WANT, BLOCK2, BRI, ARMY, TYPES;
   var init_units = __esm({
@@ -23684,9 +23830,17 @@ ${K2.spin} vrille`);
   });
 
   // games/goofy/police/models.js
-  function fuse(list2) {
+  function flashBar(ph) {
+    const C3 = barGeo.attributes.color, n = barGeo.userData.half;
+    for (let i = 0; i < C3.count; i++) {
+      if (i < n) C3.setXYZ(i, ph ? 1 : 0.1, ph ? 0.03 : 4e-3, ph ? 0.02 : 4e-3);
+      else C3.setXYZ(i, ph ? 0.01 : 0.03, ph ? 0.03 : 0.16, ph ? 0.12 : 1);
+    }
+    C3.needsUpdate = true;
+  }
+  function fuse(list3) {
     const pos = [], nor = [], col = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
-    for (const { geo, mat, matrix } of list2) {
+    for (const { geo, mat, matrix } of list3) {
       const g = geo.index ? geo.toNonIndexed() : geo, P2 = g.attributes.position, N = g.attributes.normal, C3 = g.attributes.color;
       const mc = mat && mat.color ? mat.color : { r: 1, g: 1, b: 1 }, useC = C3 && (!mat || mat.vertexColors !== false);
       nm.getNormalMatrix(matrix);
@@ -23706,23 +23860,23 @@ ${K2.spin} vrille`);
     out.computeBoundingBox();
     return out;
   }
-  function farGeo(body2) {
-    const b = body2.boundingBox, C3 = body2.attributes.color, c = new THREE.Color(0, 0, 0);
+  function farGeo(body3) {
+    const b = body3.boundingBox, C3 = body3.attributes.color, c = new THREE.Color(0, 0, 0);
     for (let i = 0; i < C3.count; i++) {
       c.r += C3.getX(i);
       c.g += C3.getY(i);
       c.b += C3.getZ(i);
     }
     c.multiplyScalar(1 / C3.count);
-    const w = b.max.x - b.min.x, h4 = b.max.y - b.min.y, l = b.max.z - b.min.z, list2 = [];
+    const w = b.max.x - b.min.x, h4 = b.max.y - b.min.y, l = b.max.z - b.min.z, list3 = [];
     const box3 = (bw, bh, bl, y, z) => {
       const m = I();
       m.setPosition(0, y, z);
-      list2.push({ geo: new THREE.BoxGeometry(bw, bh, bl), mat: { color: c, vertexColors: false }, matrix: m });
+      list3.push({ geo: new THREE.BoxGeometry(bw, bh, bl), mat: { color: c, vertexColors: false }, matrix: m });
     };
     box3(w * 0.94, h4 * 0.5, l * 0.96, b.min.y + h4 * 0.35, (b.min.z + b.max.z) / 2);
     box3(w * 0.82, h4 * 0.32, l * 0.5, b.min.y + h4 * 0.76, (b.min.z + b.max.z) / 2 + l * 0.08);
-    return fuse(list2);
+    return fuse(list3);
   }
   function bake(type) {
     let e2 = cache4.get(type);
@@ -23747,7 +23901,7 @@ ${K2.spin} vrille`);
       m.setPosition(0, at.max.y + 0.02, 0.2);
       parts.push({ geo: barBase, mat: barBaseMat, matrix: m });
     }
-    const body2 = fuse(parts);
+    const body3 = fuse(parts);
     const pieces = [];
     for (const p of v.spec.pieces || []) {
       const pivot = group2.children.find((o) => !o.isMesh && !wheelPivots.has(o) && o.position.distanceTo(new THREE.Vector3(...p.pivot)) < 1e-4 && o.children.some((k) => k.isMesh));
@@ -23762,7 +23916,7 @@ ${K2.spin} vrille`);
       geo.boundingSphere.radius = 6;
       wheels = { geo, at: wheelInfo.map((w) => ({ x: w.pivot.position.x, y: w.pivot.position.y, z: w.pivot.position.z, turn: Math.sign(w.pivot.position.x) !== Math.sign(wheelInfo[0].pivot.position.x) })) };
     }
-    const bb = body2.boundingBox, len = bb.max.z - bb.min.z, width = bb.max.x - bb.min.x;
+    const bb = body3.boundingBox, len = bb.max.z - bb.min.z, width = bb.max.x - bb.min.x;
     const circles = T4.air ? [] : len > 6 ? [{ z: -len / 4, r: width / 2 + 1 }, { z: len / 4, r: width / 2 + 1 }] : [{ z: 0, r: 2.1 }];
     let decal = null;
     if (T4.decal) {
@@ -23775,7 +23929,7 @@ ${K2.spin} vrille`);
       }));
     }
     v.dispose();
-    e2 = { body: body2, pieces, wheels, circles, decal, far: farGeo(body2), top: bb.max.y - (T4.bar ? 0.06 : 0), width, length: len };
+    e2 = { body: body3, pieces, wheels, circles, decal, far: farGeo(body3), top: bb.max.y - (T4.bar ? 0.06 : 0), width, length: len };
     cache4.set(type, e2);
     return e2;
   }
@@ -23799,9 +23953,9 @@ ${K2.spin} vrille`);
     g.rotation.order = "YXZ";
     const near2 = new THREE.Group();
     g.add(near2);
-    const body2 = new THREE.Mesh(B3.body, bodyMat);
-    near2.add(body2);
-    const m = { g, near: near2, body: body2, bake: B3, circles: B3.circles, halo: [], pieces: [], wheels: null, roll: 0 };
+    const body3 = new THREE.Mesh(B3.body, bodyMat);
+    near2.add(body3);
+    const m = { g, near: near2, body: body3, bake: B3, circles: B3.circles, halo: [], pieces: [], wheels: null, roll: 0 };
     if (B3.wheels) {
       m.wheels = new THREE.InstancedMesh(B3.wheels.geo, bodyMat, B3.wheels.at.length);
       near2.add(m.wheels);
@@ -23814,15 +23968,12 @@ ${K2.spin} vrille`);
       near2.add(pivot);
       m.pieces.push({ name: p.name, spin: p.spin, pivot });
     }
-    if (B3.decal) near2.add(new THREE.Mesh(B3.decal, decalMat));
+    if (B3.decal) near2.add(m.decal = new THREE.Mesh(B3.decal, decalMat));
     if (T4.bar) {
       const by = B3.top + 0.02, bz = 0.2;
-      const l = new THREE.Mesh(lampGeo, barRed);
-      l.position.set(-0.3, by + 0.09, bz);
-      near2.add(l);
-      const r = new THREE.Mesh(lampGeo, barBlue);
-      r.position.set(0.3, by + 0.09, bz);
-      near2.add(r);
+      const bar2 = new THREE.Mesh(barGeo, barMat);
+      bar2.position.set(0, by + 0.09, bz);
+      near2.add(bar2);
       const hr = new THREE.Sprite(haloRed), hb = new THREE.Sprite(haloBlue);
       hr.position.set(-0.3, by + 0.2, bz);
       hb.position.set(0.3, by + 0.2, bz);
@@ -23842,6 +23993,7 @@ ${K2.spin} vrille`);
     m.far.visible = far;
     m.body.castShadow = dist < SHADOW_NEAR;
     m.g.visible = dist < 640;
+    if (m.decal) m.decal.visible = dist < DECAL_NEAR;
     if (m.wheels && dist < WHEEL_NEAR && speed > 0.2) {
       m.roll -= speed * dt / 0.4;
       placeWheels(m);
@@ -23854,7 +24006,7 @@ ${K2.spin} vrille`);
     }).catch(() => {
     });
   }
-  var LOD_FAR2, SHADOW_NEAR, WHEEL_NEAR, bodyMat, farMat, barRed, barBlue, haloTex, haloMat, haloRed, haloBlue, barBase, barBaseMat, lampGeo, decalMat, I, cache4, q, qy, one, p3, m4, X, Y;
+  var LOD_FAR2, SHADOW_NEAR, WHEEL_NEAR, DECAL_NEAR, bodyMat, farMat, haloTex, haloMat, haloRed, haloBlue, barBase, barBaseMat, barMat, barGeo, decalMat, I, cache4, q, qy, one, p3, m4, X, Y;
   var init_models = __esm({
     "games/goofy/police/models.js"() {
       init_vehicles();
@@ -23864,10 +24016,9 @@ ${K2.spin} vrille`);
       LOD_FAR2 = 75;
       SHADOW_NEAR = 60;
       WHEEL_NEAR = 70;
+      DECAL_NEAR = 40;
       bodyMat = useEnv(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.28 }), 0.6);
       farMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-      barRed = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.03, 0.02) });
-      barBlue = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.03, 0.16, 1) });
       haloTex = (() => {
         const cv = document.createElement("canvas");
         cv.width = cv.height = 64;
@@ -23885,7 +24036,22 @@ ${K2.spin} vrille`);
       haloBlue = haloMat(new THREE.Color(0.02, 0.1, 1));
       barBase = new THREE.BoxGeometry(1.22, 0.08, 0.36);
       barBaseMat = new THREE.MeshLambertMaterial({ color: 789775 });
-      lampGeo = new THREE.BoxGeometry(0.52, 0.13, 0.3);
+      barMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+      barGeo = (() => {
+        const pos = [], half = [];
+        for (const x of [-0.3, 0.3]) {
+          const g = new THREE.BoxGeometry(0.52, 0.13, 0.3).toNonIndexed();
+          g.translate(x, 0, 0);
+          pos.push(...g.attributes.position.array);
+          half.push(g.attributes.position.count);
+        }
+        const out = new THREE.BufferGeometry();
+        out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        out.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3));
+        out.userData.half = half[0];
+        return out;
+      })();
+      flashBar(1);
       decalMat = (() => {
         const cv = document.createElement("canvas");
         cv.width = 256;
@@ -24017,7 +24183,7 @@ ${K2.spin} vrille`);
       steering = { on: true, route: true };
       US = [-260, -180, -100, 0, 100, 180, 260];
       VS = [-360, -280, -200, -120, -40, 40, 120, 200, 280, 360];
-      near = (list2, x) => list2.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a);
+      near = (list3, x) => list3.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a);
       AHEAD = 18;
       ON = 7.5;
     }
@@ -24604,10 +24770,10 @@ ${K2.spin} vrille`);
       p.k = 1;
     }
     const hv = dist < 260 && c.state !== "abandon";
-    for (const h4 of c.halo) {
-      h4.visible = hv;
-      if (hv) h4.scale.set(haloSize, haloSize, 1);
-    }
+    c.halo.forEach((h4, i) => {
+      h4.visible = hv && i === lit;
+      if (h4.visible) h4.scale.set(haloSize, haloSize, 1);
+    });
     return false;
   }
   function removeAll() {
@@ -24640,9 +24806,9 @@ ${K2.spin} vrille`);
     const ph = Math.floor(GS.time * 7) & 1;
     if (ph !== (copFlash & 1)) {
       copFlash++;
-      barRed.color.setRGB(ph ? 1 : 0.1, ph ? 0.03 : 4e-3, ph ? 0.02 : 4e-3);
-      barBlue.color.setRGB(ph ? 0.01 : 0.03, ph ? 0.03 : 0.16, ph ? 0.12 : 1);
+      flashBar(ph);
     }
+    lit = ph ? 0 : 1;
     const nk = 1 - GS.daylight * 0.8;
     haloSize = 1 + nk * 2.4;
     haloRed.opacity = ph ? 0.3 + 0.65 * nk : 0.04 * nk;
@@ -24712,6 +24878,7 @@ ${K2.spin} vrille`);
       o.per.g.position.set(o.x - ox, o.y, o.z - oz);
       o.per.g.rotation.y = o.yaw;
     }
+    drawOfficers(officers);
     for (const q3 of tracers) {
       if (q3.t <= 0) continue;
       const dx = q3.x2 - q3.x1, dy = q3.y2 - q3.y1, dz = q3.z2 - q3.z1, len = Math.hypot(dx, dy, dz) || 1;
@@ -24720,7 +24887,7 @@ ${K2.spin} vrille`);
       q3.m.lookAt(q3.x2 - ox, q3.y2, q3.z2 - oz);
     }
   }
-  var copTimer, stoppedT, copFlash, haloSize, worst, heliWait, modelsAsked, cops, officers, angDiff, tracerGeo, tracerMat, tracers, tracerPtr, COP_HUD, ROADBLOCK_API;
+  var copTimer, stoppedT, copFlash, haloSize, lit, worst, heliWait, modelsAsked, cops, officers, angDiff, tracerGeo, tracerMat, tracers, tracerPtr, COP_HUD, ROADBLOCK_API;
   var init_police = __esm({
     "games/goofy/police/police.js"() {
       init_shared();
@@ -24736,6 +24903,7 @@ ${K2.spin} vrille`);
       init_world_2();
       init_arrest();
       init_heavy();
+      init_crowd3();
       init_models();
       init_steer();
       init_roadblock();
@@ -24747,6 +24915,7 @@ ${K2.spin} vrille`);
       stoppedT = 0;
       copFlash = 0;
       haloSize = 1;
+      lit = 0;
       worst = 0;
       heliWait = 0;
       modelsAsked = false;
@@ -25471,7 +25640,7 @@ ${K2.spin} vrille`);
             if (s.driving && m.left < 22) return "done";
             return m.time <= 0 ? "failed" : null;
           },
-          text: (m) => "apporte le colis au rep\xE8re \xB7 " + fmt4(m.left ?? 0) + " m \xB7 " + mmss(m.time)
+          text: (m) => "apporte le colis au rep\xE8re \xB7 " + fmt4(m.left ?? 0) + "\xA0m \xB7 " + mmss(m.time)
         },
         trajet: {
           title: "Grand trajet",
@@ -25483,7 +25652,7 @@ ${K2.spin} vrille`);
             if (s.driving) m.have += s.moved;
             return m.have >= m.goal ? "done" : null;
           },
-          text: (m) => "roule " + fmt4(m.goal) + " m \xB7 " + fmt4(m.have) + " m"
+          text: (m) => "roule " + fmt4(m.goal) + "\xA0m \xB7 " + fmt4(m.have) + "\xA0m"
         },
         vitesse: {
           title: "Pied au plancher",
@@ -25495,7 +25664,7 @@ ${K2.spin} vrille`);
             m.have = s.driving && s.kmh >= m.kmh ? m.have + dt : Math.max(0, m.have - dt * 2);
             return m.have >= m.goal ? "done" : null;
           },
-          text: (m) => "reste au-dessus de " + m.kmh + " km/h \xB7 " + Math.floor(m.have) + " / " + m.goal + " s"
+          text: (m) => "reste au-dessus de " + m.kmh + "\xA0km/h \xB7 " + Math.floor(m.have) + " / " + m.goal + " s"
         },
         cascadeur: {
           title: "Cascadeur",
@@ -25516,7 +25685,7 @@ ${K2.spin} vrille`);
             if (e2.counted && !e2.bail) m.have = Math.max(m.have, Math.round(e2.distance || 0));
           },
           step: (m) => m.have >= m.goal ? "done" : null,
-          text: (m) => "fais un saut de " + m.goal + " m \xB7 record du contrat " + m.have + " m"
+          text: (m) => "fais un saut de " + m.goal + "\xA0m \xB7 record du contrat " + m.have + "\xA0m"
         }
       };
       stepMission = (m, s, dt) => TYPES2[m.type].step(m, s, dt);
@@ -25524,21 +25693,27 @@ ${K2.spin} vrille`);
         const f = TYPES2[m.type].land;
         if (f) f(m, e2);
       };
-      describe2 = (m) => TYPES2[m.type].title + " : " + TYPES2[m.type].text(m) + "  \xB7  " + fmt4(m.reward) + " $";
+      describe2 = (m) => TYPES2[m.type].title + " : " + TYPES2[m.type].text(m) + "  \xB7  " + fmt4(m.reward) + "\xA0$";
     }
   });
 
   // games/goofy/economy/missions-game.js
   function paint2(txt) {
-    if (txt === shown) return;
-    shown = txt;
+    if (txt === shown2) return;
+    shown2 = txt;
     if (!el3) {
       el3 = document.createElement("div");
       el3.id = "mission-hud";
-      el3.style.cssText = "position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));max-width:min(360px,32vw);z-index:6;pointer-events:none;padding:8px 12px;background:var(--rw-night,#171d26);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-accent,#b794ff);font-size:14px;line-height:1.35";
-      document.body.appendChild(el3);
+      el3.className = "rw-card";
+      el3.style.cssText = "position:fixed;left:calc(var(--u) * 1.2);top:30%;max-width:min(calc(var(--u) * 30),34vw);z-index:6;pointer-events:none;padding:calc(var(--u) * 1) calc(var(--u) * 1.4);font:400 calc(var(--u) * 1.7) / 1.25 var(--rw-font-text)";
+      const title = document.createElement("div");
+      title.className = "rw-section";
+      title.textContent = "Mission";
+      title.style.marginBottom = "calc(var(--u) * .6)";
+      el3.append(title, document.createElement("div"));
+      (document.getElementById("rw-ui") || document.body).appendChild(el3);
     }
-    el3.textContent = txt || "";
+    el3.lastChild.textContent = txt || "";
     el3.style.display = txt ? "block" : "none";
   }
   function marker(m) {
@@ -25597,13 +25772,13 @@ ${K2.spin} vrille`);
       drop(NEXT2);
     } else {
       marker(cur);
-      paint2(GS.modalOpen ? null : "MISSION  " + describe2(cur));
+      paint2(GS.modalOpen ? null : describe2(cur));
     }
   }
   function showSoon() {
     host.ctx.ui.toast("Mission abandonn\xE9e, une autre arrive", { kind: "good", duration: 1800 });
   }
-  var FIRST, NEXT2, SKIP2, cur, wait, last, el3, shown, mark, px, pz;
+  var FIRST, NEXT2, SKIP2, cur, wait, last, el3, shown2, mark, px, pz;
   var init_missions_game = __esm({
     "games/goofy/economy/missions-game.js"() {
       init_shared();
@@ -25618,13 +25793,19 @@ ${K2.spin} vrille`);
       wait = FIRST;
       last = "";
       el3 = null;
-      shown = null;
+      shown2 = null;
       mark = null;
       px = null;
       pz = null;
       setInterval(() => {
         if (GS.gameOver && cur) drop(NEXT2);
       }, 250);
+      setInterval(() => {
+        if (el3) {
+          const menu = [...document.querySelectorAll(".rw-pause")].some((m) => m.getClientRects().length);
+          el3.style.visibility = menu ? "hidden" : "visible";
+        }
+      }, 200);
       GS.mission = () => cur;
     }
   });
@@ -25676,31 +25857,36 @@ ${K2.spin} vrille`);
   // games/goofy/economy/bilan-game.js
   function render(st) {
     el4.textContent = "";
-    const box3 = h3("div", "background:var(--rw-night,#2b1d33);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-accent,#b794ff);padding:18px 22px;width:min(620px,92vw);max-height:90vh;overflow:auto;font-size:clamp(11px,1.9vh,14px);line-height:1.4");
-    const title = (t) => box3.appendChild(h3("div", "margin:12px 0 6px;font-size:1.28em;color:var(--rw-accent,#b794ff)", t));
-    title("Prochain objectif");
-    const g = nextGoal(st);
-    if (!g) box3.appendChild(h3("div", "", "Tout est \xE0 toi. Bravo !"));
+    const card = h3("div", "rw-card rw-pause rw-panel-wide"), body3 = h3("div", "rw-scroll");
+    body3.style.gap = "calc(var(--u) * .8)";
+    card.style.cssText = "display:flex;flex-direction:column;width:min(calc(var(--u) * 58),94vw);max-height:94vh;gap:calc(var(--u) * 1);padding:calc(var(--u) * 1.6) calc(var(--u) * 2)";
+    const section = (t) => body3.appendChild(h3("h2", "rw-section", t));
+    section("Prochain objectif");
+    const g = nextGoal(st), goal = h3("div");
+    goal.style.cssText = "display:flex;flex-direction:column;gap:calc(var(--u) * .6)";
+    if (!g) goal.append(h3("ul", "rw-cmd-list"), row3("Tout est \xE0 toi. Bravo !", ""));
     else {
-      box3.appendChild(h3("div", "", g.name + " \xB7 " + g.price.toLocaleString("fr-FR") + " $" + (g.level > st.level ? " \xB7 niveau " + g.level : "")));
-      const bar2 = box3.appendChild(h3("div", "height:12px;margin:6px 0;border:2px solid currentColor"));
-      bar2.appendChild(h3("div", "height:100%;width:" + Math.round(100 * g.ratio) + "%;background:var(--rw-accent,#b794ff)"));
-      box3.appendChild(h3("div", "", g.missing ? "Encore " + g.missing.toLocaleString("fr-FR") + " $" + (g.minutes ? " \xB7 environ " + g.minutes + " min \xE0 ton rythme" : "") : "Tu peux l\u2019avoir maintenant"));
+      const bar2 = h3("div", "rw-bar");
+      bar2.style.setProperty("--v", g.ratio.toFixed(3));
+      bar2.style.setProperty("--c", "var(--rw-accent)");
+      bar2.appendChild(h3("i"));
+      const reste = g.missing ? "Encore " + g.missing.toLocaleString("fr-FR") + " $" + (g.minutes ? " \xB7 environ " + g.minutes + " min \xE0 ton rythme" : "") : "Tu peux l\u2019avoir maintenant";
+      goal.append(row3(g.name + (g.level > st.level ? " \xB7 niveau " + g.level : ""), g.price.toLocaleString("fr-FR") + " $"), bar2, h3("div", "", reste));
+      goal.lastChild.style.fontSize = "calc(var(--u) * 1.4)";
     }
-    title("Collection de voitures");
-    for (const t of collection(st)) {
-      const r = box3.appendChild(h3("div", "display:flex;justify-content:space-between"));
-      r.appendChild(h3("span", "color:" + t.color, t.nom));
-      r.appendChild(h3("span", "", t.owned + " / " + t.total));
-    }
-    title("Records");
-    const grid = box3.appendChild(h3("div", "display:grid;grid-template-columns:1fr auto;column-gap:16px"));
-    for (const [k, v] of records(st)) {
-      grid.appendChild(h3("span", "", k));
-      grid.appendChild(h3("span", "text-align:right", v));
-    }
-    box3.appendChild(h3("div", "margin-top:12px;opacity:.8", "B ou \xC9chap pour fermer"));
-    el4.appendChild(box3);
+    body3.appendChild(goal);
+    section("Collection de voitures");
+    body3.appendChild(list(collection(st).map((c) => row3(c.nom, c.owned + " / " + c.total, c.color)), 3));
+    section("Records");
+    body3.appendChild(list(records(st).map(([k, v]) => row3(k, v))));
+    const btn = h3("button", "rw-btn", "Fermer (B ou \xC9chap)");
+    btn.type = "button";
+    btn.onclick = close;
+    const title = h3("h1", "rw-title", "Progression");
+    title.style.fontSize = "calc(var(--u) * 2.8)";
+    btn.style.cssText = "min-height:0;padding:calc(var(--u) * .7)";
+    card.append(title, body3, btn);
+    el4.appendChild(card);
   }
   function onKey(e2) {
     if (e2.key !== "Escape" && e2.key !== "p") return;
@@ -25716,9 +25902,10 @@ ${K2.spin} vrille`);
     }
     if (!GS.started || GS.gameOver || GS.modalOpen) return;
     if (!el4) {
-      el4 = h3("div", "position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(10,8,16,.6)");
+      el4 = h3("div", "rw-screen rw-dim");
       el4.id = "bilan";
-      document.body.appendChild(el4);
+      el4.style.pointerEvents = "auto";
+      (document.getElementById("rw-ui") || document.body).appendChild(el4);
     }
     const g = save.gains && report2(save.gains);
     data = { ...stateOf(), save, perMin: g && g.minutes >= 5 ? g.perMin : 0 };
@@ -25727,7 +25914,7 @@ ${K2.spin} vrille`);
     GS.modalOpen = true;
     addEventListener("keydown", onKey, true);
   }
-  var el4, data, h3, close;
+  var el4, data, h3, row3, list, close;
   var init_bilan_game = __esm({
     "games/goofy/economy/bilan-game.js"() {
       init_shared();
@@ -25736,11 +25923,25 @@ ${K2.spin} vrille`);
       init_gains();
       el4 = null;
       data = null;
-      h3 = (tag, css, text) => {
+      h3 = (tag, cls, text) => {
         const e2 = document.createElement(tag);
-        if (css) e2.style.cssText = css;
+        if (cls) e2.className = cls;
         if (text !== void 0) e2.textContent = text;
         return e2;
+      };
+      row3 = (label, value, color2) => {
+        const li = h3("li", "rw-row"), a = h3("span", "", label), v = h3("span", "", value);
+        a.style.cssText = "flex:1 1 auto" + (color2 ? ";color:" + color2 : "");
+        v.style.cssText = "white-space:nowrap;text-align:right";
+        li.style.cssText = "min-height:0;padding:calc(var(--u) * .45) calc(var(--u) * 1);font-size:calc(var(--u) * 1.5)";
+        li.append(a, v);
+        return li;
+      };
+      list = (rows2, cols = 2) => {
+        const ul = h3("ul", "rw-cmd-list");
+        ul.style.cssText = "grid-template-columns:repeat(" + cols + ",minmax(0,1fr));gap:calc(var(--u) * .5)";
+        ul.append(...rows2);
+        return ul;
       };
       close = () => {
         if (el4 && el4.style.display !== "none") {
@@ -25880,13 +26081,13 @@ ${K2.spin} vrille`);
     if (!w) return;
     g.updateMatrixWorld(true);
     const from = g.localToWorld(new THREE.Vector3(0, 12, 0.2)), down = g.localToWorld(new THREE.Vector3(0, 0, 0.2)).sub(from).normalize();
-    const shown3 = (o) => {
+    const shown4 = (o) => {
       for (; o && o !== g; o = o.parent) if (!o.visible) return false;
       return true;
     };
     const meshes = [];
     g.traverse((o) => {
-      if (o.isMesh && shown3(o) && !(o.material && o.material.transparent)) meshes.push(o);
+      if (o.isMesh && shown4(o) && !(o.material && o.material.transparent)) meshes.push(o);
     });
     const hit = new THREE.Raycaster(from, down, 0, 14).intersectObjects(meshes, false)[0];
     const roof = hit ? g.worldToLocal(hit.point.clone()).y : 1.5;
@@ -25917,8 +26118,8 @@ ${K2.spin} vrille`);
   }
   function paintHud(w) {
     const txt = w ? w.name + "  " + Math.floor(ammo[w.id]) + " / " + w.max + "  \xB7  G" : "";
-    if (txt === shown2) return;
-    shown2 = txt;
+    if (txt === shown3) return;
+    shown3 = txt;
     if (!el5) {
       el5 = document.createElement("div");
       el5.id = "weapon-hud";
@@ -25949,7 +26150,7 @@ ${K2.spin} vrille`);
     paintHud(w);
     paintMount(ownsWeapon(I2.cur) ? byId(I2.cur) : null);
   }
-  var RANGE, CONE, entHits, spark, rockets, WEAPONS, byId, inv, ownsWeapon, ammo, cool, idle, el5, shown2, mount, mountId, mountCar;
+  var RANGE, CONE, entHits, spark, rockets, WEAPONS, byId, inv, ownsWeapon, ammo, cool, idle, el5, shown3, mount, mountId, mountCar;
   var init_weapons2 = __esm({
     "games/goofy/player/weapons.js"() {
       init_shared();
@@ -25976,12 +26177,12 @@ ${K2.spin} vrille`);
       cool = 0;
       idle = 1;
       el5 = null;
-      shown2 = "";
+      shown3 = "";
       mount = null;
       mountId = "";
       mountCar = "";
       setInterval(() => {
-        if (GS.gameOver && (shown2 || rockets.length)) {
+        if (GS.gameOver && (shown3 || rockets.length)) {
           rockets.length = 0;
           paintHud(null);
         }
@@ -25998,7 +26199,7 @@ ${K2.spin} vrille`);
     GS.rewardK = rewardK(GS.level);
   }
   function rows() {
-    list.textContent = "";
+    list2.textContent = "";
     cars.forEach((f, i) => {
       const owned2 = f.id === "evo" || save.cars.includes(f.id), here = save.car === f.id, locked = GS.level < levelNeeded(f);
       const li = document.createElement("li");
@@ -26019,9 +26220,9 @@ ${K2.spin} vrille`);
         cur2 = i;
         act();
       };
-      list.appendChild(li);
+      list2.appendChild(li);
     });
-    const sel = list.children[cur2];
+    const sel = list2.children[cur2];
     if (sel) sel.scrollIntoView({ block: "nearest" });
     $("gar-lead").textContent = garLead(cars[cur2]);
     $("gar-lead").style.whiteSpace = "pre-line";
@@ -26174,7 +26375,7 @@ ${K2.spin} vrille`);
     for (const k in A2) if (B3[k] !== A2[k]) o[k] = B3[k] - A2[k];
     return o;
   }
-  var fmt6, levelOf, EVO_HOURS, lvOf, TIERS3, tierOf, cars, priceOf, levelNeeded, cur2, gar, list, lastPg, spawnT, saveT, STREAK_STEP, STREAK_MAX, STREAK_IDLE, streak, streakIdle, streakMult, applyStreak, idleT, lastX, lastZ, playClock, tipT, tipWait, bilanState, stuckHint, sx, sz, EQUIP, hasEq, specOf, REF, ref, norm4, curEq, tierIdx, owned, sortedCars;
+  var fmt6, levelOf, EVO_HOURS, lvOf, TIERS3, tierOf, cars, priceOf, levelNeeded, cur2, gar, list2, lastPg, spawnT, saveT, STREAK_STEP, STREAK_MAX, STREAK_IDLE, streak, streakIdle, streakMult, applyStreak, idleT, lastX, lastZ, playClock, tipT, tipWait, bilanState, stuckHint, sx, sz, EQUIP, hasEq, specOf, REF, ref, norm4, curEq, tierIdx, owned, sortedCars;
   var init_economy_3 = __esm({
     "games/goofy/economy/economy-3.js"() {
       init_world_1();
@@ -26251,7 +26452,7 @@ ${K2.spin} vrille`);
       if (!save.car || save.car !== "evo" && !save.cars.includes(save.car)) save.car = "evo";
       cur2 = Math.max(0, cars.findIndex((f) => f.id === save.car));
       gar = $("garage");
-      list = $("gar-list");
+      list2 = $("gar-list");
       GS.toggleGarage = () => gar.hidden ? openGarage() : closeGarage();
       $("gar-close").onclick = closeGarage;
       addEventListener("goofy:mort", () => {
@@ -26412,7 +26613,7 @@ ${K2.spin} vrille`);
       owned = (f) => f.id === "evo" || save.cars.includes(f.id);
       sortedCars = () => cars.slice().sort((a, b) => tierIdx(a) - tierIdx(b) || priceOf(a) - priceOf(b));
       GS.garage = () => {
-        const view = () => ({
+        const view2 = () => ({
           cash: GS.money,
           vehicleId: save.car,
           vehicles: sortedCars().map((f) => {
@@ -26439,7 +26640,7 @@ ${K2.spin} vrille`);
           }).concat(WEAPONS.map((w) => ({ id: w.id, name: w.name, icon: w.icon, price: w.price, owned: ownsWeapon(w.id), equipped: (save.weapons || {}).cur === w.id, effect: { power: 5 * w.power }, note: !ownsWeapon(w.id) && GS.level < w.level ? "Niveau " + w.level : "" })))
         });
         return {
-          ...view(),
+          ...view2(),
           onBuyVehicle: (v) => {
             const f = cars.find((c) => c.id === v.id);
             return !!f && !owned(f) && buyCar(f);
@@ -26465,7 +26666,7 @@ ${K2.spin} vrille`);
           },
           onEquip: (e2) => toggleWeapon(e2.id),
           // seules les armes s'équipent et se rangent ; les autres équipements sont permanents
-          refresh: view
+          refresh: view2
         };
       };
       GS.cheatUnlockAll = () => {
@@ -26529,8 +26730,8 @@ ${K2.spin} vrille`);
       b.classList.toggle("rw-btn--secondary", !on);
       b.setAttribute("aria-selected", String(on));
     }
-    for (const p of body.children) p.hidden = p.dataset.tab !== id;
-    body.scrollTop = 0;
+    for (const p of body2.children) p.hidden = p.dataset.tab !== id;
+    body2.scrollTop = 0;
   }
   function layout() {
     const main = panel.querySelector("main"), card = (id) => $2(id).closest(".card");
@@ -26547,38 +26748,38 @@ ${K2.spin} vrille`);
       voiture: [evoCard, card("ch-vmax"), flyCard],
       monde: [card("ch-weather"), card("ch-hour"), events]
     };
-    body = el6("div", "m-pause-body");
+    body2 = el6("div", "m-pause-body");
     for (const [id] of TABS2) {
       const pane = el6("div", "m-pane");
       pane.dataset.tab = id;
       pane.append(...groups[id]);
-      body.appendChild(pane);
+      body2.appendChild(pane);
     }
-    body.querySelectorAll(".lead").forEach((p) => p.remove());
-    body.querySelectorAll(".card").forEach((c) => {
+    body2.querySelectorAll(".lead").forEach((p) => p.remove());
+    body2.querySelectorAll(".card").forEach((c) => {
       c.className = "rw-col";
     });
-    body.querySelectorAll("h2").forEach((h4) => {
+    body2.querySelectorAll("h2").forEach((h4) => {
       h4.className = "rw-section";
     });
-    body.querySelectorAll(".row").forEach((r) => {
+    body2.querySelectorAll(".row").forEach((r) => {
       r.className = "rw-tabs";
     });
-    body.querySelectorAll(".val").forEach((v) => {
+    body2.querySelectorAll(".val").forEach((v) => {
       v.className = "m-val";
     });
-    body.querySelectorAll("input[type=range]").forEach((r) => {
+    body2.querySelectorAll("input[type=range]").forEach((r) => {
       r.className = "rw-range";
     });
-    body.querySelectorAll("[data-m],[data-v],[data-h],[data-evo]").forEach((b) => {
+    body2.querySelectorAll("[data-m],[data-v],[data-h],[data-evo]").forEach((b) => {
       b.className = "rw-tab";
       b.type = "button";
     });
-    body.querySelectorAll(".rw-btn").forEach((b) => {
+    body2.querySelectorAll(".rw-btn").forEach((b) => {
       if (!b.classList.contains("rw-btn--danger")) b.classList.add("rw-btn--secondary");
       b.type = "button";
     });
-    body.querySelectorAll("label.chk").forEach((l) => {
+    body2.querySelectorAll("label.chk").forEach((l) => {
       const input = l.querySelector("input");
       input.className = "rw-switch";
       l.className = "rw-row";
@@ -26608,7 +26809,7 @@ ${K2.spin} vrille`);
     msg.setAttribute("aria-live", "polite");
     const foot = el6("div", "rw-foot");
     foot.append(close_, msg);
-    main.replaceChildren(main.querySelector("h1"), bar2, body, foot);
+    main.replaceChildren(main.querySelector("h1"), bar2, body2, foot);
     setTab("joueur");
   }
   function build2() {
@@ -26782,7 +26983,7 @@ ${K2.spin} vrille`);
     removeEventListener("keydown", onKey2, true);
     if (back && back.isConnected) back.focus({ preventScroll: true });
   }
-  var $2, fmt7, panel, built, press, TABS2, tabs, body, back;
+  var $2, fmt7, panel, built, press, TABS2, tabs, body2, back;
   var init_ui_1 = __esm({
     "games/goofy/ui/ui-1.js"() {
       init_shared();
@@ -26794,10 +26995,10 @@ ${K2.spin} vrille`);
       fmt7 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
       panel = $2("cheats");
       built = false;
-      press = (list2, b) => list2.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      press = (list3, b) => list3.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       TABS2 = [["joueur", "Joueur"], ["voiture", "Voiture"], ["monde", "Monde"]];
       tabs = [];
-      body = null;
+      body2 = null;
       back = null;
       addEventListener("goofy:mort", () => {
         if (!panel.hidden) close2();
@@ -26837,10 +27038,10 @@ ${K2.spin} vrille`);
         }
         const d = e2.key === "ArrowRight" || e2.key === "d" ? 1 : e2.key === "ArrowLeft" || e2.key === "q" ? -1 : 0;
         if (!d || a.tagName !== "BUTTON") return;
-        const row3 = [...a.parentElement.children].filter((x) => x.tagName === "BUTTON" && !x.disabled && !x.hidden);
-        if (row3.length < 2) return;
+        const row4 = [...a.parentElement.children].filter((x) => x.tagName === "BUTTON" && !x.disabled && !x.hidden);
+        if (row4.length < 2) return;
         e2.preventDefault();
-        row3[(row3.indexOf(a) + d + row3.length) % row3.length].focus();
+        row4[(row4.indexOf(a) + d + row4.length) % row4.length].focus();
       }, true);
     }
   });
@@ -27226,7 +27427,7 @@ ${K2.spin} vrille`);
     }
     const hud = host.ctx.ui.hud;
     const spdH = Math.hypot(GS.P.vx, GS.P.vz);
-    hud.set("speed", Math.round(spdH * 3.6));
+    hud.set("speed", GS.onFoot ? null : Math.round(spdH * 3.6));
     hud.set("nitro", GS.P.nit / 100);
     hud.set("cash", GS.money);
     const md = (GS.onFoot ? "\xC0 pied" : GS.flying ? "Vol" : GS.dashing ? "Turbo" : "Conduite") + (GS.cruise ? " \xB7 auto" : "");
@@ -27433,7 +27634,7 @@ ${K2.spin} vrille`);
   }
   function initBatches({ chunks: chunks2, GEO: GEO2, FAR: FAR2, CH: CH2 }) {
     const lots = /* @__PURE__ */ new Map();
-    const list2 = [];
+    const list3 = [];
     let lastSig = NaN, ax = 1e9, az = 1e9;
     function lot(kind, far, mat, need) {
       const key2 = kind + (far ? ":l" : ":p");
@@ -27457,7 +27658,7 @@ ${K2.spin} vrille`);
     }
     function fill2() {
       const P2 = GS.P, need = /* @__PURE__ */ new Map();
-      for (const [m, c] of list2) {
+      for (const [m, c] of list3) {
         const k = m.userData.kind, e2 = need.get(k) || [0, m.material];
         e2[0] += m.count;
         need.set(k, e2);
@@ -27467,7 +27668,7 @@ ${K2.spin} vrille`);
         lot(kind, false, mat, total);
         if (FAR2[kind]) lot(kind, true, mat, total);
       }
-      for (const [m, c, dd] of list2) {
+      for (const [m, c, dd] of list3) {
         const kind = m.userData.kind, src = m.instanceMatrix.array, tint2 = m.instanceColor && m.instanceColor.array;
         const n = dd >= 1 ? Math.ceil(m.count * keep(kind, dd)) : m.count;
         const ox = c.cx * CH2, oz = c.cz * CH2, near2 = lots.get(kind + ":p"), far = lots.get(kind + ":l"), lim = (NEAR_OF[kind] || NEAR) ** 2;
@@ -27494,14 +27695,14 @@ ${K2.spin} vrille`);
       }
     }
     GS.syncBatches = (ox, oz, pcx, pcz) => {
-      list2.length = 0;
+      list3.length = 0;
       let sig = 0;
       for (const c of chunks2.values()) {
         const dd = Math.max(Math.abs(c.cx - pcx), Math.abs(c.cz - pcz));
         for (const m of c.meshes) {
           if (!m.isInstancedMesh || !GEO2[m.userData.kind]) continue;
           if (c.group.visible && m.visible) {
-            list2.push([m, c, dd]);
+            list3.push([m, c, dd]);
             sig = Math.imul(sig, 31) + m.id * 8 + Math.min(dd, 7) | 0;
           }
           m.visible = false;

@@ -1,0 +1,38 @@
+{
+ "commit": "3fbb506",
+ "essais": [
+  {
+   "rampe": 0,
+   "montee_m": 2.6,
+   "allure": "lent",
+   "vitesse_avant_kmh": 34,
+   "plaque": true,
+   "vol_s": 3.6,
+   "hauteur_m": 23.7,
+   "passee": true,
+   "coince": false,
+   "recul_m": null,
+   "ecart_lateral_m": 1.8,
+   "roulis_fin_deg": 1,
+   "paye": 13,
+   "detruite": false
+  },
+  {
+   "rampe": 1,
+   "montee_m": 2.5,
+   "allure": "lent",
+   "vitesse_avant_kmh": 34,
+   "plaque": false,
+   "vol_s": 3.7,
+   "hauteur_m": 25.4,
+   "passee": true,
+   "coince": false,
+   "recul_m": null,
+   "ecart_lateral_m": -1.4,
+   "roulis_fin_deg": -1,
+   "paye": 13,
+   "detruite": false
+  }
+ ],
+ "erreurs": []
+}

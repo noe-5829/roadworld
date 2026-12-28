@@ -2,6 +2,7 @@
 // Chaque panneau est lisible des deux sens (face avant et face arrière dessinées). Un panneau tous les ~230 m le long des routes principales, du côté droit.
 import { template, cyl, box, lin } from './builder.js';
 import { heightAt } from './terrain.js';
+import { viewpointNear } from './viewpoints.js';
 import { SEA } from './shape.js';
 import { hash2 } from './noise.js';
 import { roadX, roadZ, isHwy, settlementNear, nearestRoad, S, HWY_HALF } from './roads.js';
@@ -71,8 +72,6 @@ const arrowSign = () => template((b) => {
 });
 
 let T = null;
-/** Les gabarits de panneaux (pour les tests et pour un autre décor). */
-export const signTemplates = () => tpl();
 const tpl = () => T || (T = { s30: speedSign(30), s50: speedSign(50), s70: speedSign(70), s90: speedSign(90), curve: curveSign(), stop: stopSign(), village: villageSign(), arrow: arrowSign() });
 const SPACING = 230;
 
@@ -82,7 +81,7 @@ export function roadsideSigns(env) {
   const put = (name, x, z, yaw) => {
     if (x < x0 || x >= x0 + cell || z < z0 || z >= z0 + cell) return;
     const y = heightAt(x, z);
-    if (y < SEA + 0.6 || settlementNear(x, z)) return;
+    if (y < SEA + 0.6 || settlementNear(x, z) || viewpointNear(x, z, 17)) return;
     b.add(M[name], x - x0, y - 0.05, z - z0, yaw);
   };
   const along = (vertical, idx) => {

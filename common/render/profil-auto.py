@@ -3,6 +3,8 @@
 Usage, depuis la racine :  python3 common/render/profil-auto.py          → compare à common/render/profil-reference.json, code 1 si régression
                            python3 common/render/profil-auto.py --ref    → (ré)écrit la référence après un changement voulu
 Compte les objets visibles de la scène (pas renderer.info). Math.random est fixé pour rendre le monde reproductible.
+                           … --palier low|medium|high → même chose à un palier de qualité donné (référence séparée par palier).
+Sans --palier, le jeu choisit lui-même : sur une machine sans carte graphique (CI), c'est « low », PAS ce que voit un M1.
 Ne mesure PAS la fluidité : seulement le volume de géométrie, au point de départ de chaque jeu."""
 import sys, os, json
 ICI = os.path.dirname(os.path.abspath(__file__)); RACINE = os.path.dirname(os.path.dirname(ICI))
@@ -28,6 +30,9 @@ JS = r"""() => {
   return out;
 }"""
 
+PALIER = sys.argv[sys.argv.index('--palier') + 1] if '--palier' in sys.argv else None
+CLE = lambda jeu: jeu + ('@' + PALIER if PALIER else '')
+
 def mesurer():
     httpd, port = smoke.start_server(); res = {}
     with sync_playwright() as p:
@@ -36,7 +41,8 @@ def mesurer():
             ctx = b.new_context(viewport=smoke.VIEW, service_workers='block'); ctx.add_init_script(GRAINE); ctx.add_init_script(smoke.INSTRUMENT)
             page = ctx.new_page(); erreurs = []; page.on('pageerror', lambda e: erreurs.append(str(e)[:200]))
             try:
-                page.goto('http://127.0.0.1:%d/%s' % (port, smoke.PAGES[jeu]), wait_until='load', timeout=60000); page.wait_for_timeout(6000)
+                url = smoke.PAGES[jeu] + ((('&' if '?' in smoke.PAGES[jeu] else '?') + 'quality=' + PALIER) if PALIER else '')
+                page.goto('http://127.0.0.1:%d/%s' % (port, url), wait_until='load', timeout=60000); page.wait_for_timeout(6000)
                 page.evaluate(smoke.START_JS); page.wait_for_timeout(8000)
                 releves = []
                 for _ in range(9):   # médiane : le trafic qui bouge fait varier un relevé isolé
@@ -57,12 +63,13 @@ def main():
         if 'erreurs' in m: print('%-7s ERREUR %s' % (jeu, m['erreurs'])); mauvais = True; continue
         ligne = '%-7s principale=%7d  ombre=%7d  objets=%4d' % (jeu, m['principale'], m['ombre'], m['objets'])
         for k in ('principale', 'ombre'):
-            a = ref.get(jeu, {}).get(k)
+            a = ref.get(CLE(jeu), {}).get(k)
             if a is None: continue
             ligne += '  Δ%s=%+d' % (k, m[k] - a)
-            if m[k] - a > max(PLANCHER, SEUIL * a) and '--ref' not in sys.argv: ligne += ' RÉGRESSION'; mauvais = True
+            seuil = 0.25 if jeu == 'libre' and PALIER in ('medium', 'high') else SEUIL   # monde dense : varie d'environ 20 % selon le chargement
+            if m[k] - a > max(PLANCHER, seuil * a) and '--ref' not in sys.argv: ligne += ' RÉGRESSION'; mauvais = True
         print(ligne)
-    if '--ref' in sys.argv and not mauvais: json.dump(res, open(ref_path, 'w'), indent=1); print('référence écrite :', ref_path)
-    elif not ref: print('pas de référence : lancer avec --ref'); mauvais = True
+    if '--ref' in sys.argv and not mauvais: ref.update({CLE(j): m for j, m in res.items()}); json.dump(ref, open(ref_path, 'w'), indent=1); print('référence écrite :', ref_path)
+    elif not any(CLE(j) in ref for j in res): print('pas de référence pour ce palier : lancer avec --ref'); mauvais = True
     sys.exit(1 if mauvais else 0)
 main()

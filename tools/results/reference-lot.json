@@ -1,0 +1,49 @@
+{
+ "commit": "f117c16",
+ "pages": {
+  "menu": {
+   "triangles": 0,
+   "appels": 0
+  },
+  "libre": {
+   "triangles": 88629,
+   "appels": 51
+  },
+  "goofy": {
+   "triangles": 419457,
+   "appels": 176
+  },
+  "arcade": {
+   "triangles": 39311,
+   "appels": 60
+  },
+  "demo": {
+   "triangles": 47521,
+   "appels": 111
+  },
+  "creatures": {
+   "triangles": 50424,
+   "appels": 45
+  },
+  "ciel": {
+   "triangles": 3709,
+   "appels": 82
+  },
+  "cascades": {
+   "triangles": 12975,
+   "appels": 26
+  },
+  "vitrine": {
+   "triangles": 0,
+   "appels": 0
+  },
+  "galerie": {
+   "triangles": 0,
+   "appels": 0
+  },
+  "cheats": {
+   "triangles": 0,
+   "appels": 0
+  }
+ }
+}

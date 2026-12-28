@@ -31,7 +31,7 @@ function buildItemsNode(o = {}) {
     clear(body);
     for (const it of items) {
       const can = !it.owned && !it.locked && cash >= (it.price || 0);
-      const status = it.owned ? 'Possédé' : it.locked ? 'Verrouillé' : (it.price ? fmt(it.price) : 'Gratuit');
+      const status = it.owned ? 'Possédé' : it.locked ? (it.note ? '' : 'Verrouillé') : (it.price ? fmt(it.price) : 'Gratuit');   // la note dit déjà pourquoi (« Rien à réparer », « Niveau 3 »)
       const priceCls = it.owned || it.locked ? 'rw-sub' : can || !it.price ? 'rw-num rw-money' : 'rw-num rw-bad';
       const btn = h('button', {
         class: 'rw-btn rw-btn--small ' + (can ? '' : 'rw-btn--secondary'),

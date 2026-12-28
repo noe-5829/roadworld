@@ -1,15 +1,41 @@
 // Relief final (relief naturel + routes + villes aplatis), pentes et couleur du sol. Fonctions pures de (x, z).
 import { lerp, ss, noise2 } from './noise.js';
 import { naturalHeight, biomeAt, SEA } from './shape.js';
-import { roadX, roadZ, nearestRoad, roadHeight, roadAllowed, settlementNear, settlementWeight, halfWidth, S } from './roads.js';
+import { roadX, roadZ, nearestRoad, roadHeight, roadAllowed, settlementAt, settlementNear, settlementWeight, halfWidth, S } from './roads.js';
 import { lin, mix } from './builder.js';
+import { cliffLift, cliffZone } from './cliffs.js';
+import { viewpointAt, flatten, gravel } from './viewpoints.js';
 
-const TALUS_MAX = 80;
+const TALUS_MAX = 200;
 const talus = (dh) => Math.min(TALUS_MAX, Math.max(26, 2.3 * Math.abs(dh)));   // pente moyenne ≤ 0,45, pointe ≈ 0,65 (33°)
+
+// Profil en long d'une route (idx, verticale ou non) à l'abscisse t. Au carrefour le plus proche la route est plate (jusqu'au bord du village,
+// sinon son aplatissement taille une marche dans la montée), puis elle rejoint la hauteur naturelle sans dépasser la pente GRADE.
+const GRADE = 0.7, joins = new Map();
+function join(vertical, idx, j) {                                          // [longueur plate, hauteur] au carrefour
+  const i = vertical ? idx : j, k = vertical ? j : idx, key = i * 100003 + k;
+  let w = joins.get(key);
+  if (w === undefined) { const s = settlementAt(i, k); joins.set(key, w = s ? [s.r1 - 10, s.h] : [9, roadHeight(i * S, k * S)]); }
+  return w;
+}
+export function roadProfile(vertical, idx, t) {
+  const n = Math.round(t / S);
+  let h = vertical ? roadHeight(roadX(idx, t), t) : roadHeight(t, roadZ(idx, t));
+  // les deux carrefours voisins comptent (une ville est plate plus loin que le milieu du tronçon) ; le plus proche en dernier : il l'emporte
+  const other = t < n * S ? -1 : 1;
+  for (const j of [n - other, n + other, n]) {
+    const [flat, h0] = join(vertical, idx, j), d = Math.abs(t - j * S) - flat;
+    if (d <= 0) { h = h0; continue; }
+    const x = h - h0, max = GRADE * d * d / (d + 15), knee = 0.75 * max;   // écart permis à cette distance du carrefour
+    if (Math.abs(x) > knee) h = h0 + Math.sign(x) * (knee + (max - knee) * Math.tanh((Math.abs(x) - knee) / (max - knee)));
+  }
+  return h;
+}
 
 /** Hauteur du sol (m) : ce que touchent les roues et les pieds. */
 export function heightAt(x, z) {
   let h = naturalHeight(x, z);
+  const swamp = BW[B_SWAMP];                                                    // poids de biome laissés par naturalHeight : pas de falaise au marais
   // Relief aplati par les routes : la plus proche route verticale (V) et la plus proche horizontale (H), chacune avec son profil en travers PLAT.
   // Près d'un carrefour les deux se mélangent, puis le carrefour devient un plateau plat (sinon la route la plus proche « gagne » et le sol
   // recouvre l'autre chaussée par endroits).
@@ -19,24 +45,27 @@ export function heightAt(x, z) {
   for (let j = jH - 1; j <= jH + 1; j++) { const c = roadZ(j, x), d = Math.abs(z - c); if (d < dH) { dH = d; jH = j; czH = c; } }
   const hwV = halfWidth(iV), hwH = halfWidth(jH);
   let kV = 0, kH = 0, hV = 0, hH = 0;
+  // falaises de bord de mer : jamais près d'une route (ni d'une ville, aplatie plus bas)
+  const lift = cliffLift(x, z, h);
+  if (lift > 0) h += lift * ss(hwV + 24, hwV + 100, dV) * ss(hwH + 24, hwH + 100, dH) * (1 - ss(0.05, 0.3, swamp));
+  // Chaque route est plate au niveau du carrefour qu'elle rejoint (roadProfile) : les deux chaussées se raccordent exactement.
   // Talus : 26 m de large au moins, davantage quand la route domine un creux (ou entaille une butte), pour ne pas faire de falaise au bord.
-  if (dV < hwV + 2 + TALUS_MAX) { hV = roadHeight(cxV, z); kV = (1 - ss(hwV + 2, hwV + 2 + talus(hV - h), dV)) * ss(0.5, 0.95, roadAllowed(cxV, z)); }
-  if (dH < hwH + 2 + TALUS_MAX) { hH = roadHeight(x, czH); kH = (1 - ss(hwH + 2, hwH + 2 + talus(hH - h), dH)) * ss(0.5, 0.95, roadAllowed(x, czH)); }
+  // La largeur se calcule sur la hauteur FINALE de la route (raccord compris), sinon le talus est trop court près des carrefours.
+  if (dV < hwV + 2 + TALUS_MAX) { hV = roadProfile(true, iV, z); kV = (1 - ss(hwV + 2, hwV + 2 + talus(hV - h), dV)) * ss(0.5, 0.95, roadAllowed(cxV, z)); }
+  if (dH < hwH + 2 + TALUS_MAX) { hH = roadProfile(false, jH, x); kH = (1 - ss(hwH + 2, hwH + 2 + talus(hH - h), dH)) * ss(0.5, 0.95, roadAllowed(x, czH)); }
   if (kV > 0 || kH > 0) {
-    // Chaque route devient un plateau de niveau « hJ » autour de chaque carrefour (hauteur du croisement) : les deux chaussées
-    // se rejoignent exactement et leur profil en travers reste plat, donc plus de sol qui recouvre la route.
-    const jx = iV * S, jz = jH * S;
-    const pV = 1 - ss(9, 40, Math.abs(z - jz)), pH = 1 - ss(9, 40, Math.abs(x - jx));
-    if ((kV > 0 && pV > 0) || (kH > 0 && pH > 0)) {
-      const hJ = roadHeight(jx, jz);
-      if (kV > 0 && pV > 0) hV = lerp(hV, hJ, pV);
-      if (kH > 0 && pH > 0) hH = lerp(hH, hJ, pH);
-    }
-    const t = kV > 0 && kH > 0 ? (kV * hV + kH * hH) / (kV + kH) : kV > 0 ? hV : hH;
+    // la route sur laquelle on est l'emporte sur le talus de l'autre (sinon sa chaussée penche)
+    const wV = kV / (1.002 - kV), wH = kH / (1.002 - kH), t = kV > 0 && kH > 0 ? (wV * hV + wH * hH) / (wV + wH) : kV > 0 ? hV : hH;
     h = lerp(h, t, 1 - (1 - kV) * (1 - kH));
   }
   const s = settlementNear(x, z);
   if (s) h = lerp(h, s.h, settlementWeight(x, z, s));
+  // aire de belvédère : au niveau de SA route (le profil suit sa pente)
+  const v = viewpointAt(x, z);
+  if (v) {
+    const k = flatten(v, x, z);
+    if (k > 0) h = lerp(h, roadProfile(v.vertical, v.idx, v.vertical ? z : x), k);
+  }
   return h;
 }
 
@@ -58,7 +87,7 @@ export function biomeOf(x, z, h = heightAt(x, z)) {
 import { BW, mixv, ss as gss, vn, B_TUNDRA, B_TAIGA, B_PLAINS, B_FOREST, B_JUNGLE, B_SAVANNA, B_DESERT, B_BADLANDS, B_SWAMP, B_BIRCH, LIFT, biomeWeights } from './relief.js';
 import { snowLine } from './shape.js';
 
-const P = { concrete: lin(0x8d9094), verge: lin(0x6f6a4d) };
+const P = { concrete: lin(0x8d9094), verge: lin(0x6f6a4d), gravel: lin(0xb3a993) };
 
 // ----- champs (blé, maïs) : grandes taches de prairie, loin des routes et des villages --------------------------------
 // Le sol est peint (visible de loin, aucun triangle en plus) ; les touffes, près du joueur, sont posées par crops.js aux mêmes endroits.
@@ -99,6 +128,8 @@ export function groundColor(x, z, h, ny, out) {
   const hotW = BW[B_DESERT] + BW[B_BADLANDS] + BW[B_SAVANNA];                       // roche
   const rock = Math.max(gss(48, 80, hg), gss(0.6, 1.6, slope)), rk = 0.8 + dn * 0.35;
   r = mixv(r, mixv(0.43, 0.6, hotW) * rk, rock); g = mixv(g, mixv(0.42, 0.45, hotW) * rk, rock); b = mixv(b, mixv(0.43, 0.35, hotW) * rk, rock);
+  const cf = h > 1 && h < 22 && slope > 0.3 ? gss(0.3, 0.55, slope) * Math.min(1, cliffZone(x, z) * 3) * (1 - gss(16, 22, h)) : 0;          // paroi de falaise : roche en strates
+  if (cf > 0) { const st = 0.86 + 0.16 * Math.sin(h * 1.7 + dn * 3) + (dn - 0.5) * 0.2; r = mixv(r, mixv(0.45, 0.62, hotW) * st, cf); g = mixv(g, mixv(0.42, 0.43, hotW) * st, cf); b = mixv(b, mixv(0.39, 0.31, hotW) * st, cf); }
   const ss0 = snowLine() - LIFT, snow = gss(ss0, ss0 + 14, hg) * (1 - gss(0.8, 1.8, slope) * 0.6);   // neige : plus basse dans les biomes froids
   r = mixv(r, 0.93, snow); g = mixv(g, 0.95, snow); b = mixv(b, 0.98, snow);
   out[0] = Math.pow(r, 2.2); out[1] = Math.pow(g, 2.2); out[2] = Math.pow(b, 2.2);   // les couleurs de Goofy étaient écrites pour un rendu sans gamma : en sRGB il faut les passer en linéaire
@@ -111,6 +142,8 @@ export function groundColor(x, z, h, ny, out) {
   }
   // abords de route : herbe usée ; villes : sol bétonné
   if (rr.d < rr.half + 3.5) { const k = 1 - ss(rr.half, rr.half + 3.5, rr.d); const a = mix(out, P.verge, k * 0.8 * roadAllowed(x, z)); out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; }
+  const gv = gravel(x, z);
+  if (gv > 0 && rr.d > rr.half) { const k = gv * ss(rr.half, rr.half + 0.8, rr.d), t = 0.9 + dn * 0.2; const a = mix(out, P.gravel, k); out[0] = a[0] * t; out[1] = a[1] * t; out[2] = a[2] * t; }
   const s = settlementNear(x, z);
   if (s) { const w2 = s.kind === 'city' ? 1 - ss(0, 30, Math.max(Math.abs(x - s.x) - 345, Math.abs(z - s.z) - 357)) : ss(s.r0, s.r0 - 30, Math.hypot(x - s.x, z - s.z)) * 0.5; const a = mix(out, P.concrete, w2); out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; }
   return out;

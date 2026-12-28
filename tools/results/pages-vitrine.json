@@ -1,17 +1,18 @@
 {
  "page": "vitrine",
  "url": "menu/vitrine.html",
- "date": "2026-12-14T11:36:19",
+ "date": "2026-12-26T03:43:48",
+ "commit": "d581af5",
  "title": "Road World · Vitrine de l'interface",
  "idle": {
-  "seconds": 6.07,
-  "rafFrames": 364,
+  "seconds": 6.13,
+  "rafFrames": 351,
   "renderFrames": 0,
   "fps": 0,
-  "rafFps": 60,
+  "rafFps": 57.2,
   "msP50": 16.7,
   "msP95": 16.7,
-  "msMax": 17,
+  "msMax": 150,
   "calls": {
    "p50": 0,
    "p95": 0,
@@ -28,18 +29,18 @@
   "audio": 0
  },
  "timing": {
-  "dom": 115,
-  "load": 117,
+  "dom": 192,
+  "load": 194,
   "first": null,
   "title": null,
-  "ready_ms": 117
+  "ready_ms": 194
  },
  "fatal": "",
- "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "keys": {
-  "seconds": 30.02,
-  "rafFrames": 1801,
+  "seconds": 3,
+  "rafFrames": 180,
   "renderFrames": 0,
   "fps": 0,
   "rafFps": 60,
@@ -81,6 +82,7 @@
   "common/ui/index.js",
   "common/ui/money.js",
   "common/ui/overlays.js",
+  "common/ui/padnav.js",
   "common/ui/panels.js",
   "common/ui/pause.js",
   "common/ui/screens.css",
@@ -92,6 +94,6 @@
   "menu/vitrine.html",
   "menu/vitrine.js"
  ],
- "seconds": 36.3,
- "browser": "158.0.8127.107"
+ "seconds": 9.4,
+ "browser": "159.0.8154.107"
 }

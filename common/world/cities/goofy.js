@@ -17,8 +17,6 @@ const WIN_LIT = [1.6, 1.35, 0.9], WIN_DARK = [0.5, 0.62, 0.8];
 const US = [-260, -180, -100, 100, 180, 260], VS = [-360, -280, -200, -120, -40, 40, 120, 200, 280, 360];
 export const CITY_HU = 360, CITY_HV = 372;
 
-const shadeC = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-
 /** Dessine la ville s (centre s.x, s.z, hauteur s.h) dans la cellule env : seuls les éléments dont le centre est dans la cellule. */
 export function goofyCity(env, s) {
   const { b, win, x0, z0, cell } = env, y = s.h;

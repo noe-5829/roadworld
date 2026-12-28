@@ -20,12 +20,6 @@ export const Y = (w, h, d, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => ({
 /** Tube qui suit une ligne brisée de points [[x,y,z],…], rayon r0 → r1 (pattes, cornes, queues…). `lo` = lowpoly seulement. */
 export const T = (pts, r0, r1, c, lo) => ({ k: 'tube', pts, r0, r1: r1 === undefined ? r0 : r1, c, lo: !!lo });
 
-/** Symétrie gauche/droite d'une liste de pièces (x → −x, rotations miroir). */
-export function mirrorX(parts) {
-  return parts.map((p) => (p.k === 'tube'
-    ? { ...p, pts: p.pts.map((q) => [-q[0], q[1], q[2]]) }
-    : { ...p, x: -p.x, ry: -(p.ry || 0), rz: -(p.rz || 0) }));
-}
 /** Décale une liste de pièces (utile pour réutiliser un motif). */
 export function shift(parts, dx, dy, dz) {
   return parts.map((p) => (p.k === 'tube'

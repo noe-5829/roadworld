@@ -165,7 +165,7 @@ export function updateHud() {
   { const gs = host.ctx.getShop; if (gs && !gs.wrapped) { const w = () => ({ ...gs(), garage: GS.garage() }); w.wrapped = true; host.ctx.getShop = w; } }      // garage (demande 12) ajouté sans toucher shop/shop.js (agent 6)
   const hud = host.ctx.ui.hud;
   const spdH = Math.hypot(GS.P.vx, GS.P.vz);
-  hud.set('speed', Math.round(spdH * 3.6));
+  hud.set('speed', GS.onFoot ? null : Math.round(spdH * 3.6));      // à pied : ni compteur ni nitro (demande de l'agent 6)
   hud.set('nitro', GS.P.nit / 100);
   hud.set('cash', GS.money);
   const md = (GS.onFoot ? 'À pied' : GS.flying ? 'Vol' : GS.dashing ? 'Turbo' : 'Conduite') + (GS.cruise ? ' · auto' : '');

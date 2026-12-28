@@ -235,13 +235,15 @@ export function createWorld(ctx, opts = {}) {
     if (geo && geo.userData.ground) geo.setDrawRange(0, geo.userData.count = done ? geo.userData.ground : geo.attributes.position.count);    // pas d'arbres lointains sous ceux de près
   }
   let farT = 0;
-  const DETAIL_MAX = 40000;
+  const DETAIL_MAX = 40000, OTHER_MAX = 40000;
   let lodNow;                                                             // distance courante : glisse vers la cible (pas de saut en tournant)
   // Au-delà de `lodDist` mètres (du bord du quart de cellule, 64 m), les arbres sont dessinés en version simplifiée ; marge de 12 m contre le clignotement.
   function treeDistance(camPos, forward) {
     const half = CELL / 2, far0 = Math.max(80, Math.min(160, vdist() * 0.22));          // bas 80 m, moyen 110 m, haut 160 m
     // forêt dense : la distance se resserre pour ne pas dépasser un budget d'arbres détaillés DEVANT la caméra (40 000 triangles en moyen)
-    const trees = [], budget = DETAIL_MAX * (far0 / 110) ** 2, fl = Math.hypot(forward.x, forward.z) || 1;
+    // et quand le reste est déjà lourd devant (village, arbres simplifiés à perte de vue), le budget baisse d'autant (au plus de moitié).
+    const trees = [], fl = Math.hypot(forward.x, forward.z) || 1;
+    let other = 0;
     streamer.forEachLoaded((obj) => {
       const lod = obj.children[0] && obj.children[0].geometry && obj.children[0].geometry.userData.lod;
       if (lod) for (let q = 0; q < 4; q++) {
@@ -250,10 +252,12 @@ export function createWorld(ctx, opts = {}) {
         const ax = x + half / 2 - camPos.x, az = z + half / 2 - camPos.z;
         const ahead = d < 8 || (ax * forward.x + az * forward.z) / fl > 0.2 * Math.hypot(ax, az);       // cône d'environ 78° de part et d'autre
         if (d <= far0 && ahead && lod.detail[q]) trees.push([d, lod.detail[q] / 3]);
+        if (ahead) other += (lod.base[q] + (d > far0 ? lod.far[q] : 0)) / 3;
       }
     });
+    const budget = Math.max(DETAIL_MAX / 2, DETAIL_MAX - Math.max(0, other - OTHER_MAX)) * (far0 / 110) ** 2;
     let goal = far0, sum = 0;
-    for (const [d, n] of trees.sort((a, b) => a[0] - b[0])) if ((sum += n) > budget) { goal = Math.max(far0 * 0.65, d - 0.5); break; }
+    for (const [d, n] of trees.sort((a, b) => a[0] - b[0])) if ((sum += n) > budget) { goal = Math.max(far0 * 0.5, d - 0.5); break; }
     const lodDist = lodNow = lodNow === undefined ? goal : lodNow + Math.max(-2, Math.min(2, goal - lodNow));
     streamer.forEachLoaded((obj) => {
       const mesh = obj.children[0], geo = mesh && mesh.geometry;

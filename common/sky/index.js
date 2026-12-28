@@ -309,7 +309,12 @@ export function createSky(ctx, opts = {}) {
         if (fy < -0.25 && e[13] > 0.5) { const t = Math.min(300, e[13] / -fy); fp.x = e[12] - e[8] * t; fp.y = 0; fp.z = e[14] - e[10] * t; }
         else { fp.x = e[12]; fp.y = e[13]; fp.z = e[14]; }
       }
-      camDist += (Math.hypot(e[12] - fp.x, e[13] - fp.y, e[14] - fp.z) - camDist) * Math.min(1, dt * 3);   // lissé : le brouillard ne saute pas
+      let reach = Math.hypot(e[12] - fp.x, e[13] - fp.y, e[14] - fp.z);
+      if (horizon && ctx.scene.fog) {                                        // en volant, la brume recule avec la hauteur au-dessus du sol (sinon le terrain chargé est entièrement noyé)
+        const room = ctx.camera.far * 0.95 - (ctx.scene.fog.far - camDist);
+        reach = Math.max(reach, Math.min(Math.max(0, horizon.altitude - 60) * 1.2, Math.max(0, room)));
+      }
+      camDist += (reach - camDist) * Math.min(1, dt * 3);   // lissé : le brouillard ne saute pas
       let flash = 0;
       if (precip) { precip.update(dt, weather.params, fp, ctx.camera, look); flash = precip.flash; }
       // arc-en-ciel : après la pluie (souvenir ≈ 60 s), quand elle cesse et que le ciel se dégage, de jour ; la géométrie le limite au soleil bas

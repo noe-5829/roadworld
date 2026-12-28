@@ -1357,7 +1357,7 @@
       clear(body);
       for (const it of items) {
         const can = !it.owned && !it.locked && cash >= (it.price || 0);
-        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? "Verrouill\xE9" : it.price ? fmt2(it.price) : "Gratuit";
+        const status = it.owned ? "Poss\xE9d\xE9" : it.locked ? it.note ? "" : "Verrouill\xE9" : it.price ? fmt2(it.price) : "Gratuit";
         const priceCls = it.owned || it.locked ? "rw-sub" : can || !it.price ? "rw-num rw-money" : "rw-num rw-bad";
         const btn = h("button", {
           class: "rw-btn rw-btn--small " + (can ? "" : "rw-btn--secondary"),
@@ -2557,7 +2557,9 @@
         jump: "Sauter",
         up: "Monter",
         down: "Descendre",
-        map: "Carte"
+        map: "Carte",
+        voler: "Voler / atterrir",
+        croisiere: "Avance sans arr\xEAt"
       };
       KEY_LABELS = { " ": "Espace", ArrowUp: "\u2191", ArrowDown: "\u2193", ArrowLeft: "\u2190", ArrowRight: "\u2192", Escape: "\xC9chap", Enter: "Entr\xE9e", Shift: "Maj", Control: "Ctrl", Tab: "Tab", Backspace: "Retour" };
       PAD_LABELS = {

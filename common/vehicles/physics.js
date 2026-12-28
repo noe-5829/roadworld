@@ -157,7 +157,8 @@ function collide(v, alt) {
 // de temps déborderait sur une falaise ou une rampe voisines)
 function groundVy(s, G, dt) {
   const sp = Math.hypot(s.vx, s.vz); if (!G || sp < 0.5) return 0;
-  const d = 0.4 / sp; return clamp((G(s.x + s.vx * d, s.z + s.vz * d) - G(s.x - s.vx * d, s.z - s.vz * d)) / (2 * d), -40, 40);
+  const d = 0.4 / sp; const k = (G(s.x + s.vx * d, s.z + s.vz * d) - G(s.x - s.vx * d, s.z - s.vz * d)) / 0.8;   // pente sur 80 cm
+  return Math.abs(k) > 1.5 ? 0 : clamp(k * sp, -40, 40);   // au-delà, c'est une paroi et non une pente : pas de catapulte
 }
 
 function vertical(v, dt, c, fx, fz, rx, rz, vf) {

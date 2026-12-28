@@ -51,4 +51,12 @@ Autour de la voiture : `min(viewDistance, 0,55 × viewDistance × vue)` borné �
 `landmarks.js` : repères visibles de loin (moulins, éoliennes, phares, clochers, châteaux d'eau). Positions tirées de la carte seule (`landmarksNear`, `landmarkAt`), pièces fixes cuites dans les cellules proches et lointaines, ailes / feux / faisceau animés par `createLandmarkLife`. Option `features.landmarks`.
 
 `seaside.js` : bord de mer (ports avec ponton praticable en voiture, plages, bateaux animés). Positions tirées de la carte seule (`seasideNear`). Option `features.seaside`.
+`check-pentes.mjs` : contrôle sans navigateur du terrain au bord des routes (`node common/world/check-pentes.mjs`, à relancer après tout changement de `terrain.js`).
+
+Profil des routes (`terrain.js`, `roadProfile`) : plates au carrefour (jusqu'au bord du village), puis pente limitée (`GRADE`) jusqu'au relief. Talus jusqu'à 200 m en montagne.
+
+`cliffs.js` : falaises de la côte. `cliffLift` relève le terrain (14 m au plus) sur les portions de côte tirées par `cliffZone`, loin des routes ; `makeCliffRocks` pose des dalles rocheuses en strates sur la pente (silhouettes simplifiées au loin). Option `features.cliffs`.
+
+`viewpoints.js` : belvédères au bord des routes, sur les points hauts avec vue (un au plus par carré de 640 m, position tirée de la carte seule : `viewpointNear`, `viewpointAt`). Aire de gravier aplatie au niveau de la route, garde-corps solide, bancs, longue-vue, table, panneau, lampe. Glissières, maisons, panneaux, lieux et repères les évitent. Option `features.viewpoints`.
+
 Piège three r128 : ne jamais partager un matériau entre des `InstancedMesh` avec et sans couleurs d'instance (`setColorAt`) : le rendu plante. Copier le matériau (`seaside.js`).

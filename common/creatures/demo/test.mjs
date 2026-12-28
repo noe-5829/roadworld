@@ -7,10 +7,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const load = (p) => import(pathToFileURL(path.join(root, p)).href);
-globalThis.self = globalThis; globalThis.window = globalThis; globalThis.MeshoptDecoder = {};
-for (const f of ['three.min.js', 'GLTFLoader.js']) vm.runInThisContext(fs.readFileSync(path.join(root, 'vendor/three', f), 'utf8'));
+globalThis.self = globalThis; globalThis.window = globalThis;
+for (const f of ['three/three.min.js', 'three/GLTFLoader.js', 'meshopt/meshopt_decoder.js']) vm.runInThisContext(fs.readFileSync(path.join(root, 'vendor', f), 'utf8'));   // les .glb sont compressés (meshopt)
+await globalThis.MeshoptDecoder.ready;
 const THREE = globalThis.THREE, RealLoader = THREE.GLTFLoader;
-THREE.GLTFLoader = function () { return { setMeshoptDecoder() {}, load(url, ok, _p, ko) { try { const b = fs.readFileSync(fileURLToPath(url)); new RealLoader().parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '', ok, ko); } catch (e) { ko(e); } } }; };
+THREE.GLTFLoader = function () { return { setMeshoptDecoder() {}, load(url, ok, _p, ko) { try { const b = fs.readFileSync(fileURLToPath(url)); const real = new RealLoader(); real.setMeshoptDecoder(globalThis.MeshoptDecoder); real.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '', ok, ko); } catch (e) { ko(e); } } }; };
 
 const C = await load('common/creatures/index.js');
 const { loadLibrary, staticDef, LIBRARY } = await load('common/creatures/glb.js');
@@ -55,6 +56,12 @@ for (const b of Object.keys(BIOMES)) for (const [kind, dinos] of [['monster', fa
 
 // 3. modèles sans squelette : pattes, maillage lointain, morsure sans bouger les pieds
 for (const id of ['lib_sheep', 'lib_pig', 'lib_llama', 'lib_zebra', 'lib_pug']) check('4 pattes ' + id, staticDef(THREE, id).limbGeos.length === 4);
+// coupe nette : aucun morceau du corps ne pend sous la hauteur des hanches (sinon des « dents » restent accrochées quand les pattes bougent)
+for (const id of ['lib_sheep', 'lib_pig', 'lib_llama', 'lib_zebra', 'lib_pug']) {
+  const d = staticDef(THREE, id), hip = Math.min(...d.def.limbs.map((l) => l.pivot[1])), p = d.geo.attributes.position.array; let under = 0;
+  for (let i = 1; i < p.length; i += 3) if (p[i] < hip - 0.002) under++;
+  check('coupe nette ' + id, under === 0, under + ' sommets du corps sous les hanches');
+}
 for (const id of ['lib_trex', 'lib_raptor', 'lib_triceratops', 'lib_stegosaurus', 'lib_apatosaurus', 'lib_para']) {
   const d = staticDef(THREE, id), c = C.createCreature(id, { THREE, lod: true });
   check('lointain plus léger ' + id, c.lod1Tris > 0 && c.lod1Tris < d.tris * 0.6, `${c.lod1Tris}/${d.tris}`);

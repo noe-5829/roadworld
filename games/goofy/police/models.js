@@ -1,18 +1,15 @@
 // Véhicules de police : modèles du catalogue commun (common/vehicles), fusionnés une seule fois par type.
-// Coût d'une voiture de police proche : carrosserie (1 appel), roues instanciées (1), 2 gyrophares, inscription, 2 halos = 7.
+// Coût d'une voiture de police proche : carrosserie, roues instanciées, gyrophares, un halo, plus l'inscription à moins de 40 m = 5.
 // Au-delà de LOD_FAR mètres : deux boîtes (24 triangles, 1 appel).
 import { createVehicle, preloadVehicles } from '../../../common/vehicles/index.js';
 import { host } from '../engine/shared.js';
 import { scene, useEnv } from '../render/render-1.js';
 import { TYPES } from './units.js';
 
-const LOD_FAR = 75, SHADOW_NEAR = 60, WHEEL_NEAR = 70;
+const LOD_FAR = 75, SHADOW_NEAR = 60, WHEEL_NEAR = 70, DECAL_NEAR = 40;
 const bodyMat = useEnv(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.28 }), 0.6);
 const farMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
-// gyrophares : deux matériaux partagés, police.js les fait alterner
-export const barRed = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.03, 0.02) });
-export const barBlue = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.03, 0.16, 1) });
 const haloTex = (() => {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
   const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -25,7 +22,26 @@ export const haloRed = haloMat(new THREE.Color(1, 0.012, 0.006));
 export const haloBlue = haloMat(new THREE.Color(0.02, 0.1, 1));
 const barBase = new THREE.BoxGeometry(1.22, 0.08, 0.36);
 const barBaseMat = new THREE.MeshLambertMaterial({ color: 0x0c0d0f });
-const lampGeo = new THREE.BoxGeometry(0.52, 0.13, 0.3);
+// les deux gyrophares tiennent dans un seul maillage partagé ; on alterne ses couleurs (un appel par voiture au lieu de deux)
+const barMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+const barGeo = (() => {
+  const pos = [], half = [];
+  for (const x of [-0.3, 0.3]) { const g = new THREE.BoxGeometry(0.52, 0.13, 0.3).toNonIndexed(); g.translate(x, 0, 0); pos.push(...g.attributes.position.array); half.push(g.attributes.position.count); }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3));
+  out.userData.half = half[0];
+  return out;
+})();
+export function flashBar(ph) {
+  const C = barGeo.attributes.color, n = barGeo.userData.half;
+  for (let i = 0; i < C.count; i++) {
+    if (i < n) C.setXYZ(i, ph ? 1 : 0.1, ph ? 0.03 : 0.004, ph ? 0.02 : 0.004);
+    else C.setXYZ(i, ph ? 0.01 : 0.03, ph ? 0.03 : 0.16, ph ? 0.12 : 1);
+  }
+  C.needsUpdate = true;
+}
+flashBar(1);
 
 const decalMat = (() => {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
@@ -155,11 +171,10 @@ export function makeCar(type) {
     const pivot = new THREE.Group(); pivot.position.set(...p.pos); pivot.add(new THREE.Mesh(p.geo, bodyMat)); near.add(pivot);
     m.pieces.push({ name: p.name, spin: p.spin, pivot });
   }
-  if (B.decal) near.add(new THREE.Mesh(B.decal, decalMat));
+  if (B.decal) near.add(m.decal = new THREE.Mesh(B.decal, decalMat));
   if (T.bar) {
     const by = B.top + 0.02, bz = 0.2;
-    const l = new THREE.Mesh(lampGeo, barRed); l.position.set(-0.3, by + 0.09, bz); near.add(l);
-    const r = new THREE.Mesh(lampGeo, barBlue); r.position.set(0.3, by + 0.09, bz); near.add(r);
+    const bar = new THREE.Mesh(barGeo, barMat); bar.position.set(0, by + 0.09, bz); near.add(bar);
     const hr = new THREE.Sprite(haloRed), hb = new THREE.Sprite(haloBlue);
     hr.position.set(-0.3, by + 0.2, bz); hb.position.set(0.3, by + 0.2, bz); hr.visible = hb.visible = false;
     g.add(hr, hb); m.halo = [hr, hb];
@@ -175,6 +190,7 @@ export function carLod(m, dist, speed, dt) {
   m.near.visible = !far; m.far.visible = far;
   m.body.castShadow = dist < SHADOW_NEAR;
   m.g.visible = dist < 640;
+  if (m.decal) m.decal.visible = dist < DECAL_NEAR;   // illisible plus loin
   if (m.wheels && dist < WHEEL_NEAR && speed > 0.2) { m.roll -= speed * dt / 0.4; placeWheels(m); }
 }
 

@@ -246,17 +246,16 @@ function bindStunts(v) {
   for (const k of ['hud', 'air', 'tracker']) { const o = stunt[k], end = o && (o.dispose || o.destroy); if (end) end.call(o); }      // le HUD a destroy(), le reste dispose()
   stunt.tracker = createStuntTracker(v, { config: 'goofy', events: ctx.events });
   stunt.air = createAirControl(v, { config: 'goofy' });
-  stunt.hud = createStuntHud(ctx, stunt.tracker);
+  stunt.hud = createStuntHud(ctx, stunt.tracker, { keys: { back: '↓ ou S', front: '↑ ou Espace+Z', roll: '← → ou Q/D', spin: 'Espace + ← →' } });      // l'aide en l'air cite aussi les flèches
   stunt.tracker.on('money', e => GS.stuntMoney && GS.stuntMoney(e.amount, e.source));
   stunt.tracker.on('land', e => GS.stuntLand && GS.stuntLand(e));
   if (GS.applyStreak) GS.applyStreak();                    // la série de cascades suit d'une voiture à l'autre
 }
-// flammes, ailes et ombre simplifiée sont créées pour chaque voiture : on les libère avec elle (sinon elles s'accumulent à chaque changement)
+// flammes et ailes sont créées pour chaque voiture : on les libère avec elle (sinon elles s'accumulent à chaque changement)
 function dropExtras(old) {
   const free = (root, mats) => root && root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (mats && o.material) o.material.dispose(); });
   for (const f of boost) { old.group.remove(f); free(f, true); }
   for (const w of wingsRig) { old.group.remove(w.pivot); free(w.pivot, true); }
-  free(old._shadowProxy, false);
 }
 GS.carIsHeli = () => !!veh && veh.kind === 'heli';
 // F dans l'hélico : près du sol et presque à l'arrêt, on le pose (sinon toggleCar demande de se poser, ce que l'hélico ne sait pas faire seul)

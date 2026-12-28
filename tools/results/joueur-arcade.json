@@ -1,0 +1,46 @@
+[
+ {
+  "style": "chasseur",
+  "commit": "d581af5",
+  "secondes_de_jeu": 200,
+  "gagne": 1451,
+  "par_minute": 435,
+  "parties_finies": 3,
+  "fois_coince": 5,
+  "sources": {
+   "onfoot/player": [
+    11,
+    11
+   ],
+   "eggs/index": [
+    1,
+    1200
+   ],
+   "missions/index": [
+    1,
+    240
+   ]
+  },
+  "erreurs": []
+ },
+ {
+  "style": "promeneur",
+  "commit": "d581af5",
+  "secondes_de_jeu": 200,
+  "gagne": 172,
+  "par_minute": 52,
+  "parties_finies": 2,
+  "fois_coince": 10,
+  "sources": {
+   "onfoot/player": [
+    12,
+    12
+   ],
+   "missions/index": [
+    1,
+    160
+   ]
+  },
+  "erreurs": []
+ }
+]

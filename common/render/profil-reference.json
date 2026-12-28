@@ -13,5 +13,35 @@
   "principale": 29653,
   "ombre": 18156,
   "objets": 54
+ },
+ "libre@medium": {
+  "principale": 493294,
+  "ombre": 8044,
+  "objets": 58
+ },
+ "goofy@medium": {
+  "principale": 138955,
+  "ombre": 21280,
+  "objets": 94
+ },
+ "arcade@medium": {
+  "principale": 11271,
+  "ombre": 18212,
+  "objets": 49
+ },
+ "libre@high": {
+  "principale": 1232013,
+  "ombre": 8628,
+  "objets": 71
+ },
+ "goofy@high": {
+  "principale": 151507,
+  "ombre": 25440,
+  "objets": 100
+ },
+ "arcade@high": {
+  "principale": 11493,
+  "ombre": 18494,
+  "objets": 48
  }
 }

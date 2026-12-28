@@ -1,5 +1,7 @@
 // Construction d'une cellule du monde (128 m) : relief, routes, tremplins, villes, monuments, végétation → UNE géométrie.
 import { FADE_STEPS } from './lod-fade.js';
+import { makeCliffRocks } from './cliffs.js';
+import { makeViewpoints } from './viewpoints.js';
 import { heightAt, groundColor } from './terrain.js';
 import { biomeAt, SEA } from './shape.js';
 import { MeshBuilder, wedge, lin, shade } from './builder.js';
@@ -68,6 +70,8 @@ export function createCellBuilder(ctx, deps) {
     // repères (moulins, phares, clochers…) : posés d'abord, leur emprise écarte ensuite arbres, fermes et bottes
     if (F.landmarks !== false && !deps.far) makeLandmarks(env);
     if (F.seaside !== false && !deps.far) makeSeaside(env);                      // ports et plages
+    if (F.cliffs !== false && !deps.far) makeCliffRocks(env, env.floor);
+    if (F.viewpoints !== false && !deps.far) makeViewpoints(env, env.floor);
     yield;
     // 3) routes
     roads(b, x0, z0, (lx, lz) => meshAt(H, M, STEP, lx, lz));
@@ -79,6 +83,7 @@ export function createCellBuilder(ctx, deps) {
     if (!deps.far) { env.vf = [0, 1, 2, 3].map(() => new MeshBuilder(2048)); env.vl = [0, 1, 2, 3].map(() => new MeshBuilder(256)); }   // par quarts : arbres et bâtiments
     if (F.landmarks !== false && deps.far && F.silhouettes) makeLandmarks({ ...env, b: env.deco, boxes: null });
     if (F.seaside !== false && deps.far && F.silhouettes) makeSeaside({ ...env, b: env.deco, boxes: null, circles: null });
+    if (F.cliffs !== false && deps.far && F.silhouettes) makeCliffRocks({ ...env, b: env.deco, circles: null }, env.floor);
     if (F.houses !== false && !deps.far && F.villages) roadsideHouses(env);
     if (F.houses !== false && deps.far && F.silhouettes) roadsideHouses({ ...env, b: env.deco, M: farModels(env.M) });
     // 5) villes, villages, sites, décor du jeu (hooks.decorate)

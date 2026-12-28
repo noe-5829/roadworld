@@ -31,13 +31,6 @@ export function fbm(x, z, seed = 0, oct = 4) {
   return s / n;
 }
 
-/** Crêtes (montagnes) : 0..1, arêtes vives. */
-export function ridged(x, z, seed = 0, oct = 4) {
-  let s = 0, a = 0.5, n = 0;
-  for (let i = 0; i < oct; i++) { const r = 1 - Math.abs(noise2(x, z, seed + i * 31) * 2 - 1); s += a * r * r; n += a; x = x * 2.1 + 3.1; z = z * 2.1 + 7.9; a *= 0.5; }
-  return s / n;
-}
-
 /** Petit générateur pseudo-aléatoire (mulberry32), pour les choix par cellule. */
 export function rng(seed) {
   let t = seed >>> 0;

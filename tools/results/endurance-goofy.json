@@ -1,0 +1,135 @@
+{
+ "jeu": "goofy",
+ "commit": "d581af5",
+ "epaves": 4,
+ "fois_coince": 0,
+ "fois_fige": 0,
+ "erreurs": [],
+ "assez_long": false,
+ "alertes": [
+  "textures : 34 → 64"
+ ],
+ "releves": [
+  {
+   "geometries": 141,
+   "textures": 9,
+   "programmes": 64,
+   "objets": 1595,
+   "t_s": 20,
+   "km": 1.2,
+   "memoire_mo": 15.1,
+   "noeuds": 1052,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 137,
+   "textures": 12,
+   "programmes": 64,
+   "objets": 1089,
+   "t_s": 40,
+   "km": 3.4,
+   "memoire_mo": 15.4,
+   "noeuds": 1052,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 162,
+   "textures": 27,
+   "programmes": 64,
+   "objets": 1496,
+   "t_s": 60,
+   "km": 4.8,
+   "memoire_mo": 16.9,
+   "noeuds": 1055,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 164,
+   "textures": 34,
+   "programmes": 64,
+   "objets": 1112,
+   "t_s": 80,
+   "km": 6.7,
+   "memoire_mo": 16.1,
+   "noeuds": 1057,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 205,
+   "textures": 36,
+   "programmes": 64,
+   "objets": 1631,
+   "t_s": 100,
+   "km": 7.6,
+   "memoire_mo": 18.0,
+   "noeuds": 1058,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 214,
+   "textures": 46,
+   "programmes": 64,
+   "objets": 1528,
+   "t_s": 120,
+   "km": 8.9,
+   "memoire_mo": 18.5,
+   "noeuds": 1056,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 206,
+   "textures": 48,
+   "programmes": 64,
+   "objets": 1363,
+   "t_s": 140,
+   "km": 10.2,
+   "memoire_mo": 17.9,
+   "noeuds": 1056,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 197,
+   "textures": 48,
+   "programmes": 64,
+   "objets": 1425,
+   "t_s": 160,
+   "km": 12.0,
+   "memoire_mo": 17.9,
+   "noeuds": 1056,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 205,
+   "textures": 58,
+   "programmes": 64,
+   "objets": 1158,
+   "t_s": 180,
+   "km": 14.5,
+   "memoire_mo": 17.7,
+   "noeuds": 1057,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 201,
+   "textures": 64,
+   "programmes": 64,
+   "objets": 1296,
+   "t_s": 200,
+   "km": 16.8,
+   "memoire_mo": 18.1,
+   "noeuds": 1057,
+   "ecouteurs": 46
+  },
+  {
+   "geometries": 224,
+   "textures": 64,
+   "programmes": 64,
+   "objets": 1029,
+   "t_s": 220,
+   "km": 18.2,
+   "memoire_mo": 18.4,
+   "noeuds": 1057,
+   "ecouteurs": 46
+  }
+ ]
+}

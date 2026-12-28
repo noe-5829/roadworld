@@ -144,6 +144,12 @@
 <link rel="modulepreload" href="screens/dest.js">
 <!-- preload:end -->
 <link rel="stylesheet" href="../../common/ui/base.css">
+<style>
+  /* Affiché dès la première image, avant les modules ; disparaît quand le noyau ajoute le canvas dans #app. */
+  body { background: var(--rw-menu-bg); }
+  #app:empty { display: flex; align-items: center; justify-content: center; }
+  #app:empty::after { content: "Chargement…"; color: var(--rw-ink); font-size: calc(var(--u) * 3); }
+</style>
 <link rel="stylesheet" href="./screens/arcade.css">
 </head>
 <body data-theme="arcade">

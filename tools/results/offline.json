@@ -1,5 +1,5 @@
 {
- "date": "2026-12-14T05:11:12",
+ "date": "2026-12-27T22:22:23",
  "pages": [
   {
    "page": "menu",
@@ -8,13 +8,13 @@
    "title": "Road World",
    "final_url": "/index.html",
    "stats": {
-    "seconds": 6.13,
-    "rafFrames": 364,
+    "seconds": 6.12,
+    "rafFrames": 363,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 59.4,
+    "rafFps": 59.3,
     "msP50": 16.7,
-    "msP95": 16.8,
+    "msP95": 16.7,
     "msMax": 83,
     "calls": {
      "p50": 0,
@@ -35,7 +35,7 @@
    "controlled": true,
    "right_page": true,
    "errors": [],
-   "loaded": 32
+   "loaded": 62
   },
   {
    "page": "libre",
@@ -44,30 +44,30 @@
    "title": "Road World · Libre",
    "final_url": "/games/libre/",
    "stats": {
-    "seconds": 7.73,
-    "rafFrames": 106,
-    "renderFrames": 36,
-    "fps": 4.7,
-    "rafFps": 13.7,
+    "seconds": 9.05,
+    "rafFrames": 98,
+    "renderFrames": 34,
+    "fps": 3.8,
+    "rafFps": 10.8,
     "msP50": 16.7,
-    "msP95": 233.3,
-    "msMax": 2433,
+    "msP95": 333.4,
+    "msMax": 2850,
     "calls": {
-     "p50": 39,
-     "p95": 42,
-     "max": 42
+     "p50": 41,
+     "p95": 45,
+     "max": 53
     },
     "tris": {
-     "p50": 72825,
-     "p95": 76629,
-     "max": 76629
+     "p50": 21679,
+     "p95": 38822,
+     "max": 38822
     },
     "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 43,
-    "textures": 7,
-    "programs": 17,
+    "geometries": 57,
+    "textures": 8,
+    "programs": 25,
     "pixelRatio": 0.9,
     "size": [
      720,
@@ -80,30 +80,30 @@
    "right_page": true,
    "started_via": "Jouer",
    "jeu": {
-    "seconds": 20.22,
-    "rafFrames": 23,
-    "renderFrames": 23,
-    "fps": 1.1,
-    "rafFps": 1.1,
-    "msP50": 583.4,
-    "msP95": 3099.9,
-    "msMax": 3233,
+    "seconds": 20.72,
+    "rafFrames": 30,
+    "renderFrames": 30,
+    "fps": 1.4,
+    "rafFps": 1.4,
+    "msP50": 566.7,
+    "msP95": 1166.6,
+    "msMax": 4217,
     "calls": {
-     "p50": 44,
-     "p95": 46,
-     "max": 46
+     "p50": 57,
+     "p95": 62,
+     "max": 62
     },
     "tris": {
-     "p50": 84659,
-     "p95": 90003,
-     "max": 93333
+     "p50": 43269,
+     "p95": 44663,
+     "max": 44693
     },
     "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 50,
-    "textures": 10,
-    "programs": 19,
+    "geometries": 69,
+    "textures": 8,
+    "programs": 27,
     "pixelRatio": 0.8,
     "size": [
      640,
@@ -113,39 +113,39 @@
    },
    "fatal_jeu": "",
    "errors": [],
-   "loaded": 254
+   "loaded": 364
   },
   {
    "page": "goofy",
    "url": "games/goofy/",
    "precached": true,
-   "title": "Road World · Goofy",
+   "title": "Road World · Chaos Road",
    "final_url": "/games/goofy/",
    "stats": {
-    "seconds": 6.12,
-    "rafFrames": 41,
+    "seconds": 6.1,
+    "rafFrames": 48,
     "renderFrames": 1,
     "fps": 0.2,
-    "rafFps": 6.7,
+    "rafFps": 7.9,
     "msP50": 16.7,
-    "msP95": 66.7,
-    "msMax": 3550,
+    "msP95": 350,
+    "msMax": 3183,
     "calls": {
-     "p50": 979,
-     "p95": 979,
-     "max": 979
+     "p50": 946,
+     "p95": 946,
+     "max": 946
     },
     "tris": {
-     "p50": 2477920,
-     "p95": 2477920,
-     "max": 2477920
+     "p50": 2439077,
+     "p95": 2439077,
+     "max": 2439077
     },
-    "points": 800,
+    "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 155,
-    "textures": 4,
-    "programs": 28,
+    "geometries": 132,
+    "textures": 5,
+    "programs": 65,
     "pixelRatio": 1,
     "size": [
      800,
@@ -158,40 +158,40 @@
    "right_page": true,
    "started_via": "Jouer",
    "jeu": {
-    "seconds": 21.25,
-    "rafFrames": 18,
-    "renderFrames": 18,
-    "fps": 0.8,
-    "rafFps": 0.8,
-    "msP50": 1150,
-    "msP95": 2366.5,
-    "msMax": 2367,
+    "seconds": 20.28,
+    "rafFrames": 31,
+    "renderFrames": 31,
+    "fps": 1.5,
+    "rafFps": 1.5,
+    "msP50": 566.6,
+    "msP95": 1683.3,
+    "msMax": 1717,
     "calls": {
-     "p50": 179,
-     "p95": 181,
-     "max": 181
+     "p50": 69,
+     "p95": 72,
+     "max": 72
     },
     "tris": {
-     "p50": 320454,
-     "p95": 330324,
-     "max": 330324
+     "p50": 119003,
+     "p95": 128881,
+     "max": 128881
     },
-    "points": 800,
+    "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 145,
-    "textures": 8,
-    "programs": 30,
-    "pixelRatio": 0.9,
+    "geometries": 130,
+    "textures": 11,
+    "programs": 66,
+    "pixelRatio": 0.8,
     "size": [
-     720,
-     405
+     640,
+     360
     ],
     "audio": 0
    },
    "fatal_jeu": "",
    "errors": [],
-   "loaded": 135
+   "loaded": 197
   },
   {
    "page": "arcade",
@@ -200,23 +200,23 @@
    "title": "Road World · Arcade",
    "final_url": "/games/arcade/",
    "stats": {
-    "seconds": 6.23,
-    "rafFrames": 128,
-    "renderFrames": 76,
-    "fps": 12.2,
-    "rafFps": 20.5,
+    "seconds": 6.13,
+    "rafFrames": 99,
+    "renderFrames": 91,
+    "fps": 14.8,
+    "rafFps": 16.1,
     "msP50": 16.7,
-    "msP95": 133.3,
-    "msMax": 1367,
+    "msP95": 233.4,
+    "msMax": 983,
     "calls": {
-     "p50": 41,
-     "p95": 43,
-     "max": 44
+     "p50": 43,
+     "p95": 46,
+     "max": 46
     },
     "tris": {
-     "p50": 17315,
-     "p95": 18587,
-     "max": 19073
+     "p50": 17437,
+     "p95": 19045,
+     "max": 19225
     },
     "points": 0,
     "lines": 0,
@@ -236,30 +236,30 @@
    "right_page": true,
    "started_via": "Jouer",
    "jeu": {
-    "seconds": 24.68,
-    "rafFrames": 148,
-    "renderFrames": 148,
-    "fps": 6,
-    "rafFps": 6,
-    "msP50": 16.7,
-    "msP95": 483.3,
-    "msMax": 4800,
+    "seconds": 23.47,
+    "rafFrames": 161,
+    "renderFrames": 161,
+    "fps": 6.9,
+    "rafFps": 6.9,
+    "msP50": 116.7,
+    "msP95": 250.1,
+    "msMax": 2883,
     "calls": {
-     "p50": 59,
-     "p95": 70,
-     "max": 70
+     "p50": 74,
+     "p95": 81,
+     "max": 83
     },
     "tris": {
-     "p50": 39155,
-     "p95": 44405,
-     "max": 44441
+     "p50": 42929,
+     "p95": 43631,
+     "max": 44235
     },
     "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 62,
+    "geometries": 73,
     "textures": 3,
-    "programs": 11,
+    "programs": 12,
     "pixelRatio": 0.6000000000000001,
     "size": [
      480,
@@ -269,7 +269,7 @@
    },
    "fatal_jeu": "",
    "errors": [],
-   "loaded": 142
+   "loaded": 160
   },
   {
    "page": "demo",
@@ -278,14 +278,14 @@
    "title": "Road World",
    "final_url": "/common/vehicles/demo/",
    "stats": {
-    "seconds": 6.03,
-    "rafFrames": 362,
+    "seconds": 6.08,
+    "rafFrames": 364,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 60,
+    "rafFps": 59.8,
     "msP50": 16.7,
-    "msP95": 16.7,
-    "msMax": 17,
+    "msP95": 16.8,
+    "msMax": 33,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -307,19 +307,73 @@
    "errors": [
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/common/ui/base.css:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/assets/fonts/Silkscreen-Regular.woff2:0]",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/common/ui/base.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/menu.css:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/decor/arbre-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/decor/arbre-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/decor/buisson.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/decor/rocher.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/decor/grange.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/decor/silo.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/decor/voiture-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/icon/decor/voiture-2.png:0]",
      "count": 1,
      "phase": "chargement"
     },
@@ -349,19 +403,7 @@
     },
     {
      "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/menu/menu.js:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/vehicles/demo/offline.js:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
-     "msg": "common/vehicles/demo/common/ui/base.css → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -373,7 +415,67 @@
     },
     {
      "type": "http",
+     "msg": "common/vehicles/demo/common/ui/base.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
      "msg": "common/vehicles/demo/menu/menu.css → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/vehicles/demo/menu/icon/decor/arbre-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/vehicles/demo/menu/icon/decor/arbre-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/vehicles/demo/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/vehicles/demo/menu/icon/decor/buisson.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/vehicles/demo/menu/icon/decor/rocher.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/vehicles/demo/menu/icon/decor/grange.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/vehicles/demo/menu/icon/decor/silo.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/vehicles/demo/menu/icon/decor/voiture-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/vehicles/demo/menu/icon/decor/voiture-2.png → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -403,25 +505,19 @@
     },
     {
      "type": "http",
-     "msg": "common/vehicles/demo/menu/menu.js → 503",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
      "msg": "common/vehicles/demo/offline.js → 503",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "requestfailed",
-     "msg": "common/vehicles/demo/common/ui/base.css (net::ERR_ABORTED)",
+     "msg": "common/vehicles/demo/assets/fonts/Silkscreen-Regular.woff2 (net::ERR_ABORTED)",
      "count": 1,
      "phase": "chargement"
     },
     {
      "type": "requestfailed",
-     "msg": "common/vehicles/demo/assets/fonts/Silkscreen-Regular.woff2 (net::ERR_ABORTED)",
+     "msg": "common/vehicles/demo/common/ui/base.css (net::ERR_ABORTED)",
      "count": 1,
      "phase": "chargement"
     },
@@ -444,7 +540,7 @@
      "phase": "chargement"
     }
    ],
-   "loaded": 10
+   "loaded": 18
   },
   {
    "page": "creatures",
@@ -453,8 +549,8 @@
    "title": "Road World",
    "final_url": "/common/creatures/demo/",
    "stats": {
-    "seconds": 6.03,
-    "rafFrames": 362,
+    "seconds": 6.07,
+    "rafFrames": 364,
     "renderFrames": 0,
     "fps": 0,
     "rafFps": 60,
@@ -500,6 +596,60 @@
     },
     {
      "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/decor/arbre-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/decor/arbre-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/decor/buisson.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/decor/rocher.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/decor/grange.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/decor/silo.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/decor/voiture-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/decor/voiture-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/logo.svg:0]",
      "count": 1,
      "phase": "chargement"
@@ -519,12 +669,6 @@
     {
      "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/icon/tile-arcade.svg:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/creatures/demo/menu/menu.js:0]",
      "count": 1,
      "phase": "chargement"
     },
@@ -554,6 +698,60 @@
     },
     {
      "type": "http",
+     "msg": "common/creatures/demo/menu/icon/decor/arbre-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/creatures/demo/menu/icon/decor/arbre-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/creatures/demo/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/creatures/demo/menu/icon/decor/buisson.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/creatures/demo/menu/icon/decor/rocher.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/creatures/demo/menu/icon/decor/grange.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/creatures/demo/menu/icon/decor/silo.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/creatures/demo/menu/icon/decor/voiture-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/creatures/demo/menu/icon/decor/voiture-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
      "msg": "common/creatures/demo/menu/icon/logo.svg → 503",
      "count": 1,
      "phase": "chargement"
@@ -573,12 +771,6 @@
     {
      "type": "http",
      "msg": "common/creatures/demo/menu/icon/tile-arcade.svg → 503",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
-     "msg": "common/creatures/demo/menu/menu.js → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -619,7 +811,7 @@
      "phase": "chargement"
     }
    ],
-   "loaded": 10
+   "loaded": 18
   },
   {
    "page": "ciel",
@@ -675,6 +867,60 @@
     },
     {
      "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/decor/arbre-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/decor/arbre-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/decor/buisson.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/decor/rocher.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/decor/grange.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/decor/silo.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/decor/voiture-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/decor/voiture-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/logo.svg:0]",
      "count": 1,
      "phase": "chargement"
@@ -688,12 +934,6 @@
     {
      "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/icon/tile-goofy.svg:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/sky/demo/menu/menu.js:0]",
      "count": 1,
      "phase": "chargement"
     },
@@ -729,6 +969,60 @@
     },
     {
      "type": "http",
+     "msg": "common/sky/demo/menu/icon/decor/arbre-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/decor/arbre-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/decor/buisson.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/decor/rocher.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/decor/grange.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/decor/silo.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/decor/voiture-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/sky/demo/menu/icon/decor/voiture-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
      "msg": "common/sky/demo/menu/icon/logo.svg → 503",
      "count": 1,
      "phase": "chargement"
@@ -742,12 +1036,6 @@
     {
      "type": "http",
      "msg": "common/sky/demo/menu/icon/tile-goofy.svg → 503",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
-     "msg": "common/sky/demo/menu/menu.js → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -794,7 +1082,7 @@
      "phase": "chargement"
     }
    ],
-   "loaded": 10
+   "loaded": 18
   },
   {
    "page": "cascades",
@@ -803,8 +1091,8 @@
    "title": "Road World",
    "final_url": "/common/stunts/demo/",
    "stats": {
-    "seconds": 6.03,
-    "rafFrames": 362,
+    "seconds": 6.07,
+    "rafFrames": 364,
     "renderFrames": 0,
     "fps": 0,
     "rafFps": 60,
@@ -850,6 +1138,60 @@
     },
     {
      "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/decor/arbre-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/decor/arbre-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/decor/buisson.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/decor/rocher.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/decor/grange.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/decor/silo.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/decor/voiture-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/decor/voiture-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/logo.svg:0]",
      "count": 1,
      "phase": "chargement"
@@ -869,12 +1211,6 @@
     {
      "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/icon/tile-arcade.svg:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [common/stunts/demo/menu/menu.js:0]",
      "count": 1,
      "phase": "chargement"
     },
@@ -904,6 +1240,60 @@
     },
     {
      "type": "http",
+     "msg": "common/stunts/demo/menu/icon/decor/arbre-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/decor/arbre-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/decor/buisson.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/decor/rocher.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/decor/grange.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/decor/silo.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/decor/voiture-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "common/stunts/demo/menu/icon/decor/voiture-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
      "msg": "common/stunts/demo/menu/icon/logo.svg → 503",
      "count": 1,
      "phase": "chargement"
@@ -923,12 +1313,6 @@
     {
      "type": "http",
      "msg": "common/stunts/demo/menu/icon/tile-arcade.svg → 503",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
-     "msg": "common/stunts/demo/menu/menu.js → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -969,7 +1353,7 @@
      "phase": "chargement"
     }
    ],
-   "loaded": 10
+   "loaded": 18
   },
   {
    "page": "vitrine",
@@ -978,8 +1362,8 @@
    "title": "Road World",
    "final_url": "/menu/vitrine.html",
    "stats": {
-    "seconds": 6.02,
-    "rafFrames": 361,
+    "seconds": 6.07,
+    "rafFrames": 364,
     "renderFrames": 0,
     "fps": 0,
     "rafFps": 60,
@@ -1025,6 +1409,60 @@
     },
     {
      "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/decor/arbre-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/decor/arbre-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/decor/buisson.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/decor/rocher.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/decor/grange.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/decor/silo.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/decor/voiture-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/decor/voiture-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/logo.svg:0]",
      "count": 1,
      "phase": "chargement"
@@ -1044,12 +1482,6 @@
     {
      "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/icon/tile-arcade.svg:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [menu/menu/menu.js:0]",
      "count": 1,
      "phase": "chargement"
     },
@@ -1079,6 +1511,60 @@
     },
     {
      "type": "http",
+     "msg": "menu/menu/icon/decor/arbre-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/decor/arbre-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/decor/buisson.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/decor/rocher.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/decor/grange.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/decor/silo.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/decor/voiture-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "menu/menu/icon/decor/voiture-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
      "msg": "menu/menu/icon/logo.svg → 503",
      "count": 1,
      "phase": "chargement"
@@ -1098,12 +1584,6 @@
     {
      "type": "http",
      "msg": "menu/menu/icon/tile-arcade.svg → 503",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
-     "msg": "menu/menu/menu.js → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -1144,7 +1624,7 @@
      "phase": "chargement"
     }
    ],
-   "loaded": 10
+   "loaded": 18
   },
   {
    "page": "galerie",
@@ -1153,14 +1633,14 @@
    "title": "Road World",
    "final_url": "/assets/models/galerie.html",
    "stats": {
-    "seconds": 6.03,
-    "rafFrames": 361,
+    "seconds": 6.05,
+    "rafFrames": 363,
     "renderFrames": 0,
     "fps": 0,
-    "rafFps": 59.8,
+    "rafFps": 60,
     "msP50": 16.7,
     "msP95": 16.8,
-    "msMax": 33,
+    "msMax": 17,
     "calls": {
      "p50": 0,
      "p95": 0,
@@ -1200,6 +1680,60 @@
     },
     {
      "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/decor/arbre-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/decor/arbre-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/menu.js:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/decor/buisson.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/decor/rocher.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/decor/grange.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/decor/silo.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/decor/voiture-1.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
+     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/decor/voiture-2.png:0]",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/logo.svg:0]",
      "count": 1,
      "phase": "chargement"
@@ -1207,12 +1741,6 @@
     {
      "type": "console.error",
      "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/icon/tile-libre.svg:0]",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "console.error",
-     "msg": "Failed to load resource: the server responded with a status of 503 ()  [assets/models/menu/menu.js:0]",
      "count": 1,
      "phase": "chargement"
     },
@@ -1254,6 +1782,60 @@
     },
     {
      "type": "http",
+     "msg": "assets/models/menu/icon/decor/arbre-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/decor/arbre-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/menu.js → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/decor/buisson.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/decor/rocher.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/decor/grange.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/decor/silo.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/decor/voiture-1.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
+     "msg": "assets/models/menu/icon/decor/voiture-2.png → 503",
+     "count": 1,
+     "phase": "chargement"
+    },
+    {
+     "type": "http",
      "msg": "assets/models/menu/icon/logo.svg → 503",
      "count": 1,
      "phase": "chargement"
@@ -1261,12 +1843,6 @@
     {
      "type": "http",
      "msg": "assets/models/menu/icon/tile-libre.svg → 503",
-     "count": 1,
-     "phase": "chargement"
-    },
-    {
-     "type": "http",
-     "msg": "assets/models/menu/menu.js → 503",
      "count": 1,
      "phase": "chargement"
     },
@@ -1319,39 +1895,39 @@
      "phase": "chargement"
     }
    ],
-   "loaded": 10
+   "loaded": 18
   },
   {
    "page": "cheats",
    "url": "games/goofy/cheats.html",
    "precached": true,
-   "title": "Road World · Goofy",
+   "title": "Road World · Chaos Road",
    "final_url": "/games/goofy/index.html?triche",
    "stats": {
-    "seconds": 6.1,
-    "rafFrames": 85,
+    "seconds": 6.08,
+    "rafFrames": 143,
     "renderFrames": 1,
     "fps": 0.2,
-    "rafFps": 13.9,
+    "rafFps": 23.5,
     "msP50": 16.7,
-    "msP95": 16.8,
-    "msMax": 3133,
+    "msP95": 83.3,
+    "msMax": 1583,
     "calls": {
-     "p50": 979,
-     "p95": 979,
-     "max": 979
+     "p50": 946,
+     "p95": 946,
+     "max": 946
     },
     "tris": {
-     "p50": 2477920,
-     "p95": 2477920,
-     "max": 2477920
+     "p50": 2439077,
+     "p95": 2439077,
+     "max": 2439077
     },
-    "points": 800,
+    "points": 0,
     "lines": 0,
     "hasRenderer": true,
-    "geometries": 155,
-    "textures": 4,
-    "programs": 28,
+    "geometries": 132,
+    "textures": 5,
+    "programs": 65,
     "pixelRatio": 1,
     "size": [
      800,
@@ -1363,20 +1939,21 @@
    "controlled": true,
    "right_page": true,
    "errors": [],
-   "loaded": 136
+   "loaded": 191
   }
  ],
  "precache": {
-  "version": "7ede046b7da0",
-  "files": 695
+  "version": "5151d1412637",
+  "files": 581
  },
  "precache_missing": [],
  "button_visible": true,
- "button_label_before": "Télécharger pour jouer hors connexion",
+ "button_label_before": "Jouer hors connexion",
  "button_label_after": "Prêt hors connexion",
- "download_seconds": 3.7,
+ "download_seconds": 2.6,
  "sw_controls": true,
- "cache_entries": 697,
+ "cache_entries": 583,
  "cache_missing": [],
- "online_errors": []
+ "online_errors": [],
+ "commit": "87a087b"
 }
