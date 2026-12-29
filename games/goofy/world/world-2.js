@@ -329,7 +329,7 @@ const _fr = new THREE.Frustum();
 const _pm = new THREE.Matrix4();
 const _sph = new THREE.Sphere();
 const SHADOW_R = 112;
-const LOD_DIST = 60;
+const LOD_DIST = 45;
 export function cullChunks(ox, oz) {
   camera.updateMatrixWorld(true);
   camera.matrixWorldInverse.copy(camera.matrixWorld).invert();

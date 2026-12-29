@@ -151,7 +151,10 @@ export const threats = createThreats({
   onEffect(ev) { if (ev.kind === 'web') { GS.webT = ev.duration; GS.webK = ev.factor; host.ctx.ui.toast('Toile d’araignée !', { kind: 'bad', duration: 1200 }); } },
   onKill(m) {                                             // récompense ; le corps reste un moment (gore), la cible, elle, disparaît tout de suite
     const i = ents.findIndex((e) => e.th === m);
-    if (i >= 0) { const E = ents[i]; ents.splice(i, 1); freeEnt(E); save.mk = (save.mk || 0) + 1; GS.addMoney(E.reward, E.name); }
+    if (i < 0) return;
+    const E = ents[i]; ents.splice(i, 1); freeEnt(E); save.mk = (save.mk || 0) + 1; GS.addMoney(E.reward, E.name);
+    if (E.dinoTag) E.dinoTag.visible = false;                                   // l'étiquette du dinosaure ne reste pas au-dessus du cadavre
+    if (m.rare) { const gain = Math.round(E.reward); setTimeout(() => host.ctx.ui.toast('Alpha vaincu : +' + gain + ' $', { kind: 'good', duration: 2600 }), 2200); }   // après un éventuel « Niveau n » : on voit qu'il paie plus
   },
 });
 const setLabel = (E) => E.label.userData.set((E.kind === 'boss' ? 'BOSS ' : 'ARAIGNÉE ') + E.hp + '/' + E.maxhp);
@@ -220,6 +223,21 @@ export function hurtEnt(E, i, dmg) {
   if (E.kind === 'boss') E.label.userData.set('BOSS ' + Math.max(0, E.hp) + '/' + E.maxhp);
   if (E.kind === 'spider') E.label.userData.set('ARAIGNÉE ' + Math.max(0, E.hp) + '/' + E.maxhp);
   if (E.hp <= 0) { killEnt(E, i); return true; }
+  return false;
+}
+// ---------- cibles des armes ----------
+// Les armes visaient seulement `ents` (monstres, boss, araignée, bêtes du module) : les animaux de animals.js (vaches, cerfs, dinosaures herbivores…)
+// ne pouvaient pas être touchés. targets() leur donne une fiche de cible ; hurtTarget() applique le coup aux deux sortes.
+const BIG_HP = { lib_para: 3, lib_triceratops: 5, lib_stegosaurus: 6, lib_apatosaurus: 9 };      // les autres bêtes : 1 (comme au choc)
+const sheet = (a) => a.tgt || (a.tgt = { kind: 'animal', a, hp: (a.glb && BIG_HP[a.glb.id]) || 1, get x() { return a.x; }, get y() { return a.y; }, get z() { return a.z; }, get r() { return Math.max(0.9, a.glb ? a.glb.info.length * 0.3 : 1) * (a.sc || 1); } });
+export function targets() { const out = ents.slice(); for (const a of animals) if (!a.dead) out.push(sheet(a)); return out; }
+export const isTarget = (E) => (E.kind === 'animal' ? !E.a.dead && animals.includes(E.a) : ents.includes(E));
+export function hurtTarget(E, dmg) {
+  if (E.kind !== 'animal') { const i = ents.indexOf(E); return i >= 0 ? hurtEnt(E, i, dmg) : false; }
+  const a = E.a; if (a.dead) return false;
+  E.hp -= dmg;
+  if (E.hp <= 0) { killAnimal(a, 20); return true; }
+  a.state = 'flee'; a.t = 5; a.tyaw = Math.atan2(-(a.x - GS.P.x), -(a.z - GS.P.z)); a.sp = 8 * (a.sc || 1);     // blessée : elle fuit le tireur
   return false;
 }
 export function updateEnts(dt) {

@@ -6,7 +6,7 @@ import { CN, missiles } from '../cannon/cannon.js';
 import { SHOP } from '../economy/economy-2.js';
 import { blood, glow, smoke, splat, updateGoofy } from '../fx/fx.js';
 import { LOOK_COP, LOOK_PLAYER, LOOK_SWAT, animatePerson, buildPerson, pedLook, personMat, setPersonLOD } from '../people/people.js';
-import { $, applyCamMode, pollInput, save, setMode, setR, showHint } from '../player/player-1.js';
+import { $, applyCamMode, pollInput, save, setMode, setR } from '../player/player-1.js';
 import { resetDamage } from '../player/player-2.js';
 import { hurtPlayer, killPlayer, paintCar } from '../player/player-3.js';
 import { step } from '../player/player-4.js';
@@ -56,7 +56,7 @@ function startGame() {
   GS.started = true;
   scene.visible = true;
   setR(GS.viewR());
-  if (!GS.carStep && !GS.evo) setTimeout(() => showHint('Ta voiture est moche ? <kbd>U</kbd> ou la boutique pour l’améliorer', 6000), 2500);
+  // (plus d'aide « U » au démarrage : on n'a pas encore de quoi ; economy/tips.js guide le débutant, une aide à la fois)
   resetDamage();
   $('start').style.display = 'none'; document.body.classList.add('playing');
   setWorldVisible(true);

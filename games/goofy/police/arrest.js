@@ -42,6 +42,7 @@ function arrest(stars) {
   GS.modalOpen = true;                              // les touches du jeu sont gelées
   if (document.exitPointerLock) document.exitPointerLock();
   jail = { foot: GS.onFoot, left: SENTENCE, bail: BAIL[Math.min(5, stars)], game: null, tried: false, hp: GS.footHp, carHp: GS.carHp };
+  if (GS.jailNote) GS.jailNote(jail.bail);                   // rechargement en cellule : la caution sera retenue (economy-3.js)
   GS.heatClear();
   box = el('div', 'rw-jail', '', document.body);
   el('h2', '', 'Tu es arrêté', box);
@@ -54,6 +55,7 @@ function arrest(stars) {
 }
 
 function release(how) {
+  if (GS.jailNote) GS.jailNote(0);
   if (!jail) return;
   const j = jail; jail = null;
   box.remove(); box = null; GS.modalOpen = false;

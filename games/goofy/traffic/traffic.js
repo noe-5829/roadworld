@@ -230,7 +230,7 @@ export function updateTraffic(dt) {
     const hf = surfaceAt(T.x + T.fx * 1.8, T.z + T.fz * 1.8), hb = surfaceAt(T.x - T.fx * 1.8, T.z - T.fz * 1.8);
     T.y = (hf + hb) / 2;
     T.pitch = Math.atan2(hf - hb, 3.6);
-    const dd = Math.hypot(T.x - GS.P.x, T.z - GS.P.z), nearC = dd < MERGE_FAR;
+    const dd = Math.hypot(T.x - GS.P.x, T.z - GS.P.z), nearC = dd < (T.g.userData.lib ? MERGE_FAR : 40);   // voitures simples : carrosserie et roues fondues dès 40 m
     if (nearC) for (const s of T.spins) s.rotation.x -= T.v * dt / 0.4;
     if (nearC !== T.wOn) { T.wOn = nearC; setTrafficFar(T, !nearC); }
     T.body.castShadow = dd < 125;

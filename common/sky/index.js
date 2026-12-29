@@ -231,6 +231,15 @@ export function createSky(ctx, opts = {}) {
     tmpCol.copy(p.hor).lerp(white, 0.55).multiplyScalar(0.25 + 0.75 * amb);
     floorCol(tmpCol, 0.20, 0.22, 0.29, 1);                          // de nuit, la pluie reste visible (faible lueur)
     pal.work(tmpCol, look.color); look.light = amb;
+    // nuit lisible (jeux à lune renforcée) : l'ambiante, presque noire, tire vers un bleu-gris, davantage quand les nuages voilent la lune ;
+    // les longues ombres de lune s'adoucissent du même coup. De jour : rien (poids 0).
+    const night = moonLightK > 1 ? 1 - daylight : 0;
+    if (night > 0.001) {
+      const bad = W.overcast;
+      pal.work(tmpCol.setRGB(0.36, 0.43, 0.60), flashLit); hemi.color.lerp(flashLit, night * (0.55 + 0.3 * bad));
+      pal.work(tmpCol.setRGB(0.20, 0.22, 0.28), flashLit); hemi.groundColor.lerp(flashLit, night * (0.45 + 0.3 * bad));
+      hemiBase = Math.max(hemiBase, night * (0.75 + 0.2 * bad));
+    }
     hemi.intensity = hemiBase;
     hemiSky.copy(hemi.color); hemiGnd.copy(hemi.groundColor);
     dirty = false;
@@ -322,7 +331,7 @@ export function createSky(ctx, opts = {}) {
       rainMem = weather.rain > 0.15 ? Math.min(1, rainMem + dt / 5) : Math.max(0, rainMem - dt / 60);
       const bow = bowForced ?? rainMem * clamp(1 - (weather.rain - 0.05) / 0.3, 0, 1) * clamp((0.75 - Wb.overcast) / 0.5, 0, 1) * daylight * (1 - weather.snow);
       U.uRainbow.value = bow;
-      if (surface) surface.update(dt, weather.rain, weather.snow, fogCol, ctx.perf.tier.viewDistance > 300 ? 0.44 * daylight * clamp(1 - Wb.overcast * 1.25, 0, 1) * clamp((Wb.cover - 0.22) / 0.2, 0, 1) : 0, Wb.cover, Wb.wind);   // sous 0,22 de couverture (grand soleil) : pas d'ombre, donc shader d'origine
+      if (surface) surface.update(dt, weather.rain, weather.snow, fogCol, ctx.perf.tier.viewDistance > 300 ? 0.44 * daylight * clamp(1 - Wb.overcast * 1.25, 0, 1) * clamp((Wb.cover - 0.22) / 0.2, 0, 1) : 0, Wb.cover, Wb.wind, daylight);   // sous 0,22 de couverture (grand soleil) : pas d'ombre, donc shader d'origine
       U.uFlash.value = flash; hemi.intensity = hemiBase + flash * 1.4;     // éclair : le ciel et le décor s'éclairent un instant
       if (flash > 0 || lastFlash > 0) {                                    // et aussi la brume, la couleur ambiante (la nuit elle est trop sombre pour que l'intensité suffise) et les montagnes
         lastFlash = flash;

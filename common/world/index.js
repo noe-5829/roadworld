@@ -9,6 +9,7 @@ import { makeGoofyTemplates } from './vegetation/goofy.js';
 import { mayHaveFarm } from './fields.js';
 import { createCrops } from './crops.js';
 import { createFadeMaterials, FADE_STEPS, FADE_MS, APPEAR_MS } from './lod-fade.js';
+import { createCitySkyline } from './city-skyline.js';
 import { createRoadworks } from './roadworks.js';
 import { createGuardrails } from './guardrails.js';
 import { createVillageLife } from './village-life.js';
@@ -78,15 +79,15 @@ export function createWorld(ctx, opts = {}) {
   world.customProgramCacheKey = () => 'world-detail';
   const windows = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   // la nuit, les fenêtres allumées (rouge du sommet > 0,9) percent le brouillard : une ville se repère de loin à ses lumières
-  const night = { value: 0 };
+  const night = { value: 0 }, eye = { value: new THREE.Vector3() };   // eye : three r128 ne fournit pas cameraPosition aux matériaux Basic
   windows.onBeforeCompile = (sh) => {
-    sh.uniforms.uNight = night;
+    sh.uniforms.uNight = night; sh.uniforms.uEye = eye;
     const fog = THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor', 'fogColor, fogFactor * (1.0 - 0.7 * uNight * step(0.9, vColor.r))');
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(position, 1.0)).xyz;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (color.b < 0.25 && uNight < 0.35) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);');   // vitres des maisons (bleu < 0,25) : la nuit seulement
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying vec3 vWp;').replace('#include <fog_fragment>', `
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nuniform vec3 uEye;\nvarying vec3 vWp;').replace('#include <fog_fragment>', `
       { // de loin (150 à 280 m), les bandes allumées deviennent des fenêtres séparées, plus chaudes, certaines éteintes
-        float far = uNight * step(0.9, vColor.r) * smoothstep(150.0, 280.0, length(vWp - cameraPosition));
+        float far = uNight * step(0.9, vColor.r) * smoothstep(150.0, 280.0, length(vWp - uEye));
         float on = step(0.4, fract(sin(dot(floor(vWp / vec3(3.5, 3.0, 3.5)), vec3(12.9898, 78.233, 37.719))) * 43758.5453));
         gl_FragColor.rgb *= mix(vec3(1.0), mix(vec3(0.1, 0.11, 0.14), vec3(1.0, 0.8, 0.46), on), far);
         float dark = step(abs(vColor.r - 0.5) + abs(vColor.g - 0.62) + abs(vColor.b - 0.8), 0.02);   // vitres éteintes (WIN_DARK) : sombres la nuit
@@ -163,6 +164,7 @@ export function createWorld(ctx, opts = {}) {
     streamer.forEachLoaded(look(false));
     farStreamer.forEachLoaded(look(true));
   }
+  const skyline = features.villages ? createCitySkyline(ctx, night, windows.color) : null;    // villes visibles avant que leurs cellules soient là
   const water = createWater(ctx);
   water.mesh.visible = features.water;
   ctx.scene.add(water.mesh);
@@ -415,6 +417,8 @@ export function createWorld(ctx, opts = {}) {
       appear(performance.now(), lastCam.n > 0);                     // instantané au départ et après une téléportation
       if ((farT -= dt) <= 0) { farT = 0.35; farStreamer.forEachLoaded((obj, cx, cz) => farFix(obj, cx, cz)); }
       water.update(camPos, time);
+      if (skyline) skyline.update(camPos, dt);
+      eye.value.copy(camPos);
       crops.update(dt, camPos, forward);
       roadworks.update(dt, camPos);
       guardrails.update(dt, camPos);

@@ -8,7 +8,8 @@ const NAMES = { mitrailleuse: 'Mitrailleuse', roquettes: 'Lance-roquettes', cano
 
 export function createArsenal(ctx, { targets, level = 1, keys = { fire: 'R', next: 'T' } } = {}) {
   const sys = weaponSystem(ctx);
-  const off = targets ? sys.addTargets(() => targets().filter(Boolean).map((v) => ({ isVehicle: true, v, x: v.state.x, y: v.state.y, z: v.state.z, h: v.dims.height }))) : null;
+  const off = targets ? sys.addTargets(() => targets().filter((v) => v && !(sys.vehicles && sys.vehicles.has(v)))   // déjà inscrits aux collisions : sinon touchés deux fois
+   .map((v) => ({ isVehicle: true, v, x: v.state.x, y: v.state.y, z: v.state.z, h: v.dims.height }))) : null;
   const el = document.createElement('div');
   el.style.cssText = 'position:fixed;left:16px;top:16px;padding:8px 12px;background:var(--rw-night,#171d26);color:var(--rw-paper,#f4f2e9);border:3px solid var(--rw-ink,#12120e);font-family:var(--rw-font-text,inherit);font-size:15px;pointer-events:none;z-index:5;display:none';
   document.body.appendChild(el);

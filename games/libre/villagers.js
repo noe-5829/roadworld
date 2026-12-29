@@ -34,14 +34,16 @@ export function createVillagers(ctx) {
     const parked = [], np = Math.min(city ? 7 : 3, maxParked - parkedCount);
     if (!picker) picker = createTrafficPicker({ originals: true });
     for (let k = 0; k < np; k++) {
-      const vertical = prnd() < 0.5, side = prnd() < 0.5 ? -1 : 1, line = city ? Math.floor(prnd() * 5 - 2) * CITY_P : 0, a = (prnd() * 2 - 1) * (city ? 200 : 45);
-      if (Math.abs(a) < 14 && line === 0) continue;                                    // pas au carrefour central
-      const along = (vertical ? s.z : s.x) + a, across = street(s, vertical, line, along) + side * (HWY_HALF - 1.1);
-      const x = vertical ? across : along, z = vertical ? along : across;
-      const bend = Math.atan((street(s, vertical, line, along + 4) - street(s, vertical, line, along - 4)) / 8);       // garée dans l'axe de la route
+      const vertical = prnd() < 0.5, side = prnd() < 0.5 ? -1 : 1, a = (prnd() * 2 - 1) * (city ? 200 : 45);
+      // les deux grandes routes serpentent : on se gare le long de leur vrai tracé (les rues à ±60 et ±120 n’en sont pas)
+      const i = Math.round(s.x / S), j = Math.round(s.z / S), bord = side * (HWY_HALF - 1.1);
+      const x = vertical ? roadX(i, s.z + a) + bord : s.x + a, z = vertical ? s.z + a : roadZ(j, s.x + a) + bord;
+      if (Math.abs(vertical ? z - roadZ(j, x) : x - roadX(i, z)) < 14) continue;          // pas au carrefour
+      if (parked.some((c) => Math.hypot(c.x - x, c.z - z) < 12)) continue;                // pas l’une dans l’autre
+      const yaw = vertical ? Math.atan2(roadX(i, z + 3) - roadX(i, z - 3), 6) : Math.atan2(6, roadZ(j, x + 3) - roadZ(j, x - 3));
       try {
         const pk = picker.next(), v = createVehicle(ctx, { model: pk.model, style: 'lowpoly', color: pk.color, physics: 'realistic', detail: 'low', collide: false });   // garées : bloquées par blocked(), hors du registre des collisions
-        v.group.position.set(x, heightAt(x, z), z); v.group.rotation.y = vertical ? bend + (prnd() < 0.5 ? 0 : Math.PI) : Math.PI / 2 - bend + (prnd() < 0.5 ? 0 : Math.PI);
+        v.group.position.set(x, heightAt(x, z), z); v.group.rotation.y = yaw + (prnd() < 0.5 ? 0 : Math.PI);
         v.setHeadlights && v.setHeadlights(false); ctx.scene.add(v.group); parked.push({ v, x, z }); parkedCount++;
       } catch (e) { break; }
     }

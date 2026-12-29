@@ -1,18 +1,18 @@
 {
  "page": "ciel",
  "url": "common/sky/demo/",
- "date": "2026-12-26T03:42:23",
- "commit": "d581af5",
+ "date": "2026-12-29T02:51:55",
+ "commit": "03b8ded",
  "title": "Road World · Démo ciel et chargement par zones",
  "idle": {
-  "seconds": 6.25,
-  "rafFrames": 88,
-  "renderFrames": 65,
-  "fps": 10.4,
-  "rafFps": 14.1,
+  "seconds": 6.52,
+  "rafFrames": 105,
+  "renderFrames": 86,
+  "fps": 13.2,
+  "rafFps": 16.1,
   "msP50": 16.7,
-  "msP95": 166.7,
-  "msMax": 3433,
+  "msP95": 100.1,
+  "msMax": 2550,
   "calls": {
    "p50": 82,
    "p95": 82,
@@ -29,53 +29,53 @@
   "geometries": 82,
   "textures": 1,
   "programs": 5,
-  "pixelRatio": 1,
+  "pixelRatio": 0.9,
   "size": [
-   800,
-   450
+   720,
+   405
   ],
   "audio": 0
  },
  "timing": {
-  "dom": 295,
-  "load": 331,
-  "first": 489,
+  "dom": 223,
+  "load": 255,
+  "first": 387,
   "title": null,
-  "ready_ms": 489
+  "ready_ms": 387
  },
  "fatal": "",
  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "started_via": null,
  "keys": {
-  "seconds": 2.88,
-  "rafFrames": 22,
-  "renderFrames": 22,
-  "fps": 7.6,
-  "rafFps": 7.6,
-  "msP50": 133.3,
-  "msP95": 250,
-  "msMax": 450,
+  "seconds": 3.05,
+  "rafFrames": 45,
+  "renderFrames": 45,
+  "fps": 14.8,
+  "rafFps": 14.8,
+  "msP50": 66.7,
+  "msP95": 133.3,
+  "msMax": 150,
   "calls": {
-   "p50": 82,
-   "p95": 85,
-   "max": 86
+   "p50": 83,
+   "p95": 87,
+   "max": 88
   },
   "tris": {
-   "p50": 3793,
-   "p95": 4125,
-   "max": 4209
+   "p50": 3869,
+   "p95": 4293,
+   "max": 4377
   },
   "points": 0,
   "lines": 0,
   "hasRenderer": true,
-  "geometries": 94,
+  "geometries": 110,
   "textures": 1,
   "programs": 5,
-  "pixelRatio": 0.8,
+  "pixelRatio": 0.6000000000000001,
   "size": [
-   640,
-   360
+   480,
+   270
   ],
   "audio": 0
  },
@@ -128,6 +128,7 @@
   "common/sky/precip.js",
   "common/sky/shadows.js",
   "common/sky/stars.js",
+  "common/sky/surface.js",
   "common/sky/weather.js",
   "common/ui/base.css",
   "common/ui/card.js",
@@ -152,8 +153,9 @@
   "common/ui/stars.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
+  "common/ui/vehicle-sheet.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 21.7,
+ "seconds": 15.9,
  "browser": "159.0.8154.107"
 }

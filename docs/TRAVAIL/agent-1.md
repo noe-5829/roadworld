@@ -236,3 +236,23 @@ Constaté en lisant (non testé) : `vehicle-world.js` relève le sol selon les t
 - `check-pentes.mjs` sur le lot 103 : marches de plusieurs mètres à certains carrefours de montagne ou de village, remblais jusqu'à 60°, chaussées penchées. Après correction : « OK » sur 3 500 m de rayon (38 500 points) ; à 7 000 m, 17 points restent sur un flanc de montagne naturel vers (-5496, 4234).
 - Causes : talus calculé sur la hauteur de route AVANT le raccord du carrefour ; talus limité à 80 m ; raccord de 31 m seulement ; aplatissement du village au milieu d'une montée.
 - `heightAt` : environ 0,9 µs de plus par appel (200 000 appels : 250 ms → 400 ms ici).
+
+## 28 déc. : arbres lointains de Libre (lot 106, tâche 1)
+- La cible (≤ 250 000 triangles au palier moyen) était déjà tenue depuis le lot 105 : au plus 126 000 sur 5 points × 4 directions (289 000 au palier haut). Les 467 000 de la demande 9-1 datent d'avant.
+- Restait la « différence visible » : sapins enneigés devenus des formes grises, pins en blocs, houppiers bruns et cubiques.
+- `models/tree-lod.js` : sapins en étages de cônes (liseré de neige gardé) ; tronc retiré du calcul de la couleur et de la forme du houppier ; largeur en x et en z séparées ; bouts resserrés ; dessous éclairci.
+- Coût : 40 à 67 triangles par arbre (avant 48 à 54), 8 à 31 en vue lointaine.
+- Capture : `docs/TRAVAIL/captures-agent-1/arbres-lointains.jpg`.
+
+## 29 déc. : routes de montagne (tâche 2)
+- Le gros défaut venait des marais : ils aplatissaient aussi les massifs, mais pas la route, qui restait sur un remblai jusqu'à 180 m de haut (V-8 vers z = 4400). `relief.js` : l'effet marais s'efface en montagne. Plus aucun écart route/relief de plus de 30 m ; `check-pentes` OK jusqu'à 7 km (les 17 points en falaise ont disparu).
+- Maisons, fermes, cabanes, ruines et tours flottaient dans les pentes (jusqu'à 2 m sous un coin) : soubassement de pierre (`footing`, `houses.js`), ruines et campements posés élément par élément.
+- Vérifié sur 4 massifs : arbres (pied), rochers, panneaux et glissières bien posés ; pas de rails en montagne (les trains restent en plaine) ; pas de ponts (décision).
+- Capture : `docs/TRAVAIL/captures-agent-1/montagne.jpg` (en haut : remblai avant / après).
+
+## 29 déc. : apparition du monde (tâche 3)
+- En volant au-dessus d'une ville, tous les immeubles surgissaient à ~500 m : le plus visible. Arbres et terrain arrivent en fondu près de la limite de chargement.
+- `city-skyline.js` (nouveau) : silhouette de chaque ville (volumes + fenêtres, ~11 000 triangles, 6 à 25 ms à construire, une par image), visible de 1 750 m quand la caméra est à plus de 60 m au-dessus de la ville ; fenêtres allumées la nuit comme les vraies.
+- L'horizon lointain (`common/sky/horizon.js`) écrit sa profondeur à ~500 m : la silhouette l'efface sur sa propre forme avant de se dessiner (2 appels par ville). Conséquence : une montagne lointaine placée devant une ville ne la cache pas.
+- Corrigé au passage (`index.js`) : three r128 ne donne pas `cameraPosition` aux matériaux Basic/Lambert ; l'effet « fenêtres séparées au loin » de nuit se mesurait depuis l'origine du monde.
+- Capture : `docs/TRAVAIL/captures-agent-1/villes-en-vol.jpg` (avant / après, jour et nuit).

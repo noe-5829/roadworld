@@ -64,6 +64,7 @@ t('conseils abîmés nettoyés', eq(migrateProgress({ tips: { car: true, x: 'oui
 // missions
 t('missions absentes → 0', migrateProgress({}, DEF).missions.done === 0);
 t('missions abîmées → 0', migrateProgress({ missions: 'x' }, DEF).missions.done === 0 && migrateProgress({ missions: { done: 7 } }, DEF).missions.done === 7);
+t('caution due absente ou abîmée → 0', migrateProgress({}, DEF).jailDue === 0 && migrateProgress({ jailDue: 'x' }, DEF).jailDue === 0 && migrateProgress({ jailDue: 600 }, DEF).jailDue === 600);
 // 7. la source n'est pas modifiée
 const src = { money: 10, step: 2 }, copy = JSON.stringify(src); migrateProgress(src, DEF);
 t('la source reste intacte', JSON.stringify(src) === copy);

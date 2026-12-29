@@ -4,16 +4,16 @@
   {
    "n": 1,
    "role": "Monde commun",
-   "livraison": "28 déc. (lot 105)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Arbres lointains de Libre (docs/requests/9-1-arbres-lointains-libre.md) (liste du lot 105)."
+   "note": "Arbres lointains, montagne, villes en vol."
   },
   {
    "n": 2,
    "role": "Cœur de Chaos Road",
-   "livraison": "28 déc. (lot 108)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Équilibrage fait ; suite : première minute de jeu."
+   "note": "Première minute et sauvegarde."
   },
   {
    "n": 3,
@@ -25,16 +25,16 @@
   {
    "n": 4,
    "role": "Testeur",
-   "livraison": "28 déc. (lot 105)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Vérifie les lots 103 à 105 (liste du lot 105)."
+   "note": "Liste terminée."
   },
   {
    "n": 5,
    "role": "Ciel, météo, lumière",
-   "livraison": "28 déc. (lot 105)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Nuit, aube, pluie, orage (liste du lot 105)."
+   "note": "Nuit et pluie lisibles."
   },
   {
    "n": 6,
@@ -46,23 +46,23 @@
   {
    "n": 7,
    "role": "Créatures",
-   "livraison": "28 déc. (lot 105)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Alphas et blessures (liste du lot 105)."
+   "note": "Alphas et tirs sur les animaux."
   },
   {
    "n": 8,
    "role": "Véhicules et physique",
-   "livraison": "28 déc. (lot 108)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Pointes et canon lourd en boutique."
+   "note": "Véhicules sous 6 000 triangles."
   },
   {
    "n": 9,
    "role": "Rendu et performance",
-   "livraison": "28 déc. (lot 108)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Palier petit PC et saccades."
+   "note": "Arbres devant la caméra, à-coups."
   },
   {
    "n": 10,
@@ -88,23 +88,23 @@
   {
    "n": 13,
    "role": "Libre",
-   "livraison": "28 déc. (lot 108)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Stations de réparation dans Libre."
+   "note": "Voitures garées ; liste terminée."
   },
   {
    "n": 14,
    "role": "Police et allègement de Chaos Road",
-   "livraison": "28 déc. (lot 108)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Arrestation à la portière ; allègement en cours."
+   "note": "Allègement en ville (en partie)."
   },
   {
    "n": 15,
    "role": "Rangement docs et assets",
-   "livraison": "28 déc. (lot 108)",
+   "livraison": "29 déc. (lot 111)",
    "etat": "à relancer",
-   "note": "Tour de qualité des docs."
+   "note": "Tour de qualité."
   },
   {
    "n": 16,

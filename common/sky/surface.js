@@ -18,6 +18,7 @@ const V_CODE = `{
 const F_DECL = `varying vec3 vRwPos;
 varying float vRwUp;
 uniform float uRwWet;
+uniform float uRwDim;
 uniform float uRwShade;
 uniform float uRwCover;
 uniform vec2 uRwDrift;
@@ -37,7 +38,7 @@ const F_COLOR = `{
     float k = smoothstep(n - 0.25, n + 0.25, uRwSnow * 1.5 - 0.25) * rwUp * (1.0 - 0.7 * road);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), k);
   }
-  diffuseColor.rgb *= 1.0 - 0.38 * uRwWet * rwUp * (1.0 - uRwSnow);
+  diffuseColor.rgb *= 1.0 - uRwDim * uRwWet * rwUp * (1.0 - uRwSnow);
 #endif
   if (uRwShade > 0.001) {                                                            // ombres des nuages : grandes taches qui glissent avec le vent
     vec2 q = vRwPos.xz * 0.0065 + uRwDrift;
@@ -62,7 +63,7 @@ if (uRwWet > 0.001) {
 
 export function createSurface(ctx) {
   const THREE = ctx.THREE;
-  const uniforms = { uRwWet: { value: 0 }, uRwSnow: { value: 0 }, uRwSky: { value: new THREE.Color() }, uRwShade: { value: 0 }, uRwCover: { value: 0 }, uRwDrift: { value: new THREE.Vector2() } };
+  const uniforms = { uRwWet: { value: 0 }, uRwDim: { value: 0.38 }, uRwSnow: { value: 0 }, uRwSky: { value: new THREE.Color() }, uRwShade: { value: 0 }, uRwCover: { value: 0 }, uRwDrift: { value: new THREE.Vector2() } };
   const done = new WeakSet(), patched = [], undo = [];
   let mode = '';                                                            // '' : shader d'origine · 'shade' : ombres de nuages seules · 'full' : pluie, neige et ombres
   // texture de bruit (graine fixe)
@@ -115,7 +116,8 @@ export function createSurface(ctx) {
     /** Force l'état (essais, captures) ; set(null) rend la main à la météo. */
     set(w, s) { forced = w == null ? null : [clamp01(w), clamp01(s || 0)]; started = false; },
     /** dt en secondes ; rain, snowing : intensités de la météo ; sky : couleur du ciel à l'horizon, en espace d'affichage. */
-    update(dt, rain, snowing, sky, shade = 0, cover = 0, wind = 0) {
+    update(dt, rain, snowing, sky, shade = 0, cover = 0, wind = 0, light = 1) {
+      uniforms.uRwDim.value = 0.06 + 0.32 * clamp01(light);                  // de nuit, le sol mouillé ne s'assombrit presque pas (on doit voir la route)
       const tw = forced ? forced[0] : clamp01(rain * 1.3), ts = forced ? forced[1] : clamp01(snowing * 1.3);
       if (!started || forced) { wet = tw; snow = ts; started = true; }
       else {

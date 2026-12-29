@@ -4634,7 +4634,7 @@ void main() {
   // common/sky/surface.js
   function createSurface(ctx2) {
     const THREE = ctx2.THREE;
-    const uniforms = { uRwWet: { value: 0 }, uRwSnow: { value: 0 }, uRwSky: { value: new THREE.Color() }, uRwShade: { value: 0 }, uRwCover: { value: 0 }, uRwDrift: { value: new THREE.Vector2() } };
+    const uniforms = { uRwWet: { value: 0 }, uRwDim: { value: 0.38 }, uRwSnow: { value: 0 }, uRwSky: { value: new THREE.Color() }, uRwShade: { value: 0 }, uRwCover: { value: 0 }, uRwDrift: { value: new THREE.Vector2() } };
     const done = /* @__PURE__ */ new WeakSet(), patched2 = [], undo = [];
     let mode = "";
     const N = 64, px = new Uint8Array(N * N * 4);
@@ -4705,7 +4705,8 @@ void main() {
         started = false;
       },
       /** dt en secondes ; rain, snowing : intensités de la météo ; sky : couleur du ciel à l'horizon, en espace d'affichage. */
-      update(dt, rain, snowing, sky2, shade2 = 0, cover = 0, wind = 0) {
+      update(dt, rain, snowing, sky2, shade2 = 0, cover = 0, wind = 0, light = 1) {
+        uniforms.uRwDim.value = 0.06 + 0.32 * clamp01(light);
         const tw = forced ? forced[0] : clamp01(rain * 1.3), ts = forced ? forced[1] : clamp01(snowing * 1.3);
         if (!started || forced) {
           wet = tw;
@@ -4751,6 +4752,7 @@ void main() {
       F_DECL = `varying vec3 vRwPos;
 varying float vRwUp;
 uniform float uRwWet;
+uniform float uRwDim;
 uniform float uRwShade;
 uniform float uRwCover;
 uniform vec2 uRwDrift;
@@ -4769,7 +4771,7 @@ float rwNoise(vec2 p) { return texture2D(uRwTex, p / 64.0).r; }
     float k = smoothstep(n - 0.25, n + 0.25, uRwSnow * 1.5 - 0.25) * rwUp * (1.0 - 0.7 * road);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), k);
   }
-  diffuseColor.rgb *= 1.0 - 0.38 * uRwWet * rwUp * (1.0 - uRwSnow);
+  diffuseColor.rgb *= 1.0 - uRwDim * uRwWet * rwUp * (1.0 - uRwSnow);
 #endif
   if (uRwShade > 0.001) {                                                            // ombres des nuages : grandes taches qui glissent avec le vent
     vec2 q = vRwPos.xz * 0.0065 + uRwDrift;
@@ -5799,6 +5801,15 @@ void main() {
       floorCol(tmpCol, 0.2, 0.22, 0.29, 1);
       pal.work(tmpCol, look.color);
       look.light = amb;
+      const night = moonLightK > 1 ? 1 - daylight : 0;
+      if (night > 1e-3) {
+        const bad = W3.overcast;
+        pal.work(tmpCol.setRGB(0.36, 0.43, 0.6), flashLit);
+        hemi.color.lerp(flashLit, night * (0.55 + 0.3 * bad));
+        pal.work(tmpCol.setRGB(0.2, 0.22, 0.28), flashLit);
+        hemi.groundColor.lerp(flashLit, night * (0.45 + 0.3 * bad));
+        hemiBase = Math.max(hemiBase, night * (0.75 + 0.2 * bad));
+      }
       hemi.intensity = hemiBase;
       hemiSky.copy(hemi.color);
       hemiGnd.copy(hemi.groundColor);
@@ -5960,7 +5971,7 @@ void main() {
         rainMem = weather.rain > 0.15 ? Math.min(1, rainMem + dt / 5) : Math.max(0, rainMem - dt / 60);
         const bow = bowForced ?? rainMem * clamp3(1 - (weather.rain - 0.05) / 0.3, 0, 1) * clamp3((0.75 - Wb.overcast) / 0.5, 0, 1) * daylight * (1 - weather.snow);
         U.uRainbow.value = bow;
-        if (surface) surface.update(dt, weather.rain, weather.snow, fogCol, ctx2.perf.tier.viewDistance > 300 ? 0.44 * daylight * clamp3(1 - Wb.overcast * 1.25, 0, 1) * clamp3((Wb.cover - 0.22) / 0.2, 0, 1) : 0, Wb.cover, Wb.wind);
+        if (surface) surface.update(dt, weather.rain, weather.snow, fogCol, ctx2.perf.tier.viewDistance > 300 ? 0.44 * daylight * clamp3(1 - Wb.overcast * 1.25, 0, 1) * clamp3((Wb.cover - 0.22) / 0.2, 0, 1) : 0, Wb.cover, Wb.wind, daylight);
         U.uFlash.value = flash;
         hemi.intensity = hemiBase + flash * 1.4;
         if (flash > 0 || lastFlash > 0) {
@@ -6462,6 +6473,12 @@ void main() {
     }
   });
 
+  // common/render/near-shrink.js
+  var init_near_shrink = __esm({
+    "common/render/near-shrink.js"() {
+    }
+  });
+
   // common/render/index.js
   var init_render = __esm({
     "common/render/index.js"() {
@@ -6476,6 +6493,7 @@ void main() {
       init_inspect();
       init_rig();
       init_proxy();
+      init_near_shrink();
     }
   });
 
@@ -9108,7 +9126,19 @@ void main() {
     }
     part.nor = out;
   }
+  function empreinte(a, h2) {
+    const u = new Uint32Array(a.buffer, a.byteOffset, a.length);
+    for (let i = 0; i < u.length; i++) h2 = Math.imul(h2 ^ u[i], 16777619);
+    return h2 >>> 0;
+  }
   function refine(part, maxLen) {
+    const cle = part.pos instanceof Float32Array && part.nor instanceof Float32Array ? maxLen + ":" + part.pos.length + ":" + empreinte(part.pos, 2166136261) + ":" + empreinte(part.nor, 84696351) : null;
+    const deja = cle && vus.get(cle);
+    if (deja) {
+      part.pos = deja[0];
+      part.nor = deja[1];
+      return part;
+    }
     const L2 = maxLen * maxLen, outP = [], outN = [], stack = [];
     const P2 = part.pos, N = part.nor;
     for (let t = P2.length / 9 - 1; t >= 0; t--) stack.push([Array.from(P2.subarray(t * 9, t * 9 + 9)), Array.from(N.subarray(t * 9, t * 9 + 9)), 0]);
@@ -9137,6 +9167,10 @@ void main() {
     }
     part.pos = Float32Array.from(outP);
     part.nor = Float32Array.from(outN);
+    if (cle) {
+      if (vus.size >= MAX_VUS) vus.delete(vus.keys().next().value);
+      vus.set(cle, [part.pos, part.nor]);
+    }
     return part;
   }
   function topAt(pts, z) {
@@ -9188,7 +9222,7 @@ void main() {
     for (const p of parts) {
       if (!p.raw) p.raw = [p.pos, p.nor];
     }
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < 14; k++) {
       let tris = 0;
       for (const p of parts) {
         p.pos = p.raw[0];
@@ -9197,14 +9231,14 @@ void main() {
         tris += p.pos.length / 9;
       }
       if (tris <= budget || fixedLen) break;
-      maxLen *= 1.14;
+      maxLen *= 1.18;
     }
     const layers = {};
     for (const name of ["paint", "fixed", "lamp"]) layers[name] = assemble(parts.filter((p) => p.layer === name), THREE);
     const plain = (name) => assemble(parts.filter((p) => p.layer === name).map((p) => ({ ...p, pos: p.raw[0], nor: p.raw[1] })), THREE);
     const lite = { paint: plain("paint"), fixed: plain("fixed") };
     const saved = layers.paint.count + layers.fixed.count - lite.paint.count - lite.fixed.count;
-    if (saved > 1500) Object.defineProperty(layers, "lite", { value: lite });
+    if (saved > 500) Object.defineProperty(layers, "lite", { value: lite });
     return layers;
   }
   function separateCoplanar(parts) {
@@ -9248,11 +9282,13 @@ void main() {
     }
     return parts;
   }
-  var DETAIL, BUDGET;
+  var vus, MAX_VUS, DETAIL, BUDGET;
   var init_geo = __esm({
     "common/vehicles/geo.js"() {
+      vus = /* @__PURE__ */ new Map();
+      MAX_VUS = 1500;
       DETAIL = { high: 0.17, normal: 0.26, low: 0.42 };
-      BUDGET = { 0.17: 18e3, 0.26: 9500, 0.42: 4500 };
+      BUDGET = { 0.17: 4400, 0.26: 4e3, 0.42: 2800 };
     }
   });
 

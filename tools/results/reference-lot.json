@@ -1,28 +1,28 @@
 {
- "commit": "f117c16",
+ "commit": "139ef35",
  "pages": {
   "menu": {
    "triangles": 0,
    "appels": 0
   },
   "libre": {
-   "triangles": 88629,
-   "appels": 51
+   "triangles": 47932,
+   "appels": 64
   },
   "goofy": {
-   "triangles": 419457,
-   "appels": 176
+   "triangles": 141487,
+   "appels": 77
   },
   "arcade": {
-   "triangles": 39311,
-   "appels": 60
+   "triangles": 22571,
+   "appels": 68
   },
   "demo": {
-   "triangles": 47521,
-   "appels": 111
+   "triangles": 15573,
+   "appels": 112
   },
   "creatures": {
-   "triangles": 50424,
+   "triangles": 50448,
    "appels": 45
   },
   "ciel": {
@@ -30,7 +30,7 @@
    "appels": 82
   },
   "cascades": {
-   "triangles": 12975,
+   "triangles": 4433,
    "appels": 26
   },
   "vitrine": {

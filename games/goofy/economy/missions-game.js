@@ -5,8 +5,8 @@ import { save } from '../player/player-1.js';
 import { surfaceAt, wig } from '../world/world-1.js';
 import { createMission, describe, landMission, pickType, stepMission } from './missions.js';
 
-const FIRST = 25, NEXT = 20, SKIP = 6;                        // secondes avant la première, la suivante, après un refus
-let cur = null, wait = FIRST, last = '', el = null, shown = null, mark = null, px = null, pz = null;
+const FIRST = 25, FIRST_NEW = 12, NEXT = 20, SKIP = 6;                        // secondes avant la première, la suivante, après un refus
+let cur = null, wait = null, last = '', el = null, shown = null, mark = null, px = null, pz = null;
 
 // même style que les menus (carte commune, tailles liées à l'écran). Placé sur le côté gauche, sous la zone des messages du haut.
 function paint(txt) {
@@ -36,10 +36,12 @@ export function updateMissions(dt) {
   const heli = GS.carIsHeli && GS.carIsHeli();
   const driving = !GS.onFoot && !GS.flying && !GS.dashing && !heli && (P.alt || 0) < 1.5;
   if (!cur) {
+    const debutant = !(save.missions && save.missions.done);
+    if (wait === null) wait = debutant ? FIRST_NEW : FIRST;
     if ((wait -= dt) > 0 || GS.onFoot) return;
     const type = pickType(Math.random, last); last = type;
     cur = createMission(type, Math.random, { z: P.z, dir: Math.cos(P.yaw) >= 0 ? -1 : 1, road: z => wig(z, 0), k: GS.rewardK || 1 });
-    host.ctx.ui.toast('Nouvelle mission · N pour en changer', { kind: 'good', duration: 2500 });
+    host.ctx.ui.toast(debutant ? 'Ta mission (à gauche) rapporte de l’argent · N pour en changer' : 'Nouvelle mission · N pour en changer', { kind: 'good', duration: debutant ? 4000 : 2500 });
   }
   const r = stepMission(cur, { x: P.x, z: P.z, moved: jump, kmh: jump / dt * 3.6, driving }, dt);
   if (r === 'done') {

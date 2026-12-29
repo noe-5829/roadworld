@@ -9,15 +9,16 @@
 - `chef/obj2glb.py` : vitres découpées sur `Bus.glb` (contourné) ; contrôler `SchoolBus`. À vérifier.
 
 ## Monde et Libre (agents 1, 5, 13)
-- Arbres lointains de Libre trop lourds (`9-1-arbres-lointains-libre.md`, agent 1). Ouverte (mesure de l’agent 9).
 - Vu de très haut, le sol lointain reste en grandes bandes floues (`common/sky/horizon.js`, agent 5 ; amélioré au lot 105, demande fermée par le chef). Vérifié (capture).
 - Poids des véhicules (`vehicle:compact` ≈ 18 000 triangles). À vérifier.
 - Cascades : après un atterrissage, les textes en haut à droite se superposent (`common/stunts/hud.js`). À vérifier.
 - Origine flottante non appliquée (monde et Arcade). Vérifié, confort.
 
 ## Chaos Road (agents 2, 8, 10, 14)
+- Boutique « Véhicules », panneau de droite à 1366×768 : la valeur après la flèche (« 53 → … ») est cachée par la barre de défilement (`common/ui`, agent 6). Vérifié (capture agrandie).
 - Accueil fait main (`#start`), pas `createTitleScreen` : à fermer si cela convient. Vérifié.
 - Nuit : personnage à pied comme éclairé de l'intérieur. À vérifier.
+- Boutique : blindage, moteur renforcé et canon automatique listés à la fois dans « Équipements » et « Articles ». Vérifié.
 - Arme sur le toit : chaque boîte projette une ombre, un appel de dessin chacune (`player/weapons.js`). Vérifié.
 - Armes : les lames existent dans `common/vehicles` mais ne sont pas proposées. À vérifier.
 - Fuite GPU des monstres, boss et étiquettes (dernière mesure : 13 déc.). À remesurer.

@@ -1,3 +1,35 @@
+### Fin de la liste du 28 déc. (lot 108)
+**Sessions de 4 minutes** (trop courtes pour conclure au-delà) :
+
+| Jeu | Distance | Mémoire JS | Textures | Géométries | Erreurs |
+|---|---|---|---|---|---|
+| Chaos Road | 15,6 km | 16 → 22 Mo | 6 → 13 | 111 → 322 | aucune |
+| Libre | 5,8 km | 15 → 16 Mo | 7 → 8 | 125 → 137 | aucune |
+| Arcade | 2 min en jeu | 9 → 12 Mo, puis 5 Mo après avoir quitté | 3 | 156 → 227, puis 56 | aucune |
+
+- La fuite de textures des animaux (Chaos Road) ne se voit plus.
+- Géométries de Chaos Road : la hausse vient surtout des caches du trafic (436 géométries en cache sur 495 en carte graphique), qui se remplissent avec les modèles et les couleurs rencontrés. **Pas de fuite établie.** À revoir sur une longue partie : le cache doit plafonner.
+- Compléments de la tâche 1 : Échap ferme le garage de Libre sans ouvrir la pause ; un seul Échap quitte la pause depuis Boutique, Commandes ou Réglages (Libre, Chaos Road ; Commandes et Réglages pour Arcade). Fins de partie et réparation regardées en 1920×1080 : rien à signaler.
+
+### Référence de performance (lot 108, 29 déc.)
+`lot --update-ref` sur `139ef35` : 11 pages sans erreur. Valeurs à l’arrêt, comparées à l’ancienne référence (lot 88) :
+
+| Page | Triangles (lot 88 → 108) | Appels de rendu |
+|---|---|---|
+| Libre | 89 k → 48 k | 51 → 64 (+25 %) |
+| Chaos Road | 419 k → 141 k | en baisse ou stables |
+| Arcade | 39 k → 23 k | 60 → 68 (+13 %) |
+
+La hausse des appels de Libre et d’Arcade couvre vingt lots de nouveautés ; elle n’a pas été attribuée à un lot. Elle est désormais dans la référence.
+
+### Vérification des lots 103 à 108 (28 déc.)
+- **Défaut** : Chaos Road, Échap sur « Voiture détruite » ouvre la pause par-dessus (`t-2-pause-sur-ecran-de-mort`, patch vérifié).
+- Arcade, fin de partie (« Épave ») : pas de pause par-dessus.
+- Échap ferme : carte, journal, boutique, aide de Libre ; voitures de Chaos Road ; carte d’Arcade (vu au lot 106). **Non concluants** : garage de Libre et onglets de la pause (mon essai ne les a pas atteints).
+- Libre, voiture en panne (lot 106) : la panne reste après rechargement, F appelle la dépanneuse, qui répare même sans assez d’argent. Pluie : rien d’anormal à l’image.
+- Rampes (lot 106, puis passage lent au lot 108) : passées sans envol. Le mode `rampes` utilise maintenant un navigateur neuf par essai : les dégâts passaient d’un essai à l’autre par la sauvegarde.
+- **Pas fait** : référence de performance (`lot --update-ref`) et sessions de 4 minutes (tâches 2 et 3).
+
 ### État au lot 102 (27 déc.) : lire ceci d’abord
 Vérifié sur `main` 87a087b (lot 102) avec ce `smoke.py` : `check-imports` et `check-licenses` OK ; Libre, Chaos Road et Arcade sans erreur ; hors connexion OK.
 

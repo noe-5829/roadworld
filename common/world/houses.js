@@ -3,6 +3,7 @@
 // Elles viennent par petits hameaux (le bruit lent le long de la route), tournées vers la route, et sont solides (colliders).
 // Sans les modèles (pas encore chargés), il n'y a pas de maison : les cellules se refont toutes seules à leur arrivée.
 import { placeModel } from './models/tree-lod.js';
+import { box, lin } from './builder.js';
 import { viewpointNear } from './viewpoints.js';
 import { heightAt } from './terrain.js';
 import { SEA, biomeAt } from './shape.js';
@@ -39,6 +40,25 @@ function libTpl(M, kind, h) {
   return { t, name, hx: t.w / 2, hz: t.d / 2, top: t.h, r: 0 };
 }
 
+/** Sol dessiné sous (x, z) monde, pendant la construction de la cellule. */
+export const groundAt = (env, x, z) => {
+  const lx = x - env.x0, lz = z - env.z0;
+  return env.floor && lx >= 0 && lx <= env.cell && lz >= 0 && lz <= env.cell ? env.floor(lx, lz) : heightAt(x, z);
+};
+const FOOT = lin(0x8a8378);
+/**
+ * Terrain en pente sous une construction (centre px, pz, demi-côtés hx, hz) : rend la hauteur où la poser (le côté amont n'est pas enterré)
+ * et dessine un soubassement de pierre jusqu'au sol côté aval, pour que rien ne flotte.
+ */
+export function footing(env, px, pz, hx, hz) {
+  const c = groundAt(env, px, pz);
+  let lo = c, hi = c;
+  for (const [a, d] of [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const g = groundAt(env, px + a * hx, pz + d * hz); if (g < lo) lo = g; if (g > hi) hi = g; }
+  const base = Math.max(c, hi - 0.25);
+  if (base - lo > 0.15) box(env.b, px - env.x0, lo - 0.25, pz - env.z0, hx * 1.8, base - lo + 0.27, hz * 1.8, FOOT);
+  return base;
+}
+
 export function roadsideHouses(env) {
   const { x0, z0, cell } = env;
   const put = (idx, k, vertical) => {
@@ -66,7 +86,8 @@ export function roadsideHouses(env) {
     const qx = -tz * side, qz = tx * side;                                                  // direction route → maison (la façade regarde donc la route)
     const yaw = Math.round(Math.atan2(-qx, -qz) / (Math.PI / 2)) * (Math.PI / 2);          // 4 orientations : colliders alignés sur les axes (façade vers +z local)
     const ca = Math.round(Math.sin(yaw)), sa = Math.round(Math.cos(yaw));
-    const ground = y + 0.05;
+    const turned = Math.abs(ca) === 1;                                                     // façade tournée d'un quart : largeur et profondeur échangées
+    const ground = footing(env, px, pz, turned ? tpl.hz : tpl.hx, turned ? tpl.hx : tpl.hz) + 0.02;
     placeModel(env, tpl.t, px - x0, ground, pz - z0, yaw, 1, null, tpl.name);
     env.excl.push(px, pz, (tpl.r || Math.max(tpl.hx, tpl.hz)) + 5);
     if (tpl.r) env.circles.push(px, pz, tpl.r, ground + tpl.top);

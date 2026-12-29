@@ -2,7 +2,7 @@
 // sélection restent dans player/weapons.js (correctif docs/requests/8-2-pointes-canon.patch). cannon.js appelle tickExtras et syncExtras.
 import { GS } from '../engine/shared.js';
 import { crunch } from '../audio/audio.js';
-import { ents, hurtEnt } from '../bosses/bosses.js';
+import { ents, hurtEnt, hurtTarget, targets } from '../bosses/bosses.js';
 import { save } from '../player/player-1.js';
 import { cops, hurtCop, hurtOfficer, officers } from '../police/police.js';
 import { scene } from '../render/render-1.js';
@@ -22,7 +22,7 @@ function aim(o) {
   };
   for (const f of officers) if (f.state !== 'dead' && f.state !== 'in') test(f.x, f.y + 1, f.z, 0.8);
   for (const c of cops) if (!c.dead && !c.leave) test(c.x, c.y + 0.9, c.z, 1.6);
-  for (const E of ents) test(E.x, E.y + Math.min(3, E.r * 0.9), E.z, E.r || 1);
+  for (const E of targets()) test(E.x, E.y + Math.min(3, E.r * 0.9), E.z, E.r || 1);
   return best;
 }
 function shootShell(o) {
@@ -38,14 +38,14 @@ function shootShell(o) {
 function burst(q) {
   GS.createExplosion(q.x, Math.max(surfaceAt(q.x, q.z), q.y - 1), q.z, 2, true);
   crunch(20); GS.copsBlast(q.x, q.z, 14);
-  for (let i = ents.length - 1; i >= 0; i--) { const E = ents[i]; if (Math.hypot(E.x - q.x, E.z - q.z) < 11 + E.r * 0.5) hurtEnt(E, i, 10); }
+  for (const E of targets()) if (Math.hypot(E.x - q.x, E.z - q.z) < 11 + E.r * 0.5) hurtTarget(E, 10);
 }
 function stepShells(dt) {
   for (let k = shells.length - 1; k >= 0; k--) {
     const q = shells[k]; q.age += dt; q.dy -= 0.04 * dt;
     q.x += q.dx * 80 * dt; q.y += q.dy * 80 * dt; q.z += q.dz * 80 * dt;
     GS.pt(GS.fire, q.x, q.y, q.z, 0, 0, 0, 0.45, 0.07, 1, 0.6, 0.2);
-    const hit = [...cops.filter((c) => !c.dead), ...officers.filter((f) => f.state !== 'dead' && f.state !== 'in'), ...ents]
+    const hit = [...cops.filter((c) => !c.dead), ...officers.filter((f) => f.state !== 'dead' && f.state !== 'in'), ...targets()]
       .some((e) => Math.hypot(e.x - q.x, e.z - q.z) < 2.4 + (e.r || 0) * 0.6 && Math.abs(e.y + 1 - q.y) < 3 + (e.r || 0));
     if (hit || q.y < surfaceAt(q.x, q.z) + 0.2 || q.age > 2) { scene.remove(q.m); shells.splice(k, 1); burst(q); }
   }
