@@ -11,23 +11,19 @@
 ## Monde et Libre (agents 1, 5, 13)
 - Arbres lointains de Libre trop lourds (`9-1-arbres-lointains-libre.md`, agent 1). Ouverte (mesure de l’agent 9).
 - Vu de très haut, le sol lointain reste en grandes bandes floues (`common/sky/horizon.js`, agent 5 ; amélioré au lot 105, demande fermée par le chef). Vérifié (capture).
-- Voitures garées hors de la route en ville (`1-chef-voitures-garees-ville.md`, agent 13). Vérifié.
-- Journal des œufs : styles en ligne et couleurs en dur (`games/libre/eggs/index.js`). Vérifié.
 - Poids des véhicules (`vehicle:compact` ≈ 18 000 triangles). À vérifier.
 - Cascades : après un atterrissage, les textes en haut à droite se superposent (`common/stunts/hud.js`). À vérifier.
 - Origine flottante non appliquée (monde et Arcade). Vérifié, confort.
 
 ## Chaos Road (agents 2, 8, 10, 14)
 - Accueil fait main (`#start`), pas `createTitleScreen` : à fermer si cela convient. Vérifié.
-- Boutique : « Rien à réparer » puis « Verrouillé » ; « Argent » deux fois dans « Articles » ; blindage, moteur et canon listés dans deux onglets. À vérifier.
-- Nuit : sapins proches surexposés par les phares (`sky/sky.js`, intensité 7, essayer 5) ; personnage à pied comme éclairé de l'intérieur. À vérifier.
+- Nuit : personnage à pied comme éclairé de l'intérieur. À vérifier.
 - Arme sur le toit : chaque boîte projette une ombre, un appel de dessin chacune (`player/weapons.js`). Vérifié.
 - Armes : les lames existent dans `common/vehicles` mais ne sont pas proposées. À vérifier.
 - Fuite GPU des monstres, boss et étiquettes (dernière mesure : 13 déc.). À remesurer.
 
 ## Arcade (agents 3, 12)
 - Raretés : `ui.garage.show` reçoit `rarity` mais pas `sortByRarity` (`6-raretes-champ-rarity-agents-2-et-3.md`). Vérifié.
-- Légende sous les cases du HUD, redondante avec les icônes (`6-legende-cases-arcade-agents-3-et-12.md`). Vérifié.
 - Pas de `ctx.getShop` (boutique dans le menu Échap). Vérifié.
 - Personnages : `personGeo` sert encore au garage et aux piétons sans modèle. Vérifié.
 - Tirs : régler `v.damageScale` si les dégâts sont trop faibles. À vérifier.

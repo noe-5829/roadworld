@@ -119,23 +119,33 @@ export function createEggs(ctx) {
 
     /** Contenu du journal (nœud DOM) : trouvés avec leur récompense, les autres avec leur indice. */
     journal() {
-      const root = document.createElement('div');
-      root.style.cssText = 'max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left';
-      const head = document.createElement('div');
+      journalStyle();
+      const root = document.createElement('div'); root.className = 'egg-journal';
+      const head = document.createElement('div'); head.className = 'egg-head';
       head.textContent = found.size + ' / ' + sites.length + ' easter eggs découverts';
-      head.style.cssText = 'font-weight:700;margin-bottom:4px';
       root.append(head);
       for (const s of sites) {
         const ok = found.has(s.def.id), row = document.createElement('div');
         const rw = s.def.reward.color ? 'Couleur : ' + COLORS[s.def.reward.color].name : 'Véhicule : ' + VEHICLES[s.def.reward.vehicle].name;
+        row.className = ok ? 'egg-row is-found' : 'egg-row';
         row.textContent = ok ? '✔ ' + s.def.name + ' — ' + rw : '? ' + s.def.hint;
-        row.style.cssText = 'padding:4px 6px;border-left:4px solid ' + (ok ? '#5fc58a' : '#777') + ';opacity:' + (ok ? 1 : 0.8);
         root.append(row);
       }
       return root;
     },
   };
   return api;
+}
+
+// Journal aux couleurs de l'interface commune (jetons --rw-*)
+function journalStyle() {
+  if (document.getElementById('egg-css')) return;
+  const st = document.createElement('style'); st.id = 'egg-css';
+  st.textContent = '.egg-journal{max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left}'
+    + '.egg-head{font-weight:700;margin-bottom:4px}'
+    + '.egg-row{padding:6px 10px;border-left:4px solid var(--rw-shade,#777)}'
+    + '.egg-row.is-found{border-left-color:var(--rw-money,#5fc58a)}';
+  document.head.appendChild(st);
 }
 
 function mulberry(str) {

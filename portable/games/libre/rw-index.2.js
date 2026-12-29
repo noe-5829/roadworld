@@ -14104,23 +14104,31 @@ void main() {
       },
       /** Contenu du journal (nœud DOM) : trouvés avec leur récompense, les autres avec leur indice. */
       journal() {
+        journalStyle();
         const root2 = document.createElement("div");
-        root2.style.cssText = "max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left";
+        root2.className = "egg-journal";
         const head = document.createElement("div");
+        head.className = "egg-head";
         head.textContent = found.size + " / " + sites.length + " easter eggs d\xE9couverts";
-        head.style.cssText = "font-weight:700;margin-bottom:4px";
         root2.append(head);
         for (const s of sites) {
           const ok = found.has(s.def.id), row2 = document.createElement("div");
           const rw = s.def.reward.color ? "Couleur : " + COLORS[s.def.reward.color].name : "V\xE9hicule : " + VEHICLES[s.def.reward.vehicle].name;
+          row2.className = ok ? "egg-row is-found" : "egg-row";
           row2.textContent = ok ? "\u2714 " + s.def.name + " \u2014 " + rw : "? " + s.def.hint;
-          row2.style.cssText = "padding:4px 6px;border-left:4px solid " + (ok ? "#5fc58a" : "#777") + ";opacity:" + (ok ? 1 : 0.8);
           root2.append(row2);
         }
         return root2;
       }
     };
     return api;
+  }
+  function journalStyle() {
+    if (document.getElementById("egg-css")) return;
+    const st = document.createElement("style");
+    st.id = "egg-css";
+    st.textContent = ".egg-journal{max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left}.egg-head{font-weight:700;margin-bottom:4px}.egg-row{padding:6px 10px;border-left:4px solid var(--rw-shade,#777)}.egg-row.is-found{border-left-color:var(--rw-money,#5fc58a)}";
+    document.head.appendChild(st);
   }
   function mulberry(str) {
     let t = 0;
@@ -20910,6 +20918,10 @@ ${K.spin} vrille`);
   });
 
   // games/libre/villagers.js
+  function street(s, vertical2, line, z) {
+    if (line !== 0) return (vertical2 ? s.x : s.z) + line;
+    return vertical2 ? roadX(Math.round(s.x / S), z) : roadZ(Math.round(s.z / S), z);
+  }
   function createVillagers(ctx2) {
     const maxPeople = Math.max(6, Math.min(36, Math.round((ctx2.perf.tier.maxPeople || 16) * 1.5)));
     const crowd = createCrowd(ctx2, { max: maxPeople, style: "lowpoly" });
@@ -20922,10 +20934,10 @@ ${K.spin} vrille`);
       const city = s.kind === "city", n = Math.round((city ? 16 : 5) + rnd2() * (city ? 6 : 3)), list = [];
       for (let k = 0; k < n; k++) {
         const vertical2 = rnd2() < 0.5, line = city ? Math.floor(rnd2() * 5 - 2) * CITY_P : 0, side = rnd2() < 0.5 ? -1 : 1;
-        const ext = city ? 230 : 55, a = (rnd2() * 2 - 1) * ext, fixed = (vertical2 ? s.x : s.z) + line + side * (HWY_HALF + 2.6 + rnd2() * 1.2);
+        const ext = city ? 230 : 55, a = (rnd2() * 2 - 1) * ext, off = side * (HWY_HALF + 2.6 + rnd2() * 1.2);
         const id = crowd.add({ x: 0, y: -999, z: 0, yaw: 0, speed: 0 });
         if (id < 0) break;
-        list.push({ id, vertical: vertical2, fixed, t: a, dir: rnd2() < 0.5 ? -1 : 1, ext, speed: 1.1 + rnd2() * 0.6, pause: rnd2() * 4, c: vertical2 ? s.z : s.x });
+        list.push({ id, s, vertical: vertical2, line, off, t: a, dir: rnd2() < 0.5 ? -1 : 1, ext, speed: 1.1 + rnd2() * 0.6, pause: rnd2() * 4, c: vertical2 ? s.z : s.x });
       }
       let sd = (s.seed | 0) + 12345;
       const prnd = () => {
@@ -20939,11 +20951,13 @@ ${K.spin} vrille`);
       for (let k = 0; k < np; k++) {
         const vertical2 = prnd() < 0.5, side = prnd() < 0.5 ? -1 : 1, line = city ? Math.floor(prnd() * 5 - 2) * CITY_P : 0, a = (prnd() * 2 - 1) * (city ? 200 : 45);
         if (Math.abs(a) < 14 && line === 0) continue;
-        const x = vertical2 ? s.x + line + side * (HWY_HALF - 1.1) : s.x + a, z = vertical2 ? s.z + a : s.z + line + side * (HWY_HALF - 1.1);
+        const along = (vertical2 ? s.z : s.x) + a, across = street(s, vertical2, line, along) + side * (HWY_HALF - 1.1);
+        const x = vertical2 ? across : along, z = vertical2 ? along : across;
+        const bend = Math.atan((street(s, vertical2, line, along + 4) - street(s, vertical2, line, along - 4)) / 8);
         try {
           const pk = picker.next(), v = createVehicle(ctx2, { model: pk.model, style: "lowpoly", color: pk.color, physics: "realistic", detail: "low", collide: false });
           v.group.position.set(x, heightAt(x, z), z);
-          v.group.rotation.y = vertical2 ? prnd() < 0.5 ? 0 : Math.PI : prnd() < 0.5 ? Math.PI / 2 : -Math.PI / 2;
+          v.group.rotation.y = vertical2 ? bend + (prnd() < 0.5 ? 0 : Math.PI) : Math.PI / 2 - bend + (prnd() < 0.5 ? 0 : Math.PI);
           v.setHeadlights && v.setHeadlights(false);
           ctx2.scene.add(v.group);
           parked.push({ v, x, z });
@@ -21004,7 +21018,8 @@ ${K.spin} vrille`);
               p.pause = 1 + rnd2() * 3;
             } else if (rnd2() < dt * 0.01) p.pause = 2 + rnd2() * 5;
           }
-          const x = p.vertical ? p.fixed : p.c + p.t, z = p.vertical ? p.c + p.t : p.fixed;
+          const along = p.c + p.t, across = street(p.s, p.vertical, p.line, along) + p.off;
+          const x = p.vertical ? across : along, z = p.vertical ? along : across;
           const moving = p.pause <= 0;
           const fx2 = p.vertical ? 0 : p.dir, fz = p.vertical ? p.dir : 0;
           crowd.set(p.id, x, heightAt(x, z) + 0.05, z, Math.atan2(-fx2, -fz), moving ? p.speed : 0);
