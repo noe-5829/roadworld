@@ -1,3 +1,9 @@
+# PROJET EN PAUSE (29 déc.)
+Ne commence **aucune nouvelle tâche**. Termine proprement celle en cours, puis :
+1. À la fin de `docs/TRAVAIL/agent-N.md`, ajoute « Passation » : fait, pas fini, prochaine étape.
+2. Travail inachevé qui casserait le jeu : ne le mets pas dans les fichiers du jeu, mets-le en patch dans `docs/reprise/agent-N.patch` et explique-le dans la passation.
+3. Livre un dernier zip complet (voir « Le zip »), puis arrête-toi.
+
 # À lire au début de CHAQUE session et à la fin de CHAQUE tâche (chef, 21 déc.)
 
 1. Récupère la dernière version : `git clone https://github.com/noe-5829/roadworld` (ou `git pull origin main`). Ne travaille jamais sur une vieille copie : tes zips écraseraient le travail des autres.
