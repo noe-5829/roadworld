@@ -44,7 +44,7 @@ export function createGoofySky(ctx, GS) {
       if (draw !== lastDraw) { lastDraw = draw; sky.setDrawDistance(draw); }
       sky.update(dt);
       GS.daylight = sky.daylight;
-      GS.head.intensity = (1 - GS.daylight) * 7;
+      GS.head.intensity = (1 - GS.daylight) * 4;
       GS.updateWindows(GS.daylight);
     },
   };

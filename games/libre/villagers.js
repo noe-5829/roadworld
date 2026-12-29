@@ -2,9 +2,15 @@
 // Ils font des allers-retours le long des rues, s'arrêtent de temps en temps. Rien ne leur fait de mal. Ils disparaissent quand on s'éloigne.
 import { createCrowd } from '../../common/people/index.js';
 import { createVehicle, createTrafficPicker } from '../../common/vehicles/index.js';
-import { settlementAt, heightAt, HWY_HALF, S } from '../../common/world/index.js';
+import { settlementAt, heightAt, roadX, roadZ, HWY_HALF, S } from '../../common/world/index.js';
 
 const CITY_P = 60;         // pas des rues d’une ville (common/world/cities : P)
+// La rue centrale est la grande route, qui serpente : on la suit. Les autres rues de ville sont droites.
+function street(s, vertical, line, z) {
+  if (line !== 0) return (vertical ? s.x : s.z) + line;
+  return vertical ? roadX(Math.round(s.x / S), z) : roadZ(Math.round(s.z / S), z);       // z = coordonnée le long de la rue
+}
+
 export function createVillagers(ctx) {
   const maxPeople = Math.max(6, Math.min(36, Math.round((ctx.perf.tier.maxPeople || 16) * 1.5)));
   const crowd = createCrowd(ctx, { max: maxPeople, style: 'lowpoly' });
@@ -18,10 +24,10 @@ export function createVillagers(ctx) {
     const city = s.kind === 'city', n = Math.round((city ? 16 : 5) + rnd() * (city ? 6 : 3)), list = [];
     for (let k = 0; k < n; k++) {
       const vertical = rnd() < 0.5, line = city ? Math.floor(rnd() * 5 - 2) * CITY_P : 0, side = rnd() < 0.5 ? -1 : 1;
-      const ext = city ? 230 : 55, a = (rnd() * 2 - 1) * ext, fixed = (vertical ? s.x : s.z) + line + side * (HWY_HALF + 2.6 + rnd() * 1.2);
+      const ext = city ? 230 : 55, a = (rnd() * 2 - 1) * ext, off = side * (HWY_HALF + 2.6 + rnd() * 1.2);
       const id = crowd.add({ x: 0, y: -999, z: 0, yaw: 0, speed: 0 });
       if (id < 0) break;
-      list.push({ id, vertical, fixed, t: a, dir: rnd() < 0.5 ? -1 : 1, ext, speed: 1.1 + rnd() * 0.6, pause: rnd() * 4, c: vertical ? s.z : s.x });
+      list.push({ id, s, vertical, line, off, t: a, dir: rnd() < 0.5 ? -1 : 1, ext, speed: 1.1 + rnd() * 0.6, pause: rnd() * 4, c: vertical ? s.z : s.x });
     }
     // voitures garées le long du trottoir (immobiles, avec collision)
     let sd = (s.seed | 0) + 12345; const prnd = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // même emplacement à chaque visite
@@ -30,10 +36,12 @@ export function createVillagers(ctx) {
     for (let k = 0; k < np; k++) {
       const vertical = prnd() < 0.5, side = prnd() < 0.5 ? -1 : 1, line = city ? Math.floor(prnd() * 5 - 2) * CITY_P : 0, a = (prnd() * 2 - 1) * (city ? 200 : 45);
       if (Math.abs(a) < 14 && line === 0) continue;                                    // pas au carrefour central
-      const x = vertical ? s.x + line + side * (HWY_HALF - 1.1) : s.x + a, z = vertical ? s.z + a : s.z + line + side * (HWY_HALF - 1.1);
+      const along = (vertical ? s.z : s.x) + a, across = street(s, vertical, line, along) + side * (HWY_HALF - 1.1);
+      const x = vertical ? across : along, z = vertical ? along : across;
+      const bend = Math.atan((street(s, vertical, line, along + 4) - street(s, vertical, line, along - 4)) / 8);       // garée dans l'axe de la route
       try {
         const pk = picker.next(), v = createVehicle(ctx, { model: pk.model, style: 'lowpoly', color: pk.color, physics: 'realistic', detail: 'low', collide: false });   // garées : bloquées par blocked(), hors du registre des collisions
-        v.group.position.set(x, heightAt(x, z), z); v.group.rotation.y = vertical ? (prnd() < 0.5 ? 0 : Math.PI) : (prnd() < 0.5 ? Math.PI / 2 : -Math.PI / 2);
+        v.group.position.set(x, heightAt(x, z), z); v.group.rotation.y = vertical ? bend + (prnd() < 0.5 ? 0 : Math.PI) : Math.PI / 2 - bend + (prnd() < 0.5 ? 0 : Math.PI);
         v.setHeadlights && v.setHeadlights(false); ctx.scene.add(v.group); parked.push({ v, x, z }); parkedCount++;
       } catch (e) { break; }
     }
@@ -66,7 +74,8 @@ export function createVillagers(ctx) {
           if (Math.abs(p.t) > p.ext) { p.t = Math.sign(p.t) * p.ext; p.dir = -p.dir; p.pause = 1 + rnd() * 3; }
           else if (rnd() < dt * 0.01) p.pause = 2 + rnd() * 5;
         }
-        const x = p.vertical ? p.fixed : p.c + p.t, z = p.vertical ? p.c + p.t : p.fixed;
+        const along = p.c + p.t, across = street(p.s, p.vertical, p.line, along) + p.off;
+        const x = p.vertical ? across : along, z = p.vertical ? along : across;
         const moving = p.pause <= 0;
         const fx = p.vertical ? 0 : p.dir, fz = p.vertical ? p.dir : 0;
         crowd.set(p.id, x, heightAt(x, z) + 0.05, z, Math.atan2(-fx, -fz), moving ? p.speed : 0);

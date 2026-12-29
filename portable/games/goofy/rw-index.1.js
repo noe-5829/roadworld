@@ -6579,7 +6579,7 @@ void main() {
         }
         sky2.update(dt);
         GS2.daylight = sky2.daylight;
-        GS2.head.intensity = (1 - GS2.daylight) * 7;
+        GS2.head.intensity = (1 - GS2.daylight) * 4;
         GS2.updateWindows(GS2.daylight);
       }
     };
