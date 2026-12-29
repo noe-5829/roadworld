@@ -18611,7 +18611,7 @@ ${K.spin} vrille`);
         body.append(row2, legend, info);
         draw(cv);
         upd();
-        return openModal(ui, { title: "Carte", body, actions: [
+        const dlg = openModal(ui, { title: "Carte", body, actions: [
           { label: "Missions", kind: "secondary", onPress: () => {
             onMissions && onMissions();
           } },
@@ -18621,6 +18621,20 @@ ${K.spin} vrille`);
           } }] : [],
           { label: "Fermer", kind: "primary", onPress: () => onClose && onClose() }
         ] }, onClose);
+        const onKey = (e) => {
+          if (!dlg.el.isConnected) {
+            removeEventListener("keydown", onKey, true);
+            return;
+          }
+          if (!e.repeat && (e.key === "m" || e.key === "M")) {
+            e.preventDefault();
+            e.stopPropagation();
+            removeEventListener("keydown", onKey, true);
+            dlg.close();
+          }
+        };
+        addEventListener("keydown", onKey, true);
+        return dlg;
       },
       draw
     };
@@ -18636,6 +18650,50 @@ ${K.spin} vrille`);
       PX = 5;
       COL = { city: "#9a9484", suburb: "#79b36a", country: "#69a957", desert: "#c9a56d", snow: "#eef3f6", port: "#aab1b3", sea: "#3f9fbd" };
       cache8 = null;
+    }
+  });
+
+  // games/arcade/gfx/xray.js
+  function createXray(THREE) {
+    const mat = new THREE.MeshBasicMaterial({ color: 16437836, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false });
+    let cur = null, list = [];
+    const clear2 = () => {
+      for (const s of list) {
+        if (s.parent) {
+          s.parent.renderOrder = 0;
+          s.parent.remove(s);
+        }
+      }
+      list = [];
+    };
+    return {
+      /** À appeler à chaque image avec la voiture conduite (ou null à pied). */
+      follow(v) {
+        if (v !== cur) {
+          clear2();
+          cur = v;
+          if (v) {
+            const meshes = [];
+            v.group.traverse((o) => {
+              if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && o.name !== "shadow-proxy") meshes.push(o);
+            });
+            for (const m of meshes) {
+              const s = new THREE.Mesh(m.geometry, mat);
+              s.renderOrder = 1;
+              s.raycast = () => {
+              };
+              m.renderOrder = 2;
+              m.add(s);
+              list.push(s);
+            }
+          }
+        }
+        for (const s of list) if (s.geometry !== s.parent.geometry) s.geometry = s.parent.geometry;
+      }
+    };
+  }
+  var init_xray = __esm({
+    "games/arcade/gfx/xray.js"() {
     }
   });
 
@@ -19031,6 +19089,7 @@ ${K.spin} vrille`);
       init_garage2();
       init_screens();
       init_map();
+      init_xray();
       init_dest();
       T2 = 0;
       lastAct = "";
@@ -19257,6 +19316,7 @@ ${K.spin} vrille`);
             S.camFocus.y = fo.y;
           }
           const sp = S.player.vehicle ? S.player.vehicle : null;
+          (S.xray || (S.xray = createXray(ctx.THREE))).follow(sp && !sp.fly ? sp : null);
           world.update(S.camFocus.x, S.camFocus.z, sp ? -Math.sin(sp.yaw) : 0, sp ? -Math.cos(sp.yaw) : -1);
           camera(dt);
           sky.update(dt);

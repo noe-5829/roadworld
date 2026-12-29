@@ -96,7 +96,7 @@ export function buyWeapon(id) {
   const w = byId(id); if (!w || ownsWeapon(id)) return false;
   if (GS.level < w.level) { host.ctx.ui.toast('Niveau ' + w.level + ' requis', { kind: 'bad', duration: 1400 }); return false; }
   if (GS.money < w.price) { host.ctx.ui.toast('Il faut ' + w.price.toLocaleString('fr-FR') + ' $', { kind: 'bad', duration: 1400 }); return false; }
-  GS.money -= w.price; GS.setMoney(); giveWeapon(id); host.ctx.ui.toast(w.name + (w.passive ? ' installées · percute pour blesser' : ' installée · G pour tirer'), { kind: 'good', duration: 2400 }); return true;
+  GS.money -= w.price; GS.setMoney(); giveWeapon(id); host.ctx.ui.toast(w.name + (w.passive ? ' installées · percute pour blesser' : ' en place · G pour tirer'), { kind: 'good', duration: 2400 }); return true;
 }
 
 // l'arme équipée est montée sur le toit (sans elle, on ne voit pas d'où partent les tirs)

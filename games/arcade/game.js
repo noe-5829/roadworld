@@ -31,6 +31,7 @@ import { createStage } from './garage/stage.js';
 import { createGarage } from './garage/index.js';
 import { createScreens } from './screens/index.js';
 import { createMapScreen } from './screens/map.js';
+import { createXray } from './gfx/xray.js';
 import { createDest } from './screens/dest.js';
 
 let ctx, S, sky, world, stage, garage, screens, T = 0, lastAct = '', lastSlots = '', hudT = 0, deadT = 0, titleA = 0, secT = 0;
@@ -147,6 +148,7 @@ export default defineGame({
     const fo = S.player.vehicle || S.player.person;
     if (fo) { S.camFocus.x = fo.x; S.camFocus.z = fo.z; S.camFocus.y = fo.y; }
     const sp = S.player.vehicle ? S.player.vehicle : null;
+    (S.xray ||= createXray(ctx.THREE)).follow(sp && !sp.fly ? sp : null);
     world.update(S.camFocus.x, S.camFocus.z, sp ? -Math.sin(sp.yaw) : 0, sp ? -Math.cos(sp.yaw) : -1);
     camera(dt);
     sky.update(dt); sky.follow(ctx.camera.position);

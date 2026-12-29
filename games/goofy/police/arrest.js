@@ -18,7 +18,7 @@ const CSS = `
 .rw-jail>*{background:#14141a;padding:8px 14px}
 .rw-jail h2{margin:0;font-size:30px}
 .rw-jail button{touch-action:manipulation;font:inherit;color:#14141a;background:#f4f2ea;border:3px solid #000;padding:10px 18px;cursor:pointer;min-width:260px}
-.rw-jail button:disabled{opacity:.4;cursor:default}
+.rw-jail button:disabled{background:#77757a;cursor:default}
 .rw-jail .track{position:relative;width:min(320px,80vw);height:22px;padding:0;border:3px solid #000;background:#333}
 .rw-jail .zone{position:absolute;top:0;bottom:0;background:#3fbf5f}
 .rw-jail .cur{position:absolute;top:-4px;bottom:-4px;width:6px;background:#fff}`;

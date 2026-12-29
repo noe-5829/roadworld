@@ -15890,8 +15890,13 @@ ${K2.spin} vrille`);
         const gap = (o.z - T4.z) * T4.zdir - 6;
         if (gap > 0 && gap < 40) vt = Math.min(vt, o.v, Math.max(0, gap * 1.2));
       }
-      const gp = (GS.P.z - T4.z) * T4.zdir - 6;
-      if (gp > 0 && gp < 40 && Math.abs(GS.P.x - laneX(T4.k, GS.P.z, T4.zdir)) < 2.8) vt = Math.min(vt, Math.max(0, gp * 1.2));
+      let nose = 0, wide = 0;
+      for (const c of T4.circles) {
+        nose = Math.max(nose, c.r - c.z);
+        wide = Math.max(wide, c.r);
+      }
+      const ahead = (GS.P.z - T4.z) * T4.zdir, gp = ahead - nose - 2.7;
+      if (ahead > 0 && gp < 90 && GS.P.alt < 2 && Math.abs(GS.P.x - laneX(T4.k, GS.P.z, T4.zdir)) < wide + 2) vt = Math.min(vt, Math.sqrt(16 * Math.max(0, gp)));
       if (T4.stun > 0) {
         T4.stun -= dt;
         vt = 0;
@@ -16034,7 +16039,8 @@ ${K2.spin} vrille`);
         if (d2 < rr * rr) {
           const d = Math.sqrt(d2) || 1e-3, nx = ex / d, nz = ez / d;
           const rel = (GS.P.vx - T4.fx * T4.v) * nx + (GS.P.vz - T4.fz * T4.v) * nz;
-          impact = Math.max(impact, Math.abs(rel));
+          const mine = -(GS.P.vx * nx + GS.P.vz * nz);
+          impact = Math.max(impact, mine > 4 ? Math.abs(rel) : Math.min(Math.abs(rel), BUMP_MAX - 0.1));
           hit = true;
           hnx = nx;
           hnz = nz;
@@ -23636,7 +23642,7 @@ ${K2.spin} vrille`);
 .rw-jail>*{background:#14141a;padding:8px 14px}
 .rw-jail h2{margin:0;font-size:30px}
 .rw-jail button{touch-action:manipulation;font:inherit;color:#14141a;background:#f4f2ea;border:3px solid #000;padding:10px 18px;cursor:pointer;min-width:260px}
-.rw-jail button:disabled{opacity:.4;cursor:default}
+.rw-jail button:disabled{background:#77757a;cursor:default}
 .rw-jail .track{position:relative;width:min(320px,80vw);height:22px;padding:0;border:3px solid #000;background:#333}
 .rw-jail .zone{position:absolute;top:0;bottom:0;background:#3fbf5f}
 .rw-jail .cur{position:absolute;top:-4px;bottom:-4px;width:6px;background:#fff}`;
@@ -25841,7 +25847,7 @@ ${K2.spin} vrille`);
       }
       GS.buyCannon = buyCannon;
       BOLIDE_HOURS = 5;
-      GS.bolideGate = () => (save.playT || 0) / 3600 >= BOLIDE_HOURS ? "" : "en vente apr\xE8s " + BOLIDE_HOURS + " h de jeu (" + ((save.playT || 0) / 3600).toFixed(1) + " h)";
+      GS.bolideGate = () => (save.playT || 0) / 3600 >= BOLIDE_HOURS ? "" : "en vente apr\xE8s " + BOLIDE_HOURS + " h de jeu (" + ((save.playT || 0) / 3600).toFixed(1).replace(".", ",") + " h)";
       GS.buyBolide = buyBolide;
     }
   });
@@ -26329,7 +26335,7 @@ ${K2.spin} vrille`);
     GS.money -= w.price;
     GS.setMoney();
     giveWeapon(id);
-    host.ctx.ui.toast(w.name + (w.passive ? " install\xE9es \xB7 percute pour blesser" : " install\xE9e \xB7 G pour tirer"), { kind: "good", duration: 2400 });
+    host.ctx.ui.toast(w.name + (w.passive ? " install\xE9es \xB7 percute pour blesser" : " en place \xB7 G pour tirer"), { kind: "good", duration: 2400 });
     return true;
   }
   function paintMount(w) {

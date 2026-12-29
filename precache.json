@@ -1,6 +1,6 @@
 {
- "version": "0490ded49430",
- "octets": 29937140,
+ "version": "f1fc83ea9011",
+ "octets": 29940541,
  "files": [
   "./",
   "LICENSE",
@@ -425,6 +425,7 @@
   "games/arcade/gfx/fx.js",
   "games/arcade/gfx/people.js",
   "games/arcade/gfx/voxel.js",
+  "games/arcade/gfx/xray.js",
   "games/arcade/hub.js",
   "games/arcade/index.html",
   "games/arcade/manifest.js",

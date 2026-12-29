@@ -119,10 +119,17 @@ export function createMapScreen(S) {
       cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1 : -1); }, { passive: false });
       const row = el('div', 'ar-map-row'); row.append(cv, bar); body.append(row, legend, info);
       draw(cv); upd();
-      return openModal(ui, { title: 'Carte', body, actions: [
+      const dlg = openModal(ui, { title: 'Carte', body, actions: [
         { label: 'Missions', kind: 'secondary', onPress: () => { onMissions && onMissions(); } },
         ...(S.dest ? [{ label: 'Effacer la destination', kind: 'secondary', onPress: () => { S.dest = null; onClose && onClose(); } }] : []),
         { label: 'Fermer', kind: 'primary', onPress: () => onClose && onClose() }] }, onClose);
+      // M referme aussi la carte (le jeu est en pause, ses touches ne sont pas lues)
+      const onKey = (e) => {
+        if (!dlg.el.isConnected) { removeEventListener('keydown', onKey, true); return; }
+        if (!e.repeat && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); e.stopPropagation(); removeEventListener('keydown', onKey, true); dlg.close(); }
+      };
+      addEventListener('keydown', onKey, true);
+      return dlg;
     },
     draw,
   };
