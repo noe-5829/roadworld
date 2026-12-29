@@ -1,6 +1,6 @@
 # Résultats des tests automatiques (mission 8, testeur)
 
-Généré par `python3 tools/smoke.py report` le 2026-12-28. Navigateur : 159.0.8154.107 sur Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39, rendu **logiciel** (SwiftShader), fenêtre 800x450.
+Généré par `python3 tools/smoke.py report` le 2026-12-29. Navigateur : 159.0.8154.107 sur Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39, rendu **logiciel** (SwiftShader), fenêtre 800x450.
 
 > **Lire les fps avec prudence** : SwiftShader dessine avec le processeur, pas avec un GPU. Les « images/s » ci-dessous servent à comparer les jeux entre eux et à repérer les blocages, pas à prédire le MacBook M1. Les **appels de rendu** et les **triangles** (`renderer.info`) ne dépendent pas du GPU : c'est la mesure fiable. Budgets de `docs/PERFORMANCE.md` (palier high) : ≤ 350 appels, ≤ 1 200 000 triangles par image.
 
@@ -9,13 +9,13 @@ Généré par `python3 tools/smoke.py report` le 2026-12-28. Navigateur : 159.0.
 | Page | Erreurs (titre / en jeu) | Images/s (titre / en jeu) | Appels p95 (max) | Triangles p95 (max) | Poids pour un M1 | Notes |
 |---|---|---|---|---|---|---|
 | menu (`index.html`) | 0 / 0 | 0 / 0 | 0 (0) | 0 (0) | — | — |
-| libre (`games/libre/`) | 0 / 0 | 4.8 / 2.9 | 66 (102) | 47 646 (63 529) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
-| goofy (`games/goofy/`) | 0 / 0 | 0.2 / 2.2 | 84 (88) | 138 101 (138 101) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
-| arcade (`games/arcade/`) | 0 / 0 | 12.8 / 6.2 | 76 (78) | 44 043 (44 123) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
-| demo (`common/vehicles/demo/`) | 0 / 0 | 7 / 5.3 | 119 (119) | 45 457 (45 457) | ok | rechargement après partie : ok; pas d'écran-titre |
-| creatures (`common/creatures/demo/`) | 0 / 0 | 8.3 / 7.3 | 45 (45) | 50 424 (50 424) | ok | pas d'écran-titre |
-| ciel (`common/sky/demo/`) | 0 / 0 | 10.4 / 7.6 | 85 (86) | 4 125 (4 209) | ok | pas d'écran-titre |
-| cascades (`common/stunts/demo/`) | 0 / 0 | 7.7 / 5.9 | 26 (26) | 12 975 (12 975) | ok | pas d'écran-titre |
+| libre (`games/libre/`) | 0 / 0 | 5.6 / 6.9 | 68 (68) | 48 368 (48 368) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
+| goofy (`games/goofy/`) | 0 / 0 | 0.2 / 3.2 | 82 (82) | 148 573 (148 573) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
+| arcade (`games/arcade/`) | 0 / 0 | 16.3 / 11.7 | 73 (73) | 23 673 (23 673) | ok | rechargement après partie : ok; partie lancée par « Jouer » |
+| demo (`common/vehicles/demo/`) | 0 / 0 | 8.5 / 11.7 | 117 (117) | 15 905 (15 905) | ok | rechargement après partie : ok; pas d'écran-titre |
+| creatures (`common/creatures/demo/`) | 0 / 0 | 10.2 / 9.4 | 45 (45) | 50 448 (50 448) | ok | pas d'écran-titre |
+| ciel (`common/sky/demo/`) | 0 / 0 | 13.2 / 14.8 | 87 (88) | 4 293 (4 377) | ok | pas d'écran-titre |
+| cascades (`common/stunts/demo/`) | 0 / 0 | 11.4 / 11.4 | 26 (26) | 4 433 (4 433) | ok | pas d'écran-titre |
 | vitrine (`menu/vitrine.html`) | 0 / 0 | 0 / 0 | 0 (0) | 0 (0) | — | — |
 | galerie (`assets/models/galerie.html`) | 0 / 0 | 0 / 0 | 0 (0) | 0 (0) | — | — |
 | cheats (`games/goofy/cheats.html`) | 0 / 0 | 0.2 / 0 | 0 (0) | 0 (0) | ok | — |
@@ -26,17 +26,17 @@ Mesuré depuis le début de la navigation, serveur local (réseau négligeable).
 
 | Page | Page chargée (s) | Premier rendu 3D (s) | Bouton « Jouer » actif (s) | **Prêt à jouer (s)** | Blocage max au lancement de la partie (s) | ≤ 10 s |
 |---|---|---|---|---|---|---|
-| menu | 0.2 | — | 0.1 | **0.2** | — | oui |
-| libre | 0.4 | 1.9 | 2.9 | **2.9** | 6.6 | oui |
-| goofy | 1.3 | 3.1 | 3.5 | **3.5** | 2.6 | oui |
-| arcade | 1.0 | 1.3 | 1.4 | **1.4** | 3.1 | oui |
-| demo | 0.3 | 1.1 | — | **1.1** | — | oui |
-| creatures | 0.8 | 0.7 | — | **0.7** | — | oui |
-| ciel | 0.3 | 0.5 | — | **0.5** | — | oui |
-| cascades | 0.3 | 0.7 | — | **0.7** | — | oui |
-| vitrine | 0.2 | — | — | **0.2** | — | oui |
+| menu | 0.3 | — | 0.1 | **0.3** | — | oui |
+| libre | 0.4 | 1.6 | 2.3 | **2.3** | 7.0 | oui |
+| goofy | 0.9 | 2.1 | 2.5 | **2.5** | 0.8 | oui |
+| arcade | 0.8 | 1.0 | 1.1 | **1.1** | 2.5 | oui |
+| demo | 0.3 | 0.9 | — | **0.9** | — | oui |
+| creatures | 0.7 | 0.6 | — | **0.6** | — | oui |
+| ciel | 0.3 | 0.4 | — | **0.4** | — | oui |
+| cascades | 0.2 | 0.6 | — | **0.6** | — | oui |
+| vitrine | 0.1 | — | — | **0.1** | — | oui |
 | galerie | 0.1 | — | — | **0.1** | — | oui |
-| cheats | 1.0 | 2.5 | 3.0 | **3.0** | — | oui |
+| cheats | 0.9 | 2.3 | 2.7 | **2.7** | — | oui |
 
 ### Détail des erreurs
 
@@ -46,14 +46,14 @@ Aucune erreur sur aucune page.
 
 | Page | Géométries | Textures | Programmes | Taille du canvas |
 |---|---|---|---|---|
-| libre | 99 | 8 | 27 | 480x270 |
-| goofy | 148 | 21 | 66 | 480x270 |
-| arcade | 68 | 3 | 12 | 480x270 |
-| demo | 81 | 3 | 13 | 640x360 |
+| libre | 77 | 7 | 27 | 480x270 |
+| goofy | 139 | 15 | 68 | 640x360 |
+| arcade | 67 | 3 | 12 | 480x270 |
+| demo | 79 | 3 | 13 | 480x270 |
 | creatures | 26 | 20 | 3 | 800x450 |
-| ciel | 94 | 1 | 5 | 640x360 |
+| ciel | 110 | 1 | 5 | 480x270 |
 | cascades | 27 | 4 | 16 | 560x315 |
-| cheats | 134 | 5 | 61 | 800x450 |
+| cheats | 132 | 5 | 67 | 800x450 |
 
 ### Fichiers chargés mais absents de `precache.json`
 (les jeux resteraient incomplets hors connexion)
@@ -302,20 +302,20 @@ Deux sources : (1) les **références écrites dans le code** (chemin de modèle
 
 | Pack | Modèles | Références dans le code (Libre / Goofy / Arcade / socle) | Chargés pendant les tests (Libre / Goofy / Arcade / garage) | Verdict |
 |---|---|---|---|---|
-| `bibliotheque/animaux-animes` | 12 | 0 / 0 / 0 / 12 | 0 / 4 / 0 / 0 | utilisé |
+| `bibliotheque/animaux-animes` | 12 | 0 / 0 / 0 / 12 | 0 / 2 / 0 / 0 | utilisé |
 | `bibliotheque/animaux-ferme-statiques` | 7 | 0 / 0 / 0 / 5 | 4 / 0 / 0 / 0 | utilisé |
 | `bibliotheque/arbres-stylises` | 45 | 0 / 0 / 0 / 12 | 12 / 0 / 0 / 0 | utilisé |
 | `bibliotheque/dinosaures-statiques` | 6 | 0 / 0 / 0 / 1 | 0 / 1 / 0 / 0 | utilisé |
-| `bibliotheque/ferme-batiments` | 13 | 0 / 0 / 0 / 9 | 9 / 0 / 0 / 0 | utilisé |
+| `bibliotheque/ferme-batiments` | 13 | 1 / 0 / 0 / 9 | 9 / 0 / 0 / 0 | utilisé |
 | `bibliotheque/nature-simple` | 13 | 0 / 0 / 0 / 6 | 6 / 0 / 0 / 0 | utilisé |
 | `bibliotheque/nature-ultimate` | 150 | 0 / 0 / 0 / 36 | 34 / 0 / 0 / 0 | utilisé |
 | `bibliotheque/train` | 14 | 13 / 0 / 0 / 0 | 12 / 0 / 0 / 0 | utilisé |
-| `bibliotheque/transports` | 12 | 0 / 1 / 0 / 4 | 2 / 3 / 0 / 0 | utilisé |
+| `bibliotheque/transports` | 12 | 0 / 1 / 0 / 4 | 2 / 3 / 0 / 3 | utilisé |
 | `bibliotheque/village-medieval` | 44 | 0 / 0 / 0 / 17 | 17 / 0 / 0 / 0 | utilisé |
 | `models/buildings` | 28 | 0 / 0 / 0 / 28 | 28 / 0 / 0 / 0 | utilisé |
 | `models/nature` | 40 | 0 / 0 / 0 / 40 | 40 / 0 / 0 / 0 | utilisé |
 | `models/roads` | 12 | 0 / 0 / 0 / 12 | 12 / 0 / 0 / 0 | utilisé |
-| `models/vehicles-quaternius` | 7 | 0 / 0 / 0 / 7 | 3 / 4 / 0 / 7 | utilisé |
+| `models/vehicles-quaternius` | 7 | 0 / 0 / 0 / 7 | 2 / 4 / 0 / 7 | utilisé |
 | `models/weapons` | 1 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | **inutilisé** |
 
 
@@ -355,6 +355,38 @@ Erreurs de la console pendant le chargement : aucune
 Avertissements de GLTFLoader : `THREE.GLTFLoader: Custom UV sets in "KHR_texture_transform" extension not yet supported.` ×185
 
 ## 5. Analyse et défauts
+
+### Fin de la liste du 28 déc. (lot 108)
+**Sessions de 4 minutes** (trop courtes pour conclure au-delà) :
+
+| Jeu | Distance | Mémoire JS | Textures | Géométries | Erreurs |
+|---|---|---|---|---|---|
+| Chaos Road | 15,6 km | 16 → 22 Mo | 6 → 13 | 111 → 322 | aucune |
+| Libre | 5,8 km | 15 → 16 Mo | 7 → 8 | 125 → 137 | aucune |
+| Arcade | 2 min en jeu | 9 → 12 Mo, puis 5 Mo après avoir quitté | 3 | 156 → 227, puis 56 | aucune |
+
+- La fuite de textures des animaux (Chaos Road) ne se voit plus.
+- Géométries de Chaos Road : la hausse vient surtout des caches du trafic (436 géométries en cache sur 495 en carte graphique), qui se remplissent avec les modèles et les couleurs rencontrés. **Pas de fuite établie.** À revoir sur une longue partie : le cache doit plafonner.
+- Compléments de la tâche 1 : Échap ferme le garage de Libre sans ouvrir la pause ; un seul Échap quitte la pause depuis Boutique, Commandes ou Réglages (Libre, Chaos Road ; Commandes et Réglages pour Arcade). Fins de partie et réparation regardées en 1920×1080 : rien à signaler.
+
+### Référence de performance (lot 108, 29 déc.)
+`lot --update-ref` sur `139ef35` : 11 pages sans erreur. Valeurs à l’arrêt, comparées à l’ancienne référence (lot 88) :
+
+| Page | Triangles (lot 88 → 108) | Appels de rendu |
+|---|---|---|
+| Libre | 89 k → 48 k | 51 → 64 (+25 %) |
+| Chaos Road | 419 k → 141 k | en baisse ou stables |
+| Arcade | 39 k → 23 k | 60 → 68 (+13 %) |
+
+La hausse des appels de Libre et d’Arcade couvre vingt lots de nouveautés ; elle n’a pas été attribuée à un lot. Elle est désormais dans la référence.
+
+### Vérification des lots 103 à 108 (28 déc.)
+- **Défaut** : Chaos Road, Échap sur « Voiture détruite » ouvre la pause par-dessus (`t-2-pause-sur-ecran-de-mort`, patch vérifié).
+- Arcade, fin de partie (« Épave ») : pas de pause par-dessus.
+- Échap ferme : carte, journal, boutique, aide de Libre ; voitures de Chaos Road ; carte d’Arcade (vu au lot 106). **Non concluants** : garage de Libre et onglets de la pause (mon essai ne les a pas atteints).
+- Libre, voiture en panne (lot 106) : la panne reste après rechargement, F appelle la dépanneuse, qui répare même sans assez d’argent. Pluie : rien d’anormal à l’image.
+- Rampes (lot 106, puis passage lent au lot 108) : passées sans envol. Le mode `rampes` utilise maintenant un navigateur neuf par essai : les dégâts passaient d’un essai à l’autre par la sauvegarde.
+- **Pas fait** : référence de performance (`lot --update-ref`) et sessions de 4 minutes (tâches 2 et 3).
 
 ### État au lot 102 (27 déc.) : lire ceci d’abord
 Vérifié sur `main` 87a087b (lot 102) avec ce `smoke.py` : `check-imports` et `check-licenses` OK ; Libre, Chaos Road et Arcade sans erreur ; hors connexion OK.

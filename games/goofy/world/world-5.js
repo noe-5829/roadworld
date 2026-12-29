@@ -452,7 +452,7 @@ function carStep(o, dt, pd) {
   }
   const hf = surfaceAt(o.x - Math.sin(o.yaw) * 1.8, o.z - Math.cos(o.yaw) * 1.8), hb = surfaceAt(o.x + Math.sin(o.yaw) * 1.8, o.z + Math.cos(o.yaw) * 1.8);
   o.y = (hf + hb) / 2 + 0.08; o.pitch = Math.atan2(hf - hb, 3.6);
-  const nearC = pd < 90;
+  const nearC = pd < (o.g.userData.lib ? 90 : 40);   // agent 14 : voitures simples fondues dès 40 m (les modèles détaillés à 90)
   if (nearC) for (const s of o.spins) s.rotation.x -= o.v * dt / 0.4;
   if (nearC !== o.wOn) { o.wOn = nearC; setTrafficFar(o, !nearC); }   // au loin : un seul maillage + les feux
   o.body.castShadow = pd < 125; o.g.visible = pd < 640;

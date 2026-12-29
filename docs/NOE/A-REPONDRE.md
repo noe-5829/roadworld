@@ -24,3 +24,16 @@ Les nouvelles questions des agents arrivent dans le `QUESTIONS.md` de leur zip ;
 12. (agent 14) « Chargement en 10 s » : jusqu'au menu ou jusqu'au jeu ? — Sinon : jusqu'au menu (9,3 à 9,8 s sur PC lent simulé, 13 à 14 s jusqu'au jeu).
 13. (agent 15) La voiture qui flotte sur la mer dans Libre est-elle voulue ? — Sinon : on la garde.
 14. (correctif) Les nouveaux chocs entre voitures de Libre te vont-ils ? — Sinon : on les garde (réversible).
+15. (agent 4) De nuit, les façades des maisons de Libre restent très claires : voulu ? — Sinon : on laisse.
+16. (agent 4) Dans les collines de Libre à 160 km/h, la voiture peut s'envoler à plus de 50 m : voulu ? — Sinon : on laisse.
+17. (agent 4) Dans Arcade, la voiture de départ détruit très difficilement : voulu ? — Sinon : on laisse.
+18. (agent 5) La nuit est-elle maintenant assez claire dans Libre et Chaos Road ? — Sinon : on garde ce réglage.
+19. (agent 5) Peux-tu ouvrir `common/sky/demo/mesure.html` sur ton Mac et coller le résultat ? — Sinon : allègement d'après les mesures sans carte graphique.
+20. (agent 5) Pluie et neige au sol aussi dans Chaos Road ? — Sinon : non, Libre seulement.
+21. (agent 5) Routes et forêts visibles dès 50 m d'altitude en vol ? — Sinon : seuils actuels.
+22. (agent 5) Brume courte dans Libre (`?brume=courte`) par défaut ? — Sinon : non.
+23. (agent 7) La nuit, trois bêtes sur quatre dorment et les monstres repèrent plus loin : on garde ? — Sinon : on garde.
+24. (agent 7) Passants de Chaos Road en foule instanciée ? — Sinon : on ne change rien.
+25. (agent 7) Un nom et un gain plus élevé pour les gros dinosaures herbivores écrasés ? — Sinon : on laisse.
+26. (agent 7) Le canon automatique tire aussi sur les animaux quand il n'y a pas de menace : on garde ? — Sinon : on garde.
+27. (agent 14) Réduire la police ou les piétons en ville à 5 étoiles pour la fluidité ? — Sinon : non, effectifs gardés.

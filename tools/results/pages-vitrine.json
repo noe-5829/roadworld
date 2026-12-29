@@ -1,17 +1,17 @@
 {
  "page": "vitrine",
  "url": "menu/vitrine.html",
- "date": "2026-12-26T03:43:48",
- "commit": "d581af5",
+ "date": "2026-12-29T02:53:07",
+ "commit": "03b8ded",
  "title": "Road World · Vitrine de l'interface",
  "idle": {
-  "seconds": 6.13,
-  "rafFrames": 351,
+  "seconds": 6.1,
+  "rafFrames": 354,
   "renderFrames": 0,
   "fps": 0,
-  "rafFps": 57.2,
+  "rafFps": 58,
   "msP50": 16.7,
-  "msP95": 16.7,
+  "msP95": 16.8,
   "msMax": 150,
   "calls": {
    "p50": 0,
@@ -29,11 +29,11 @@
   "audio": 0
  },
  "timing": {
-  "dom": 192,
-  "load": 194,
+  "dom": 140,
+  "load": 142,
   "first": null,
   "title": null,
-  "ready_ms": 194
+  "ready_ms": 142
  },
  "fatal": "",
  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -91,9 +91,10 @@
   "common/ui/stars.js",
   "common/ui/title.js",
   "common/ui/tokens.css",
+  "common/ui/vehicle-sheet.js",
   "menu/vitrine.html",
   "menu/vitrine.js"
  ],
- "seconds": 9.4,
+ "seconds": 9.3,
  "browser": "159.0.8154.107"
 }

@@ -181,6 +181,7 @@ function tickTips(dt) {
   if (!GS.started || GS.gameOver || GS.modalOpen) return;
   tipT += dt; if ((tipWait -= dt) > 0) return;
   tipWait = 1;
+  if ([...document.querySelectorAll('.rw-toast, .h-hint')].some(x => x.getClientRects().length && x.textContent.trim())) return;      // une seule aide à la fois
   const seen = save.tips || (save.tips = {}), buyable = cars.filter(f => f.id !== 'evo'), mg = WEAPONS[0];
   const tip = nextTip({ t: tipT, money: GS.money, level: GS.level, step: GS.carStep || 0, upgradeCost: stepCost(GS.carStep || 0),
     owned: save.cars.length, carPrice: Math.min(...buyable.map(priceOf)), weapons: ((save.weapons || {}).owned || []).length, weaponPrice: mg.price, weaponLevel: mg.level }, seen);
@@ -193,6 +194,15 @@ function tickTips(dt) {
 const bilanState = () => ({ money: GS.money, level: GS.level, step: lvOf(save.car), stepCost: stepCost(lvOf(save.car)), stepMax: STEP_MAX, tiers: TIERS,
   cars: cars.filter(f => f.id !== 'evo').map(f => ({ name: f.name, tier: tierOf(f).id, price: priceOf(f), level: levelNeeded(f), owned: save.cars.includes(f.id) })),
   weapons: WEAPONS.map(w => ({ name: w.name, price: w.price, level: w.level, owned: ownsWeapon(w.id) })) });
+// prison : police/arrest.js signale la caution due (GS.jailNote(montant), puis GS.jailNote(0) à la sortie) ; si la page est rechargée
+// pendant la peine, la caution est retenue au lancement suivant au lieu d'être offerte
+GS.jailNote = due => { save.jailDue = due > 0 ? Math.round(due) : 0; GS.saveSoon(); };
+let jailChecked = false;
+function checkJail() {
+  if (jailChecked || !GS.started) return; jailChecked = true;
+  const due = Math.min(GS.money, save.jailDue || 0); save.jailDue = 0;
+  if (due > 0) { GS.money -= due; GS.setMoney(); host.ctx.ui.toast('Tu étais en cellule : caution de ' + fmt(due) + ' $ retenue', { kind: 'bad', duration: 4000 }); }
+}
 // rappel de la touche C quand on est dans l'eau ou coincé contre quelque chose
 const stuckHint = createStuckHint();
 let sx = 0, sz = 0;
@@ -220,6 +230,7 @@ GS.tickProgress = dt => {
   updateWeapons(dt);
   tickGains(dt);
   tickTips(dt);
+  checkJail();
   tickStuck(dt);
   updateMissions(dt);
   updateBilan(bilanState);

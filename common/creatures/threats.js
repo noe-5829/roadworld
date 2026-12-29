@@ -75,7 +75,7 @@ export function createThreats(opts) {
     const m = { id: ++uid, type: id, cr, ai, reason: why, x, z, h, sp: 0, turn: 0, st: ai.style === 'ambush' ? 'dormant' : 'idle', t: 0, cd: 1 + rng(), flank: (list.length * 2.39996) % TAU + rng() * 0.4, speedMul: 0.9 + rng() * 0.22,
       rad: cr.info.radius * 0.55, wk: cr.info.walkSpeed, run: cr.info.runSpeed, lock: 0, did: false, rt: 0, ramCd: 0, kx: 0, kz: 0, airY: 0, leap: null, sign: rng() < 0.5 ? 1 : -1, wob: rng() * 10, dead: false, removed: false, boss: !!op.boss, provoked: false, fled: false, shot: false };
     cr.group.position.set(x, ground(x, z), z); cr.group.rotation.y = h; cr.play('idle');
-    m.rare = !!op.rare;
+    m.rare = !!op.rare; cr.rare = m.rare;                                  // alpha : anneau doré et barre visible (creature.js)
     cr.onDamage = () => { m.provoked = true; };
     cr.onDeath = () => { m.dead = true; kills++; if (o.onKill) o.onKill(m); };
     list.push(m); alive.push(m); byReason[why]++;

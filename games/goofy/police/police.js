@@ -7,12 +7,12 @@ import { animatePerson, buildPerson, setPersonLOD } from '../people/people.js';
 import { $, save, showHint } from '../player/player-1.js';
 import { hurtPlayer } from '../player/player-3.js';
 import { scene } from '../render/render-1.js';
-import { laneX, wrecks } from '../traffic/traffic.js';
+import { laneX, traffic, wrecks } from '../traffic/traffic.js';
 import { CH, ROAD_SP, WATER, clamp, roadOffset, surfaceAt } from '../world/world-1.js';
 import { chunks } from '../world/world-2.js';
 import { updateArrest } from './arrest.js';
 import { heliStep, shellStep, syncShell, tankStep } from './heavy.js';
-import { drawOfficers } from './crowd.js';
+import { drawCrowd } from './crowd.js';
 import { carLod, flashBar, haloBlue, haloRed, makeCar, prepareModels } from './models.js';
 import { backingUp, steer, streetAim } from './steer.js';
 import { assignSlots, separate } from './swarm.js';
@@ -407,7 +407,7 @@ export function syncCops(ox, oz) {
   syncRoadblocks(ox, oz); syncShell(ox, oz);
   for (const c of cops) { c.g.position.set(c.x - ox, c.y, c.z - oz); c.g.rotation.set(c.pitch, c.yaw, 0); }
   for (const o of officers) { o.per.g.position.set(o.x - ox, o.y, o.z - oz); o.per.g.rotation.y = o.yaw; }
-  drawOfficers(officers);
+  drawCrowd(officers, GS.CITY.peds, traffic, GS.CITY.cars);   // membres et roues identiques regroupés (crowd.js)
   for (const q of tracers) {
     if (q.t <= 0) continue;
     const dx = q.x2 - q.x1, dy = q.y2 - q.y1, dz = q.z2 - q.z1, len = Math.hypot(dx, dy, dz) || 1;

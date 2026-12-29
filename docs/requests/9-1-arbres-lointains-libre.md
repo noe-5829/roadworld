@@ -1,3 +1,0 @@
-# Demande de l'agent 9 au propriétaire de `common/world/` : arbres lointains de Libre
-La végétation fait **92 % des triangles de Libre** aux paliers moyen et haut : palier moyen 467 k de cellules avec, 39 k sans ; palier haut 779 k avec, 92 k sans (mesure en coupant `QUALITY.*.vegetation`, point de départ). Chaque cellule fusionne ses arbres en géométrie pleine, quelle que soit sa distance.
-Proposition : au-delà du premier anneau de cellules, soit des arbres de quelques triangles (2 cônes), soit une part seulement des arbres (comme le patch d'allègement de Chaos Road, `dd >= 2`). Contrôle : `python3 common/render/profil-auto.py --palier high` (un M1 est au palier haut).

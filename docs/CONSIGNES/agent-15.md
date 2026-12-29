@@ -4,9 +4,7 @@
 
 Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Noé : « il y a trop de MD, les agents et toi avez trop à lire ». Ne touche à aucun code de jeu.
 
-## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 105, 28 déc.
-1. **`docs/requests/`** : supprime les demandes réglées par les lots 97 à 105 après vérification dans le code, et mets `OUVERTES.md` à jour.
-2. **Règles contradictoires** : `AGENTS.md`, `OWNERS.md` et `docs/CONSIGNES/` doivent dire la même chose (le protocole du zip du 28 déc. prime).
-3. **Code et assets morts** : liste exacte à supprimer, vérifiée un par un.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 111, 29 déc.
+1. **Tour de qualité du lot 111** en 1366×768 et 1210×756 ; mets `OUVERTES.md` à jour.
 
 Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Livraison : voir « Le zip » dans `LIRE-EN-PREMIER.md` (avec `LIVRAISON.md` **et** `QUESTIONS.md`).

@@ -3,7 +3,7 @@ import { GS } from '../engine/shared.js';
 import { syncExtras, tickExtras } from './extra.js';
 import { GOOFY } from '../config.js';
 import { crunch, gunshot } from '../audio/audio.js';
-import { ents, hurtEnt } from '../bosses/bosses.js';
+import { hurtTarget, isTarget, targets } from '../bosses/bosses.js';
 import { glow, smoke } from '../fx/fx.js';
 import { save, showHint } from '../player/player-1.js';
 import { paintCar } from '../player/player-3.js';
@@ -104,14 +104,14 @@ function cnPick(bx, by, bz, range) {
   };
   for (const o of officers) if (o.state !== 'dead' && o.state !== 'in' && !(o.c && o.c.leave)) test('officer', o, o.x, o.y + 1.2, o.z, 0.85);
   for (const c of cops) if (!c.dead && !c.leave && c.state !== 'abandon') test('cop', c, c.x, c.y + 0.9, c.z, 1);
-  for (const E of ents) test('ent', E, E.x, E.y + Math.min(3, E.r * 0.9), E.z, E.kind === 'boss' ? 0.9 : 1);
+  for (const E of targets()) test('ent', E, E.x, E.y + Math.min(3, E.r * 0.9), E.z, E.kind === 'boss' ? 0.9 : E.kind === 'animal' ? 1.7 : 1);   // les menaces d'abord
   return best;
 }
 function cnValid(t) {
   if (!t) return false;
   if (t.kind === 'cop') return !t.ref.dead && cops.includes(t.ref);
   if (t.kind === 'officer') return t.ref.state !== 'dead' && officers.includes(t.ref);
-  return ents.includes(t.ref);
+  return isTarget(t.ref);
 }
 function cnAim(t) {                                    // position actuelle de la cible (elle bouge)
   const r = t.ref;
@@ -134,7 +134,7 @@ function cnShoot(B, bs, t) {
   const k = L ? 2.4 : 1;
   if (t.kind === 'cop') hurtCop(t.ref, 14 * k);
   else if (t.kind === 'officer') hurtOfficer(t.ref, 14 * k, 'cannon');
-  else { const i = ents.indexOf(t.ref); if (i >= 0) hurtEnt(t.ref, i, L ? 3 : 1); }
+  else hurtTarget(t.ref, L ? 3 : 1);
   for (let i = 0; i < 3; i++) GS.pt(GS.fire, t.x, t.y, t.z, (Math.random() - 0.5) * 6, 1 + Math.random() * 4, (Math.random() - 0.5) * 6, 0.06, 0.22, 1, 0.82, 0.35);
 }
 function cnLaunch(bs, t) {                             // deux missiles qui partent vers le haut puis cherchent leur cible
@@ -170,7 +170,7 @@ function cnMissiles(dt) {
       GS.createExplosion(q.x, gy, q.z, 1.0, true);
       crunch(16);
       GS.copsBlast(q.x, q.z, 8);
-      for (let i = ents.length - 1; i >= 0; i--) { const E = ents[i]; if (Math.hypot(E.x - q.x, E.z - q.z) < 9 + E.r * 0.5) hurtEnt(E, i, 3); }
+      for (const E of targets()) if (Math.hypot(E.x - q.x, E.z - q.z) < 9 + E.r * 0.5) hurtTarget(E, 3);
     }
   }
 }

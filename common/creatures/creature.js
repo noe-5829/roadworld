@@ -6,7 +6,7 @@
 // `parts` (objet + géométrie partagée) pour dessiner des centaines d'instances en quelques appels de rendu.
 import { bakeParts, mergeBaked, TAU } from './geo.js';
 import { makeFlex, applyFlex, strikePose } from './flex.js';
-import { woundLevel, makeHpBar } from './wounds.js';
+import { woundLevel, makeHpBar, makeAlphaRing } from './wounds.js';
 import { buildZones } from './combat.js';
 import { createGlbCreature, staticDef } from './glb.js';
 import { batchRigidMeshes } from '../render/index.js';     // pièces rigides → un SkinnedMesh (agent 9) : 1 appel de rendu par créature au lieu de 5 à 12
@@ -159,15 +159,26 @@ export function createCreature(a, b, c) {
   }
 
   // blessures visibles (monstres) : boiterie à partir de 50 % de vie, barre de vie au-dessus des gros dès le premier coup
-  let hpBar = null, hpShown = -1;
-  function woundStep(sp, moving) {
+  let hpBar = null, hpShown = -1, ring = null;
+  function woundStep() {
     const w = woundLevel(C.hp, C.maxHp);
-    const k = moving ? Math.max(0, Math.sin(cycle)) : 0;                         // un pas sur deux s'affaisse : la boiterie (posée sur `model`, réécrite à chaque image)
-    model.rotation.z = w * (moving ? k * 0.13 : 0.03); model.position.y = -w * k * C.info.length * 0.018;
     if ((meta.kind !== 'monster' && meta.kind !== 'spider') || Math.max(C.info.length, C.info.height) < 3) return;              // « gros » : long OU haut
     const r = C.dead ? 0 : C.hp / C.maxHp;
-    if (r > 0 && r < 0.999 && !hpBar) { hpBar = makeHpBar(THREE, Math.min(6, Math.max(2, Math.max(C.info.length, C.info.height) * 0.35))); hpBar.group.position.y = Math.max(C.info.height * 1.15 + 0.4, C.info.height + 2.6); group.add(hpBar.group); }   // au-dessus des étiquettes de nom des jeux (hauteur + 1,2)
-    if (hpBar) { hpBar.group.visible = r > 0 && r < 0.999; if (hpBar.group.visible && r !== hpShown) { hpShown = r; hpBar.set(r); } }
+    if (C.rare) { if (!ring) { ring = makeAlphaRing(THREE, Math.max(2.6, C.info.radius * 1.4)); group.add(ring.mesh); } ring.mesh.visible = r > 0; }
+    if (r > 0 && (r < 0.999 || C.rare) && !hpBar) { hpBar = makeHpBar(THREE, Math.min(7, Math.max(2, Math.max(C.info.length, C.info.height) * 0.35)) * (C.rare ? 1.35 : 1), C.rare); hpBar.group.position.y = Math.max(C.info.height * 1.15 + 0.4, C.info.height + 2.6); group.add(hpBar.group); }   // au-dessus des étiquettes de nom des jeux (hauteur + 1,2)
+    if (hpBar) { hpBar.group.visible = r > 0 && (r < 0.999 || C.rare); if (hpBar.group.visible && r !== hpShown) { hpShown = r; hpBar.set(r); } }
+  }
+
+  // boiterie (réécrite à chaque image sur `model` et sur la première patte) : un pas sur deux le nez plonge et le corps roule ; une patte reste repliée
+  let limping = false;
+  function limp(moving) {
+    const w = woundLevel(C.hp, C.maxHp);
+    if (w <= 0) { if (limping) { model.rotation.x = 0; model.rotation.z = 0; model.position.y = 0; limping = false; } return; }
+    limping = true;
+    const k = moving ? Math.pow(Math.max(0, Math.sin(cycle)), 2) : 0;
+    model.rotation.x = -w * (0.035 + k * 0.13); model.rotation.z = w * (0.03 + k * 0.2); model.position.y = -w * k * C.info.length * 0.02;
+    const bad = limbs.find((L) => L.l.role === 'leg' && !L.gone);
+    if (bad) { bad.o.rotation.x = bad.o.rotation.x * (1 - 0.8 * w) - 0.55 * w; bad.o.scale.y *= 1 - 0.22 * w; }
   }
 
   const C = {
@@ -195,6 +206,7 @@ export function createCreature(a, b, c) {
     kill(info) {
       if (C.dead) return;
       C.dead = true; C.hp = 0; C.deadT = 0; C.speed = 0; C.alert = 0; C.look = null; C.anim = 'dead';
+      if (ring) ring.mesh.visible = false; if (hpBar) hpBar.group.visible = false;                        // les marques disparaissent avec la vie
       C.fallSide = info && info.dir ? (info.dir.x * Math.cos(group.rotation.y) - info.dir.z * Math.sin(group.rotation.y) >= 0 ? -1 : 1) : (Math.random() < 0.5 ? -1 : 1);
       if (C.detail !== 0) C.setDetail(0);
       if (C.onDeath) C.onDeath(info || null);
@@ -242,7 +254,7 @@ export function createCreature(a, b, c) {
       const wk = isQuad && k === 'trot' ? 1 - clamp((sp - g.walk * 1.05) / (g.walk * 0.8 + 1e-3), 0, 1) : 0;   // 1 = allure de pas
       const e = Math.min(1, dt * 6); bk += (C.bank - bk) * e; pt += (C.pitch - pt) * e;
       if (canFlex) flexStep(dt, sp, moving);
-      woundStep(sp, moving);
+      woundStep();
       if (flying) fl += dt * g.flap * (1 - 0.8 * C.glide);
       if (swimming) sw += dt * (2.2 + sp * 2.6);
 
@@ -317,8 +329,9 @@ export function createCreature(a, b, c) {
         }
         if (tGone) tail.scale.set(0, 0, 0);
       }
+      limp(moving);
     },
-    dispose() { if (hpBar) { hpBar.dispose(); group.remove(hpBar.group); hpBar = null; } if (flexMesh) { flexMesh.geometry.dispose(); flexMesh = null; } if (batch) batch.dispose(); if (group.parent) group.parent.remove(group); },
+    dispose() { if (ring) { ring.dispose(); group.remove(ring.mesh); ring = null; } if (hpBar) { hpBar.dispose(); group.remove(hpBar.group); hpBar = null; } if (flexMesh) { flexMesh.geometry.dispose(); flexMesh = null; } if (batch) batch.dispose(); if (group.parent) group.parent.remove(group); },
   };
   if (head) detachables.push({ name: 'head', obj: head, geo: baked.head, gone: false });
   if (tail) detachables.push({ name: 'tail', obj: tail, geo: baked.tail, gone: false });

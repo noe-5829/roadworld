@@ -60,6 +60,7 @@ const DEATH_TXT = { monster: ['Dévorée par un monstre', 'Dévoré par un monst
 export function killPlayer(kind) {
   if (GS.gameOver) return;
   GS.gameOver = true; GS.deathT = 0; deathKind = kind; GS.shopDirty = true;
+  host.ctx.noPause = true;                            // Échap ne doit pas ouvrir la pause par-dessus l'écran de fin
   window.dispatchEvent(new Event('goofy:mort'));       // ferme les panneaux ouverts : l'écran de fin reste seul devant
   if (GS.onFoot) {
     bleed(GS.P.x, GS.P.y + 0.9, GS.P.z, 0.45, GS.P.vx, GS.P.vz);
@@ -74,19 +75,19 @@ export function killPlayer(kind) {
     crunch(40);
   }
   if (overUi) overUi.close();
+  fee = deathFee(); GS.money -= fee; GS.setMoney();       // débité tout de suite : recharger sur cet écran ne l'évite plus
   overUi = host.ctx.ui.gameOver({
     title: GS.onFoot ? 'Tu es mort' : 'Voiture détruite',
-    rows: [{ label: (DEATH_TXT[kind] || ['', ''])[GS.onFoot ? 1 : 0] || 'Oups', value: '' }, { label: GS.onFoot ? 'Frais d’hôpital' : 'Remorquage', value: GS.fmtMoney(deathFee()) + ' $' }],
+    rows: [{ label: (DEATH_TXT[kind] || ['', ''])[GS.onFoot ? 1 : 0] || 'Oups', value: '' }, { label: GS.onFoot ? 'Frais d’hôpital' : 'Remorquage', value: GS.fmtMoney(fee) + ' $' }],
     actions: [{ label: 'Repartir (Entrée)', kind: 'primary', onPress: () => GS.respawn() }],
   });
 }
+let fee = 0;                                                  // frais de la mort en cours (déjà débités)
 // Remorquage / hôpital : proportionnel à l'argent possédé, au coût de la réparation et au niveau d'amélioration de la voiture. Pas de hasard.
 const deathFee = () => Math.min(GS.money, Math.round(GS.money * 0.03 + 0.5 * GS.repairCost() + 30 * (GS.carStep || 0)));
 function respawn() {
   if (!GS.gameOver || GS.deathT < 1) return;
-  const fee = deathFee();
-  GS.money -= fee; GS.setMoney();
-  GS.gameOver = false; GS.carBurnt = false; paintCar();
+  GS.gameOver = false; GS.carBurnt = false; paintCar(); host.ctx.noPause = false;   // frais déjà débités à la mort
   GS.carHp = maxCarHp(); GS.footHp = FOOT_HP; GS.hurtFlash = 0;
   GS.heatClear();
   if (GS.onFoot) GS.boardCar(true);                       // mort à pied : on repart au volant de la voiture, là où elle était garée

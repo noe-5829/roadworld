@@ -164,3 +164,12 @@ Les longs gels sont raccourcis, pas supprimés (plus d'images moyennes, c'est le
 ## Chargement après le lot 105 (agent 9, 28 déc., mesuré sur 8c14288)
 Cache vide, gzip, jusqu'à la voiture en scène. À 4 Mbit/s et 100 ms : Libre 7,5 à 7,7 s, Chaos Road 7,2 à 7,8 s, Arcade 5,8 à 6,2 s. À 10 Mbit/s et 60 ms : 5,4 s, 4,5 s, 4,5 s. Objectif ≤ 10 s tenu. La machine de test fait varier les temps d'environ 1,5 s d'un jour à l'autre.
 Environ 1 Mo mais 160 à 196 fichiers avant de jouer : sur une connexion lente, c'est surtout le nombre d'allers-retours qui compte.
+
+## Tour de qualité (agent 9, 29 déc.)
+Une minute de conduite par jeu, captures. **Chaos Road** : un sapin passant contre la caméra remplissait un tiers de l'écran. `common/render/near-shrink.js` (`shrinkNearCamera`) amincit les arbres à moins de 6 m, par sommet, sans coût par pixel ; branchement dans `docs/requests/9-14-arbre-camera.patch`. Vérifié sur une scène de test (avant/après) ; en jeu : 0 erreur, image de départ inchangée, la situation exacte du défaut n'a pas été reproduite. L'ombre de l'arbre ne change pas.
+**Arcade** : voiture cachée derrière un immeuble (`docs/requests/9-3-arcade-voiture-cachee.md`). **Libre** : rien de visible à corriger ; les 40 avertissements `KHR_texture_transform` en console sont sans effet (jeu d'UV 0).
+
+## À-coups par biome et voitures du trafic (agent 9, 29 déc.)
+Libre, palier `high`, 25 s en roulant après un départ forcé (`?at=`) : taïga, désert et neige ont 3 à 12 images > 50 ms, la jungle 19 à 27. Les gels de 1 à 3 s tombent dans la première seconde de conduite.
+Deux causes : construction des cellules (67 %, déjà étalée) et voitures du trafic, redécoupées à chaque apparition. `docs/requests/9-8-reserve-decoupe-vehicules.patch` mémorise la découpe : sur des pièces de test, 73 → 9 ms par voiture, résultat identique ; en jeu, la découpe passe de 8 % à 3 % du temps des à-coups. Le nombre d'images longues varie trop d'un lancement à l'autre pour chiffrer un gain en jeu.
+Non mesurés : arrivée en ville et poursuite (pas trouvé comment les provoquer depuis un script).

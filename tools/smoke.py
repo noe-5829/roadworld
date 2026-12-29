@@ -2400,6 +2400,9 @@ def run_rampes(args):
         for n, r in enumerate(rampes):
             for allure in (args.only.split(',') if args.only else list(ALLURES)):
                 voie, turbo, vise, depart = ALLURES[allure]
+                ctx.close()   # navigateur neuf : une panne ou des dégâts passent sinon d’un essai à l’autre par la sauvegarde
+                ctx = b.new_context(viewport={'width': 640, 'height': 360}, service_workers='block'); ctx.route('**/games/libre/game.js*', lambda r: r.fulfill(body=lib, content_type='text/javascript'))
+                page = ctx.new_page(); page.set_default_timeout(60000); page.on('pageerror', lambda e: erreurs.append(str(e)[:150]))
                 page.goto(base + '&at=%.1f,%.1f,0' % (r['x'] + voie, r['z'] + depart), wait_until='load'); page.wait_for_timeout(3000); page.evaluate(START_JS); page.wait_for_timeout(2500)
                 page.evaluate("async () => { window.__R = await import('/common/world/roads.js'); window.__rendu = window.__ctx.renderer.render.bind(window.__ctx.renderer); window.__ctx.renderer.render = () => {}; }")
                 avant = argent(); tenue, gaz = None, False
@@ -2431,7 +2434,7 @@ def run_rampes(args):
                     recul = round(abs(page.evaluate(RAMPES_PAS, [r['i'], voie])['z'] - z0), 1)
                 page.evaluate('() => { window.__ctx.renderer.render = window.__rendu; }'); page.wait_for_timeout(4000); os.makedirs(SHOTS, exist_ok=True); shot(page, os.path.join(SHOTS, 'rampe-%d-%s.png' % (n, allure)))   # après le passage seulement
                 es = {'rampe': n, 'montee_m': r['rise'], 'allure': allure, 'vitesse_avant_kmh': round(vavant * 3.6), 'plaque': boost > 0, 'vol_s': round(vol, 1), 'hauteur_m': round(haut, 1),
-                      'passee': (fin['z'] - r['z']) < -30, 'coince': coince, 'recul_m': recul, 'ecart_lateral_m': round(fin['x'], 1), 'roulis_fin_deg': round(fin['roulis'] * 57.3), 'paye': round(argent() - avant), 'detruite': fin['detruite']}
+                      'passee': (fin['z'] - r['z']) < -30, 'coince': coince, 'recul_m': recul, 'ecart_lateral_m': round(fin['x'], 1), 'roulis_fin_deg': round(fin['roulis'] * 57.3), 'paye': round(argent() - avant), 'detruite': fin['detruite'], 'pv': page.evaluate('() => Math.round(window.__veh.hp)'), 'en_panne': page.evaluate('() => !!window.__veh.broken')}
                 essais.append(es); print(json.dumps(es, ensure_ascii=False), flush=True)
                 json.dump({'commit': head_commit(), 'essais': essais, 'erreurs': erreurs[:3]}, open(os.path.join(RES, 'rampes.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         b.close()

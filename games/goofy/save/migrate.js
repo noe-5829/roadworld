@@ -55,6 +55,7 @@ export function migrateProgress(raw, defaults = {}) {
   const seen = {}; if (s.tips && typeof s.tips === 'object') for (const k of Object.keys(s.tips).slice(0, 40)) if (s.tips[k] === true) seen[k] = true;
   s.tips = seen;
   s.missions = { done: int(s.missions && s.missions.done, 0, 0, 1e9) };      // missions réussies
+  s.jailDue = int(s.jailDue, 0, 0, 1e9);                       // caution due (page rechargée en cellule)
   s.v = SAVE_VERSION;
   return s;
 }

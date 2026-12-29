@@ -48,8 +48,17 @@ export function smooth(part, deg) {
   part.nor = out;
 }
 
+// Le trafic recrée sans cesse les mêmes modèles : la découpe (coûteuse) d'une pièce déjà vue est reprise telle quelle.
+// Les tableaux gardés ne sont jamais modifiés ensuite : assemble() les recopie, c'est la copie que la tôle froissée déforme.
+const vus = new Map(), MAX_VUS = 1500;
+function empreinte(a, h) { const u = new Uint32Array(a.buffer, a.byteOffset, a.length); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); return h >>> 0; }
+
 /** Subdivise les triangles dont une arête dépasse maxLen (coupe par le milieu de la plus longue) : sert à la déformation. */
 export function refine(part, maxLen) {
+  const cle = part.pos instanceof Float32Array && part.nor instanceof Float32Array
+    ? maxLen + ':' + part.pos.length + ':' + empreinte(part.pos, 2166136261) + ':' + empreinte(part.nor, 84696351) : null;
+  const deja = cle && vus.get(cle);
+  if (deja) { part.pos = deja[0]; part.nor = deja[1]; return part; }
   const L2 = maxLen * maxLen, outP = [], outN = [], stack = [];
   const P = part.pos, N = part.nor;
   for (let t = P.length / 9 - 1; t >= 0; t--) stack.push([Array.from(P.subarray(t * 9, t * 9 + 9)), Array.from(N.subarray(t * 9, t * 9 + 9)), 0]);
@@ -66,6 +75,7 @@ export function refine(part, maxLen) {
     stack.push([[...m, ...V(b), ...V(c)], [...mn, ...Nn(b), ...Nn(c)], d + 1]);
   }
   part.pos = Float32Array.from(outP); part.nor = Float32Array.from(outN);
+  if (cle) { if (vus.size >= MAX_VUS) vus.delete(vus.keys().next().value); vus.set(cle, [part.pos, part.nor]); }
   return part;
 }
 
@@ -106,17 +116,18 @@ export function assemble(parts, THREE) {
 /** detail : 'high' (joueur : tôle très fine, creux nets) · 'normal' · 'low' (trafic lointain, peu de triangles). */
 export const DETAIL = { high: 0.17, normal: 0.26, low: 0.42 };
 // plafond de triangles par niveau de détail : si un modèle le dépasse, les mailles grossissent jusqu'à y rentrer
-export const BUDGET = { 0.17: 18000, 0.26: 9500, 0.42: 4500 };
+// (28 déc. : voiture entière sous 6 000 triangles, roues comprises ; les roues en comptent de 500 à 1 550)
+export const BUDGET = { 0.17: 4400, 0.26: 4000, 0.42: 2800 };
 
 /** Subdivise les pièces (sauf les feux) pour que la tôle puisse se froisser, sous le plafond de triangles, puis les assemble en trois couches. */
 export function refineAssemble(THREE, parts, maxLen0, budget, fixedLen) {
   let maxLen = maxLen0;
   for (const p of parts) { if (!p.raw) p.raw = [p.pos, p.nor]; }
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < 14; k++) {
     let tris = 0;
     for (const p of parts) { p.pos = p.raw[0]; p.nor = p.raw[1]; if (p.layer !== 'lamp') refine(p, maxLen); tris += p.pos.length / 9; }
     if (tris <= budget || fixedLen) break;
-    maxLen *= 1.14;
+    maxLen *= 1.18;
   }
   const layers = {};
   for (const name of ['paint', 'fixed', 'lamp']) layers[name] = assemble(parts.filter((p) => p.layer === name), THREE);
@@ -124,7 +135,7 @@ export function refineAssemble(THREE, parts, maxLen0, budget, fixedLen) {
   const plain = (name) => assemble(parts.filter((p) => p.layer === name).map((p) => ({ ...p, pos: p.raw[0], nor: p.raw[1] })), THREE);
   const lite = { paint: plain('paint'), fixed: plain('fixed') };
   const saved = layers.paint.count + layers.fixed.count - lite.paint.count - lite.fixed.count;
-  if (saved > 1500) Object.defineProperty(layers, 'lite', { value: lite });      // non énumérable : les parcours de couches l'ignorent
+  if (saved > 500) Object.defineProperty(layers, 'lite', { value: lite });      // non énumérable : les parcours de couches l'ignorent
   return layers;
 }
 

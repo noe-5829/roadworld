@@ -1,12 +1,12 @@
 {
  "page": "galerie",
  "url": "assets/models/galerie.html",
- "date": "2026-12-26T03:43:38",
- "commit": "d581af5",
+ "date": "2026-12-29T02:52:58",
+ "commit": "03b8ded",
  "title": "Galerie des modèles",
  "idle": {
-  "seconds": 6.08,
-  "rafFrames": 365,
+  "seconds": 6.07,
+  "rafFrames": 364,
   "renderFrames": 0,
   "fps": 0,
   "rafFps": 60,
@@ -29,18 +29,18 @@
   "audio": 0
  },
  "timing": {
-  "dom": 103,
-  "load": 103,
+  "dom": 88,
+  "load": 88,
   "first": null,
   "title": null,
-  "ready_ms": 103
+  "ready_ms": 88
  },
  "fatal": "",
  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "errors_idle": 0,
  "keys": {
-  "seconds": 3.02,
-  "rafFrames": 181,
+  "seconds": 3,
+  "rafFrames": 180,
   "renderFrames": 0,
   "fps": 0,
   "rafFps": 60,
@@ -68,9 +68,10 @@
  "warnings": {},
  "loaded": [
   "assets/models/galerie.html",
+  "vendor/meshopt/meshopt_decoder.js",
   "vendor/three/GLTFLoader.js",
   "vendor/three/three.min.js"
  ],
- "seconds": 12.4,
+ "seconds": 11.1,
  "browser": "159.0.8154.107"
 }

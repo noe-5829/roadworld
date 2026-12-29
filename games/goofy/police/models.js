@@ -6,7 +6,7 @@ import { host } from '../engine/shared.js';
 import { scene, useEnv } from '../render/render-1.js';
 import { TYPES } from './units.js';
 
-const LOD_FAR = 75, SHADOW_NEAR = 60, WHEEL_NEAR = 70, DECAL_NEAR = 40;
+const LOD_FAR = 55, SHADOW_NEAR = 45, WHEEL_NEAR = 30, DECAL_NEAR = 30;
 const bodyMat = useEnv(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.28 }), 0.6);
 const farMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
@@ -138,7 +138,12 @@ function bake(type) {
     }));
   }
   v.dispose();
-  e = { body, pieces, wheels, circles, decal, far: farGeo(body), top: bb.max.y - (T.bar ? 0.06 : 0), width, length: len };
+  // carrosserie + roues en un maillage : au-delà de WHEEL_NEAR, on ne voit plus les roues tourner (un appel de moins)
+  let rolled = null;
+  if (wheels) rolled = fuse([{ geo: body, mat: null, matrix: I() }].concat(wheels.at.map(a => {
+    const m = I(); if (a.turn) m.makeRotationY(Math.PI); m.setPosition(a.x, a.y, a.z); return { geo: wheels.geo, mat: null, matrix: m };
+  })));
+  e = { body, rolled, pieces, wheels, circles, decal, far: farGeo(body), top: bb.max.y - (T.bar ? 0.06 : 0), width, length: len };
   cache.set(type, e);
   return e;
 }
@@ -191,7 +196,12 @@ export function carLod(m, dist, speed, dt) {
   m.body.castShadow = dist < SHADOW_NEAR;
   m.g.visible = dist < 640;
   if (m.decal) m.decal.visible = dist < DECAL_NEAR;   // illisible plus loin
-  if (m.wheels && dist < WHEEL_NEAR && speed > 0.2) { m.roll -= speed * dt / 0.4; placeWheels(m); }
+  if (m.wheels) {
+    const close = dist < WHEEL_NEAR;
+    m.wheels.visible = close;
+    m.body.geometry = close ? m.bake.body : m.bake.rolled;
+    if (close && speed > 0.2) { m.roll -= speed * dt / 0.4; placeWheels(m); }
+  }
 }
 
 /** Charge les .glb utilisés, puis prépare la voiture de patrouille (et ses shaders) hors poursuite. */

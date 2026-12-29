@@ -6,7 +6,7 @@ import { GS, host } from '../engine/shared.js';
 import { crunch } from '../audio/audio.js';
 import { EQUIP_PRICE } from '../economy/prices.js';
 import { EXTRA } from '../cannon/extra.js';
-import { ents, hurtEnt } from '../bosses/bosses.js';
+import { hurtTarget, targets } from '../bosses/bosses.js';
 import { smoke } from '../fx/fx.js';
 import { cops, hurtCop, hurtOfficer, officers } from '../police/police.js';
 import { surfaceAt } from '../world/world-1.js';
@@ -26,7 +26,7 @@ function aimTarget(o) {
   };
   for (const f of officers) if (f.state !== 'dead' && f.state !== 'in' && !(f.c && f.c.leave)) test('officer', f, f.x, f.y + 1.2, f.z, 0.8);
   for (const c of cops) if (!c.dead && !c.leave) test('cop', c, c.x, c.y + 0.9, c.z, 1.4);
-  for (const E of ents) test('ent', E, E.x, E.y + Math.min(3, E.r * 0.9), E.z, E.r || 1);
+  for (const E of targets()) test('ent', E, E.x, E.y + Math.min(3, E.r * 0.9), E.z, E.r || 1);
   return best;
 }
 const spark = (x, y, z, s, life, r, g, b) => GS.pt(GS.fire, x, y, z, 0, 0, 0, s, life, r, g, b);
@@ -39,7 +39,7 @@ function shootMG(o) {
   if (!t) return;
   if (t.kind === 'cop') hurtCop(t.ref, 5);
   else if (t.kind === 'officer') hurtOfficer(t.ref, 5, 'cannon');
-  else if (++entHits % 3 === 0) { const i = ents.indexOf(t.ref); if (i >= 0) hurtEnt(t.ref, i, 1); }        // les bêtes ont des points de vie entiers : 1 pour 3 balles
+  else if (++entHits % 3 === 0) hurtTarget(t.ref, 1);        // les bêtes ont des points de vie entiers : 1 pour 3 balles
   for (let i = 0; i < 2; i++) GS.pt(GS.fire, t.x, t.y, t.z, j() * 6, 1 + Math.random() * 3, j() * 6, 0.07, 0.2, 1, 0.8, 0.35);
 }
 
@@ -53,7 +53,7 @@ function shootRocket(o) {
 function explode(q) {
   GS.createExplosion(q.x, Math.max(surfaceAt(q.x, q.z), q.y - 1), q.z, 1.1, true);
   crunch(16); GS.copsBlast(q.x, q.z, 9);
-  for (let i = ents.length - 1; i >= 0; i--) { const E = ents[i]; if (Math.hypot(E.x - q.x, E.z - q.z) < 8 + E.r * 0.5) hurtEnt(E, i, 4); }
+  for (const E of targets()) if (Math.hypot(E.x - q.x, E.z - q.z) < 8 + E.r * 0.5) hurtTarget(E, 4);
 }
 function stepRockets(dt) {
   for (let k = rockets.length - 1; k >= 0; k--) {
@@ -61,7 +61,7 @@ function stepRockets(dt) {
     q.x += q.dx * q.v * dt; q.y += q.dy * q.v * dt; q.z += q.dz * q.v * dt;
     spark(q.x, q.y, q.z, 0.35, 0.09, 1, 0.7, 0.25);
     const p = GS.pt(smoke, q.x - q.dx, q.y - q.dy, q.z - q.dz, 0, 0.3, 0, 0.2, 0.7, 0.8, 0.8, 0.8); if (p) p.gr = 1.2;
-    const hit = [...cops.filter(c => !c.dead), ...officers.filter(f => f.state !== 'dead' && f.state !== 'in'), ...ents].some(e => Math.hypot(e.x - q.x, e.z - q.z) < 2 + (e.r || 0) * 0.6 && Math.abs(e.y + 1 - q.y) < 3 + (e.r || 0));
+    const hit = [...cops.filter(c => !c.dead), ...officers.filter(f => f.state !== 'dead' && f.state !== 'in'), ...targets()].some(e => Math.hypot(e.x - q.x, e.z - q.z) < 2 + (e.r || 0) * 0.6 && Math.abs(e.y + 1 - q.y) < 3 + (e.r || 0));
     if (hit || q.y < surfaceAt(q.x, q.z) + 0.2 || q.age > 2.5) { rockets.splice(k, 1); explode(q); }
   }
 }

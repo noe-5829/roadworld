@@ -1,6 +1,6 @@
 {
- "version": "82ced3f80efe",
- "octets": 29941763,
+ "version": "9b9a011012f2",
+ "octets": 29969662,
  "files": [
   "./",
   "LICENSE",
@@ -290,6 +290,7 @@
   "common/render/index.js",
   "common/render/inspect.js",
   "common/render/lod.js",
+  "common/render/near-shrink.js",
   "common/render/pool.js",
   "common/render/profil-reference.json",
   "common/render/proxy.js",
@@ -373,6 +374,7 @@
   "common/world/cities/index.js",
   "common/world/cities/open-space.js",
   "common/world/city-lights.js",
+  "common/world/city-skyline.js",
   "common/world/cliffs.js",
   "common/world/colliders.js",
   "common/world/crops.js",

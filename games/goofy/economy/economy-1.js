@@ -36,6 +36,7 @@ const fmtMoney = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 GS.fmtMoney = fmtMoney;
 function setMoney() {
   host.ctx.ui.hud.set('cash', GS.money);
+  if (GS.started) saveSoon();                                   // tout changement d'argent est enregistré (remorquage, caution, station : sinon un rechargement les annulait)
   GS.refreshShop();
 }
 GS.setMoney = setMoney;

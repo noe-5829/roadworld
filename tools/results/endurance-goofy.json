@@ -1,135 +1,135 @@
 {
  "jeu": "goofy",
- "commit": "d581af5",
+ "commit": "968bae2",
  "epaves": 4,
  "fois_coince": 0,
  "fois_fige": 0,
  "erreurs": [],
  "assez_long": false,
  "alertes": [
-  "textures : 34 → 64"
+  "geometries : 200 → 288"
  ],
  "releves": [
   {
-   "geometries": 141,
-   "textures": 9,
-   "programmes": 64,
-   "objets": 1595,
+   "geometries": 111,
+   "textures": 6,
+   "programmes": 68,
+   "objets": 1609,
    "t_s": 20,
-   "km": 1.2,
-   "memoire_mo": 15.1,
-   "noeuds": 1052,
-   "ecouteurs": 46
+   "km": 1.1,
+   "memoire_mo": 16.4,
+   "noeuds": 1104,
+   "ecouteurs": 55
   },
   {
-   "geometries": 137,
-   "textures": 12,
-   "programmes": 64,
-   "objets": 1089,
+   "geometries": 151,
+   "textures": 17,
+   "programmes": 70,
+   "objets": 1549,
    "t_s": 40,
-   "km": 3.4,
-   "memoire_mo": 15.4,
-   "noeuds": 1052,
-   "ecouteurs": 46
-  },
-  {
-   "geometries": 162,
-   "textures": 27,
-   "programmes": 64,
-   "objets": 1496,
-   "t_s": 60,
-   "km": 4.8,
-   "memoire_mo": 16.9,
-   "noeuds": 1055,
-   "ecouteurs": 46
-  },
-  {
-   "geometries": 164,
-   "textures": 34,
-   "programmes": 64,
-   "objets": 1112,
-   "t_s": 80,
-   "km": 6.7,
-   "memoire_mo": 16.1,
-   "noeuds": 1057,
-   "ecouteurs": 46
-  },
-  {
-   "geometries": 205,
-   "textures": 36,
-   "programmes": 64,
-   "objets": 1631,
-   "t_s": 100,
-   "km": 7.6,
-   "memoire_mo": 18.0,
-   "noeuds": 1058,
-   "ecouteurs": 46
-  },
-  {
-   "geometries": 214,
-   "textures": 46,
-   "programmes": 64,
-   "objets": 1528,
-   "t_s": 120,
-   "km": 8.9,
-   "memoire_mo": 18.5,
-   "noeuds": 1056,
-   "ecouteurs": 46
-  },
-  {
-   "geometries": 206,
-   "textures": 48,
-   "programmes": 64,
-   "objets": 1363,
-   "t_s": 140,
-   "km": 10.2,
-   "memoire_mo": 17.9,
-   "noeuds": 1056,
-   "ecouteurs": 46
-  },
-  {
-   "geometries": 197,
-   "textures": 48,
-   "programmes": 64,
-   "objets": 1425,
-   "t_s": 160,
-   "km": 12.0,
-   "memoire_mo": 17.9,
-   "noeuds": 1056,
-   "ecouteurs": 46
-  },
-  {
-   "geometries": 205,
-   "textures": 58,
-   "programmes": 64,
-   "objets": 1158,
-   "t_s": 180,
-   "km": 14.5,
+   "km": 2.9,
    "memoire_mo": 17.7,
-   "noeuds": 1057,
-   "ecouteurs": 46
+   "noeuds": 1113,
+   "ecouteurs": 55
   },
   {
-   "geometries": 201,
-   "textures": 64,
-   "programmes": 64,
-   "objets": 1296,
+   "geometries": 190,
+   "textures": 15,
+   "programmes": 72,
+   "objets": 1630,
+   "t_s": 60,
+   "km": 3.9,
+   "memoire_mo": 18.3,
+   "noeuds": 1112,
+   "ecouteurs": 55
+  },
+  {
+   "geometries": 200,
+   "textures": 15,
+   "programmes": 73,
+   "objets": 1575,
+   "t_s": 80,
+   "km": 5.0,
+   "memoire_mo": 19.3,
+   "noeuds": 1159,
+   "ecouteurs": 58
+  },
+  {
+   "geometries": 239,
+   "textures": 14,
+   "programmes": 73,
+   "objets": 1506,
+   "t_s": 100,
+   "km": 6.6,
+   "memoire_mo": 19.6,
+   "noeuds": 1116,
+   "ecouteurs": 55
+  },
+  {
+   "geometries": 251,
+   "textures": 14,
+   "programmes": 73,
+   "objets": 1637,
+   "t_s": 120,
+   "km": 7.6,
+   "memoire_mo": 20.2,
+   "noeuds": 1113,
+   "ecouteurs": 55
+  },
+  {
+   "geometries": 255,
+   "textures": 16,
+   "programmes": 73,
+   "objets": 1575,
+   "t_s": 140,
+   "km": 8.6,
+   "memoire_mo": 20.3,
+   "noeuds": 1112,
+   "ecouteurs": 55
+  },
+  {
+   "geometries": 289,
+   "textures": 14,
+   "programmes": 73,
+   "objets": 1367,
+   "t_s": 160,
+   "km": 10.1,
+   "memoire_mo": 21.2,
+   "noeuds": 1114,
+   "ecouteurs": 55
+  },
+  {
+   "geometries": 287,
+   "textures": 11,
+   "programmes": 73,
+   "objets": 1189,
+   "t_s": 180,
+   "km": 11.7,
+   "memoire_mo": 21.4,
+   "noeuds": 1114,
+   "ecouteurs": 55
+  },
+  {
+   "geometries": 288,
+   "textures": 11,
+   "programmes": 73,
+   "objets": 1417,
    "t_s": 200,
-   "km": 16.8,
-   "memoire_mo": 18.1,
-   "noeuds": 1057,
-   "ecouteurs": 46
+   "km": 14.0,
+   "memoire_mo": 21.7,
+   "noeuds": 1114,
+   "ecouteurs": 55
   },
   {
-   "geometries": 224,
-   "textures": 64,
-   "programmes": 64,
-   "objets": 1029,
+   "geometries": 322,
+   "textures": 13,
+   "programmes": 74,
+   "objets": 1543,
    "t_s": 220,
-   "km": 18.2,
-   "memoire_mo": 18.4,
-   "noeuds": 1057,
-   "ecouteurs": 46
+   "km": 15.6,
+   "memoire_mo": 22.4,
+   "noeuds": 1114,
+   "ecouteurs": 55
   }
  ]
 }

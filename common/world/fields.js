@@ -7,6 +7,7 @@ import { nearestRoad, settlementNear } from './roads.js';
 import { noise2, hash2 } from './noise.js';
 import { placeModel } from './models/tree-lod.js';
 import { makePen, penFits } from './village-life.js';
+import { footing } from './houses.js';
 
 const EAR = lin(0xd8b24a), STRAW = lin(0xb89746), BALE = lin(0xe6c76c), BALE_END = lin(0xcaa850);
 const LEAF = lin(0x4f8a2e), STALK = lin(0x6f8f34), COB = lin(0xe2bd3c), WOOD = lin(0x8a6a46), RAIL = lin(0x9c7c55);
@@ -136,7 +137,7 @@ export function makeFarm(env, ground) {
     const cs = Math.round(Math.cos(yaw)), sn = Math.round(Math.sin(yaw));
     const at = (lx, lz) => [px + lx * cs + lz * sn, pz - lx * sn + lz * cs];          // repère de la ferme → monde
     const put = (t, lx, lz) => {
-      const [x, z] = at(lx, lz), g = Math.min(y, ground(x - x0, z - z0)) - 0.05, swap = q & 1;
+      const [x, z] = at(lx, lz), swap = q & 1, g = footing(env, x, z, (swap ? t.d : t.w) / 2, (swap ? t.w : t.d) / 2);
       placeModel(env, t, x - x0, g, z - z0, yaw);
       env.boxes.push(x, z, (swap ? t.d : t.w) / 2, (swap ? t.w : t.d) / 2, g + t.h);
     };

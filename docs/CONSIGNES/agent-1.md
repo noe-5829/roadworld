@@ -6,9 +6,8 @@ Avant tout : relis `docs/CONSIGNES/LIRE-EN-PREMIER.md`. Historique : `docs/TRAVA
 
 Fusionné : largeur réglable (`?routeW=`), passages piétons, cônes, glissières. Décisions : on garde 5,2 m de demi-largeur ; pas de ponts ni de viaducs pour l'instant.
 
-## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 105, 28 déc.
-1. **Arbres lointains de Libre** (`docs/requests/9-1-arbres-lointains-libre.md`) : la végétation fait 92 % des triangles aux paliers moyen et haut (jusqu'à 1,2 M). Vise ≤ 250 000 au palier moyen sans différence visible à distance ; captures avant/après.
-2. **Routes de montagne** (ton travail du lot 105) : roule dans trois massifs, vérifie remblais, ponts, rails et maisons au bord ; corrige ce qui flotte ou s'enterre.
-3. **Apparition du monde** : en volant vite au-dessus des villes, note chaque surgissement et corrige les plus visibles.
+## Tes tâches, dans l'ordre (la première non faite) — à jour du lot 111, 29 déc.
+1. **Vol** : villages et arbres arrivent en fondu vers 500 m et une montagne ne cache pas la silhouette d'une ville derrière elle ; corrige ce qui se voit le plus.
+2. **Remblais de 15 à 30 m** (pente 42°) sur les routes de montagne : adoucis-les sans ponts.
 
 Liste finie : prends ta section de `RESERVE-DE-TRAVAIL.md`. Livraison : voir « Le zip » dans `LIRE-EN-PREMIER.md` (avec `LIVRAISON.md` **et** `QUESTIONS.md`).
