@@ -3,7 +3,6 @@
 « Vérifié » = constaté dans le code ou à l'écran. « À vérifier » = non contrôlé. Une demande réglée : supprimer sa ligne. Nouvelle demande : un fichier à part (voir `README.md`).
 
 ## Chef / socle
-- Libre sans icône d'onglet : ajouter dans `games/libre/index.html` la ligne `<link rel="icon" …>` d'Arcade (`menu/icon/favicon.svg`). Vérifié.
 - Adopter ou non le test d'interface `6-test-interface.py` dans `tools/` (`6-test-interface-agent-1.md`).
 - Pause (agent 10) : « Touches » depuis l'accueil ouvre encore le menu « Pause » ; l'ouvrir sur un onglet éviterait que la carte grandisse. Vérifié (`common/ui/pause.js`).
 - Modèles encore faits en code : pick-up, camions, moto, tracteur (regarder d'abord `assets/bibliotheque/transports/`). À vérifier.
@@ -20,7 +19,6 @@
 
 ## Chaos Road (agents 2, 8, 10, 14)
 - Accueil fait main (`#start`), pas `createTitleScreen` : à fermer si cela convient. Vérifié.
-- Verrou du Bolide X : « 0.0 h » au lieu de « 0,0 h » (`cannon/cannon.js`). Vérifié.
 - Boutique : « Rien à réparer » puis « Verrouillé » ; « Argent » deux fois dans « Articles » ; blindage, moteur et canon listés dans deux onglets. À vérifier.
 - Nuit : sapins proches surexposés par les phares (`sky/sky.js`, intensité 7, essayer 5) ; personnage à pied comme éclairé de l'intérieur. À vérifier.
 - Arme sur le toit : chaque boîte projette une ombre, un appel de dessin chacune (`player/weapons.js`). Vérifié.
@@ -28,8 +26,6 @@
 - Fuite GPU des monstres, boss et étiquettes (dernière mesure : 13 déc.). À remesurer.
 
 ## Arcade (agents 3, 12)
-- La voiture disparaît derrière les immeubles (vue plongeante, rien ne la montre à travers). Vérifié (captures à 1366×768).
-- Personnage à 1920×1000 : « Astronaute » déborde et « Robot R-8 » est coupé ; M ouvre la carte sans la refermer (`t-12-arcade-personnage-et-carte.md`, agent 12). Vérifié.
 - Raretés : `ui.garage.show` reçoit `rarity` mais pas `sortByRarity` (`6-raretes-champ-rarity-agents-2-et-3.md`). Vérifié.
 - Légende sous les cases du HUD, redondante avec les icônes (`6-legende-cases-arcade-agents-3-et-12.md`). Vérifié.
 - Pas de `ctx.getShop` (boutique dans le menu Échap). Vérifié.

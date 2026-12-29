@@ -220,6 +220,6 @@ export function syncCannon(ox, oz) {
 function buyCannon() { GS.cannonOn = true; refreshTurret(); showHint('Canon installé · il tire seul sur la police et les ennemis', 3600); }
 GS.buyCannon = buyCannon;
 export const BOLIDE_HOURS = 5;                                     // heures de jeu avant que le Bolide X soit en vente
-GS.bolideGate = () => ((save.playT || 0) / 3600 >= BOLIDE_HOURS ? '' : 'en vente après ' + BOLIDE_HOURS + ' h de jeu (' + ((save.playT || 0) / 3600).toFixed(1) + ' h)');
+GS.bolideGate = () => ((save.playT || 0) / 3600 >= BOLIDE_HOURS ? '' : 'en vente après ' + BOLIDE_HOURS + ' h de jeu (' + ((save.playT || 0) / 3600).toFixed(1).replace('.', ',') + ' h)');
 function buyBolide() { GS.levOn = true; GS.cannonOn = true; paintCar(); refreshTurret(); showHint('Bolide X · rien ne peut plus te détruire', 3600); }
 GS.buyBolide = buyBolide;

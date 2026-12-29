@@ -212,8 +212,11 @@ export function updateTraffic(dt) {
       const gap = (o.z - T.z) * T.zdir - 6;
       if (gap > 0 && gap < 40) vt = Math.min(vt, o.v, Math.max(0, gap * 1.2));
     }
-    const gp = (GS.P.z - T.z) * T.zdir - 6;
-    if (gp > 0 && gp < 40 && Math.abs(GS.P.x - laneX(T.k, GS.P.z, T.zdir)) < 2.8) vt = Math.min(vt, Math.max(0, gp * 1.2));   // le joueur est-il dans sa file ? (la route est souvent en biais)
+    // le joueur sur son passage (la route est souvent en biais) : freiner assez tôt pour s'arrêter avant le contact, long camion compris
+    let nose = 0, wide = 0;
+    for (const c of T.circles) { nose = Math.max(nose, c.r - c.z); wide = Math.max(wide, c.r); }
+    const ahead = (GS.P.z - T.z) * T.zdir, gp = ahead - nose - 2.7;            // 1,7 = rayon du joueur (collideTraffic), 1 m de marge
+    if (ahead > 0 && gp < 90 && GS.P.alt < 2 && Math.abs(GS.P.x - laneX(T.k, GS.P.z, T.zdir)) < wide + 2) vt = Math.min(vt, Math.sqrt(16 * Math.max(0, gp)));
     if (T.stun > 0) { T.stun -= dt; vt = 0; }                    // bousculée : elle s'arrête un instant
     T.v += clamp(vt - T.v, -25 * dt, 6 * dt);
 
@@ -323,7 +326,9 @@ export function collideTraffic() {
       if (d2 < rr * rr) {
         const d = Math.sqrt(d2) || 0.001, nx = ex / d, nz = ez / d;
         const rel = (GS.P.vx - T.fx * T.v) * nx + (GS.P.vz - T.fz * T.v) * nz;
-        impact = Math.max(impact, Math.abs(rel));
+        // seule TA vitesse vers elle peut la faire sauter : une voiture qui te rentre dedans à l'arrêt ne fait qu'un petit choc (ni prime ni recherche)
+        const mine = -(GS.P.vx * nx + GS.P.vz * nz);
+        impact = Math.max(impact, mine > 4 ? Math.abs(rel) : Math.min(Math.abs(rel), BUMP_MAX - 0.1));
         // Le joueur conserve l'avantage : la voiture percutée est éjectée et détruite.
         hit = true; hnx = nx; hnz = nz; overlap = rr - d; hc = c;
         break;
