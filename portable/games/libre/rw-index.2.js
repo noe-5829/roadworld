@@ -431,7 +431,6 @@
     const releaseAll = () => {
       down.clear();
       edge.clear();
-      padDown.clear();
       padEdge.clear();
       mouse.buttons = 0;
     };
@@ -1705,7 +1704,7 @@
     container.addEventListener("keydown", (e) => {
       const d = e.key === "ArrowDown" || e.key === "s" ? 1 : e.key === "ArrowUp" || e.key === "z" ? -1 : 0;
       if (!d || e.target instanceof HTMLInputElement && !["checkbox", "range"].includes(e.target.type)) return;
-      const items = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.hidden);
+      const items = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.closest("[hidden]") && x.getClientRects().length > 0);
       const i = items.indexOf(document.activeElement);
       const next = items[(i + d + items.length) % items.length];
       if (next) {
@@ -2736,16 +2735,17 @@
   function vehicleSheetNodes(o) {
     const v = o.vehicle, c = o.current || v, list = o.stats || VEHICLE_STATS;
     const tot = (x) => totals(x, o.equipment, list, o.scale || 1);
-    const mine = v.id === c.id, max = !!v.maxLevel && (v.level || 1) >= v.maxLevel;
+    const lvl = v.level ?? 1;
+    const mine = v.id === c.id, max = !!v.maxLevel && lvl >= v.maxLevel;
     const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
     const next = mine && !max && v.statsNext ? tot({ ...v, stats: v.statsNext }) : null;
     const missing = (price) => o.cash >= price ? "" : "Il te manque " + formatCash(price - o.cash);
     let act = null, why = "";
     if (!v.owned) {
-      why = v.locked ? (v.note || "Verrouill\xE9e") + " requis" : missing(v.price);
-      if (o.onBuy) act = ["Acheter " + formatCash(v.price), !why, o.onBuy];
-    } else if (!mine) {
-      if (o.onSelect) act = ["Choisir", true, o.onSelect];
+      why = v.locked ? v.why || (v.note || "Verrouill\xE9e") + " requis" : v.price == null ? "" : missing(v.price);
+      if (o.onBuy && v.price != null) act = ["Acheter " + formatCash(v.price), !why, o.onBuy];
+    } else if (!mine && o.onSelect) {
+      act = ["Choisir", true, o.onSelect];
     } else if (max) {
       why = "Niveau maximum";
     } else if (o.onUpgrade && v.upgradePrice != null) {
@@ -2761,8 +2761,8 @@
         rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null,
         v.maxLevel ? h(
           "span",
-          { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + (v.level || 1) + " sur " + v.maxLevel } },
-          Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < (v.level || 1) ? "on" : "" }))
+          { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + lvl + " sur " + v.maxLevel } },
+          Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < lvl ? "on" : "" }))
         ) : null
       ),
       act ? h("button", { class: "rw-btn rw-btn--small rw-gc-act" + (act[1] ? "" : " rw-btn--secondary"), attrs: { type: "button", ...act[1] ? {} : { disabled: "" } }, text: act[0], on: { click: () => act[1] && act[2](v) } }) : null,
@@ -2771,13 +2771,14 @@
       ...compareBars(tot(mine ? v : c), next || tot(v), list)
     ].filter(Boolean);
   }
-  var VEHICLE_STATS, formatCash;
+  var VEHICLE_STATS, formatCash, buildVehicleSheet;
   var init_vehicle_sheet = __esm({
     "common/ui/vehicle-sheet.js"() {
       init_dom();
       init_card();
       VEHICLE_STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
       formatCash = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+      buildVehicleSheet = (o) => h("div", { class: "rw-gs-stats rw-vsheet" }, vehicleSheetNodes(o));
     }
   });
 
@@ -3187,14 +3188,27 @@
       });
       return opts.counts ? { ...c, ...opts.counts } : c;
     }
+    function sheetFor(it) {
+      const up = it.upgrade || {}, mine = items.find((x) => x.id === opts.currentId) || it;
+      const buy = () => opts.onUpgrade && opts.onUpgrade(it);
+      const el_ = buildVehicleSheet({
+        vehicle: { id: it.id, name: it.name, rarity: it.rarity, level: up.level, maxLevel: up.max, price: it.price, upgradePrice: up.price, owned: !it.locked, stats: it.stats, locked: !!it.locked && it.price == null, why: "Voiture secr\xE8te : trouve un easter egg" },
+        current: { id: mine.id, stats: mine.stats },
+        cash: opts.cash == null ? Infinity : opts.cash,
+        stats: opts.stats || GARAGE_STATS,
+        scale: opts.scale || 100,
+        onBuy: buy,
+        onUpgrade: buy
+      });
+      el_.classList.add("g-box", "g-sheet");
+      return el_;
+    }
     function refresh() {
       const it = items[index];
       if (!it) return;
       const r = it.rarity && RARITY[rarityKey(it.rarity)] || RARITY.epic;
       el2.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
       setText(R5.name, it.name);
-      setText(R5.rar, r.label);
-      R5.stats.replaceWith(R5.stats = statBars(it.stats));
       const cs = counts(), total = items.length, owned = items.filter((x) => !x.locked).length;
       setText(R5.total, owned + "/" + total);
       for (const k in R5.counts) setText(R5.counts[k], cs[k]);
@@ -3204,20 +3218,25 @@
         b.classList.toggle("is-sel", o === 0);
         b.style.setProperty("--o", o);
       });
-      const up = it.upgrade || { level: 0, max: 1 };
-      setVar(R5.upBar.firstChild, "--v", (up.max ? up.level / up.max : 0).toFixed(2));
-      const maxed = up.level >= up.max, poor = opts.cash != null && up.price != null && opts.cash < up.price;
-      R5.buy.disabled = it.locked ? false : maxed || poor;
-      setText(R5.price, it.locked ? it.price != null ? it.price : "" : maxed ? "Max" : up.price != null ? up.price : "");
+      const hadFocus = R5.sheet.contains(document.activeElement);
+      const next = sheetFor(it);
+      R5.sheet.replaceWith(next);
+      R5.sheet = next;
+      if (hadFocus) {
+        const b = next.querySelector(".rw-gc-act:not([disabled])") || R5.car.children[index];
+        if (b) b.focus({ preventScroll: true });
+      }
       const cur2 = it.color != null ? cssColor(it.color).toLowerCase() : null;
       R5.pal.forEach((b) => b.classList.toggle("is-sel", b.dataset.c === cur2));
     }
     function select(i) {
       const n = Math.max(0, Math.min(items.length - 1, i));
       if (n === index && R5.ready) return;
+      const onCar = document.activeElement && document.activeElement.matches(".g-car");
       index = n;
       R5.ready = true;
       refresh();
+      if (onCar) R5.car.children[index].focus({ preventScroll: true });
       opts.onSelect && opts.onSelect(items[index], index);
     }
     function paint(c) {
@@ -3229,7 +3248,7 @@
     }
     return {
       /** show({ items:[{id,name,rarity,stats,color,thumb,locked,price,upgrade:{level,max,price}}], index, stage:<canvas>, palette, cash,
-       *   counts, sortByRarity?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
+       *   counts, sortByRarity?, currentId?, stats?, scale?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
       show(o) {
         this.close();
         opts = o;
@@ -3244,8 +3263,8 @@
         R5.ready = false;
         const pal = o.palette || PALETTE;
         R5.name = h("div", { class: "g-name rw-num" });
-        R5.rar = h("div", { class: "g-rar rw-num" });
-        R5.stats = h("div");
+        R5.sheet = h("div");
+        if (opts.currentId == null && items[index]) opts = Object.assign({}, opts, { currentId: items[index].id });
         R5.total = h("div", { class: "g-total rw-num" });
         R5.car = h("div", { class: "g-carousel", attrs: { role: "listbox" } });
         R5.counts = {};
@@ -3254,13 +3273,6 @@
           R5.counts[k] = n;
           return h("div", { class: "g-chip", style: { color: COUNT_COLORS[k] }, attrs: { title: RARITY[k].label } }, n, h("span", { html: icon("car") }));
         }));
-        R5.upBar = h("div", { class: "rw-bar rw-bar--ticks g-upbar", style: { "--c": "var(--rw-money)" } }, h("i"));
-        R5.price = h("b", { class: "rw-num" });
-        R5.buy = h("button", { class: "rw-btn g-buy", attrs: { type: "button", "aria-label": "Acheter" }, style: { "--b": "var(--rw-upgrade)", "--b-deep": "var(--rw-violet-deep)", "--b-ink": "var(--rw-white)", borderColor: "var(--rw-white)" }, html: icon("cart"), on: { click: () => {
-          const it = items[index];
-          opts.onUpgrade && opts.onUpgrade(it);
-        } } });
-        R5.buy.append(R5.price);
         R5.pal = pal.map((c) => {
           const k = cssColor(c).toLowerCase();
           return h("button", { class: "g-sw", data: { c: k }, style: { background: k }, attrs: { type: "button", "aria-label": "Couleur " + k }, on: { click: () => paint(k) } });
@@ -3271,7 +3283,7 @@
         el2 = h(
           "div",
           { class: "rw-screen rw-garage" + (o.stage ? " has-stage" : "") },
-          h("div", { class: "g-head" }, R5.name, R5.rar, R5.stats),
+          h("div", { class: "g-head" }, R5.name),
           R5.total,
           stage,
           R5.car,
@@ -3279,7 +3291,7 @@
             "aside",
             { class: "g-side" },
             h("div", { class: "g-box" }, chips),
-            h("div", { class: "g-box g-up" }, h("h2", { class: "rw-num", text: "Am\xE9lioration" }), h("div", { class: "g-uprow" }, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-amber)" } }), R5.upBar, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-paper-cool)" } })), R5.buy),
+            R5.sheet,
             h("div", { class: "g-box g-pal" }, R5.pal)
           ),
           play,
@@ -3290,10 +3302,32 @@
         refresh();
         opts.onSelect && opts.onSelect(items[index], index);
         R5.ready = true;
+        const zoneNav = (e) => {
+          const a = document.activeElement, k = e.key;
+          if (!a || !el2.contains(a) || !k.startsWith("Arrow")) return false;
+          const car2 = () => R5.car.children[index], act = () => R5.sheet.querySelector(".rw-gc-act:not([disabled])"), sw = R5.pal.filter((x) => !x.hidden);
+          const go = (t) => {
+            if (t) t.focus({ preventScroll: true });
+            return true;
+          };
+          if (a.matches(".g-car")) return k === "ArrowRight" ? go(act() || sw[0]) : k === "ArrowLeft" ? go(el2.querySelector(".g-back")) : false;
+          if (a.matches(".rw-gc-act")) return k === "ArrowLeft" || k === "ArrowUp" ? go(car2()) : k === "ArrowDown" ? go(sw[0]) : true;
+          const i = sw.indexOf(a), cols = 13;
+          if (i >= 0) {
+            if (k === "ArrowLeft") return go(i % cols ? sw[i - 1] : car2());
+            if (k === "ArrowRight") return go(i % cols < cols - 1 ? sw[i + 1] : a);
+            if (k === "ArrowUp") return go(i >= cols ? sw[i - cols] : act() || car2());
+            return go(sw[i + cols] || el2.querySelector(".g-play"));
+          }
+          if (a.matches(".g-play, .g-back")) return k === "ArrowUp" ? go(car2()) : k === "ArrowDown" ? true : go(a.matches(".g-back") ? k === "ArrowRight" ? el2.querySelector(".g-play") : a : k === "ArrowLeft" ? el2.querySelector(".g-back") : act() || sw[0]);
+          return false;
+        };
         onKey = (e) => {
           if (e.target && e.target.closest && e.target.closest(".rw-modal")) return;
           const k = e.key;
-          if (k === "ArrowDown" || k === "s") select(index + 1);
+          if (zoneNav(e)) {
+          } else if (k === "Enter" && e.target && e.target.matches && e.target.matches("button:not(.g-car)")) return;
+          else if (k === "ArrowDown" || k === "s") select(index + 1);
           else if (k === "ArrowUp" || k === "z") select(index - 1);
           else if (k === "Enter") opts.onPlay && opts.onPlay(items[index]);
           else if (k === "Escape") opts.onBack && opts.onBack();
@@ -3321,7 +3355,9 @@
         index = Math.max(0, Math.min(items.length - 1, index));
         buildItems();
         refresh();
+        opts.onSelect && opts.onSelect(items[index], index);
       },
+      // la scène montre de nouveau la voiture choisie (les vignettes viennent d'être redessinées)
       close() {
         if (onKey) removeEventListener("keydown", onKey, true);
         onKey = null;
@@ -3333,12 +3369,14 @@
       }
     };
   }
-  var hex, PALETTE, COUNT_COLORS, cssColor;
+  var GARAGE_STATS, hex, PALETTE, COUNT_COLORS, cssColor;
   var init_garage = __esm({
     "common/ui/garage.js"() {
       init_dom();
       init_icons();
       init_card();
+      init_vehicle_sheet();
+      GARAGE_STATS = [["engine", "Moteur"], ["armor", "Blindage"], ["health", "Vie"]];
       hex = (h_, s, l) => {
         const a = s * Math.min(l, 1 - l), f = (n) => {
           const k = (n + h_ / 30) % 12;
@@ -3410,13 +3448,20 @@
 
   // common/ui/padnav.js
   function topScope(doc = document) {
-    const all = [...doc.querySelectorAll(SCOPES)].filter((e) => !e.matches(SKIP) && visible(e));
+    const list = (q) => [...doc.querySelectorAll(q)].filter((e) => !e.matches(SKIP) && visible(e));
+    const ui = list(SCOPES), all = ui.length ? ui : list(PAGE_SCOPES);
     return all.length ? all[all.length - 1] : null;
   }
-  function key(target, k) {
+  function key(target, k, scope) {
     const ev = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+    let atScope = null;
+    const seen = (e) => {
+      if (e === ev) atScope = e.defaultPrevented;
+    };
+    scope.addEventListener("keydown", seen);
     target.dispatchEvent(ev);
-    return ev;
+    scope.removeEventListener("keydown", seen);
+    return { defaultPrevented: atScope === null ? ev.defaultPrevented : atScope };
   }
   function createPadNav() {
     let raf = 0, pads = 0;
@@ -3435,12 +3480,21 @@
     const fire = (name, scope) => {
       const cur2 = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : null;
       if (name === "a") {
-        if (cur2 && cur2.matches("button, [role=button], input[type=checkbox]")) cur2.click();
-        else key(cur2 || scope, "Enter");
+        if (scope.id === "garage") {
+          key(scope, "Enter", scope);
+          return;
+        }
+        const clickable = cur2 && cur2.matches("button, [role=button], input[type=checkbox]");
+        if (clickable && !cur2.matches(".is-selected, .is-sel")) cur2.click();
+        else if (!key(cur2 || scope, "Enter", scope).defaultPrevented && clickable) cur2.click();
         return;
       }
       if (name === "b") {
-        key(cur2 || scope, "Escape");
+        const btns = [...scope.querySelectorAll("button:not([disabled])")].filter(visible);
+        const find = (rx) => btns.find((x) => rx.test(x.textContent.trim()));
+        const t = find(/^(retour|fermer|annuler|non)\b/i) || btns.find((x) => x.matches(".g-back, .rw-fiches-back")) || find(/^reprendre\b/i);
+        if (t) t.click();
+        else key(cur2 || scope, "Escape", scope);
         return;
       }
       if (cur2 && cur2.matches("input[type=range]") && (name === "left" || name === "right")) {
@@ -3449,7 +3503,7 @@
         cur2.dispatchEvent(new Event("change", { bubbles: true }));
         return;
       }
-      const ev = key(cur2 || scope, DIRS[name]);
+      const ev = key(cur2 || scope, DIRS[name], scope);
       if (ev.defaultPrevented) return;
       const items = [...scope.querySelectorAll(FOCUSABLE)].filter(visible);
       if (!items.length) return;
@@ -3511,10 +3565,11 @@
       return !!raf;
     } };
   }
-  var SCOPES, SKIP, FOCUSABLE, PREFERRED, DIRS, FIRST_DELAY, REPEAT, visible;
+  var SCOPES, PAGE_SCOPES, SKIP, FOCUSABLE, PREFERRED, DIRS, FIRST_DELAY, REPEAT, visible;
   var init_padnav = __esm({
     "common/ui/padnav.js"() {
       SCOPES = "#rw-ui > .rw-screen, #rw-ui > .rw-title-screen";
+      PAGE_SCOPES = "#start, #garage, #cheats";
       SKIP = ".rw-loading, .rw-toasts";
       FOCUSABLE = 'button:not([disabled]), input:not([type=file]):not([disabled]), [tabindex="0"]';
       PREFERRED = '.is-current, .is-selected, .is-sel, [aria-selected="true"]';
@@ -3550,8 +3605,10 @@
       garage: createGarage(),
       settings: {
         open(onClose) {
-          ui.pause.openSettings(onClose);
+          ui.pause.openSettings(onClose || (ctx2.paused ? void 0 : () => {
+          }));
         },
+        // hors pause (écran-titre), « Retour » referme au lieu d'ouvrir la Pause
         /** Entrée discrète de l'écran des réglages (un petit carré presque invisible, en bas à droite). Réservée à Goofy (page de triche). */
         addHiddenEntry(entry) {
           (ctx2.hiddenSettingsEntries = ctx2.hiddenSettingsEntries || []).push(entry);
@@ -4716,15 +4773,16 @@ void main() {
           wet += tw > wet ? Math.min(tw - wet, dt / 8) : -Math.min(wet - tw, dt / 45);
           snow += ts > snow ? Math.min(ts - snow, dt / 40) : -Math.min(snow - ts, dt / 60);
         }
+        const low = !!(ctx2.perf && ctx2.perf.tier && ctx2.perf.tier.viewDistance <= 300), shown = low ? 0 : wet;
         uniforms.uRwShade.value = shade2;
         uniforms.uRwCover.value = cover;
         uniforms.uRwDrift.value.x = (uniforms.uRwDrift.value.x + dt * wind * 0.11) % 289;
         uniforms.uRwDrift.value.y = (uniforms.uRwDrift.value.y + dt * wind * 0.04) % 289;
-        uniforms.uRwWet.value = wet;
+        uniforms.uRwWet.value = shown;
         uniforms.uRwSnow.value = snow;
         uniforms.uRwSky.value.copy(sky2);
         const on = (v, was) => v > (was ? 2e-3 : 0.01);
-        const next = on(wet, mode2 === "full") || on(snow, mode2 === "full") ? "full" : on(shade2, mode2 !== "") ? "shade" : "";
+        const next = on(shown, mode2 === "full") || on(snow, mode2 === "full") ? "full" : on(shade2, mode2 !== "") ? "shade" : "";
         if (next !== mode2) {
           mode2 = next;
           for (const m of patched2) m.needsUpdate = true;
@@ -5711,7 +5769,7 @@ void main() {
     poolGeo.index = quad.index;
     poolGeo.setAttribute("position", quad.getAttribute("position"));
     poolGeo.setAttribute("aPos", aPos);
-    const pool = new THREE2.Mesh(poolGeo, new THREE2.ShaderMaterial({
+    const pool2 = new THREE2.Mesh(poolGeo, new THREE2.ShaderMaterial({
       uniforms: shared,
       transparent: true,
       depthWrite: false,
@@ -5724,7 +5782,7 @@ void main() {
       fragmentShader: `${fogFn} varying vec2 vUv; varying float vDist;
       void main() { float d = length(vUv); float g = (1.0 - smoothstep(0.0, 1.0, d)); gl_FragColor = vec4(uColor, g * g * 0.42 * lightFade(vDist)); }`
     }));
-    for (const m of [glow, pool]) {
+    for (const m of [glow, pool2]) {
       m.frustumCulled = false;
       m.renderOrder = 4;
       m.visible = false;
@@ -5751,11 +5809,11 @@ void main() {
         a[k * 3 + 2] = tmp[t + 3];
       }
       aPos.needsUpdate = true;
-      glow.geometry.instanceCount = pool.geometry.instanceCount = m;
+      glow.geometry.instanceCount = pool2.geometry.instanceCount = m;
     }
     return {
       glow,
-      pool,
+      pool: pool2,
       /** Lampadaires d'une cellule : [x, ySol, z, …] (remplace ceux de la même clé). */
       set(key3, positions) {
         cells.set(key3, Float32Array.from(positions));
@@ -5773,7 +5831,7 @@ void main() {
           shared.uFogFar.value = f.far ?? 2e5;
         }
         const on = night > 0.28 && cells.size > 0;
-        glow.visible = pool.visible = on;
+        glow.visible = pool2.visible = on;
         if (!on) return;
         if (dirty || Math.abs(camPos.x - lastX) + Math.abs(camPos.z - lastZ) > 14) {
           dirty = false;
@@ -5783,7 +5841,7 @@ void main() {
         }
       },
       dispose() {
-        for (const m of [glow, pool]) {
+        for (const m of [glow, pool2]) {
           ctx2.scene.remove(m);
           m.geometry.dispose();
           m.material.dispose();
@@ -5805,7 +5863,7 @@ void main() {
     geo2.index = quad.index;
     geo2.setAttribute("position", quad.getAttribute("position"));
     geo2.setAttribute("aCar", aCar);
-    const pool = new THREE2.Mesh(geo2, new THREE2.ShaderMaterial({
+    const pool2 = new THREE2.Mesh(geo2, new THREE2.ShaderMaterial({
       uniforms: U2,
       transparent: true,
       depthWrite: false,
@@ -5823,13 +5881,13 @@ void main() {
       fragmentShader: `${head} varying vec2 vUv; varying float vDist;
       void main() { float d = length(vUv * vec2(1.0, 1.0)); float g = 1.0 - smoothstep(0.0, 1.0, d); float front = 0.55 + 0.45 * smoothstep(1.0, -1.0, vUv.y); gl_FragColor = vec4(uColor, g * g * 0.40 * front * carFade(vDist)); }`
     }));
-    pool.frustumCulled = false;
-    pool.renderOrder = 4;
-    pool.visible = false;
-    pool.geometry.instanceCount = 0;
-    ctx2.scene.add(pool);
+    pool2.frustumCulled = false;
+    pool2.renderOrder = 4;
+    pool2.visible = false;
+    pool2.geometry.instanceCount = 0;
+    ctx2.scene.add(pool2);
     return {
-      pool,
+      pool: pool2,
       /** cars : [{ x, y, z, yaw }, …] (les `max` premières). */
       update(night, cars) {
         U2.uNight.value = night;
@@ -5839,8 +5897,8 @@ void main() {
           U2.uFogFar.value = f.far ?? 2e5;
         }
         const n = night > 0.3 ? Math.min(cars.length, max) : 0;
-        pool.visible = n > 0;
-        pool.geometry.instanceCount = n;
+        pool2.visible = n > 0;
+        pool2.geometry.instanceCount = n;
         if (!n) return;
         const a = aCar.array;
         for (let i = 0; i < n; i++) {
@@ -5853,9 +5911,9 @@ void main() {
         aCar.needsUpdate = true;
       },
       dispose() {
-        ctx2.scene.remove(pool);
+        ctx2.scene.remove(pool2);
         geo2.dispose();
-        pool.material.dispose();
+        pool2.material.dispose();
       }
     };
   }
@@ -7736,26 +7794,47 @@ void main() {
     if (h1 > h0) b.quadOut(P3(u0 + len, -hw, 0), P3(u0 + len, hw, 0), P3(u0 + len, hw, h1), P3(u0 + len, -hw, h1), shade(WEDGE_S, 0.8), in_);
     else b.quadOut(P3(u0, -hw, 0), P3(u0, hw, 0), P3(u0, hw, h0), P3(u0, -hw, h0), shade(WEDGE_S, 0.8), in_);
   }
-  var mix, shade, MeshBuilder, T, IV, IF, WEDGE_Y, WEDGE_D, WEDGE_S;
+  var mix, shade, pool, KEEP2, take, give, MeshBuilder, T, IV, IF, WEDGE_Y, WEDGE_D, WEDGE_S;
   var init_builder = __esm({
     "common/world/builder.js"() {
       mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
       shade = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+      pool = /* @__PURE__ */ new Map();
+      KEEP2 = 8;
+      take = (len) => {
+        const l = pool.get(len);
+        return l && l.pop() || new Float32Array(len);
+      };
+      give = (a) => {
+        let l = pool.get(a.length);
+        if (!l) pool.set(a.length, l = []);
+        if (l.length < KEEP2) l.push(a);
+      };
       MeshBuilder = class {
         constructor(cap = 2048) {
           this.n = 0;
-          this.pos = new Float32Array(cap * 3);
-          this.nor = new Float32Array(cap * 3);
-          this.col = new Float32Array(cap * 3);
+          this.pos = take(cap * 3);
+          this.nor = take(cap * 3);
+          this.col = take(cap * 3);
         }
         grow(extra) {
           if ((this.n + extra) * 3 <= this.pos.length) return;
-          const cap = Math.max(this.pos.length * 2, (this.n + extra) * 3);
+          let len = this.pos.length * 2;
+          while (len < (this.n + extra) * 3) len *= 2;
           for (const k of ["pos", "nor", "col"]) {
-            const a = new Float32Array(cap);
+            const a = take(len);
             a.set(this[k].subarray(0, this.n * 3));
+            give(this[k]);
             this[k] = a;
           }
+        }
+        /** Rend les tableaux à la réserve. À appeler une fois les géométries fabriquées (build copie) : le constructeur ne sert plus ensuite. */
+        release() {
+          if (!this.pos) return;
+          give(this.pos);
+          give(this.nor);
+          give(this.col);
+          this.pos = this.nor = this.col = null;
         }
         /** Triangle (sens trigonométrique vu de face) à normale plate. c = [r,g,b]. */
         tri(ax, ay, az, bx, by, bz, cx, cy, cz, c) {
@@ -11769,7 +11848,7 @@ void main() {
         ground = b.n;
         b.append(env2.deco);
       }
-      let boxes = null, baseBoxes = null;
+      let boxes = null, baseBoxes = null, quarters = [];
       if (env2.vf) {
         const boxOf = (list) => {
           const box3 = new THREE2.Box3(), p = new THREE2.Vector3();
@@ -11777,7 +11856,7 @@ void main() {
           return box3;
         };
         yield;
-        const rest = byQuarter(b, CELL);
+        const rest = quarters = byQuarter(b, CELL);
         yield;
         boxes = [0, 1, 2, 3].map((q) => boxOf([env2.vf[q], env2.vl[q]]));
         baseBoxes = rest.map((v) => boxOf([v]));
@@ -11817,6 +11896,7 @@ void main() {
         if (env2.chimneys.length || env2.pens.length) deps.life.set(cx + "," + cz, { chimneys: env2.chimneys, pens: env2.pens });
         else deps.life.delete(cx + "," + cz);
       }
+      for (const m of [b, win, env2.deco, ...env2.vf || [], ...env2.vl || [], ...quarters]) if (m) m.release();
       return group;
     };
   }
@@ -12356,6 +12436,8 @@ void main() {
       b.append(win);
       const geometry = b.build(THREE2);
       geometry.setAttribute("win", new THREE2.BufferAttribute(new Uint8Array(b.n).fill(1, walls), 1));
+      b.release();
+      win.release();
       const meshes = add(geometry);
       for (const m of meshes) {
         m.position.set(x0, -LOWER, z0);
@@ -12372,7 +12454,7 @@ void main() {
         const s = settlementAt(i, j);
         if (s && s.kind === "city" && !towns.has(i + "," + j) && Math.hypot(s.x - cam.x, s.z - cam.z) < SHOW2 + 200) todo.push([i + "," + j, s]);
       }
-      for (const [k, t] of towns) if (Math.hypot(t.s.x - cam.x, t.s.z - cam.z) > KEEP2) {
+      for (const [k, t] of towns) if (Math.hypot(t.s.x - cam.x, t.s.z - cam.z) > KEEP3) {
         ctx2.scene.remove(...t.meshes);
         t.meshes[0].geometry.dispose();
         towns.delete(k);
@@ -12397,14 +12479,14 @@ void main() {
       }
     };
   }
-  var SHOW2, KEEP2, LOWER;
+  var SHOW2, KEEP3, LOWER;
   var init_city_skyline = __esm({
     "common/world/city-skyline.js"() {
       init_builder();
       init_goofy();
       init_roads();
       SHOW2 = 1750;
-      KEEP2 = 2600;
+      KEEP3 = 2600;
       LOWER = 1.5;
     }
   });
@@ -19006,15 +19088,15 @@ void main() {
   }
   function createTrafficPicker(opts = {}) {
     const rng2 = opts.rng || Math.random, recentM = [], recentC = [], mem = opts.memory ?? 4, pl = opts.player || {};
-    const pool = { ...ROAD, ...opts.originals ? QUIRKY : {} };
-    if (opts.style === "lowpoly") Object.assign(pool, { pickup: 1.2, van: 1.2, truck: 0.5, bus: 0.4, ambulance: 0.3, compact: 2 });
+    const pool2 = { ...ROAD, ...opts.originals ? QUIRKY : {} };
+    if (opts.style === "lowpoly") Object.assign(pool2, { pickup: 1.2, van: 1.2, truck: 0.5, bus: 0.4, ambulance: 0.3, compact: 2 });
     if (opts.ctx) {
-      for (const [m, w] of Object.entries(GLB_EXTRA)) if (hasGlb(opts.ctx.THREE, m)) pool[m] = w;
+      for (const [m, w] of Object.entries(GLB_EXTRA)) if (hasGlb(opts.ctx.THREE, m)) pool2[m] = w;
     }
-    for (const m of opts.include || []) pool[m] = pool[m] || 1;
-    for (const m of opts.exclude || []) delete pool[m];
-    delete pool[pl.model];
-    const ids = Object.keys(pool).filter((m) => ALL[m]);
+    for (const m of opts.include || []) pool2[m] = pool2[m] || 1;
+    for (const m of opts.exclude || []) delete pool2[m];
+    delete pool2[pl.model];
+    const ids = Object.keys(pool2).filter((m) => ALL[m]);
     const pickWeighted = (list, w) => {
       let t = list.reduce((a, k) => a + w(k), 0), r = rng2() * t;
       for (const k of list) {
@@ -19026,7 +19108,7 @@ void main() {
     return {
       /** Renvoie { model, color } : color est la peinture conseillée (fixe pour taxi, police, ambulance…). */
       next() {
-        let model = pickWeighted(ids.filter((m) => !recentM.includes(m)).length ? ids.filter((m) => !recentM.includes(m)) : ids, (m) => pool[m]);
+        let model = pickWeighted(ids.filter((m) => !recentM.includes(m)).length ? ids.filter((m) => !recentM.includes(m)) : ids, (m) => pool2[m]);
         const fixed = ALL[model].base ? ["taxi", "ambulance", "police_patrol", "police_interceptor", "police_swat"].includes(model) : model === "taxi";
         let color2 = ALL[model].color ?? 13421772;
         if (!fixed) {
@@ -19103,6 +19185,10 @@ void main() {
   });
 
   // common/vehicles/index.js
+  function vehicleInfo(id, tier = 0) {
+    const s = resolveSpec(id, tier);
+    return { id, name: s.name, rarity: s.rarity || "common", kind: s.kind || "car", glb: !!GLB_ENTRIES[id], defaultStyle: ORIGINAL_IDS.includes(id) ? "voxel" : "lowpoly", color: s.color, stats: { ...s.stats || {} }, police: !!s.police, siren: !!s.siren, original: ORIGINAL_IDS.includes(id), tier: s.tier ?? 0, tiers: EVOLUTION[id] ? EVOLUTION[id].tiers.map((t, i) => ({ tier: i, name: t.tierName, color: t.color ?? ALL[t.base]?.color, stats: t.stats })) : void 0 };
+  }
   var init_vehicles = __esm({
     "common/vehicles/index.js"() {
       init_catalog2();
@@ -22765,7 +22851,7 @@ ${K.spin} vrille`);
       S3 = (name, file, len, walk, run, hp, mass, behaves, biomes, legacy, extra) => Object.assign({ name, file, len, walk, run, hp, mass, graze: false, behaves, biomes, legacy, static: true, gait: "sway", bob: 0.025, sway: 0.09, stride: len * 0.5, flip: Math.PI, kind: "animal" }, extra);
       Object.assign(LIBRARY, {
         lib_sheep: S3("Mouton", FARM + "Sheep.glb", 1.3, 1, 5, 55, 70, "sheep", ["plains"], "sheep", { graze: true, legs: 0.28 }),
-        lib_pig: S3("Cochon", FARM + "Pig.glb", 1.4, 1, 5, 70, 110, "sheep", ["plains"], "pig", { graze: true, legs: 0.28 }),
+        lib_pig: S3("Cochon", FARM + "Pig.glb", 1.4, 1, 5, 70, 110, "sheep", ["plains"], "pig", { graze: true, legs: 0.24 }),
         lib_llama: S3("Lama", FARM + "Llama.glb", 1.8, 1.2, 6, 70, 150, "sheep", ["mountain", "plains"], "llama", { graze: true, legs: 0.28 }),
         lib_zebra: S3("Z\xE8bre", FARM + "Zebra.glb", 2.3, 1.5, 9, 90, 350, "deer", ["plains"], "zebra", { graze: true, legs: 0.28 }),
         lib_pug: S3("Carlin", FARM + "Pug.glb", 0.7, 1.2, 6, 25, 8, "dog", ["city"], "pug", { bob: 0.04, legs: 0.28, legAmp: 0.8 }),
@@ -24061,13 +24147,38 @@ ${K.spin} vrille`);
       openGarage(cur2) {
         const un = eggs2.unlocked(), body = document.createElement("div");
         body.style.cssText = "display:flex;flex-direction:column;gap:12px;text-align:left";
+        const left = document.createElement("div"), slot = document.createElement("div");
+        left.style.cssText = "display:flex;flex-direction:column;gap:12px;min-width:0";
+        body.style.cssText = "display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;text-align:left";
+        slot.style.cssText = "position:sticky;top:0";
+        body.append(left, slot);
+        const current = () => VEHICLES[cur2.vehicle] ? cur2.vehicle : "vieille";
+        const data = (k) => {
+          const info = vehicleInfo(VEHICLES[k].model), ok = un.vehicles.includes(k);
+          return { id: k, name: VEHICLES[k].name, rarity: info.rarity, stats: info.stats, owned: ok, locked: !ok, why: "\xC0 d\xE9bloquer : trouve un easter egg" };
+        };
+        let shown = "";
+        const look = (key3) => {
+          if (key3 === shown) return;
+          shown = key3;
+          const el2 = buildVehicleSheet({ vehicle: data(key3), current: data(current()), stats: [["engine", "Moteur"], ["protection", "Blindage"], ["life", "Vie"]], scale: 20, onSelect: (v) => pick4(v.id) });
+          el2.classList.add("is-compact");
+          slot.replaceChildren(el2);
+        };
+        const pick4 = (key3) => {
+          cur2.vehicle = key3;
+          hooks.vehicle(key3);
+          refresh();
+          shown = "";
+          look(key3);
+        };
         const section = (title2) => {
           const t = document.createElement("div");
           t.textContent = title2;
           t.className = "rw-sub";
           const r = document.createElement("div");
           r.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
-          body.append(t, r);
+          left.append(t, r);
           return r;
         };
         const vRow = section("V\xE9hicule"), cRow = section("Couleur");
@@ -24085,11 +24196,8 @@ ${K.spin} vrille`);
           ico.innerHTML = ok ? "" : icon("lock");
           row2.append(ico, name, document.createElement("span"), b);
           vRow.append(row2);
-          b.onclick = () => {
-            cur2.vehicle = key3;
-            hooks.vehicle(key3);
-            refresh();
-          };
+          b.onclick = () => pick4(key3);
+          row2.onpointerenter = b.onfocus = () => look(key3);
           marks.push({ sync: () => {
             const on = cur2.vehicle === key3;
             b.className = "rw-btn rw-btn--small" + (ok && !on ? "" : " rw-btn--secondary");
@@ -24114,6 +24222,7 @@ ${K.spin} vrille`);
           } });
         }
         refresh();
+        look(current());
         return ctx2.ui.modal({ title: "Garage", body, actions: [{ label: "Fermer", kind: "primary" }] });
       }
     };
@@ -24124,6 +24233,7 @@ ${K.spin} vrille`);
       init_eggs();
       init_upgrades();
       init_ui();
+      init_vehicles();
       init_world();
       MAP2 = { ocean: "#2f86b4", beach: "#e6dba6", plains: "#78b552", forest: "#4c9142", birch: "#86b856", taiga: "#48795a", desert: "#e0c47e", savanna: "#b9ab55", jungle: "#2e8c3c", snow: "#f3f7fb", city: "#8d9094" };
       GN = 24;

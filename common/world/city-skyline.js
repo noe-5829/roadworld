@@ -61,6 +61,7 @@ export function createCitySkyline(ctx, night = { value: 0 }, winColor = new ctx.
     b.append(win);
     const geometry = b.build(THREE);
     geometry.setAttribute('win', new THREE.BufferAttribute(new Uint8Array(b.n).fill(1, walls), 1));
+    b.release(); win.release();
     const meshes = add(geometry);
     for (const m of meshes) { m.position.set(x0, -LOWER, z0); m.updateMatrix(); m.matrixAutoUpdate = false; m.visible = false; }
     return { s, meshes };

@@ -46,7 +46,7 @@ export function createUI(ctx) {
     shop: createShop(ctx),
     garage: createGarage(),
     settings: {
-      open(onClose) { ui.pause.openSettings(onClose); },
+      open(onClose) { ui.pause.openSettings(onClose || (ctx.paused ? undefined : () => {})); },   // hors pause (écran-titre), « Retour » referme au lieu d'ouvrir la Pause
       /** Entrée discrète de l'écran des réglages (un petit carré presque invisible, en bas à droite). Réservée à Goofy (page de triche). */
       addHiddenEntry(entry) { (ctx.hiddenSettingsEntries = ctx.hiddenSettingsEntries || []).push(entry); },
     },

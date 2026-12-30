@@ -26,3 +26,27 @@ Boutique « garage » commune prête (agent 6) : fournis `garage` dans `ctx.getS
 - Les villages utilisent maintenant `village-medieval` (agent 1, zip 32) : Libre est monté à 205 k triangles au smoke. Évite d'ajouter du poids dans Libre sans passer par les instances.
 
 ## Note du chef, 14 déc. soir : lis `docs/NOE/RETOURS-NOE-14-DEC-SOIR.md`, les points à ton nom (tes agents : voir la ligne « → agent 5 »). Utilise les assets de la bibliothèque.
+
+## Passation (29 déc., projet en pause)
+
+### Fait
+- Ciel commun : météo par biome, horizon lointain (Libre et Chaos Road, biomes et routes), sol mouillé / neige / ombres de nuages (Libre), éclairs, arc-en-ciel, nuit lisible, page de mesure `common/sky/demo/mesure.html`.
+- « Coût des effets » : mesuré au palier bas sans GPU (neige +9 à +10 %, sol mouillé +8 %, nuages +7 %, horizon +6 %, gouttes ≈ 0 %). Changement : plus de sol mouillé au palier bas (−1 % mesuré sous la pluie).
+
+### Pas fini
+- **Taches bleues** vues d'en haut (tâche 2) : non commencée. Il reste des taches bleues nettes là où `heightAt < SEA − 0,2` (voir `land()` dans `common/sky/horizon.js`) ; vérifier si ce sont de vrais lacs avant de changer la couleur. Reproduction : Libre `?at=-992,1100,0`, E puis Espace jusqu'à 350 m.
+- Jamais mesuré sur une vraie carte graphique : demander à Noé le résultat de la page de mesure. La saccade au changement de temps (recompilation de `surface.js`) n'est pas connue.
+- Pluie, neige et ombres de nuages absentes de Chaos Road (choix en attente).
+- Aucun travail inachevé à mettre en patch : pas de `docs/reprise/agent-5.patch`.
+
+### Prochaine étape
+1. Résultat de la page de mesure sur le Mac de Noé, puis alléger ce qui y coûte.
+2. Taches bleues.
+3. Ensuite `docs/CONSIGNES/RESERVE-DE-TRAVAIL.md`.
+
+### Pièges à connaître
+- Three r128 : la brume est mélangée après l'encodage sRGB, sa couleur se donne en espace d'affichage (ne pas la repasser dans `pal.work`).
+- `common/core/input.js` : le bouton droit est le bit 4 (`1 << e.button`).
+- Chaos Road : `heightAt` / `biomeAt` écrivent les poids `BW` (sauvegardés puis rendus dans `games/goofy/sky/sky.js`) et le monde est recalé (`uOrigin`).
+- `surface.js` reconnaît le décor à ses matériaux (Phong, couleurs de sommets, spéculaire noir) : si `common/world` change cela, l'effet disparaît sans erreur.
+- L'horizon est un cylindre (rayon horizontal) : sur une sphère le plan d'eau fait une couronne de fausse mer.

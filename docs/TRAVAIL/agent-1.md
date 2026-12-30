@@ -256,3 +256,18 @@ Constaté en lisant (non testé) : `vehicle-world.js` relève le sol selon les t
 - L'horizon lointain (`common/sky/horizon.js`) écrit sa profondeur à ~500 m : la silhouette l'efface sur sa propre forme avant de se dessiner (2 appels par ville). Conséquence : une montagne lointaine placée devant une ville ne la cache pas.
 - Corrigé au passage (`index.js`) : three r128 ne donne pas `cameraPosition` aux matériaux Basic/Lambert ; l'effet « fenêtres séparées au loin » de nuit se mesurait depuis l'origine du monde.
 - Capture : `docs/TRAVAIL/captures-agent-1/villes-en-vol.jpg` (avant / après, jour et nuit).
+
+## Passation (29 déc., projet en pause)
+### Fait
+- Jusqu'au lot 111 inclus : tout mon travail est sur GitHub (arbres lointains, routes de montagne, villes visibles en vol).
+- Dernier zip : les tableaux de construction des cellules sont réutilisés au lieu d'être jetés (`builder.js` : réserve + `release()` ; `cell.js`, `city-skyline.js`). Banc d'essai Node (constructeurs seuls) : ~2,4 → ~1,5 ms par cellule. Cellules détaillées identiques au triangle près. Aucun gain mesuré en jeu.
+- Attention : après `release()`, un `MeshBuilder` ne sert plus (ses tableaux sont `null`).
+
+### Pas fini
+- « Vol » (consignes, tâche 1) : villages et arbres arrivent en fondu vers 500 m ; une montagne ne cache pas la silhouette d'une ville ; de haut, la silhouette paraît posée sur la brume.
+- Remblais de 15 à 30 m (consignes, tâche 2).
+- Fluidité jamais mesurée sur une vraie carte graphique.
+
+### Prochaine étape
+- Tâche 1 des consignes : d'abord la silhouette des villes (`city-skyline.js` ; son effacement de profondeur est ce qui la fait passer devant toute montagne de `common/sky/horizon.js`).
+- Pour la fluidité : les autres coûts de construction vus au profil sont `relief.js` (bruit), `builder.build` et `roadX`/`roadZ`.

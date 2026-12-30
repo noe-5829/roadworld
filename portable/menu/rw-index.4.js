@@ -79,7 +79,7 @@
     container.addEventListener("keydown", (e) => {
       const d = e.key === "ArrowDown" || e.key === "s" ? 1 : e.key === "ArrowUp" || e.key === "z" ? -1 : 0;
       if (!d || e.target instanceof HTMLInputElement && !["checkbox", "range"].includes(e.target.type)) return;
-      const items = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.hidden);
+      const items = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.closest("[hidden]") && x.getClientRects().length > 0);
       const i = items.indexOf(document.activeElement);
       const next = items[(i + d + items.length) % items.length];
       if (next) {
@@ -1110,16 +1110,17 @@
   function vehicleSheetNodes(o) {
     const v = o.vehicle, c = o.current || v, list = o.stats || VEHICLE_STATS;
     const tot = (x) => totals(x, o.equipment, list, o.scale || 1);
-    const mine = v.id === c.id, max = !!v.maxLevel && (v.level || 1) >= v.maxLevel;
+    const lvl = v.level ?? 1;
+    const mine = v.id === c.id, max = !!v.maxLevel && lvl >= v.maxLevel;
     const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
     const next = mine && !max && v.statsNext ? tot({ ...v, stats: v.statsNext }) : null;
     const missing = (price) => o.cash >= price ? "" : "Il te manque " + formatCash(price - o.cash);
     let act = null, why = "";
     if (!v.owned) {
-      why = v.locked ? (v.note || "Verrouill\xE9e") + " requis" : missing(v.price);
-      if (o.onBuy) act = ["Acheter " + formatCash(v.price), !why, o.onBuy];
-    } else if (!mine) {
-      if (o.onSelect) act = ["Choisir", true, o.onSelect];
+      why = v.locked ? v.why || (v.note || "Verrouill\xE9e") + " requis" : v.price == null ? "" : missing(v.price);
+      if (o.onBuy && v.price != null) act = ["Acheter " + formatCash(v.price), !why, o.onBuy];
+    } else if (!mine && o.onSelect) {
+      act = ["Choisir", true, o.onSelect];
     } else if (max) {
       why = "Niveau maximum";
     } else if (o.onUpgrade && v.upgradePrice != null) {
@@ -1135,8 +1136,8 @@
         rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null,
         v.maxLevel ? h(
           "span",
-          { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + (v.level || 1) + " sur " + v.maxLevel } },
-          Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < (v.level || 1) ? "on" : "" }))
+          { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + lvl + " sur " + v.maxLevel } },
+          Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < lvl ? "on" : "" }))
         ) : null
       ),
       act ? h("button", { class: "rw-btn rw-btn--small rw-gc-act" + (act[1] ? "" : " rw-btn--secondary"), attrs: { type: "button", ...act[1] ? {} : { disabled: "" } }, text: act[0], on: { click: () => act[1] && act[2](v) } }) : null,
@@ -1145,13 +1146,14 @@
       ...compareBars(tot(mine ? v : c), next || tot(v), list)
     ].filter(Boolean);
   }
-  var VEHICLE_STATS, formatCash;
+  var VEHICLE_STATS, formatCash, buildVehicleSheet;
   var init_vehicle_sheet = __esm({
     "common/ui/vehicle-sheet.js"() {
       init_dom();
       init_card();
       VEHICLE_STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
       formatCash = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+      buildVehicleSheet = (o) => h("div", { class: "rw-gs-stats rw-vsheet" }, vehicleSheetNodes(o));
     }
   });
 
@@ -1561,14 +1563,27 @@
       });
       return opts.counts ? { ...c, ...opts.counts } : c;
     }
+    function sheetFor(it) {
+      const up = it.upgrade || {}, mine = items.find((x) => x.id === opts.currentId) || it;
+      const buy = () => opts.onUpgrade && opts.onUpgrade(it);
+      const el_ = buildVehicleSheet({
+        vehicle: { id: it.id, name: it.name, rarity: it.rarity, level: up.level, maxLevel: up.max, price: it.price, upgradePrice: up.price, owned: !it.locked, stats: it.stats, locked: !!it.locked && it.price == null, why: "Voiture secr\xE8te : trouve un easter egg" },
+        current: { id: mine.id, stats: mine.stats },
+        cash: opts.cash == null ? Infinity : opts.cash,
+        stats: opts.stats || GARAGE_STATS,
+        scale: opts.scale || 100,
+        onBuy: buy,
+        onUpgrade: buy
+      });
+      el_.classList.add("g-box", "g-sheet");
+      return el_;
+    }
     function refresh() {
       const it = items[index];
       if (!it) return;
       const r = it.rarity && RARITY[rarityKey(it.rarity)] || RARITY.epic;
       el2.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
       setText(R.name, it.name);
-      setText(R.rar, r.label);
-      R.stats.replaceWith(R.stats = statBars(it.stats));
       const cs = counts(), total = items.length, owned = items.filter((x) => !x.locked).length;
       setText(R.total, owned + "/" + total);
       for (const k in R.counts) setText(R.counts[k], cs[k]);
@@ -1578,20 +1593,25 @@
         b.classList.toggle("is-sel", o === 0);
         b.style.setProperty("--o", o);
       });
-      const up = it.upgrade || { level: 0, max: 1 };
-      setVar(R.upBar.firstChild, "--v", (up.max ? up.level / up.max : 0).toFixed(2));
-      const maxed = up.level >= up.max, poor = opts.cash != null && up.price != null && opts.cash < up.price;
-      R.buy.disabled = it.locked ? false : maxed || poor;
-      setText(R.price, it.locked ? it.price != null ? it.price : "" : maxed ? "Max" : up.price != null ? up.price : "");
+      const hadFocus = R.sheet.contains(document.activeElement);
+      const next = sheetFor(it);
+      R.sheet.replaceWith(next);
+      R.sheet = next;
+      if (hadFocus) {
+        const b = next.querySelector(".rw-gc-act:not([disabled])") || R.car.children[index];
+        if (b) b.focus({ preventScroll: true });
+      }
       const cur = it.color != null ? cssColor(it.color).toLowerCase() : null;
       R.pal.forEach((b) => b.classList.toggle("is-sel", b.dataset.c === cur));
     }
     function select(i) {
       const n = Math.max(0, Math.min(items.length - 1, i));
       if (n === index && R.ready) return;
+      const onCar = document.activeElement && document.activeElement.matches(".g-car");
       index = n;
       R.ready = true;
       refresh();
+      if (onCar) R.car.children[index].focus({ preventScroll: true });
       opts.onSelect && opts.onSelect(items[index], index);
     }
     function paint(c) {
@@ -1603,7 +1623,7 @@
     }
     return {
       /** show({ items:[{id,name,rarity,stats,color,thumb,locked,price,upgrade:{level,max,price}}], index, stage:<canvas>, palette, cash,
-       *   counts, sortByRarity?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
+       *   counts, sortByRarity?, currentId?, stats?, scale?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
       show(o) {
         this.close();
         opts = o;
@@ -1618,8 +1638,8 @@
         R.ready = false;
         const pal = o.palette || PALETTE;
         R.name = h("div", { class: "g-name rw-num" });
-        R.rar = h("div", { class: "g-rar rw-num" });
-        R.stats = h("div");
+        R.sheet = h("div");
+        if (opts.currentId == null && items[index]) opts = Object.assign({}, opts, { currentId: items[index].id });
         R.total = h("div", { class: "g-total rw-num" });
         R.car = h("div", { class: "g-carousel", attrs: { role: "listbox" } });
         R.counts = {};
@@ -1628,13 +1648,6 @@
           R.counts[k] = n;
           return h("div", { class: "g-chip", style: { color: COUNT_COLORS[k] }, attrs: { title: RARITY[k].label } }, n, h("span", { html: icon("car") }));
         }));
-        R.upBar = h("div", { class: "rw-bar rw-bar--ticks g-upbar", style: { "--c": "var(--rw-money)" } }, h("i"));
-        R.price = h("b", { class: "rw-num" });
-        R.buy = h("button", { class: "rw-btn g-buy", attrs: { type: "button", "aria-label": "Acheter" }, style: { "--b": "var(--rw-upgrade)", "--b-deep": "var(--rw-violet-deep)", "--b-ink": "var(--rw-white)", borderColor: "var(--rw-white)" }, html: icon("cart"), on: { click: () => {
-          const it = items[index];
-          opts.onUpgrade && opts.onUpgrade(it);
-        } } });
-        R.buy.append(R.price);
         R.pal = pal.map((c) => {
           const k = cssColor(c).toLowerCase();
           return h("button", { class: "g-sw", data: { c: k }, style: { background: k }, attrs: { type: "button", "aria-label": "Couleur " + k }, on: { click: () => paint(k) } });
@@ -1645,7 +1658,7 @@
         el2 = h(
           "div",
           { class: "rw-screen rw-garage" + (o.stage ? " has-stage" : "") },
-          h("div", { class: "g-head" }, R.name, R.rar, R.stats),
+          h("div", { class: "g-head" }, R.name),
           R.total,
           stage,
           R.car,
@@ -1653,7 +1666,7 @@
             "aside",
             { class: "g-side" },
             h("div", { class: "g-box" }, chips),
-            h("div", { class: "g-box g-up" }, h("h2", { class: "rw-num", text: "Am\xE9lioration" }), h("div", { class: "g-uprow" }, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-amber)" } }), R.upBar, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-paper-cool)" } })), R.buy),
+            R.sheet,
             h("div", { class: "g-box g-pal" }, R.pal)
           ),
           play,
@@ -1664,10 +1677,32 @@
         refresh();
         opts.onSelect && opts.onSelect(items[index], index);
         R.ready = true;
+        const zoneNav = (e) => {
+          const a = document.activeElement, k = e.key;
+          if (!a || !el2.contains(a) || !k.startsWith("Arrow")) return false;
+          const car = () => R.car.children[index], act = () => R.sheet.querySelector(".rw-gc-act:not([disabled])"), sw = R.pal.filter((x) => !x.hidden);
+          const go = (t) => {
+            if (t) t.focus({ preventScroll: true });
+            return true;
+          };
+          if (a.matches(".g-car")) return k === "ArrowRight" ? go(act() || sw[0]) : k === "ArrowLeft" ? go(el2.querySelector(".g-back")) : false;
+          if (a.matches(".rw-gc-act")) return k === "ArrowLeft" || k === "ArrowUp" ? go(car()) : k === "ArrowDown" ? go(sw[0]) : true;
+          const i = sw.indexOf(a), cols = 13;
+          if (i >= 0) {
+            if (k === "ArrowLeft") return go(i % cols ? sw[i - 1] : car());
+            if (k === "ArrowRight") return go(i % cols < cols - 1 ? sw[i + 1] : a);
+            if (k === "ArrowUp") return go(i >= cols ? sw[i - cols] : act() || car());
+            return go(sw[i + cols] || el2.querySelector(".g-play"));
+          }
+          if (a.matches(".g-play, .g-back")) return k === "ArrowUp" ? go(car()) : k === "ArrowDown" ? true : go(a.matches(".g-back") ? k === "ArrowRight" ? el2.querySelector(".g-play") : a : k === "ArrowLeft" ? el2.querySelector(".g-back") : act() || sw[0]);
+          return false;
+        };
         onKey = (e) => {
           if (e.target && e.target.closest && e.target.closest(".rw-modal")) return;
           const k = e.key;
-          if (k === "ArrowDown" || k === "s") select(index + 1);
+          if (zoneNav(e)) {
+          } else if (k === "Enter" && e.target && e.target.matches && e.target.matches("button:not(.g-car)")) return;
+          else if (k === "ArrowDown" || k === "s") select(index + 1);
           else if (k === "ArrowUp" || k === "z") select(index - 1);
           else if (k === "Enter") opts.onPlay && opts.onPlay(items[index]);
           else if (k === "Escape") opts.onBack && opts.onBack();
@@ -1695,7 +1730,9 @@
         index = Math.max(0, Math.min(items.length - 1, index));
         buildItems();
         refresh();
+        opts.onSelect && opts.onSelect(items[index], index);
       },
+      // la scène montre de nouveau la voiture choisie (les vignettes viennent d'être redessinées)
       close() {
         if (onKey) removeEventListener("keydown", onKey, true);
         onKey = null;
@@ -1707,12 +1744,14 @@
       }
     };
   }
-  var hex, PALETTE, COUNT_COLORS, cssColor;
+  var GARAGE_STATS, hex, PALETTE, COUNT_COLORS, cssColor;
   var init_garage = __esm({
     "common/ui/garage.js"() {
       init_dom();
       init_icons();
       init_card();
+      init_vehicle_sheet();
+      GARAGE_STATS = [["engine", "Moteur"], ["armor", "Blindage"], ["health", "Vie"]];
       hex = (h_, s, l) => {
         const a = s * Math.min(l, 1 - l), f = (n) => {
           const k = (n + h_ / 30) % 12;
@@ -1750,13 +1789,20 @@
 
   // common/ui/padnav.js
   function topScope(doc = document) {
-    const all = [...doc.querySelectorAll(SCOPES)].filter((e) => !e.matches(SKIP) && visible(e));
+    const list = (q) => [...doc.querySelectorAll(q)].filter((e) => !e.matches(SKIP) && visible(e));
+    const ui2 = list(SCOPES), all = ui2.length ? ui2 : list(PAGE_SCOPES);
     return all.length ? all[all.length - 1] : null;
   }
-  function key(target, k) {
+  function key(target, k, scope) {
     const ev = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+    let atScope = null;
+    const seen = (e) => {
+      if (e === ev) atScope = e.defaultPrevented;
+    };
+    scope.addEventListener("keydown", seen);
     target.dispatchEvent(ev);
-    return ev;
+    scope.removeEventListener("keydown", seen);
+    return { defaultPrevented: atScope === null ? ev.defaultPrevented : atScope };
   }
   function createPadNav() {
     let raf = 0, pads = 0;
@@ -1775,12 +1821,21 @@
     const fire = (name, scope) => {
       const cur = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : null;
       if (name === "a") {
-        if (cur && cur.matches("button, [role=button], input[type=checkbox]")) cur.click();
-        else key(cur || scope, "Enter");
+        if (scope.id === "garage") {
+          key(scope, "Enter", scope);
+          return;
+        }
+        const clickable = cur && cur.matches("button, [role=button], input[type=checkbox]");
+        if (clickable && !cur.matches(".is-selected, .is-sel")) cur.click();
+        else if (!key(cur || scope, "Enter", scope).defaultPrevented && clickable) cur.click();
         return;
       }
       if (name === "b") {
-        key(cur || scope, "Escape");
+        const btns = [...scope.querySelectorAll("button:not([disabled])")].filter(visible);
+        const find = (rx) => btns.find((x) => rx.test(x.textContent.trim()));
+        const t = find(/^(retour|fermer|annuler|non)\b/i) || btns.find((x) => x.matches(".g-back, .rw-fiches-back")) || find(/^reprendre\b/i);
+        if (t) t.click();
+        else key(cur || scope, "Escape", scope);
         return;
       }
       if (cur && cur.matches("input[type=range]") && (name === "left" || name === "right")) {
@@ -1789,7 +1844,7 @@
         cur.dispatchEvent(new Event("change", { bubbles: true }));
         return;
       }
-      const ev = key(cur || scope, DIRS[name]);
+      const ev = key(cur || scope, DIRS[name], scope);
       if (ev.defaultPrevented) return;
       const items = [...scope.querySelectorAll(FOCUSABLE)].filter(visible);
       if (!items.length) return;
@@ -1851,10 +1906,11 @@
       return !!raf;
     } };
   }
-  var SCOPES, SKIP, FOCUSABLE, PREFERRED, DIRS, FIRST_DELAY, REPEAT, visible;
+  var SCOPES, PAGE_SCOPES, SKIP, FOCUSABLE, PREFERRED, DIRS, FIRST_DELAY, REPEAT, visible;
   var init_padnav = __esm({
     "common/ui/padnav.js"() {
       SCOPES = "#rw-ui > .rw-screen, #rw-ui > .rw-title-screen";
+      PAGE_SCOPES = "#start, #garage, #cheats";
       SKIP = ".rw-loading, .rw-toasts";
       FOCUSABLE = 'button:not([disabled]), input:not([type=file]):not([disabled]), [tabindex="0"]';
       PREFERRED = '.is-current, .is-selected, .is-sel, [aria-selected="true"]';
@@ -1890,8 +1946,10 @@
       garage: createGarage(),
       settings: {
         open(onClose) {
-          ui2.pause.openSettings(onClose);
+          ui2.pause.openSettings(onClose || (ctx.paused ? void 0 : () => {
+          }));
         },
+        // hors pause (écran-titre), « Retour » referme au lieu d'ouvrir la Pause
         /** Entrée discrète de l'écran des réglages (un petit carré presque invisible, en bas à droite). Réservée à Goofy (page de triche). */
         addHiddenEntry(entry) {
           (ctx.hiddenSettingsEntries = ctx.hiddenSettingsEntries || []).push(entry);
@@ -2345,7 +2403,6 @@
     const releaseAll = () => {
       down.clear();
       edge.clear();
-      padDown.clear();
       padEdge.clear();
       mouse.buttons = 0;
     };

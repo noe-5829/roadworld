@@ -124,12 +124,14 @@ export function createSurface(ctx) {
         wet += tw > wet ? Math.min(tw - wet, dt / 8) : -Math.min(wet - tw, dt / 45);      // mouillé en quelques secondes, sèche en 45 s
         snow += ts > snow ? Math.min(ts - snow, dt / 40) : -Math.min(snow - ts, dt / 60);   // la neige tient puis fond
       }
+      // réglage graphique bas : pas de sol mouillé (≈ 7 % d'une image, pour un effet discret) → sous la pluie, shader d'origine ; la neige reste
+      const low = !!(ctx.perf && ctx.perf.tier && ctx.perf.tier.viewDistance <= 300), shown = low ? 0 : wet;
       uniforms.uRwShade.value = shade; uniforms.uRwCover.value = cover;
       uniforms.uRwDrift.value.x = (uniforms.uRwDrift.value.x + dt * wind * 0.11) % 289; uniforms.uRwDrift.value.y = (uniforms.uRwDrift.value.y + dt * wind * 0.04) % 289;
-      uniforms.uRwWet.value = wet; uniforms.uRwSnow.value = snow; uniforms.uRwSky.value.copy(sky);
+      uniforms.uRwWet.value = shown; uniforms.uRwSnow.value = snow; uniforms.uRwSky.value.copy(sky);
       // variante à compiler (avec une marge pour ne pas osciller entre deux)
       const on = (v, was) => v > (was ? 0.002 : 0.01);
-      const next = on(wet, mode === 'full') || on(snow, mode === 'full') ? 'full' : on(shade, mode !== '') ? 'shade' : '';
+      const next = on(shown, mode === 'full') || on(snow, mode === 'full') ? 'full' : on(shade, mode !== '') ? 'shade' : '';
       if (next !== mode) { mode = next; for (const m of patched) m.needsUpdate = true; timer = 0; }
       if (mode && (timer -= dt) <= 0) { timer = 1; scan(); }
     },

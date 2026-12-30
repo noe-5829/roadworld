@@ -3,7 +3,7 @@ import { GS, host } from '../engine/shared.js';
 import { TUNING } from '../../../common/creatures/index.js';
 import { disposeObject } from '../../../common/render/index.js';
 import { save } from '../player/player-1.js';
-import { animals, killAnimal, makeAnimal } from '../animals/animals.js';
+import { animals, killAnimal, makeAnimal, canStand, footRadius, freeHeading, freeSpot } from '../animals/animals.js';
 import { bleed, puff } from '../fx/fx.js';
 import { scene } from '../render/render-1.js';
 import { lamC, mbox, mergeByMaterial } from '../tools/tools.js';
@@ -103,6 +103,7 @@ function pushEnt(kind, m, dmin, dmax, spread, props) {
 }
 // Créature du module common/creatures (animal ou monstre de biome) : le module fabrique et anime, le jeu déplace, blesse et récompense.
 export function pushCreature(kind, cr, x, z, yaw, props) {
+  if (kind === 'wildani') { const at = freeSpot(x, z, footRadius(cr.info.length)); if (at) { x = at[0]; z = at[1]; } }   // une bête n'apparaît pas dans un arbre ou dans l'eau
   if (kind === 'wildmon') {                                // les monstres de biome sont gérés par le module : IA propre à chaque monstre, dégâts sur la voiture, séparation, gore
     const type = cr.id, name = cr.name, variant = cr.variant; cr.dispose();         // le modèle fourni est jeté : le module construit le sien (lot rigide, niveau de détail)
     const m = threats.add(type, { x, z, yaw, variant, reason: 'tracker', hpMul: GS.diff || 1, rare: !!(props && props.rare) });
@@ -273,7 +274,11 @@ export function updateEnts(dt) {
     }
     E.yaw += clamp(normAngle(E.tyaw - E.yaw), -4 * dt, 4 * dt);
     const nx_ = E.x - Math.sin(E.yaw) * spd * dt, nz_ = E.z - Math.cos(E.yaw) * spd * dt;
-    if (surfaceAt(nx_, nz_) > WATER + 1) { E.x = nx_; E.z = nz_; } else { E.tyaw = Math.random() * 6.283; E.t = 0; }
+    if (E.kind === 'wildani') {                                                   // bête : ni eau, ni arbre, ni maison (animals/ground.js)
+      const fr = footRadius(E.cr && E.cr.info.length);
+      if (canStand(nx_, nz_, fr)) { E.x = nx_; E.z = nz_; }
+      else if (spd > 0) { const h = freeHeading(E.x, E.z, E.yaw, fr, 1.5); if (h === null) E.t = 0; else { E.yaw = E.tyaw = h; const qx = E.x - Math.sin(h) * spd * dt, qz = E.z - Math.cos(h) * spd * dt; if (canStand(qx, qz, fr)) { E.x = qx; E.z = qz; } } }
+    } else if (surfaceAt(nx_, nz_) > WATER + 1) { E.x = nx_; E.z = nz_; } else { E.tyaw = Math.random() * 6.283; E.t = 0; }
     E.y = Math.max(surfaceAt(E.x, E.z), WATER);
     if (E.cr) { E.cr.play(spd > E.spd * 0.6 ? 'run' : spd > 0.5 ? 'walk' : 'idle'); E.cr.update(dt); }
     if (E.kind !== 'wildani' && !GS.gameOver) {                                           // les monstres mordent : la voiture prend des dégâts
@@ -376,7 +381,7 @@ export function separateEnts() {
       if (d2 >= min * min || d2 < 1e-6) continue;
       const d = Math.sqrt(d2), push = Math.min(SEP_MAX, (min - d) * 0.5), nx = dx / d, nz = dz / d;
       const wA = B.r / (A.r + B.r), wB = A.r / (A.r + B.r);              // part du déplacement : le plus léger bouge le plus
-      const mv = (E, k) => { const mx = nx * push * 2 * k, mz = nz * push * 2 * k; E.x += mx; E.z += mz; if (E.th) { E.th.x += mx; E.th.z += mz; } };
+      const mv = (E, k) => { const mx = nx * push * 2 * k, mz = nz * push * 2 * k; if (E.kind === 'wildani' && !canStand(E.x + mx, E.z + mz, footRadius(E.cr && E.cr.info.length))) return; E.x += mx; E.z += mz; if (E.th) { E.th.x += mx; E.th.z += mz; } };
       mv(A, -wA); mv(B, wB);
     }
   }

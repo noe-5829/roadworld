@@ -114,11 +114,11 @@ export function createCellBuilder(ctx, deps) {
     // simplifié selon sa distance (index.js, treeDistance), par groupes de la géométrie
     let all = b, lod = null, ground = 0;
     if (env.deco && env.deco.n) { ground = b.n; b.append(env.deco); }      // vue lointaine : [terrain | arbres et villages]
-    let boxes = null, baseBoxes = null;
+    let boxes = null, baseBoxes = null, quarters = [];
     if (env.vf) {                                                        // cellule proche : tout est rangé par quarts, avec leur boîte, pour ne pas dessiner ce qui est hors champ
       const boxOf = (list) => { const box = new THREE.Box3(), p = new THREE.Vector3(); for (const v of list) for (let i = 0; i < v.n * 3; i += 3) box.expandByPoint(p.set(v.pos[i], v.pos[i + 1], v.pos[i + 2])); return box; };
       yield;
-      const rest = byQuarter(b, CELL);                                   // le reste (sol, routes, rochers, bâtiments en code)
+      const rest = quarters = byQuarter(b, CELL);                        // le reste (sol, routes, rochers, bâtiments en code)
       yield;
       boxes = [0, 1, 2, 3].map((q) => boxOf([env.vf[q], env.vl[q]]));
       baseBoxes = rest.map((v) => boxOf([v]));
@@ -140,6 +140,7 @@ export function createCellBuilder(ctx, deps) {
     deps.colliders.set(cx, cz, group.userData.colliders);
     if (deps.lamps && env.lamps.length) deps.lamps.set(cx + ',' + cz, env.lamps);
     if (deps.life && !deps.far) { if (env.chimneys.length || env.pens.length) deps.life.set(cx + ',' + cz, { chimneys: env.chimneys, pens: env.pens }); else deps.life.delete(cx + ',' + cz); }
+    for (const m of [b, win, env.deco, ...(env.vf || []), ...(env.vl || []), ...quarters]) if (m) m.release();     // géométries faites : tableaux réutilisés
     return group;
   };
 }

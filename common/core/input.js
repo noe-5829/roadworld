@@ -60,7 +60,7 @@ export function createInput(target = window, opts = {}) {
     const d = digitOf(e); if (d && d !== k) press(d);
   });
   target.addEventListener('keyup', (e) => { down.delete(norm(e)); const d = digitOf(e); if (d) down.delete(d); });
-  const releaseAll = () => { down.clear(); edge.clear(); padDown.clear(); padEdge.clear(); mouse.buttons = 0; };
+  const releaseAll = () => { down.clear(); edge.clear(); padEdge.clear(); mouse.buttons = 0; };   // padDown est gardé : un bouton de manette encore tenu n'est pas un nouvel appui (sinon Start refermait la pause aussitôt)
   addEventListener('blur', releaseAll);
   target.addEventListener('mousemove', (e) => { mouse.dx += e.movementX || 0; mouse.dy += e.movementY || 0; mouse.x = e.clientX; mouse.y = e.clientY; });
   target.addEventListener('mousedown', (e) => { mouse.buttons |= 1 << e.button; });

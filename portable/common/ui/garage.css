@@ -29,13 +29,7 @@
 .g-counts { display: flex; justify-content: space-around; flex-wrap: wrap; gap: calc(var(--u) * .6) 0; }
 .g-chip { display: flex; align-items: center; gap: calc(var(--u) * .4); font-size: calc(var(--u) * 2.1); }
 .g-chip svg { height: calc(var(--u) * 2.1); width: auto; fill: currentColor; }
-.g-up { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); padding-bottom: calc(var(--u) * 1.8); }
-.g-up h2 { margin: 0; font-size: calc(var(--u) * 2.8); }
-.g-uprow { display: flex; align-items: center; gap: calc(var(--u) * 1); width: 100%; }
 .rw-ico-lg svg { height: calc(var(--u) * 2.6); width: auto; display: block; fill: currentColor; }
-.g-upbar { flex: 1; height: calc(var(--u) * 2); background: var(--rw-bar-track); border-color: var(--rw-white); }
-.g-buy { width: calc(var(--u) * 13); height: calc(var(--u) * 6.6); min-height: 0; padding: 0; box-shadow: inset 3px 3px 0 rgba(255,255,255,.3), inset -3px -3px 0 var(--rw-violet-deep); }
-.g-buy svg { height: calc(var(--u) * 3.4); width: auto; } .g-buy b { font-size: calc(var(--u) * 1.8); }
 .g-pal { display: grid; grid-template-columns: repeat(13, 1fr); gap: calc(var(--u) * .4); padding: calc(var(--u) * .8); background: var(--rw-white); }
 .g-sw { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(0,0,0,.18); }
 .g-sw:hover { transform: scale(1.12); }
@@ -120,3 +114,16 @@ body #garage #gar-list::-webkit-scrollbar-thumb { background: var(--rw-accent); 
 body #garage #gar-list .rw-row.cur, body #garage #gar-list .rw-row.cur .rw-val { background: var(--rw-ink); color: var(--rw-accent); }
 /* chiffres du haut en police pixel : la petite police de texte fait lire 5 comme 8 */
 body #garage #gar-lead { font-family: var(--rw-font-pixel); line-height: 1.6; }
+/* la fiche commune dans le garage à carrousel */
+.g-box.g-sheet { flex: none; background: var(--rw-panel); border: 3px solid var(--rw-panel-line); gap: calc(var(--u) * .7); }
+.g-sheet .rw-gc-title { font-size: calc(var(--u) * 1.6); }
+.g-sheet .rw-btn.rw-gc-act { font-size: calc(var(--u) * 1.5); padding: calc(var(--u) * .9); }
+/* garage d'Arcade : le cadre d'argent reste entre « Retour » et « Jouer », sans les toucher */
+#rw-ui:has(.rw-garage) .ar-cash { left: calc((100vw - var(--u) * 36.5) / 2); }
+/* fiche commune dans une fenêtre étroite (garage de Libre) */
+.rw-vsheet.is-compact .rw-gs-stat { grid-template-columns: calc(var(--u) * 6.5) minmax(calc(var(--u) * 3), 1fr) calc(var(--u) * 7); gap: calc(var(--u) * .5); }
+.rw-vsheet.is-compact .rw-gc-title { margin: 0; }
+.rw-modal:has(.rw-vsheet.is-compact) { width: min(calc(var(--u) * 70), 94vw); }        /* deux colonnes sans défilement */
+.rw-vsheet.is-compact .rw-gs-bar .f { background: var(--rw-paper); }                   /* thème vert : la base ne doit pas ressembler au gain */
+.rw-modal:has(.rw-vsheet.is-compact) .rw-shop-row .rw-shop-name { font-size: calc(var(--u) * 1.3); min-width: 0; }   /* « Fourgonnette » ne passe plus sous le cadenas */
+.rw-modal:has(.rw-vsheet.is-compact) .rw-shop-row .rw-ico-lg svg { height: calc(var(--u) * 1.8); }

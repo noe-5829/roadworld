@@ -76,3 +76,25 @@ Armes (`player/weapons.js`, pas encore fusionné le 23) : voir `LIVRAISON.md`.
 `python3 tools/smoke.py joueur --phase 190` (lot 106, missions comprises) : tranquille 1 429 $/min (5 épaves), fonceur 1 366 (6 épaves), tranquille 2 872 (2 épaves, un fourgon BRI à 3 800 $) ; moyenne ≈ 1 890 net.
 Changé : 1re amélioration 8 000 → 6 000 $ ; prix de base des véhicules 17 000…35 000 → 12 500…26 000. Simulateur : le bonus de niveau ne porte plus que sur 20 % des gains (monstres, missions).
 Résultat simulé à 1 900 $/min : amélioration à 3 min, véhicule toutes les 15 min (médiane), le plus cher à 4 h 20 (à 1 400 : 4 min, 21 min, 5 h 53 ; à 2 800 : 2 min, 10 min, 2 h 57).
+
+## Passation (29 déc., mise en pause du projet)
+
+### Fait (tout est dans `main`, rien ne manque)
+- Progression : prix et paliers dans `games/goofy/economy/prices.js`, garage et raretés, série de cascades, missions (N), écran Progression (B), mesure des gains (J), conseils au débutant.
+- Jeu : flèches = figures, armes à la main (G / T), hélico (boost, sortie, S = descendre), pas d'argent sur la chute après un vol, descente douce en ville, écran Commandes, compteur masqué à pied.
+- Sauvegarde : validée et migrée (`save/migrate.js`), tout changement d'argent est enregistré, remorquage débité à la mort, caution retenue si on recharge en cellule.
+
+### Pas fini
+- Aucun code à moitié fait : pas de `docs/reprise/agent-2.patch`.
+- Les prix reposent sur le robot joueur (≈ 1 890 $/min, 3 parties de 190 s), pas sur une partie de Noé. Difficulté et récompenses des missions jamais jugées par un humain.
+- Jamais commencé : lames/pointes et canon amélioré (dossier `cannon/`).
+
+### Prochaine étape
+1. Noé joue 15 min sans triche et appuie sur J. Puis `node games/goofy/tools/simu-progression.mjs <chiffre>` et, si besoin, `TIER_PRICE` / `stepCost` dans `economy/prices.js` (dernière cible : 1re amélioration 3 à 5 min, une voiture toutes les 15 min).
+2. Ensuite : ma section de `docs/CONSIGNES/RESERVE-DE-TRAVAIL.md`.
+
+### Pour reprendre
+- Tests : `for t in games/goofy/tools/test-*.mjs; do node $t; done` (7 suites), puis `check-imports`, `check-licenses`, `smoke.py pages --only goofy`, `smoke.py joueur`.
+- Nouveau module dans Goofy : relancer `python3 games/goofy/make-preload.py .`.
+- Nouvelle clé de sauvegarde : la valider dans `save/migrate.js` et l'ajouter à `tools/test-save.mjs`.
+- `economy/prices.js` garde `MYTHIC_IDS` : la liste des véhicules mythiques de Chaos Road.
