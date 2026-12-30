@@ -1,0 +1,19 @@
+name: Vérifier
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # même version que sur la machine du chef : portable/ doit être refabriqué à l'identique
+      - run: npm install --no-save --no-package-lock esbuild@0.28.2
+      - run: python3 chef/verifier.py --controle

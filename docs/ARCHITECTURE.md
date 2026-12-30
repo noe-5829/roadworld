@@ -18,7 +18,8 @@ menu/         source du menu et icône
 assets/       bibliotheque/ · models/ · textures/ · fonts/ · ui/ · audio/ (vide) · licenses/
 assets-a-trier/   packs reçus, pas encore rangés
 admin/        page d'administration de Noé (chef)
-chef/ tools/  outils de fabrication et de vérification
+chef/ tools/  outils de fabrication, de fusion, de vérification et de publication
+.github/     vérification automatique sur GitHub
 portable/     version sans serveur (fabriquée par chef/build_portable.mjs)
 vendor/three/ Three.js r128 + GLTFLoader
 docs/         références · NOE/ (mots de Noé) · CONSIGNES/ (listes des agents) · requests/
@@ -37,6 +38,14 @@ docs/         références · NOE/ (mots de Noé) · CONSIGNES/ (listes des agen
 - **Chargement** : 10 s au plus avant de jouer.
 - **Rendu** : le renderer est créé par le noyau ; pas de `requestAnimationFrame` dans un jeu.
 - **Couleurs** : sortie sRGB ; toute couleur hexadécimale voulue à l'écran passe par `color(hex)` (ou `ctx.color`). Textures de couleur en sRGB, textures de données en `data:true`.
+
+## De la modification au site
+```
+modification ──> python3 chef/verifier.py ──> branche + pull request ──> main ──> GitHub Pages
+                 (refabrique index.html,      (GitHub rejoue
+                  precache.json, portable/)    verifier.py --controle)
+```
+Les fichiers fabriqués sont commités (le site n'a aucune étape de fabrication). Détail : `GUIDE-CHEF.md`.
 
 ## Cycle de vie d'une page de jeu
 `index.html` (CSS `common/ui/base.css`, `three.min.js`) → `boot(() => import('./game.js'))` → le noyau crée renderer, scène, caméra et `ctx` → écran de chargement → `register` → `assets` → `init` → `start` → boucle : `update(1/60)` à pas fixe, `render(alpha)`.

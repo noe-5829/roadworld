@@ -21,7 +21,7 @@ Un menu principal (`index.html` à la racine, dossier `menu/`) permet de choisir
 2. **Le contrat fait loi** (`docs/CONTRACT.md`) : noms, signatures, événements. On n'importe un autre dossier que par son `index.js`. Tu veux changer le contrat → demande, ne change pas.
 3. **Ce qui se voit suit `docs/DESIGN.md`** : jetons de couleurs `common/ui/tokens.css`, polices, formes. Pas d'effet « verre dépoli », pas de dégradé néon, pas de lettres espacées en capitales.
 4. **Performance invisible** (`docs/PERFORMANCE.md`) : c'est une exigence de première classe, pas une finition.
-5. **Vérification courte, pas de campagne de tests** : `node tools/check-imports.mjs`, `node tools/check-licenses.mjs`, `python3 tools/smoke.py pages --only <jeu>` et de vraies captures (sans navigateur : le dire dans `LIVRAISON.md`). Noé teste en ligne.
+5. **Vérification courte, pas de campagne de tests** : `python3 chef/verifier.py` (une commande, `tools/README.md`), `python3 tools/smoke.py pages --only <jeu>` et de vraies captures (sans navigateur : le dire dans `LIVRAISON.md`). Noé teste en ligne.
 6. **Ressources : seulement libres** (CC0 de préférence). Rien du jeu Smashy Road (ni modèles, ni sons, ni textures, ni logo, ni noms, ni code). Chaque ressource ajoutée est inscrite dans `assets/licenses/SOURCES-ET-LICENCES.md`.
 7. **Code propre et durable** : modules ES, un fichier = une responsabilité, ~600 lignes maximum, commentaires en français, identifiants en anglais, pas de globales (sauf `THREE`).
 8. **Langue** : l'interface du jeu et la documentation sont en français.
@@ -30,7 +30,7 @@ Un menu principal (`index.html` à la racine, dossier `menu/`) permet de choisir
 Les modules JS exigent un serveur : `python3 tools/serve.py` (ou double-clic sur `LANCER.command` sur Mac, `lancer.bat` sur PC), puis http://localhost:8000/. En ligne, GitHub Pages sert directement le dépôt (aucune étape de fabrication).
 
 ## Où trouver quoi
-`docs/ARCHITECTURE.md` (arborescence et décisions) · `docs/CONTRACT.md` (API) · `docs/DESIGN.md` (direction artistique) · `docs/PERFORMANCE.md` · `docs/ARCHITECTURE.md` (travail à plusieurs) · `docs/ASSETS-ADOPTION.md` · `docs/DESIGN.md` (l'ancien jeu et ce qu'on en reprend) · `docs/NOE/DEMANDES-A-FAIRE.md` (tout ce que Noé a demandé) · `OWNERS.md` · et le fichier `AGENT.md` de **ton** dossier : c'est ta mission.
+`docs/ARCHITECTURE.md` (arborescence, décisions, travail à plusieurs) · `docs/CONTRACT.md` (API) · `docs/DESIGN.md` (direction artistique, l'ancien jeu et ce qu'on en reprend) · `docs/PERFORMANCE.md` · `docs/ASSETS-ADOPTION.md` · `docs/STATUS.md` (état du projet) · `docs/NOE/DEMANDES-A-FAIRE.md` (tout ce que Noé a demandé) · `OWNERS.md` · et le fichier `AGENT.md` de **ton** dossier : c'est ta mission.
 
 ## Le chef
 Le « chef de projet » (Claude, session principale) coordonne, fusionne et arbitre. Les agents exécutent leur mission, livrent leur dossier, et signalent les blocages dans `docs/requests/`.

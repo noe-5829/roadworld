@@ -333,6 +333,7 @@ def run_pages(args):
     os.makedirs(SHOTS, exist_ok=True)
     httpd, port = start_server(); base = 'http://127.0.0.1:%d/' % port
     names = args.only.split(',') if args.only else list(PAGES)
+    mauvaises = []                       # code de sortie 1 : erreur, plantage ou écran d'erreur (pour chef/verifier.py)
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b = new_browser(p)
@@ -389,8 +390,12 @@ def run_pages(args):
             print('%-7s erreurs=%d fps(repos)=%s fps(touches)=%s appels p95=%s tris p95=%s %s' % (
                 name, len(res['errors']), res.get('idle', {}).get('fps'), res.get('keys', {}).get('fps'),
                 res.get('keys', {}).get('calls', {}).get('p95'), res.get('keys', {}).get('tris', {}).get('p95'), res.get('crash', '')))
+            if res['errors'] or res.get('crash') or res['crashed'] or res.get('fatal') or res.get('fatal_start') or res.get('fatal_after'):
+                mauvaises.append(name)
+                for e in res['errors'][:3]: print('   ', str(e.get('msg', e))[:200])
         b.close()
     stop_server(httpd)
+    if mauvaises: sys.exit(1)
 
 
 # ---------------------------------------------------------------- mode « offline »
@@ -461,6 +466,9 @@ def run_offline(args):
         b.close()
     res['commit'] = head_commit()
     json.dump(res, open(os.path.join(RES, 'offline.json'), 'w'), ensure_ascii=False, indent=1)
+    # échec si un fichier manque, ou si le menu ou un des trois jeux casse sans réseau (les pages de démonstration ne sont pas bloquantes)
+    casse = [r['page'] for r in res['pages'] if r['page'] in ('menu', 'libre', 'goofy', 'arcade') and (r['errors'] or r.get('crash') or not r.get('right_page'))]
+    if missing or res['cache_missing'] or casse: print('hors connexion en échec :', casse or missing[:5] or res['cache_missing'][:5]); sys.exit(1)
 
 
 # ---------------------------------------------------------------- mode « models »

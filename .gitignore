@@ -15,3 +15,6 @@ assets-a-trier/kenney_*.zip
 # Fichiers de livraison des agents (dans le zip, jamais dans le dépôt)
 /LIVRAISON.md
 /QUESTIONS.md
+
+# outils de fabrication installés sur place (GitHub, chef)
+/node_modules/
