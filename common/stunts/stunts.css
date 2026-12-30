@@ -15,7 +15,7 @@
 .rw-stunt__dist small { font-size: .42em; margin-left: .15em; }
 .rw-stunt[data-state="land"] .rw-stunt__dist { color: var(--rw-accent); }          /* figé : prend la couleur du jeu */
 .rw-stunt__est { font-size: calc(var(--u) * 2.2); line-height: 1; color: var(--rw-money); opacity: .8; }
-.rw-stunt__split { font-size: calc(var(--u) * 1.15); line-height: 1.2; color: var(--rw-paper); opacity: .85; text-align: center; }
+.rw-stunt__split { font-size: calc(var(--u) * 1.15); line-height: 1.4; color: var(--rw-paper); text-align: center; white-space: pre-line; background: var(--rw-ink); padding: .3em .6em; }
 .rw-stunt__combo { box-shadow: calc(var(--rw-shadow-size) * .6) calc(var(--rw-shadow-size) * .6) 0 var(--rw-ink); font-size: calc(var(--u) * 1.5); animation: rw-pop .28s steps(4) both; }
 .rw-stunt__combo[hidden] { display: none; }
 .rw-stunt__combo.is-lost { background: var(--rw-red-deep); color: var(--rw-white); }
