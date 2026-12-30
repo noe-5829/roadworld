@@ -1,7 +1,8 @@
 // Interface de Libre : HUD discret (vitesse, heure, mini-carte), mode photo, garage, journal des easter eggs.
 import { COLORS, VEHICLES } from '../eggs/index.js';
 import { UPGRADES, ORDER, MAX_LEVEL, nextPrice } from '../drive/upgrades.js';
-import { icon } from '../../../common/ui/index.js';
+import { icon, buildVehicleSheet } from '../../../common/ui/index.js';
+import { vehicleInfo } from '../../../common/vehicles/index.js';
 import { BIOME_FR, biomeOf, settlementNear } from '../../../common/world/index.js';
 
 const MAP = { ocean: '#2f86b4', beach: '#e6dba6', plains: '#78b552', forest: '#4c9142', birch: '#86b856', taiga: '#48795a', desert: '#e0c47e', savanna: '#b9ab55', jungle: '#2e8c3c', snow: '#f3f7fb', city: '#8d9094' };
@@ -66,7 +67,22 @@ export function createHud(ctx, eggs, hooks) {
     openGarage(cur) {
       const un = eggs.unlocked(), body = document.createElement('div');
       body.style.cssText = 'display:flex;flex-direction:column;gap:12px;text-align:left';
-      const section = (title) => { const t = document.createElement('div'); t.textContent = title; t.className = 'rw-sub'; const r = document.createElement('div'); r.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px'; body.append(t, r); return r; };
+      // listes à gauche, fiche voiture commune (common/ui/vehicle-sheet.js) à droite
+      const left = document.createElement('div'), slot = document.createElement('div');
+      left.style.cssText = 'display:flex;flex-direction:column;gap:12px;min-width:0';
+      body.style.cssText = 'display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;text-align:left';
+      slot.style.cssText = 'position:sticky;top:0';          // la fiche reste visible quand la liste défile
+      body.append(left, slot);
+      const current = () => (VEHICLES[cur.vehicle] ? cur.vehicle : 'vieille');
+      const data = (k) => { const info = vehicleInfo(VEHICLES[k].model), ok = un.vehicles.includes(k); return { id: k, name: VEHICLES[k].name, rarity: info.rarity, stats: info.stats, owned: ok, locked: !ok, why: 'À débloquer : trouve un easter egg' }; };
+      let shown = '';
+      const look = (key) => {
+        if (key === shown) return; shown = key;
+        const el = buildVehicleSheet({ vehicle: data(key), current: data(current()), stats: [['engine', 'Moteur'], ['protection', 'Blindage'], ['life', 'Vie']], scale: 20, onSelect: (v) => pick(v.id) });
+        el.classList.add('is-compact'); slot.replaceChildren(el);
+      };
+      const pick = (key) => { cur.vehicle = key; hooks.vehicle(key); refresh(); shown = ''; look(key); };
+      const section = (title) => { const t = document.createElement('div'); t.textContent = title; t.className = 'rw-sub'; const r = document.createElement('div'); r.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px'; left.append(t, r); return r; };
       const vRow = section('Véhicule'), cRow = section('Couleur');
       const marks = [];
       const refresh = () => marks.forEach((m) => m.sync());
@@ -76,7 +92,8 @@ export function createHud(ctx, eggs, hooks) {
         row.className = 'rw-row rw-shop-row'; name.className = 'rw-shop-name rw-pixel-text'; name.textContent = v.name;
         const ico = document.createElement('span'); ico.className = 'rw-ico-lg'; ico.innerHTML = ok ? '' : icon('lock');
         row.append(ico, name, document.createElement('span'), b); vRow.append(row);
-        b.onclick = () => { cur.vehicle = key; hooks.vehicle(key); refresh(); };
+        b.onclick = () => pick(key);
+        row.onpointerenter = b.onfocus = () => look(key);     // survol ou focus : la fiche montre ce véhicule (même verrouillé)
         marks.push({ sync: () => { const on = cur.vehicle === key; b.className = 'rw-btn rw-btn--small' + (ok && !on ? '' : ' rw-btn--secondary'); b.textContent = !ok ? 'Verrouillé' : on ? 'Choisi' : 'Choisir'; b.disabled = !ok || on; } });
       }
       for (const [key, c] of Object.entries(COLORS)) {
@@ -87,6 +104,7 @@ export function createHud(ctx, eggs, hooks) {
         cRow.append(b); marks.push({ sync: () => { b.style.outline = cur.color === key ? '3px solid var(--rw-ink)' : 'none'; b.style.outlineOffset = '2px'; } });
       }
       refresh();
+      look(current());
       return ctx.ui.modal({ title: 'Garage', body, actions: [{ label: 'Fermer', kind: 'primary' }] });
     },
   };

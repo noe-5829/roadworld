@@ -1,9 +1,11 @@
 # Projet en pause (29 déc. 2026) — comment reprendre
 
 ## Où on en est
-- `main` après le lot 111 : les trois jeux et les menus passent les tests (en ligne et hors connexion). Site : https://noe-5829.github.io/roadworld/
+- `main` après le lot 112 (30 déc., derniers zips) : les trois jeux et les menus passent les tests (en ligne et hors connexion). Site : https://noe-5829.github.io/roadworld/
 - Aucun programme ni tâche planifiée ne tourne. Rien à entretenir pendant la pause.
-- Derniers zips des agents : attendus après la demande de pause. Passation de chaque agent : fin de `docs/TRAVAIL/agent-N.md`.
+- Passations reçues et fusionnées : agents 1, 2, 5, 6, 7, 8, 9, 13, 14, 15 (fin de `docs/TRAVAIL/agent-N.md`).
+- Pas de passation : agents 3, 4, 10, 11, 12, 16.
+- La manette et la fiche voiture de Libre (agent 6) n'ont été essayées qu'en simulation.
 
 ## Reprendre (Noé)
 Ouvre une discussion avec le chef (celle-ci ou une nouvelle) et colle :
@@ -21,11 +23,10 @@ Si la discussion est nouvelle, ajoute le dépôt à la discussion. Joins les zip
 ## Règles de Noé
 - Priorité : bugs bloquants → nettoyage de Chaos Road → contenu → Libre → Arcade → chargement ≤ 10 s → reste.
 - Ordinateur seulement, fluide sur MacBook Air M1 et PC correct. Jamais d'assets Kenney, pas de « design IA ».
-- Pas de questions au fil de l'eau : `docs/NOE/A-REPONDRE.md` (27 en attente, chacune avec un choix par défaut déjà appliqué).
+- Pas de questions au fil de l'eau : `docs/NOE/A-REPONDRE.md` (33 en attente, chacune avec un choix par défaut déjà appliqué).
 
 ## Ce qui reste
 - Défauts et points ouverts : `docs/requests/OUVERTES.md`.
 - Prochaine tâche de chaque agent : `docs/CONSIGNES/agent-N.md`.
 - Demandes de Noé : `docs/NOE/DEMANDES-A-FAIRE.md`.
-- Agents 10, 11 et 12 : rien reçu récemment.
 - En ville à 5 étoiles, Chaos Road dépasse encore 100 appels de dessin.

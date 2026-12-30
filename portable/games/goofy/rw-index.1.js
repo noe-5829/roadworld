@@ -431,7 +431,6 @@
     const releaseAll = () => {
       down.clear();
       edge.clear();
-      padDown.clear();
       padEdge.clear();
       mouse.buttons = 0;
     };
@@ -1705,7 +1704,7 @@
     container.addEventListener("keydown", (e2) => {
       const d = e2.key === "ArrowDown" || e2.key === "s" ? 1 : e2.key === "ArrowUp" || e2.key === "z" ? -1 : 0;
       if (!d || e2.target instanceof HTMLInputElement && !["checkbox", "range"].includes(e2.target.type)) return;
-      const items2 = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.hidden);
+      const items2 = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.closest("[hidden]") && x.getClientRects().length > 0);
       const i = items2.indexOf(document.activeElement);
       const next = items2[(i + d + items2.length) % items2.length];
       if (next) {
@@ -2736,16 +2735,17 @@
   function vehicleSheetNodes(o) {
     const v = o.vehicle, c = o.current || v, list3 = o.stats || VEHICLE_STATS;
     const tot = (x) => totals(x, o.equipment, list3, o.scale || 1);
-    const mine = v.id === c.id, max = !!v.maxLevel && (v.level || 1) >= v.maxLevel;
+    const lvl = v.level ?? 1;
+    const mine = v.id === c.id, max = !!v.maxLevel && lvl >= v.maxLevel;
     const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
     const next = mine && !max && v.statsNext ? tot({ ...v, stats: v.statsNext }) : null;
     const missing = (price) => o.cash >= price ? "" : "Il te manque " + formatCash(price - o.cash);
     let act2 = null, why = "";
     if (!v.owned) {
-      why = v.locked ? (v.note || "Verrouill\xE9e") + " requis" : missing(v.price);
-      if (o.onBuy) act2 = ["Acheter " + formatCash(v.price), !why, o.onBuy];
-    } else if (!mine) {
-      if (o.onSelect) act2 = ["Choisir", true, o.onSelect];
+      why = v.locked ? v.why || (v.note || "Verrouill\xE9e") + " requis" : v.price == null ? "" : missing(v.price);
+      if (o.onBuy && v.price != null) act2 = ["Acheter " + formatCash(v.price), !why, o.onBuy];
+    } else if (!mine && o.onSelect) {
+      act2 = ["Choisir", true, o.onSelect];
     } else if (max) {
       why = "Niveau maximum";
     } else if (o.onUpgrade && v.upgradePrice != null) {
@@ -2761,8 +2761,8 @@
         rar ? h("span", { class: "rw-gs-rar", text: rar.label }) : null,
         v.maxLevel ? h(
           "span",
-          { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + (v.level || 1) + " sur " + v.maxLevel } },
-          Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < (v.level || 1) ? "on" : "" }))
+          { class: "rw-gc-pips", attrs: { role: "img", "aria-label": "Niveau " + lvl + " sur " + v.maxLevel } },
+          Array.from({ length: v.maxLevel }, (_, i) => h("i", { class: v.owned && i < lvl ? "on" : "" }))
         ) : null
       ),
       act2 ? h("button", { class: "rw-btn rw-btn--small rw-gc-act" + (act2[1] ? "" : " rw-btn--secondary"), attrs: { type: "button", ...act2[1] ? {} : { disabled: "" } }, text: act2[0], on: { click: () => act2[1] && act2[2](v) } }) : null,
@@ -2771,13 +2771,14 @@
       ...compareBars(tot(mine ? v : c), next || tot(v), list3)
     ].filter(Boolean);
   }
-  var VEHICLE_STATS, formatCash;
+  var VEHICLE_STATS, formatCash, buildVehicleSheet;
   var init_vehicle_sheet = __esm({
     "common/ui/vehicle-sheet.js"() {
       init_dom();
       init_card();
       VEHICLE_STATS = [["speed", "Vitesse"], ["power", "Puissance"], ["life", "Vie"], ["nitro", "Nitro"]];
       formatCash = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+      buildVehicleSheet = (o) => h("div", { class: "rw-gs-stats rw-vsheet" }, vehicleSheetNodes(o));
     }
   });
 
@@ -3187,14 +3188,27 @@
       });
       return opts.counts ? { ...c, ...opts.counts } : c;
     }
+    function sheetFor(it) {
+      const up = it.upgrade || {}, mine = items2.find((x) => x.id === opts.currentId) || it;
+      const buy = () => opts.onUpgrade && opts.onUpgrade(it);
+      const el_ = buildVehicleSheet({
+        vehicle: { id: it.id, name: it.name, rarity: it.rarity, level: up.level, maxLevel: up.max, price: it.price, upgradePrice: up.price, owned: !it.locked, stats: it.stats, locked: !!it.locked && it.price == null, why: "Voiture secr\xE8te : trouve un easter egg" },
+        current: { id: mine.id, stats: mine.stats },
+        cash: opts.cash == null ? Infinity : opts.cash,
+        stats: opts.stats || GARAGE_STATS,
+        scale: opts.scale || 100,
+        onBuy: buy,
+        onUpgrade: buy
+      });
+      el_.classList.add("g-box", "g-sheet");
+      return el_;
+    }
     function refresh() {
       const it = items2[index];
       if (!it) return;
       const r = it.rarity && RARITY[rarityKey(it.rarity)] || RARITY.epic;
       el7.style.setProperty("--g-bg", it.rarity ? r.color : "var(--rw-garage-bg)");
       setText(R2.name, it.name);
-      setText(R2.rar, r.label);
-      R2.stats.replaceWith(R2.stats = statBars(it.stats));
       const cs = counts(), total = items2.length, owned3 = items2.filter((x) => !x.locked).length;
       setText(R2.total, owned3 + "/" + total);
       for (const k in R2.counts) setText(R2.counts[k], cs[k]);
@@ -3204,20 +3218,25 @@
         b.classList.toggle("is-sel", o === 0);
         b.style.setProperty("--o", o);
       });
-      const up = it.upgrade || { level: 0, max: 1 };
-      setVar(R2.upBar.firstChild, "--v", (up.max ? up.level / up.max : 0).toFixed(2));
-      const maxed = up.level >= up.max, poor = opts.cash != null && up.price != null && opts.cash < up.price;
-      R2.buy.disabled = it.locked ? false : maxed || poor;
-      setText(R2.price, it.locked ? it.price != null ? it.price : "" : maxed ? "Max" : up.price != null ? up.price : "");
+      const hadFocus = R2.sheet.contains(document.activeElement);
+      const next = sheetFor(it);
+      R2.sheet.replaceWith(next);
+      R2.sheet = next;
+      if (hadFocus) {
+        const b = next.querySelector(".rw-gc-act:not([disabled])") || R2.car.children[index];
+        if (b) b.focus({ preventScroll: true });
+      }
       const cur3 = it.color != null ? cssColor(it.color).toLowerCase() : null;
       R2.pal.forEach((b) => b.classList.toggle("is-sel", b.dataset.c === cur3));
     }
     function select(i) {
       const n = Math.max(0, Math.min(items2.length - 1, i));
       if (n === index && R2.ready) return;
+      const onCar = document.activeElement && document.activeElement.matches(".g-car");
       index = n;
       R2.ready = true;
       refresh();
+      if (onCar) R2.car.children[index].focus({ preventScroll: true });
       opts.onSelect && opts.onSelect(items2[index], index);
     }
     function paint4(c) {
@@ -3229,7 +3248,7 @@
     }
     return {
       /** show({ items:[{id,name,rarity,stats,color,thumb,locked,price,upgrade:{level,max,price}}], index, stage:<canvas>, palette, cash,
-       *   counts, sortByRarity?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
+       *   counts, sortByRarity?, currentId?, stats?, scale?, onSelect(item,i), onPaint(item,hex), onUpgrade(item), onPlay(item), onBack() }) */
       show(o) {
         this.close();
         opts = o;
@@ -3244,8 +3263,8 @@
         R2.ready = false;
         const pal = o.palette || PALETTE;
         R2.name = h("div", { class: "g-name rw-num" });
-        R2.rar = h("div", { class: "g-rar rw-num" });
-        R2.stats = h("div");
+        R2.sheet = h("div");
+        if (opts.currentId == null && items2[index]) opts = Object.assign({}, opts, { currentId: items2[index].id });
         R2.total = h("div", { class: "g-total rw-num" });
         R2.car = h("div", { class: "g-carousel", attrs: { role: "listbox" } });
         R2.counts = {};
@@ -3254,13 +3273,6 @@
           R2.counts[k] = n;
           return h("div", { class: "g-chip", style: { color: COUNT_COLORS[k] }, attrs: { title: RARITY[k].label } }, n, h("span", { html: icon("car") }));
         }));
-        R2.upBar = h("div", { class: "rw-bar rw-bar--ticks g-upbar", style: { "--c": "var(--rw-money)" } }, h("i"));
-        R2.price = h("b", { class: "rw-num" });
-        R2.buy = h("button", { class: "rw-btn g-buy", attrs: { type: "button", "aria-label": "Acheter" }, style: { "--b": "var(--rw-upgrade)", "--b-deep": "var(--rw-violet-deep)", "--b-ink": "var(--rw-white)", borderColor: "var(--rw-white)" }, html: icon("cart"), on: { click: () => {
-          const it = items2[index];
-          opts.onUpgrade && opts.onUpgrade(it);
-        } } });
-        R2.buy.append(R2.price);
         R2.pal = pal.map((c) => {
           const k = cssColor(c).toLowerCase();
           return h("button", { class: "g-sw", data: { c: k }, style: { background: k }, attrs: { type: "button", "aria-label": "Couleur " + k }, on: { click: () => paint4(k) } });
@@ -3271,7 +3283,7 @@
         el7 = h(
           "div",
           { class: "rw-screen rw-garage" + (o.stage ? " has-stage" : "") },
-          h("div", { class: "g-head" }, R2.name, R2.rar, R2.stats),
+          h("div", { class: "g-head" }, R2.name),
           R2.total,
           stage,
           R2.car,
@@ -3279,7 +3291,7 @@
             "aside",
             { class: "g-side" },
             h("div", { class: "g-box" }, chips),
-            h("div", { class: "g-box g-up" }, h("h2", { class: "rw-num", text: "Am\xE9lioration" }), h("div", { class: "g-uprow" }, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-amber)" } }), R2.upBar, h("span", { class: "rw-ico-lg", html: icon("star"), style: { color: "var(--rw-paper-cool)" } })), R2.buy),
+            R2.sheet,
             h("div", { class: "g-box g-pal" }, R2.pal)
           ),
           play,
@@ -3290,10 +3302,32 @@
         refresh();
         opts.onSelect && opts.onSelect(items2[index], index);
         R2.ready = true;
+        const zoneNav = (e2) => {
+          const a = document.activeElement, k = e2.key;
+          if (!a || !el7.contains(a) || !k.startsWith("Arrow")) return false;
+          const car = () => R2.car.children[index], act2 = () => R2.sheet.querySelector(".rw-gc-act:not([disabled])"), sw = R2.pal.filter((x) => !x.hidden);
+          const go = (t) => {
+            if (t) t.focus({ preventScroll: true });
+            return true;
+          };
+          if (a.matches(".g-car")) return k === "ArrowRight" ? go(act2() || sw[0]) : k === "ArrowLeft" ? go(el7.querySelector(".g-back")) : false;
+          if (a.matches(".rw-gc-act")) return k === "ArrowLeft" || k === "ArrowUp" ? go(car()) : k === "ArrowDown" ? go(sw[0]) : true;
+          const i = sw.indexOf(a), cols = 13;
+          if (i >= 0) {
+            if (k === "ArrowLeft") return go(i % cols ? sw[i - 1] : car());
+            if (k === "ArrowRight") return go(i % cols < cols - 1 ? sw[i + 1] : a);
+            if (k === "ArrowUp") return go(i >= cols ? sw[i - cols] : act2() || car());
+            return go(sw[i + cols] || el7.querySelector(".g-play"));
+          }
+          if (a.matches(".g-play, .g-back")) return k === "ArrowUp" ? go(car()) : k === "ArrowDown" ? true : go(a.matches(".g-back") ? k === "ArrowRight" ? el7.querySelector(".g-play") : a : k === "ArrowLeft" ? el7.querySelector(".g-back") : act2() || sw[0]);
+          return false;
+        };
         onKey3 = (e2) => {
           if (e2.target && e2.target.closest && e2.target.closest(".rw-modal")) return;
           const k = e2.key;
-          if (k === "ArrowDown" || k === "s") select(index + 1);
+          if (zoneNav(e2)) {
+          } else if (k === "Enter" && e2.target && e2.target.matches && e2.target.matches("button:not(.g-car)")) return;
+          else if (k === "ArrowDown" || k === "s") select(index + 1);
           else if (k === "ArrowUp" || k === "z") select(index - 1);
           else if (k === "Enter") opts.onPlay && opts.onPlay(items2[index]);
           else if (k === "Escape") opts.onBack && opts.onBack();
@@ -3321,7 +3355,9 @@
         index = Math.max(0, Math.min(items2.length - 1, index));
         buildItems();
         refresh();
+        opts.onSelect && opts.onSelect(items2[index], index);
       },
+      // la scène montre de nouveau la voiture choisie (les vignettes viennent d'être redessinées)
       close() {
         if (onKey3) removeEventListener("keydown", onKey3, true);
         onKey3 = null;
@@ -3333,12 +3369,14 @@
       }
     };
   }
-  var hex, PALETTE, COUNT_COLORS, cssColor;
+  var GARAGE_STATS, hex, PALETTE, COUNT_COLORS, cssColor;
   var init_garage = __esm({
     "common/ui/garage.js"() {
       init_dom();
       init_icons();
       init_card();
+      init_vehicle_sheet();
+      GARAGE_STATS = [["engine", "Moteur"], ["armor", "Blindage"], ["health", "Vie"]];
       hex = (h_, s, l) => {
         const a = s * Math.min(l, 1 - l), f = (n) => {
           const k = (n + h_ / 30) % 12;
@@ -3376,13 +3414,20 @@
 
   // common/ui/padnav.js
   function topScope(doc = document) {
-    const all = [...doc.querySelectorAll(SCOPES)].filter((e2) => !e2.matches(SKIP) && visible(e2));
+    const list3 = (q3) => [...doc.querySelectorAll(q3)].filter((e2) => !e2.matches(SKIP) && visible(e2));
+    const ui = list3(SCOPES), all = ui.length ? ui : list3(PAGE_SCOPES);
     return all.length ? all[all.length - 1] : null;
   }
-  function key(target, k) {
+  function key(target, k, scope) {
     const ev = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+    let atScope = null;
+    const seen = (e2) => {
+      if (e2 === ev) atScope = e2.defaultPrevented;
+    };
+    scope.addEventListener("keydown", seen);
     target.dispatchEvent(ev);
-    return ev;
+    scope.removeEventListener("keydown", seen);
+    return { defaultPrevented: atScope === null ? ev.defaultPrevented : atScope };
   }
   function createPadNav() {
     let raf = 0, pads = 0;
@@ -3401,12 +3446,21 @@
     const fire2 = (name, scope) => {
       const cur3 = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : null;
       if (name === "a") {
-        if (cur3 && cur3.matches("button, [role=button], input[type=checkbox]")) cur3.click();
-        else key(cur3 || scope, "Enter");
+        if (scope.id === "garage") {
+          key(scope, "Enter", scope);
+          return;
+        }
+        const clickable = cur3 && cur3.matches("button, [role=button], input[type=checkbox]");
+        if (clickable && !cur3.matches(".is-selected, .is-sel")) cur3.click();
+        else if (!key(cur3 || scope, "Enter", scope).defaultPrevented && clickable) cur3.click();
         return;
       }
       if (name === "b") {
-        key(cur3 || scope, "Escape");
+        const btns = [...scope.querySelectorAll("button:not([disabled])")].filter(visible);
+        const find = (rx) => btns.find((x) => rx.test(x.textContent.trim()));
+        const t = find(/^(retour|fermer|annuler|non)\b/i) || btns.find((x) => x.matches(".g-back, .rw-fiches-back")) || find(/^reprendre\b/i);
+        if (t) t.click();
+        else key(cur3 || scope, "Escape", scope);
         return;
       }
       if (cur3 && cur3.matches("input[type=range]") && (name === "left" || name === "right")) {
@@ -3415,7 +3469,7 @@
         cur3.dispatchEvent(new Event("change", { bubbles: true }));
         return;
       }
-      const ev = key(cur3 || scope, DIRS[name]);
+      const ev = key(cur3 || scope, DIRS[name], scope);
       if (ev.defaultPrevented) return;
       const items2 = [...scope.querySelectorAll(FOCUSABLE)].filter(visible);
       if (!items2.length) return;
@@ -3477,10 +3531,11 @@
       return !!raf;
     } };
   }
-  var SCOPES, SKIP, FOCUSABLE, PREFERRED, DIRS, FIRST_DELAY, REPEAT, visible;
+  var SCOPES, PAGE_SCOPES, SKIP, FOCUSABLE, PREFERRED, DIRS, FIRST_DELAY, REPEAT, visible;
   var init_padnav = __esm({
     "common/ui/padnav.js"() {
       SCOPES = "#rw-ui > .rw-screen, #rw-ui > .rw-title-screen";
+      PAGE_SCOPES = "#start, #garage, #cheats";
       SKIP = ".rw-loading, .rw-toasts";
       FOCUSABLE = 'button:not([disabled]), input:not([type=file]):not([disabled]), [tabindex="0"]';
       PREFERRED = '.is-current, .is-selected, .is-sel, [aria-selected="true"]';
@@ -3516,8 +3571,10 @@
       garage: createGarage(),
       settings: {
         open(onClose) {
-          ui.pause.openSettings(onClose);
+          ui.pause.openSettings(onClose || (ctx3.paused ? void 0 : () => {
+          }));
         },
+        // hors pause (écran-titre), « Retour » referme au lieu d'ouvrir la Pause
         /** Entrée discrète de l'écran des réglages (un petit carré presque invisible, en bas à droite). Réservée à Goofy (page de triche). */
         addHiddenEntry(entry) {
           (ctx3.hiddenSettingsEntries = ctx3.hiddenSettingsEntries || []).push(entry);
@@ -5193,15 +5250,16 @@ void main() {
           wet += tw > wet ? Math.min(tw - wet, dt / 8) : -Math.min(wet - tw, dt / 45);
           snow += ts > snow ? Math.min(ts - snow, dt / 40) : -Math.min(snow - ts, dt / 60);
         }
+        const low = !!(ctx3.perf && ctx3.perf.tier && ctx3.perf.tier.viewDistance <= 300), shown4 = low ? 0 : wet;
         uniforms.uRwShade.value = shade;
         uniforms.uRwCover.value = cover;
         uniforms.uRwDrift.value.x = (uniforms.uRwDrift.value.x + dt * wind * 0.11) % 289;
         uniforms.uRwDrift.value.y = (uniforms.uRwDrift.value.y + dt * wind * 0.04) % 289;
-        uniforms.uRwWet.value = wet;
+        uniforms.uRwWet.value = shown4;
         uniforms.uRwSnow.value = snow;
         uniforms.uRwSky.value.copy(sky2);
         const on2 = (v, was) => v > (was ? 2e-3 : 0.01);
-        const next = on2(wet, mode === "full") || on2(snow, mode === "full") ? "full" : on2(shade, mode !== "") ? "shade" : "";
+        const next = on2(shown4, mode === "full") || on2(snow, mode === "full") ? "full" : on2(shade, mode !== "") ? "shade" : "";
         if (next !== mode) {
           mode = next;
           for (const m of patched2) m.needsUpdate = true;
@@ -18279,7 +18337,7 @@ ${K2.spin} vrille`);
       S2 = (name, file, len, walk, run, hp, mass, behaves, biomes, legacy, extra) => Object.assign({ name, file, len, walk, run, hp, mass, graze: false, behaves, biomes, legacy, static: true, gait: "sway", bob: 0.025, sway: 0.09, stride: len * 0.5, flip: Math.PI, kind: "animal" }, extra);
       Object.assign(LIBRARY, {
         lib_sheep: S2("Mouton", FARM + "Sheep.glb", 1.3, 1, 5, 55, 70, "sheep", ["plains"], "sheep", { graze: true, legs: 0.28 }),
-        lib_pig: S2("Cochon", FARM + "Pig.glb", 1.4, 1, 5, 70, 110, "sheep", ["plains"], "pig", { graze: true, legs: 0.28 }),
+        lib_pig: S2("Cochon", FARM + "Pig.glb", 1.4, 1, 5, 70, 110, "sheep", ["plains"], "pig", { graze: true, legs: 0.24 }),
         lib_llama: S2("Lama", FARM + "Llama.glb", 1.8, 1.2, 6, 70, 150, "sheep", ["mountain", "plains"], "llama", { graze: true, legs: 0.28 }),
         lib_zebra: S2("Z\xE8bre", FARM + "Zebra.glb", 2.3, 1.5, 9, 90, 350, "deer", ["plains"], "zebra", { graze: true, legs: 0.28 }),
         lib_pug: S2("Carlin", FARM + "Pug.glb", 0.7, 1.2, 6, 25, 8, "dog", ["city"], "pug", { bob: 0.04, legs: 0.28, legAmp: 0.8 }),
@@ -21052,6 +21110,35 @@ ${K2.spin} vrille`);
   });
 
   // games/goofy/animals/animals.js
+  function canStand(x, z, r = 0.5) {
+    if (surfaceAt(x, z) <= WATER + 0.35) return false;
+    const m = r + 8;
+    for (let i = Math.floor((x - m) / CH); i <= Math.floor((x + m) / CH); i++) for (let j = Math.floor((z - m) / CH); j <= Math.floor((z + m) / CH); j++) {
+      const c = chunks.get(i + "," + j);
+      if (!c) continue;
+      for (const t of c.solids) {
+        if (t.air) continue;
+        const dx = x - t.x, dz = z - t.z, d = t.r + r;
+        if (dx * dx + dz * dz < d * d) return false;
+      }
+    }
+    return true;
+  }
+  function freeHeading(x, z, yaw, r, look) {
+    for (const a of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI]) {
+      const h4 = yaw + a, sx2 = -Math.sin(h4), sz2 = -Math.cos(h4);
+      if (canStand(x + sx2 * look, z + sz2 * look, r) && canStand(x + sx2 * look * 0.5, z + sz2 * look * 0.5, r)) return h4;
+    }
+    return null;
+  }
+  function freeSpot(x, z, r) {
+    if (canStand(x, z, r)) return [x, z];
+    for (let d = 2; d <= 24; d += 2) for (let k = 0; k < 12; k++) {
+      const a = k * Math.PI / 6, px2 = x + Math.cos(a) * d, pz2 = z + Math.sin(a) * d;
+      if (canStand(px2, pz2, r)) return [px2, pz2];
+    }
+    return null;
+  }
   function crushDamage(id, spd) {
     return HEAVY[id] ? Math.round(HEAVY[id] * clamp2(spd / 35, 0.35, 1)) : 0;
   }
@@ -21112,6 +21199,12 @@ ${K2.spin} vrille`);
         m.g.add(aura);
       }
       scene.add(m.g);
+      const at = freeSpot(x + (Math.random() - 0.5) * 10, z + (Math.random() - 0.5) * 10, footRadius(m.glb.info.length));
+      if (!at) {
+        m.glb.dispose();
+        scene.remove(m.g);
+        continue;
+      }
       animals.push({
         herd,
         tier: tier2,
@@ -21121,9 +21214,9 @@ ${K2.spin} vrille`);
         name: m.name,
         glb: m.glb,
         legs: m.legs,
-        x: x + (Math.random() - 0.5) * 10,
-        z: z + (Math.random() - 0.5) * 10,
-        y: h4,
+        x: at[0],
+        z: at[1],
+        y: surfaceAt(at[0], at[1]),
         yaw: Math.random() * 6.283,
         tyaw: 0,
         sp: 0,
@@ -21236,15 +21329,30 @@ ${K2.spin} vrille`);
           a.tyaw = Math.random() * 6.283;
           a.t = Math.min(a.t, 1);
           a.sp *= 0.3;
+        } else if (!canStand(nx, nz, footRadius(a.glb.info.length))) {
+          const h4 = freeHeading(a.x, a.z, a.yaw, footRadius(a.glb.info.length), 1.5);
+          if (h4 === null) {
+            a.sp = 0;
+            a.t = 0;
+          } else {
+            a.yaw = a.tyaw = h4;
+            const qx = a.x - Math.sin(h4) * a.sp * dt, qz = a.z - Math.cos(h4) * a.sp * dt;
+            if (canStand(qx, qz, footRadius(a.glb.info.length))) {
+              a.x = qx;
+              a.z = qz;
+            }
+          }
         } else {
           a.x = nx;
           a.z = nz;
         }
       }
       if (pd < 2.8) {
-        const nx = dx / (pd || 1), nz = dz / (pd || 1);
-        a.x += nx * (2.8 - pd);
-        a.z += nz * (2.8 - pd);
+        const nx = dx / (pd || 1), nz = dz / (pd || 1), qx = a.x + nx * (2.8 - pd), qz = a.z + nz * (2.8 - pd);
+        if (canStand(qx, qz, footRadius(a.glb.info.length))) {
+          a.x = qx;
+          a.z = qz;
+        }
       }
       a.y = surfaceAt(a.x, a.z);
       a.glb.setSpeed(a.sp / Math.max(0.5, a.sc));
@@ -21309,7 +21417,7 @@ ${K2.spin} vrille`);
       }
     }
   }
-  var animals, MAXA, animalTimer, SPECIES_BY_BIOME, HERD, HEAVY, LEGACY_ID, loading, auraGeo, auraMats, herdSeq, prefetched;
+  var footRadius, animals, MAXA, animalTimer, SPECIES_BY_BIOME, HERD, HEAVY, LEGACY_ID, loading, auraGeo, auraMats, herdSeq, prefetched;
   var init_animals2 = __esm({
     "games/goofy/animals/animals.js"() {
       init_shared();
@@ -21320,6 +21428,7 @@ ${K2.spin} vrille`);
       init_creatures();
       init_world_1();
       init_world_2();
+      footRadius = (length) => Math.max(0.35, Math.min(2.2, (length || 1.5) * 0.2));
       animals = [];
       MAXA = 14;
       animalTimer = 0.25;
@@ -21630,6 +21739,13 @@ ${K2.spin} vrille`);
     return E;
   }
   function pushCreature(kind, cr, x, z, yaw, props) {
+    if (kind === "wildani") {
+      const at = freeSpot(x, z, footRadius(cr.info.length));
+      if (at) {
+        x = at[0];
+        z = at[1];
+      }
+    }
     if (kind === "wildmon") {
       const type = cr.id, name = cr.name, variant = cr.variant;
       cr.dispose();
@@ -21875,7 +21991,24 @@ ${K2.spin} vrille`);
       }
       E.yaw += clamp2(normAngle(E.tyaw - E.yaw), -4 * dt, 4 * dt);
       const nx_ = E.x - Math.sin(E.yaw) * spd * dt, nz_ = E.z - Math.cos(E.yaw) * spd * dt;
-      if (surfaceAt(nx_, nz_) > WATER + 1) {
+      if (E.kind === "wildani") {
+        const fr = footRadius(E.cr && E.cr.info.length);
+        if (canStand(nx_, nz_, fr)) {
+          E.x = nx_;
+          E.z = nz_;
+        } else if (spd > 0) {
+          const h4 = freeHeading(E.x, E.z, E.yaw, fr, 1.5);
+          if (h4 === null) E.t = 0;
+          else {
+            E.yaw = E.tyaw = h4;
+            const qx = E.x - Math.sin(h4) * spd * dt, qz = E.z - Math.cos(h4) * spd * dt;
+            if (canStand(qx, qz, fr)) {
+              E.x = qx;
+              E.z = qz;
+            }
+          }
+        }
+      } else if (surfaceAt(nx_, nz_) > WATER + 1) {
         E.x = nx_;
         E.z = nz_;
       } else {
@@ -21999,6 +22132,7 @@ ${K2.spin} vrille`);
         const wA = B3.r / (A2.r + B3.r), wB = A2.r / (A2.r + B3.r);
         const mv = (E, k) => {
           const mx = nx * push * 2 * k, mz = nz * push * 2 * k;
+          if (E.kind === "wildani" && !canStand(E.x + mx, E.z + mz, footRadius(E.cr && E.cr.info.length))) return;
           E.x += mx;
           E.z += mz;
           if (E.th) {

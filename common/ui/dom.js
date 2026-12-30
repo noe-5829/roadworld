@@ -56,7 +56,7 @@ export function arrowNav(container) {
   container.addEventListener('keydown', (e) => {
     const d = e.key === 'ArrowDown' || e.key === 's' ? 1 : e.key === 'ArrowUp' || e.key === 'z' ? -1 : 0;
     if (!d || (e.target instanceof HTMLInputElement && !['checkbox', 'range'].includes(e.target.type))) return;
-    const items = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.hidden);
+    const items = [...container.querySelectorAll('button:not([disabled]), input:not([type=file]), [tabindex="0"]')].filter((x) => !x.closest('[hidden]') && x.getClientRects().length > 0);   // un bouton d'un onglet caché ne peut pas prendre le focus : il bloquait la flèche
     const i = items.indexOf(document.activeElement);
     const next = items[(i + d + items.length) % items.length];
     if (next) { next.focus(); e.preventDefault(); e.stopPropagation(); }

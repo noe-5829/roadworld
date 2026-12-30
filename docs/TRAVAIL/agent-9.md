@@ -23,3 +23,16 @@ Visible ≈ 230 k triangles (terrain 71 k déjà en LOD ; arbres instanciés ≈
 **B. Libre** : 221 k triangles, objectif ≤ 150 k (agent 1 fait la partie monde, toi la partie rendu : ombres, brume, plan proche).
 **C. Arcade** : appels p95 ~77, vérifier que ça reste fluide sur M1 quand la ville est pleine.
 Pour chaque lot : smoke avant/après avec chiffres, et dis ce qui reste à mesurer sur le Mac.
+
+## Passation (agent 9, 29 déc., mise en pause — main 9c14e1e)
+
+**Fait et dans `main`** : compression sans perte des `.glb` (`chef/compress_glb.mjs`, appliquée), décodeur meshopt, profil automatique des trois jeux (`common/render/profil-auto.py`), fuites mémoire des boss et modèles animés, palier automatique sur PC faible, pauses dans la construction des cellules, réserve de découpe des véhicules, arbres amincis près de la caméra (`common/render/near-shrink.js`). Sur 9c14e1e : check-imports et check-licenses OK, Libre, Chaos Road et Arcade 0 erreur au smoke, profil sans régression. Référence du profil (palier par défaut) rafraîchie le 29 déc.
+
+**Pas fini** (rien de commencé qui casserait le jeu, donc pas de `docs/reprise/agent-9.patch`) :
+- Arbres lointains de Libre : confiés à l'agent 1 (`9-1-arbres-lointains-libre.md`). Mes chiffres « 97 à 110 k » ne valent que pour le palier `low` ; au palier `high` (M1) Libre montait à 0,65-1,23 M au 28 déc., non remesuré depuis.
+- Saccades : la construction des cellules reste la première cause ; arrivée en ville et poursuite jamais mesurées.
+- Arcade : la voiture peut disparaître derrière un immeuble (demande `9-3-arcade-voiture-cachee.md`, vu sur une capture).
+- Pop-in et z-fighting : jamais traités, faute de mesures sur le Mac de Noé.
+- Rien n'a été essayé sur une vraie machine (M1 ou PC de bureautique) : ici le rendu est logiciel, les durées d'image ne valent rien.
+
+**Prochaine étape conseillée** : 1) faire les mesures sur le Mac (page `admin/`) ; 2) `python3 common/render/profil-auto.py --palier high` et relancer `--ref` pour les paliers `medium` et `high`, dont les références datent du 28 déc. ; 3) alléger Libre au palier haut selon ces chiffres.

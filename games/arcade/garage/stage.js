@@ -61,7 +61,7 @@ export function createStage(ctx) {
       api.showVehicle(model, paint); cur.rotation.y = 0.78; const d = mv.dims; fit(d.length, d.width, d.height, w / h, true);
       r.setPixelRatio(1); r.setSize(w, h, false); r.render(scene, cam);
       c.getContext('2d').drawImage(canvas, 0, 0, w, h);
-      r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(640, 440, false); fit(d.length, d.width, d.height, 640 / 440); curKey = prev === '' ? '' : prev; void rot;
+      r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(640, 440, false); fit(d.length, d.width, d.height, 640 / 440); curKey = ''; void prev; void rot;   // la scène contient la vignette : le prochain show() doit recharger
       return c;
     },
     /** Vignette 2D figée d'un personnage (grille de choix). */

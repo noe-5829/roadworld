@@ -35,7 +35,7 @@ const FARM = 'assets/bibliotheque/animaux-ferme-statiques/', DINO = 'assets/bibl
 const S = (name, file, len, walk, run, hp, mass, behaves, biomes, legacy, extra) => Object.assign({ name, file, len, walk, run, hp, mass, graze: false, behaves, biomes, legacy, static: true, gait: 'sway', bob: 0.025, sway: 0.09, stride: len * 0.5, flip: Math.PI, kind: 'animal' }, extra);
 Object.assign(LIBRARY, {
   lib_sheep: S('Mouton', FARM + 'Sheep.glb', 1.3, 1.0, 5, 55, 70, 'sheep', ['plains'], 'sheep', { graze: true, legs: 0.28 }),
-  lib_pig: S('Cochon', FARM + 'Pig.glb', 1.4, 1.0, 5, 70, 110, 'sheep', ['plains'], 'pig', { graze: true , legs: 0.28}),
+  lib_pig: S('Cochon', FARM + 'Pig.glb', 1.4, 1.0, 5, 70, 110, 'sheep', ['plains'], 'pig', { graze: true , legs: 0.24}),
   lib_llama: S('Lama', FARM + 'Llama.glb', 1.8, 1.2, 6, 70, 150, 'sheep', ['mountain', 'plains'], 'llama', { graze: true , legs: 0.28}),
   lib_zebra: S('Zèbre', FARM + 'Zebra.glb', 2.3, 1.5, 9, 90, 350, 'deer', ['plains'], 'zebra', { graze: true , legs: 0.28}),
   lib_pug: S('Carlin', FARM + 'Pug.glb', 0.7, 1.2, 6, 25, 8, 'dog', ['city'], 'pug', { bob: 0.04 , legs: 0.28, legAmp: 0.8}),

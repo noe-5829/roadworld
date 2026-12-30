@@ -5,8 +5,39 @@ import { addSplat, bleed } from '../fx/fx.js';
 import { $, save } from '../player/player-1.js';
 import { camera, renderer, scene } from '../render/render-1.js';
 import { LIBRARY, createCreature, isLoaded, loadLibrary } from '../../../common/creatures/index.js';
-import { biomeAt, clamp, normAngle, roadOffset, surfaceAt } from '../world/world-1.js';
-import { rouletteBiome } from '../world/world-2.js';
+import { biomeAt, clamp, normAngle, roadOffset, surfaceAt, CH, WATER } from '../world/world-1.js';
+import { rouletteBiome, chunks } from '../world/world-2.js';
+
+// ---------- où une bête peut poser le pied : ni dans l'eau, ni dans un arbre, un rocher, une maison ou un poteau (les « solids » des morceaux de terrain)
+/** Rayon au sol d'une bête selon sa longueur (m). */
+export const footRadius = (length) => Math.max(0.35, Math.min(2.2, (length || 1.5) * 0.2));
+
+export function canStand(x, z, r = 0.5) {
+  if (surfaceAt(x, z) <= WATER + 0.35) return false;
+  const m = r + 8;                                                          // marge : un obstacle du morceau voisin peut déborder
+  for (let i = Math.floor((x - m) / CH); i <= Math.floor((x + m) / CH); i++) for (let j = Math.floor((z - m) / CH); j <= Math.floor((z + m) / CH); j++) {
+    const c = chunks.get(i + ',' + j); if (!c) continue;
+    for (const t of c.solids) { if (t.air) continue; const dx = x - t.x, dz = z - t.z, d = t.r + r; if (dx * dx + dz * dz < d * d) return false; }
+  }
+  return true;
+}
+
+/** Cap libre le plus proche du cap voulu (sonde à `look` mètres et à mi-chemin), ou null si tout est barré. */
+export function freeHeading(x, z, yaw, r, look) {
+  for (const a of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI]) {
+    const h = yaw + a, sx = -Math.sin(h), sz = -Math.cos(h);
+    if (canStand(x + sx * look, z + sz * look, r) && canStand(x + sx * look * 0.5, z + sz * look * 0.5, r)) return h;
+  }
+  return null;
+}
+
+/** Point libre le plus proche de (x, z), par cercles de 2 m ; null si rien à moins de 24 m. */
+export function freeSpot(x, z, r) {
+  if (canStand(x, z, r)) return [x, z];
+  for (let d = 2; d <= 24; d += 2) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (canStand(px, pz, r)) return [px, pz]; }
+  return null;
+}
+
 
 // ======== animals/52-animals.js ========
 // ================= animaux =================
@@ -80,8 +111,10 @@ function spawnAnimalHerd() {
       m.g.add(aura);
     }
     scene.add(m.g);
+    const at = freeSpot(x + (Math.random() - 0.5) * 10, z + (Math.random() - 0.5) * 10, footRadius(m.glb.info.length));
+    if (!at) { m.glb.dispose(); scene.remove(m.g); continue; }                    // pas de place : cette bête n'apparaît pas
     animals.push({
-      herd, tier, aura, g: m.g, body: m.body, name: m.name, glb: m.glb, legs: m.legs, x: x + (Math.random() - 0.5) * 10, z: z + (Math.random() - 0.5) * 10, y: h,
+      herd, tier, aura, g: m.g, body: m.body, name: m.name, glb: m.glb, legs: m.legs, x: at[0], z: at[1], y: surfaceAt(at[0], at[1]),
       yaw: Math.random() * 6.283, tyaw: 0, sp: 0, state: 'idle', t: Math.random() * 4, phase: Math.random() * 6, sc, legsOn: true, n: 0
     });
   }
@@ -131,10 +164,14 @@ export function updateAnimals(dt) {
       const nx = a.x - Math.sin(a.yaw) * a.sp * dt, nz = a.z - Math.cos(a.yaw) * a.sp * dt;
       const nh = surfaceAt(nx, nz);
       if (nh < -8 || Math.abs(nh - a.y) > 0.6 + a.sp * dt) { a.tyaw = Math.random() * 6.283; a.t = Math.min(a.t, 1); a.sp *= 0.3; }
+      else if (!canStand(nx, nz, footRadius(a.glb.info.length))) {            // arbre, maison, eau devant : on prend le cap libre le plus proche
+        const h = freeHeading(a.x, a.z, a.yaw, footRadius(a.glb.info.length), 1.5);
+        if (h === null) { a.sp = 0; a.t = 0; } else { a.yaw = a.tyaw = h; const qx = a.x - Math.sin(h) * a.sp * dt, qz = a.z - Math.cos(h) * a.sp * dt; if (canStand(qx, qz, footRadius(a.glb.info.length))) { a.x = qx; a.z = qz; } }
+      }
       else { a.x = nx; a.z = nz; }
     }
     // la voiture les repousse doucement
-    if (pd < 2.8) { const nx = dx / (pd || 1), nz = dz / (pd || 1); a.x += nx * (2.8 - pd); a.z += nz * (2.8 - pd); }
+    if (pd < 2.8) { const nx = dx / (pd || 1), nz = dz / (pd || 1), qx = a.x + nx * (2.8 - pd), qz = a.z + nz * (2.8 - pd); if (canStand(qx, qz, footRadius(a.glb.info.length))) { a.x = qx; a.z = qz; } }
     a.y = surfaceAt(a.x, a.z);
     a.glb.setSpeed(a.sp / Math.max(0.5, a.sc));                      // les animations Walk / Gallop du pack suivent la vitesse
     a.glb.detailByDistance(pd);                                      // loin : animation figée puis masqué

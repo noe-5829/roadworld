@@ -32,16 +32,17 @@ export function compareBars(before, after, stats = VEHICLE_STATS) {
 export function vehicleSheetNodes(o) {
   const v = o.vehicle, c = o.current || v, list = o.stats || VEHICLE_STATS;
   const tot = (x) => totals(x, o.equipment, list, o.scale || 1);
-  const mine = v.id === c.id, max = !!v.maxLevel && (v.level || 1) >= v.maxLevel;
+  const lvl = v.level ?? 1;                              // Arcade commence au niveau 0, Chaos Road au niveau 1
+  const mine = v.id === c.id, max = !!v.maxLevel && lvl >= v.maxLevel;
   const rar = v.rarity ? RARITY[rarityKey(v.rarity)] : null;
   const next = mine && !max && v.statsNext ? tot({ ...v, stats: v.statsNext }) : null;
   const missing = (price) => (o.cash >= price ? '' : 'Il te manque ' + formatCash(price - o.cash));
   let act = null, why = '';
   if (!v.owned) {
-    why = v.locked ? (v.note || 'Verrouillée') + ' requis' : missing(v.price);
-    if (o.onBuy) act = ['Acheter ' + formatCash(v.price), !why, o.onBuy];
-  } else if (!mine) {
-    if (o.onSelect) act = ['Choisir', true, o.onSelect];
+    why = v.locked ? v.why || (v.note || 'Verrouillée') + ' requis' : v.price == null ? '' : missing(v.price);
+    if (o.onBuy && v.price != null) act = ['Acheter ' + formatCash(v.price), !why, o.onBuy];
+  } else if (!mine && o.onSelect) {                      // sans rappel « Choisir » (garage d'Arcade), on peut améliorer n'importe quelle voiture à toi
+    act = ['Choisir', true, o.onSelect];
   } else if (max) {
     why = 'Niveau maximum';
   } else if (o.onUpgrade && v.upgradePrice != null) {
@@ -53,8 +54,8 @@ export function vehicleSheetNodes(o) {
     h('h3', { class: 'rw-section rw-gc-title', text: v.name }),
     h('div', { class: 'rw-gc-meta', style: rar ? { '--rar': rar.color } : {} },
       rar ? h('span', { class: 'rw-gs-rar', text: rar.label }) : null,
-      v.maxLevel ? h('span', { class: 'rw-gc-pips', attrs: { role: 'img', 'aria-label': 'Niveau ' + (v.level || 1) + ' sur ' + v.maxLevel } },
-        Array.from({ length: v.maxLevel }, (_, i) => h('i', { class: v.owned && i < (v.level || 1) ? 'on' : '' }))) : null),
+      v.maxLevel ? h('span', { class: 'rw-gc-pips', attrs: { role: 'img', 'aria-label': 'Niveau ' + lvl + ' sur ' + v.maxLevel } },
+        Array.from({ length: v.maxLevel }, (_, i) => h('i', { class: v.owned && i < lvl ? 'on' : '' }))) : null),
     act ? h('button', { class: 'rw-btn rw-btn--small rw-gc-act' + (act[1] ? '' : ' rw-btn--secondary'), attrs: { type: 'button', ...(act[1] ? {} : { disabled: '' }) }, text: act[0], on: { click: () => act[1] && act[2](v) } }) : null,
     why ? h('p', { class: 'rw-gc-why', text: why }) : null,
     h('p', { class: 'rw-gc-cap', text: mine ? (next ? 'Au niveau suivant' : 'Ta voiture') : 'Comparée à ta voiture' }),

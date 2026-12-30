@@ -9,13 +9,21 @@ export function lin(hex) {
 export const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 export const shade = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 
+// Réserve de tableaux de travail : chaque cellule en remplissait plusieurs mégaoctets puis les jetait (pauses du ramasse-miettes en roulant).
+// Contenu quelconque à la reprise : un constructeur ne lit jamais au-delà de ce qu'il a écrit (n sommets).
+const pool = new Map(), KEEP = 8;                  // taille → tableaux libres (KEEP au plus par taille)
+const take = (len) => { const l = pool.get(len); return (l && l.pop()) || new Float32Array(len); };
+const give = (a) => { let l = pool.get(a.length); if (!l) pool.set(a.length, l = []); if (l.length < KEEP) l.push(a); };
+
 export class MeshBuilder {
-  constructor(cap = 2048) { this.n = 0; this.pos = new Float32Array(cap * 3); this.nor = new Float32Array(cap * 3); this.col = new Float32Array(cap * 3); }
+  constructor(cap = 2048) { this.n = 0; this.pos = take(cap * 3); this.nor = take(cap * 3); this.col = take(cap * 3); }
   grow(extra) {
     if ((this.n + extra) * 3 <= this.pos.length) return;
-    const cap = Math.max(this.pos.length * 2, (this.n + extra) * 3);
-    for (const k of ['pos', 'nor', 'col']) { const a = new Float32Array(cap); a.set(this[k].subarray(0, this.n * 3)); this[k] = a; }
+    let len = this.pos.length * 2; while (len < (this.n + extra) * 3) len *= 2;      // tailles ×2 seulement : elles se réutilisent
+    for (const k of ['pos', 'nor', 'col']) { const a = take(len); a.set(this[k].subarray(0, this.n * 3)); give(this[k]); this[k] = a; }
   }
+  /** Rend les tableaux à la réserve. À appeler une fois les géométries fabriquées (build copie) : le constructeur ne sert plus ensuite. */
+  release() { if (!this.pos) return; give(this.pos); give(this.nor); give(this.col); this.pos = this.nor = this.col = null; }
   /** Triangle (sens trigonométrique vu de face) à normale plate. c = [r,g,b]. */
   tri(ax, ay, az, bx, by, bz, cx, cy, cz, c) {
     const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;

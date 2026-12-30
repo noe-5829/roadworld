@@ -128,6 +128,9 @@ Ces points remplacent ce qui est dit plus haut sur la coquille et les rangées.
 ## Nuit lisible (28 déc.)
 Pour les jeux à lune renforcée (`moonLight` > 1 : Libre, Chaos Road), l'ambiante de nuit tire vers un bleu-gris (poids 1 − jour), davantage sous les nuages ; les ombres de lune s'adoucissent. Le sol mouillé ne s'assombrit presque plus la nuit. Luminosité de la route mesurée en vraie partie (0–255), avant → après : Libre nuit 22,6 → 33,3, orage de nuit 15,7 → 34,4 ; Chaos Road nuit 15,6 → 26,8, orage de nuit 9,1 → 31,8, pluie de nuit 9,9 → 31,1.
 
+## Coût des effets au palier bas (29 déc.)
+Mesuré dans Chromium sans GPU, une page, 4 tours alternés (écart à l'image de base) : sol enneigé +9 à +10 %, sol mouillé +8 %, nuages +7 %, horizon +6 %, gouttes de pluie ≈ 0 %. Changement : au palier `low`, plus de sol mouillé (shader d'origine sous la pluie : −1 % mesuré) ; la neige reste. Essayés sans gain mesurable, donc abandonnés : neige à un seul bruit, sol mouillé sans reflets, horizon à un sommet sur deux. Couper les nuages gagnerait 5 à 7 % : non fait (choix visuel).
+
 ## Banc d'essai (`demo/lab.html`)
 Outil de développement, non précaché : caméra fixe, visée du soleil ou de la lune, vrai monde commun, phares. Adresse : `?hour=21&weather=clear&look=moon&dy=-8&moon=0.8` · `?world=1&at=-4000,0&yaw=0&pitch=-10&h=2.4&lights=1&beams=1&phong=1&cyaw=90` (`phong=1` essaie le correctif d'éclairage par pixel sur le monde) · `?quality=low|medium|high` · `?style=flat`. `window.__lab` donne `{ sky, ctx, THREE, beams, car, world }` pour les captures.
 ## Comment c'est fait (pour ne pas casser)

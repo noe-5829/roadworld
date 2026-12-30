@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Test rapide de l'interface commune (common/ui) sur la vitrine, sans 3D.  Usage : python3 docs/requests/6-test-interface.py
-Code de sortie 0 si tout passe. Écrit par l'agent 6 ; à déplacer dans tools/ si l'agent 1 est d'accord."""
+"""Test rapide de l'interface commune (common/ui) sur la vitrine, sans 3D.  Usage : python3 tools/test-interface.py
+Code de sortie 0 si tout passe. Écrit par l'agent 6 ."""
 import functools, pathlib, sys, threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
@@ -57,6 +57,9 @@ with sync_playwright() as p:
     check('Boutique garage : la flèche change de carte',
           pg.evaluate("document.activeElement.matches('.rw-gc:not(.is-current)')"))
 
+    go('Garage', '.g-sheet')
+    check('Garage à carrousel : la fiche commune a remplacé le bloc « Amélioration »', pg.locator('.g-sheet .rw-gs-stat').count() == 3 and pg.locator('.g-buy').count() == 0)
+    pg.locator('.g-back').click()
     go('Fiche voiture', '.rw-vsheet')
     check('Fiche voiture : image, 3 barres, bouton « Acheter »', pg.evaluate("(()=>{const f=document.querySelector('.rw-vsheet');return !!f.querySelector('.rw-vs-art canvas')&&f.querySelectorAll('.rw-gs-stat').length===3&&/Acheter/.test(f.querySelector('.rw-gc-act').textContent)})()"))
     browser.close()

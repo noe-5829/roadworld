@@ -37,3 +37,9 @@ Les nouvelles questions des agents arrivent dans le `QUESTIONS.md` de leur zip ;
 25. (agent 7) Un nom et un gain plus élevé pour les gros dinosaures herbivores écrasés ? — Sinon : on laisse.
 26. (agent 7) Le canon automatique tire aussi sur les animaux quand il n'y a pas de menace : on garde ? — Sinon : on garde.
 27. (agent 14) Réduire la police ou les piétons en ville à 5 étoiles pour la fluidité ? — Sinon : non, effectifs gardés.
+28. (agent 5) Au réglage bas, plus de sol mouillé sous la pluie (environ 8 % d'images gagnées) : d'accord ? — Sinon : on garde.
+29. (agent 5) Couper aussi les nuages au réglage bas ? — Sinon : non.
+30. (agent 6) Garage de Libre : la fiche montre les statistiques du catalogue, pas vérifiées en conduite. On les garde ? — Sinon : oui, à titre indicatif.
+31. (agent 6) Mêmes noms de statistiques dans les trois jeux ? — Sinon : chaque jeu garde les siens.
+32. (agent 6) Aide de Libre : les 12 touches, ou seulement les 4 ou 5 principales ? — Sinon : les 12.
+33. (agent 6) À la manette au garage : gauche va sur « Retour », droite sur la fiche. Cela convient ? — Sinon : on garde.
