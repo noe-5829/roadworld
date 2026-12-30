@@ -14,3 +14,6 @@ p.play('dead', { cause: 'car', impulse: { x: 4, y: 7, z: -5 } });   // ragdoll l
 - **Foule** `createCrowd(ctx, { max, style })` : un maillage instancié par variante et par pose de marche (2 poses) → au plus 24 appels de rendu (invisibles quand vides) pour 12 variantes, quel que soit le nombre de passants (`max` suit `ctx.perf.tier.maxPeople`). `crowd.add({ x, y, z, yaw, speed, variant })` → id (ou −1 si plein) · `crowd.set(id, x, y, z, yaw, speed)` · `crowd.remove(id)` · `crowd.promote(id)` → un vrai `createPerson` à la même place (pour le faire tomber/voler) · `crowd.update(dt)` · `crowd.rebase(dx, dz)`.
 - **Coût** : civil 324 triangles (voxel 192) ; policier 540 (voxel 288) ; swat 492 (252) ; joueur 420 (240). 6 maillages par personnage articulé (corps, 2 jambes, 2 bras, arme).
 - Origine flottante : `crowd.rebase(dx, dz)` ; le jeu décale lui-même les `group` des personnages.
+
+## Autres exports de `index.js`
+- `ANIMS` (noms d'animation acceptés par `play`), `LOOKS` (tenues disponibles pour `look`), `civilLook(v)` (apparence du civil `v`), `CIVIL_VARIANTS` (nombre de civils différents).

@@ -19,6 +19,7 @@ Conventions : mètres, secondes, radians, Y haut, avant = −Z. Noms d'événeme
 | `origin` | Origine flottante | `update(x, z)` ; `toScene(x, z) → {x,z}` ; événement `world:rebase` (ajouté par la mission 1) |
 | `time` | `{now, dt, scale}` | temps de simulation (pas fixe 1/60) |
 | `paused` `pause()` `resume()` `quitToMenu()` | — | pause = fige `update`, ouvre le menu pause |
+| `noPause` | booléen, posé par le jeu | `true` sur un écran de fin de partie : `pause()` ne fait rien |
 | `audio` | Audio (muet) | **Son désactivé** : `play`, `engine`, `music`, `stopMusic`, `unlock` ne font rien. `beep(freq, dur)` renvoie `false` |
 | `log(...)` | — | journal préfixé |
 | `color(hex)` `gpu` `debug` `apiVersion` | — | couleurs, GPU détecté, `?debug`, version du contrat |
@@ -54,13 +55,16 @@ Sauvegarde : **une seule par jeu**, clé `roadworld.<jeu>` `{v, data}`, avec cop
 ui.hud.mount(layoutId)        // 'arcade' | 'libre' | 'goofy' | 'minimal'
 ui.hud.set(clé, valeur)       // score, cash, timer, wanted (0–6), health (0–1), speed, ammo, slots[], minimap(canvas|fn), action {icon, onPress}
 ui.hud.unmount()
-ui.pause.open() / close()     // menu pause : Reprendre · Réglages · Commandes · Quitter vers le menu
+ui.pause.open() / close()     // menu pause, onglets : Reprendre · Boutique · Commandes · Réglages ; « Quitter » en bas
+ui.shop.show({ title, cash, items, onBuy, refresh? })   // la boutique seule, dans une fenêtre
 ui.loading.show(titre) / progress(0–1) / hide()
 ui.toast(texte, { kind: 'info'|'good'|'bad', duration })
 ui.banknote(fromPx:{x,y}, montant)   // billets qui s'envolent vers le compteur d'argent
 ui.modal({ title, body, actions:[{label, kind, onPress}] })
 ui.gameOver({ title, rows:[{label,value}], actions:[…] })
 ```
+Deux fonctions facultatives, posées par le jeu sur `ctx`, alimentent le menu pause : `ctx.getShop()` → `{ title, cash, items, onBuy, refresh? }` (sans elle, pas d'onglet Boutique) et `ctx.getCommands()` → `[{ keys:['Z','Q'], label:'Conduire' }, …]` (liste de touches fixe, pour un jeu qui lit le clavier brut ; sinon les touches de `ctx.input`, modifiables).
+
 Ajouts livrés (détail dans `common/ui/AGENT.md`) :
 ```
 ui.hud.set : nitro, hint, biome, counters, help ; ui.hud.photo(on?) ; ui.hud.panel(on?)
@@ -109,6 +113,13 @@ Manifeste = objet `{ 'module/nom': { type:'gltf'|'texture'|'json'|'audio', url:'
 | `sky:weather` `sky:lightning` `sky:thunder` | voir `common/sky/AGENT.md` | ciel |
 | `core:contextlost` `core:contextrestored` | rien | noyau |
 | `vehicle:crash` `vehicle:destroyed` | voir §8 | véhicules |
+| `vehicle:hurt` | `{vehicle, amount, source, weapon}` | véhicules (dégâts) |
+| `vehicle:broken` | `{vehicle}` : à 0 PV sans explosion, `repair()` la remet en route | véhicules (dégâts) |
+| `vehicle:collision` | `{a, b, relSpeed, point}` | `vehicleCollisions` |
+| `vehicle:stunt` | `{vehicle, flips, rolls, spins, airTime, success}` | véhicules (atterrissage) |
+| `vehicles:glb` | résultat du préchargement d'un modèle `.glb` | véhicules |
+| `weapon:fire` `weapon:reload` `weapon:empty` | `{vehicle, weapon}` (`fire` : aussi `type`, `point`) | armes montées |
+| `weapon:hit` `weapon:kill` | `{vehicle, weapon}` et la cible (`target`, `point`, `damage`, `kind`) | armes montées |
 | `person:dead` | `{person,cause}` | personnages |
 | `stunts:jump` `stunts:land` `stunts:trick` `stunts:distance` `stunts:money` | voir § 10 quinquies | cascades (si le jeu donne `events: ctx.events` au tracker) |
 Les événements **propres à un jeu** sont préfixés par l'id du jeu : `arcade:wanted`, `goofy:boss`, `libre:easteregg`.
@@ -177,9 +188,11 @@ Le tracker suit `world:rebase` tout seul quand on lui donne `events: ctx.events`
 Présents dans les `index.js` sans être détaillés plus haut (mode d'emploi : `AGENT.md` du module et JSDoc) :
 - `ui` : `createShop`, `createStars`, `RARITY`, `RARITY_ORDER`, `rarityKey`, `sortByRarity`, `topScope`.
 - `sky` : `createHeadlightBeams`, `createStreetLights`, `createCarLights`, `BIOME_CLIMATES`, `WEATHER_NAMES`, `WEATHER_LABELS_FR`, `WEATHER_PRESETS`, `DEFAULT_PLAN`, `SESSION_PLAN`, `SESSION_CYCLE`, `attachSkyDebug`.
-- `render` : `batchRigidMeshes`, `createFarProxy`, `inspectScene`, `formatInspect`.
-- `vehicles` : `createTrafficPicker`, `vehicleCollisions`, `weaponSystem`, `preloadVehicles`, `hasGlb`, `vehicleInfo`, `makeFir`, `manifest`.
+- `render` : `batchRigidMeshes`, `createFarProxy`, `inspectScene`, `formatInspect`, `shrinkNearCamera` (un arbre contre la caméra s'amincit ; renvoie une copie du matériau, pour `InstancedMesh`).
+- `vehicles` : `createTrafficPicker`, `vehicleCollisions`, `weaponSystem`, `preloadVehicles`, `hasGlb`, `vehicleInfo`, `makeFir`, `manifest`, `createArsenal`, `staticVehicle` (forme d'un `.glb` pour le trafic), `similarColor` (deux peintures se ressemblent).
 - `creatures` : `createCrowd`, `createCrowdSet`, `createWildlife`, `createThreats`, `createCombat`, `createGore`, `createAmbientLife`, `loadLibrary`.
+- `ui` (fiche voiture) : `buildVehicleSheet`, `vehicleSheetNodes`, `VEHICLE_STATS`.
+- `world` : `redAhead` (distance au prochain feu rouge devant un véhicule), `biomeWeights`, `dominant`, `BW` (poids des 10 biomes en un point), `flatLand` (1 sur terrain plat et sec).
 - `stunts` : `planRamp`, `createRampGuide`, `jumpReward`, `trickReward`, `roadReward`, `comboMultiplier`.
 Les constantes et utilitaires restants (tables de modèles, réglages, calculs) ne sont pas listés ici : voir chaque `index.js`.
 

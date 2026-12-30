@@ -145,3 +145,6 @@ Monstres : `threats.update(dt, cible, { night })` (0 jour … 1 nuit) : repèren
 
 ### Test automatique
 `node common/creatures/demo/test.mjs` (sans navigateur, vrais .glb, quelques secondes à quelques minutes) : toutes les espèces (création, blessure, mort), apparitions par biome, pattes, maillage lointain, morsure, contournement de l'eau, nuit, alphas, troupeaux. Code de sortie 1 si un contrôle échoue. À lancer après toute fusion qui touche `common/creatures/` ou `games/goofy/animals/`. Ne vérifie pas le rendu à l'écran.
+
+## Autres exports de `index.js`
+- `buildZones(def, hitScale)` : zones de touche d'un modèle ; `zoneWorld(cr, i, out)` : position et rayon de la zone `i` d'une créature, sans allocation.

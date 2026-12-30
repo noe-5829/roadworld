@@ -135,3 +135,6 @@ Aucune allocation par pas dans le tracker et l'aide (quaternions sur des objets 
 - `state.rotor` existe sur **tous** les véhicules (pas seulement l'hélico) : l'hélico se reconnaît à `vehicle.kind === 'heli'`.
 - `state.landed` n'est pas remis à zéro par la physique : le tracker calcule son propre choc.
 - `vehicle.js` pose `rotation.set(pitch, yaw, roll)` en ordre XYZ : le tangage tourne autour de l'axe X du **monde**. Le tracker lit le quaternion réel, donc n'en souffre pas, mais les angles `state.pitch/roll` ne sont pas ceux de la caisse.
+
+## Autres exports de `index.js`
+- `resolveStuntConfig(config)` (préréglage complété), `gravityOf(src)` (gravité d'un véhicule ou d'une physique), `needAirTime(angle, rate, response)` (temps de vol nécessaire à une figure), `VY_MAX` (montée maximale sur une rampe), `REACTION` (temps de réaction ajouté, 0,3 s), `STUNTS_VERSION`.
