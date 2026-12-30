@@ -1494,6 +1494,7 @@
         el2.hidden = false;
         tabBar.hidden = false;
         title.textContent = "Pause";
+        title.hidden = false;
         quit.hidden = false;
         for (const b of tabBar.children) if (b.dataset.tab === "boutique") b.hidden = !ctx.getShop;
         setTab(null);
@@ -1507,18 +1508,34 @@
         el2.hidden = false;
         card.classList.add("rw-panel-wide");
         tabBar.hidden = true;
-        title.textContent = "R\xE9glages";
         quit.hidden = true;
-        clear(body);
-        body.append(buildSettings(ctx, () => {
+        const back = () => {
           if (onClose) {
             el2.hidden = true;
             onClose();
           } else this.open();
-        }, () => {
-          this.open();
-          setTab("commandes");
-        }));
+        };
+        const settings2 = () => {
+          title.textContent = "R\xE9glages";
+          title.hidden = false;
+          clear(body);
+          body.append(buildSettings(ctx, back, keys));
+        };
+        const keys = () => {
+          if (!onClose) {
+            this.open();
+            setTab("commandes");
+            return;
+          }
+          clear(body);
+          const list = ctx.getCommands ? ctx.getCommands() : null;
+          title.textContent = "Touches";
+          title.hidden = false;
+          body.append(...list ? [commandsNode(list), h("button", { class: "rw-btn rw-btn--secondary", attrs: { type: "button" }, html: icon("back"), text: "Retour", on: { click: settings2 } })] : [buildControls(ctx, settings2)]);
+          const first = body.querySelector("button");
+          if (first) first.focus();
+        };
+        settings2();
       },
       openControls() {
         this.open();

@@ -77,7 +77,7 @@ export function createPause(ctx, overlays) {
       if (!el) build();
       el.hidden = false;
       tabBar.hidden = false;                 // openSettings() la masque : on la rend toujours à la pause
-      title.textContent = 'Pause'; quit.hidden = false;
+      title.textContent = 'Pause'; title.hidden = false; quit.hidden = false;
       for (const b of tabBar.children) if (b.dataset.tab === 'boutique') b.hidden = !ctx.getShop;   // pas de boutique dans ce jeu : pas d'onglet vide
       setTab(null);
     },
@@ -88,9 +88,25 @@ export function createPause(ctx, overlays) {
       el.hidden = false;
       card.classList.add('rw-panel-wide');
       tabBar.hidden = true;                  // hors pause : pas d'onglets (et on ne les détruit pas : la vraie pause en a besoin)
-      title.textContent = 'Réglages'; quit.hidden = true;           // depuis l'accueil : ce n'est pas une pause, rien à quitter
-      clear(body);
-      body.append(buildSettings(ctx, () => { if (onClose) { el.hidden = true; onClose(); } else this.open(); }, () => { this.open(); setTab('commandes'); }));
+      quit.hidden = true;                    // depuis l'accueil : ce n'est pas une pause, rien à quitter
+      const back = () => { if (onClose) { el.hidden = true; onClose(); } else this.open(); };
+      const settings = () => {
+        title.textContent = 'Réglages'; title.hidden = false;
+        clear(body);
+        body.append(buildSettings(ctx, back, keys));
+      };
+      // « Touches » depuis l'accueil : la liste seule, avec « Retour » vers les réglages (pas le menu Pause)
+      const keys = () => {
+        if (!onClose) { this.open(); setTab('commandes'); return; }
+        clear(body);
+        const list = ctx.getCommands ? ctx.getCommands() : null;
+        title.textContent = 'Touches'; title.hidden = false;
+        body.append(...(list
+          ? [commandsNode(list), h('button', { class: 'rw-btn rw-btn--secondary', attrs: { type: 'button' }, html: icon('back'), text: 'Retour', on: { click: settings } })]
+          : [buildControls(ctx, settings)]));
+        const first = body.querySelector('button'); if (first) first.focus();
+      };
+      settings();
     },
     openControls() { this.open(); setTab('commandes'); },
   };

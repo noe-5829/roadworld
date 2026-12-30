@@ -3119,6 +3119,7 @@
         el7.hidden = false;
         tabBar.hidden = false;
         title.textContent = "Pause";
+        title.hidden = false;
         quit.hidden = false;
         for (const b of tabBar.children) if (b.dataset.tab === "boutique") b.hidden = !ctx3.getShop;
         setTab2(null);
@@ -3132,18 +3133,34 @@
         el7.hidden = false;
         card.classList.add("rw-panel-wide");
         tabBar.hidden = true;
-        title.textContent = "R\xE9glages";
         quit.hidden = true;
-        clear(body2);
-        body2.append(buildSettings(ctx3, () => {
+        const back2 = () => {
           if (onClose) {
             el7.hidden = true;
             onClose();
           } else this.open();
-        }, () => {
-          this.open();
-          setTab2("commandes");
-        }));
+        };
+        const settings = () => {
+          title.textContent = "R\xE9glages";
+          title.hidden = false;
+          clear(body2);
+          body2.append(buildSettings(ctx3, back2, keys2));
+        };
+        const keys2 = () => {
+          if (!onClose) {
+            this.open();
+            setTab2("commandes");
+            return;
+          }
+          clear(body2);
+          const list3 = ctx3.getCommands ? ctx3.getCommands() : null;
+          title.textContent = "Touches";
+          title.hidden = false;
+          body2.append(...list3 ? [commandsNode(list3), h("button", { class: "rw-btn rw-btn--secondary", attrs: { type: "button" }, html: icon("back"), text: "Retour", on: { click: settings } })] : [buildControls(ctx3, settings)]);
+          const first = body2.querySelector("button");
+          if (first) first.focus();
+        };
+        settings();
       },
       openControls() {
         this.open();
@@ -14504,7 +14521,7 @@ ${K2.spin} vrille`);
         if (e2.jumpMoney > 0 && e2.trickMoney > 0) parts.push(`saut $${money(e2.jumpMoney)}`, `tricks $${money(e2.trickMoney)}`);
         if (e2.farm < 1 && e2.counted) parts.push(`encha\xEEn\xE9 \xD7${dec(e2.farm)}`);
         split.hidden = !parts.length;
-        if (parts.length) setText2(split, parts.join(" \xB7 "));
+        if (parts.length) setText2(split, parts.join("\n"));
         setCombo(e2.combo, e2.comboMult, e2.trickPoints, e2.bail && e2.combo >= 2);
         if (e2.bail) {
           setNote("bad", "Rat\xE9");

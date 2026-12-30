@@ -1,7 +1,7 @@
 # Projet en pause (29 déc. 2026) — comment reprendre
 
 ## Où on en est
-- Lot 113 (30 déc., chef seul, agents toujours arrêtés) : nettoyage de Chaos Road (boutique sans doublons, nom et prime des gros dinosaures écrasés, arme de toit en un seul maillage).
+- Lot 113 (30 déc., chef seul, agents toujours arrêtés) : nettoyage de Chaos Road (boutique sans doublons, nom et prime des gros dinosaures écrasés, arme de toit en un seul maillage). Lot 114 : « Touches » depuis l'accueil sans passer par la Pause, détail des gains de cascade lisible.
 - `main` après le lot 112 (30 déc., derniers zips) : les trois jeux et les menus passent les tests (en ligne et hors connexion). Site : https://noe-5829.github.io/roadworld/
 - Aucun programme ni tâche planifiée ne tourne. Rien à entretenir pendant la pause.
 - Passations reçues et fusionnées : agents 1, 2, 5, 6, 7, 8, 9, 13, 14, 15 (fin de `docs/TRAVAIL/agent-N.md`).

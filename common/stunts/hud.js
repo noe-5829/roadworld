@@ -107,7 +107,7 @@ export function createStuntHud(ctx, tracker, opts = {}) {
       const parts = [];
       if (e.jumpMoney > 0 && e.trickMoney > 0) parts.push(`saut $${money(e.jumpMoney)}`, `tricks $${money(e.trickMoney)}`);
       if (e.farm < 1 && e.counted) parts.push(`enchaîné ×${dec(e.farm)}`);          // dit pourquoi le saut rapporte moins
-      split.hidden = !parts.length; if (parts.length) setText(split, parts.join(' · '));
+      split.hidden = !parts.length; if (parts.length) setText(split, parts.join('\n'));
       setCombo(e.combo, e.comboMult, e.trickPoints, e.bail && e.combo >= 2);
       if (e.bail) { setNote('bad', 'Raté'); for (const it of items) it.li.classList.add('is-lost'); }
       else if (e.record.distance && best > 0) setNote('legendary', 'Record');
