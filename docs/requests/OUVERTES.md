@@ -18,8 +18,6 @@
 - Boutique « Véhicules », panneau de droite à 1366×768 : la valeur après la flèche (« 53 → … ») est cachée par la barre de défilement (`common/ui`, agent 6). Vérifié (capture agrandie).
 - Accueil fait main (`#start`), pas `createTitleScreen` : à fermer si cela convient. Vérifié.
 - Nuit : personnage à pied comme éclairé de l'intérieur. À vérifier.
-- Boutique : blindage, moteur renforcé et canon automatique listés à la fois dans « Équipements » et « Articles ». Vérifié.
-- Arme sur le toit : chaque boîte projette une ombre, un appel de dessin chacune (`player/weapons.js`). Vérifié.
 - Armes : les lames existent dans `common/vehicles` mais ne sont pas proposées. À vérifier.
 - Fuite GPU des monstres, boss et étiquettes (dernière mesure : 13 déc.). À remesurer.
 

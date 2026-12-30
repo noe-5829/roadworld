@@ -1,5 +1,7 @@
 // Groupe de modules (60-economy.js, 69-easter-eggs.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { addGain, emptyGains } from './gains.js';
+import { LIBRARY } from '../../../common/creatures/index.js';
+import { DINO_REWARD } from './prices.js';
 import { GS, host } from '../engine/shared.js';
 import { GOOFY } from '../config.js';
 import { $, save, showHint } from '../player/player-1.js';
@@ -53,8 +55,9 @@ function addMoney(n, label) {
 }
 GS.addMoney = addMoney;
 function rewardAnimal(a) {
-  const t = a.tier || 0;
-  addMoney((RARITY[a.name] || 20) * TIER_MUL[t], (NAME_FR[a.name] || '') + TIER_TXT[t]);
+  const t = a.tier || 0, dino = a.glb && DINO_REWARD[a.glb.id];
+  // gros dinosaures herbivores des troupeaux : leur vrai nom, et le quart de la prime du même dinosaure chassé (il suffit ici de foncer)
+  addMoney((dino ? Math.round(dino / 4) : RARITY[a.name] || 20) * TIER_MUL[t], (dino ? LIBRARY[a.glb.id].name : NAME_FR[a.name] || '') + TIER_TXT[t]);
 }
 GS.rewardAnimal = rewardAnimal;
 
