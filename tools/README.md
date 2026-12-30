@@ -8,7 +8,7 @@ Exécutables avec **Node ≥ 18** ou **Python 3**, rien à installer, sauf `smok
 |---|---|---|
 | `serve.py` | `python3 tools/serve.py [port] [--no-browser]` | Serveur local (les modules JS exigent un serveur). Écoute seulement sur cette machine ; si le port est pris, prend le suivant ; n'affiche que les erreurs (fichier introuvable…). Double-clic : `LANCER.command` (Mac), `lancer.bat` (PC). |
 | `check-imports.mjs` | `node tools/check-imports.mjs` | Vérifie l'architecture (voir ci-dessous). Code de sortie 1 s'il y a des erreurs. |
-| `check-docs.mjs` | `node tools/check-docs.mjs` | Vérifie que les fichiers cités par les pages de référence existent (la liste des pages est en tête de l'outil). |
+| `check-docs.mjs` | `node tools/check-docs.mjs` | Vérifie que les fichiers cités par les pages de référence existent (la liste des pages est en tête de l'outil) et que le contrat décrit les exports et événements de `common/`. |
 | `test-interface.py` | `python3 tools/test-interface.py` | Menus, réglages et garage dans Chromium (Playwright). |
 | `check-licenses.mjs` | `node tools/check-licenses.mjs` | Vérifie que chaque fichier de `assets/` est inscrit dans `assets/licenses/SOURCES-ET-LICENCES.md`. |
 | `assets-usage.mjs` | `node tools/assets-usage.mjs` | Compte les modèles de `assets/bibliotheque/` que le code utilise. |

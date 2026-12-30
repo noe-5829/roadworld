@@ -151,3 +151,6 @@ Un véhicule = 3 maillages fusionnés + 2 à 6 roues (+ pièces mobiles) = **7 a
 
 ## Non essayé / à surveiller
 Aucune carte graphique ni navigateur réels pendant la mission : vérifié sous Node avec le vrai Three r128 (géométries, physique, dégâts, événements, démo avec faux navigateur) et par rendu logiciel des images d'aperçu. Le **rendu GPU** réel (ombres, halos, flammes dans le shader) et la **fluidité sur le Mac de Noé** ne sont pas mesurés.
+
+## Autres exports de `index.js`
+- Constantes : `MODEL_IDS` (tous les modèles), `REGULAR_IDS` (véhicules ordinaires), `ORIGINAL_IDS` (originaux en voxels), `WEAPON_TYPES` (les cinq armes), `DEFAULT_SLOT` (emplacement de chaque arme : toit, capot, arrière, flancs, avant), `PRESETS` (réglages de physique `arcade`, `realistic`, `explore`, `goofy`).
