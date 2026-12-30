@@ -117,12 +117,23 @@ function paintMount(w) {
   const hit = new THREE.Raycaster(from, down, 0, 14).intersectObjects(meshes, false)[0];
   const roof = hit ? g.worldToLocal(hit.point.clone()).y : 1.5;
   const dark = new THREE.MeshLambertMaterial({ color: 0x2b2f36 }), metal = new THREE.MeshLambertMaterial({ color: 0x8d949e }), red = new THREE.MeshLambertMaterial({ color: 0xac1f1d });
-  const part = (sx, sy, sz, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.castShadow = true; mount.add(b); };
+  // toutes les boîtes dans une seule géométrie colorée : un appel de dessin et une ombre au lieu d'un par boîte
+  const pos = [], nor = [], col = [];
+  const part = (sx, sy, sz, x, y, z, m) => {
+    const g0 = new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z), b = g0.toNonIndexed(), c = m.color;
+    pos.push(...b.attributes.position.array); nor.push(...b.attributes.normal.array);
+    for (let i = 0; i < b.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+    g0.dispose(); b.dispose();
+  };
   mount = new THREE.Group();
   part(0.5, 0.16, 0.5, 0, 0.08, 0, dark);                                   // socle
   if (w.build) w.build(part, { dark, metal, red });
   else if (id === 'mg') { part(0.42, 0.28, 0.55, 0, 0.3, 0.05, dark); for (const x of [-0.1, 0.1]) part(0.09, 0.09, 1.0, x, 0.34, -0.65, metal); }
   else for (const x of [-0.24, 0.24]) { part(0.36, 0.36, 1.25, x, 0.34, -0.1, dark); part(0.22, 0.22, 0.2, x, 0.34, -0.78, red); }
+  const geo = new THREE.BufferGeometry();
+  for (const [k, a] of [['position', pos], ['normal', nor], ['color', col]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(a, 3));
+  const body = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); body.castShadow = true; mount.add(body);
+  dark.dispose(); metal.dispose(); red.dispose();
   if (car === 'moto' || car === 'kart') { mount.scale.setScalar(0.55); mount.position.set(0, car === 'moto' ? 0.75 : 0.3, -0.85); }   // pas de toit : à l'avant, pas au-dessus du pilote
   else if (car === 'heli_police') { mount.scale.setScalar(0.55); mount.position.set(0, 0.15, -1.6); }    // sous le nez, pas dans le rotor
   else mount.position.set(0, roof - 0.04, 0.2);

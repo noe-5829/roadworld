@@ -5,12 +5,14 @@ import { SHOP } from '../economy/economy-2.js';
 
 const ICON = {
   'Réparer': 'heart', 'Gabriel Vatal': 'star', 'Pluie de météores': 'fire', 'Boss': 'flame', 'Chaos total': 'bolt',
-  'Blindage': 'shield', 'Moteur renforcé': 'engine', 'Canon automatique': 'fire', 'Bolide X': 'car', 'Araignée géante': 'jump',
+  'Araignée géante': 'jump',
 };
+const EQUIPMENT = ['Blindage', 'Moteur renforcé', 'Canon automatique', 'Bolide X'];
 const costOf = (it) => (typeof it.cost === 'function' ? it.cost() : it.cost);
 
 function items() {
-  return SHOP.map((it, i) => {
+  // blindage, moteur, canon et Bolide X sont déjà dans « Équipements » (avec leur effet) : pas une seconde fois ici
+  return SHOP.map((it, i) => ({ it, i })).filter(({ it }) => !EQUIPMENT.includes(it.n)).map(({ it, i }) => {
     const owned = it.own ? !!it.own() : false;
     const gate = !owned && it.gate ? it.gate() : '';
     const price = costOf(it);

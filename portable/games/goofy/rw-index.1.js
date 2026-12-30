@@ -21506,6 +21506,25 @@ ${K2.spin} vrille`);
     }
   });
 
+  // games/goofy/economy/prices.js
+  var LEVEL_AT, rewardK, STEP_MAX2, stepCost, TIER_PRICE, TIER_LEVEL, sum, MYTHIC_IDS, tierIdOf, vehiclePrice, EQUIP_PRICE, DINO_REWARD;
+  var init_prices = __esm({
+    "games/goofy/economy/prices.js"() {
+      LEVEL_AT = [0, 400, 1200, 3e3, 7e3, 15e3, 32e3, 7e4, 15e4, 32e4];
+      rewardK = (l) => 1 + 0.12 * (l - 1);
+      STEP_MAX2 = 8;
+      stepCost = (n) => n === 0 ? 6e3 : Math.round(8e3 * Math.pow(1.4, n) / 500) * 500;
+      TIER_PRICE = { common: 12500, rare: 15500, epic: 19500, mythic: 23e3, legendary: 26e3 };
+      TIER_LEVEL = { common: 1, rare: 3, epic: 5, mythic: 7, legendary: 9 };
+      sum = (f) => f.stats.engine + f.stats.protection + f.stats.life;
+      MYTHIC_IDS = ["heli_police", "char", "bolide"];
+      tierIdOf = (f) => f.rarity === "legendary" && MYTHIC_IDS.includes(f.id) ? "mythic" : TIER_PRICE[f.rarity] ? f.rarity : "common";
+      vehiclePrice = (f) => Math.round(TIER_PRICE[tierIdOf(f)] * (0.6 + sum(f) / 10) / 500) * 500;
+      EQUIP_PRICE = { armor: 1e4, engine: 3e4, cannon: 6e4, lev: 25e4, mg: 2e4, rocket: 45e3 };
+      DINO_REWARD = { lib_raptor: 600, lib_para: 800, lib_triceratops: 1500, lib_stegosaurus: 1600, lib_trex: 2500, lib_apatosaurus: 4e3 };
+    }
+  });
+
   // games/goofy/economy/economy-1.js
   function saveSoon() {
     saveDirty = true;
@@ -21536,8 +21555,8 @@ ${K2.spin} vrille`);
     if (label) showHint(label + " \xB7 +" + fmtMoney(n) + " $", 1200);
   }
   function rewardAnimal(a) {
-    const t = a.tier || 0;
-    addMoney((RARITY2[a.name] || 20) * TIER_MUL[t], (NAME_FR[a.name] || "") + TIER_TXT[t]);
+    const t = a.tier || 0, dino = a.glb && DINO_REWARD[a.glb.id];
+    addMoney((dino ? Math.round(dino / 4) : RARITY2[a.name] || 20) * TIER_MUL[t], (dino ? LIBRARY[a.glb.id].name : NAME_FR[a.name] || "") + TIER_TXT[t]);
   }
   function paintEggs() {
     GS.eggsTxt = eggFound.size + "/" + EGG_N;
@@ -21569,6 +21588,8 @@ ${K2.spin} vrille`);
   var init_economy_1 = __esm({
     "games/goofy/economy/economy-1.js"() {
       init_gains();
+      init_creatures();
+      init_prices();
       init_shared();
       init_config();
       init_player_1();
@@ -22254,25 +22275,6 @@ ${K2.spin} vrille`);
       meteorMat = new THREE.MeshBasicMaterial({ color: 16486972 });
       meteorGeo = new THREE.SphereGeometry(1.4, 10, 8);
       SEP_MAX = 0.45;
-    }
-  });
-
-  // games/goofy/economy/prices.js
-  var LEVEL_AT, rewardK, STEP_MAX2, stepCost, TIER_PRICE, TIER_LEVEL, sum, MYTHIC_IDS, tierIdOf, vehiclePrice, EQUIP_PRICE, DINO_REWARD;
-  var init_prices = __esm({
-    "games/goofy/economy/prices.js"() {
-      LEVEL_AT = [0, 400, 1200, 3e3, 7e3, 15e3, 32e3, 7e4, 15e4, 32e4];
-      rewardK = (l) => 1 + 0.12 * (l - 1);
-      STEP_MAX2 = 8;
-      stepCost = (n) => n === 0 ? 6e3 : Math.round(8e3 * Math.pow(1.4, n) / 500) * 500;
-      TIER_PRICE = { common: 12500, rare: 15500, epic: 19500, mythic: 23e3, legendary: 26e3 };
-      TIER_LEVEL = { common: 1, rare: 3, epic: 5, mythic: 7, legendary: 9 };
-      sum = (f) => f.stats.engine + f.stats.protection + f.stats.life;
-      MYTHIC_IDS = ["heli_police", "char", "bolide"];
-      tierIdOf = (f) => f.rarity === "legendary" && MYTHIC_IDS.includes(f.id) ? "mythic" : TIER_PRICE[f.rarity] ? f.rarity : "common";
-      vehiclePrice = (f) => Math.round(TIER_PRICE[tierIdOf(f)] * (0.6 + sum(f) / 10) / 500) * 500;
-      EQUIP_PRICE = { armor: 1e4, engine: 3e4, cannon: 6e4, lev: 25e4, mg: 2e4, rocket: 45e3 };
-      DINO_REWARD = { lib_raptor: 600, lib_para: 800, lib_triceratops: 1500, lib_stegosaurus: 1600, lib_trex: 2500, lib_apatosaurus: 4e3 };
     }
   });
 
@@ -26667,11 +26669,14 @@ ${K2.spin} vrille`);
     const hit = new THREE.Raycaster(from, down, 0, 14).intersectObjects(meshes, false)[0];
     const roof = hit ? g.worldToLocal(hit.point.clone()).y : 1.5;
     const dark = new THREE.MeshLambertMaterial({ color: 2830134 }), metal = new THREE.MeshLambertMaterial({ color: 9278622 }), red = new THREE.MeshLambertMaterial({ color: 11280157 });
+    const pos = [], nor = [], col = [];
     const part2 = (sx2, sy, sz2, x, y, z, m) => {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(sx2, sy, sz2), m);
-      b.position.set(x, y, z);
-      b.castShadow = true;
-      mount.add(b);
+      const g0 = new THREE.BoxGeometry(sx2, sy, sz2).translate(x, y, z), b = g0.toNonIndexed(), c = m.color;
+      pos.push(...b.attributes.position.array);
+      nor.push(...b.attributes.normal.array);
+      for (let i = 0; i < b.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+      g0.dispose();
+      b.dispose();
     };
     mount = new THREE.Group();
     part2(0.5, 0.16, 0.5, 0, 0.08, 0, dark);
@@ -26683,6 +26688,14 @@ ${K2.spin} vrille`);
       part2(0.36, 0.36, 1.25, x, 0.34, -0.1, dark);
       part2(0.22, 0.22, 0.2, x, 0.34, -0.78, red);
     }
+    const geo = new THREE.BufferGeometry();
+    for (const [k, a] of [["position", pos], ["normal", nor], ["color", col]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(a, 3));
+    const body2 = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+    body2.castShadow = true;
+    mount.add(body2);
+    dark.dispose();
+    metal.dispose();
+    red.dispose();
     if (car === "moto" || car === "kart") {
       mount.scale.setScalar(0.55);
       mount.position.set(0, car === "moto" ? 0.75 : 0.3, -0.85);
@@ -27758,7 +27771,7 @@ ${K2.spin} vrille`);
 
   // games/goofy/shop/shop.js
   function items() {
-    return SHOP.map((it, i) => {
+    return SHOP.map((it, i) => ({ it, i })).filter(({ it }) => !EQUIPMENT.includes(it.n)).map(({ it, i }) => {
       const owned3 = it.own ? !!it.own() : false;
       const gate = !owned3 && it.gate ? it.gate() : "";
       const price = costOf2(it);
@@ -27815,7 +27828,7 @@ ${K2.spin} vrille`);
     host.ctx.getShop = getShop;
     host.ctx.getCommands = getCommands;
   }
-  var ICON, costOf2;
+  var ICON, EQUIPMENT, costOf2;
   var init_shop2 = __esm({
     "games/goofy/shop/shop.js"() {
       init_shared();
@@ -27826,12 +27839,9 @@ ${K2.spin} vrille`);
         "Pluie de m\xE9t\xE9ores": "fire",
         "Boss": "flame",
         "Chaos total": "bolt",
-        "Blindage": "shield",
-        "Moteur renforc\xE9": "engine",
-        "Canon automatique": "fire",
-        "Bolide X": "car",
         "Araign\xE9e g\xE9ante": "jump"
       };
+      EQUIPMENT = ["Blindage", "Moteur renforc\xE9", "Canon automatique", "Bolide X"];
       costOf2 = (it) => typeof it.cost === "function" ? it.cost() : it.cost;
     }
   });
