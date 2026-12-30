@@ -17,9 +17,7 @@ Si la discussion est nouvelle, ajoute le dépôt à la discussion. Joins les zip
 
 ## Reprendre (chef)
 1. Lire `CLAUDE.md`, `AGENTS.md`, `OWNERS.md`, ce fichier.
-2. Fusionner les zips reçus : chacun dans un dossier neuf, fusion à trois voies depuis la « Base » de son `LIVRAISON.md` (`chef/merge_delivery.py` ou `git merge-file`), patchs de `docs/requests/` avec `git apply --3way`, recherche de secrets avant tout (dépôt public).
-3. Vérifier : `python3 games/goofy/make-preload.py .`, `python3 games/arcade/make-preload.py .`, `python3 chef/build_root.py`, `node chef/build_portable.mjs`, `node tools/check-imports.mjs`, `node tools/check-licenses.mjs`, `games/goofy/tools/test*.mjs`, `python3 tools/serve.py 8791` puis `python3 tools/smoke.py pages --only <jeu>` et `offline` ; regarder de vraies captures.
-4. Une branche, une PR, fusion dans `main`.
+2. Suivre `docs/GUIDE-CHEF.md` : `chef/fusionner_zip.py` pour chaque zip, `python3 chef/verifier.py --navigateur`, de vraies captures, `chef/publier.sh`.
 
 ## Règles de Noé
 - Priorité : bugs bloquants → nettoyage de Chaos Road → contenu → Libre → Arcade → chargement ≤ 10 s → reste.

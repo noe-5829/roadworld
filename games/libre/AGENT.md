@@ -1,6 +1,6 @@
 # Libre — monde ouvert réaliste et beau (mission 5)
 
-**État : livré (v1), non testé en navigateur (consigne de Noé : pas de campagne de tests).** Détail du fait / pas fait : `LIVRAISON.md`. La mission d'origine est reprise en bas de ce fichier.
+**État : livré et jouable en ligne.** Points ouverts : `docs/requests/OUVERTES.md`. La mission d'origine est reprise en bas de ce fichier.
 
 ## Règles propres à Libre (demandes de Noé)
 - **Aucun son** : Libre n'appelle jamais `ctx.audio`.

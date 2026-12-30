@@ -2,7 +2,7 @@
 
 **Esprit** : un jeu pour le fun, sans réfléchir. On triche, on fait n'importe quoi, petites idées drôles (touche G, araignée géante…). Pas de punition lourde. Design identique au menu (`common/ui`, thème `goofy` avec un **violet** à la place de l'orange, Silkscreen / Pixelify Sans). Aucun son, aucun CDN, hors connexion. Repart de zéro : pas de reprise de la sauvegarde de la v17.
 
-**Monde** : `world/` est encore la v17 portée : l'adoption de `common/world/` n'est PAS faite (voir LIVRAISON.md : trafic, villes, structures et sites en dépendent). Ne le modifier que pour cette adoption. Tout ce qui touche au décor se fait depuis l'extérieur (`render/render-2.js`, `boot/boot.js`).
+**Monde** : `world/` est encore la v17 portée : l'adoption de `common/world/` n'est PAS faite (le trafic, les villes, les structures et les sites en dépendent). Ne le modifier que pour cette adoption. Tout ce qui touche au décor se fait depuis l'extérieur (`render/render-2.js`, `boot/boot.js`).
 
 ## Structure
 - `index.html` (boot du noyau) · `game.js` (`defineGame`, entrée « Triche » des réglages) · `config.js` (interrupteurs : `POLICE_STARS`, `ALWAYS_LEVIATHAN`, `START_MONEY`).
