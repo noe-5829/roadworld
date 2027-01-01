@@ -81,16 +81,6 @@ export function showHint(html, ms) {
   clearTimeout(hintT); hintT = setTimeout(() => hud.set('hint', null), ms || 2600);
 }
 // H : les deux panneaux (aide + boutique) tournent : les deux → l'aide seule → la boutique seule → aucun.
-export function setPanels(mode) {
-  GS.panelMode = mode;
-  const left = mode === 0 || mode === 1, shop = mode === 0 || mode === 2;
-  GS.hudOn = left;
-  host.ctx.ui.hud.panel(left);                         // panneau de gauche (aide, compteurs) : celui de l'interface commune
-  $('gshop').hidden = !shop;                           // boutique : panneau de Goofy
-  vo.tgt = left ? GS.panelPx() : 0;
-  host.ctx.ui.hud.set('hint', mode === 3 ? 'H : réafficher les panneaux' : null);
-  if (mode === 3) { clearTimeout(hintT); hintT = setTimeout(() => host.ctx.ui.hud.set('hint', null), 2400); }
-}
 GS.panelMode = 0;
 
 // Commandes classiques : Z / ↑ avancer, S / ↓ reculer-freiner, Q / ← gauche, D / → droite (en voiture comme à pied).
@@ -439,6 +429,3 @@ export function updateVehicleLook(dt) {
 }
 
 // la voiture garée (à pied) est posée à la main ; au volant, c'est le véhicule qui se place
-export function parkAt(x, y, z, yaw, pitch, roll) {
-  veh.group.position.set(x - ORX, y, z - ORZ); veh.group.rotation.set(pitch || 0, yaw, roll || 0);
-}

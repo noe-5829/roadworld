@@ -3,7 +3,6 @@
 « Vérifié » = constaté dans le code ou à l'écran. « À vérifier » = non contrôlé. Une demande réglée : supprimer sa ligne. Nouvelle demande : un fichier à part (voir `README.md`).
 
 ## Chef / socle
-- Adopter ou non le test d'interface `6-test-interface.py` dans `tools/` (`6-test-interface-agent-1.md`).
 - Modèles encore faits en code : pick-up, camions, moto, tracteur (regarder d'abord `assets/bibliotheque/transports/`). À vérifier.
 - `chef/obj2glb.py` : vitres découpées sur `Bus.glb` (contourné) ; contrôler `SchoolBus`. À vérifier.
 
@@ -13,7 +12,6 @@
 - Origine flottante non appliquée (monde et Arcade). Vérifié, confort.
 
 ## Chaos Road (agents 2, 8, 10, 14)
-- Boutique « Véhicules », panneau de droite à 1366×768 : la valeur après la flèche (« 53 → … ») est cachée par la barre de défilement (`common/ui`, agent 6). Vérifié (capture agrandie).
 - Accueil fait main (`#start`), pas `createTitleScreen` : à fermer si cela convient. Vérifié.
 - Nuit : personnage à pied comme éclairé de l'intérieur. À vérifier.
 - Armes : les lames existent dans `common/vehicles` mais ne sont pas proposées. À vérifier.

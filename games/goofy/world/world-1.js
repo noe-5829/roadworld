@@ -115,15 +115,6 @@ export function heightAt(x, z) {
   return hr + (t - hr) * w;
 }
 
-// même hauteur, sans toucher aux poids de biome du joueur : pour l'horizon lointain (demande 5 → 11)
-const BW_KEEP = new Float32Array(10);
-export function heightAtPure(x, z) {
-  BW_KEEP.set(BW);
-  const h = heightAt(x, z);
-  BW.set(BW_KEEP);
-  return h;
-}
-
 // hauteur EXACTE de la surface affichée (même triangulation que le maillage)
 export function surfaceAt(x, z) {
   const gx = x / SP, gz = z / SP;

@@ -58,7 +58,7 @@
 .rw-panel-wide .rw-gs-head .rw-gs-tabs .rw-btn { padding-inline: calc(var(--u) * .8); min-width: 0; font-size: calc(var(--u) * 1.15); }
 .rw-panel-wide .rw-gs-head .rw-shop-cash, .rw-panel-wide .rw-gs-head .rw-shop-cash * { font-size: calc(var(--u) * 1.3); }
 .rw-panel-wide .rw-gs-head .rw-shop-cash { display: flex; align-items: center; gap: calc(var(--u) * 1); margin: 0; white-space: nowrap; flex: none; }
-.rw-panel-wide .rw-gs-stats { gap: calc(var(--u) * .4); padding: calc(var(--u) * .7) calc(var(--u) * .9); }
+.rw-panel-wide .rw-gs-stats { gap: calc(var(--u) * .28); padding: calc(var(--u) * .6) calc(var(--u) * 1.5) calc(var(--u) * .6) calc(var(--u) * .9); }   /* marge de droite : la barre de défilement ne doit pas couvrir les valeurs */
 .rw-panel-wide .rw-gs-stats .rw-gc-title { font-size: calc(var(--u) * 1.2); line-height: 1.2; }
 .rw-panel-wide .rw-gs-stats .rw-gs-bar { height: calc(var(--u) * 1); }
 .rw-panel-wide .rw-gs-stats .rw-gs-stat { grid-template-columns: calc(var(--u) * 7) minmax(calc(var(--u) * 3), 1fr) calc(var(--u) * 7); gap: calc(var(--u) * .5); }

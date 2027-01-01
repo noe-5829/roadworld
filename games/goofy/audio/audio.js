@@ -5,7 +5,6 @@ import { GS } from '../engine/shared.js';
 GS.actx = null;
 GS.osc = null;
 GS.engGain = null;
-export function startAudio() {}
 export function wrench() {}
 export function crunch(_v) {}
 export function sirenSet(_level, _t) {}

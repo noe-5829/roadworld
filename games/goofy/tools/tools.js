@@ -1,6 +1,5 @@
 // Groupe de modules (31-tools.js) : moins de requêtes au chargement. Voir AGENT.md.
 import { GS } from '../engine/shared.js';
-import { useEnv } from '../render/render-1.js';
 import { _o } from '../world/world-1.js';
 
 // ======== tools/31-tools.js ========
@@ -16,11 +15,6 @@ export function bgeo(w, h, d) {
 export function lamC(hex) {
   let m = matCache.get('l' + hex);
   if (!m) { m = new THREE.MeshLambertMaterial({ color: hex }); matCache.set('l' + hex, m); }
-  return m;
-}
-function stdC(hex) {
-  let m = matCache.get('s' + hex);
-  if (!m) { m = useEnv(new THREE.MeshStandardMaterial({ color: hex, roughness: 0.27, metalness: 0.38 }), 0.9); matCache.set('s' + hex, m); }
   return m;
 }
 export function mbox(parent, w, h, d, mat, x, y, z) {
