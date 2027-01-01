@@ -4143,7 +4143,7 @@
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     return mesh;
   }
-  var ROAD_SP, ROAD_HALF, CH, SEG, SP, WATER, DAY_PLAN, DAY, clamp2, ss, mixv, normAngle, B_TUNDRA, B_TAIGA, B_PLAINS, B_FOREST, B_JUNGLE, B_SAVANNA, B_DESERT, B_BADLANDS, B_SWAMP, B_BIRCH, BIOME_NAMES, BW, BW_KEEP, uOrigin, terrainMat, _o, TR, BROWN, LEAF, LEAF2, GEO, leafMat, dummy, tintC, FLOWER_COLORS;
+  var ROAD_SP, ROAD_HALF, CH, SEG, SP, WATER, DAY_PLAN, DAY, clamp2, ss, mixv, normAngle, B_TUNDRA, B_TAIGA, B_PLAINS, B_FOREST, B_JUNGLE, B_SAVANNA, B_DESERT, B_BADLANDS, B_SWAMP, B_BIRCH, BIOME_NAMES, BW, uOrigin, terrainMat, _o, TR, BROWN, LEAF, LEAF2, GEO, leafMat, dummy, tintC, FLOWER_COLORS;
   var init_world_1 = __esm({
     "games/goofy/world/world-1.js"() {
       init_shared();
@@ -4179,7 +4179,6 @@
       B_BIRCH = 9;
       BIOME_NAMES = ["Toundra", "Ta\xEFga", "Plaines", "For\xEAt", "Jungle", "Savane", "D\xE9sert", "Badlands", "Marais", "For\xEAt de bouleaux"];
       BW = new Float32Array(10);
-      BW_KEEP = new Float32Array(10);
       uOrigin = { value: new THREE.Vector2() };
       terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0.02 });
       terrainMat.onBeforeCompile = (shader) => {
@@ -15395,7 +15394,6 @@ ${K2.spin} vrille`);
   var init_tools = __esm({
     "games/goofy/tools/tools.js"() {
       init_shared();
-      init_render_1();
       init_world_1();
       geoCache = /* @__PURE__ */ new Map();
       matCache = /* @__PURE__ */ new Map();

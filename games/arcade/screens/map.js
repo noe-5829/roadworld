@@ -21,8 +21,6 @@ function base() {
   for (let j = -R; j <= R; j++) for (let i = -R; i < R; i++) if (hasH(i, j)) { g.fillStyle = isHw(j) ? '#e9c46a' : 'rgba(244,242,233,.38)'; g.fillRect((i + R) * PX, (j + R) * PX - (isHw(j) ? 1 : 0), PX, isHw(j) ? 2 : 1); }
   return (cache = c);
 }
-export const worldToMap = (x, z) => [x / CELL * PX + R * PX, z / CELL * PX + R * PX];
-export const mapToWorld = (px, py) => [(px - R * PX) / PX * CELL, (py - R * PX) / PX * CELL];
 
 export function createMapScreen(S) {
   const ui = S.ctx.ui;

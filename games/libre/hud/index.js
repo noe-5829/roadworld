@@ -9,7 +9,6 @@ const MAP = { ocean: '#2f86b4', beach: '#e6dba6', plains: '#78b552', forest: '#4
 const GN = 24, GS = 30, PX = 4;                                   // grille 24×24, 30 m par case, 4 px par case
 
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
-const hhmm = (h) => { const m = Math.floor(((h % 24) + 24) % 24 * 60); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
 export function createHud(ctx, eggs, hooks) {
   const hud = ctx.ui.hud;

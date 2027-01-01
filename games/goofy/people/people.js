@@ -99,10 +99,6 @@ export function setPersonLOD(p, far) {                     // loin : un seul mai
   for (const l of p.arms) l.pv.visible = !far;
 }
 // pose de marche simple (passants éloignés ou morts) : ph = phase, amp = amplitude en radians
-function poseWalk(per, ph, amp) {
-  for (const l of per.legs) l.pv.rotation.x = Math.sin(ph + l.ph) * amp;
-  for (const l of per.arms) l.pv.rotation.x = Math.sin(ph + l.ph) * amp * 0.9;
-}
 
 // marche, course, visée, chute : spd = vitesse en m/s, aim = 0..1 (bras tendus vers l'avant), fall = 0..1 (s'effondre vers l'avant)
 export function animatePerson(p, dt, spd, aim, fall) {

@@ -33,7 +33,6 @@ function showGauge() {
   if (fill) fill.style.width = Math.min(100, gauge / HOLD * 100) + '%';
 }
 
-export const jailed = () => !!jail;
 
 function arrest(stars) {
   ensureCss();

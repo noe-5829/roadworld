@@ -89,7 +89,6 @@ export function bleed(x, y, z, power, vx, vz) {
   const ns = Math.floor(5 + 8 * power);
   for (let k = 0; k < ns; k++) addSplat(x + (Math.random() - 0.5) * 5 * power, z + (Math.random() - 0.5) * 5 * power, 0.6 + Math.random() * 2.2 * power);
 }
-function updateExplosions() { }
 function updateWrecks(dt) {
   for (let i = wrecks.length - 1; i >= 0; i--) {
     const w = wrecks[i];

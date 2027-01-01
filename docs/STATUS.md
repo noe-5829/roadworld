@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 30 décembre 2026. Le journal des lots précédents est dans `HISTORIQUE.md`.
+Mis à jour le 1er janvier 2027. Le journal des lots précédents est dans `HISTORIQUE.md`.
 
 ## Où on en est
 - **En ligne** : https://noe-5829.github.io/roadworld/ (branche `main`). Menu, Libre, Chaos Road, Arcade ; jouables hors connexion.
