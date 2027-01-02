@@ -188,7 +188,7 @@ Le tracker suit `world:rebase` tout seul quand on lui donne `events: ctx.events`
 Présents dans les `index.js` sans être détaillés plus haut (mode d'emploi : `AGENT.md` du module et JSDoc) :
 - `ui` : `createShop`, `createStars`, `RARITY`, `RARITY_ORDER`, `rarityKey`, `sortByRarity`, `topScope`.
 - `sky` : `createHeadlightBeams`, `createStreetLights`, `createCarLights`, `BIOME_CLIMATES`, `WEATHER_NAMES`, `WEATHER_LABELS_FR`, `WEATHER_PRESETS`, `DEFAULT_PLAN`, `SESSION_PLAN`, `SESSION_CYCLE`, `attachSkyDebug`.
-- `render` : `batchRigidMeshes`, `createFarProxy`, `inspectScene`, `formatInspect`, `shrinkNearCamera` (un arbre contre la caméra s'amincit ; renvoie une copie du matériau, pour `InstancedMesh`).
+- `render` : `batchRigidMeshes`, `createFarProxy`, `inspectScene`, `formatInspect`, `shrinkNearCamera` (un arbre contre la caméra s'amincit ; renvoie une copie du matériau, pour `InstancedMesh` ; l'option `couloir` amincit aussi les arbres entre la caméra et le véhicule).
 - `vehicles` : `createTrafficPicker`, `vehicleCollisions`, `weaponSystem`, `preloadVehicles`, `hasGlb`, `vehicleInfo`, `makeFir`, `manifest`, `createArsenal`, `staticVehicle` (forme d'un `.glb` pour le trafic), `similarColor` (deux peintures se ressemblent).
 - `creatures` : `createCrowd`, `createCrowdSet`, `createWildlife`, `createThreats`, `createCombat`, `createGore`, `createAmbientLife`, `loadLibrary`.
 - `ui` (fiche voiture) : `buildVehicleSheet`, `vehicleSheetNodes`, `VEHICLE_STATS`.

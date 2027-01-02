@@ -3,7 +3,7 @@
 // shrinkNearCamera(material) renvoie une COPIE du matériau (mémorisée) : les autres objets qui utilisent l'original ne changent pas.
 const copies = new WeakMap();
 
-export function shrinkNearCamera(material, { pres = 1, loin = 6, reste = 0.15 } = {}) {
+export function shrinkNearCamera(material, { pres = 1, loin = 6, reste = 0.15, couloir = null } = {}) {
   let out = copies.get(material);
   if (out) return out;
   out = material.clone();
@@ -13,10 +13,13 @@ export function shrinkNearCamera(material, { pres = 1, loin = 6, reste = 0.15 } 
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   #ifdef USE_INSTANCING
     vec3 rwPied = (modelMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz;
-    transformed.xz *= clamp((distance(rwPied.xz, cameraPosition.xz) - ${pres.toFixed(2)}) / ${(loin - pres).toFixed(2)}, ${reste.toFixed(2)}, 1.0);
+    float rwK = clamp((distance(rwPied.xz, cameraPosition.xz) - ${pres.toFixed(2)}) / ${(loin - pres).toFixed(2)}, ${reste.toFixed(2)}, 1.0);${couloir ? `
+    vec3 rwVue = (viewMatrix * vec4(rwPied, 1.0)).xyz;
+    rwK = min(rwK, mix(${reste.toFixed(2)}, 1.0, max(smoothstep(${couloir.demi.toFixed(2)}, ${(couloir.demi * 3).toFixed(2)}, abs(rwVue.x)), smoothstep(${couloir.fond.toFixed(2)}, ${(couloir.fond + 5).toFixed(2)}, -rwVue.z))));` : ''}
+    transformed.xz *= rwK;
   #endif`);
   };
-  out.customProgramCacheKey = () => 'rw-near-shrink:' + pres + ':' + loin + ':' + reste + ':' + (avant ? avant.toString() : '');
+  out.customProgramCacheKey = () => 'rw-near-shrink:' + pres + ':' + loin + ':' + reste + ':' + JSON.stringify(couloir) + ':' + (avant ? avant.toString() : '');
   copies.set(material, out);
   return out;
 }

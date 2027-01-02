@@ -3231,7 +3231,7 @@
       for (const k in R2.counts) setText(R2.counts[k], cs[k]);
       [...R2.car.children].forEach((b, i) => {
         const o = i - index;
-        b.classList.toggle("is-far", Math.abs(o) > 2);
+        b.classList.toggle("is-far", Math.abs(o) > (el7.classList.contains("has-stage") ? 1 : 2));
         b.classList.toggle("is-sel", o === 0);
         b.style.setProperty("--o", o);
       });
@@ -19084,7 +19084,7 @@ ${K2.spin} vrille`);
   });
 
   // common/render/near-shrink.js
-  function shrinkNearCamera(material, { pres = 1, loin = 6, reste = 0.15 } = {}) {
+  function shrinkNearCamera(material, { pres = 1, loin = 6, reste = 0.15, couloir = null } = {}) {
     let out = copies.get(material);
     if (out) return out;
     out = material.clone();
@@ -19094,10 +19094,13 @@ ${K2.spin} vrille`);
       shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
   #ifdef USE_INSTANCING
     vec3 rwPied = (modelMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz;
-    transformed.xz *= clamp((distance(rwPied.xz, cameraPosition.xz) - ${pres.toFixed(2)}) / ${(loin - pres).toFixed(2)}, ${reste.toFixed(2)}, 1.0);
+    float rwK = clamp((distance(rwPied.xz, cameraPosition.xz) - ${pres.toFixed(2)}) / ${(loin - pres).toFixed(2)}, ${reste.toFixed(2)}, 1.0);${couloir ? `
+    vec3 rwVue = (viewMatrix * vec4(rwPied, 1.0)).xyz;
+    rwK = min(rwK, mix(${reste.toFixed(2)}, 1.0, max(smoothstep(${couloir.demi.toFixed(2)}, ${(couloir.demi * 3).toFixed(2)}, abs(rwVue.x)), smoothstep(${couloir.fond.toFixed(2)}, ${(couloir.fond + 5).toFixed(2)}, -rwVue.z))));` : ""}
+    transformed.xz *= rwK;
   #endif`);
     };
-    out.customProgramCacheKey = () => "rw-near-shrink:" + pres + ":" + loin + ":" + reste + ":" + (avant ? avant.toString() : "");
+    out.customProgramCacheKey = () => "rw-near-shrink:" + pres + ":" + loin + ":" + reste + ":" + JSON.stringify(couloir) + ":" + (avant ? avant.toString() : "");
     copies.set(material, out);
     return out;
   }
@@ -26211,7 +26214,7 @@ ${K2.spin} vrille`);
   var fmt4, mmss, RATE, pay2, TYPES2, stepMission, landMission, describe2;
   var init_missions = __esm({
     "games/goofy/economy/missions.js"() {
-      fmt4 = (n) => Math.round(n).toLocaleString("fr-FR");
+      fmt4 = (n) => Math.round(n).toLocaleString("fr-FR").replace(/\u202f/g, "\xA0");
       mmss = (t) => Math.floor(Math.max(0, t) / 60) + ":" + String(Math.ceil(Math.max(0, t)) % 60).padStart(2, "0");
       RATE = 800;
       pay2 = (minutes, k) => Math.round(RATE * minutes * k / 100) * 100;
@@ -26264,7 +26267,7 @@ ${K2.spin} vrille`);
             if (e2.counted && !e2.bail) m.have++;
           },
           step: (m) => m.have >= m.goal ? "done" : null,
-          text: (m) => "r\xE9ussis " + m.goal + " sauts \xB7 " + m.have + " / " + m.goal
+          text: (m) => "r\xE9ussis " + m.goal + " sauts \xB7 " + m.have + "\xA0/\xA0" + m.goal
         },
         envol: {
           title: "Grand saut",
@@ -28364,7 +28367,7 @@ ${K2.spin} vrille`);
         scene.remove(L.mesh);
         L.mesh.dispose();
       }
-      const mesh = new THREE.InstancedMesh(solid(far ? FAR3[kind] : GEO2[kind]), far || NO_SHADOW[kind] ? mat : shrinkNearCamera(mat), cap);
+      const mesh = new THREE.InstancedMesh(solid(far ? FAR3[kind] : GEO2[kind]), far || NO_SHADOW[kind] ? mat : shrinkNearCamera(mat, { pres: 3, loin: 11, couloir: { demi: 2.6, fond: 10 } }), cap);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;

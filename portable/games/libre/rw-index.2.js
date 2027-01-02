@@ -3231,7 +3231,7 @@
       for (const k in R5.counts) setText(R5.counts[k], cs[k]);
       [...R5.car.children].forEach((b, i) => {
         const o = i - index;
-        b.classList.toggle("is-far", Math.abs(o) > 2);
+        b.classList.toggle("is-far", Math.abs(o) > (el2.classList.contains("has-stage") ? 1 : 2));
         b.classList.toggle("is-sel", o === 0);
         b.style.setProperty("--o", o);
       });
@@ -5705,7 +5705,7 @@ void main() {
         else I = integ(tA, tB);
       }
       float thick = 1.0 - exp(-I / 7.0);                                // la lumi\xE8re diffus\xE9e sature (Beer-Lambert) : jamais de boule blanche
-      float phase = 0.20 + 0.80 * pow(0.5 + 0.5 * D.z, 2.0);            // diffusion vers l'avant : le faisceau \xE9blouit de face, il est discret vu de derri\xE8re
+      float phase = 0.09 + 0.91 * pow(0.5 + 0.5 * D.z, 2.0);            // diffusion vers l'avant : le faisceau \xE9blouit de face, il est discret vu de derri\xE8re
       gl_FragColor = vec4(uColor, uOpacity * thick * phase);
     }`;
     const cones = [-1, 1].map((s) => {
@@ -5736,7 +5736,7 @@ void main() {
       cones,
       /** night : 0 (jour) … 1 (nuit) ; haze : 0..1 (brume, pluie, neige : plus il y en a, plus le faisceau se voit). */
       update(night, haze = 0) {
-        const k = night > 0.4 ? Math.min(1, (night - 0.4) * 2) : 0, op = k * (0.45 + 1.3 * haze);
+        const k = night > 0.4 ? Math.min(1, (night - 0.4) * 2) : 0, op = k * (0.4 + 0.9 * haze);
         for (const c of cones) {
           c.material.uniforms.uOpacity.value = op;
           c.visible = k > 4e-3;

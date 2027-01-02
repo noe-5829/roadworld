@@ -18,6 +18,8 @@
 .g-car.is-sel { transform: translateY(0) scale(2); }                 /* sans canvas central : l'élu reste visible, en grand */
 .rw-garage.has-stage .g-car.is-sel { opacity: 0; pointer-events: none; }   /* avec canvas central : c'est lui qui montre l'élu */
 .g-car.is-far { display: none; }
+/* avec la scène centrale (14u + 22u/2 = 25u), les voisines se rangent autour d'ELLE, pas du milieu de l'écran ; au-delà de ±1 elles passeraient sous le titre ou la caisse */
+.rw-garage.has-stage .g-car { top: calc(var(--u) * 25); }
 .g-thumb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 .g-thumb img, .g-thumb canvas { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
 .g-ph svg { height: calc(var(--u) * 5); width: auto; fill: currentColor; filter: drop-shadow(3px 3px 0 var(--rw-ink)); }

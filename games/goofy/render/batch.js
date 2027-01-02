@@ -103,7 +103,7 @@ export function initBatches({ chunks, GEO, FAR, CH }) {
     if (L && L.cap >= need) return L;
     const cap = Math.max(64, Math.ceil(need * 1.5));
     if (L) { scene.remove(L.mesh); L.mesh.dispose(); }
-    const mesh = new THREE.InstancedMesh(solid(far ? FAR[kind] : GEO[kind]), far || NO_SHADOW[kind] ? mat : shrinkNearCamera(mat), cap);   // arbre contre la caméra : aminci
+    const mesh = new THREE.InstancedMesh(solid(far ? FAR[kind] : GEO[kind]), far || NO_SHADOW[kind] ? mat : shrinkNearCamera(mat, { pres: 3, loin: 11, couloir: { demi: 2.6, fond: 10 } }), cap);   // arbre contre la caméra ou entre elle et la voiture : aminci
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
     mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = !far && !NO_SHADOW[kind];
     mesh.name = 'lot-' + key;

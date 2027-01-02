@@ -1,6 +1,6 @@
 // Missions de Chaos Road : un contrat à la fois, avec une récompense. Pur JavaScript (tools/test-missions.mjs) ; le branchement au jeu est dans missions-game.js.
 // Contexte par image : s = { x, z, moved (m parcourus au sol), kmh, driving (en voiture, roues au sol, ni vol ni turbo ni hélico) }
-const fmt = n => Math.round(n).toLocaleString('fr-FR');
+const fmt = n => Math.round(n).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');   // espace fine invisible avec la police du jeu
 const mmss = t => Math.floor(Math.max(0, t) / 60) + ':' + String(Math.ceil(Math.max(0, t)) % 60).padStart(2, '0');
 export const RATE = 800;                                   // $ par minute d'effort estimée (le reste des gains vient du jeu : voir prices.js)
 const pay = (minutes, k) => Math.round(RATE * minutes * k / 100) * 100;
@@ -17,7 +17,7 @@ export const TYPES = {
     text: m => 'reste au-dessus de ' + m.kmh + '\u00a0km/h · ' + Math.floor(m.have) + ' / ' + m.goal + ' s' },
   cascadeur: { title: 'Cascadeur', make: (rnd, c) => { const goal = 2 + Math.floor(rnd() * 3); return { goal, have: 0, reward: pay(goal * 0.6, c.k) }; },
     land: (m, e) => { if (e.counted && !e.bail) m.have++; }, step: m => m.have >= m.goal ? 'done' : null,
-    text: m => 'réussis ' + m.goal + ' sauts · ' + m.have + ' / ' + m.goal },
+    text: m => 'réussis ' + m.goal + ' sauts · ' + m.have + '\u00a0/\u00a0' + m.goal },
   envol: { title: 'Grand saut', make: (rnd, c) => ({ goal: 25 + Math.floor(rnd() * 4) * 5, have: 0, reward: pay(1.5, c.k) }),
     land: (m, e) => { if (e.counted && !e.bail) m.have = Math.max(m.have, Math.round(e.distance || 0)); }, step: m => m.have >= m.goal ? 'done' : null,
     text: m => 'fais un saut de ' + m.goal + '\u00a0m · record du contrat ' + m.have + '\u00a0m' },

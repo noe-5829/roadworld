@@ -98,8 +98,8 @@
 
 /* onglet Commandes (pause.js) : liste de touches fixe */
 .rw-cmd-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * .8); }
-.rw-cmd-list .rw-row { display: flex; align-items: center; gap: calc(var(--u) * 1); }
-.rw-cmd-keys { display: inline-flex; gap: calc(var(--u) * .4); min-width: calc(var(--u) * 9); }
+.rw-cmd-list .rw-row { display: flex; align-items: center; justify-content: flex-start; gap: calc(var(--u) * 1); }
+.rw-cmd-keys { display: inline-flex; gap: calc(var(--u) * .4); flex: 0 0 calc(var(--u) * 9); }
 .m-pause-tabs[hidden] { display: none; }
 @media (max-width: 720px) { .rw-cmd-list { grid-template-columns: 1fr; } }
 /* onglet actif : face sombre, texte d'accent, sans liseré (Noé : la barre violette en haut était bizarre) */
