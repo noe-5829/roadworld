@@ -60,10 +60,10 @@ export function createGarage() {
     const cs = counts(), total = items.length, owned = items.filter((x) => !x.locked).length;
     setText(R.total, owned + '/' + total);
     for (const k in R.counts) setText(R.counts[k], cs[k]);
-    // carrousel : position relative à l'élu (--o), au-delà de ±2 on masque
+    // carrousel : position relative à l'élu (--o), au-delà de ±2 (±1 avec la scène centrale) on masque
     [...R.car.children].forEach((b, i) => {
       const o = i - index;
-      b.classList.toggle('is-far', Math.abs(o) > 2); b.classList.toggle('is-sel', o === 0);
+      b.classList.toggle('is-far', Math.abs(o) > (el.classList.contains('has-stage') ? 1 : 2)); b.classList.toggle('is-sel', o === 0);
       b.style.setProperty('--o', o);
     });
     const hadFocus = R.sheet.contains(document.activeElement);

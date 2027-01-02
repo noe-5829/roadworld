@@ -1606,7 +1606,7 @@
       for (const k in R.counts) setText(R.counts[k], cs[k]);
       [...R.car.children].forEach((b, i) => {
         const o = i - index;
-        b.classList.toggle("is-far", Math.abs(o) > 2);
+        b.classList.toggle("is-far", Math.abs(o) > (el2.classList.contains("has-stage") ? 1 : 2));
         b.classList.toggle("is-sel", o === 0);
         b.style.setProperty("--o", o);
       });

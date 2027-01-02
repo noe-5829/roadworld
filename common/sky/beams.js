@@ -60,7 +60,7 @@ export function createHeadlightBeams(ctx, group, o = {}) {
         else I = integ(tA, tB);
       }
       float thick = 1.0 - exp(-I / 7.0);                                // la lumière diffusée sature (Beer-Lambert) : jamais de boule blanche
-      float phase = 0.20 + 0.80 * pow(0.5 + 0.5 * D.z, 2.0);            // diffusion vers l'avant : le faisceau éblouit de face, il est discret vu de derrière
+      float phase = 0.09 + 0.91 * pow(0.5 + 0.5 * D.z, 2.0);            // diffusion vers l'avant : le faisceau éblouit de face, il est discret vu de derrière
       gl_FragColor = vec4(uColor, uOpacity * thick * phase);
     }`;
   const cones = [-1, 1].map((s) => {
@@ -77,7 +77,7 @@ export function createHeadlightBeams(ctx, group, o = {}) {
     cones,
     /** night : 0 (jour) … 1 (nuit) ; haze : 0..1 (brume, pluie, neige : plus il y en a, plus le faisceau se voit). */
     update(night, haze = 0) {
-      const k = night > 0.4 ? Math.min(1, (night - 0.4) * 2) : 0, op = k * (0.45 + 1.30 * haze);
+      const k = night > 0.4 ? Math.min(1, (night - 0.4) * 2) : 0, op = k * (0.40 + 0.90 * haze);
       for (const c of cones) { c.material.uniforms.uOpacity.value = op; c.visible = k > 0.004; }
     },
     dispose() { geo.dispose(); for (const c of cones) { c.material.dispose(); group.remove(c); } },
